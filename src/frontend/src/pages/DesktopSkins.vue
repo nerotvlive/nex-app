@@ -3,14 +3,11 @@ import SkinEditor from "../components/skineditor/SkinEditor.vue";
 import SkinViewer3D from "../components/skineditor/SkinViewer3D.vue";
 import SkinThumbnail from "../components/skineditor/SkinThumbnail.vue";
 import type {SkinCharacter, SkinOutfit, SkinSource} from "../assets/zyneon/scripts/skineditor";
-import {applyPlayerSkin, capeThumbnail, canUseLibraryFiles, fetchPlayerCapes, type PlayerCape, type PlayerSkinState, createCharacter, createOutfitFrom, deleteEntry, editOutfits, importOutfit, loadLibrary, loadPlayerSkin, openLibraryFolder, openSkinFile, openSkinFolder, outfitNameOf, outfitSource, renameEntry, renameOutfit, savePlayerSkin, uuidKey} from "../assets/zyneon/scripts/skineditor";
+import {applyPlayerSkin, canUploadSkin, capeThumbnail, canUseLibraryFiles, fetchPlayerCapes, type PlayerCape, type PlayerSkinState, createCharacter, createOutfitFrom, deleteEntry, editOutfits, importOutfit, loadLibrary, loadPlayerSkin, openLibraryFolder, openSkinFile, openSkinFolder, outfitNameOf, outfitSource, rememberCharacterNames, renameEntry, renameOutfit, savePlayerSkin, uuidKey, wearOutfit} from "../assets/zyneon/scripts/skineditor";
 import {computed, nextTick, onBeforeUnmount, onMounted, ref} from "vue";
 import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
 import {useI18n} from "vue-i18n";
-import {WindowControls} from "../assets/zyneon/scripts";
-
-const username = "nichtnerotvlive"
-const uuid = "6447757f-59fe-4206-ae3f-dc68ff2bb6f0"
+import {requestAuthStatus, WindowControls} from "../assets/zyneon/scripts";
 
 const { t } = useI18n();
 const view = ref("library");
@@ -49,20 +46,25 @@ const search = ref("");
 const error = ref<string | null>(null);
 const renaming = ref<{ path: string, value: string } | null>(null);
 const confirmDelete = ref<{ path: string, name: string, character: boolean } | null>(null);
-const playerName = ref(username);
-const playerKey = uuidKey(uuid);
+const account = ref<{ uuid: string, name: string } | null>(null);
+const accountNames = ref<Record<string, string>>({});
+const playerKey = computed(() => account.value ? uuidKey(account.value.uuid) : null);
 const playerSkin = ref<PlayerSkinState | null>(null);
 const currentOutfitId = ref<string | null>(null);
 const capes = ref<PlayerCape[]>([]);
 const capeImages = ref<Record<string, string>>({});
 const selectedCapeId = ref<string | null>(null);
-const capeKey = 'nexapp.skins.cape.' + uuid;
+const activeCapeId = ref<string | null>(null);
+const applying = ref(false);
+const capeKey = computed(() => 'nexapp.skins.cape.' + (playerKey.value ?? 'none'));
 const libraryFiles = canUseLibraryFiles();
 
 const selectedCharacter = computed(() => characters.value.find(character => character.id === selectedCharacterId.value) ?? null);
 const selectedOutfit = computed(() => selectedCharacter.value?.outfits.find(outfit => outfit.id === selectedOutfitId.value) ?? null);
-const isPlayer = (character: SkinCharacter | null) => !!character && !!playerKey && character.uuid === playerKey;
-const libraryNames = () => playerKey ? {[playerKey]: playerName.value} : {};
+const isPlayer = (character: SkinCharacter | null) => !!character && !!playerKey.value && character.uuid === playerKey.value;
+const libraryNames = (): Record<string, string> => playerKey.value && playerSkin.value ? {[playerKey.value]: playerSkin.value.name} : {};
+const fallbackNames = (): Record<string, string> => playerKey.value && account.value ? {...accountNames.value, [playerKey.value]: account.value.name} : accountNames.value;
+const canApply = computed(() => !!account.value && !!selectedOutfit.value && !applying.value && canUploadSkin() && !(selectedOutfit.value.id === currentOutfitId.value && (!capes.value.length || selectedCapeId.value === activeCapeId.value)));
 const viewerCape = computed(() => capes.value.find(cape => cape.id === selectedCapeId.value)?.bytes ?? null);
 const capeName = (cape: PlayerCape) => cape.alias ?? t("pages.skins.capes.current");
 const characterName = (character: SkinCharacter) => character.loose ? t("pages.skins.library.loose") : character.name;
@@ -80,7 +82,9 @@ const report = (cause: unknown) => {
 
 const reload = async (characterId: string | null = selectedCharacterId.value, outfitPath: string | null = null) => {
   const previousOutfit = selectedOutfit.value;
-  const library = await loadLibrary(bundledSkins, libraryNames());
+  const names = libraryNames(), otherNames = fallbackNames();
+  const library = await loadLibrary(bundledSkins, names, otherNames);
+  void rememberCharacterNames(library, names, otherNames).catch(cause => console.warn('[Skins] Could not remember the account name', cause));
   currentOutfitId.value = playerSkin.value ? await applyPlayerSkin(library, playerSkin.value, t("pages.skins.library.currentSkin")) : null;
   characters.value = library;
   const fallback = characters.value.find(entry => entry.outfits.some(outfit => outfit.source === defaultSkin));
@@ -191,12 +195,33 @@ const selectCurrent = () => {
 };
 
 const loadPlayer = () => run(async () => {
-  const skin = await loadPlayerSkin(username, uuid);
-  if (!skin) return;
+  const player = account.value;
+  if (!player) return;
+  const skin = await loadPlayerSkin(player.name, player.uuid);
+  if (!skin || account.value !== player) return;
   playerSkin.value = skin;
-  playerName.value = skin.name;
   await reload();
   selectCurrent();
+});
+
+const applySelected = () => run(async () => {
+  const player = account.value;
+  const outfit = selectedOutfit.value;
+  if (!player || !outfit || !canApply.value) return;
+  applying.value = true;
+  try {
+    const cape = !capes.value.length ? {mode: 'keep' as const} : selectedCapeId.value ? {mode: 'set' as const, id: selectedCapeId.value} : {mode: 'hide' as const};
+    const result = await wearOutfit(outfit, player, cape);
+    if (account.value !== player) return;
+    playerSkin.value = result.skin;
+    if (capes.value.length) {
+      activeCapeId.value = result.capeId;
+      for (const entry of capes.value) entry.active = entry.id === result.capeId;
+    }
+    await reload(selectedCharacterId.value);
+  } finally {
+    applying.value = false;
+  }
 });
 
 const savePlayer = () => run(async () => {
@@ -207,18 +232,23 @@ const savePlayer = () => run(async () => {
 const selectCape = (id: string | null) => {
   selectedCapeId.value = id;
   try {
-    localStorage.setItem(capeKey, id ?? 'none');
+    localStorage.setItem(capeKey.value, id ?? 'none');
   } catch {
     console.warn('[Skins] Could not remember the cape');
   }
 };
 
 const loadCapes = () => run(async () => {
-  capes.value = await fetchPlayerCapes(uuid);
+  const player = account.value;
+  if (!player) return;
+  const owned = await fetchPlayerCapes(player.uuid);
+  if (account.value !== player) return;
+  capes.value = owned;
+  activeCapeId.value = owned.find(cape => cape.active)?.id ?? null;
   for (const cape of capes.value) capeImages.value[cape.id] = await capeThumbnail(cape.id, cape.bytes);
   let stored: string | null = null;
   try {
-    stored = localStorage.getItem(capeKey);
+    stored = localStorage.getItem(capeKey.value);
   } catch {
     stored = null;
   }
@@ -226,16 +256,50 @@ const loadCapes = () => run(async () => {
   else selectedCapeId.value = capes.value.find(cape => cape.id === stored)?.id ?? capes.value.find(cape => cape.active)?.id ?? null;
 });
 
-const onFocus = () => void reload().catch(report);
+let accountCheck = false;
+const refreshAccount = async () => {
+  if (accountCheck) return;
+  accountCheck = true;
+  try {
+    const status = await requestAuthStatus(true);
+    const names: Record<string, string> = {};
+    for (const [id, name] of Object.entries(status.byuuid ?? {})) {
+      const key = uuidKey(id);
+      if (key && name) names[key] = name;
+    }
+    accountNames.value = names;
+    const active = status.authenticated && status.active?.uuid && status.active?.username && uuidKey(status.active.uuid) ? {uuid: status.active.uuid, name: status.active.username} : null;
+    if (active?.uuid === account.value?.uuid && active?.name === account.value?.name) return;
+    account.value = active;
+    playerSkin.value = null;
+    capes.value = [];
+    selectedCapeId.value = null;
+    activeCapeId.value = null;
+    await run(() => reload());
+    await Promise.all([loadPlayer(), loadCapes()]);
+  } catch (cause) {
+    console.warn('[Skins] Could not check the account', cause);
+  } finally {
+    accountCheck = false;
+  }
+};
+
+const onFocus = () => {
+  void reload().catch(report);
+  void refreshAccount();
+};
+let accountTimer: number | undefined;
 
 onMounted(async () => {
   window.addEventListener('focus', onFocus);
   window.addEventListener('keydown', onConfirmKey);
   await run(() => reload());
-  await Promise.all([loadPlayer(), loadCapes()]);
+  await refreshAccount();
+  accountTimer = window.setInterval(refreshAccount, 5000);
 });
 
 onBeforeUnmount(() => {
+  window.clearInterval(accountTimer);
   window.removeEventListener('focus', onFocus);
   window.removeEventListener('keydown', onConfirmKey);
 });
@@ -269,8 +333,8 @@ onBeforeUnmount(() => {
       </template>
       <template #bottom>
         <div class="pt-2" @mousedown.stop>
-          <a class="zyn-btn compact accent disabled" @click="WindowControls.openSecondaryFrame('/skineditor')">
-            <i class="bi bi-luggage"></i>
+          <a v-if="account" class="zyn-btn compact accent" :class="{'disabled': !canApply}" @click="applySelected">
+            <i :class="applying ? 'bi bi-hourglass-split' : 'bi bi-luggage'"></i>
             <span class="grow">{{ t("pages.skins.menu.use") }}</span>
           </a>
           <div class="flex pt-2" style="margin-right: 0; border-top: 1px solid var(--zyn-ov-brighter-200);">

@@ -61,7 +61,7 @@ repositories {
 }
 
 dependencies {
-    implementation("org.springframework.boot:spring-boot-starter-web:4.1.2")
+    implementation("org.springframework.boot:spring-boot-starter-web:4.2.0")
     implementation("com.zyneonstudios.apex:jauri-webview:0.34")
     implementation("org.xerial:sqlite-jdbc:3.53.4.0")
 
@@ -69,6 +69,7 @@ dependencies {
     implementation("fr.flowarg:openlauncherlib:3.2.11")
     implementation("fr.flowarg:azuljavadownloader:1.0.2")
     implementation("org.zyneonstudios.apex:mojang-auth:2025.12")
+    implementation("com.starxg:java-keytar:1.0.0")
 
     jsign("net.jsign:jsign:7.5")
 }

@@ -4,6 +4,7 @@ import com.zyneonstudios.apex.nexapp.Main;
 import com.zyneonstudios.apex.nexapp.springboot.controllers.ApiController;
 import io.avaje.webview.Webview;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.lang.foreign.MemorySegment;
 import java.net.URI;
@@ -29,6 +30,7 @@ public class SkinEditorBridge {
     private static final long MAX_FILE_SIZE = 16L * 1024 * 1024;
     private static final String OS = System.getProperty("os.name").toLowerCase(Locale.ROOT);
     private static final String SESSION_SERVER = "https://sessionserver.mojang.com/session/minecraft/profile/";
+    private static final String CHARACTER_META = "character.json";
     private static final String PROFILE_SERVICE = "https://api.minecraftservices.com/minecraft/profile";
     private static volatile Supplier<String> accessTokenProvider = () -> null;
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).followRedirects(HttpClient.Redirect.NORMAL).build();
@@ -140,6 +142,22 @@ public class SkinEditorBridge {
             String requestId = string(params, 0);
             if (requestId == null) return null;
             Thread.ofPlatform().name("nex-skin-capes").start(() -> bridge.resolve(requestId, fetchPlayerCapes(string(params, 1), accessToken())));
+            return null;
+        });
+
+        webview.bind("skinLibraryCharacterName", (args) -> {
+            List<?> params = parse(args);
+            String requestId = string(params, 0);
+            if (requestId == null) return null;
+            Thread.ofPlatform().name("nex-skin-library").start(() -> bridge.resolve(requestId, writeDisplayName(string(params, 1), string(params, 2))));
+            return null;
+        });
+
+        webview.bind("skinLibraryApplySkin", (args) -> {
+            List<?> params = parse(args);
+            String requestId = string(params, 0);
+            if (requestId == null) return null;
+            Thread.ofPlatform().name("nex-skin-apply").start(() -> bridge.resolve(requestId, applySkin(accessToken(), string(params, 1), string(params, 2), string(params, 3), string(params, 4))));
             return null;
         });
 
@@ -269,6 +287,7 @@ public class SkinEditorBridge {
                         Map<String, Object> character = new LinkedHashMap<>();
                         character.put("name", entry.getFileName().toString());
                         character.put("path", entry.toAbsolutePath().toString());
+                        character.put("displayName", readDisplayName(entry));
                         character.put("outfits", listOutfits(entry));
                         characters.add(character);
                     } else if (isNexSkin(entry)) {
@@ -327,6 +346,31 @@ public class SkinEditorBridge {
             return result;
         } catch (Exception e) {
             System.err.println("[SkinLibrary] Failed to write outfit: " + e.getMessage());
+            return error(e.getMessage());
+        }
+    }
+
+    private static String readDisplayName(Path directory) {
+        Path meta = directory.resolve(CHARACTER_META);
+        if (!Files.isRegularFile(meta)) return null;
+        try {
+            Map<?, ?> data = ApiController.getObjectMapper().readValue(Files.readString(meta, StandardCharsets.UTF_8), Map.class);
+            return data.get("name") instanceof String name && !name.isBlank() ? name : null;
+        } catch (Exception e) {
+            System.err.println("[SkinLibrary] Failed to read " + meta + ": " + e.getMessage());
+            return null;
+        }
+    }
+
+    private static Map<String, Object> writeDisplayName(String folder, String name) {
+        try {
+            Path directory = libraryPath(getSkinsDirectory().resolve(sanitizeName(folder, "Skins")).toString());
+            if (directory == null || !Files.isDirectory(directory)) return error("Character not found");
+            if (name == null || name.isBlank()) return error("Invalid name");
+            Files.writeString(directory.resolve(CHARACTER_META), ApiController.getObjectMapper().writeValueAsString(Map.of("name", name.trim())), StandardCharsets.UTF_8);
+            return result("ok");
+        } catch (Exception e) {
+            System.err.println("[SkinLibrary] Failed to save character name: " + e.getMessage());
             return error(e.getMessage());
         }
     }
@@ -460,6 +504,61 @@ public class SkinEditorBridge {
             System.err.println("[SkinLibrary] Failed to load capes: " + e.getMessage());
             return error(e.getMessage());
         }
+    }
+
+    private static Map<String, Object> applySkin(String accessToken, String data, String variant, String capeMode, String capeId) {
+        if (accessToken == null || accessToken.isBlank()) return error("Not logged in");
+        try {
+            byte[] png = data == null ? null : Base64.getDecoder().decode(data);
+            if (png == null || png.length == 0) return error("No skin data");
+            if (png.length > MAX_FILE_SIZE) return error("The file is too large");
+            String boundary = "----NEXSkin" + UUID.randomUUID().toString().replace("-", "");
+            ByteArrayOutputStream body = new ByteArrayOutputStream();
+            body.write(("--" + boundary + "\r\nContent-Disposition: form-data; name=\"variant\"\r\n\r\n" + ("slim".equals(variant) ? "slim" : "classic") + "\r\n").getBytes(StandardCharsets.UTF_8));
+            body.write(("--" + boundary + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"skin.png\"\r\nContent-Type: image/png\r\n\r\n").getBytes(StandardCharsets.UTF_8));
+            body.write(png);
+            body.write(("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
+            Map<?, ?> profile = profileRequest(accessToken, "/skins", "POST", HttpRequest.BodyPublishers.ofByteArray(body.toByteArray()), "multipart/form-data; boundary=" + boundary);
+            if ("hide".equals(capeMode)) {
+                profile = profileRequest(accessToken, "/capes/active", "DELETE", HttpRequest.BodyPublishers.noBody(), null);
+            } else if ("set".equals(capeMode) && capeId != null && !capeId.isBlank()) {
+                String json = ApiController.getObjectMapper().writeValueAsString(Map.of("capeId", capeId));
+                profile = profileRequest(accessToken, "/capes/active", "PUT", HttpRequest.BodyPublishers.ofString(json), "application/json");
+            }
+            Map<String, Object> result = result("ok");
+            result.put("skinUrl", activeUrl(profile.get("skins")));
+            String activeCape = null;
+            if (profile.get("capes") instanceof List<?> capes) {
+                for (Object entry : capes) {
+                    if (entry instanceof Map<?, ?> cape && "ACTIVE".equals(cape.get("state"))) activeCape = String.valueOf(cape.get("id"));
+                }
+            }
+            result.put("capeId", activeCape);
+            return result;
+        } catch (Exception e) {
+            System.err.println("[SkinLibrary] Failed to apply skin: " + e.getMessage());
+            return error(e.getMessage());
+        }
+    }
+
+    private static Map<?, ?> profileRequest(String accessToken, String path, String method, HttpRequest.BodyPublisher body, String contentType) throws IOException, InterruptedException {
+        HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(PROFILE_SERVICE + path)).timeout(Duration.ofSeconds(30)).header("Authorization", "Bearer " + accessToken).header("User-Agent", "NEX App").method(method, body);
+        if (contentType != null) request.header("Content-Type", contentType);
+        HttpResponse<String> response = HTTP.send(request.build(), HttpResponse.BodyHandlers.ofString());
+        Map<?, ?> json = response.body() == null || response.body().isBlank() ? Map.of() : ApiController.getObjectMapper().readValue(response.body(), Map.class);
+        if (response.statusCode() / 100 != 2) {
+            Object message = json.get("errorMessage") != null ? json.get("errorMessage") : json.get("error");
+            throw new IOException("HTTP " + response.statusCode() + (message != null ? ": " + message : ""));
+        }
+        return json;
+    }
+
+    private static String activeUrl(Object entries) {
+        if (!(entries instanceof List<?> list)) return null;
+        for (Object entry : list) {
+            if (entry instanceof Map<?, ?> map && "ACTIVE".equals(map.get("state")) && map.get("url") instanceof String url) return url;
+        }
+        return null;
     }
 
     private static Map<String, Object> capeEntry(String id, String alias, String url, boolean active) throws IOException, InterruptedException {

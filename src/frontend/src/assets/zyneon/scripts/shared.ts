@@ -1,6 +1,12 @@
-import {type ApplicationStatus, getApplicationStatus} from "./types";
+import {
+    type ApplicationStatus,
+    type AuthenticationStatus,
+    getApplicationStatus,
+    getAuthenticationStatus
+} from "./types";
 
 let applicationStatus:ApplicationStatus = await getApplicationStatus();
+let authenticationStatus:AuthenticationStatus = await getAuthenticationStatus();
 
 declare global {
     interface Window {
@@ -23,6 +29,15 @@ export const requestApiStatus = async (): Promise<ApplicationStatus> => {
 
 export const getApiStatus = (): ApplicationStatus => {
     return applicationStatus;
+}
+
+export const requestAuthStatus = async (force: boolean = false): Promise<AuthenticationStatus> => {
+    authenticationStatus = await getAuthenticationStatus(force);
+    return authenticationStatus;
+}
+
+export const getAuthStatus = (): AuthenticationStatus => {
+    return authenticationStatus;
 }
 
 export const reportIssue = async (title:string, issue:string) => {

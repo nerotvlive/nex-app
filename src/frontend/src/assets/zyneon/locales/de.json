@@ -169,9 +169,9 @@
         "saveCurrentHint": "Aktuellen Skin in der Library speichern"
       },
       "capes": {
-        "title": "Capes",
-        "none": "Kein Cape",
-        "current": "Aktuelles Cape"
+        "title": "Umhänge",
+        "none": "Kein Umhang",
+        "current": "Aktueller Umhang"
       }
     },
     "tools": {

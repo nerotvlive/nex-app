@@ -14,6 +14,8 @@ declare global {
         skinLibraryPlayerSkin?: (requestId: string, uuid: string) => Promise<unknown>;
         skinLibraryPlayerCapes?: (requestId: string, uuid: string) => Promise<unknown>;
         skinLibraryOpenFolder?: (path: string) => Promise<unknown>;
+        skinLibraryCharacterName?: (requestId: string, folder: string, name: string) => Promise<unknown>;
+        skinLibraryApplySkin?: (requestId: string, base64: string, variant: string, capeMode: string, capeId: string | null) => Promise<unknown>;
         nexSkinBridgeResolve?: (requestId: string, result: BridgeResult) => void;
     }
 }
@@ -31,6 +33,15 @@ interface BridgeResult {
     model?: 'classic' | 'slim';
     cape?: string;
     capes?: { id: string, alias: string | null, url: string, active: boolean, data: string }[];
+    skinUrl?: string | null;
+    capeId?: string | null;
+}
+
+export type CapeChange = { mode: 'keep' } | { mode: 'hide' } | { mode: 'set', id: string };
+
+export interface AppliedSkin {
+    skinUrl: string | null;
+    capeId: string | null;
 }
 
 export interface PlayerCape {
@@ -51,6 +62,7 @@ export interface LibraryFile {
 export interface LibraryFolder {
     name: string;
     path: string;
+    displayName?: string | null;
     outfits: LibraryFile[];
 }
 
@@ -264,4 +276,19 @@ export async function fetchPlayerCapes(uuid: string): Promise<PlayerCape[]> {
     if (!window.skinLibraryPlayerCapes) return [];
     const result = await libraryCall(id => window.skinLibraryPlayerCapes!(id, uuid));
     return (result.capes ?? []).map(cape => ({id: cape.id, alias: cape.alias, url: cape.url, active: cape.active, bytes: base64ToBytes(cape.data)}));
+}
+
+export async function writeCharacterName(folder: string, name: string): Promise<void> {
+    if (!window.skinLibraryCharacterName) return;
+    await libraryCall(id => window.skinLibraryCharacterName!(id, folder, name));
+}
+
+export function canUploadSkin(): boolean {
+    return typeof window.skinLibraryApplySkin === 'function';
+}
+
+export async function uploadPlayerSkin(png: Uint8Array, model: 'classic' | 'slim', cape: CapeChange): Promise<AppliedSkin> {
+    if (!window.skinLibraryApplySkin) throw new Error('Skins can only be applied in the app');
+    const result = await libraryCall(id => window.skinLibraryApplySkin!(id, bytesToBase64(png), model, cape.mode, cape.mode === 'set' ? cape.id : null));
+    return {skinUrl: result.skinUrl ?? null, capeId: result.capeId ?? null};
 }

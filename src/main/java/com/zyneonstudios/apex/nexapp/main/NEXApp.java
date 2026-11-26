@@ -1,14 +1,22 @@
 package com.zyneonstudios.apex.nexapp.main;
 
+import com.starxg.keytar.Keytar;
 import com.zyneonstudios.apex.nexapp.Main;
+import com.zyneonstudios.apex.nexapp.data.JsonStorage;
 import com.zyneonstudios.apex.nexapp.events.AppSetupEvent;
+import com.zyneonstudios.apex.nexapp.integrations.mojang.LegacyAuthenticator;
 import com.zyneonstudios.apex.nexapp.modules.ModuleLoader;
 import com.zyneonstudios.apex.nexapp.springboot.controllers.CurseforgeController;
 import com.zyneonstudios.apex.nexapp.window.SkinEditorBridge;
 import com.zyneonstudios.apex.nexapp.window.WebviewWindow;
+import fr.theshark34.openlauncherlib.minecraft.AuthInfos;
 
+import java.io.File;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 
 public class NEXApp {
 
@@ -23,6 +31,9 @@ public class NEXApp {
 
     private HashMap<UUID, AppSetupEvent> appSetupEvents = new HashMap<>();
     private ModuleLoader moduleLoader;
+
+    private JsonStorage data;
+    private AuthInfos authInfos = null;
 
     public NEXApp() {
         initResourceData();
@@ -78,6 +89,32 @@ public class NEXApp {
             throw new IllegalStateException("NEX App already launched!");
         } else {
             launched = true;
+            System.out.println("Created data folder: "+new File(Main.getAppDirectory()+"/data").mkdirs());
+            String legacyDataPath = Main.getLegacyDirectory() + "/data/application.json";
+            String dataPath = Main.getAppDirectory() + "/data/application.json";
+            if(!new File(Main.getAppDirectory() + "/data/application.json").exists()) {
+                File legacyData = new File(Main.getLegacyDirectory() + "/data/application.json");
+                if(legacyData.exists()) {
+                    try {
+                        Files.copy(Path.of(legacyDataPath), Path.of(dataPath));
+                    } catch (Exception e) {
+                        System.err.println("Failed to copy legacy data: " + e.getMessage());
+                    }
+                }
+            }
+            data = new JsonStorage(dataPath);
+            LegacyAuthenticator.init();
+            CompletableFuture.runAsync(()->{
+                System.out.println("Checking if user is logged in...");
+                try {
+                    if(Keytar.getInstance().getPassword("ZNA||00||00","0")!=null) {
+                        LegacyAuthenticator.refresh(new String(Base64.getDecoder().decode(Keytar.getInstance().getPassword("ZNA||01||00",Keytar.getInstance().getPassword("ZNA||00||00","0")+"_0"))),true);
+                    }
+
+                } catch (Exception e) {
+                    System.err.println("Couldn't initialize key management. Account credentials won't be saved. You'll have to login everytime you restart the application: " + e.getMessage());
+                }
+            });
 
             addSetupEvent(new AppSetupEvent() {
                 @Override
@@ -148,5 +185,14 @@ public class NEXApp {
 
     public String getStartMode() {
         return mode;
+    }
+
+    public JsonStorage getData() {
+        return data;
+    }
+
+    public void setAuthInfos(AuthInfos authInfos) {
+        this.authInfos = authInfos;
+        SkinEditorBridge.setAccessTokenProvider(authInfos == null ? null : authInfos::getAccessToken);
     }
 }

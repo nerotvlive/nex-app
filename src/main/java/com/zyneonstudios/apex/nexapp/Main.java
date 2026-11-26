@@ -9,7 +9,9 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 import java.lang.foreign.*;
 import java.lang.invoke.MethodHandle;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Collections;
 import java.util.Locale;
 
@@ -140,6 +142,26 @@ public class Main {
         }
         String dataHome = System.getenv("XDG_DATA_HOME");
         return Path.of(dataHome != null && !dataHome.isBlank() ? dataHome : Path.of(home, ".local", "share").toString(), "zyneonapex", "nex-app");
+    }
+
+    /** Code extracted from NEX App 3.0 */
+    public static Path getLegacyDirectory() {
+        String appData;
+        String os = System.getProperty("os.name").toLowerCase();
+        if (os.contains("win")) {
+            appData = System.getenv("LOCALAPPDATA");
+        } else if (os.contains("mac")) {
+            appData = System.getProperty("user.home") + "/Library/Application Support";
+        } else {
+            appData = System.getProperty("user.home") + "/.local/share";
+        }
+        Path folderPath = Paths.get(appData, "Zyneon/NEXUS App");
+        try {
+            Files.createDirectories(folderPath);
+        } catch (Exception e) {
+            throw new RuntimeException(e.getMessage());
+        }
+        return Path.of(folderPath.toString().replace("\\", "/"));
     }
 
     private static void initNativeAppName() {

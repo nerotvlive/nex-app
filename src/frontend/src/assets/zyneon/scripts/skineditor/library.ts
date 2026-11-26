@@ -1,9 +1,9 @@
 import type {PartId, SkinModel} from "./types.ts";
 import {loadSkinPreview, toNexSkin, type SkinSource} from "./preview.ts";
-import {decodeImage} from "./png.ts";
+import {decodeImage, encodePng} from "./png.ts";
 import {isNexSkin, readNexSkin, writeNexSkin} from "./nexskin.ts";
 import {SkinDocument} from "./document.ts";
-import {base64ToBytes, createLibraryCharacter, deleteLibraryEntry, fetchPlayerSkin, hasSkinLibrary, type LibraryFile, type LibraryFolder, listSkinLibrary, openInSkinEditor, renameLibraryEntry, saveSkinFile, writeLibraryOutfit} from "./bridge.ts";
+import {base64ToBytes, type CapeChange, createLibraryCharacter, deleteLibraryEntry, fetchPlayerSkin, hasSkinLibrary, type LibraryFile, type LibraryFolder, listSkinLibrary, openInSkinEditor, renameLibraryEntry, saveSkinFile, uploadPlayerSkin, writeCharacterName, writeLibraryOutfit} from "./bridge.ts";
 
 const BUNDLED_PREFIX = 'bundled:';
 const LOOSE_ID = 'loose';
@@ -29,6 +29,7 @@ export interface SkinCharacter {
 }
 
 const fileBytes = new Map<string, Uint8Array>();
+const storedNames = new Map<string, string | null>();
 
 function fileName(source: string): string {
     return decodeURIComponent(source.split(/[\\/]/).pop() ?? source).replace(/\.(png|nexskin)$/i, '');
@@ -107,16 +108,18 @@ function folderTitle(folder: LibraryFolder): string | null {
     return title ? characterNameOf(title) : null;
 }
 
-export async function loadLibrary(bundled: string[], names: Record<string, string> = {}): Promise<SkinCharacter[]> {
+export async function loadLibrary(bundled: string[], names: Record<string, string> = {}, fallbackNames: Record<string, string> = {}): Promise<SkinCharacter[]> {
     const characters = groupBundledSkins(bundled);
     const byName = new Map(characters.map(character => [characterKey(character.name), character]));
     const library = await listSkinLibrary();
     fileBytes.clear();
+    storedNames.clear();
     for (const folder of library.characters) {
         const outfits = folder.outfits.map(fileOutfit);
         const uuid = uuidKey(folder.name);
         if (uuid) {
-            characters.push({id: folder.path, name: names[uuid] ?? folderTitle(folder) ?? folder.name, path: folder.path, bundled: false, loose: false, uuid, outfits});
+            storedNames.set(uuid, folder.displayName ?? null);
+            characters.push({id: folder.path, name: names[uuid] ?? folder.displayName ?? fallbackNames[uuid] ?? folderTitle(folder) ?? folder.name, path: folder.path, bundled: false, loose: false, uuid, outfits});
             continue;
         }
         const match = byName.get(characterKey(folder.name));
@@ -129,6 +132,17 @@ export async function loadLibrary(bundled: string[], names: Record<string, strin
     }
     if (library.loose.length) characters.push({id: LOOSE_ID, name: '', path: null, bundled: false, loose: true, uuid: null, outfits: library.loose.map(fileOutfit)});
     return characters;
+}
+
+export async function rememberCharacterNames(characters: SkinCharacter[], names: Record<string, string>, fallbackNames: Record<string, string> = {}): Promise<void> {
+    for (const character of characters) {
+        if (!character.uuid || !character.path || !storedNames.has(character.uuid)) continue;
+        const stored = storedNames.get(character.uuid) ?? null;
+        const name = names[character.uuid] ?? (stored ? null : fallbackNames[character.uuid]);
+        if (!name || name === stored) continue;
+        await writeCharacterName(uuidFolder(character.uuid), name);
+        storedNames.set(character.uuid, name);
+    }
 }
 
 export function canUseLibraryFiles(): boolean {
@@ -248,6 +262,16 @@ export async function applyPlayerSkin(characters: SkinCharacter[], skin: PlayerS
     if (character) character.outfits.unshift(live);
     else characters.unshift({id: LIVE_PREFIX + skin.uuid, name: skin.name, path: null, bundled: false, loose: false, uuid: skin.uuid, outfits: [live]});
     return id;
+}
+
+export async function wearOutfit(outfit: SkinOutfit, player: { name: string, uuid: string }, cape: CapeChange): Promise<{ skin: PlayerSkinState, capeId: string | null }> {
+    const key = uuidKey(player.uuid);
+    if (!key) throw new Error('Invalid UUID');
+    const preview = await loadSkinPreview(await outfitSource(outfit));
+    const png = encodePng(preview.composite, preview.layout.width, preview.layout.height);
+    const applied = await uploadPlayerSkin(png, preview.model, cape);
+    const bytes = await toNexSkin(png, player.name, preview.model);
+    return {skin: {name: player.name, uuid: key, texture: applied.skinUrl ? textureId(applied.skinUrl) : 'skin', bytes}, capeId: applied.capeId};
 }
 
 export async function savePlayerSkin(characters: SkinCharacter[], skin: PlayerSkinState): Promise<string> {
