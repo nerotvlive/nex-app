@@ -166,7 +166,8 @@
         "newCharacterName": "Neuer Charakter",
         "currentSkin": "Aktueller Skin",
         "current": "Aktuell",
-        "saveCurrentHint": "Aktuellen Skin in der Library speichern"
+        "saveCurrentHint": "Aktuellen Skin in der Library speichern",
+        "account": "Angemeldet"
       },
       "capes": {
         "title": "Umhänge",
@@ -210,7 +211,6 @@
       "language": {
         "select": "Sprache"
       },
-      "reset": "Einstellungen löschen & neu laden",
       "reload": "Neu laden",
       "restart": "Neu starten",
       "report": "Fehler melden"

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import '../assets/zyneon/css/settings.css';
-import {openExternal, WindowControls, ZyneonSettings} from "../assets/zyneon/scripts";
+import {reportIssue, WindowControls, ZyneonSettings} from "../assets/zyneon/scripts";
 import {onMounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
@@ -10,12 +10,6 @@ import ErrorReport from "./errors/ErrorReport.vue";
 const { t } = useI18n();
 
 const view = ref("general");
-
-const resetSettings = () => {
-  localStorage.clear();
-  WindowControls.reloadAll();
-  window.location.href = "/?intro=skip";
-}
 
 onMounted(()=>{
   ZyneonSettings.setMenuExpanded(localStorage.getItem("nexapp.neo.settings.view.menu") === "true");
@@ -55,17 +49,13 @@ onMounted(()=>{
       </template>
       <template #bottom>
         <div class="pt-2" @mousedown.stop>
-          <a class="zyn-btn compact" :class="view === 'report' ? 'active-alt' : ''" @click="openExternal('https://github.com/nerotvlive/nex-app/issues/new')">
+          <a class="zyn-btn compact" :class="view === 'report' ? 'active-alt' : ''" @click="reportIssue('','')">
             <i class="bi bi-bug"></i>
             <span class="grow">{{ t("pages.settings.report") }}</span>
           </a>
           <a class="zyn-btn compact" :class="view === 'setup' ? 'active-alt' : ''" @click="view = 'setup'">
             <i class="bi bi-wrench-adjustable"></i>
             <span class="grow">{{ t("menu.setup") }}</span>
-          </a>
-          <a class="zyn-btn compact hover-danger" @click="resetSettings">
-            <i class="bi bi-trash"></i>
-            <span class="grow">{{ t("pages.settings.reset") }}</span>
           </a>
           <div class="flex pt-2" style="margin-right: 0; border-top: 1px solid var(--zyn-ov-brighter-200);">
             <a class="zyn-btn compact" @click="WindowControls.reloadAll(); WindowControls.reload();">

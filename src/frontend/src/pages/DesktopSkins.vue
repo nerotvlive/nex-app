@@ -3,7 +3,7 @@ import SkinEditor from "../components/skineditor/SkinEditor.vue";
 import SkinViewer3D from "../components/skineditor/SkinViewer3D.vue";
 import SkinThumbnail from "../components/skineditor/SkinThumbnail.vue";
 import type {SkinCharacter, SkinOutfit, SkinSource} from "../assets/zyneon/scripts/skineditor";
-import {applyPlayerSkin, canUploadSkin, capeThumbnail, canUseLibraryFiles, fetchPlayerCapes, type PlayerCape, type PlayerSkinState, createCharacter, createOutfitFrom, deleteEntry, editOutfits, importOutfit, loadLibrary, loadPlayerSkin, openLibraryFolder, openSkinFile, openSkinFolder, outfitNameOf, outfitSource, rememberCharacterNames, renameEntry, renameOutfit, savePlayerSkin, uuidKey, wearOutfit} from "../assets/zyneon/scripts/skineditor";
+import {applyPlayerSkin, canUploadSkin, capeThumbnail, canUseLibraryFiles, fetchPlayerCapes, type PlayerCape, type PlayerSkinState, createCharacter, createOutfitFrom, deleteEntry, editOutfits, importOutfit, isLinkedOutfit, loadLibrary, loadPlayerSkin, openLibraryFolder, openSkinFile, openSkinFolder, outfitNameOf, outfitSource, outfitTarget, rememberCharacterNames, renameEntry, renameOutfit, savePlayerSkin, uuidKey, wearOutfit} from "../assets/zyneon/scripts/skineditor";
 import {computed, nextTick, onBeforeUnmount, onMounted, ref} from "vue";
 import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
 import {useI18n} from "vue-i18n";
@@ -49,7 +49,8 @@ const confirmDelete = ref<{ path: string, name: string, character: boolean } | n
 const account = ref<{ uuid: string, name: string } | null>(null);
 const accountNames = ref<Record<string, string>>({});
 const playerKey = computed(() => account.value ? uuidKey(account.value.uuid) : null);
-const playerSkin = ref<PlayerSkinState | null>(null);
+const accountSkins = ref<Record<string, PlayerSkinState>>({});
+const playerSkin = computed(() => playerKey.value ? accountSkins.value[playerKey.value] ?? null : null);
 const currentOutfitId = ref<string | null>(null);
 const capes = ref<PlayerCape[]>([]);
 const capeImages = ref<Record<string, string>>({});
@@ -62,9 +63,10 @@ const libraryFiles = canUseLibraryFiles();
 const selectedCharacter = computed(() => characters.value.find(character => character.id === selectedCharacterId.value) ?? null);
 const selectedOutfit = computed(() => selectedCharacter.value?.outfits.find(outfit => outfit.id === selectedOutfitId.value) ?? null);
 const isPlayer = (character: SkinCharacter | null) => !!character && !!playerKey.value && character.uuid === playerKey.value;
-const libraryNames = (): Record<string, string> => playerKey.value && playerSkin.value ? {[playerKey.value]: playerSkin.value.name} : {};
+const isAccount = (character: SkinCharacter | null) => !!character?.uuid && !isPlayer(character) && !!accountNames.value[character.uuid];
+const libraryNames = (): Record<string, string> => Object.fromEntries(Object.values(accountSkins.value).map(skin => [skin.uuid, skin.name]));
 const fallbackNames = (): Record<string, string> => playerKey.value && account.value ? {...accountNames.value, [playerKey.value]: account.value.name} : accountNames.value;
-const canApply = computed(() => !!account.value && !!selectedOutfit.value && !applying.value && canUploadSkin() && !(selectedOutfit.value.id === currentOutfitId.value && (!capes.value.length || selectedCapeId.value === activeCapeId.value)));
+const canApply = computed(() => !!account.value && !!selectedOutfit.value && !applying.value && canUploadSkin() && !(outfitTarget(selectedOutfit.value) === currentOutfitId.value && (!capes.value.length || selectedCapeId.value === activeCapeId.value)));
 const viewerCape = computed(() => capes.value.find(cape => cape.id === selectedCapeId.value)?.bytes ?? null);
 const capeName = (cape: PlayerCape) => cape.alias ?? t("pages.skins.capes.current");
 const characterName = (character: SkinCharacter) => character.loose ? t("pages.skins.library.loose") : character.name;
@@ -85,6 +87,9 @@ const reload = async (characterId: string | null = selectedCharacterId.value, ou
   const names = libraryNames(), otherNames = fallbackNames();
   const library = await loadLibrary(bundledSkins, names, otherNames);
   void rememberCharacterNames(library, names, otherNames).catch(cause => console.warn('[Skins] Could not remember the account name', cause));
+  for (const skin of Object.values(accountSkins.value)) {
+    if (skin !== playerSkin.value) await applyPlayerSkin(library, skin, t("pages.skins.library.currentSkin"));
+  }
   currentOutfitId.value = playerSkin.value ? await applyPlayerSkin(library, playerSkin.value, t("pages.skins.library.currentSkin")) : null;
   characters.value = library;
   const fallback = characters.value.find(entry => entry.outfits.some(outfit => outfit.source === defaultSkin));
@@ -190,18 +195,26 @@ const onConfirmKey = (event: KeyboardEvent) => {
 };
 
 const selectCurrent = () => {
+  const own = characters.value.find(entry => isPlayer(entry));
+  const linked = own?.outfits.find(outfit => outfitTarget(outfit) === currentOutfitId.value);
+  if (own && linked) return selectCharacter(own, linked);
   const character = characters.value.find(entry => entry.outfits.some(outfit => outfit.id === currentOutfitId.value));
   if (character) selectCharacter(character, character.outfits.find(outfit => outfit.id === currentOutfitId.value) ?? null);
 };
 
-const loadPlayer = () => run(async () => {
-  const player = account.value;
-  if (!player) return;
-  const skin = await loadPlayerSkin(player.name, player.uuid);
-  if (!skin || account.value !== player) return;
-  playerSkin.value = skin;
+let accountLoad = 0;
+const loadAccountSkins = (select: boolean) => run(async () => {
+  const load = ++accountLoad;
+  const players = Object.entries(accountNames.value).map(([uuid, name]) => ({uuid, name}));
+  if (account.value && !players.some(player => player.uuid === playerKey.value)) players.push(account.value);
+  const skins = await Promise.all(players.map(player => loadPlayerSkin(player.name, player.uuid).catch(cause => {
+    console.warn('[Skins] Could not load the skin of ' + player.name, cause);
+    return null;
+  })));
+  if (load !== accountLoad) return;
+  accountSkins.value = Object.fromEntries(skins.filter(skin => !!skin).map(skin => [skin.uuid, skin]));
   await reload();
-  selectCurrent();
+  if (select) selectCurrent();
 });
 
 const applySelected = () => run(async () => {
@@ -213,7 +226,7 @@ const applySelected = () => run(async () => {
     const cape = !capes.value.length ? {mode: 'keep' as const} : selectedCapeId.value ? {mode: 'set' as const, id: selectedCapeId.value} : {mode: 'hide' as const};
     const result = await wearOutfit(outfit, player, cape);
     if (account.value !== player) return;
-    playerSkin.value = result.skin;
+    accountSkins.value = {...accountSkins.value, [result.skin.uuid]: result.skin};
     if (capes.value.length) {
       activeCapeId.value = result.capeId;
       for (const entry of capes.value) entry.active = entry.id === result.capeId;
@@ -224,9 +237,10 @@ const applySelected = () => run(async () => {
   }
 });
 
-const savePlayer = () => run(async () => {
-  if (!playerSkin.value) return;
-  await reload(null, await savePlayerSkin(characters.value, playerSkin.value));
+const savePlayer = (outfit: SkinOutfit) => run(async () => {
+  const skin = Object.values(accountSkins.value).find(entry => outfit.id.startsWith('live:' + entry.uuid + ':'));
+  if (!skin) return;
+  await reload(null, await savePlayerSkin(characters.value, skin));
 });
 
 const selectCape = (id: string | null) => {
@@ -267,16 +281,18 @@ const refreshAccount = async () => {
       const key = uuidKey(id);
       if (key && name) names[key] = name;
     }
+    const accountsChanged = JSON.stringify(Object.entries(names).sort()) !== JSON.stringify(Object.entries(accountNames.value).sort());
     accountNames.value = names;
     const active = status.authenticated && status.active?.uuid && status.active?.username && uuidKey(status.active.uuid) ? {uuid: status.active.uuid, name: status.active.username} : null;
-    if (active?.uuid === account.value?.uuid && active?.name === account.value?.name) return;
+    if (active?.uuid === account.value?.uuid && active?.name === account.value?.name) {
+      if (accountsChanged) await loadAccountSkins(false);
+      return;
+    }
     account.value = active;
-    playerSkin.value = null;
     capes.value = [];
     selectedCapeId.value = null;
     activeCapeId.value = null;
-    await run(() => reload());
-    await Promise.all([loadPlayer(), loadCapes()]);
+    await Promise.all([loadAccountSkins(true), loadCapes()]);
   } catch (cause) {
     console.warn('[Skins] Could not check the account', cause);
   } finally {
@@ -360,6 +376,7 @@ onBeforeUnmount(() => {
           <h2 v-else :title="selectedCharacter.bundled || selectedCharacter.loose || selectedCharacter.uuid ? '' : t('pages.skins.library.renameHint')" @dblclick="!selectedCharacter.bundled && !selectedCharacter.loose && !selectedCharacter.uuid && startRename(selectedCharacter.path, selectedCharacter.name)">{{ characterName(selectedCharacter) }}</h2>
           <span v-if="selectedCharacter.bundled" class="skins-badge">{{ t("pages.skins.library.example") }}</span>
           <span v-if="isPlayer(selectedCharacter)" class="skins-badge">{{ t("pages.skins.library.player") }}</span>
+          <span v-else-if="isAccount(selectedCharacter)" class="skins-badge">{{ t("pages.skins.library.account") }}</span>
           <div class="grow"></div>
           <template v-if="!selectedCharacter.bundled">
             <button v-if="selectedCharacter.outfits.some(outfit => outfit.path)" class="zyn-btn compact darker" :title="t('pages.skins.library.editCharacterHint')" @click="editOutfits(selectedCharacter.outfits)"><i class="bi bi-pencil"></i><span>{{ t("pages.skins.library.edit") }}</span></button>
@@ -370,11 +387,11 @@ onBeforeUnmount(() => {
         <div class="skins-outfits">
           <div v-for="outfit in selectedCharacter.outfits" :key="outfit.id" class="skins-outfit" :class="{'active': outfit.id === selectedOutfitId, 'live': outfit.live}" @click="selectOutfit(outfit)">
             <SkinThumbnail :outfit="outfit"/>
-            <span v-if="outfit.id === currentOutfitId && !outfit.live" class="skins-badge skins-outfit-current">{{ t("pages.skins.library.current") }}</span>
+            <span v-if="(outfit.id === currentOutfitId && !outfit.live) || isLinkedOutfit(outfit)" class="skins-badge skins-outfit-current">{{ t("pages.skins.library.current") }}</span>
             <input v-if="renaming && renaming.path === outfit.path" v-model="renaming.value" class="skins-rename" spellcheck="false" @click.stop @keydown.enter="commitRename" @keydown.escape="renaming = null" @blur="commitRename">
             <span v-else class="skins-outfit-name" :title="outfit.bundled || outfit.live ? outfit.name : t('pages.skins.library.renameHint')" @dblclick.stop="!outfit.bundled && !outfit.live && startRename(outfit.path, outfit.name)">{{ outfit.name }}</span>
             <div v-if="outfit.live && libraryFiles" class="skins-outfit-actions">
-              <button :title="t('pages.skins.library.saveCurrentHint')" @click.stop="savePlayer"><i class="bi bi-floppy"></i></button>
+              <button :title="t('pages.skins.library.saveCurrentHint')" @click.stop="savePlayer(outfit)"><i class="bi bi-floppy"></i></button>
             </div>
             <div v-else-if="!outfit.bundled && !outfit.live" class="skins-outfit-actions">
               <button :title="t('pages.skins.library.edit')" @click.stop="editOutfits([outfit])"><i class="bi bi-pencil"></i></button>
@@ -407,6 +424,7 @@ onBeforeUnmount(() => {
             <div class="skins-meta">
               <span>{{ t("pages.skins.library.outfitCount", {count: character.outfits.length}, character.outfits.length) }}</span>
               <span v-if="isPlayer(character)" class="skins-badge">{{ t("pages.skins.library.player") }}</span>
+              <span v-else-if="isAccount(character)" class="skins-badge">{{ t("pages.skins.library.account") }}</span>
             </div>
           </button>
         </div>

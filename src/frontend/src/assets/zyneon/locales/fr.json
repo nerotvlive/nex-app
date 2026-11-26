@@ -166,7 +166,8 @@
         "newCharacterName": "Nouveau personnage",
         "currentSkin": "Skin actuel",
         "current": "Actuel",
-        "saveCurrentHint": "Enregistrer le skin actuel dans la bibliothèque"
+        "saveCurrentHint": "Enregistrer le skin actuel dans la bibliothèque",
+        "account": "Connecté"
       },
       "capes": {
         "title": "Capes",
@@ -210,7 +211,6 @@
       "language": {
         "select": "Langue"
       },
-      "reset": "Réinitialiser tous les paramètres & recharger",
       "reload": "Recharger",
       "restart": "Redémarrer",
       "report": "Signaler un problème"

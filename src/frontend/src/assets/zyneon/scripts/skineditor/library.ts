@@ -8,6 +8,7 @@ import {base64ToBytes, type CapeChange, createLibraryCharacter, deleteLibraryEnt
 const BUNDLED_PREFIX = 'bundled:';
 const LOOSE_ID = 'loose';
 const LIVE_PREFIX = 'live:';
+const LINK_PREFIX = 'link:';
 
 export interface SkinOutfit {
     id: string;
@@ -150,8 +151,8 @@ export function canUseLibraryFiles(): boolean {
 }
 
 export async function outfitSource(outfit: SkinOutfit): Promise<SkinSource> {
-    if (outfit.bundled) return outfit.source;
-    const bytes = fileBytes.get(outfit.id);
+    const bytes = fileBytes.get(outfit.source);
+    if (outfit.bundled && !bytes) return outfit.source;
     if (!bytes) throw new Error('The skin file could not be read');
     return bytes;
 }
@@ -247,21 +248,39 @@ function outfitFingerprint(outfit: SkinOutfit): Promise<string> {
     return value;
 }
 
-export async function applyPlayerSkin(characters: SkinCharacter[], skin: PlayerSkinState, liveName: string): Promise<string> {
-    const target = await fingerprint(skin.bytes);
+export function isLinkedOutfit(outfit: SkinOutfit): boolean {
+    return outfit.id.startsWith(LINK_PREFIX);
+}
+
+export function outfitTarget(outfit: SkinOutfit): string {
+    return isLinkedOutfit(outfit) ? outfit.id.slice(LINK_PREFIX.length + 33) : outfit.id;
+}
+
+async function findOutfit(characters: SkinCharacter[], target: string): Promise<SkinOutfit | null> {
     for (const character of characters) {
         for (const outfit of character.outfits) {
-            if (outfit.live) continue;
-            if (await outfitFingerprint(outfit).catch(() => null) === target) return outfit.id;
+            if (outfit.live || isLinkedOutfit(outfit)) continue;
+            if (await outfitFingerprint(outfit).catch(() => null) === target) return outfit;
         }
     }
-    const id = LIVE_PREFIX + skin.uuid + ':' + skin.texture;
-    fileBytes.set(id, skin.bytes);
-    const live: SkinOutfit = {id, name: liveName, source: id, path: null, bundled: false, live: true};
+    return null;
+}
+
+export async function applyPlayerSkin(characters: SkinCharacter[], skin: PlayerSkinState, liveName: string): Promise<string> {
     const character = characters.find(entry => entry.uuid === skin.uuid);
-    if (character) character.outfits.unshift(live);
-    else characters.unshift({id: LIVE_PREFIX + skin.uuid, name: skin.name, path: null, bundled: false, loose: false, uuid: skin.uuid, outfits: [live]});
-    return id;
+    const match = await findOutfit(characters, await fingerprint(skin.bytes));
+    if (match && character?.outfits.includes(match)) return match.id;
+    let outfit: SkinOutfit;
+    if (match) {
+        outfit = {...match, id: LINK_PREFIX + skin.uuid + ':' + match.id, path: null, bundled: true, live: false};
+    } else {
+        const id = LIVE_PREFIX + skin.uuid + ':' + skin.texture;
+        fileBytes.set(id, skin.bytes);
+        outfit = {id, name: liveName, source: id, path: null, bundled: false, live: true};
+    }
+    if (character) character.outfits.unshift(outfit);
+    else characters.unshift({id: LIVE_PREFIX + skin.uuid, name: skin.name, path: null, bundled: false, loose: false, uuid: skin.uuid, outfits: [outfit]});
+    return match?.id ?? outfit.id;
 }
 
 export async function wearOutfit(outfit: SkinOutfit, player: { name: string, uuid: string }, cape: CapeChange): Promise<{ skin: PlayerSkinState, capeId: string | null }> {

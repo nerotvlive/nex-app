@@ -166,7 +166,8 @@
         "newCharacterName": "New character",
         "currentSkin": "Current skin",
         "current": "Current",
-        "saveCurrentHint": "Save your current skin to the library"
+        "saveCurrentHint": "Save your current skin to the library",
+        "account": "Signed in"
       },
       "capes": {
         "title": "Capes",
@@ -236,7 +237,6 @@
       "language": {
         "select": "Language"
       },
-      "reset": "Reset all settings & reload",
       "reload": "Reload",
       "restart": "Restart",
       "report": "Report error"
