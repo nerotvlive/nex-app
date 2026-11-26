@@ -77,6 +77,20 @@ const matches = (character: SkinCharacter) => {
 const bundledCharacters = computed(() => characters.value.filter(character => character.bundled && matches(character)));
 const savedCharacters = computed(() => characters.value.filter(character => !character.bundled && matches(character)));
 
+const startMarquee = (event: MouseEvent) => {
+  const element = (event.currentTarget as HTMLElement).querySelector<HTMLElement>('.skins-marquee');
+  if (!element) return;
+  const shift = element.scrollWidth - element.clientWidth;
+  if (shift <= 0) return;
+  element.style.setProperty('--marquee-shift', -shift + 'px');
+  element.style.setProperty('--marquee-duration', Math.max(2, shift / 25 + 1.5) + 's');
+  element.classList.add('scrolling');
+};
+
+const stopMarquee = (event: MouseEvent) => {
+  (event.currentTarget as HTMLElement).querySelector('.skins-marquee')?.classList.remove('scrolling');
+};
+
 const report = (cause: unknown) => {
   console.error('[Skins]', cause);
   error.value = String((cause as Error)?.message ?? cause);
@@ -385,11 +399,11 @@ onBeforeUnmount(() => {
           </template>
         </header>
         <div class="skins-outfits">
-          <div v-for="outfit in selectedCharacter.outfits" :key="outfit.id" class="skins-outfit" :class="{'active': outfit.id === selectedOutfitId, 'live': outfit.live}" @click="selectOutfit(outfit)">
+          <div v-for="outfit in selectedCharacter.outfits" :key="outfit.id" class="skins-outfit" :class="{'active': outfit.id === selectedOutfitId, 'live': outfit.live}" @click="selectOutfit(outfit)" @mouseenter="startMarquee" @mouseleave="stopMarquee">
             <SkinThumbnail :outfit="outfit"/>
             <span v-if="(outfit.id === currentOutfitId && !outfit.live) || isLinkedOutfit(outfit)" class="skins-badge skins-outfit-current">{{ t("pages.skins.library.current") }}</span>
             <input v-if="renaming && renaming.path === outfit.path" v-model="renaming.value" class="skins-rename" spellcheck="false" @click.stop @keydown.enter="commitRename" @keydown.escape="renaming = null" @blur="commitRename">
-            <span v-else class="skins-outfit-name" :title="outfit.bundled || outfit.live ? outfit.name : t('pages.skins.library.renameHint')" @dblclick.stop="!outfit.bundled && !outfit.live && startRename(outfit.path, outfit.name)">{{ outfit.name }}</span>
+            <span v-else class="skins-outfit-name skins-marquee" :title="outfit.bundled || outfit.live ? outfit.name : t('pages.skins.library.renameHint')" @dblclick.stop="!outfit.bundled && !outfit.live && startRename(outfit.path, outfit.name)"><span>{{ outfit.name }}</span></span>
             <div v-if="outfit.live && libraryFiles" class="skins-outfit-actions">
               <button :title="t('pages.skins.library.saveCurrentHint')" @click.stop="savePlayer(outfit)"><i class="bi bi-floppy"></i></button>
             </div>
@@ -418,9 +432,9 @@ onBeforeUnmount(() => {
           <span class="skins-count">{{ group.characters.length }}</span>
         </header>
         <div v-if="group.characters.length" class="skins-grid">
-          <button v-for="character in group.characters" :key="character.id" class="skins-character" :class="{'active': character.id === selectedCharacterId}" @click="selectCharacter(character)">
+          <button v-for="character in group.characters" :key="character.id" class="skins-character" :class="{'active': character.id === selectedCharacterId}" @click="selectCharacter(character)" @mouseenter="startMarquee" @mouseleave="stopMarquee">
             <SkinThumbnail :outfit="character.outfits[0] ?? null"/>
-            <strong class="truncate">{{ characterName(character) }}</strong>
+            <strong class="skins-marquee"><span>{{ characterName(character) }}</span></strong>
             <div class="skins-meta">
               <span>{{ t("pages.skins.library.outfitCount", {count: character.outfits.length}, character.outfits.length) }}</span>
               <span v-if="isPlayer(character)" class="skins-badge">{{ t("pages.skins.library.player") }}</span>
@@ -645,6 +659,7 @@ onBeforeUnmount(() => {
 
 .skins-outfit, .skins-character {
   position: relative;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -693,11 +708,37 @@ onBeforeUnmount(() => {
   left: 0.3rem;
 }
 
-.skins-outfit-name {
+.skins-marquee {
+  display: block;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+
+  &.scrolling {
+    text-overflow: clip;
+
+    > span {
+      display: inline-block;
+      animation: skins-marquee var(--marquee-duration) ease-in-out infinite alternate;
+    }
+  }
+}
+
+@keyframes skins-marquee {
+  0%, 15% {
+    transform: translateX(0);
+  }
+
+  85%, 100% {
+    transform: translateX(var(--marquee-shift));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skins-marquee.scrolling > span {
+    animation: none;
+  }
 }
 
 .skins-outfit-actions {
@@ -772,7 +813,7 @@ onBeforeUnmount(() => {
 
 .skins-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, 8.5rem);
   gap: 0.75rem;
 }
 
@@ -793,7 +834,9 @@ onBeforeUnmount(() => {
 
 .skins-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 0.35rem;
 }
 

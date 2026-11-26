@@ -33,6 +33,7 @@ public class Main {
         Main.args = args;
         String[] launchArgs = args.clone();
         resolveArgs();
+        initLinuxRendering();
         if(!InstanceManager.claim(port, launchArgs)) {
             return;
         }
@@ -162,6 +163,27 @@ public class Main {
             throw new RuntimeException(e.getMessage());
         }
         return Path.of(folderPath.toString().replace("\\", "/"));
+    }
+
+    private static void initLinuxRendering() {
+        if (!System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("linux")) return;
+        String session = System.getenv("XDG_SESSION_TYPE");
+        if (System.getenv("WAYLAND_DISPLAY") == null && !"wayland".equalsIgnoreCase(session)) return;
+        try {
+            MethodHandle setenv = Linker.nativeLinker().downcallHandle(
+                    Linker.nativeLinker().defaultLookup().find("setenv").orElseThrow(),
+                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_INT)
+            );
+            try (Arena arena = Arena.ofConfined()) {
+                int result = (int) setenv.invokeExact(arena.allocateFrom("WEBKIT_DISABLE_DMABUF_RENDERER"), arena.allocateFrom("1"), 0);
+                if (Files.isDirectory(Path.of("/proc/driver/nvidia"))) {
+                    result |= (int) setenv.invokeExact(arena.allocateFrom("__NV_DISABLE_EXPLICIT_SYNC"), arena.allocateFrom("1"), 0);
+                }
+                if (result != 0) System.err.println("Failed to set WebKit rendering environment");
+            }
+        } catch (Throwable e) {
+            System.err.println("Failed to initialize Linux rendering: " + e.getMessage());
+        }
     }
 
     private static void initNativeAppName() {

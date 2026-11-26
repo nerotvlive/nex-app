@@ -67,6 +67,8 @@ export class SkinRenderer3D {
     private readonly model = new Group();
     private readonly hoverLine: LineLoop;
     private readonly resizeObserver: ResizeObserver;
+    private readonly visibilityObserver: IntersectionObserver;
+    private visible = true;
 
     private layout: SkinLayout | null = null;
     private texture: DataTexture | null = null;
@@ -135,6 +137,11 @@ export class SkinRenderer3D {
 
         this.resizeObserver = new ResizeObserver(() => this.resize());
         this.resizeObserver.observe(container);
+        this.visibilityObserver = new IntersectionObserver(entries => {
+            this.visible = entries.some(entry => entry.isIntersecting);
+            if (this.visible) this.startAnimation();
+        });
+        this.visibilityObserver.observe(this.canvas);
         this.resize();
     }
 
@@ -275,13 +282,7 @@ export class SkinRenderer3D {
         this.animationFrame = 0;
         if (pose === 'walk' || pose === 'idle') {
             this.animationStart = performance.now();
-            const tick = () => {
-                if (this.disposed || this.pose !== pose) return;
-                this.applyPose((performance.now() - this.animationStart) / 1000);
-                this.renderer.render(this.scene, this.camera);
-                this.animationFrame = requestAnimationFrame(tick);
-            };
-            this.animationFrame = requestAnimationFrame(tick);
+            this.startAnimation();
         } else {
             this.applyPose(0);
             this.requestRender();
@@ -590,6 +591,19 @@ export class SkinRenderer3D {
         this.requestRender();
     }
 
+    private startAnimation() {
+        if (this.animationFrame || this.disposed || (this.pose !== 'walk' && this.pose !== 'idle')) return;
+        const pose = this.pose;
+        const tick = () => {
+            this.animationFrame = 0;
+            if (this.disposed || this.pose !== pose || !this.visible) return;
+            this.applyPose((performance.now() - this.animationStart) / 1000);
+            this.renderer.render(this.scene, this.camera);
+            this.animationFrame = requestAnimationFrame(tick);
+        };
+        this.animationFrame = requestAnimationFrame(tick);
+    }
+
     requestRender() {
         if (this.renderQueued || this.disposed) return;
         this.renderQueued = true;
@@ -607,6 +621,7 @@ export class SkinRenderer3D {
         this.voxelMaterial.dispose();
         this.hiddenMaterial.dispose();
         this.resizeObserver.disconnect();
+        this.visibilityObserver.disconnect();
         this.controls.dispose();
         for (const mesh of this.meshes) mesh.geometry.dispose();
         this.hoverLine.geometry.dispose();
