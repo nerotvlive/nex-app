@@ -110,7 +110,8 @@
       "title": "Skins",
       "menu": {
         "inlineEditor": "Editor",
-        "openEditor": "Ouvrir l'éditeur"
+        "openEditor": "Ouvrir l'éditeur",
+        "use": "Appliquer le skin"
       },
       "viewer": {
         "pose": {

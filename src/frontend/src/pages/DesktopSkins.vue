@@ -269,6 +269,10 @@ onBeforeUnmount(() => {
       </template>
       <template #bottom>
         <div class="pt-2" @mousedown.stop>
+          <a class="zyn-btn compact accent disabled" @click="WindowControls.openSecondaryFrame('/skineditor')">
+            <i class="bi bi-luggage"></i>
+            <span class="grow">{{ t("pages.skins.menu.use") }}</span>
+          </a>
           <div class="flex pt-2" style="margin-right: 0; border-top: 1px solid var(--zyn-ov-brighter-200);">
             <a class="zyn-btn compact" @click="WindowControls.openSecondaryFrame('/skineditor')">
               <i class="bi bi-palette"></i>
