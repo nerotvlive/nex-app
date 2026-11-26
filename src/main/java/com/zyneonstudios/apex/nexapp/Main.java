@@ -4,6 +4,8 @@ import com.zyneonstudios.apex.nexapp.main.InstanceManager;
 import com.zyneonstudios.apex.nexapp.main.LaunchRequest;
 import com.zyneonstudios.apex.nexapp.main.NEXApp;
 import com.zyneonstudios.apex.nexapp.window.SkinEditorBridge;
+import com.zyneonstudios.apex.nexapp.window.SplashWindow;
+import com.zyneonstudios.apex.nexapp.window.WebviewWindow;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
@@ -30,6 +32,7 @@ public class Main {
     private static String mode = "";
 
     static void main(String[] args) {
+        handleSplash(false);
         Main.args = args;
         String[] launchArgs = args.clone();
         resolveArgs();
@@ -51,6 +54,25 @@ public class Main {
         springApp.run(args);
         nexApp.setStartMode(mode);
         nexApp.launch();
+        handleSplash(true);
+    }
+
+    private static SplashWindow splashWindow = null;
+    private static void handleSplash(boolean close) {
+        try {
+            if(close && splashWindow != null) {
+                splashWindow.close();
+                splashWindow = null;
+            } else {
+                if(splashWindow != null) {
+                    handleSplash(true);
+                }
+                splashWindow = new SplashWindow();
+                splashWindow.show();
+            }
+        } catch (Exception e) {
+            System.err.println("Failed to handle splash (close: " + close + "): " + e.getMessage());
+        }
     }
 
     public static void stop(int exitCode) {

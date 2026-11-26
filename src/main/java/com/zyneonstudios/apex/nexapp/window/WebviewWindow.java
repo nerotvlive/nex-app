@@ -98,7 +98,7 @@ public class WebviewWindow {
 
                     initWindowControls();
                     initBindings();
-                    initIcon();
+                    initIcon(this.webview);
 
                     registerPageLoadEvent(new PageLoadEvent() {
                         @Override
@@ -143,16 +143,16 @@ public class WebviewWindow {
         }
     }
 
-    private void initIcon() {
+    public static void initIcon(Webview webview) {
         try {
-            var iconStream = getClass().getResourceAsStream("/icon.ico");
+            var iconStream = WebviewWindow.class.getResourceAsStream("/icon.ico");
             if (iconStream != null) {
                 Path tempIcon = Files.createTempFile("icon", ".ico");
                 tempIcon.toFile().deleteOnExit();
                 try (iconStream) {
                     Files.copy(iconStream, tempIcon, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                 }
-                this.webview.setIcon(tempIcon);
+                webview.setIcon(tempIcon);
             }
         } catch (IOException e) {
             if(System.getProperty("os.name").toLowerCase().contains("windows")) {
