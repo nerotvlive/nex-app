@@ -36,6 +36,7 @@ public class Main {
         resolveArgs();
         initLinuxRendering();
         if(!InstanceManager.claim(port, launchArgs)) {
+            handleSplash(true);
             return;
         }
         LaunchRequest launchRequest = LaunchRequest.parse(launchArgs, Path.of("").toAbsolutePath());
@@ -74,6 +75,7 @@ public class Main {
     }
 
     public static void stop(int exitCode) {
+        handleSplash(true);
         if(shutdown) return;
         shutdown = true;
         if(nexApp!=null) {
