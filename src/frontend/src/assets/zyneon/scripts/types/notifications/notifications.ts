@@ -48,7 +48,7 @@ export async function getNotificationData(): Promise<NotificationData> {
 async function fetchNotificationData(): Promise<NotificationData> {
     let notificationData_: NotificationData = dummyNotificationData;
     try {
-        const response = await fetch('api/notifications');
+        const response = await fetch('api/notifications/fetch');
         if (!response.ok) throw new Error('Could not establish connection to the metadata server');
         notificationData_ = await response.json();
     } catch (error) {

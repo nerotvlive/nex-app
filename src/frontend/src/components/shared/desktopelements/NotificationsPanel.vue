@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import CardStructured from "./CardStructured.vue";
 import { useI18n } from "vue-i18n";
-import { getNotifications, type NotificationData, type NotificationItem, useLang } from "../../../assets/zyneon/scripts";
+import {
+  getNotifications,
+  type NotificationData,
+  type NotificationItem,
+  useLang
+} from "../../../assets/zyneon/scripts";
 import { computed, ref } from "vue";
 
 const { t } = useI18n();

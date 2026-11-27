@@ -24,7 +24,7 @@ public class NotificationController {
 
     @GetMapping({"","/"})
     public ObjectNode getNotifications() {
-        return notificationsRoot;
+        return getNotificationsRoot();
     }
 
     @GetMapping({"/fetch","/fetch/"})
@@ -117,7 +117,7 @@ public class NotificationController {
         return warning;
     }
 
-    private static ObjectNode dummyMessage() {
+    private static ObjectNode dummyNotification() {
         ObjectNode warning = ApiController.getObjectMapper().createObjectNode();
         long timestamp = System.currentTimeMillis();
         warning.put("header", "Dummy notification");
