@@ -17,7 +17,6 @@ const dismissedIds = ref<Set<string>>(loadDismissedIds());
 
 interface NotificationCategory {
   key: keyof Pick<NotificationData, "errors" | "warnings" | "announcements" | "news">;
-  label: string;
   items: NotificationItem[];
 }
 
@@ -70,7 +69,7 @@ function normalizeItems(items: NotificationItem[] = []): NotificationItem[] {
 
 function formatTimestamp(timestamp: string | number): string {
   if (timestamp === "now") {
-    return "now";
+    return Date.now().toString();
   }
 
   const millis = typeof timestamp === "number" ? timestamp : Number(timestamp);
@@ -98,10 +97,10 @@ function styleCard(key: NotificationCategory["key"] | string): string {
 }
 
 const categories = computed<NotificationCategory[]>(() => [
-  { key: "errors", label: "Errors", items: normalizeItems(notifications.value.errors) },
-  { key: "warnings", label: "Warnings", items: normalizeItems(notifications.value.warnings) },
-  { key: "announcements", label: "Announcements", items: normalizeItems(notifications.value.announcements) },
-  { key: "news", label: "News", items: normalizeItems(notifications.value.news) },
+  { key: "errors", items: normalizeItems(notifications.value.errors) },
+  { key: "warnings", items: normalizeItems(notifications.value.warnings) },
+  { key: "announcements", items: normalizeItems(notifications.value.announcements) },
+  { key: "news", items: normalizeItems(notifications.value.news) },
 ]);
 
 const hasAnyNotifications = computed(() =>
@@ -118,8 +117,8 @@ const hasAnyNotifications = computed(() =>
       <div v-if="hasAnyNotifications" class="flex flex-col gap-4">
         <template v-for="category in categories" :key="category.key">
           <section v-if="category.items.length > 0" class="flex flex-col gap-2">
-            <h3 class="text-sm font-semibold uppercase tracking-wide">
-              {{ category.label }}
+            <h3 class="text-sm font-semibold tracking-wide">
+              {{ t("panels.notifications."+category.key) }}
             </h3>
             <CardStructured :background-override="styleCard(category.key)" v-for="(item, index) in category.items" :key="item.id || `${category.key}-${index}-${item.header}`" class="text-sm">
               <template #header>

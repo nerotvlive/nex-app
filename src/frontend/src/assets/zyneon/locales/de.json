@@ -715,5 +715,27 @@
         "voxel": "Overlay als 3D-Voxel anzeigen"
       }
     }
+  },
+  "panels": {
+    "notifications": {
+      "errors": "Fehler",
+      "warnings": "Warnungen",
+      "announcements": "Ankündigungen",
+      "news": "Neuigkeiten",
+      "connecting": {
+        "title": "Verbindungsaufbau...",
+        "text": "Bitte warte während die App mit dem Notification-Daten-Server verbunden wird...",
+        "footer": "Dies kann ein paar Sekunden dauern."
+      },
+      "devMode": {
+        "title": "Entwicklungsmodus aktiv",
+        "text": "Du nutzt den Entwicklungsmodus der Anwendung. Dieser ist nicht für normale Nutzung vorgesehen - sei vorsichtig.",
+        "footer": "Neustart ohne Debug-Flag um zu ihn deaktivieren."
+      },
+      "unstableBuild": {
+        "title": "Instabiler NEX App build",
+        "text": "Du nutzt eine instabile Version der Anwendung. Melde bitte alle Fehler die du entdeckst und erwarte Instabilität sowie Bugs."
+      }
+    }
   }
 }

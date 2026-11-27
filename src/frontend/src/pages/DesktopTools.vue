@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import '../assets/zyneon/css/tools.css';
 import {onMounted, ref} from "vue";
-import {WindowControls, ZyneonSettings} from "../assets/zyneon/scripts";
+import {getAuthStatus, WindowControls, ZyneonSettings} from "../assets/zyneon/scripts";
 import {useI18n} from "vue-i18n";
 import CardStructured from "../components/shared/desktopelements/CardStructured.vue";
 const { t } = useI18n();
@@ -13,13 +13,13 @@ const launchSecondary = () => {
   WindowControls.openSecondaryFrame(path);
 }
 
+const authenticated = ref(getAuthStatus().authenticated);
+
 onMounted(()=>{
   ZyneonSettings.setMenuExpanded(localStorage.getItem("nexapp.neo.settings.view.menu") === "true");
   if (secondarySelect.value) {
     secondarySelect.value.value = "/settings";
   }
-  window.isAuthenticated = ZyneonSettings.isAuthenticated;
-  window.setAuthenticated = ZyneonSettings.setAuthenticated;
 })
 </script>
 
@@ -93,28 +93,28 @@ onMounted(()=>{
           </div>
         </template>
       </CardStructured>
-      <CardStructured v-if="!ZyneonSettings.isAuthenticated()" background="var(--zyn-ov-brighter-100)" border="1px solid var(--zyn-ov-brighter-200)">
+      <CardStructured v-if="!authenticated" background="var(--zyn-ov-brighter-100)" border="1px solid var(--zyn-ov-brighter-200)">
         <template #header>
           <strong class="text-white">{{ t('pages.tools.authentication.title') }}</strong>
         </template>
         <template #content>
-          <span v-if="!ZyneonSettings.isAuthenticated()">{{ t('pages.tools.authentication.description') }}<br></span>
+          <span v-if="!authenticated">{{ t('pages.tools.authentication.description') }}<br></span>
         </template>
         <template #footer>
           <div class="flex flex-wrap gap-2 mb-1 h-full flex-1 items-end">
-            <a v-if="!ZyneonSettings.isAuthenticated()" class="zyn-btn compact">
+            <a v-if="!authenticated" class="zyn-btn compact">
               <i class="bi bi-microsoft"/>
               {{ t('pages.tools.authentication.login') }}
             </a>
           </div>
         </template>
       </CardStructured>
-      <CardStructured v-if="ZyneonSettings.isAuthenticated()" background="var(--zyn-ov-brighter-100)" border="1px solid var(--zyn-ov-brighter-200)">
+      <CardStructured v-if="authenticated" background="var(--zyn-ov-brighter-100)" border="1px solid var(--zyn-ov-brighter-200)">
         <template #header>
           <strong class="text-white">{{ t('pages.tools.minecraft.title') }}</strong>
         </template>
         <template #content>
-          <span v-if="ZyneonSettings.isAuthenticated()">{{ t('pages.tools.authentication.loggedIn') }}<br></span>
+          <span v-if="authenticated">{{ t('pages.tools.authentication.loggedIn') }}<br></span>
           {{ t('pages.tools.minecraft.description') }}<br>
           <div class="flex items-center gap-1">
             <strong>{{ t('pages.tools.minecraft.version') }}</strong>
@@ -159,7 +159,7 @@ onMounted(()=>{
               <i class="bi bi-play"/>
               {{ t('pages.tools.minecraft.launch') }}
             </a>
-            <a v-if="ZyneonSettings.isAuthenticated()" class="zyn-btn compact">
+            <a v-if="authenticated" class="zyn-btn compact">
               <i class="bi bi-door-open"/>
               {{ t('pages.tools.authentication.logout') }}
             </a>

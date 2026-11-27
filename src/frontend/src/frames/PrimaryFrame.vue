@@ -10,7 +10,7 @@
   import {useI18n} from "vue-i18n";
   import { useRoute } from 'vue-router';
   import CardStructured from "../components/shared/desktopelements/CardStructured.vue";
-  import NotificationsPanel from "../components/shared/desktopelements/NotificationsPanel.vue";
+  import NotificationPanel from "../components/shared/desktopelements/NotificationPanel.vue";
 
   const notifications = ref(false);
   const friends = ref(false);
@@ -169,7 +169,7 @@
       </template>
       <template #extra-left>
         <div class="h-full flex flex-col" :class="{'active': notifications && withNavigation, 'full': !withTitlebar}" id="notifications">
-          <NotificationsPanel></NotificationsPanel>
+          <NotificationPanel></NotificationPanel>
         </div>
       </template>
       <template #center>

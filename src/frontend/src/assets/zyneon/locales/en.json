@@ -741,5 +741,27 @@
         "voxel": "Show overlay as 3D voxels"
       }
     }
+  },
+  "panels": {
+    "notifications": {
+      "errors": "Errors",
+      "warnings": "Warnings",
+      "announcements": "Announcements",
+      "news": "News",
+      "connecting": {
+        "title": "Connecting...",
+        "text": "Please wait while the app is connecting to the notification data server...",
+        "footer": "This may take a few seconds."
+      },
+      "devMode": {
+        "title": "Dev mod active",
+        "text": "You are using the dev mode of the application. This is not meant for production use - be careful.",
+        "footer": "Restart without debug flag to disable."
+      },
+      "unstableBuild": {
+        "title": "Unstable NEX App build",
+        "text": "You are using an unstable build of the application. Please report any issues you encounter and expect bugs and instability."
+      }
+    }
   }
 }
