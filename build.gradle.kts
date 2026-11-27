@@ -1,5 +1,3 @@
-import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
 import com.github.gradle.node.pnpm.task.PnpmTask
 import org.apache.tools.ant.filters.ReplaceTokens
 import java.util.UUID
@@ -22,7 +20,7 @@ val installerUUID = providers.gradleProperty("nexapp.installer.neo").orElse(UUID
 val apexName = "Reditus Magnificus"
 val apexType = "alpha"
 val apexVendor = "Zyneon Apex"
-val buildNumber: String = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyMMdd-HHmmss"))
+val buildNumber: String = System.currentTimeMillis().toString()
 
 val frontendDir = file("src/frontend")
 val packageJson = frontendDir.resolve("package.json")

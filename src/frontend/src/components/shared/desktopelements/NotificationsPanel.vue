@@ -9,13 +9,63 @@ import {
 } from "../../../assets/zyneon/scripts";
 import { computed, ref } from "vue";
 
+const DISMISSED_STORAGE_KEY = "zyn:dismissed-notifications";
+
 const { t } = useI18n();
 const notifications = ref<NotificationData>(getNotifications());
+const dismissedIds = ref<Set<string>>(loadDismissedIds());
 
 interface NotificationCategory {
   key: keyof Pick<NotificationData, "errors" | "warnings" | "announcements" | "news">;
   label: string;
   items: NotificationItem[];
+}
+
+function loadDismissedIds(): Set<string> {
+  try {
+    const raw = localStorage.getItem(DISMISSED_STORAGE_KEY);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? new Set(parsed.map(String)) : new Set();
+  } catch {
+    return new Set();
+  }
+}
+
+function saveDismissedIds(ids: Set<string>): void {
+  try {
+    localStorage.setItem(DISMISSED_STORAGE_KEY, JSON.stringify([...ids]));
+  } catch {
+    // Ignore storage quota or access errors
+  }
+}
+
+function isDismissed(id: string): boolean {
+  return dismissedIds.value.has(id);
+}
+
+function dismissNotification(item: NotificationItem): void {
+  if (!item.dismissable || !item.id) return;
+  const next = new Set(dismissedIds.value);
+  next.add(item.id);
+  dismissedIds.value = next;
+  saveDismissedIds(next);
+}
+
+function normalizeItems(items: NotificationItem[] = []): NotificationItem[] {
+  const deduped: NotificationItem[] = [];
+
+  for (const item of items) {
+    if (item.id) {
+      const existingIndex = deduped.findIndex((existing) => existing.id === item.id);
+      if (existingIndex !== -1) {
+        deduped.splice(existingIndex, 1);
+      }
+    }
+    deduped.push(item);
+  }
+
+  return deduped.filter((item) => !(item.dismissable && item.id && isDismissed(item.id)));
 }
 
 function formatTimestamp(timestamp: string | number): string {
@@ -48,10 +98,10 @@ function styleCard(key: NotificationCategory["key"] | string): string {
 }
 
 const categories = computed<NotificationCategory[]>(() => [
-  { key: "errors", label: "Errors", items: notifications.value.errors ?? [] },
-  { key: "warnings", label: "Warnings", items: notifications.value.warnings ?? [] },
-  { key: "announcements", label: "Announcements", items: notifications.value.announcements ?? [] },
-  { key: "news", label: "News", items: notifications.value.news ?? [] },
+  { key: "errors", label: "Errors", items: normalizeItems(notifications.value.errors) },
+  { key: "warnings", label: "Warnings", items: normalizeItems(notifications.value.warnings) },
+  { key: "announcements", label: "Announcements", items: normalizeItems(notifications.value.announcements) },
+  { key: "news", label: "News", items: normalizeItems(notifications.value.news) },
 ]);
 
 const hasAnyNotifications = computed(() =>
@@ -71,9 +121,14 @@ const hasAnyNotifications = computed(() =>
             <h3 class="text-sm font-semibold uppercase tracking-wide">
               {{ category.label }}
             </h3>
-            <CardStructured :background-override="styleCard(category.key)" v-for="(item, index) in category.items" :key="`${category.key}-${index}-${item.header}`" class="text-sm">
+            <CardStructured :background-override="styleCard(category.key)" v-for="(item, index) in category.items" :key="item.id || `${category.key}-${index}-${item.header}`" class="text-sm">
               <template #header>
-                <strong>{{ item.header }}</strong>
+                <div class="flex items-center justify-between gap-2">
+                  <strong>{{ item.header }}</strong>
+                  <button v-if="item.dismissable" type="button" class="text-xs opacity-70 hover:opacity-100" @click="dismissNotification(item)">
+                    ✕
+                  </button>
+                </div>
               </template>
               <template #content>
                 {{ item.text }}

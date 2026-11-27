@@ -69,10 +69,6 @@ public class NotificationController {
             cleanRoot = offlineNotificationRoot(e.getMessage());
         }
 
-        if(Main.isDev()) {
-            cleanRoot.get("warnings").asArray().add(devModeWarning());
-        }
-
         notificationsRoot = cleanRoot;
         return notificationsRoot;
     }
@@ -102,19 +98,6 @@ public class NotificationController {
         root.putPOJO("errors", errors);
         root.put("scheme", "26.11.27");
         return root;
-    }
-
-    private static ObjectNode devModeWarning() {
-        ObjectNode warning = ApiController.getObjectMapper().createObjectNode();
-        long timestamp = System.currentTimeMillis();
-        warning.put("header", "Dev mode active");
-        warning.put("text", "The NEX App development mode is active, this enabled some extended and experimental features. Also expect some bugs and issues.");
-        warning.put("footer", "Restart the app without the debug flag to disable");
-        warning.put("timestamp", timestamp);
-        warning.put("type", "offline");
-        warning.put("dismissable", true);
-        warning.put("id", "dev-mode-enabled-"+timestamp+"-"+UUID.randomUUID());
-        return warning;
     }
 
     private static ObjectNode dummyNotification() {
