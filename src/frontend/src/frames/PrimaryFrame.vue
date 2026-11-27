@@ -97,7 +97,7 @@
   <div class="zyneon-desktop zyn-background-body" id="main">
     <DesktopTitlebar class="zyneon-desktop-titlebar" id="titlebar" :class="withTitlebar ? '' : 'hidden'">
       <template #additional-buttons>
-        <button @click="toggleFriends()" type="button" style="padding: 0 1rem; width: 40px;"><i class="bi" :class="friends && withNavigation ? 'bi-people-fill text-white' : 'bi-people'"/></button>
+        <button @click="toggleFriends()" disabled type="button" class="disabled:opacity-50 disabled:cursor-not-allowed" style="padding: 0 1rem; width: 40px;"><i class="bi" :class="friends && withNavigation ? 'bi-people-fill text-white' : 'bi-people'"/></button>
       </template>
       <template #start>
         <div class="w-full h-full gap-2 flex justify-start items-center">
@@ -146,7 +146,7 @@
          </template>
          <template #bottom>
            <div class="w-full pt-2">
-             <a @click="toggleFriends()" class="zyn-btn compact transparent" :class="{'active-alt': friends && withNavigation, 'hidden': withTitlebar || !withNavigation}" @mousedown.stop>
+             <a class="disabled zyn-btn compact transparent" :class="{'active-alt': friends && withNavigation, 'hidden': withTitlebar || !withNavigation}" @mousedown.stop>
                <i class="bi" :class="friends ? 'bi-people-fill text-white' : 'bi-people'"></i>
                <span class="grow">{{ t('menu.friends') }}</span>
              </a>
@@ -185,6 +185,21 @@
           <CardStructured class="ml-2 mb-2 grow friends-card z-10" backgroundOverride="var(--zyn-background)">
             <template #header>
               <strong>{{ t('menu.friends') }}</strong>
+            </template>
+            <template #content>
+              <div class="flex flex-col w-full justify-center items-center text-center">
+                <CardStructured>
+                  <template #header>
+                    <strong class="zyn-text-danger-alt font-mono">FORBIDDEN</strong>
+                  </template>
+                  <template #content>
+                    <strong>Apex Connect</strong> is currently in development.<br>
+                    <br>You need a whitelisted account and the early access module to access its preview.<br>
+                    <br>Registration is not yet available.<br>
+                    <br>This NEX App build is not supported.
+                  </template>
+                </CardStructured>
+              </div>
             </template>
           </CardStructured>
         </div>
