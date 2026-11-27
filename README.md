@@ -8,7 +8,7 @@
 
 by **Zyneon Apex**, a **Zyneon Studios** division
 
-[![Bluesky](https://img.shields.io/badge/Discord_Server-7289da?style=for-the-badge&logo=discord&logoColor=%23FFFFFF)](https://discord.gg/Q2AEWfesZW)
+[![Discord](https://img.shields.io/badge/Discord_Server-7289da?style=for-the-badge&logo=discord&logoColor=%23FFFFFF)](https://discord.com/invite/Q2AEWfesZW)
 
 [![GPLv3 License](https://img.shields.io/badge/License-GPLv3-green.svg)](https://github.com/nerotvlive/nex-app/blob/master/LICENSE)
 [![Latest stable version](https://img.shields.io/badge/Stable_Version-3.1.0-blue.svg)](https://github.com/nerotvlive/nex-app-legacy/releases/latest)
@@ -31,7 +31,7 @@ It integrates CurseForge, Modrinth and our own self-hostable content distributio
 > **We're searching for help**<br>
 > Currently, the NEX App effectively has only two developers who are working on it as a hobby and is entirely self-taught, so we are looking for support.<br>
 > GitHub contributions, issue reports, and feedback are highly welcome.<br>
-> If you are interested in joining the team, please get in touch via [our Discord server](https://discord.gg/g3ZwWugj9N) or message @nerotvlive directly.
+> If you are interested in joining the team, please get in touch via [our Discord server](https://discord.com/invite/Q2AEWfesZW) or message @dnl.nsmnn directly.
 
 - - -
 
