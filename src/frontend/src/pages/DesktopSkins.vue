@@ -7,8 +7,7 @@ import {applyPlayerSkin, canUploadSkin, capeThumbnail, canUseLibraryFiles, fetch
 import {computed, nextTick, onBeforeUnmount, onMounted, ref} from "vue";
 import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
 import {useI18n} from "vue-i18n";
-import {requestAuthStatus, WindowControls} from "../assets/zyneon/scripts";
-import SpacerHorizontal from "../components/shared/desktopelements/SpacerHorizontal.vue";
+import {requestAuthStatus} from "../assets/zyneon/scripts";
 
 const { t } = useI18n();
 const view = ref("library");
@@ -365,15 +364,11 @@ onBeforeUnmount(() => {
         </div>
       </template>
       <template #bottom>
-        <div class="pt-2" @mousedown.stop>
-          <a v-if="account" class="zyn-btn compact accent" :class="{'disabled': !canApply}" @click="applySelected">
-            <i :class="applying ? 'bi bi-hourglass-split' : 'bi bi-luggage'"></i>
-            <span class="grow">{{ t("pages.skins.menu.use") }}</span>
-          </a>
+        <div @mousedown.stop>
           <div class="flex pt-2" style="margin-right: 0; border-top: 1px solid var(--zyn-ov-brighter-200);">
-            <a class="zyn-btn compact" @click="WindowControls.openSecondaryFrame('/skineditor')">
-              <i class="bi bi-palette"></i>
-              <span class="grow">{{ t("pages.skins.menu.openEditor") }}</span>
+            <a v-if="account" class="zyn-btn compact grow accent" :class="{'disabled': !canApply}" @click="applySelected">
+              <i :class="applying ? 'bi bi-hourglass-split' : 'bi bi-luggage'"></i>
+              <span class="grow">{{ t("pages.skins.menu.use") }}</span>
             </a>
           </div>
         </div>
@@ -381,13 +376,13 @@ onBeforeUnmount(() => {
     </DesktopSideMenu>
 
     <div class="skins-content">
-      <div v-if="error" class="skins-error">
+      <div v-if="error" class="skins-error mt-4 mx-4">
         <i class="bi bi-exclamation-triangle"></i>
         <span class="grow">{{ error }}</span>
         <button @click="error = null"><i class="bi bi-x-lg"></i></button>
       </div>
 
-      <section v-if="selectedCharacter" class="skins-section">
+      <section v-if="selectedCharacter" class="skins-section border-b" style="border-bottom: 1px solid var(--zyn-ov-brighter-200);">
         <header class="skins-header">
           <input v-if="renaming && renaming.path === selectedCharacter.path" v-model="renaming.value" class="skins-rename" spellcheck="false" @keydown.enter="commitRename" @keydown.escape="renaming = null" @blur="commitRename">
           <h2 v-else :title="selectedCharacter.bundled || selectedCharacter.loose || selectedCharacter.uuid ? '' : t('pages.skins.library.renameHint')" @dblclick="!selectedCharacter.bundled && !selectedCharacter.loose && !selectedCharacter.uuid && startRename(selectedCharacter.path, selectedCharacter.name)">{{ characterName(selectedCharacter) }}</h2>
@@ -422,9 +417,7 @@ onBeforeUnmount(() => {
         </div>
       </section>
 
-      <SpacerHorizontal />
-
-      <div class="overflow-hidden overflow-y-auto">
+      <div class="overflow-hidden overflow-y-scroll pb-3">
         <div class="skins-toolbar">
           <input v-model="search" type="text" class="zyn-btn darker compact outline-none skins-search" :placeholder="t('pages.skins.library.search')">
           <div class="grow"></div>
@@ -530,11 +523,8 @@ onBeforeUnmount(() => {
 .skins-content {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
   width: 100%;
   min-width: 0;
-
-  padding: 0 0 1rem 0;
   overflow-y: auto;
 }
 
@@ -543,10 +533,6 @@ onBeforeUnmount(() => {
   flex-direction: column;
   gap: 0.75rem;
   padding: 0 1rem;
-
-  &.characters-section {
-    overflow: hidden;
-  }
 }
 
 .skins-header {
@@ -578,7 +564,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 0.33rem;
-  padding: 0 1rem;
+  padding: 1rem 0.5rem 0 1rem;
 
   .zyn-btn {
     margin: 0;
@@ -667,9 +653,9 @@ onBeforeUnmount(() => {
 
 .skins-outfits {
   display: flex;
-  gap: 0.6rem;
+  gap: 0.5rem;
   overflow-x: auto;
-  padding-bottom: 0.25rem;
+  padding-bottom: 0.75rem;
 }
 
 .skins-outfit, .skins-character {
