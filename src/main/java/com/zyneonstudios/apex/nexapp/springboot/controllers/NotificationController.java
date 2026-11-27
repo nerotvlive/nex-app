@@ -1,19 +1,11 @@
 package com.zyneonstudios.apex.nexapp.springboot.controllers;
 
-import com.zyneonstudios.apex.nexapp.Main;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
-import java.io.IOException;
-import java.io.InputStream;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
+
 import java.util.UUID;
 
 @RestController
@@ -35,38 +27,9 @@ public class NotificationController {
     public static ObjectNode fetchNotificationsRoot() {
         String url = "https://zyneonapex.github.io/nex-repository/data/notifications/";
 
-        ObjectNode cleanRoot = null;
-        try (HttpClient client = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(5))
-                .followRedirects(HttpClient.Redirect.NORMAL)
-                .build()) {
-
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(url))
-                    .timeout(Duration.ofSeconds(10))
-                    .header("Accept", "application/json")
-                    .GET()
-                    .build();
-
-            HttpResponse<InputStream> response = client.send(
-                    request,
-                    HttpResponse.BodyHandlers.ofInputStream()
-            );
-
-            if (response.statusCode() < 200 || response.statusCode() >= 300) {
-                throw new IOException("HTTP " + response.statusCode() + " from " + url);
-            }
-
-            try (InputStream body = response.body()) {
-                JsonNode tree = ApiController.getObjectMapper().readTree(body);
-                if (!(tree instanceof ObjectNode objectNode)) {
-                    throw new IOException("Expected ObjectNode root, got: " + tree.getNodeType());
-                }
-                cleanRoot = objectNode;
-            }
-        } catch (Exception e) {
-            System.err.println("Failed to fetch notifications: " + e.getMessage());
-            cleanRoot = offlineNotificationRoot(e.getMessage());
+        ObjectNode cleanRoot = ApiController.fromUrl(url);
+        if(cleanRoot==null) {
+            cleanRoot = offlineNotificationRoot("An error occurred");
         }
 
         notificationsRoot = cleanRoot;

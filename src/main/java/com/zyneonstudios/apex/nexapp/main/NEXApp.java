@@ -6,11 +6,13 @@ import com.zyneonstudios.apex.nexapp.data.JsonStorage;
 import com.zyneonstudios.apex.nexapp.events.AppSetupEvent;
 import com.zyneonstudios.apex.nexapp.integrations.mojang.LegacyAuthenticator;
 import com.zyneonstudios.apex.nexapp.modules.ModuleLoader;
+import com.zyneonstudios.apex.nexapp.springboot.controllers.ApiController;
 import com.zyneonstudios.apex.nexapp.springboot.controllers.CurseforgeController;
 import com.zyneonstudios.apex.nexapp.springboot.controllers.NotificationController;
 import com.zyneonstudios.apex.nexapp.window.SkinEditorBridge;
 import com.zyneonstudios.apex.nexapp.window.WebviewWindow;
 import fr.theshark34.openlauncherlib.minecraft.AuthInfos;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.io.File;
 import java.io.InputStream;
@@ -26,7 +28,9 @@ public class NEXApp {
     private String version = "0.0.0";
     private String versionName = "Unknown";
     private String versionType = "unstable";
-    private String versionBuild = "000000000000";
+    private String versionChannel = "stable";
+    private String versionBuild = "0";
+    private String versionLatest = "0";
     private String curseforgeToken = "";
     private String mode = "";
 
@@ -35,11 +39,42 @@ public class NEXApp {
 
     private JsonStorage data;
     private AuthInfos authInfos = null;
+    private final JsonStorage settings = new JsonStorage(Main.getAppDirectory() + "/data/settings.json");
 
     public NEXApp() {
         initResourceData();
+        initSettings();
+        initVersion();
         CurseforgeController.setApiKey(curseforgeToken);
         registerMainWindow(new WebviewWindow());
+    }
+
+    private void initSettings() {
+        settings.ensure("settings.application.updater.autoUpdate",true);
+        settings.ensure("settings.application.updater.channel",versionChannel);
+        settings.ensure("settings.application.updater.version",versionBuild);
+    }
+
+    private void initVersion() {
+        try {
+            ObjectNode updaterData = ApiController.fromUrl("https://zyneonapex.github.io/nex-repository/data/application/updater.json");
+            if(updaterData==null) {
+                throw new Exception("Failed to fetch updater data: Data is null");
+            } else {
+                if(!updaterData.has(versionChannel)) {
+                    versionChannel = "stable";
+                    settings.set("settings.application.updater.channel",versionChannel);
+                }
+                String latest = updaterData.get(versionChannel).get("latest").asString();
+                long latestRelease = Long.parseLong(latest);
+                long currentLatest = Long.parseLong(versionLatest);
+                if(latestRelease > currentLatest) {
+                    versionLatest = updaterData.get(versionChannel).get("latest").asString();
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("An error occurred while initializing version: " + e.getMessage());
+        }
     }
 
     public void registerMainWindow(WebviewWindow webviewWindow) {
@@ -64,7 +99,10 @@ public class NEXApp {
                             .ifPresent(val -> this.versionType = val);
 
                     loadProperty(properties, "versionBuild")
-                            .ifPresent(val -> this.versionBuild = val);
+                            .ifPresent(val -> {
+                                this.versionBuild = val;
+                                this.versionLatest = val;
+                            });
 
                     loadProperty(properties, "curseforgeToken")
                             .ifPresent(val -> this.curseforgeToken = val);
@@ -162,6 +200,14 @@ public class NEXApp {
         return versionBuild;
     }
 
+    public String getVersionChannel() {
+        return versionChannel;
+    }
+
+    public String getVersionLatest() {
+        return versionLatest;
+    }
+
     public String getVersionName() {
         return versionName;
     }
@@ -197,5 +243,9 @@ public class NEXApp {
     public void setAuthInfos(AuthInfos authInfos) {
         this.authInfos = authInfos;
         SkinEditorBridge.setAccessTokenProvider(authInfos == null ? null : authInfos::getAccessToken);
+    }
+
+    public JsonStorage getSettings() {
+        return settings;
     }
 }

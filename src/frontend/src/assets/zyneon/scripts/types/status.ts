@@ -14,6 +14,7 @@ export interface ApplicationStatus {
   },
   version: {
     build: string;
+    latest: string;
     name: string;
     number: string;
     type: string;
@@ -34,6 +35,7 @@ const dummyApplicationStatus = {
   },
   version: {
     build: 'web-static',
+    latest: 'web-static',
     name: 'Backend not connected',
     number: '',
     type: 'no-backend'

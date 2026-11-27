@@ -5,9 +5,17 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.util.Map;
 
 @RestController
@@ -32,6 +40,7 @@ public class ApiController {
                 "version", Map.of(
                         "number", Main.getNEXApp().getVersion(),
                         "build", Main.getNEXApp().getVersionBuild(),
+                        "latest", Main.getNEXApp().getVersionLatest(),
                         "name", Main.getNEXApp().getVersionName(),
                         "type", Main.getNEXApp().getVersionType()
                 ),
@@ -61,5 +70,43 @@ public class ApiController {
 
     public static ObjectMapper getObjectMapper() {
         return objectMapper;
+    }
+
+    public static ObjectNode fromUrl(String url) {
+        ObjectNode cleanRoot = null;
+        try {
+            try (HttpClient client = HttpClient.newBuilder()
+                    .connectTimeout(Duration.ofSeconds(5))
+                    .followRedirects(HttpClient.Redirect.NORMAL)
+                    .build()) {
+
+                HttpRequest request = HttpRequest.newBuilder()
+                        .uri(URI.create(url))
+                        .timeout(Duration.ofSeconds(10))
+                        .header("Accept", "application/json")
+                        .GET()
+                        .build();
+
+                HttpResponse<InputStream> response = client.send(
+                        request,
+                        HttpResponse.BodyHandlers.ofInputStream()
+                );
+
+                if (response.statusCode() < 200 || response.statusCode() >= 300) {
+                    throw new IOException("HTTP " + response.statusCode() + " from " + url);
+                }
+
+                try (InputStream body = response.body()) {
+                    JsonNode tree = ApiController.getObjectMapper().readTree(body);
+                    if (!(tree instanceof ObjectNode objectNode)) {
+                        throw new IOException("Expected ObjectNode root, got: " + tree.getNodeType());
+                    }
+                    cleanRoot = objectNode;
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Failed to get ObjectNode from URL \""+url+"\": " + e.getMessage());
+        }
+        return cleanRoot;
     }
 }
