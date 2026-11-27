@@ -5,10 +5,8 @@ import com.zyneonstudios.apex.nexapp.main.LaunchRequest;
 import com.zyneonstudios.apex.nexapp.main.NEXApp;
 import com.zyneonstudios.apex.nexapp.window.SkinEditorBridge;
 import com.zyneonstudios.apex.nexapp.window.SplashWindow;
-import com.zyneonstudios.apex.nexapp.window.WebviewWindow;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-
 import java.lang.foreign.*;
 import java.lang.invoke.MethodHandle;
 import java.nio.file.Files;

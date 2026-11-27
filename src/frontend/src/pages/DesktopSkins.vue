@@ -8,6 +8,7 @@ import {computed, nextTick, onBeforeUnmount, onMounted, ref} from "vue";
 import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
 import {useI18n} from "vue-i18n";
 import {requestAuthStatus, WindowControls} from "../assets/zyneon/scripts";
+import SpacerHorizontal from "../components/shared/desktopelements/SpacerHorizontal.vue";
 
 const { t } = useI18n();
 const view = ref("library");
@@ -346,12 +347,14 @@ onBeforeUnmount(() => {
         </div>
       </template>
       <template #center>
-        <SkinViewer3D class="h-90" :source="skinSource" :cape="viewerCape"/>
-        <div v-if="selectedCharacter && selectedOutfit" class="skins-current" @mousedown.stop>
-          <strong class="zyn-foreground-alt truncate">{{ selectedCharacter.name }}</strong>
-          <span class="truncate">{{ selectedOutfit.name }}</span>
+        <div>
+          <SkinViewer3D class="h-90" :source="skinSource" :cape="viewerCape"/>
+          <div v-if="selectedCharacter && selectedOutfit" class="skins-current" @mousedown.stop>
+            <strong class="zyn-foreground-alt truncate">{{ selectedCharacter.name }}</strong>
+            <span class="truncate">{{ selectedOutfit.name }}</span>
+          </div>
         </div>
-        <div v-if="capes.length" class="skins-capes" @mousedown.stop>
+        <div v-if="capes.length" class="skins-capes overflow-hidden overflow-y-auto min-h-40" @mousedown.stop>
           <span class="skins-capes-title">{{ t("pages.skins.capes.title") }}</span>
           <div class="skins-capes-grid">
             <button class="skins-cape" :class="{'active': !selectedCapeId}" :title="t('pages.skins.capes.none')" @click="selectCape(null)"><i class="bi bi-x-lg"></i></button>
@@ -419,31 +422,34 @@ onBeforeUnmount(() => {
         </div>
       </section>
 
-      <div class="skins-toolbar">
-        <input v-model="search" type="text" class="zyn-btn darker compact outline-none skins-search" :placeholder="t('pages.skins.library.search')">
-        <div class="grow"></div>
-        <button v-if="libraryFiles" class="zyn-btn compact darker" @click="newCharacter"><i class="bi bi-person-plus"></i><span>{{ t("pages.skins.library.newCharacter") }}</span></button>
-        <button v-if="libraryFiles" class="zyn-btn compact darker" :title="t('pages.skins.library.openSkinsFolder')" @click="openSkinFolder"><i class="bi bi-folder2-open"></i></button>
-      </div>
+      <SpacerHorizontal />
 
-      <section v-for="group in [{id: 'saved', characters: savedCharacters}, {id: 'bundled', characters: bundledCharacters}]" :key="group.id" class="skins-section">
-        <header class="skins-header">
-          <h2>{{ t("pages.skins.library.groups." + group.id) }}</h2>
-          <span class="skins-count">{{ group.characters.length }}</span>
-        </header>
-        <div v-if="group.characters.length" class="skins-grid">
-          <button v-for="character in group.characters" :key="character.id" class="skins-character" :class="{'active': character.id === selectedCharacterId}" @click="selectCharacter(character)" @mouseenter="startMarquee" @mouseleave="stopMarquee">
-            <SkinThumbnail :outfit="character.outfits[0] ?? null"/>
-            <strong class="skins-marquee"><span>{{ characterName(character) }}</span></strong>
-            <div class="skins-meta">
-              <span>{{ t("pages.skins.library.outfitCount", {count: character.outfits.length}, character.outfits.length) }}</span>
-              <span v-if="isPlayer(character)" class="skins-badge">{{ t("pages.skins.library.player") }}</span>
-              <span v-else-if="isAccount(character)" class="skins-badge">{{ t("pages.skins.library.account") }}</span>
-            </div>
-          </button>
+      <div class="overflow-hidden overflow-y-auto">
+        <div class="skins-toolbar">
+          <input v-model="search" type="text" class="zyn-btn darker compact outline-none skins-search" :placeholder="t('pages.skins.library.search')">
+          <div class="grow"></div>
+          <button v-if="libraryFiles" class="zyn-btn compact darker" @click="newCharacter"><i class="bi bi-person-plus"></i><span>{{ t("pages.skins.library.newCharacter") }}</span></button>
+          <button v-if="libraryFiles" class="zyn-btn compact darker" :title="t('pages.skins.library.openSkinsFolder')" @click="openSkinFolder"><i class="bi bi-folder2-open"></i></button>
         </div>
-        <p v-else class="skins-empty">{{ t(group.id === 'saved' ? "pages.skins.library.emptySaved" : "pages.skins.library.emptySearch") }}</p>
-      </section>
+
+        <section v-for="group in [{id: 'saved', characters: savedCharacters}, {id: 'bundled', characters: bundledCharacters}]" :key="group.id" class="skins-section">
+          <header class="skins-header">
+            <h2>{{ t("pages.skins.library.groups." + group.id) }}</h2>
+            <span class="skins-count">{{ group.characters.length }}</span>
+          </header>
+          <div v-if="group.characters.length" class="skins-grid">
+            <button v-for="character in group.characters" :key="character.id" class="skins-character" :class="{'active': character.id === selectedCharacterId}" @click="selectCharacter(character)" @mouseenter="startMarquee" @mouseleave="stopMarquee">
+              <SkinThumbnail :outfit="character.outfits[0] ?? null"/>
+              <strong class="skins-marquee"><span>{{ characterName(character) }}</span></strong>
+              <div class="skins-meta">
+                <span>{{ t("pages.skins.library.outfitCount", {count: character.outfits.length}, character.outfits.length) }}</span>
+                <span v-if="isPlayer(character)" class="skins-badge">{{ t("pages.skins.library.player") }}</span>
+              </div>
+            </button>
+          </div>
+          <p v-else class="skins-empty">{{ t(group.id === 'saved' ? "pages.skins.library.emptySaved" : "pages.skins.library.emptySearch") }}</p>
+        </section>
+      </div>
     </div>
   </div>
   <div v-if="confirmDelete" class="skins-dialog-backdrop" @mousedown.self="confirmDelete = null">
@@ -473,7 +479,7 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
-  padding: 0.5rem 1rem 0.75rem;
+  padding: 0.5rem 0.75rem;
   border-top: 1px solid var(--zyn-ov-brighter-200);
 }
 
@@ -487,17 +493,16 @@ onBeforeUnmount(() => {
 .skins-capes-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 0.35rem;
+  gap: 0.33rem;
 }
 
 .skins-cape {
   display: flex;
   align-items: center;
   justify-content: center;
-  aspect-ratio: 10 / 16;
-  padding: 0.25rem;
+  overflow: hidden;
   border-radius: var(--zyn-br-sm);
-  background: var(--zyn-ov-brighter-100);
+  opacity: 0.5;
   border: 1px solid var(--zyn-ov-brighter-200);
   color: var(--zyn-foreground);
   cursor: pointer;
@@ -511,22 +516,25 @@ onBeforeUnmount(() => {
   }
 
   &:hover {
-    background: var(--zyn-ov-brighter-200);
+    opacity: 1;
+    background: var(--zyn-ov-brighter-100);
   }
 
   &.active {
-    background: var(--zyn-ov-brighter-300);
-    border-color: var(--zyn-ov-brighter-400);
+    opacity: 1;
+    background: var(--zyn-ov-brighter-100);
+    border-color: var(--zyn-ov-brighter-600);
   }
 }
 
 .skins-content {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 0.5rem;
   width: 100%;
   min-width: 0;
-  padding: 1.25rem;
+
+  padding: 0 0 1rem 0;
   overflow-y: auto;
 }
 
@@ -534,13 +542,19 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+  padding: 0 1rem;
+
+  &.characters-section {
+    overflow: hidden;
+  }
 }
 
 .skins-header {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.33rem;
   min-height: 2rem;
+  padding: 1rem 0 0 0;
 
   h2 {
     font-size: 1.1rem;
@@ -563,7 +577,8 @@ onBeforeUnmount(() => {
 .skins-toolbar {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.33rem;
+  padding: 0 1rem;
 
   .zyn-btn {
     margin: 0;

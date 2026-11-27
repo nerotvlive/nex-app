@@ -10,6 +10,7 @@
   import {useI18n} from "vue-i18n";
   import { useRoute } from 'vue-router';
   import CardStructured from "../components/shared/desktopelements/CardStructured.vue";
+  import NotificationsPanel from "../components/shared/desktopelements/NotificationsPanel.vue";
 
   const notifications = ref(false);
   const friends = ref(false);
@@ -168,11 +169,7 @@
       </template>
       <template #extra-left>
         <div class="h-full flex flex-col" :class="{'active': notifications && withNavigation, 'full': !withTitlebar}" id="notifications">
-          <CardStructured class="mr-2 mb-2 grow notifications-card z-10" backgroundOverride="var(--zyn-background)">
-            <template #header>
-              <strong>{{ t('menu.notifications') }}</strong>
-            </template>
-          </CardStructured>
+          <NotificationsPanel></NotificationsPanel>
         </div>
       </template>
       <template #center>

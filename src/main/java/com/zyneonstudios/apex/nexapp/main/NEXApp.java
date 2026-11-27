@@ -7,6 +7,7 @@ import com.zyneonstudios.apex.nexapp.events.AppSetupEvent;
 import com.zyneonstudios.apex.nexapp.integrations.mojang.LegacyAuthenticator;
 import com.zyneonstudios.apex.nexapp.modules.ModuleLoader;
 import com.zyneonstudios.apex.nexapp.springboot.controllers.CurseforgeController;
+import com.zyneonstudios.apex.nexapp.springboot.controllers.NotificationController;
 import com.zyneonstudios.apex.nexapp.window.SkinEditorBridge;
 import com.zyneonstudios.apex.nexapp.window.WebviewWindow;
 import fr.theshark34.openlauncherlib.minecraft.AuthInfos;
@@ -120,6 +121,8 @@ public class NEXApp {
                 @Override
                 public boolean execute() {
                     try {
+                        NotificationController.fetchNotificationsRoot();
+
                         moduleLoader = new ModuleLoader(Main.getNEXApp());
                         moduleLoader.activateModules();
                     } catch (Exception e) {

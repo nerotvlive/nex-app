@@ -3,12 +3,16 @@
 :root {
   --zyn-accent: #8400ff;
   --zyn-accent-alt: #9c44ff;
+  --zyn-accent-trans: #8400ff40;
   --zyn-danger: var(--color-red-400);
   --zyn-danger-alt: var(--color-red-500);
+  --zyn-danger-trans: color-mix(in oklab, var(--color-red-400) 40%, transparent);
   --zyn-warning: var(--color-yellow-300);
   --zyn-warning-alt: var(--color-yellow-500);
+  --zyn-warning-trans: color-mix(in oklab, var(--color-orange-400) 40%, transparent);
   --zyn-success: var(--color-green-400);
   --zyn-success-alt: var(--color-green-500);
+  --zyn-success-trans: color-mix(in oklab, var(--color-green-400) 40%, transparent);
 
   /*
   background variables & classes
