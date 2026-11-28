@@ -7,6 +7,14 @@ import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
 import DesktopTools from "./DesktopTools.vue";
 import DesktopIndex from "./DesktopIndex.vue";
 import ErrorReport from "./errors/ErrorReport.vue";
+import GeneralSettings from "../components/shared/settings/GeneralSettings.vue";
+import AppearanceSettings from "../components/shared/settings/AppearanceSettings.vue";
+import JavaSettings from "../components/shared/settings/JavaSettings.vue";
+import AccountSettings from "../components/shared/settings/AccountSettings.vue";
+import InstanceSettings from "../components/shared/settings/InstanceSettings.vue";
+import AboutSettings from "../components/shared/settings/AboutSettings.vue";
+import AdditionalSettings from "../components/shared/settings/AdditionalSettings.vue";
+import SearchSettings from "../components/shared/settings/SearchSettings.vue";
 const { t } = useI18n();
 
 const view = ref("general");
@@ -41,9 +49,33 @@ onMounted(()=>{
             <i class="bi bi-palette"></i>
             <span class="grow">{{ t("pages.settings.menu.appearance") }}</span>
           </a>
+          <a class="zyn-btn compact" :class="view === 'search' ? 'active-alt' : ' '" @click="view = 'search'">
+            <i class="bi bi-search"></i>
+            <span class="grow">{{ t("pages.settings.menu.search") }}</span>
+          </a>
+          <a class="zyn-btn compact" :class="view === 'java' ? 'active-alt' : ' '" @click="view = 'java'">
+            <i class="bi bi-cup-hot"></i>
+            <span class="grow">{{ t("pages.settings.menu.java") }}</span>
+          </a>
+          <a class="zyn-btn compact" :class="view === 'account' ? 'active-alt' : ' '" @click="view = 'account'">
+            <i class="bi bi-person-circle"></i>
+            <span class="grow">{{ t("pages.settings.menu.account") }}</span>
+          </a>
+          <a class="zyn-btn compact" :class="view === 'instance' ? 'active-alt' : ' '" @click="view = 'instance'">
+            <i class="bi bi-controller"></i>
+            <span class="grow">{{ t("pages.settings.menu.instance") }}</span>
+          </a>
+          <a class="zyn-btn compact" :class="view === 'additional' ? 'active-alt' : ' '" @click="view = 'additional'">
+            <i class="bi bi-puzzle"></i>
+            <span class="grow">{{ t("pages.settings.menu.additional") }}</span>
+          </a>
           <a class="zyn-btn compact" :class="view === 'experimental' ? 'active-alt' : ' '" @click="view = 'experimental'">
             <i class="bi bi-wrench"></i>
             <span class="grow">{{ t("menu.tools") }}</span>
+          </a>
+          <a class="zyn-btn compact" :class="view === 'about' ? 'active-alt' : ' '" @click="view = 'about'">
+            <i class="bi bi-question-circle"></i>
+            <span class="grow">{{ t("pages.settings.menu.about") }}</span>
           </a>
         </div>
       </template>
@@ -72,10 +104,28 @@ onMounted(()=>{
     </DesktopSideMenu>
     <div class="flex flex-col w-full p-3 py-2 overflow-hidden overflow-y-auto relative">
       <div class="general-settings grow" :class="view === 'general' ? 'active' : 'hidden'">
-
+        <GeneralSettings/>
       </div>
       <div class="appearance-settings grow" :class="view === 'appearance' ? 'active' : 'hidden'">
-
+        <AppearanceSettings/>
+      </div>
+      <div class="search-settings grow" :class="view === 'search' ? 'active' : 'hidden'">
+        <SearchSettings/>
+      </div>
+      <div class="java-settings grow" :class="view === 'java' ? 'active' : 'hidden'">
+        <JavaSettings/>
+      </div>
+      <div class="account-settings grow" :class="view === 'account' ? 'active' : 'hidden'">
+        <AccountSettings/>
+      </div>
+      <div class="instance-settings grow" :class="view === 'instance' ? 'active' : 'hidden'">
+        <InstanceSettings/>
+      </div>
+      <div class="about-settings grow" :class="view === 'about' ? 'active' : 'hidden'">
+        <AboutSettings/>
+      </div>
+      <div class="additional-settings grow" :class="view === 'additional' ? 'active' : 'hidden'">
+        <AdditionalSettings/>
       </div>
       <div class="experimental-settings grow" :class="view === 'experimental' ? 'active' : 'hidden'">
         <DesktopTools></DesktopTools>

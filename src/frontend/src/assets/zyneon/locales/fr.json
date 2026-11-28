@@ -203,10 +203,14 @@
         }
       },
       "menu": {
-        "search": "Rechercher des paramètres...",
-        "general": "Paramètres généraux",
-        "appearance": "Paramètres d'apparence",
-        "classic": "Utiliser le design de menu classique"
+        "general": "Options générales",
+        "appearance": "Apparence",
+        "search": "Options de recherche",
+        "java": "Options Java",
+        "account": "Options du compte",
+        "instance": "Options d'instance",
+        "additional": "Options supplémentaires",
+        "about": "À propos de NEX App"
       },
       "language": {
         "select": "Langue"

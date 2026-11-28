@@ -229,10 +229,14 @@
         }
       },
       "menu": {
-        "search": "Search settings...",
         "general": "General settings",
         "appearance": "Appearance settings",
-        "classic": "Use classic menu design"
+        "search": "Search settings",
+        "java": "Java settings",
+        "account": "Account settings",
+        "instance": "Instance settings",
+        "additional": "Additional settings",
+        "about": "About NEX App"
       },
       "language": {
         "select": "Language"
