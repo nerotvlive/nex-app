@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import '../assets/zyneon/css/settings.css';
-import {reportIssue, WindowControls, ZyneonSettings} from "../assets/zyneon/scripts";
+import {reportIssue, ZyneonSettings} from "../assets/zyneon/scripts";
 import {onMounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
@@ -71,7 +71,7 @@ onMounted(()=>{
           </a>
           <a class="zyn-btn compact" :class="view === 'experimental' ? 'active-alt' : ' '" @click="view = 'experimental'">
             <i class="bi bi-wrench"></i>
-            <span class="grow">{{ t("menu.tools") }}</span>
+            <span class="grow">{{ t("pages.settings.menu.tools") }}</span>
           </a>
           <a class="zyn-btn compact" :class="view === 'about' ? 'active-alt' : ' '" @click="view = 'about'">
             <i class="bi bi-question-circle"></i>
@@ -83,20 +83,12 @@ onMounted(()=>{
         <div class="pt-2" @mousedown.stop>
           <a class="zyn-btn compact" :class="view === 'report' ? 'active-alt' : ''" @click="reportIssue('','')">
             <i class="bi bi-bug"></i>
-            <span class="grow">{{ t("pages.settings.report") }}</span>
-          </a>
-          <a class="zyn-btn compact" :class="view === 'setup' ? 'active-alt' : ''" @click="view = 'setup'">
-            <i class="bi bi-wrench-adjustable"></i>
-            <span class="grow">{{ t("menu.setup") }}</span>
+            <span class="grow">{{ t("pages.settings.menu.report") }}</span>
           </a>
           <div class="flex pt-2" style="margin-right: 0; border-top: 1px solid var(--zyn-ov-brighter-200);">
-            <a class="zyn-btn compact" @click="WindowControls.reloadAll(); WindowControls.reload();">
-              <i class="bi bi-arrow-clockwise"></i>
-              <span class="grow">{{ t("pages.settings.reload") }}</span>
-            </a>
-            <a class="zyn-btn compact hover-danger" style="margin-left: 0;" @click="WindowControls.restart">
-              <i class="bi bi-arrow-clockwise"></i>
-              <span class="grow">{{ t("pages.settings.restart") }}</span>
+            <a class="zyn-btn compact" :class="view === 'setup' ? 'active-alt' : ''" @click="view = 'setup'">
+              <i class="bi bi-wrench-adjustable"></i>
+              <span class="grow">{{ t("pages.settings.menu.setup") }}</span>
             </a>
           </div>
         </div>

@@ -25,15 +25,11 @@
     "dashboard": "Dashboard",
     "discover": "Entdecken",
     "library": "Bibliothek",
-    "search": "Suche",
-    "tools": "Tools & Experimente",
-    "reload": "Neu laden",
+    "skins": "Skins",
     "friends": "Freunde und Chat",
     "notifications": "Benachrichtigungen",
     "downloads": "Downloads",
-    "settings": "Einstellungen",
-    "setup": "Setup wiederholen",
-    "skins": "Skins"
+    "settings": "Einstellungen"
   },
   "pages": {
     "start": {
@@ -192,16 +188,6 @@
     },
     "settings": {
       "title": "Einstellungen",
-      "border": {
-        "radius": "Basiswert für die Abrundung"
-      },
-      "background": {
-        "color": "Hintergrund Basisfarbe",
-        "accent": {
-          "opacity": "Sichtbarkeit der Hintergrundakzentfarbe",
-          "color": "Hintergrundakzentfarbe"
-        }
-      },
       "menu": {
         "general": "Allgemeine Optionen",
         "appearance": "Erscheinungsbild",
@@ -209,15 +195,12 @@
         "java": "Java Optionen",
         "account": "Account Optionen",
         "instance": "Instanzoptionen",
+        "tools": "Tools & Experimente",
         "additional": "Zusätzliche Optionen",
-        "about": "Über NEX App"
-      },
-      "language": {
-        "select": "Sprache"
-      },
-      "reload": "Neu laden",
-      "restart": "Neu starten",
-      "report": "Fehler melden"
+        "about": "Über NEX App",
+        "report": "Fehler melden",
+        "setup": "Setup wiederholen"
+      }
     },
     "skineditor": {
       "document": {

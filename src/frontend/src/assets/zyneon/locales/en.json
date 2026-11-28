@@ -25,15 +25,11 @@
     "dashboard": "Dashboard",
     "discover": "Discover",
     "library": "Library",
-    "search": "Search",
-    "tools": "Tools & Experiments",
-    "reload": "Reload",
+    "skins": "Skins",
     "friends": "Friends and Chat",
     "notifications": "Notifications",
     "downloads": "Downloads",
-    "settings": "Settings",
-    "setup": "Rerun setup",
-    "skins": "Skins"
+    "settings": "Settings"
   },
   "pages": {
     "start": {
@@ -235,15 +231,12 @@
         "java": "Java settings",
         "account": "Account settings",
         "instance": "Instance settings",
+        "tools": "Tools & Experiments",
         "additional": "Additional settings",
-        "about": "About NEX App"
-      },
-      "language": {
-        "select": "Language"
-      },
-      "reload": "Reload",
-      "restart": "Restart",
-      "report": "Report error"
+        "about": "About NEX App",
+        "report": "Report error",
+        "setup": "Rerun setup"
+      }
     },
     "skineditor": {
       "document": {

@@ -25,15 +25,11 @@
     "dashboard": "Tableau de bord",
     "discover": "Découvrir",
     "library": "Bibliothèque",
-    "search": "Recherche",
-    "tools": "Outils & Expériences",
-    "reload": "Recharger",
+    "skins": "Skins",
     "friends": "Amis et Chat",
     "notifications": "Notifications",
     "downloads": "Téléchargements",
-    "settings": "Paramètres",
-    "setup": "Relancer la configuration",
-    "skins": "Skins"
+    "settings": "Paramètres"
   },
   "pages": {
     "start": {
@@ -209,15 +205,12 @@
         "java": "Options Java",
         "account": "Options du compte",
         "instance": "Options d'instance",
+        "tools": "Outils & Expériences",
         "additional": "Options supplémentaires",
-        "about": "À propos de NEX App"
-      },
-      "language": {
-        "select": "Langue"
-      },
-      "reload": "Recharger",
-      "restart": "Redémarrer",
-      "report": "Signaler un problème"
+        "about": "À propos de NEX App",
+        "report": "Signaler un problème",
+        "setup": "Relancer la configuration"
+      }
     },
     "skineditor": {
       "document": {
