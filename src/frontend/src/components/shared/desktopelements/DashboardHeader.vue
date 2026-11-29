@@ -36,7 +36,10 @@ const props = withDefaults(
           <div class="flex w-full h-full gap-3">
             <div class="w-full">
               <slot name="top-left">
-                <span><span :class="getApiStatus().version.type === 'stable' ? 'hidden' : ''" class="text-lg text-nowrap">{{getApiStatus().version.number}}-{{getApiStatus().version.type}}.{{getApiStatus().version.build}}<br></span><span class="text-md opacity-50">{{getApiStatus().version.name}}</span></span>
+                <span>
+                  <span class="text-lg">{{getApiStatus().version.name}}</span>
+                  <span :class="getApiStatus().version.type === 'stable' ? 'hidden' : ''" class="text-md text-nowrap opacity-50"><br>{{getApiStatus().version.number}}-{{getApiStatus().version.type}}.{{getApiStatus().version.build}}</span>
+                </span>
               </slot>
             </div>
             <div class="w-full flex flex-col items-end">

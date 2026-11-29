@@ -41,22 +41,20 @@ const dummyNotificationData: NotificationData = {
     scheme: "dummy"
 };
 
+export const NOTIFICATION_REFRESH_INTERVAL = 3 * 60 * 1000;
+export const NOTIFICATION_RETRY_INTERVAL = 60 * 1000;
+
 const applicationStatus = await getApplicationStatus();
 const notificationData = ref<NotificationData>(dummyNotificationData);
+let refreshTimer: number | undefined;
 
-function hasWarning(id: string): boolean {
-    return notificationData.value.warnings.some((item) => item.id === id);
+function hasWarning(data: NotificationData, id: string): boolean {
+    return data.warnings.some((item) => item.id === id);
 }
 
-export async function getNotificationData(): Promise<NotificationData> {
-    if (notificationData.value.scheme === "dummy") {
-        notificationData.value = await fetchNotificationData();
-    }
-
-    const notificationData_ = notificationData.value;
-
-    if (ZyneonSettings.isDev && !hasWarning("dev-mode-active-warning-undismissable")) {
-        notificationData_.warnings.push({
+function withLocalWarnings(data: NotificationData): NotificationData {
+    if (ZyneonSettings.isDev && !hasWarning(data, "dev-mode-active-warning-undismissable")) {
+        data.warnings.push({
             header: t("panels.notifications.devMode.title"),
             text: t("panels.notifications.devMode.text"),
             footer: t("panels.notifications.devMode.footer"),
@@ -67,8 +65,8 @@ export async function getNotificationData(): Promise<NotificationData> {
         });
     }
 
-    if (applicationStatus.version.type !== "stable" && !hasWarning("unstable-nex-app-version-warning-undismissable")) {
-        notificationData_.warnings.push({
+    if (applicationStatus.version.type !== "stable" && !hasWarning(data, "unstable-nex-app-version-warning-undismissable")) {
+        data.warnings.push({
             header: t("panels.notifications.unstableBuild.title"),
             text: t("panels.notifications.unstableBuild.text"),
             footer: `${applicationStatus.version.number}-${applicationStatus.version.type}.${applicationStatus.version.build}`,
@@ -79,7 +77,34 @@ export async function getNotificationData(): Promise<NotificationData> {
         });
     }
 
-    return notificationData_;
+    return data;
+}
+
+function scheduleRefresh(): void {
+    window.clearTimeout(refreshTimer);
+    const delay = notificationData.value.scheme === "dummy" ? NOTIFICATION_RETRY_INTERVAL : NOTIFICATION_REFRESH_INTERVAL;
+    if (delay <= 0) return;
+    refreshTimer = window.setTimeout(() => void refreshNotificationData(), delay);
+}
+
+export async function refreshNotificationData(): Promise<NotificationData> {
+    const data = await fetchNotificationData();
+    if (data.scheme !== "dummy" || notificationData.value.scheme === "dummy") {
+        notificationData.value = withLocalWarnings(data);
+    }
+    scheduleRefresh();
+    return notificationData.value;
+}
+
+export async function getNotificationData(): Promise<NotificationData> {
+    if (notificationData.value.scheme === "dummy" && refreshTimer === undefined) {
+        return refreshNotificationData();
+    }
+    return notificationData.value;
+}
+
+export function useNotificationData() {
+    return notificationData;
 }
 
 async function fetchNotificationData(): Promise<NotificationData> {
@@ -92,4 +117,77 @@ async function fetchNotificationData(): Promise<NotificationData> {
         console.error("Could not load notification data:", error);
     }
     return notificationData_;
+}
+
+export type NotificationCategoryKey = "errors" | "warnings" | "announcements" | "news";
+
+export const notificationCategories: NotificationCategoryKey[] = ["errors", "warnings", "announcements", "news"];
+
+const DISMISSED_STORAGE_KEY = "zyn:dismissed-notifications";
+const SEEN_STORAGE_KEY = "zyn:seen-notifications";
+
+function loadIds(key: string): Set<string> {
+    try {
+        const parsed = JSON.parse(localStorage.getItem(key) ?? "[]");
+        return Array.isArray(parsed) ? new Set(parsed.map(String)) : new Set();
+    } catch {
+        return new Set();
+    }
+}
+
+function saveIds(key: string, ids: Set<string>): void {
+    try {
+        localStorage.setItem(key, JSON.stringify([...ids]));
+    } catch {
+        console.warn("Could not save notification state");
+    }
+}
+
+export const dismissedNotificationIds = ref<Set<string>>(loadIds(DISMISSED_STORAGE_KEY));
+export const seenNotificationIds = ref<Set<string>>(loadIds(SEEN_STORAGE_KEY));
+export const freshNotificationIds = ref<Set<string>>(new Set());
+
+export function notificationKey(item: NotificationItem): string {
+    return item.id || `${item.header}|${item.timestamp}`;
+}
+
+export function dismissNotification(item: NotificationItem): void {
+    if (!item.dismissable || !item.id) return;
+    const next = new Set(dismissedNotificationIds.value);
+    next.add(item.id);
+    dismissedNotificationIds.value = next;
+    saveIds(DISMISSED_STORAGE_KEY, next);
+}
+
+export function visibleNotifications(items: NotificationItem[] = []): NotificationItem[] {
+    const deduped: NotificationItem[] = [];
+    for (const item of items) {
+        if (item.id) {
+            const existingIndex = deduped.findIndex((existing) => existing.id === item.id);
+            if (existingIndex !== -1) deduped.splice(existingIndex, 1);
+        }
+        deduped.push(item);
+    }
+    return deduped.filter((item) => !(item.dismissable && item.id && dismissedNotificationIds.value.has(item.id)));
+}
+
+export function markNotificationsSeen(data: NotificationData): void {
+    const next = new Set(notificationCategories.flatMap((key) => visibleNotifications(data[key]).map(notificationKey)));
+    const fresh = [...next].filter((key) => !seenNotificationIds.value.has(key) && !freshNotificationIds.value.has(key));
+    if (fresh.length) freshNotificationIds.value = new Set([...freshNotificationIds.value, ...fresh]);
+    if (next.size === seenNotificationIds.value.size && [...next].every((key) => seenNotificationIds.value.has(key))) return;
+    seenNotificationIds.value = next;
+    saveIds(SEEN_STORAGE_KEY, next);
+}
+
+export function clearFreshNotifications(): void {
+    if (freshNotificationIds.value.size) freshNotificationIds.value = new Set();
+}
+
+export function hasFreshNotifications(items: NotificationItem[]): boolean {
+    return items.some((item) => freshNotificationIds.value.has(notificationKey(item)));
+}
+
+export function unseenNotificationCategory(data: NotificationData): NotificationCategoryKey | null {
+    return notificationCategories.find((key) => visibleNotifications(data[key]).some((item) => !seenNotificationIds.value.has(notificationKey(item)))) ?? null;
 }

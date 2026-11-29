@@ -1,18 +1,22 @@
 @import "tailwindcss";
 
 :root {
-  --zyn-accent: #8400ff;
-  --zyn-accent-alt: #9c44ff;
-  --zyn-accent-trans: #8400ff40;
-  --zyn-danger: var(--color-red-400);
-  --zyn-danger-alt: var(--color-red-500);
-  --zyn-danger-trans: color-mix(in oklab, var(--color-red-400) 40%, transparent);
-  --zyn-warning: var(--color-yellow-300);
-  --zyn-warning-alt: var(--color-yellow-500);
-  --zyn-warning-trans: color-mix(in oklab, var(--color-orange-400) 40%, transparent);
-  --zyn-success: var(--color-green-400);
-  --zyn-success-alt: var(--color-green-500);
-  --zyn-success-trans: color-mix(in oklab, var(--color-green-400) 40%, transparent);
+  --zyn-accent: #8400FF;
+  --zyn-accent-alt: color-mix(in oklab, var(--zyn-accent) 70%, #ffffff);
+  --zyn-accent-trans: color-mix(in oklab, var(--zyn-accent) 40%, transparent);
+
+  --zyn-danger: #FB2C36FF;
+  --zyn-danger-alt: color-mix(in oklab, var(--zyn-danger) 70%, #ffffff);
+  --zyn-danger-trans: color-mix(in oklab, var(--zyn-danger) 40%, transparent);
+
+  --zyn-warning: #F0B100FF;
+  --zyn-warning-alt: color-mix(in oklab, var(--zyn-warning) 70%, #ffffff);
+  --zyn-warning-trans: color-mix(in oklab, var(--zyn-warning) 40%, transparent);
+
+  --zyn-success: #00C950FF;
+  --zyn-success-alt: color-mix(in oklab, var(--zyn-success) 70%, #ffffff);
+  --zyn-success-trans: color-mix(in oklab, var(--zyn-success) 40%, transparent);
+
 
   /*
   background variables & classes
@@ -83,6 +87,11 @@
     background: var(--zyn-accent-alt);
   }
 
+  --zyn-bg-accent-trans: var(--zyn-accent-trans);
+  .zyn-bg-accent-trans {
+    background: var(--zyn-accent-trans);
+  }
+
   --zyn-bg-danger: var(--zyn-danger);
   .zyn-bg-danger {
     background: var(--zyn-bg-danger);
@@ -91,6 +100,11 @@
   --zyn-bg-danger-alt: var(--zyn-danger-alt);
   .zyn-bg-danger-alt {
     background: var(--zyn-bg-danger-alt);
+  }
+
+  --zyn-bg-danger-trans: var(--zyn-danger-trans);
+  .zyn-bg-danger-trans {
+    background: var(--zyn-danger-trans);
   }
 
   --zyn-bg-warning: var(--zyn-warning);
@@ -103,6 +117,11 @@
     background: var(--zyn-bg-warning-alt);
   }
 
+  --zyn-bg-warning-trans: var(--zyn-warning-trans);
+  .zyn-bg-warning-trans {
+    background: var(--zyn-warning-trans);
+  }
+
   --zyn-bg-success: var(--zyn-success);
   .zyn-bg-success {
     background: var(--zyn-bg-success);
@@ -111,6 +130,11 @@
   --zyn-bg-success-alt: var(--zyn-success-alt);
   .zyn-bg-success-alt {
     background: var(--zyn-bg-success-alt);
+  }
+
+  --zyn-bg-success-trans: var(--zyn-success-trans);
+  .zyn-bg-success-trans {
+    background: var(--zyn-success-trans);
   }
 
 
@@ -342,6 +366,11 @@
     color: var(--zyn-accent-alt);
   }
 
+  --zyn-text-accent-trans: var(--zyn-accent-trans);
+  .zyn-text-accent-trans {
+    color: var(--zyn-accent-trans);
+  }
+
   --zyn-text-danger: var(--zyn-danger);
   .zyn-text-danger {
     color: var(--zyn-text-danger);
@@ -350,6 +379,11 @@
   --zyn-text-danger-alt: var(--zyn-danger-alt);
   .zyn-text-danger-alt {
     color: var(--zyn-text-danger-alt);
+  }
+
+  --zyn-text-danger-trans: var(--zyn-danger-trans);
+  .zyn-text-danger-trans {
+    color: var(--zyn-text-danger-trans);
   }
 
   --zyn-text-warning: var(--zyn-warning);
@@ -362,6 +396,11 @@
     color: var(--zyn-text-warning-alt);
   }
 
+  --zyn-text-warning-trans: var(--zyn-warning-trans);
+  .zyn-text-warning-trans {
+    color: var(--zyn-text-warning-trans);
+  }
+
   --zyn-text-success: var(--zyn-success);
   .zyn-text-success {
     color: var(--zyn-text-success);
@@ -372,7 +411,10 @@
     color: var(--zyn-text-success-alt);
   }
 
-
+  --zyn-text-success-trans: var(--zyn-success-trans);
+  .zyn-text-success-trans {
+    color: var(--zyn-text-success-trans);
+  }
 
   /*
   shadow variables & classes
@@ -560,6 +602,16 @@ body {
     color: var(--zyn-foreground-alt);
   }
 
+  .zyn-btn.active-darker, .zyn-btn.active-darker:hover {
+    background: var(--zyn-ov-brighter-300);
+    color: var(--zyn-foreground-alt);
+    box-shadow: 0 0 0.33rem var(--zyn-ov-brighter-300);
+  }
+
+  .zyn-btn.active-darker:hover {
+    cursor: unset;
+  }
+
   /*accent colored buttons*/
   .zyn-btn.accent, .zyn-btn.hover-accent:hover, .zyn-btn.accent-alt:hover {
     background: var(--zyn-bg-accent);
@@ -638,6 +690,10 @@ body {
 
   i.icon-loader {
     animation: spin 1s linear infinite !important;
+  }
+
+  .shadowless {
+    box-shadow: 0 0 0 transparent !important;
   }
 }
 

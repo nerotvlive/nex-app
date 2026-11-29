@@ -173,6 +173,8 @@
     },
     "tools": {
       "title": "Outils & Expériences",
+      "tools": "Outils",
+      "experiments": "Expériences",
       "secondary": {
         "title": "Lancer une fenêtre secondaire",
         "description": "Lance une fenêtre secondaire pour déboguer et tester des fonctionnalités. Vous pouvez sélectionner la page que vous souhaitez détacher dans le menu déroulant.",

@@ -40,10 +40,10 @@ const select = (part: PartId, event: MouseEvent) => {
         <span>{{ t('pages.skineditor.parts.title') }}</span>
       </button>
       <div class="flex gap-0.5">
-        <button class="zyn-btn compact" :class="{'active-alt': editor.allOverlaysVisible}" :title="t('pages.skineditor.parts.overlayAll')" @click="editor.setOverlayVisible('all', !editor.allOverlaysVisible)">
+        <button class="zyn-btn compact" :class="{'active-darker shadowless': editor.allOverlaysVisible}" :title="t('pages.skineditor.parts.overlayAll')" @click="editor.setOverlayVisible('all', !editor.allOverlaysVisible)">
           <i class="icon-shirt"></i>
         </button>
-        <button class="zyn-btn compact text-xs px-2" :class="{'active-alt': editor.allPartsSelected}" @click="editor.selectAllParts()" :title="'0'">
+        <button class="zyn-btn compact text-xs px-2" :class="{'active-darker shadowless': editor.allPartsSelected}" @click="editor.selectAllParts()" :title="'0'">
           {{ t('pages.skineditor.parts.all') }}
         </button>
       </div>

@@ -7,7 +7,7 @@ import DesktopSkins from "../../../../pages/DesktopSkins.vue";
 import DesktopLibrary from "../../../../pages/DesktopLibrary.vue";
 import DesktopSearch from "../../../../pages/DesktopSearch.vue";
 import DesktopSettings from "../../../../pages/DesktopSettings.vue";
-import DesktopTools from "../../../../pages/DesktopTools.vue";
+import ToolsSettings from "../../../../components/shared/settings/ToolsSettings.vue";
 import Error404 from "../../../../pages/errors/Error404.vue";
 import ErrorPage from "../../../../pages/errors/ErrorPage.vue";
 import Error501 from "../../../../pages/errors/Error501.vue";
@@ -79,7 +79,7 @@ const routes: Array<RouteRecordRaw> = [
         path: '/tools',
         name: 'Tools',
         meta: { title: 'Tools' },
-        component: DesktopTools
+        component: ToolsSettings
     },
     {
         path: '/skins',

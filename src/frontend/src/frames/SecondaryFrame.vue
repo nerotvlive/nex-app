@@ -20,7 +20,7 @@ onMounted(() => {
   ZyneonSettings.setClassicMenu(ZyneonSettings.useClassicMenu);
   ZyneonSettings.setBackgroundColor(ZyneonSettings.getBackgroundColor());
   ZyneonSettings.setBackgroundAccent(ZyneonSettings.getBackgroundAccent());
-  ZyneonSettings.setRoundedCorners(false,ZyneonSettings.getRoundedCorners());
+  ZyneonSettings.setRoundingMultiplier(false,ZyneonSettings.getRoundingMultiplier());
   ZyneonSettings.setBackgroundAccentOpacity(false,ZyneonSettings.getBackgroundAccentOpacity());
   ZyneonSettings.setSecondaryFrame(true);
   ZyneonSettings.setCanReloadMain(true);

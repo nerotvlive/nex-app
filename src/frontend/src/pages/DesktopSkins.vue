@@ -57,7 +57,7 @@ const capeImages = ref<Record<string, string>>({});
 const selectedCapeId = ref<string | null>(null);
 const activeCapeId = ref<string | null>(null);
 const applying = ref(false);
-const capeKey = computed(() => 'nexapp.skins.cape.' + (playerKey.value ?? 'none'));
+const capeKey = computed(() => 'nexapp.neo.skins.cape.' + (playerKey.value ?? 'none'));
 const libraryFiles = canUseLibraryFiles();
 
 const selectedCharacter = computed(() => characters.value.find(character => character.id === selectedCharacterId.value) ?? null);

@@ -156,7 +156,7 @@ const scrollOptions = (event: WheelEvent) => {
       </label>
 
       <div v-if="editor.viewMode !== '2d'" class="flex items-center gap-1 absolute right-2">
-        <button v-for="pose in poses" :key="pose.id" class="zyn-btn compact transparent" :class="{'active-alt': editor.pose === pose.id}" :title="t('pages.skineditor.preview.pose.' + pose.id)" @click="editor.pose = pose.id">
+        <button v-for="pose in poses" :key="pose.id" class="zyn-btn compact transparent" :class="{'active-darker': editor.pose === pose.id}" :title="t('pages.skineditor.preview.pose.' + pose.id)" @click="editor.pose = pose.id">
           <i class="mt-px" :class="pose.icon"></i>
         </button>
         <select class="skin-editor-input text-xs" v-model="editor.backAccessory" :title="t('pages.skineditor.preview.backHint')">
@@ -165,7 +165,7 @@ const scrollOptions = (event: WheelEvent) => {
         <button v-if="editor.backAccessory !== 'none'" class="zyn-btn compact transparent" :title="t('pages.skineditor.preview.loadCape')" @click="editor.loadCape()">
           <i class="icon-folder-open"></i>
         </button>
-        <button class="zyn-btn compact transparent" :class="{'active-alt': editor.voxelOverlay}" :title="t('pages.skineditor.preview.voxel')" @click="editor.voxelOverlay = !editor.voxelOverlay">
+        <button class="zyn-btn compact transparent" :class="{'active-darker': editor.voxelOverlay}" :title="t('pages.skineditor.preview.voxel')" @click="editor.voxelOverlay = !editor.voxelOverlay">
           <i class="icon-boxes"></i>
         </button>
       </div>

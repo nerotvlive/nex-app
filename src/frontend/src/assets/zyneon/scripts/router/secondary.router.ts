@@ -3,7 +3,7 @@ import type { RouteRecordRaw } from 'vue-router'
 import ErrorPage from "../../../../pages/errors/ErrorPage.vue";
 import DesktopSettings from "../../../../pages/DesktopSettings.vue";
 import DesktopLibrary from "../../../../pages/DesktopLibrary.vue";
-import DesktopTools from "../../../../pages/DesktopTools.vue";
+import ToolsSettings from "../../../../components/shared/settings/ToolsSettings.vue";
 import DesktopDownloads from "../../../../pages/DesktopDownloads.vue";
 import {WindowControls} from "../windowControls.ts";
 import ErrorGame from "../../../../pages/errors/ErrorGame.vue";
@@ -29,7 +29,7 @@ const routes: Array<RouteRecordRaw> = [
         path: '/tools',
         name: 'Tools',
         meta: { title: 'Tools' },
-        component: DesktopTools
+        component: ToolsSettings
     },
     {
         path: '/downloads',

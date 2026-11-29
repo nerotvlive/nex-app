@@ -4,9 +4,9 @@
   import DesktopPane from "../components/shared/DesktopPane.vue";
   import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
   import Badge from "../components/shared/desktopelements/Badge.vue";
-  import {computed, onMounted, ref} from 'vue'
+  import {computed, onMounted, ref, watch} from 'vue'
   import {ZyneonSettings} from "../assets/zyneon/scripts";
-  import {getApiStatus} from "../assets/zyneon/scripts";
+  import {clearFreshNotifications, getApiStatus, getNotifications, markNotificationsSeen, unseenNotificationCategory} from "../assets/zyneon/scripts";
   import {useI18n} from "vue-i18n";
   import { useRoute } from 'vue-router';
   import CardStructured from "../components/shared/desktopelements/CardStructured.vue";
@@ -23,6 +23,20 @@
 
   const withTitlebar = computed(() => {
     return withNavigation.value && ZyneonSettings.isBorderless;
+  });
+
+  const unseenColors = {
+    errors: "var(--zyn-danger)",
+    warnings: "var(--zyn-warning)",
+    announcements: "var(--zyn-accent)",
+    news: "var(--zyn-foreground-alt)"
+  };
+
+  const unseenNotifications = computed(() => notifications.value ? null : unseenNotificationCategory(getNotifications()));
+
+  watch(() => notifications.value && getNotifications(), (data) => {
+    if (data) markNotificationsSeen(data);
+    else clearFreshNotifications();
   });
 
   const showNotifications = () => {
@@ -76,7 +90,7 @@
     ZyneonSettings.setClassicMenu(ZyneonSettings.useClassicMenu);
     ZyneonSettings.setBackgroundColor(ZyneonSettings.getBackgroundColor());
     ZyneonSettings.setBackgroundAccent(ZyneonSettings.getBackgroundAccent());
-    ZyneonSettings.setRoundedCorners(false, ZyneonSettings.getRoundedCorners());
+    ZyneonSettings.setRoundingMultiplier(false, ZyneonSettings.getRoundingMultiplier());
     ZyneonSettings.setBackgroundAccentOpacity(false, ZyneonSettings.getBackgroundAccentOpacity());
     ZyneonSettings.setSecondaryFrame(false);
 
@@ -85,7 +99,7 @@
     if (localStorage.getItem("nexapp.neo.settings.view.notifications") === "true") {
       showNotifications();
     }
-
+    
     if (localStorage.getItem("nexapp.neo.settings.view.friends") === "true") {
       showFriends();
     }
@@ -97,7 +111,7 @@
   <div class="zyneon-desktop zyn-background-body" id="main">
     <DesktopTitlebar class="zyneon-desktop-titlebar" id="titlebar" :class="withTitlebar ? '' : 'hidden'">
       <template #additional-buttons>
-        <button @click="toggleFriends()" disabled type="button" class="disabled:opacity-50 disabled:cursor-not-allowed" style="padding: 0 1rem; width: 40px;"><i class="bi" :class="friends && withNavigation ? 'bi-people-fill text-white' : 'bi-people'"/></button>
+        <button @click="toggleFriends()" :disabled="!friends" type="button" class="disabled:opacity-50 disabled:cursor-not-allowed" style="padding: 0 1rem; width: 40px;"><i class="bi" :class="friends && withNavigation ? 'bi-people-fill text-white' : 'bi-people'"/></button>
       </template>
       <template #start>
         <div class="w-full h-full gap-2 flex justify-start items-center">
@@ -110,7 +124,7 @@
       <template #end>
         <div class="w-full h-full gap-2 flex justify-end items-center pr-6">
           <Badge class="mr-10" background="var(--color-red-300)">
-            <strong class="text-red-900">{{getApiStatus().version.number}}-{{getApiStatus().version.type}}.{{getApiStatus().version.build}}</strong>
+            <strong class="text-red-900">{{getApiStatus().version.type}}</strong>
           </Badge>
         </div>
       </template>
@@ -146,12 +160,12 @@
          </template>
          <template #bottom>
            <div class="w-full pt-2">
-             <a class="disabled zyn-btn compact transparent" :class="{'active-alt': friends && withNavigation, 'hidden': withTitlebar || !withNavigation}" @mousedown.stop>
+             <a @click="hideFriends();" class="disabled zyn-btn compact transparent" :class="{'active-alt': friends && withNavigation, 'hidden': withTitlebar || !withNavigation}" @mousedown.stop>
                <i class="bi" :class="friends ? 'bi-people-fill text-white' : 'bi-people'"></i>
                <span class="grow">{{ t('menu.friends') }}</span>
              </a>
              <a @click="toggleNotifications()" class="zyn-btn compact transparent" :class="{'active-alt': notifications && withNavigation}" @mousedown.stop>
-               <i class="icon-bell"></i>
+               <i class="icon-bell notification-bell" :class="{'unseen': unseenNotifications}" :style="unseenNotifications ? {'--notification-color': unseenColors[unseenNotifications]} : undefined"></i>
                <span class="grow">{{ t('menu.notifications') }}</span>
              </a>
              <hr class="opacity-20 mb-2" @mousedown.stop>
@@ -340,6 +354,61 @@
           border-right: 1px solid var(--zyn-ov-brighter-200);
         }
       }
+    }
+  }
+
+  .notification-bell {
+    position: relative;
+    display: inline-block;
+    transform-origin: 50% 10%;
+  }
+
+  .notification-bell.unseen {
+    color: var(--zyn-foreground-alt);
+    animation: notification-wiggle 2s ease-in-out infinite;
+  }
+
+  .notification-bell.unseen::after {
+    content: "";
+    position: absolute;
+    top: -0.1rem;
+    right: -0.2rem;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--notification-color);
+    box-shadow: 0 0 0.35rem var(--notification-color);
+  }
+
+  @keyframes notification-wiggle {
+    0%, 30%, 100% {
+      transform: rotate(0);
+    }
+
+    5% {
+      transform: rotate(14deg);
+    }
+
+    10% {
+      transform: rotate(-12deg);
+    }
+
+    15% {
+      transform: rotate(8deg);
+    }
+
+    20% {
+      transform: rotate(-5deg);
+    }
+
+    25% {
+      transform: rotate(2deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .notification-bell.unseen {
+      animation: none;
     }
   }
 

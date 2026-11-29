@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import '../assets/zyneon/css/tools.css';
+import '../../../assets/zyneon/css/tools.css';
 import {onMounted, ref} from "vue";
-import {WindowControls, ZyneonSettings} from "../assets/zyneon/scripts";
+import {WindowControls, ZyneonSettings} from "../../../assets/zyneon/scripts";
 import {useI18n} from "vue-i18n";
-import CardStructured from "../components/shared/desktopelements/CardStructured.vue";
+import CardStructured from "../desktopelements/CardStructured.vue";
 const { t } = useI18n();
 
 const secondarySelect = ref<HTMLSelectElement | null>(null);

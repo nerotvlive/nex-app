@@ -173,6 +173,8 @@
     },
     "tools": {
       "title": "Tools & Experiments",
+      "tools": "Tools",
+      "experiments": "Experiments",
       "secondary": {
         "title": "Launch Secondary Frame",
         "description": "Launches a secondary frame to debug and test features. You can select the page you want to pop out from the dropdown menu.",

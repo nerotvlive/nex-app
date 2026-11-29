@@ -4,7 +4,7 @@ import {reportIssue, ZyneonSettings} from "../assets/zyneon/scripts";
 import {onMounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
-import DesktopTools from "./DesktopTools.vue";
+import ToolsSettings from "../components/shared/settings/ToolsSettings.vue";
 import DesktopIndex from "./DesktopIndex.vue";
 import ErrorReport from "./errors/ErrorReport.vue";
 import GeneralSettings from "../components/shared/settings/GeneralSettings.vue";
@@ -41,39 +41,39 @@ onMounted(()=>{
       </template>
       <template #center>
         <div class="flex flex-col h-full w-full pt-2 overflow-hidden overflow-y-auto" @mousedown.stop>
-          <a class="zyn-btn compact" :class="view === 'general' ? 'active-alt' : ' '" @click="view = 'general'">
+          <a class="zyn-btn darker compact" :class="view === 'general' ? 'active-darker' : ' '" @click="view = 'general'">
             <i class="bi bi-gear-wide-connected"></i>
             <span class="grow">{{ t("pages.settings.menu.general") }}</span>
           </a>
-          <a class="zyn-btn compact" :class="view === 'appearance' ? 'active-alt' : ' '" @click="view = 'appearance'">
+          <a class="zyn-btn darker compact" :class="view === 'appearance' ? 'active-darker' : ' '" @click="view = 'appearance'">
             <i class="bi bi-palette"></i>
             <span class="grow">{{ t("pages.settings.menu.appearance") }}</span>
           </a>
-          <a class="zyn-btn compact" :class="view === 'search' ? 'active-alt' : ' '" @click="view = 'search'">
+          <a class="zyn-btn darker compact" :class="view === 'search' ? 'active-darker' : ' '" @click="view = 'search'">
             <i class="bi bi-search"></i>
             <span class="grow">{{ t("pages.settings.menu.search") }}</span>
           </a>
-          <a class="zyn-btn compact" :class="view === 'java' ? 'active-alt' : ' '" @click="view = 'java'">
+          <a class="zyn-btn darker compact" :class="view === 'java' ? 'active-darker' : ' '" @click="view = 'java'">
             <i class="bi bi-cup-hot"></i>
             <span class="grow">{{ t("pages.settings.menu.java") }}</span>
           </a>
-          <a class="zyn-btn compact" :class="view === 'account' ? 'active-alt' : ' '" @click="view = 'account'">
+          <a class="zyn-btn darker compact" :class="view === 'account' ? 'active-darker' : ' '" @click="view = 'account'">
             <i class="bi bi-person-circle"></i>
             <span class="grow">{{ t("pages.settings.menu.account") }}</span>
           </a>
-          <a class="zyn-btn compact" :class="view === 'instance' ? 'active-alt' : ' '" @click="view = 'instance'">
+          <a class="zyn-btn darker compact" :class="view === 'instance' ? 'active-darker' : ' '" @click="view = 'instance'">
             <i class="bi bi-controller"></i>
             <span class="grow">{{ t("pages.settings.menu.instance") }}</span>
           </a>
-          <a class="zyn-btn compact" :class="view === 'additional' ? 'active-alt' : ' '" @click="view = 'additional'">
-            <i class="bi bi-puzzle"></i>
-            <span class="grow">{{ t("pages.settings.menu.additional") }}</span>
-          </a>
-          <a class="zyn-btn compact" :class="view === 'experimental' ? 'active-alt' : ' '" @click="view = 'experimental'">
+          <a class="zyn-btn darker compact" :class="view === 'experimental' ? 'active-darker' : ' '" @click="view = 'experimental'">
             <i class="bi bi-wrench"></i>
             <span class="grow">{{ t("pages.settings.menu.tools") }}</span>
           </a>
-          <a class="zyn-btn compact" :class="view === 'about' ? 'active-alt' : ' '" @click="view = 'about'">
+          <a class="zyn-btn darker compact" :class="view === 'additional' ? 'active-darker' : ' '" @click="view = 'additional'">
+            <i class="bi bi-puzzle"></i>
+            <span class="grow">{{ t("pages.settings.menu.additional") }}</span>
+          </a>
+          <a class="zyn-btn darker compact" :class="view === 'about' ? 'active-darker' : ' '" @click="view = 'about'">
             <i class="bi bi-question-circle"></i>
             <span class="grow">{{ t("pages.settings.menu.about") }}</span>
           </a>
@@ -81,12 +81,12 @@ onMounted(()=>{
       </template>
       <template #bottom>
         <div class="pt-2" @mousedown.stop>
-          <a class="zyn-btn compact" :class="view === 'report' ? 'active-alt' : ''" @click="reportIssue('','')">
+          <a class="zyn-btn darker compact" :class="view === 'report' ? 'active-alt' : ''" @click="reportIssue('','')">
             <i class="bi bi-bug"></i>
             <span class="grow">{{ t("pages.settings.menu.report") }}</span>
           </a>
           <div class="flex pt-2" style="margin-right: 0; border-top: 1px solid var(--zyn-ov-brighter-200);">
-            <a class="zyn-btn compact" :class="view === 'setup' ? 'active-alt' : ''" @click="view = 'setup'">
+            <a class="zyn-btn darker compact" :class="view === 'setup' ? 'active-alt' : ''" @click="view = 'setup'">
               <i class="bi bi-wrench-adjustable"></i>
               <span class="grow">{{ t("pages.settings.menu.setup") }}</span>
             </a>
@@ -116,11 +116,11 @@ onMounted(()=>{
       <div class="about-settings grow" :class="view === 'about' ? 'active' : 'hidden'">
         <AboutSettings/>
       </div>
+      <div class="experimental-settings grow" :class="view === 'experimental' ? 'active' : 'hidden'">
+        <ToolsSettings></ToolsSettings>
+      </div>
       <div class="additional-settings grow" :class="view === 'additional' ? 'active' : 'hidden'">
         <AdditionalSettings/>
-      </div>
-      <div class="experimental-settings grow" :class="view === 'experimental' ? 'active' : 'hidden'">
-        <DesktopTools></DesktopTools>
       </div>
       <div class="setup-settings grow overflow-hidden relative border zyn-br-lg shadow-lg shadow-black/50" style="border-color: var(--zyn-ov-brighter-200);" :class="view === 'setup' ? 'active' : 'hidden'">
         <DesktopIndex></DesktopIndex>

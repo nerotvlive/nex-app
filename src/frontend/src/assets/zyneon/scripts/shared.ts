@@ -3,12 +3,12 @@ import {
     type AuthenticationStatus,
     getApplicationStatus,
     getAuthenticationStatus,
-    getNotificationData, type NotificationData
+    getNotificationData, type NotificationData, useNotificationData
 } from "./types";
 
 let applicationStatus:ApplicationStatus = await getApplicationStatus();
 let authenticationStatus:AuthenticationStatus = await getAuthenticationStatus();
-let notificationData:NotificationData = await getNotificationData();
+await getNotificationData();
 
 declare global {
     interface Window {
@@ -34,12 +34,11 @@ export const getApiStatus = (): ApplicationStatus => {
 }
 
 export const requestNotifications = async (): Promise<NotificationData> => {
-    notificationData = await getNotificationData();
-    return notificationData;
+    return await getNotificationData();
 }
 
 export const getNotifications = (): NotificationData => {
-    return notificationData;
+    return useNotificationData().value;
 }
 
 export const requestAuthStatus = async (force: boolean = false): Promise<AuthenticationStatus> => {
@@ -63,7 +62,7 @@ export const reportIssue = async (title:string, issue:string) => {
     const issueTitle = title;
     const issueBody = `##### NEX App information
 * **Version Number:** ${version}
-* **Version Build:** ${versionBuild}
+* **Version Timestamp:** ${versionBuild}
 * **Version Type:** ${versionType}
 * **Version Name:** ${versionName}
 

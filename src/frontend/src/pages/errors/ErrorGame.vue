@@ -199,7 +199,7 @@ function gameOver() {
 
     if (score.value > highscore.value) {
       highscore.value = score.value
-      localStorage.setItem('legacyDefenderHighscore', highscore.value.toString())
+      localStorage.setItem("nexapp.neo.legacyDefenderHighscore", highscore.value.toString())
     }
   }
 }
@@ -286,14 +286,14 @@ function animate(timestamp: number) {
 
 function selectControl(type: 'classic' | 'cool') {
   selectedControl.value = type
-  localStorage.setItem('legacyDefenderControl', type)
+  localStorage.setItem("nexapp.neo.legacyDefenderControl", type)
 }
 
 onMounted(() => {
-  const savedHighscore = localStorage.getItem('legacyDefenderHighscore')
+  const savedHighscore = localStorage.getItem("nexapp.neo.legacyDefenderHighscore")
   if (savedHighscore) highscore.value = parseInt(savedHighscore, 10)
 
-  const savedControl = localStorage.getItem('legacyDefenderControl')
+  const savedControl = localStorage.getItem("nexapp.neo.legacyDefenderControl")
   if (savedControl === 'classic' || savedControl === 'cool') {
     selectedControl.value = savedControl
   }

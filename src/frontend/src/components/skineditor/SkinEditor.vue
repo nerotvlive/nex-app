@@ -28,12 +28,12 @@ const editor = createSkinEditor();
 editor.translate = (key, params) => t(key, params ?? {});
 editor.newDocument();
 
-const viewKey = 'nexapp.skineditor.view';
+const viewKey = 'nexapp.neo.skineditor.view';
 const savedView = localStorage.getItem(viewKey) as ViewMode | null;
 if (savedView === '3d' || savedView === 'split' || savedView === '2d') editor.viewMode = savedView;
 watch(() => editor.viewMode, view => localStorage.setItem(viewKey, view));
 
-const colorKey = 'nexapp.skineditor.colors';
+const colorKey = 'nexapp.neo.skineditor.colors';
 try {
   const saved = JSON.parse(localStorage.getItem(colorKey) ?? 'null');
   const valid = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0 && (value as number) <= 0xffffffff;

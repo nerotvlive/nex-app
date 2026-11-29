@@ -6,19 +6,21 @@ const props = withDefaults(
     defineProps<{
       backgroundOverride?: string
       borderOverride?: string
-      disabled?: boolean
+      disabled?: boolean,
+      active?: boolean
     }>(),
     {
       backgroundOverride: "var(--zyn-ov-brighter-200)",
       borderOverride: "1px solid var(--zyn-ov-brighter-200)",
-      disabled: false
+      disabled: false,
+      active: false
     }
 )
 </script>
 
 <template>
   <Card :backgroundOverride="backgroundOverride" :borderOverride="borderOverride">
-    <div class="collapsable-card flex flex-col h-full" :class="disabled ? 'disabled' : ''">
+    <div class="collapsable-card flex flex-col h-full" :class="[disabled ? 'disabled' : '', active ? 'active' : '']">
       <div class="header px-3 pt-2" onclick="this.parentElement.classList.toggle('active')">
         <slot name="header"></slot>
         <i class="icon-chevron-down"></i>

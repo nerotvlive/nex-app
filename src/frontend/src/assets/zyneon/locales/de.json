@@ -172,7 +172,9 @@
       }
     },
     "tools": {
-      "title": "Werkzeuge & Experimente",
+      "title": "Tools & Experimente",
+      "tools": "Tools",
+      "experiments": "Experimente",
       "secondary": {
         "title": "Sekundäres Fenster Öffnen",
         "description": "Startet ein sekundäres Fenster zu Testzwecken. Du kannst die Seite aus dem Dropdown-Menü auswählen, die du herausziehen möchtest.",

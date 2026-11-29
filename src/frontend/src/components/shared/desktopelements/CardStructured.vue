@@ -8,11 +8,17 @@ const props = withDefaults(
       backgroundOverride?: string
       borderOverride?: string
       disabled?: boolean
+      cardPadding?: string
+      paddingX?: string
+      paddingY?: string
     }>(),
     {
       backgroundOverride: "var(--zyn-ov-brighter-200)",
       borderOverride: "1px solid var(--zyn-ov-brighter-200)",
-      disabled: false
+      disabled: false,
+      cardPadding: "",
+      paddingX: "0.667rem",
+      paddingY: "0.334rem"
     }
 )
 </script>
@@ -20,14 +26,14 @@ const props = withDefaults(
 <template>
   <Card :backgroundOverride="backgroundOverride" :borderOverride="borderOverride" :disabled="disabled">
     <div class="structured-card flex flex-col h-full items-between">
-      <div class="header px-3 pt-2">
+      <div class="header" :style="{padding: cardPadding, paddingTop: paddingY, paddingBottom: paddingY, paddingLeft: paddingX, paddingRight: paddingX}">
         <slot name="header"></slot>
         <SpacerHorizontal></SpacerHorizontal>
       </div>
-      <div class="content px-3 py-2">
+      <div class="content" :style="{padding: cardPadding, paddingTop: paddingY, paddingBottom: paddingY, paddingLeft: paddingX, paddingRight: paddingX}">
         <slot name="content"></slot>
       </div>
-      <div class="footer mt-auto px-3 pb-3 pt-2 flex h-full flex-1 grow items-end">
+      <div class="footer mt-auto flex h-full flex-1 grow items-end" :style="{padding: cardPadding, paddingTop: paddingY, paddingBottom: paddingY, paddingLeft: paddingX, paddingRight: paddingX}">
         <slot name="footer"></slot>
       </div>
     </div>

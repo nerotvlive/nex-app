@@ -2,69 +2,24 @@
 import CardStructured from "./CardStructured.vue";
 import { useI18n } from "vue-i18n";
 import {
-  getNotifications,
-  type NotificationData,
+  dismissNotification,
+  hasFreshNotifications,
+  type NotificationCategoryKey,
   type NotificationItem,
-  useLang
+  useLang,
+  useNotificationData,
+  visibleNotifications
 } from "../../../assets/zyneon/scripts";
-import { computed, ref } from "vue";
-
-const DISMISSED_STORAGE_KEY = "zyn:dismissed-notifications";
+import { computed } from "vue";
+import Badge from "./Badge.vue";
+import Collapsable from "./Collapsable.vue";
 
 const { t } = useI18n();
-const notifications = ref<NotificationData>(getNotifications());
-const dismissedIds = ref<Set<string>>(loadDismissedIds());
+const notifications = useNotificationData();
 
 interface NotificationCategory {
-  key: keyof Pick<NotificationData, "errors" | "warnings" | "announcements" | "news">;
+  key: NotificationCategoryKey;
   items: NotificationItem[];
-}
-
-function loadDismissedIds(): Set<string> {
-  try {
-    const raw = localStorage.getItem(DISMISSED_STORAGE_KEY);
-    if (!raw) return new Set();
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? new Set(parsed.map(String)) : new Set();
-  } catch {
-    return new Set();
-  }
-}
-
-function saveDismissedIds(ids: Set<string>): void {
-  try {
-    localStorage.setItem(DISMISSED_STORAGE_KEY, JSON.stringify([...ids]));
-  } catch {
-    // Ignore storage quota or access errors
-  }
-}
-
-function isDismissed(id: string): boolean {
-  return dismissedIds.value.has(id);
-}
-
-function dismissNotification(item: NotificationItem): void {
-  if (!item.dismissable || !item.id) return;
-  const next = new Set(dismissedIds.value);
-  next.add(item.id);
-  dismissedIds.value = next;
-  saveDismissedIds(next);
-}
-
-function normalizeItems(items: NotificationItem[] = []): NotificationItem[] {
-  const deduped: NotificationItem[] = [];
-
-  for (const item of items) {
-    if (item.id) {
-      const existingIndex = deduped.findIndex((existing) => existing.id === item.id);
-      if (existingIndex !== -1) {
-        deduped.splice(existingIndex, 1);
-      }
-    }
-    deduped.push(item);
-  }
-
-  return deduped.filter((item) => !(item.dismissable && item.id && isDismissed(item.id)));
 }
 
 function formatTimestamp(timestamp: string | number): string {
@@ -86,21 +41,34 @@ function formatTimestamp(timestamp: string | number): string {
 function styleCard(key: NotificationCategory["key"] | string): string {
   switch (key) {
     case "errors":
-      return "var(--zyn-danger-trans)";
+      return "var(--zyn-bg-danger-trans)";
     case "warnings":
-      return "var(--zyn-warning-trans)";
+      return "var(--zyn-bg-warning-trans)";
     case "announcements":
-      return "var(--zyn-accent-trans)";
+      return "var(--zyn-bg-accent-trans)";
     default:
-      return "var(--zyn-ov-brighter)";
+      return "";
+  }
+}
+
+function styleText(key: NotificationCategory["key"] | string): string {
+  switch (key) {
+    case "errors":
+      return "zyn-text-danger";
+    case "warnings":
+      return "zyn-text-warning";
+    case "announcements":
+      return "zyn-text-accent-alt";
+    default:
+      return "";
   }
 }
 
 const categories = computed<NotificationCategory[]>(() => [
-  { key: "errors", items: normalizeItems(notifications.value.errors) },
-  { key: "warnings", items: normalizeItems(notifications.value.warnings) },
-  { key: "announcements", items: normalizeItems(notifications.value.announcements) },
-  { key: "news", items: normalizeItems(notifications.value.news) },
+  { key: "errors", items: visibleNotifications(notifications.value.errors) },
+  { key: "warnings", items: visibleNotifications(notifications.value.warnings) },
+  { key: "announcements", items: visibleNotifications(notifications.value.announcements) },
+  { key: "news", items: visibleNotifications(notifications.value.news) },
 ]);
 
 const hasAnyNotifications = computed(() =>
@@ -109,37 +77,48 @@ const hasAnyNotifications = computed(() =>
 </script>
 
 <template>
-  <CardStructured class="mr-2 mb-2 grow notifications-card z-10 overflow-hidden overflow-y-auto scrollbar-none" backgroundOverride="var(--zyn-background)">
+  <CardStructured class="mr-2 mb-2 grow notifications-card z-10 overflow-hidden overflow-y-auto scrollbar-none" background-override="var(--zyn-background)" padding-x="0" padding-y="0">
     <template #header>
-      <strong>{{ t('menu.notifications') }}</strong>
+      <div class="flex justify-between items-center px-3 pt-2 pb-1">
+        <strong>{{ t('menu.notifications') }}</strong>
+      </div>
     </template>
     <template #content>
-      <div v-if="hasAnyNotifications" class="flex flex-col gap-4">
+      <div v-if="hasAnyNotifications" class="flex flex-col gap-2">
         <template v-for="category in categories" :key="category.key">
-          <section v-if="category.items.length > 0" class="flex flex-col gap-2">
-            <h3 class="text-sm font-semibold tracking-wide">
-              {{ t("panels.notifications."+category.key) }}
-            </h3>
-            <CardStructured :background-override="styleCard(category.key)" v-for="(item, index) in category.items" :key="item.id || `${category.key}-${index}-${item.header}`" class="text-sm">
-              <template #header>
-                <div class="flex items-center justify-between gap-2">
-                  <strong>{{ item.header }}</strong>
-                  <button v-if="item.dismissable" type="button" class="text-xs opacity-70 hover:opacity-100" @click="dismissNotification(item)">
-                    ✕
-                  </button>
-                </div>
-              </template>
-              <template #content>
-                {{ item.text }}
-              </template>
-              <template #footer class="text-xs opacity-75">
-                <p>
-                  <span v-if="item.footer">{{ item.footer }}<br></span>
-                  <span class="opacity-50">{{ formatTimestamp(item.timestamp) }}</span>
-                </p>
-              </template>
-            </CardStructured>
-          </section>
+          <Collapsable v-if="category.items.length > 0">
+            <template #header>
+              <strong class="zyn-foreground font-semibold flex gap-1 items-center">
+                {{ t("panels.notifications."+category.key) }}
+                <Badge background="var(--zyn-ov-brighter-200)" :class="hasFreshNotifications(category.items) ? styleText(category.key) : 'opacity-50'">
+                  {{ category.items.length }}
+                </Badge>
+              </strong>
+            </template>
+            <template #content>
+              <CardStructured v-for="(item, index) in category.items" :key="item.id || `${category.key}-${index}-${item.header}`" class="my-2 mx-2 overflow-hidden" :background-override="styleCard(category.key)">
+                <template #header>
+                  <div class="flex items-center justify-between w-full text-sm">
+                    <strong class="zyn-foreground-alt">
+                      {{ item.header }}
+                    </strong>
+                    <button v-if="item.dismissable" type="button" class="text-xs opacity-90 cursor-pointer hover:opacity-100" @click="dismissNotification(item)">
+                      ✕
+                    </button>
+                  </div>
+                </template>
+                <template #content>
+                  <span class="text-sm">{{ item.text }}</span>
+                </template>
+                <template #footer>
+                  <span class="text-sm flex flex-col">
+                    <span v-if="item.footer">{{ item.footer }}</span>
+                    <span class="opacity-50">{{ formatTimestamp(item.timestamp) }}</span>
+                  </span>
+                </template>
+              </CardStructured>
+            </template>
+          </Collapsable>
         </template>
       </div>
     </template>
