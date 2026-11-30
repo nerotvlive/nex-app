@@ -4,7 +4,7 @@
 
 - - -
 
-# NEX App
+# NEX App 4 (alpha)
 
 by **Zyneon Apex**, a **Zyneon Studios** division
 
