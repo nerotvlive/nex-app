@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import '../../../assets/zyneon/css/components/desktop-element-spacer.css';
 defineProps<{
   width?: string
   height?: string

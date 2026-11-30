@@ -346,7 +346,7 @@ onBeforeUnmount(() => {
       </div>
     </ModalDialog>
 
-    <ModalDialog v-if="confirmState" :close-on-backdrop="false">
+    <ModalDialog v-if="confirmState" :closable="false" :close-on-backdrop="false">
       <p class="text-sm">{{ confirmState.message }}</p>
       <template #footer>
         <button class="zyn-btn compact darker" @click="answerConfirm(false)">{{ t('pages.skineditor.dialog.cancel') }}</button>

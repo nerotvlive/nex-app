@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import '../../../assets/zyneon/css/components/desktop-element-spacer-horizontal.css';
 import Spacer from "./Spacer.vue";
 defineProps<{
   width?: string

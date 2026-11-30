@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import '../../../assets/zyneon/css/components/desktop-element-card-structured.css';
 import Card from "./Card.vue";
 import SpacerHorizontal from "./SpacerHorizontal.vue";
 
@@ -26,7 +25,7 @@ const props = withDefaults(
 <template>
   <Card :backgroundOverride="backgroundOverride" :borderOverride="borderOverride" :disabled="disabled">
     <div class="structured-card flex flex-col h-full items-between">
-      <div class="header" :style="{padding: cardPadding, paddingTop: paddingY, paddingBottom: paddingY, paddingLeft: paddingX, paddingRight: paddingX}">
+      <div v-if="$slots.header" class="header" :style="{padding: cardPadding, paddingTop: paddingY, paddingBottom: paddingY, paddingLeft: paddingX, paddingRight: paddingX}">
         <slot name="header"></slot>
         <SpacerHorizontal></SpacerHorizontal>
       </div>

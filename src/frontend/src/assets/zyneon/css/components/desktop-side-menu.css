@@ -1,7 +1,7 @@
 .side-menu {
     display: flex;
     flex-direction: column;
-    transition: var(--zyn-transition);
+    transition: var(--zyn-transition), width 0.15s ease, min-width 0.15s ease, max-width 0.15s ease;
     position: relative;
     max-width: 3rem;
     min-width: 3rem;
