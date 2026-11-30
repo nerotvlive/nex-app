@@ -1,0 +1,25 @@
+package com.zyneonstudios.apex.nexapp.integrations.discord;
+
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+
+public record DiscordFrame(DiscordOpcode opcode, byte[] payload) {
+
+    static final int HEADER_SIZE = 8;
+    static final int MAX_PAYLOAD_SIZE = 1024 * 1024;
+
+    ByteBuffer encode() {
+        ByteBuffer buffer = ByteBuffer.allocate(HEADER_SIZE + payload.length).order(ByteOrder.LITTLE_ENDIAN);
+        buffer.putInt(opcode.getCode()).putInt(payload.length).put(payload).flip();
+        return buffer;
+    }
+
+    static int[] decodeHeader(ByteBuffer header) throws IOException {
+        header.order(ByteOrder.LITTLE_ENDIAN).flip();
+        int opcode = header.getInt();
+        int length = header.getInt();
+        if (length < 0 || length > MAX_PAYLOAD_SIZE) throw new IOException("Invalid Discord frame length: " + length);
+        return new int[]{opcode, length};
+    }
+}

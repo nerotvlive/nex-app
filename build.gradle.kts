@@ -16,6 +16,7 @@ val jsign = configurations.create("jsign")
 val certFile = file("cert.pfx")
 val certPassword = providers.gradleProperty("sign.cert.password").orElse("UNSET").get()
 val curseforgeToken = providers.gradleProperty("curseforge.token").orElse("UNSET").get()
+val discordAppId = providers.gradleProperty("nexapp.discord.appid").orElse("UNSET").get()
 val installerUUID = providers.gradleProperty("nexapp.installer.neo").orElse(UUID.randomUUID().toString()).get()
 val apexName = "Reditus Magnificus"
 val apexType = "alpha"
@@ -84,7 +85,8 @@ tasks.processResources {
         "apex.name" to apexName,
         "apex.type" to apexType,
         "build.number" to buildNumber,
-        "curseforge.token" to curseforgeToken
+        "curseforge.token" to curseforgeToken,
+        "discord.app.id" to discordAppId
     )
     inputs.properties(tokens)
     filesMatching("**/bootstrap.properties") {

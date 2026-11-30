@@ -4,6 +4,8 @@ import com.starxg.keytar.Keytar;
 import com.zyneonstudios.apex.nexapp.Main;
 import com.zyneonstudios.apex.nexapp.data.JsonStorage;
 import com.zyneonstudios.apex.nexapp.events.AppSetupEvent;
+import com.zyneonstudios.apex.nexapp.integrations.discord.DiscordActivity;
+import com.zyneonstudios.apex.nexapp.integrations.discord.DiscordRichPresence;
 import com.zyneonstudios.apex.nexapp.integrations.mojang.LegacyAuthenticator;
 import com.zyneonstudios.apex.nexapp.modules.ModuleLoader;
 import com.zyneonstudios.apex.nexapp.springboot.controllers.ApiController;
@@ -32,8 +34,10 @@ public class NEXApp {
     private String versionBuild = "0";
     private String versionLatest = "0";
     private String curseforgeToken = "";
+    private String discordAppId = null;
     private String mode = "";
 
+    private DiscordRichPresence discordRichPresence;
     private HashMap<UUID, AppSetupEvent> appSetupEvents = new HashMap<>();
     private ModuleLoader moduleLoader;
 
@@ -47,6 +51,12 @@ public class NEXApp {
         initVersion();
         CurseforgeController.setApiKey(curseforgeToken);
         registerMainWindow(new WebviewWindow());
+        discordRichPresence = new DiscordRichPresence(discordAppId);
+        discordRichPresence.setActivity(DiscordActivity.builder()
+                .state("Initializing "+version+" ("+versionName+")...").startNow()
+                .largeImage("icon", "NEX App")
+                .build());
+        discordRichPresence.start();
     }
 
     private void initSettings() {
@@ -106,6 +116,9 @@ public class NEXApp {
 
                     loadProperty(properties, "curseforgeToken")
                             .ifPresent(val -> this.curseforgeToken = val);
+
+                    loadProperty(properties, "discordAppId")
+                            .ifPresent(val -> this.discordAppId = val);
                 }
             } catch (Exception e) {
                 System.err.println("Failed to get properties from resource file: " + e.getMessage());
@@ -165,6 +178,10 @@ public class NEXApp {
                         System.out.println("Start module loader...");
                         moduleLoader = new ModuleLoader(Main.getNEXApp());
                         moduleLoader.activateModules();
+
+                        discordRichPresence.setActivity(DiscordActivity.builder()
+                                .state("Looking at the app").startNow()
+                                .build());
                     } catch (Exception e) {
                         System.err.println("Failed to load modules: " + e.getMessage());
                     }
