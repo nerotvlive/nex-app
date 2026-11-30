@@ -67,8 +67,13 @@ public class WindowsUpdater extends NEXUpdater {
         }
     }
 
+
+    private long lastRun = 0;
     @Override
     public ObjectNode getMetaData() {
+        long now = System.currentTimeMillis();
+        if (now - lastRun < 5 * 60 * 1000) return this.metadata;
+        lastRun = now;
         this.metadata = super.getMetaData();
         if(this.metadata!=null) {
             String latestVersion = getLatestBuild();

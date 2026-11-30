@@ -5,7 +5,7 @@
   import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
   import Badge from "../components/shared/desktopelements/Badge.vue";
   import {computed, onMounted, ref, watch} from 'vue'
-  import {refreshNotificationData, showUpdateDialog, ZyneonSettings} from "../assets/zyneon/scripts";
+  import {showUpdateDialog, ZyneonSettings} from "../assets/zyneon/scripts";
   import {clearFreshNotifications, getApiStatus, getNotifications, markNotificationsSeen, unseenNotificationCategory} from "../assets/zyneon/scripts";
   import {useI18n} from "vue-i18n";
   import { useRoute } from 'vue-router';
@@ -46,8 +46,6 @@
     ZyneonSettings.setMenuExpanded(false);
     hideFriends();
     notifications.value = true;
-
-    refreshNotificationData();
   }
 
   const showFriends = () => {
