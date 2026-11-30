@@ -2,6 +2,7 @@ package com.zyneonstudios.apex.nexapp.main;
 
 import com.zyneonstudios.apex.nexapp.Main;
 import com.zyneonstudios.apex.nexapp.springboot.controllers.ApiController;
+import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -22,13 +23,14 @@ public class InstanceManager {
 
     private static final int MAX_MESSAGE_SIZE = 1024 * 1024;
     private static final long LAUNCH_TIMEOUT = 60_000;
+    private static final int MAX_SOCKET_PATH = 100;
 
     private static ServerSocketChannel server;
     private static Path socket;
     private static Consumer<LaunchRequest> handler;
 
     public static boolean claim(int port, String[] args) {
-        socket = Main.getAppDirectory().resolve("instance-" + port + ".sock");
+        socket = socketPath(port);
         try {
             Files.createDirectories(socket.getParent());
             if (Files.exists(socket)) {
@@ -50,6 +52,12 @@ public class InstanceManager {
             System.err.println("[Instance] Single instance lock unavailable: " + e.getMessage());
         }
         return true;
+    }
+
+    private static Path socketPath(int port) {
+        Path path = Main.getAppDirectory().resolve("instance-" + port + ".sock");
+        if (path.toString().getBytes(StandardCharsets.UTF_8).length < MAX_SOCKET_PATH) return path;
+        return Path.of(System.getProperty("java.io.tmpdir"), "nex-app-" + port + ".sock");
     }
 
     public static void setHandler(Consumer<LaunchRequest> handler) {
@@ -130,7 +138,7 @@ public class InstanceManager {
     }
 
     private static void allowForeground() {
-        if (!System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("win")) return;
+        if (!OperatingSystem.isWindows()) return;
         try {
             SymbolLookup user32 = SymbolLookup.libraryLookup("user32", Arena.global());
             MethodHandle allow = Linker.nativeLinker().downcallHandle(user32.find("AllowSetForegroundWindow").orElseThrow(), FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));

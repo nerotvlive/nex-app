@@ -17,18 +17,10 @@ public class FileGetter {
             HttpURLConnection connection = (HttpURLConnection)url.openConnection();
             int responseCode = connection.getResponseCode();
             if (responseCode == 200) {
-                InputStream inputStream = connection.getInputStream();
                 File outputFile = new File(path);
-                FileOutputStream outputStream = new FileOutputStream(outputFile);
-                byte[] buffer = new byte[1024];
-
-                int bytesRead;
-                while((bytesRead = inputStream.read(buffer)) != -1) {
-                    outputStream.write(buffer, 0, bytesRead);
+                try (InputStream inputStream = connection.getInputStream(); FileOutputStream outputStream = new FileOutputStream(outputFile)) {
+                    inputStream.transferTo(outputStream);
                 }
-
-                inputStream.close();
-                outputStream.close();
                 return outputFile;
             }
         } catch (Exception e) {
@@ -38,7 +30,7 @@ public class FileGetter {
         return null;
     }
 
-    public static File getResourceFile(String resourceString, Class class_) {
+    public static File getResourceFile(String resourceString, Class<?> class_) {
         try {
             return new File(class_.getClassLoader().getResource(resourceString).getFile());
         } catch (Exception e) {

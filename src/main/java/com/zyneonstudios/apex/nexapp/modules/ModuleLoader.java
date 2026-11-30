@@ -92,8 +92,8 @@ public class ModuleLoader {
                     JsonNode rootNode = ApiController.getObjectMapper().readTree(is);
                     JsonNode firstModule = rootNode.get("modules").get(0);
 
-                    mainPath = firstModule.get("main").asText();
-                    id = firstModule.get("id").asText();
+                    mainPath = firstModule.get("main").asString();
+                    id = firstModule.get("id").asString();
                 }
 
                 // Check if a module with the same ID is already loaded.
@@ -187,15 +187,13 @@ public class ModuleLoader {
      */
     public void unloadModule(AppModule module) {
         modules.remove(module.getModuleId());
+        moduleJars.remove(module.getModuleId());
     }
 
     /**
      * Unloads all loaded modules.
      */
     public void unloadModules() {
-        for (AppModule module : modules.values()) {
-            unloadModule(module);
-        }
         modules.clear();
         moduleJars.clear();
         System.gc();

@@ -23,6 +23,10 @@ import java.util.Map;
 public class ApiController {
 
     private static final ObjectMapper objectMapper = new ObjectMapper();
+    private static final HttpClient httpClient = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(5))
+            .followRedirects(HttpClient.Redirect.NORMAL)
+            .build();
 
     @GetMapping({"/status", "/state","/status/", "/state/", "/", ""})
     public Map<String, Object> getStatus() {
@@ -73,37 +77,31 @@ public class ApiController {
         return objectMapper;
     }
 
+    public static HttpClient getHttpClient() {
+        return httpClient;
+    }
+
     public static ObjectNode fromUrl(String url) {
         ObjectNode cleanRoot = null;
         try {
-            try (HttpClient client = HttpClient.newBuilder()
-                    .connectTimeout(Duration.ofSeconds(5))
-                    .followRedirects(HttpClient.Redirect.NORMAL)
-                    .build()) {
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(url))
+                    .timeout(Duration.ofSeconds(10))
+                    .header("Accept", "application/json")
+                    .GET()
+                    .build();
 
-                HttpRequest request = HttpRequest.newBuilder()
-                        .uri(URI.create(url))
-                        .timeout(Duration.ofSeconds(10))
-                        .header("Accept", "application/json")
-                        .GET()
-                        .build();
+            HttpResponse<InputStream> response = httpClient.send(request, HttpResponse.BodyHandlers.ofInputStream());
 
-                HttpResponse<InputStream> response = client.send(
-                        request,
-                        HttpResponse.BodyHandlers.ofInputStream()
-                );
-
+            try (InputStream body = response.body()) {
                 if (response.statusCode() < 200 || response.statusCode() >= 300) {
                     throw new IOException("HTTP " + response.statusCode() + " from " + url);
                 }
-
-                try (InputStream body = response.body()) {
-                    JsonNode tree = ApiController.getObjectMapper().readTree(body);
-                    if (!(tree instanceof ObjectNode objectNode)) {
-                        throw new IOException("Expected ObjectNode root, got: " + tree.getNodeType());
-                    }
-                    cleanRoot = objectNode;
+                JsonNode tree = objectMapper.readTree(body);
+                if (!(tree instanceof ObjectNode objectNode)) {
+                    throw new IOException("Expected ObjectNode root, got: " + tree.getNodeType());
                 }
+                cleanRoot = objectNode;
             }
         } catch (Exception e) {
             System.err.println("Failed to get ObjectNode from URL \""+url+"\": " + e.getMessage());

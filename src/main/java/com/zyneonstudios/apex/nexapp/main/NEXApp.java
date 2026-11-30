@@ -8,20 +8,16 @@ import com.zyneonstudios.apex.nexapp.integrations.discord.DiscordActivity;
 import com.zyneonstudios.apex.nexapp.integrations.discord.DiscordRichPresence;
 import com.zyneonstudios.apex.nexapp.integrations.mojang.LegacyAuthenticator;
 import com.zyneonstudios.apex.nexapp.modules.ModuleLoader;
-import com.zyneonstudios.apex.nexapp.springboot.controllers.ApiController;
 import com.zyneonstudios.apex.nexapp.springboot.controllers.CurseforgeController;
 import com.zyneonstudios.apex.nexapp.springboot.controllers.NotificationController;
 import com.zyneonstudios.apex.nexapp.window.SkinEditorBridge;
 import com.zyneonstudios.apex.nexapp.window.WebviewWindow;
 import fr.theshark34.openlauncherlib.minecraft.AuthInfos;
-import tools.jackson.databind.node.ObjectNode;
 
-import java.io.File;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
 
 public class NEXApp {
 
@@ -32,13 +28,12 @@ public class NEXApp {
     private String versionType = "unstable";
     private String versionChannel = "stable";
     private String versionBuild = "0";
-    private String versionLatest = "0";
     private String curseforgeToken = "";
     private String discordAppId = null;
     private String mode = "";
 
     private DiscordRichPresence discordRichPresence;
-    private HashMap<UUID, AppSetupEvent> appSetupEvents = new HashMap<>();
+    private final Map<UUID, AppSetupEvent> appSetupEvents = Collections.synchronizedMap(new LinkedHashMap<>());
     private ModuleLoader moduleLoader;
 
     private JsonStorage data;
@@ -48,43 +43,32 @@ public class NEXApp {
     public NEXApp() {
         initResourceData();
         initSettings();
-        initVersion();
         CurseforgeController.setApiKey(curseforgeToken);
         registerMainWindow(new WebviewWindow());
-        discordRichPresence = new DiscordRichPresence(discordAppId);
-        discordRichPresence.setActivity(DiscordActivity.builder()
-                .details("Initializing...").startNow()
-                .largeImage("icon", "NEX App "+versionType+" "+version+" ("+versionName+")")
-                .build());
-        discordRichPresence.start();
+        initDiscord();
     }
 
     private void initSettings() {
         settings.ensure("settings.application.updater.autoUpdate",true);
         settings.ensure("settings.application.updater.channel",versionChannel);
         settings.ensure("settings.application.updater.version",versionBuild);
+        String channel = settings.getString("settings.application.updater.channel");
+        if(channel != null && !channel.isBlank()) {
+            versionChannel = channel;
+        }
     }
 
-    private void initVersion() {
-        try {
-            ObjectNode updaterData = ApiController.fromUrl("https://zyneonapex.github.io/nex-repository/data/application/updater.json");
-            if(updaterData==null) {
-                throw new Exception("Failed to fetch updater data: Data is null");
-            } else {
-                if(!updaterData.has(versionChannel)) {
-                    versionChannel = "stable";
-                    settings.set("settings.application.updater.channel",versionChannel);
-                }
-                String latest = updaterData.get(versionChannel).get("latest").asString();
-                long latestRelease = Long.parseLong(latest);
-                long currentLatest = Long.parseLong(versionLatest);
-                if(latestRelease > currentLatest) {
-                    versionLatest = updaterData.get(versionChannel).get("latest").asString();
-                }
-            }
-        } catch (Exception e) {
-            System.out.println("An error occurred while initializing version: " + e.getMessage());
+    private void initDiscord() {
+        if(discordAppId == null || !discordAppId.matches("\\d+")) {
+            System.out.println("Discord rich presence disabled: No valid application id");
+            return;
         }
+        discordRichPresence = new DiscordRichPresence(discordAppId);
+        discordRichPresence.setActivity(DiscordActivity.builder()
+                .details("Initializing...").startNow()
+                .largeImage("icon", "NEX App "+versionType+" "+version+" ("+versionName+")")
+                .build());
+        discordRichPresence.start();
     }
 
     public void registerMainWindow(WebviewWindow webviewWindow) {
@@ -109,10 +93,7 @@ public class NEXApp {
                             .ifPresent(val -> this.versionType = val);
 
                     loadProperty(properties, "versionBuild")
-                            .ifPresent(val -> {
-                                this.versionBuild = val;
-                                this.versionLatest = val;
-                            });
+                            .ifPresent(val -> this.versionBuild = val);
 
                     loadProperty(properties, "curseforgeToken")
                             .ifPresent(val -> this.curseforgeToken = val);
@@ -129,7 +110,7 @@ public class NEXApp {
     private Optional<String> loadProperty(Properties properties, String... keys) {
         for (String key : keys) {
             String val = properties.getProperty(key);
-            if (val != null && !val.isBlank() && !val.startsWith("${") && !val.startsWith("@")) {
+            if (val != null && !val.isBlank() && !val.startsWith("${") && !val.startsWith("@") && !val.equals("UNSET")) {
                 return Optional.of(val.trim());
             }
         }
@@ -141,29 +122,26 @@ public class NEXApp {
             throw new IllegalStateException("NEX App already launched!");
         } else {
             launched = true;
-            System.out.println("Created data folder: "+new File(Main.getAppDirectory()+"/data").mkdirs());
-            String legacyDataPath = Main.getLegacyDirectory() + "/data/application.json";
-            String dataPath = Main.getAppDirectory() + "/data/application.json";
-            if(!new File(Main.getAppDirectory() + "/data/application.json").exists()) {
-                File legacyData = new File(Main.getLegacyDirectory() + "/data/application.json");
-                if(legacyData.exists()) {
-                    try {
-                        Files.copy(Path.of(legacyDataPath), Path.of(dataPath));
-                    } catch (Exception e) {
-                        System.err.println("Failed to copy legacy data: " + e.getMessage());
-                    }
+            Path dataPath = Main.getAppDirectory().resolve("data").resolve("application.json");
+            Path legacyDataPath = Main.getLegacyDirectory().resolve("data").resolve("application.json");
+            if(!Files.exists(dataPath) && Files.exists(legacyDataPath)) {
+                try {
+                    Files.createDirectories(dataPath.getParent());
+                    Files.copy(legacyDataPath, dataPath);
+                } catch (Exception e) {
+                    System.err.println("Failed to copy legacy data: " + e.getMessage());
                 }
             }
-            data = new JsonStorage(dataPath);
+            data = new JsonStorage(dataPath.toFile());
             LegacyAuthenticator.init();
-            CompletableFuture.runAsync(()->{
+            Thread.ofPlatform().daemon().name("nex-login").start(() -> {
                 System.out.println("Checking if user is logged in...");
                 try {
-                    if(Keytar.getInstance().getPassword("ZNA||00||00","0")!=null) {
-                        LegacyAuthenticator.refresh(new String(Base64.getDecoder().decode(Keytar.getInstance().getPassword("ZNA||01||00",Keytar.getInstance().getPassword("ZNA||00||00","0")+"_0"))),true);
+                    String uuid = Keytar.getInstance().getPassword("ZNA||00||00","0");
+                    if(uuid != null) {
+                        LegacyAuthenticator.refresh(new String(Base64.getDecoder().decode(Keytar.getInstance().getPassword("ZNA||01||00",uuid+"_0"))),true);
                     }
-
-                } catch (Exception e) {
+                } catch (Throwable e) {
                     System.err.println("Couldn't initialize key management. Account credentials won't be saved. You'll have to login everytime you restart the application: " + e.getMessage());
                 }
             });
@@ -179,7 +157,9 @@ public class NEXApp {
                         moduleLoader = new ModuleLoader(Main.getNEXApp());
                         moduleLoader.activateModules();
 
-                        discordRichPresence.setDetails("Just looking...");
+                        if(discordRichPresence != null) {
+                            discordRichPresence.setDetails("Just looking...");
+                        }
                     } catch (Exception e) {
                         System.err.println("Failed to load modules: " + e.getMessage());
                     }
@@ -225,7 +205,7 @@ public class NEXApp {
         try {
             return NotificationController.getUpdater().getLatestBuild();
         } catch (Exception e) {
-            return versionLatest;
+            return versionBuild;
         }
     }
 
@@ -246,7 +226,9 @@ public class NEXApp {
     }
 
     public Collection<AppSetupEvent> getSetupEvents() {
-        return appSetupEvents.values();
+        synchronized (appSetupEvents) {
+            return List.copyOf(appSetupEvents.values());
+        }
     }
 
     public void addSetupEvent(AppSetupEvent event) {
@@ -276,5 +258,15 @@ public class NEXApp {
 
     public JsonStorage getSettings() {
         return settings;
+    }
+
+    public DiscordRichPresence getDiscordRichPresence() {
+        return discordRichPresence;
+    }
+
+    public void shutdown() {
+        if(discordRichPresence != null) {
+            discordRichPresence.stop();
+        }
     }
 }

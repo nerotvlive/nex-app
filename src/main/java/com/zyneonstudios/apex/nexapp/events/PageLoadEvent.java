@@ -1,7 +1,10 @@
 package com.zyneonstudios.apex.nexapp.events;
 
+import java.util.UUID;
+
 public abstract class PageLoadEvent implements Event {
 
+    private final UUID uuid = UUID.randomUUID();
     String url;
 
     public PageLoadEvent() {
@@ -11,6 +14,11 @@ public abstract class PageLoadEvent implements Event {
     public PageLoadEvent(String url) {
         super();
         this.url = url;
+    }
+
+    @Override
+    public final UUID uuid() {
+        return uuid;
     }
 
     /**

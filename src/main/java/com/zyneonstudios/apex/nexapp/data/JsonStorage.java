@@ -1,46 +1,45 @@
 package com.zyneonstudios.apex.nexapp.data;
 
-import com.google.gson.*;
-import java.io.*;
+import com.zyneonstudios.apex.nexapp.springboot.controllers.ApiController;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
+
+import java.io.File;
+import java.io.IOException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
-public class JsonStorage {
+public class JsonStorage implements EditableStorage {
 
-    private Gson gson;
-    private File jsonFile;
-    private String path;
+    private final ObjectMapper mapper = ApiController.getObjectMapper();
+    private final Object lock = new Object();
+    private final File jsonFile;
+    private final String path;
+    private ObjectNode root;
+    private long loadedModified = -1;
+    private long loadedSize = -1;
 
     public JsonStorage(File file) {
-        this.init(file);
+        this.jsonFile = file.getAbsoluteFile();
+        this.path = URLDecoder.decode(this.jsonFile.getAbsolutePath(), StandardCharsets.UTF_8);
+        File parent = this.jsonFile.getParentFile();
+        if (parent != null) parent.mkdirs();
+        if (!this.jsonFile.exists()) {
+            try {
+                write(mapper.createObjectNode());
+            } catch (IOException e) {
+                throw new RuntimeException("Failed to create " + this.path, e);
+            }
+        }
     }
 
     public JsonStorage(String path) {
-        File file = new File(path);
-        this.init(file);
-    }
-
-    private void createEmptyJsonFile() {
-        try {
-            try (FileWriter writer = new FileWriter(this.jsonFile)) {
-                JsonObject rootNode = new JsonObject();
-                writer.write(this.gson.toJson(rootNode));
-            }
-
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    private void init(File file) {
-        (new File(file.getParent())).mkdirs();
-        this.gson = (new GsonBuilder()).setPrettyPrinting().create();
-        this.jsonFile = file;
-        if (!this.jsonFile.exists()) {
-            this.createEmptyJsonFile();
-        }
-
-        this.path = URLDecoder.decode(file.getAbsolutePath(), StandardCharsets.UTF_8);
+        this(new File(path));
     }
 
     public File getJsonFile() {
@@ -51,145 +50,168 @@ public class JsonStorage {
         return this.path;
     }
 
-    public Gson getGson() {
-        return this.gson;
+    public ObjectMapper getObjectMapper() {
+        return this.mapper;
     }
 
-    public String getString(String path) {
-        return this.get(path) != null ? this.get(path).toString() : null;
-    }
-
-    public int getInt(String path) {
-        return this.getInteger(path);
-    }
-
-    public Integer getInteger(String path) {
-        if (this.get(path) != null) {
-            try {
-                return (int) (double) this.getDouble(path);
-            } catch (Exception var3) {
-            }
-        }
-        return null;
-    }
-
-    public double getDoub(String path) {
-        return this.getDouble(path);
-    }
-
-    public Double getDouble(String path) {
-        if (this.get(path) != null) {
-            try {
-                return (Double)this.get(path);
-            } catch (Exception var3) {
-            }
-        }
-
-        return null;
-    }
-
-    public boolean getBool(String path) {
-        return this.getBoolean(path);
-    }
-
-    public Boolean getBoolean(String path) {
-        if (this.get(path) != null) {
-            try {
-                return (Boolean)this.get(path);
-            } catch (Exception var3) {
-            }
-        }
-
-        return null;
-    }
-
-    public boolean ensure(String path, Object value) {
-        if (this.get(path) == null) {
-            this.set(path, value);
-            return false;
-        } else {
-            return true;
-        }
-    }
-
-    public boolean set(String path, Object value) {
-        try {
-            JsonObject rootNode = JsonParser.parseReader(this.jsonFileReader()).getAsJsonObject();
-            String[] parts = path.split("\\.");
-            JsonObject currentNode = rootNode;
-
-            for(int i = 0; i < parts.length - 1; ++i) {
-                if (!currentNode.has(parts[i]) || !currentNode.get(parts[i]).isJsonObject()) {
-                    currentNode.add(parts[i], new JsonObject());
-                }
-
-                currentNode = currentNode.getAsJsonObject(parts[i]);
-            }
-
-            JsonElement valueElement = this.gson.toJsonTree(value);
-            currentNode.add(parts[parts.length - 1], valueElement);
-
-            try (FileWriter writer = new FileWriter(this.jsonFile)) {
-                writer.write(this.gson.toJson(rootNode));
-            }
-
-            return true;
-        } catch (IOException var12) {
-            return false;
-        }
-    }
-
+    @Override
     public Object get(String path) {
-        try {
-            JsonObject rootNode = JsonParser.parseReader(this.jsonFileReader()).getAsJsonObject();
-            String[] parts = path.split("\\.");
-            JsonElement currentNode = rootNode;
-
-            for(String part : parts) {
-                if (!currentNode.isJsonObject() || !currentNode.getAsJsonObject().has(part)) {
-                    return null;
-                }
-
-                currentNode = currentNode.getAsJsonObject().get(part);
-            }
-
-            return this.gson.fromJson(currentNode, Object.class);
-        } catch (IOException var9) {
-            return null;
+        synchronized (lock) {
+            JsonNode node = node(path);
+            return node == null || node.isNull() ? null : mapper.convertValue(node, Object.class);
         }
     }
 
-    public boolean delete(String path) {
-        try {
-            JsonObject rootNode = JsonParser.parseReader(this.jsonFileReader()).getAsJsonObject();
-            String[] parts = path.split("\\.");
-            JsonObject currentNode = rootNode;
-
-            for(int i = 0; i < parts.length - 1; ++i) {
-                if (!currentNode.isJsonObject() || !currentNode.getAsJsonObject().has(parts[i])) {
-                    return true;
-                }
-
-                currentNode = currentNode.getAsJsonObject(parts[i]);
-            }
-
-            currentNode.getAsJsonObject().remove(parts[parts.length - 1]);
-
-            try (FileWriter writer = new FileWriter(this.jsonFile)) {
-                writer.write(this.gson.toJson(rootNode));
-            }
-
-            return true;
-        } catch (IOException var10) {
-            return false;
+    public JsonNode getNode(String path) {
+        synchronized (lock) {
+            JsonNode node = node(path);
+            return node == null ? null : node.deepCopy();
         }
     }
 
+    @Override
     public boolean has(String path) {
         return this.get(path) != null;
     }
 
-    private FileReader jsonFileReader() throws FileNotFoundException {
-        return new FileReader(this.jsonFile);
+    @Override
+    public String getString(String path) {
+        Object value = this.get(path);
+        return value == null ? null : value.toString();
+    }
+
+    @Override
+    public Integer getInteger(String path) {
+        return this.get(path) instanceof Number number ? number.intValue() : null;
+    }
+
+    @Override
+    public int getInt(String path) {
+        Integer value = this.getInteger(path);
+        return value == null ? 0 : value;
+    }
+
+    @Override
+    public Double getDouble(String path) {
+        return this.get(path) instanceof Number number ? number.doubleValue() : null;
+    }
+
+    @Override
+    public double getDoub(String path) {
+        Double value = this.getDouble(path);
+        return value == null ? 0 : value;
+    }
+
+    @Override
+    public Boolean getBoolean(String path) {
+        return this.get(path) instanceof Boolean bool ? bool : null;
+    }
+
+    @Override
+    public boolean getBool(String path) {
+        return Boolean.TRUE.equals(this.getBoolean(path));
+    }
+
+    @Override
+    public boolean ensure(String path, Object value) {
+        synchronized (lock) {
+            JsonNode node = node(path);
+            if (node != null && !node.isNull()) return true;
+            this.set(path, value);
+            return false;
+        }
+    }
+
+    @Override
+    public boolean set(String path, Object value) {
+        synchronized (lock) {
+            try {
+                ObjectNode rootNode = load().deepCopy();
+                String[] parts = path.split("\\.");
+                ObjectNode currentNode = rootNode;
+                for (int i = 0; i < parts.length - 1; i++) {
+                    JsonNode child = currentNode.get(parts[i]);
+                    ObjectNode next = child instanceof ObjectNode objectNode ? objectNode : mapper.createObjectNode();
+                    if (next != child) currentNode.set(parts[i], next);
+                    currentNode = next;
+                }
+                currentNode.set(parts[parts.length - 1], mapper.valueToTree(value));
+                write(rootNode);
+                return true;
+            } catch (Exception e) {
+                System.err.println("Failed to write " + path + " to " + this.path + ": " + e.getMessage());
+                return false;
+            }
+        }
+    }
+
+    @Override
+    public boolean delete(String path) {
+        synchronized (lock) {
+            try {
+                ObjectNode rootNode = load().deepCopy();
+                String[] parts = path.split("\\.");
+                JsonNode currentNode = rootNode;
+                for (int i = 0; i < parts.length - 1; i++) {
+                    currentNode = currentNode.get(parts[i]);
+                    if (!(currentNode instanceof ObjectNode)) return true;
+                }
+                if (((ObjectNode) currentNode).remove(parts[parts.length - 1]) == null) return true;
+                write(rootNode);
+                return true;
+            } catch (Exception e) {
+                System.err.println("Failed to delete " + path + " from " + this.path + ": " + e.getMessage());
+                return false;
+            }
+        }
+    }
+
+    private JsonNode node(String path) {
+        JsonNode currentNode = load();
+        for (String part : path.split("\\.")) {
+            if (!(currentNode instanceof ObjectNode) || !currentNode.has(part)) return null;
+            currentNode = currentNode.get(part);
+        }
+        return currentNode;
+    }
+
+    private ObjectNode load() {
+        long modified = jsonFile.lastModified();
+        long size = jsonFile.length();
+        if (root != null && modified == loadedModified && size == loadedSize) return root;
+        try {
+            JsonNode tree = jsonFile.exists() && size > 0 ? mapper.readTree(jsonFile) : null;
+            root = tree instanceof ObjectNode objectNode ? objectNode : mapper.createObjectNode();
+        } catch (Exception e) {
+            System.err.println("Failed to read " + this.path + ": " + e.getMessage());
+            backupCorrupted();
+            if (root == null) root = mapper.createObjectNode();
+        }
+        loadedModified = modified;
+        loadedSize = size;
+        return root;
+    }
+
+    private void backupCorrupted() {
+        try {
+            Path target = jsonFile.toPath();
+            Files.copy(target, target.resolveSibling(target.getFileName() + ".corrupted-" + System.currentTimeMillis()), StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException e) {
+            System.err.println("Failed to back up " + this.path + ": " + e.getMessage());
+        }
+    }
+
+    private void write(ObjectNode rootNode) throws IOException {
+        Path target = jsonFile.toPath();
+        Path temp = target.resolveSibling(target.getFileName() + ".tmp");
+        Files.write(temp, mapper.writerWithDefaultPrettyPrinter().writeValueAsBytes(rootNode));
+        try {
+            Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (AtomicMoveNotSupportedException e) {
+            Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
+        }
+        root = rootNode;
+        loadedModified = jsonFile.lastModified();
+        loadedSize = jsonFile.length();
     }
 }

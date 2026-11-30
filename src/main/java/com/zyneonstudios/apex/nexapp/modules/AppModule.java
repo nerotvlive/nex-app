@@ -16,9 +16,9 @@ import java.util.UUID;
  */
 public abstract class AppModule {
 
-    private HashMap<UUID, ModuleLoadEvent> moduleLoadEvents;
-    private HashMap<UUID, ModuleEnableEvent> moduleEnableEvents;
-    private HashMap<UUID, ModuleDisableEvent> moduleDisableEvents;
+    private final HashMap<UUID, ModuleLoadEvent> moduleLoadEvents = new HashMap<>();
+    private final HashMap<UUID, ModuleEnableEvent> moduleEnableEvents = new HashMap<>();
+    private final HashMap<UUID, ModuleDisableEvent> moduleDisableEvents = new HashMap<>();
 
     /**
      * Gets the unique identifier of the module.

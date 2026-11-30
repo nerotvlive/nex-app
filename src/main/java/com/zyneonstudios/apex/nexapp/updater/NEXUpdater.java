@@ -2,17 +2,21 @@ package com.zyneonstudios.apex.nexapp.updater;
 
 import com.zyneonstudios.apex.nexapp.Main;
 import com.zyneonstudios.apex.nexapp.springboot.controllers.ApiController;
+import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
 import java.io.File;
 
 public abstract class NEXUpdater {
 
+    public static final String METADATA_URL = "https://zyneonapex.github.io/nex-repository/data/application/updater.json";
+
     private String versionChannel = Main.getNEXApp().getVersionChannel();
-    private String versionLatest = Main.getNEXApp().getVersionLatest();
+    private String versionLatest = Main.getNEXApp().getVersionBuild();
 
     public static NEXUpdater getUpdater() {
-        if (System.getProperty("os.name").toLowerCase().contains("win")) return getWindowsUpdater();
+        if (OperatingSystem.isWindows()) return getWindowsUpdater();
         return getJarUpdater();
     }
 
@@ -61,7 +65,7 @@ public abstract class NEXUpdater {
 
     public ObjectNode getMetaData() {
         try {
-            ObjectNode node =  ApiController.fromUrl("https://zyneonapex.github.io/nex-repository/data/application/updater.json");
+            ObjectNode node = ApiController.fromUrl(METADATA_URL);
             if(node != null) {
                 if(!node.has(versionChannel)) {
                     versionChannel = "stable";
@@ -78,6 +82,19 @@ public abstract class NEXUpdater {
             }
         } catch (Exception e) {
             System.err.println("Failed to fetch updatemeta: " + e.getMessage());
+        }
+        return null;
+    }
+
+    protected static JsonNode findVersion(ObjectNode metadata, String version) {
+        if (metadata == null || version == null) return null;
+        JsonNode versions = metadata.get("versions");
+        if (versions == null) return null;
+        if (versions.isObject()) return versions.get(version);
+        if (versions.isArray()) {
+            for (JsonNode entry : versions) {
+                if (version.equals(entry.path("version").asString(null))) return entry;
+            }
         }
         return null;
     }

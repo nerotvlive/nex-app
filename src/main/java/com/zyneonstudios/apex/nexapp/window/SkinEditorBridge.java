@@ -2,6 +2,7 @@ package com.zyneonstudios.apex.nexapp.window;
 
 import com.zyneonstudios.apex.nexapp.Main;
 import com.zyneonstudios.apex.nexapp.springboot.controllers.ApiController;
+import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 import io.avaje.webview.Webview;
 
 import java.io.ByteArrayOutputStream;
@@ -28,7 +29,6 @@ public class SkinEditorBridge {
     private static final Queue<Path> pendingFiles = new ConcurrentLinkedQueue<>();
     private static final Set<String> EXTENSIONS = Set.of("png", "nexskin");
     private static final long MAX_FILE_SIZE = 16L * 1024 * 1024;
-    private static final String OS = System.getProperty("os.name").toLowerCase(Locale.ROOT);
     private static final String SESSION_SERVER = "https://sessionserver.mojang.com/session/minecraft/profile/";
     private static final String CHARACTER_META = "character.json";
     private static final String PROFILE_SERVICE = "https://api.minecraftservices.com/minecraft/profile";
@@ -596,14 +596,7 @@ public class SkinEditorBridge {
 
     private static void openDirectory(Path directory) {
         try {
-            String path = directory.toAbsolutePath().toString();
-            if (OS.contains("win")) {
-                new ProcessBuilder("explorer.exe", path).start();
-            } else if (OS.contains("mac")) {
-                new ProcessBuilder("open", path).start();
-            } else {
-                new ProcessBuilder("xdg-open", path).start();
-            }
+            OperatingSystem.openDirectory(directory);
         } catch (IOException e) {
             System.err.println("[SkinEditor] Failed to open skins folder: " + e.getMessage());
         }

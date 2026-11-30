@@ -1,6 +1,5 @@
 package com.zyneonstudios.apex.nexapp.integrations.mojang;
 
-import com.google.gson.JsonArray;
 import com.starxg.keytar.Keytar;
 import com.zyneonstudios.apex.nexapp.Main;
 import fr.theshark34.openlauncherlib.minecraft.AuthInfos;
@@ -50,7 +49,7 @@ public class LegacyAuthenticator {
             String token = Base64.getEncoder().encodeToString(authData.get(ZyneonAuth.AuthInfo.REFRESH_TOKEN).getBytes());
             Keytar.getInstance().setPassword("ZNA||00||00","0",UUID);
             Keytar.getInstance().setPassword("ZNA||01||00",UUID+"_0",token);
-            Main.getNEXApp().getData().ensure("data.authentication.uuids",new JsonArray());
+            Main.getNEXApp().getData().ensure("data.authentication.uuids",new ArrayList<String>());
             if(!authenticatedUUIDs.contains(UUID)) {
                 authenticatedUUIDs.add(UUID);
             }
@@ -70,7 +69,7 @@ public class LegacyAuthenticator {
             String encryptedUUID = Base64.getEncoder().encodeToString(decryptedUUID.getBytes());
             Keytar.getInstance().deletePassword("ZNA||00||00","0");
             Keytar.getInstance().deletePassword("ZNA||01||00",encryptedUUID+"_0");
-            Main.getNEXApp().getData().ensure("data.authentication.uuids",new JsonArray());
+            Main.getNEXApp().getData().ensure("data.authentication.uuids",new ArrayList<String>());
             if(authenticatedUUIDs.contains(encryptedUUID)) {
                 authenticatedUUIDs.remove(encryptedUUID);
                 Main.getNEXApp().getData().set("data.authentication.uuids",authenticatedUUIDs);
@@ -117,8 +116,13 @@ public class LegacyAuthenticator {
     }
 
     public static void init() {
-        Main.getNEXApp().getData().ensure("data.authentication.uuids",new JsonArray());
-        authenticatedUUIDs = (ArrayList<String>) Main.getNEXApp().getData().get("data.authentication.uuids");
+        Main.getNEXApp().getData().ensure("data.authentication.uuids",new ArrayList<String>());
+        authenticatedUUIDs = new ArrayList<>();
+        if (Main.getNEXApp().getData().get("data.authentication.uuids") instanceof List<?> stored) {
+            for (Object uuid : stored) {
+                if (uuid != null) authenticatedUUIDs.add(uuid.toString());
+            }
+        }
     }
 
     public static List<String> getAuthenticatedUUIDs() {

@@ -1,5 +1,7 @@
 package com.zyneonstudios.apex.nexapp.window;
 
+import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
+
 import java.lang.foreign.*;
 import java.lang.invoke.MethodHandle;
 import static java.lang.foreign.ValueLayout.*;
@@ -11,9 +13,8 @@ public class ScreenSize {
     static final Linker LINKER = Linker.nativeLinker();
 
     public static int[] mainScreenSize() throws Throwable {
-        String os = System.getProperty("os.name").toLowerCase();
-        if (os.contains("win")) return windows();
-        if (os.contains("mac")) return mac();
+        if (OperatingSystem.isWindows()) return windows();
+        if (OperatingSystem.isMacOS()) return mac();
         if (System.getenv("DISPLAY") != null) {
             try { return x11(); } catch (Throwable ignored) { }
         }

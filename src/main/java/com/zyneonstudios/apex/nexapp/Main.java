@@ -3,40 +3,45 @@ package com.zyneonstudios.apex.nexapp;
 import com.zyneonstudios.apex.nexapp.main.InstanceManager;
 import com.zyneonstudios.apex.nexapp.main.LaunchRequest;
 import com.zyneonstudios.apex.nexapp.main.NEXApp;
+import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 import com.zyneonstudios.apex.nexapp.window.SkinEditorBridge;
 import com.zyneonstudios.apex.nexapp.window.SplashWindow;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+
 import java.lang.foreign.*;
 import java.lang.invoke.MethodHandle;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.Locale;
+import java.time.Duration;
 import java.util.Map;
 
 @SpringBootApplication
 public class Main {
 
+    private static final Duration WINDOW_TIMEOUT = Duration.ofSeconds(30);
+
     private static int port = 8274;
     private static String[] args;
     private static NEXApp nexApp;
     private static SpringApplication springApp;
-    private static String url = "http://localhost:"+port;
+    private static SplashWindow splashWindow;
+    private static String url = null;
     private static String updateMetaUrl = null;
     private static boolean dev = false;
     private static boolean nativeFrame = false;
-    private static boolean shutdown = false;
+    private static volatile boolean shutdown = false;
     private static String mode = "";
 
     static void main(String[] args) {
-        handleSplash(false);
         Main.args = args;
         String[] launchArgs = args.clone();
         resolveArgs();
+        if(url == null) {
+            url = "http://localhost:" + port;
+        }
         initLinuxRendering();
         if(!InstanceManager.claim(port, launchArgs)) {
-            handleSplash(true);
             return;
         }
         LaunchRequest launchRequest = LaunchRequest.parse(launchArgs, Path.of("").toAbsolutePath());
@@ -44,41 +49,61 @@ public class Main {
             mode = "se";
         }
         SkinEditorBridge.queueFiles(launchRequest.files());
-        springApp = new SpringApplication(Main.class);
-        springApp.setHeadless(false);
         initNativeAppName();
-        nexApp = new NEXApp();
-        InstanceManager.setHandler(nexApp::handleLaunchRequest);
-        springApp.setDefaultProperties(Map.of("server.port", String.valueOf(port), "server.address", "127.0.0.1"));
-        springApp.run(args);
-        nexApp.setStartMode(mode);
-        nexApp.launch();
-        handleSplash(true);
-    }
-
-    private static SplashWindow splashWindow = null;
-    private static void handleSplash(boolean close) {
-        try {
-            if(close && splashWindow != null) {
-                splashWindow.close();
-                splashWindow = null;
-            } else {
-                if(splashWindow != null) {
-                    handleSplash(true);
-                }
-                splashWindow = new SplashWindow();
-                splashWindow.show();
+        splashWindow = new SplashWindow();
+        if(OperatingSystem.isMacOS()) {
+            Thread.ofPlatform().name("nex-startup").start(Main::start);
+            try {
+                splashWindow.run();
+            } catch (Throwable e) {
+                System.err.println("Failed to start the macOS window loop. NEX App has to be started with -XstartOnFirstThread: " + e.getMessage());
+                stop(1);
             }
-        } catch (Exception e) {
-            System.err.println("Failed to handle splash (close: " + close + "): " + e.getMessage());
+            stop(0);
+        } else {
+            splashWindow.show();
+            start();
         }
     }
 
-    public static void stop(int exitCode) {
-        handleSplash(true);
+    private static void start() {
+        try {
+            springApp = new SpringApplication(Main.class);
+            springApp.setDefaultProperties(Map.of("server.port", String.valueOf(port), "server.address", "127.0.0.1"));
+            nexApp = new NEXApp();
+            InstanceManager.setHandler(nexApp::handleLaunchRequest);
+            springApp.run(args);
+            nexApp.setStartMode(mode);
+            nexApp.launch();
+            if(!nexApp.getWindow().awaitCreated(WINDOW_TIMEOUT)) {
+                System.err.println("The main window did not open in time");
+            }
+        } catch (Throwable e) {
+            System.err.println("Failed to start NEX App: " + e.getMessage());
+            e.printStackTrace();
+            stop(1);
+        } finally {
+            closeSplash();
+        }
+    }
+
+    private static void closeSplash() {
+        SplashWindow splash = splashWindow;
+        if(splash != null) {
+            try {
+                splash.close();
+            } catch (Exception e) {
+                System.err.println("Failed to close the splash: " + e.getMessage());
+            }
+        }
+    }
+
+    public static synchronized void stop(int exitCode) {
+        closeSplash();
         if(shutdown) return;
         shutdown = true;
         if(nexApp!=null) {
+            nexApp.shutdown();
             if(nexApp.getWindow()!=null) {
                 try {
                     nexApp.getWindow().loadUrl(getBaseUrl() + "/loader?shutdown=true");
@@ -155,40 +180,32 @@ public class Main {
     }
 
     public static Path getAppDirectory() {
-        String os = System.getProperty("os.name").toLowerCase(Locale.ROOT);
         String home = System.getProperty("user.home");
-        if (os.contains("win")) {
-            String appData = System.getenv("APPDATA");
-            return Path.of(appData != null && !appData.isBlank() ? appData : home, "Zyneon Apex", "NEX App");
-        } else if (os.contains("mac")) {
-            return Path.of(home, "Library", "Application Support", "Zyneon Apex", "NEX App");
-        }
-        String dataHome = System.getenv("XDG_DATA_HOME");
-        return Path.of(dataHome != null && !dataHome.isBlank() ? dataHome : Path.of(home, ".local", "share").toString(), "zyneonapex", "nex-app");
+        return switch (OperatingSystem.current()) {
+            case WINDOWS -> Path.of(environment("APPDATA", home), "Zyneon Apex", "NEX App");
+            case MACOS -> Path.of(home, "Library", "Application Support", "Zyneon Apex", "NEX App");
+            default -> Path.of(environment("XDG_DATA_HOME", Path.of(home, ".local", "share").toString()), "zyneonapex", "nex-app");
+        };
     }
 
-    /** Code extracted from NEX App 3.0 */
+    /** Location of the NEX App 3.0 data, only read for the migration */
     public static Path getLegacyDirectory() {
-        String appData;
-        String os = System.getProperty("os.name").toLowerCase();
-        if (os.contains("win")) {
-            appData = System.getenv("LOCALAPPDATA");
-        } else if (os.contains("mac")) {
-            appData = System.getProperty("user.home") + "/Library/Application Support";
-        } else {
-            appData = System.getProperty("user.home") + "/.local/share";
-        }
-        Path folderPath = Paths.get(appData, "Zyneon/NEXUS App");
-        try {
-            Files.createDirectories(folderPath);
-        } catch (Exception e) {
-            throw new RuntimeException(e.getMessage());
-        }
-        return Path.of(folderPath.toString().replace("\\", "/"));
+        String home = System.getProperty("user.home");
+        Path base = switch (OperatingSystem.current()) {
+            case WINDOWS -> Path.of(environment("LOCALAPPDATA", home));
+            case MACOS -> Path.of(home, "Library", "Application Support");
+            default -> Path.of(home, ".local", "share");
+        };
+        return base.resolve("Zyneon").resolve("NEXUS App");
+    }
+
+    private static String environment(String name, String fallback) {
+        String value = System.getenv(name);
+        return value != null && !value.isBlank() ? value : fallback;
     }
 
     private static void initLinuxRendering() {
-        if (!System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("linux")) return;
+        if (!OperatingSystem.isLinux()) return;
         String session = System.getenv("XDG_SESSION_TYPE");
         if (System.getenv("WAYLAND_DISPLAY") == null && !"wayland".equalsIgnoreCase(session)) return;
         try {
@@ -209,7 +226,7 @@ public class Main {
     }
 
     private static void initNativeAppName() {
-        if (System.getProperty("os.name").toLowerCase().contains("linux")) {
+        if (OperatingSystem.isLinux()) {
             try {
                 SymbolLookup glib = SymbolLookup.libraryLookup("libglib-2.0.so.0", Arena.global());
                 java.util.Optional<MemorySegment> gSetPrgnameSymbol = glib.find("g_set_prgname");

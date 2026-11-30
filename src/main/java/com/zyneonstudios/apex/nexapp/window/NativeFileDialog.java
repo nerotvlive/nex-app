@@ -1,5 +1,7 @@
 package com.zyneonstudios.apex.nexapp.window;
 
+import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.foreign.Arena;
@@ -12,7 +14,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 import static java.lang.foreign.ValueLayout.ADDRESS;
@@ -20,8 +21,6 @@ import static java.lang.foreign.ValueLayout.JAVA_CHAR;
 import static java.lang.foreign.ValueLayout.JAVA_INT;
 
 public final class NativeFileDialog {
-
-    private static final String OS = System.getProperty("os.name").toLowerCase(Locale.ROOT);
 
     public record Options(String title, String filterName, List<String> extensions, Path directory, String fileName) { }
 
@@ -45,8 +44,8 @@ public final class NativeFileDialog {
 
     private static Result show(boolean save, Options options, MemorySegment owner) {
         try {
-            if (OS.contains("win")) return Windows.show(save, options, owner);
-            if (OS.contains("mac")) return mac(save, options);
+            if (OperatingSystem.isWindows()) return Windows.show(save, options, owner);
+            if (OperatingSystem.isMacOS()) return mac(save, options);
             Result result = zenity(save, options);
             if (!result.available()) result = kdialog(save, options);
             return result;

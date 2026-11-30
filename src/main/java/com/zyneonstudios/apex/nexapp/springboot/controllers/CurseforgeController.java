@@ -7,10 +7,11 @@ import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
+import java.io.IOException;
 import java.net.URI;
-import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.time.Duration;
 
 @RestController
 @RequestMapping("/api/curseforge")
@@ -65,66 +66,34 @@ public class CurseforgeController {
         } else {
             url = url + path;
         }
-        String response;
-        if(authorize) {
-            response = requestAuthorized(url);
-        } else {
-            response = request(url);
-        }
+        String response = request(url, authorize);
         if(response == null) {
             return ApiController.error("500", "Failed to send request");
-        } else {
+        }
+        try {
             return ApiController.getObjectMapper().readValue(response, ObjectNode.class);
+        } catch (Exception e) {
+            return ApiController.error("500", "Invalid response: " + e.getMessage());
         }
     }
 
-    private static String requestAuthorized(String url) {
-        try (HttpClient client = HttpClient.newBuilder()
-                .followRedirects(HttpClient.Redirect.NORMAL)
-                .build()) {
-            HttpRequest request = HttpRequest.newBuilder()
+    private static String request(String url, boolean authorize) {
+        try {
+            HttpRequest.Builder request = HttpRequest.newBuilder()
                     .uri(URI.create(url))
-                    .header("x-api-key", API_KEY)
+                    .timeout(Duration.ofSeconds(15))
                     .header("Accept", "application/json")
-                    .GET()
-                    .build();
-            HttpResponse<String> response = client.send(
-                    request,
-                    HttpResponse.BodyHandlers.ofString()
-            );
+                    .GET();
+            if(authorize) {
+                request.header("x-api-key", API_KEY);
+            }
+            HttpResponse<String> response = ApiController.getHttpClient().send(request.build(), HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() >= 200 && response.statusCode() < 300) {
                 return response.body();
-            } else {
-                throw new RuntimeException("API request failed with status code: " +
-                        response.statusCode() + " | response: " + response.body());
             }
+            throw new IOException("API request failed with status code: " + response.statusCode() + " | response: " + response.body());
         } catch (Exception e) {
-            System.err.println("Failed to execute API request with curseforge token: "+e.getMessage());
-            return null;
-        }
-    }
-
-    private static String request(String url) {
-        try (HttpClient client = HttpClient.newBuilder()
-                .followRedirects(HttpClient.Redirect.NORMAL)
-                .build()) {
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(url))
-                    .header("Accept", "application/json")
-                    .GET()
-                    .build();
-            HttpResponse<String> response = client.send(
-                    request,
-                    HttpResponse.BodyHandlers.ofString()
-            );
-            if (response.statusCode() >= 200 && response.statusCode() < 300) {
-                return response.body();
-            } else {
-                throw new RuntimeException("API request failed with status code: " +
-                        response.statusCode() + " | response: " + response.body());
-            }
-        } catch (Exception e) {
-            System.err.println("Failed to execute API request with curseforge token: "+e.getMessage());
+            System.err.println("Failed to execute CurseForge API request: " + e.getMessage());
             return null;
         }
     }

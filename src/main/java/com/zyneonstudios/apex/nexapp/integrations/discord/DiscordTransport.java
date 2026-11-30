@@ -1,8 +1,9 @@
 package com.zyneonstudios.apex.nexapp.integrations.discord;
 
+import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
+
 import java.io.Closeable;
 import java.io.IOException;
-import java.util.Locale;
 
 public interface DiscordTransport extends Closeable {
 
@@ -15,7 +16,6 @@ public interface DiscordTransport extends Closeable {
     boolean isOpen();
 
     static DiscordTransport connect() throws IOException {
-        String os = System.getProperty("os.name").toLowerCase(Locale.ROOT);
-        return os.contains("win") ? WindowsDiscordTransport.connect() : UnixDiscordTransport.connect();
+        return OperatingSystem.isWindows() ? WindowsDiscordTransport.connect() : UnixDiscordTransport.connect();
     }
 }

@@ -6,9 +6,11 @@ import java.util.UUID;
 
 public abstract class AppSetupEvent implements Event {
 
+    private final UUID uuid = UUID.randomUUID();
+
     @Override
     public final UUID uuid() {
-        return Event.super.uuid();
+        return uuid;
     }
 
     @Override

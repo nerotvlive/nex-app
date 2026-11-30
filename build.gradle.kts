@@ -94,9 +94,15 @@ tasks.processResources {
     }
 }
 
+val isMacOS = System.getProperty("os.name").lowercase().contains("mac")
+
 tasks.bootRun {
     args("-v")
     args("-d")
+    jvmArgs("--enable-native-access=ALL-UNNAMED")
+    if (isMacOS) {
+        jvmArgs("-XstartOnFirstThread")
+    }
 }
 
 tasks.register("dev") {
@@ -144,6 +150,48 @@ tasks.register<Exec>("buildWindowsBinary") {
         "--main-class", "org.springframework.boot.loader.launch.JarLauncher",
         "--icon", file("src/main/resources/icon.ico").absolutePath,
         "--java-options", "--enable-native-access=ALL-UNNAMED",
+    )
+}
+
+val buildMacBinary = tasks.register<Exec>("buildMacBinary") {
+    description = "Builds a native macOS app bundle using jpackage (has to run on macOS)"
+    dependsOn(prepareJpackageJar)
+    group = "distribution"
+    onlyIf { isMacOS }
+    executable = jpackagePath.get()
+    val icon = file("src/main/resources/icon.icns")
+    args(
+        "--type", "app-image",
+        "--input", layout.buildDirectory.dir("jpackage-input").get().asFile.absolutePath,
+        "--dest", layout.buildDirectory.dir("macos").get().asFile.absolutePath,
+        "--name", "NEX App",
+        "--app-version", project.version.toString(),
+        "--vendor", apexVendor,
+        "--main-jar", "nexapp.jar",
+        "--main-class", "org.springframework.boot.loader.launch.JarLauncher",
+        "--mac-package-identifier", "com.zyneonstudios.apex.nexapp",
+        "--mac-package-name", "NEX App",
+        "--java-options", "--enable-native-access=ALL-UNNAMED",
+        "--java-options", "-XstartOnFirstThread",
+    )
+    if (icon.exists()) {
+        args("--icon", icon.absolutePath)
+    }
+}
+
+tasks.register<Exec>("buildMacInstaller") {
+    description = "Builds a native macOS .dmg installer using jpackage (has to run on macOS)"
+    dependsOn(buildMacBinary)
+    group = "distribution"
+    onlyIf { isMacOS }
+    executable = jpackagePath.get()
+    args(
+        "--type", "dmg",
+        "--app-image", layout.buildDirectory.dir("macos/NEX App.app").get().asFile.absolutePath,
+        "--dest", layout.buildDirectory.dir("macos/installers").get().asFile.absolutePath,
+        "--name", "NEX App",
+        "--app-version", project.version.toString(),
+        "--vendor", apexVendor,
     )
 }
 

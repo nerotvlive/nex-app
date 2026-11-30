@@ -2,114 +2,97 @@ package com.zyneonstudios.apex.nexapp.updater;
 
 import com.zyneonstudios.apex.nexapp.Main;
 import com.zyneonstudios.apex.nexapp.utils.FileGetter;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Locale;
 
 public class WindowsUpdater extends NEXUpdater {
+
+    private static final long METADATA_CACHE = 5 * 60 * 1000;
 
     private final String executablePath;
     private ObjectNode metadata;
     private String downloadUrl;
     private boolean updateAvailable = false;
+    private long lastRun = 0;
 
     protected WindowsUpdater(String executablePath) {
         this.executablePath = executablePath;
-        this.metadata = this.getMetaData();
+        getMetaData();
+    }
+
+    protected List<String> downloadKeys() {
+        String arch = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
+        if (arch.contains("aarch64") || arch.contains("arm64")) return List.of("exe-arm64", "exe-amd64");
+        return List.of("exe-amd64");
     }
 
     @Override
     public void update() {
-        if(updateAvailable) {
-            new File(Main.getAppDirectory()+"/temp/").mkdirs();
-            File updater = FileGetter.downloadFile(getLatestDownloadUrl(), Main.getAppDirectory()+"/temp/update-"+getLatestBuild()+".exe");
-            if (updater != null && updater.exists()) {
-                try {
-                    Path installerPath = updater.toPath();
-                    String fileName = installerPath.getFileName().toString();
-
-                    String extension = "";
-                    int lastDot = fileName.lastIndexOf('.');
-                    if (lastDot > 0) {
-                        extension = fileName.substring(lastDot + 1).toLowerCase();
-                    }
-
-                    ProcessBuilder pb;
-                    boolean forceOldUpdateBehavior = false;
-                    if ("msi".equals(extension) && !forceOldUpdateBehavior) {
-                        pb = new ProcessBuilder(
-                                "msiexec.exe",
-                                "/i", installerPath.toAbsolutePath().toString(),
-                                "/passive",
-                                "/norestart"
-                        );
-                    } else if ("exe".equals(extension) && !forceOldUpdateBehavior) {
-                        pb = new ProcessBuilder(
-                                installerPath.toAbsolutePath().toString(),
-                                "/passive",
-                                "/norestart"
-                        );
-                    } else {
-                        pb = new ProcessBuilder(
-                                updater.getAbsolutePath()
-                        ).directory(updater.getParentFile());
-                    }
-
-                    pb.start();
-                    Main.stop(0);
-                    Main.stop(1);
-                } catch (IOException e) {
-                    System.err.println(e.getMessage());
-                }
+        if (!updateAvailable || downloadUrl == null) return;
+        new File(Main.getAppDirectory() + "/temp/").mkdirs();
+        File updater = FileGetter.downloadFile(downloadUrl, Main.getAppDirectory() + "/temp/update-" + getLatestBuild() + ".exe");
+        if (updater == null || !updater.exists()) return;
+        try {
+            Path installerPath = updater.toPath().toAbsolutePath();
+            String fileName = installerPath.getFileName().toString().toLowerCase(Locale.ROOT);
+            ProcessBuilder process;
+            if (fileName.endsWith(".msi")) {
+                process = new ProcessBuilder("msiexec.exe", "/i", installerPath.toString(), "/passive", "/norestart");
+            } else if (fileName.endsWith(".exe")) {
+                process = new ProcessBuilder(installerPath.toString(), "/passive", "/norestart");
+            } else {
+                process = new ProcessBuilder(installerPath.toString()).directory(updater.getParentFile());
             }
+            process.start();
+            Main.stop(0);
+        } catch (IOException e) {
+            System.err.println("Failed to start the update: " + e.getMessage());
         }
     }
 
-
-    private long lastRun = 0;
     @Override
-    public ObjectNode getMetaData() {
+    public synchronized ObjectNode getMetaData() {
         long now = System.currentTimeMillis();
-        if (now - lastRun < 5 * 60 * 1000) return this.metadata;
+        if (metadata != null && now - lastRun < METADATA_CACHE) return metadata;
         lastRun = now;
-        this.metadata = super.getMetaData();
-        if(this.metadata!=null) {
-            String latestVersion = getLatestBuild();
-            ObjectNode versions = this.metadata.get("versions").asObject();
-            if(versions.has(latestVersion)) {
-                if(versions.get(latestVersion).has("exe-amd64")) {
-                    downloadUrl = versions.get(latestVersion).get("exe-amd64").asString();
+        ObjectNode fetched = super.getMetaData();
+        if (fetched != null) metadata = fetched;
+        downloadUrl = null;
+        JsonNode version = findVersion(metadata, getLatestBuild());
+        if (version != null) {
+            for (String key : downloadKeys()) {
+                if (version.hasNonNull(key)) {
+                    downloadUrl = version.get(key).asString();
+                    break;
                 }
             }
         }
         checkForUpdate();
-        return this.metadata;
+        return metadata;
     }
 
     @Override
     public String getLatestBuild() {
-        String versionChannel = getUpdateChannel();
         String latestVersion = super.getLatestBuild();
-        if (!this.metadata.has(getUpdateChannel())) {
-            versionChannel = "stable";
-        }
-        if(this.metadata.has(versionChannel)) {
-            latestVersion = this.metadata.get(versionChannel).get("latest").asString();
-        }
-        return latestVersion;
+        if (metadata == null) return latestVersion;
+        String versionChannel = metadata.has(getUpdateChannel()) ? getUpdateChannel() : "stable";
+        JsonNode latest = metadata.path(versionChannel).get("latest");
+        return latest != null && !latest.isNull() ? latest.asString() : latestVersion;
     }
 
     public void checkForUpdate() {
-        if(this.downloadUrl != null && getLatestBuild() != null) {
-            try {
-                long latestBuild = Long.parseLong(getLatestBuild());
-                long currentBuild = Long.parseLong(getCurrentBuild());
-                updateAvailable = latestBuild > currentBuild;
-            } catch (Exception e) {
-                updateAvailable = false;
-            }
+        updateAvailable = false;
+        if (downloadUrl == null || getLatestBuild() == null) return;
+        try {
+            updateAvailable = Long.parseLong(getLatestBuild()) > Long.parseLong(getCurrentBuild());
+        } catch (NumberFormatException e) {
+            updateAvailable = false;
         }
     }
 
