@@ -3,6 +3,7 @@ package com.zyneonstudios.apex.nexapp.window;
 import com.zyneonstudios.apex.nexapp.Main;
 import com.zyneonstudios.apex.nexapp.events.AppSetupEvent;
 import com.zyneonstudios.apex.nexapp.events.PageLoadEvent;
+import com.zyneonstudios.apex.nexapp.springboot.controllers.NotificationController;
 import io.avaje.webview.Webview;
 
 import java.awt.*;
@@ -13,6 +14,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class WebviewWindow {
@@ -227,6 +229,13 @@ public class WebviewWindow {
 
         this.webview.bind("restartWindow", (_) -> {
             restart();
+            return null;
+        });
+
+        this.webview.bind("update", (_) -> {
+            if(NotificationController.getUpdater()!=null) {
+                CompletableFuture.runAsync(() -> NotificationController.getUpdater().update());
+            }
             return null;
         });
     }

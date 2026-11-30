@@ -205,7 +205,19 @@ public class NEXApp {
     }
 
     public String getVersionLatest() {
-        return versionLatest;
+        try {
+            return NotificationController.getUpdater().getLatestBuild();
+        } catch (Exception e) {
+            return versionLatest;
+        }
+    }
+
+    public boolean isUpdateAvailable() {
+        try {
+            return NotificationController.getUpdater().updateAvailable();
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     public String getVersionName() {

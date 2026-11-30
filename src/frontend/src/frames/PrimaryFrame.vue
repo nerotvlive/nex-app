@@ -5,12 +5,13 @@
   import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
   import Badge from "../components/shared/desktopelements/Badge.vue";
   import {computed, onMounted, ref, watch} from 'vue'
-  import {refreshNotificationData, ZyneonSettings} from "../assets/zyneon/scripts";
+  import {refreshNotificationData, showUpdateDialog, ZyneonSettings} from "../assets/zyneon/scripts";
   import {clearFreshNotifications, getApiStatus, getNotifications, markNotificationsSeen, unseenNotificationCategory} from "../assets/zyneon/scripts";
   import {useI18n} from "vue-i18n";
   import { useRoute } from 'vue-router';
   import CardStructured from "../components/shared/desktopelements/CardStructured.vue";
   import NotificationPanel from "../components/shared/desktopelements/NotificationPanel.vue";
+  import UpdateScreen from "../components/shared/desktopelements/UpdateScreen.vue";
 
   const notifications = ref(false);
   const friends = ref(false);
@@ -106,6 +107,10 @@
     if (localStorage.getItem("nexapp.neo.settings.view.friends") === "true") {
       showFriends();
     }
+
+    if(getApiStatus().version.update) {
+      showUpdateDialog(true);
+    }
   })
 
 </script>
@@ -132,6 +137,7 @@
         </div>
       </template>
     </DesktopTitlebar>
+    <UpdateScreen/>
     <DesktopRootView class="zyneon-desktop-view">
       <template #left>
        <DesktopSideMenu id="navigation" class="desktop-side-menu flex-col" :class="{'rounded-border': withTitlebar,'hidden': !withNavigation}">

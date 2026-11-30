@@ -1,5 +1,6 @@
 package com.zyneonstudios.apex.nexapp.springboot.controllers;
 
+import com.zyneonstudios.apex.nexapp.updater.NEXUpdater;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -13,6 +14,7 @@ import java.util.UUID;
 public class NotificationController {
 
     private static ObjectNode notificationsRoot = offlineNotificationRoot("No connection attempt tried");
+    private static final NEXUpdater updater = NEXUpdater.getUpdater();
 
     @GetMapping({"","/"})
     public ObjectNode getNotifications() {
@@ -63,16 +65,7 @@ public class NotificationController {
         return root;
     }
 
-    private static ObjectNode dummyNotification() {
-        ObjectNode warning = ApiController.getObjectMapper().createObjectNode();
-        long timestamp = System.currentTimeMillis();
-        warning.put("header", "Dummy notification");
-        warning.put("text", UUID.randomUUID().toString());
-        warning.put("footer", timestamp);
-        warning.put("timestamp", timestamp);
-        warning.put("type", "offline");
-        warning.put("dismissable", true);
-        warning.put("id", timestamp+"-"+UUID.randomUUID());
-        return warning;
+    public static NEXUpdater getUpdater() {
+        return updater;
     }
 }

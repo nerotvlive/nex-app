@@ -54,6 +54,18 @@ function hasWarning(data: NotificationData, id: string): boolean {
 
 function withLocalWarnings(data: NotificationData): NotificationData {
     if(applicationStatus.version.build !== "web-static") {
+        if(applicationStatus.version.update) {
+            data.announcements.push({
+                header: t("panels.notifications.nexappUpdate.title"),
+                text: t("panels.notifications.nexappUpdate.text"),
+                footer: t("panels.notifications.nexappUpdate.footer"),
+                timestamp: Date.now().toString(),
+                type: "nexapp-update",
+                dismissable: false,
+                id: "update-announcement-undismissable"
+            });
+        }
+
         if (ZyneonSettings.isDev && !hasWarning(data, "dev-mode-active-warning-undismissable")) {
             data.warnings.push({
                 header: t("panels.notifications.devMode.title"),

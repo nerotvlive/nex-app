@@ -42,9 +42,10 @@ public class ApiController {
                         "build", Main.getNEXApp().getVersionBuild(),
                         "latest", Main.getNEXApp().getVersionLatest(),
                         "name", Main.getNEXApp().getVersionName(),
-                        "type", Main.getNEXApp().getVersionType()
+                        "type", Main.getNEXApp().getVersionType(),
+                        "update", Main.getNEXApp().isUpdateAvailable()
                 ),
-                "scheme", "2026.09"
+                "scheme", "2026.11"
         );
     }
 

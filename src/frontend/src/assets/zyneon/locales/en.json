@@ -747,5 +747,14 @@
         "text": "You are using an unstable build of the application. Please report any issues you encounter and expect bugs and instability."
       }
     }
+  },
+  "overlay": {
+    "updater": {
+      "title": "Update available!",
+      "text": "A new version of the NEX App is available. Please update to the latest version to enjoy the latest features and improvements.",
+      "close": "Close",
+      "update": "Update",
+      "wait": "Please wait, this can take a few minutes."
+    }
   }
 }

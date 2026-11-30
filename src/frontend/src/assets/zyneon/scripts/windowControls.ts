@@ -28,6 +28,7 @@ declare global {
         showFriends?: () => void;
         hideFriends?: () => void;
         toggleFriends?: () => void;
+        update?: () => void;
     }
 }
 
@@ -164,6 +165,12 @@ export class windowControls {
     async close(): Promise<void> {
         if (window.closeWindow) {
             window.closeWindow();
+        }
+    }
+
+    async update(): Promise<void> {
+        if (window.update) {
+            window.update();
         }
     }
 

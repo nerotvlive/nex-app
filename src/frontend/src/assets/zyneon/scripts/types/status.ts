@@ -18,6 +18,7 @@ export interface ApplicationStatus {
     name: string;
     number: string;
     type: string;
+    update: boolean;
   };
   scheme: string;
 }
@@ -25,7 +26,7 @@ export interface ApplicationStatus {
 const dummyApplicationStatus = {
   service: 'NEX App UI (offline)',
   status: 'error',
-  dev: true,
+  dev: false,
   system: {
     os: {
       name: '/',
@@ -38,9 +39,10 @@ const dummyApplicationStatus = {
     latest: 'web-static',
     name: 'NEX App Web',
     number: '',
-    type: 'no-backend'
+    type: 'no-backend',
+    update: false
   },
-  scheme: '2026.09'
+  scheme: '2026.11'
 };
 
 const applicationStatus = ref<ApplicationStatus>(dummyApplicationStatus);

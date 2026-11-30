@@ -5,6 +5,7 @@ import {
     getAuthenticationStatus,
     getNotificationData, type NotificationData, useNotificationData
 } from "./types";
+import {ref} from "vue";
 
 let applicationStatus:ApplicationStatus = await getApplicationStatus();
 let authenticationStatus:AuthenticationStatus = await getAuthenticationStatus();
@@ -79,3 +80,13 @@ ${issue}
     const githubUrl = `https://github.com/nerotvlive/nex-app/issues/new?labels=bug&title=${encodeURIComponent(issueTitle)}&body=${encodeURIComponent(issueBody)}`;
     openExternal(githubUrl);
 };
+
+const updateDialog_= ref(false);
+
+export const updateDialog = (): boolean => {
+    return updateDialog_.value;
+}
+
+export const showUpdateDialog = (value: boolean): void => {
+    updateDialog_.value = value;
+}

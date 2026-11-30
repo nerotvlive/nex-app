@@ -145,7 +145,7 @@ tasks.register<Exec>("buildWindowsBinary") {
     )
 }
 
-val installerTasks = listOf("msi", "exe").map { type ->
+val installerTasks = listOf("exe").map { type ->
     tasks.register<Exec>("buildWindowsInstaller${type.uppercase()}") {
         description = "Builds a native Windows .$type installer using jpackage"
         group = "distribution"
