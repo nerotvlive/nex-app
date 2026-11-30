@@ -1,83 +1,44 @@
 package com.zyneonstudios.apex.nexapp.server.controller;
 
-import com.zyneonstudios.apex.nexapp.utils.Http;
-import com.zyneonstudios.apex.nexapp.utils.Json;
+import com.zyneonstudios.apex.nexapp.Main;
+import com.zyneonstudios.apex.nexapp.notifications.NotificationService;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import tools.jackson.databind.node.ArrayNode;
+import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.node.ObjectNode;
 
-import java.util.UUID;
-
 /**
- * Serves the notifications (announcements, news, warnings and errors) shown in the notification panel.
- * <p>
- * The notifications are loaded from the NEX repository. If that fails, a single offline error is served instead.
+ * Serves the notifications (announcements, news, warnings and errors) shown in the notification panel, see
+ * {@link NotificationService}. Every notification has an {@code expires} stamp, errors of the running session have
+ * the type {@code log}.
  */
 @RestController
 @RequestMapping({"/api/notifications", "/api/notification"})
 public class NotificationController {
 
-    /** Location of the notifications. */
-    public static final String NOTIFICATIONS_URL = "https://zyneonapex.github.io/nex-repository/data/notifications/";
-
-    private static volatile ObjectNode notificationsRoot = offlineNotificationRoot("No connection attempt tried");
-
     /**
-     * @return the last loaded notifications
+     * @return the current notifications without contacting the server
      */
     @GetMapping({"", "/"})
     public ObjectNode getNotifications() {
-        return getNotificationsRoot();
+        return service().snapshot();
     }
 
     /**
-     * Loads the notifications again.
+     * Loads the notifications from the server again.
      *
-     * @return the loaded notifications or an offline error
+     * @return the current notifications
      */
     @GetMapping({"/fetch", "/fetch/"})
     public ObjectNode fetchNotifications() {
-        return fetchNotificationsRoot();
+        return service().refresh();
     }
 
-    /**
-     * Loads the notifications from the NEX repository.
-     *
-     * @return the loaded notifications or an offline error if they couldn't be loaded
-     */
-    public static ObjectNode fetchNotificationsRoot() {
-        ObjectNode root = Http.getJson(NOTIFICATIONS_URL);
-        notificationsRoot = root != null ? root : offlineNotificationRoot("An error occurred");
-        return notificationsRoot;
-    }
-
-    /**
-     * @return the last loaded notifications
-     */
-    public static ObjectNode getNotificationsRoot() {
-        return notificationsRoot;
-    }
-
-    private static ObjectNode offlineNotificationRoot(String errorMessage) {
-        ObjectNode root = Json.object();
-        root.set("announcements", Json.array());
-        root.set("news", Json.array());
-        root.set("warnings", Json.array());
-
-        long timestamp = System.currentTimeMillis();
-        ArrayNode errors = Json.array();
-        errors.addObject()
-                .put("header", "Failed to fetch notifications")
-                .put("text", errorMessage)
-                .put("footer", "Please try again later or restart the application")
-                .put("timestamp", timestamp)
-                .put("type", "offline")
-                .put("dismissable", false)
-                .put("id", "offline-" + timestamp + "-" + UUID.randomUUID());
-        root.set("errors", errors);
-        root.put("scheme", "26.11.27");
-        return root;
+    private static NotificationService service() {
+        NotificationService service = Main.getNEXApp() == null ? null : Main.getNEXApp().getNotifications();
+        if (service == null) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Notifications are not ready");
+        return service;
     }
 }

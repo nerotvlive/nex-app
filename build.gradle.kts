@@ -6,6 +6,7 @@ plugins {
     java
     id("com.github.node-gradle.node") version "7.1.0"
     id("org.springframework.boot") version "4.1.1"
+    id("org.springframework.boot.aot") version "4.1.1"
     id("io.spring.dependency-management") version "1.1.7"
 }
 
@@ -163,6 +164,8 @@ val docsDir = layout.projectDirectory.dir("docs")
 tasks.javadoc {
     isFailOnError = false
     (options as StandardJavadocDocletOptions).apply {
+        locale = "en_US"
+        jFlags("-Duser.language=en", "-Duser.country=US")
         encoding = "UTF-8"
         docEncoding = "UTF-8"
         charSet = "UTF-8"
@@ -212,7 +215,11 @@ val jpackageInput = layout.buildDirectory.dir("jpackage-input")
 val windowsDir = layout.buildDirectory.dir("windows")
 val macosDir = layout.buildDirectory.dir("macos")
 val linuxDir = layout.buildDirectory.dir("linux")
-val commonJavaOptions = listOf("--java-options", "--enable-native-access=ALL-UNNAMED")
+val commonJavaOptions = listOf(
+    "--java-options", "--enable-native-access=ALL-UNNAMED",
+    "--java-options", "-Dspring.aot.enabled=true"
+)
+val jlinkOptions = listOf("--jlink-options", "--strip-debug --no-man-pages --no-header-files --generate-cds-archive")
 
 val prepareJpackageInput = tasks.register<Exec>("prepareJpackageInput") {
     description = "Extracts the boot jar into a plain jar and a lib folder, which starts faster than the nested boot jar"
@@ -249,7 +256,7 @@ fun Exec.jpackageAppImage(destination: Provider<Directory>, vararg extra: String
             "--description", appDescription,
             "--main-jar", "nexapp.jar",
             "--main-class", appMainClass
-        ) + commonJavaOptions + extra
+        ) + commonJavaOptions + jlinkOptions + extra
     )
 }
 

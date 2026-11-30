@@ -1,3 +1,4 @@
+import {getLogger} from "../logger.ts";
 export interface InstanceResource {
     background?: string;
     icon?: string;
@@ -51,7 +52,7 @@ export async function fetchInstances(): Promise<InstanceWrapper[]> {
         if (!response.ok) throw new Error('Loading failed');
         return await response.json();
     } catch (error) {
-        console.error('Could not load instances:', error);
+        getLogger('Instances').warn('Could not load instances:', error);
         return [];
     }
 }

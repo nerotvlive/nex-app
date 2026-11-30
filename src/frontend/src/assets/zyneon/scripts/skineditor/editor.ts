@@ -13,6 +13,7 @@ import {encodePng, decodeImage} from "./png.ts";
 import {isNexSkin, NEXSKIN_EXTENSION, readNexSkin, writeNexSkin} from "./nexskin.ts";
 import {openSkinFile, saveSkinFile, takePendingFiles} from "./bridge.ts";
 import {clearDraft, loadDraft, saveDraft, type DraftTab} from "./draft.ts";
+import {getLogger} from "../logger.ts";
 
 export type ToolId = 'pencil' | 'eraser' | 'fill' | 'gradient' | 'picker' | 'shade' | 'noise' | 'dither' | 'select' | 'lasso' | 'wand' | 'move' | 'line' | 'rect' | 'replace' | 'hand';
 
@@ -1879,7 +1880,7 @@ export class SkinEditor {
             await this.openBytes(file.name, file.path, file.bytes);
             return true;
         } catch (error) {
-            console.error('[SkinEditor] open failed', error);
+            getLogger('SkinEditor').error('open failed', error);
             this.notify('pages.skineditor.messages.openFailed', 'error', {error: String((error as Error)?.message ?? error)});
             return false;
         }
@@ -1890,7 +1891,7 @@ export class SkinEditor {
         try {
             files = await takePendingFiles();
         } catch (error) {
-            console.error('[SkinEditor] pending files failed', error);
+            getLogger('SkinEditor').error('pending files failed', error);
             return;
         }
         for (const file of files) {
@@ -1975,7 +1976,7 @@ export class SkinEditor {
             this.notify('pages.skineditor.messages.saved', 'success', {name: saved.name});
             return true;
         } catch (error) {
-            console.error('[SkinEditor] save failed', error);
+            getLogger('SkinEditor').error('save failed', error);
             this.notify('pages.skineditor.messages.saveFailed', 'error', {error: String((error as Error)?.message ?? error)});
             return false;
         }
@@ -2004,7 +2005,7 @@ export class SkinEditor {
             }
             return true;
         } catch (error) {
-            console.error('[SkinEditor] export failed', error);
+            getLogger('SkinEditor').error('export failed', error);
             this.notify('pages.skineditor.messages.saveFailed', 'error', {error: String((error as Error)?.message ?? error)});
             return false;
         }
@@ -2018,7 +2019,7 @@ export class SkinEditor {
             try {
                 out.push({name: tab.fileName ?? tab.doc.name, path: tab.filePath, bytes: writeNexSkin(tab.doc)});
             } catch (error) {
-                console.warn('[SkinEditor] draft failed', error);
+                getLogger('SkinEditor').warn('draft failed', error);
             }
         }
         return out;

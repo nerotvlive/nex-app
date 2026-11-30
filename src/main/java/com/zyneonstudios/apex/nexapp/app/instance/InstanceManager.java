@@ -1,7 +1,8 @@
 package com.zyneonstudios.apex.nexapp.app.instance;
 
-import com.zyneonstudios.apex.nexapp.utils.Json;
 import com.zyneonstudios.apex.nexapp.Main;
+import com.zyneonstudios.apex.nexapp.logging.Logger;
+import com.zyneonstudios.apex.nexapp.utils.Json;
 import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 
 import java.io.ByteArrayOutputStream;
@@ -26,6 +27,8 @@ import java.util.function.Consumer;
  * to it and exit, so opening a skin file while NEX App runs opens it in the running instance.
  */
 public class InstanceManager {
+
+    private static final Logger LOGGER = Logger.get("Instance");
 
     private static final int MAX_MESSAGE_SIZE = 1024 * 1024;
     private static final long LAUNCH_TIMEOUT = 60_000;
@@ -63,7 +66,7 @@ public class InstanceManager {
             Runtime.getRuntime().addShutdownHook(new Thread(InstanceManager::release));
             Thread.ofPlatform().daemon().name("nex-instance").start(InstanceManager::listen);
         } catch (Exception e) {
-            System.err.println("[Instance] Single instance lock unavailable: " + e.getMessage());
+            LOGGER.warn("Single instance lock unavailable: " + e.getMessage());
         }
         return true;
     }
@@ -105,7 +108,7 @@ public class InstanceManager {
                 LaunchRequest request = parse(message);
                 if (request != null) Thread.ofPlatform().name("nex-instance-request").start(() -> dispatch(request));
             } catch (Exception e) {
-                if (server != null && server.isOpen()) System.err.println("[Instance] Failed to receive launch request: " + e.getMessage());
+                if (server != null && server.isOpen()) LOGGER.warn("Failed to receive launch request: " + e.getMessage());
             }
         }
     }
@@ -132,7 +135,7 @@ public class InstanceManager {
             }
             return LaunchRequest.parse(args.toArray(String[]::new), cwd == null ? null : Path.of(cwd.toString()));
         } catch (Exception e) {
-            System.err.println("[Instance] Invalid launch request: " + e.getMessage());
+            LOGGER.warn("Invalid launch request: " + e.getMessage());
             return null;
         }
     }
@@ -150,7 +153,7 @@ public class InstanceManager {
         try {
             handler.accept(request);
         } catch (Exception e) {
-            System.err.println("[Instance] Failed to handle launch request: " + e.getMessage());
+            LOGGER.error("Failed to handle launch request: " + e.getMessage());
         }
     }
 
@@ -161,7 +164,7 @@ public class InstanceManager {
             MethodHandle allow = Linker.nativeLinker().downcallHandle(user32.find("AllowSetForegroundWindow").orElseThrow(), FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
             int result = (int) allow.invokeExact(-1);
         } catch (Throwable e) {
-            System.err.println("[Instance] Failed to pass foreground rights: " + e.getMessage());
+            LOGGER.warn("Failed to pass foreground rights: " + e.getMessage());
         }
     }
 

@@ -1,0 +1,103 @@
+/*
+Base styles of the document: body, scrollbars and shared animations.
+*/
+body {
+  opacity: 0;
+  background: var(--zyn-background);
+  color: var(--zyn-foreground);
+  user-select: none;
+  -webkit-user-select: none;
+  animation: fadeIn 1s ease-in-out forwards;
+
+  #main {
+    transition: background-color 1s ease;
+  }
+
+  * {
+    scroll-behavior: smooth;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .zyneon-desktop-view {
+    max-height: calc(100vh - 2.5rem);
+  }
+
+  i.icon-loader {
+    animation: spin 1s linear infinite !important;
+  }
+
+  .shadowless {
+    box-shadow: 0 0 0 transparent !important;
+  }
+}
+
+body.classic-menu {
+  #main {
+    background: var(--zyn-background-alt);
+  }
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+  background: transparent;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 100, 100, 0.5);
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 100, 100, 0.8);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes textIn {
+  from {
+    transform: translateY(2rem);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes specialIn {
+  0% {
+    filter: blur(32px) grayscale(100%);
+    opacity: 0;
+  }
+  33% {
+    filter: blur(4px) grayscale(100%);
+  }
+  66% {
+    filter: blur(0) grayscale(100%);
+  }
+  100% {
+    filter: blur(0) grayscale(0);
+    opacity: 1;
+  }
+}
+
+/*
+WebKitGTK renders backdrop blur expensively, a smaller radius keeps scrolling and the skin editor smooth on Linux.
+*/
+html[data-os="linux"] {
+  --zyn-glass-blur: 8px;
+}

@@ -38,14 +38,14 @@ const onAuxClick = (event: MouseEvent, id: string) => {
   <div class="skin-editor-tabs flex items-end gap-1 p-1 overflow-x-auto" :class="{'drop-target': dropActive}">
     <div v-for="tab in editor.tabList" :key="tab.id" class="zyn-btn darker-alt compact" :class="{'active-darker': tab.active}" :title="tab.name + (tab.dirty ? ' · ' + t('pages.skineditor.document.unsaved') : '')" @click="editor.switchTab(tab.id)" @auxclick="onAuxClick($event, tab.id)" @mousedown.middle.prevent>
       <i class="icon-shirt hidden text-xs opacity-60"></i>
-      <input v-if="renamingId === tab.id" ref="renameInput" v-model="renameValue" class="skin-editor-input skin-editor-tab-rename" spellcheck="false" @click.stop @dblclick.stop @keydown.enter="commitRename" @keydown.escape="renamingId = null" @blur="commitRename">
+      <input v-if="renamingId === tab.id" ref="renameInput" v-model="renameValue" class="zyn-input skin-editor-tab-rename" spellcheck="false" @click.stop @dblclick.stop @keydown.enter="commitRename" @keydown.escape="renamingId = null" @blur="commitRename">
       <span v-else class="truncate" :title="t('pages.skineditor.tabs.renameHint')" @dblclick.stop="startRename(tab.id)">{{ tab.name }}</span>
       <span v-if="tab.dirty" class="skin-editor-dirty" :title="t('pages.skineditor.document.unsaved')"></span>
       <button class="skin-editor-tab-close" :title="t('pages.skineditor.tabs.close') + ' (Ctrl+W)'" @click.stop="emit('close', tab.id)">
         <i class="icon-x"></i>
       </button>
     </div>
-    <button class="skin-editor-icon-btn small mb-0.5" :title="t('pages.skineditor.tabs.new') + ' (Ctrl+N)'" @click="emit('new')">
+    <button class="zyn-icon-btn small mb-0.5" :title="t('pages.skineditor.tabs.new') + ' (Ctrl+N)'" @click="emit('new')">
       <i class="icon-plus"></i>
     </button>
     <div class="grow"></div>

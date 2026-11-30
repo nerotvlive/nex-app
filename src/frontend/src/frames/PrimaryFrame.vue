@@ -1,7 +1,6 @@
 <script setup lang="ts">
   import DesktopTitlebar from "../components/shared/DesktopTitlebar.vue";
   import DesktopRootView from "../components/shared/DesktopRootView.vue";
-  import DesktopPane from "../components/shared/DesktopPane.vue";
   import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
   import Badge from "../components/shared/desktopelements/Badge.vue";
   import {computed, onMounted, ref, watch} from 'vue'
@@ -199,12 +198,12 @@
         </div>
       </template>
       <template #center>
-        <DesktopPane class="zyneon-desktop-content" :class="{'rounded-border': withTitlebar,'border-none': !withNavigation,'friends': friends}">
+        <div class="zyneon-desktop-content" :class="{'rounded-border': withTitlebar,'border-none': !withNavigation,'friends': friends}">
           <div class="zyneon-desktop-content-background" />
           <div class="zyneon-desktop-content-pages">
             <router-view />
           </div>
-        </DesktopPane>
+        </div>
       </template>
       <template #right>
         <div class="h-full flex flex-col" :class="{'active': friends && withNavigation, 'full': !withTitlebar}" id="friends">
@@ -331,7 +330,7 @@
           border-left: 1px solid var(--zyn-ov-brighter-200);
           position: relative;
           overflow: hidden;
-          box-shadow: 0 0 1rem #00000075;
+          box-shadow: 0 0 1rem var(--zyn-ov-darker-700);
 
           .zyneon-desktop-content-pages {
             position: absolute;

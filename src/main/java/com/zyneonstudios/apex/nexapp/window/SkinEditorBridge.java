@@ -1,7 +1,8 @@
 package com.zyneonstudios.apex.nexapp.window;
 
-import com.zyneonstudios.apex.nexapp.utils.Json;
 import com.zyneonstudios.apex.nexapp.Main;
+import com.zyneonstudios.apex.nexapp.logging.Logger;
+import com.zyneonstudios.apex.nexapp.utils.Json;
 import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 import io.avaje.webview.Webview;
 
@@ -29,6 +30,8 @@ import java.util.stream.Stream;
  * Minecraft. Long running bindings answer asynchronously through {@code window.nexSkinBridgeResolve}.
  */
 public class SkinEditorBridge {
+
+    private static final Logger LOGGER = Logger.get("Skins");
 
     /** The id and frontend path of the skin editor window. */
     public static final String WINDOW_ID = "/skineditor";
@@ -195,7 +198,7 @@ public class SkinEditorBridge {
         try {
             return accessTokenProvider.get();
         } catch (Exception e) {
-            System.err.println("[SkinLibrary] Failed to get access token: " + e.getMessage());
+            LOGGER.warn("Failed to get access token: " + e.getMessage());
             return null;
         }
     }
@@ -258,7 +261,7 @@ public class SkinEditorBridge {
             result.put("data", Base64.getEncoder().encodeToString(Files.readAllBytes(file)));
             return result;
         } catch (Exception e) {
-            System.err.println("[SkinEditor] Failed to open file: " + e.getMessage());
+            LOGGER.error("Failed to open file: " + e.getMessage());
             return error(e.getMessage());
         }
     }
@@ -290,7 +293,7 @@ public class SkinEditorBridge {
             result.put("path", target.toAbsolutePath().toString());
             return result;
         } catch (Exception e) {
-            System.err.println("[SkinEditor] Failed to save file: " + e.getMessage());
+            LOGGER.error("Failed to save file: " + e.getMessage());
             return error(e.getMessage());
         }
     }
@@ -321,7 +324,7 @@ public class SkinEditorBridge {
             result.put("loose", loose);
             return result;
         } catch (Exception e) {
-            System.err.println("[SkinLibrary] Failed to list skins: " + e.getMessage());
+            LOGGER.error("Failed to list skins: " + e.getMessage());
             return error(e.getMessage());
         }
     }
@@ -365,7 +368,7 @@ public class SkinEditorBridge {
             result.put("path", target.toAbsolutePath().toString());
             return result;
         } catch (Exception e) {
-            System.err.println("[SkinLibrary] Failed to write outfit: " + e.getMessage());
+            LOGGER.error("Failed to write outfit: " + e.getMessage());
             return error(e.getMessage());
         }
     }
@@ -377,7 +380,7 @@ public class SkinEditorBridge {
             Map<?, ?> data = Json.mapper().readValue(Files.readString(meta, StandardCharsets.UTF_8), Map.class);
             return data.get("name") instanceof String name && !name.isBlank() ? name : null;
         } catch (Exception e) {
-            System.err.println("[SkinLibrary] Failed to read " + meta + ": " + e.getMessage());
+            LOGGER.warn("Failed to read " + meta + ": " + e.getMessage());
             return null;
         }
     }
@@ -390,7 +393,7 @@ public class SkinEditorBridge {
             Files.writeString(directory.resolve(CHARACTER_META), Json.mapper().writeValueAsString(Map.of("name", name.trim())), StandardCharsets.UTF_8);
             return result("ok");
         } catch (Exception e) {
-            System.err.println("[SkinLibrary] Failed to save character name: " + e.getMessage());
+            LOGGER.error("Failed to save character name: " + e.getMessage());
             return error(e.getMessage());
         }
     }
@@ -404,7 +407,7 @@ public class SkinEditorBridge {
             result.put("path", directory.toAbsolutePath().toString());
             return result;
         } catch (Exception e) {
-            System.err.println("[SkinLibrary] Failed to create character: " + e.getMessage());
+            LOGGER.error("Failed to create character: " + e.getMessage());
             return error(e.getMessage());
         }
     }
@@ -425,7 +428,7 @@ public class SkinEditorBridge {
             result.put("path", target.toAbsolutePath().toString());
             return result;
         } catch (Exception e) {
-            System.err.println("[SkinLibrary] Failed to rename: " + e.getMessage());
+            LOGGER.error("Failed to rename: " + e.getMessage());
             return error(e.getMessage());
         }
     }
@@ -443,7 +446,7 @@ public class SkinEditorBridge {
             }
             return result("ok");
         } catch (Exception e) {
-            System.err.println("[SkinLibrary] Failed to delete: " + e.getMessage());
+            LOGGER.error("Failed to delete: " + e.getMessage());
             return error(e.getMessage());
         }
     }
@@ -485,7 +488,7 @@ public class SkinEditorBridge {
             }
             return result;
         } catch (Exception e) {
-            System.err.println("[SkinLibrary] Failed to load player skin: " + e.getMessage());
+            LOGGER.error("Failed to load player skin: " + e.getMessage());
             return error(e.getMessage());
         }
     }
@@ -521,7 +524,7 @@ public class SkinEditorBridge {
             result.put("complete", accessToken != null && !accessToken.isBlank());
             return result;
         } catch (Exception e) {
-            System.err.println("[SkinLibrary] Failed to load capes: " + e.getMessage());
+            LOGGER.error("Failed to load capes: " + e.getMessage());
             return error(e.getMessage());
         }
     }
@@ -556,7 +559,7 @@ public class SkinEditorBridge {
             result.put("capeId", activeCape);
             return result;
         } catch (Exception e) {
-            System.err.println("[SkinLibrary] Failed to apply skin: " + e.getMessage());
+            LOGGER.error("Failed to apply skin: " + e.getMessage());
             return error(e.getMessage());
         }
     }
@@ -610,7 +613,7 @@ public class SkinEditorBridge {
             Files.createDirectories(directory);
             openDirectory(directory);
         } catch (IOException e) {
-            System.err.println("[SkinEditor] Failed to open skins folder: " + e.getMessage());
+            LOGGER.error("Failed to open skins folder: " + e.getMessage());
         }
     }
 
@@ -618,7 +621,7 @@ public class SkinEditorBridge {
         try {
             OperatingSystem.openDirectory(directory);
         } catch (IOException e) {
-            System.err.println("[SkinEditor] Failed to open skins folder: " + e.getMessage());
+            LOGGER.error("Failed to open skins folder: " + e.getMessage());
         }
     }
 
@@ -629,7 +632,7 @@ public class SkinEditorBridge {
                     + Json.mapper().writeValueAsString(result) + ");";
             webview.dispatch(() -> webview.eval(script));
         } catch (Exception e) {
-            System.err.println("[SkinEditor] Failed to answer request: " + e.getMessage());
+            LOGGER.warn("Failed to answer request: " + e.getMessage());
         }
     }
 
@@ -671,18 +674,11 @@ public class SkinEditorBridge {
     }
 
     private static List<?> parse(String args) {
-        try {
-            List<?> list = Json.mapper().readValue(args, List.class);
-            return list != null ? list : List.of();
-        } catch (Exception e) {
-            return List.of();
-        }
+        return Json.arguments(args);
     }
 
     private static String string(List<?> params, int index) {
-        if (params.size() <= index) return null;
-        Object value = params.get(index);
-        return value == null ? null : value.toString();
+        return Json.argument(params, index);
     }
 
     private static boolean hasValidExtension(String name) {

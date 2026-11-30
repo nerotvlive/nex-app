@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import '../assets/zyneon/css/discover.css';
 import {useI18n} from "vue-i18n";
 import Badge from "../components/shared/desktopelements/Badge.vue";
 import ImmersiveHeader from "../components/shared/desktopelements/ImmersiveHeader.vue";
@@ -15,7 +14,7 @@ onMounted(() => {
 <template>
   <div class="w-full h-full">
     <div class="background min-h-full max-h-full w-full"></div>
-    <div class="h-full p-3 w-full backdrop-blur-lg">
+    <div class="h-full p-3 w-full zyn-glass">
       <ImmersiveHeader>
         <template #title>{{ t("pages.discover.title") }}</template>
         <template #top-left>

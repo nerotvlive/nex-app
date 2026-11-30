@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {getLogger} from "../../assets/zyneon/scripts/logger.ts";
 import {onBeforeUnmount, onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import type {PointerInfo, SkinEditor} from "../../assets/zyneon/scripts/skineditor";
@@ -147,7 +148,7 @@ onMounted(() => {
   try {
     renderer = new SkinRenderer3D(container.value);
   } catch (error) {
-    console.error('[SkinEditor] WebGL initialisation failed', error);
+    getLogger('SkinEditor').error('WebGL initialisation failed', error);
     supported.value = false;
     return;
   }
@@ -188,7 +189,7 @@ watch(() => props.editor.voxelOverlay, value => renderer?.setVoxelOverlay(value)
       <span class="text-sm opacity-75">{{ t('pages.skineditor.view.noWebglHint') }}</span>
     </div>
     <div v-else class="skin-editor-floating absolute bottom-2 left-2 flex gap-1 p-1">
-      <button v-for="preset in presets" :key="preset.id" class="skin-editor-icon-btn text-xs px-2" :title="t(preset.label)" @click="setPreset(preset.id)">
+      <button v-for="preset in presets" :key="preset.id" class="zyn-icon-btn text-xs px-2" :title="t(preset.label)" @click="setPreset(preset.id)">
         {{ t(preset.label) }}
       </button>
     </div>

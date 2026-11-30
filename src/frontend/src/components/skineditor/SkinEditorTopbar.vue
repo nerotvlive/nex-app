@@ -31,11 +31,11 @@ const model = computed(() => {
 
     <div class="grow"></div>
 
-    <div class="skin-editor-segmented shrink-0" :title="t('pages.skineditor.view.modeHint')">
+    <div class="zyn-segmented shrink-0" :title="t('pages.skineditor.view.modeHint')">
       <button @mousedown.stop v-for="view in views" :key="view.id" :class="{'active': editor.viewMode === view.id}" @click="editor.viewMode = view.id"><i :class="view.icon"></i><span class="hidden xl:inline">{{ t('pages.skineditor.view.' + view.id) }}</span></button>
     </div>
 
-    <div class="skin-editor-segmented shrink-0" :title="t('pages.skineditor.model.hint')">
+    <div class="zyn-segmented shrink-0" :title="t('pages.skineditor.model.hint')">
       <button @mousedown.stop :class="{'active': model === 'classic'}" @click="editor.setModel('classic')">{{ t('pages.skineditor.model.classic') }}</button>
       <button @mousedown.stop :class="{'active': model === 'slim'}" @click="editor.setModel('slim')">{{ t('pages.skineditor.model.slim') }}</button>
     </div>

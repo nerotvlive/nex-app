@@ -66,7 +66,7 @@ const select = (part: PartId, event: MouseEvent) => {
       </div>
     </div>
     <div v-show="!collapsed" class="px-2 pb-2">
-      <div class="skin-editor-segmented w-full" :title="t('pages.skineditor.parts.modeHint')">
+      <div class="zyn-segmented w-full" :title="t('pages.skineditor.parts.modeHint')">
         <button v-for="mode in modes" :key="mode.id" class="flex-1 min-w-0" :class="{'active': editor.hiddenPartMode === mode.id}" @click="editor.hiddenPartMode = mode.id">
           <i :class="mode.icon"></i><span class="truncate">{{ t('pages.skineditor.parts.mode.' + mode.id) }}</span>
         </button>

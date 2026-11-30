@@ -51,12 +51,12 @@ const selectPixels = () => {
       <span v-if="!palette.length" class="text-xs opacity-60">{{ t('pages.skineditor.palette.empty') }}</span>
       <span v-else-if="!selection.length" class="text-xs opacity-60">{{ t('pages.skineditor.palette.hint') }}</span>
       <div v-else class="flex flex-wrap gap-1">
-        <button class="skin-editor-icon-btn" :title="t('pages.skineditor.palette.similar')" @click="editor.selectSimilarPaletteColors()"><i class="icon-swatch-book"></i></button>
-        <button class="skin-editor-icon-btn" :title="t('pages.skineditor.palette.selectPixels')" @click="selectPixels"><i class="icon-square-dashed"></i></button>
-        <button class="skin-editor-icon-btn" :title="t('pages.skineditor.palette.recolor')" @click="recolor"><i class="icon-droplets"></i></button>
-        <button class="skin-editor-icon-btn" :title="t('pages.skineditor.palette.replace')" @click="replace"><i class="icon-replace"></i></button>
+        <button class="zyn-icon-btn" :title="t('pages.skineditor.palette.similar')" @click="editor.selectSimilarPaletteColors()"><i class="icon-swatch-book"></i></button>
+        <button class="zyn-icon-btn" :title="t('pages.skineditor.palette.selectPixels')" @click="selectPixels"><i class="icon-square-dashed"></i></button>
+        <button class="zyn-icon-btn" :title="t('pages.skineditor.palette.recolor')" @click="recolor"><i class="icon-droplets"></i></button>
+        <button class="zyn-icon-btn" :title="t('pages.skineditor.palette.replace')" @click="replace"><i class="icon-replace"></i></button>
         <div class="grow"></div>
-        <button class="skin-editor-icon-btn" :title="t('pages.skineditor.palette.clear')" @click="editor.paletteSelection = []"><i class="icon-x"></i></button>
+        <button class="zyn-icon-btn" :title="t('pages.skineditor.palette.clear')" @click="editor.paletteSelection = []"><i class="icon-x"></i></button>
       </div>
     </div>
   </section>

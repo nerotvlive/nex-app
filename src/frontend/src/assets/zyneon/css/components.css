@@ -1,0 +1,434 @@
+/*
+Shared components of NEX App: buttons, dialogs, menus, toasts, inputs, badges and segmented controls. Pages and the
+skin editor use these instead of own variants, so every popup follows the theme.
+*/
+body {
+  .zyn-btn {
+    display: flex;
+    align-items: center;
+    border-radius: var(--zyn-br-sm);
+    background: var(--zyn-ov-brighter-200);
+    padding: 0.5rem 1rem;
+    color: var(--zyn-foreground-alt);
+    box-shadow: var(--drop-shadow-md);
+    gap: 0.25rem;
+  }
+
+  .zyn-btn.glass {
+    backdrop-filter: blur(12px);
+  }
+
+  .zyn-btn.transparent {
+    box-shadow: 0 0 0 transparent;
+    background: transparent;
+    color: var(--zyn-foreground);
+  }
+
+  .zyn-btn.compact {
+    box-shadow: 0 0 0 transparent;
+    padding: 0.25rem 0.5rem;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .zyn-btn:hover {
+    transition: color 0.15s ease, background-color 0.15s ease;
+    color: var(--zyn-foreground-alt);
+    background: var(--zyn-ov-brighter-300);
+    box-shadow: var(--drop-shadow-lg);
+    cursor: pointer;
+  }
+
+  /*darker colored buttons*/
+
+  .zyn-btn.darker, .zyn-btn.hover-darker:hover, .zyn-btn.darker-alt:hover {
+    background: var(--zyn-ov-brighter-100);
+    color: var(--zyn-foreground);
+  }
+
+  .zyn-btn.darker-alt, .zyn-btn.hover-darker-alt:hover, .zyn-btn.darker:hover {
+    background: var(--zyn-ov-brighter-100);
+    color: var(--zyn-foreground-alt);
+  }
+
+  .zyn-btn.active-darker, .zyn-btn.active-darker:hover {
+    background: var(--zyn-ov-brighter-300);
+    color: var(--zyn-foreground-alt);
+    box-shadow: 0 0 0.33rem var(--zyn-ov-brighter-300);
+  }
+
+  .zyn-btn.active-darker:hover {
+    cursor: unset;
+  }
+
+  /*accent colored buttons*/
+
+  .zyn-btn.accent, .zyn-btn.hover-accent:hover, .zyn-btn.accent-alt:hover {
+    background: var(--zyn-bg-accent);
+    color: var(--zyn-fg-accent);
+  }
+
+  .zyn-btn.accent-alt, .zyn-btn.hover-accent-alt:hover, .zyn-btn.accent:hover {
+    background: var(--zyn-bg-accent-alt);
+    color: var(--zyn-fg-accent-alt);
+  }
+
+  /*danger colored buttons*/
+
+  .zyn-btn.danger, .zyn-btn.hover-danger:hover, .zyn-btn.danger-alt:hover {
+    background: var(--zyn-bg-danger);
+    color: var(--zyn-fg-danger);
+  }
+
+  .zyn-btn.danger-alt, .zyn-btn.hover-danger-alt:hover, .zyn-btn.danger:hover {
+    background: var(--zyn-bg-danger-alt);
+    color: var(--zyn-fg-danger-alt);
+  }
+
+  /*warning colored buttons*/
+
+  .zyn-btn.warning, .zyn-btn.hover-warning:hover, .zyn-btn.warning-alt:hover {
+    background: var(--zyn-bg-warning);
+    color: var(--zyn-fg-warning);
+  }
+
+  .zyn-btn.warning-alt, .zyn-btn.hover-warning-alt:hover, .zyn-btn.warning:hover {
+    background: var(--zyn-bg-warning-alt);
+    color: var(--zyn-fg-warning-alt);
+  }
+
+  /*success colored buttons*/
+
+  .zyn-btn.success, .zyn-btn.hover-success:hover, .zyn-btn.success-alt:hover {
+    background: var(--zyn-bg-success);
+    color: var(--zyn-fg-success);
+  }
+
+  .zyn-btn.success-alt, .zyn-btn.hover-success-alt:hover, .zyn-btn.success:hover {
+    background: var(--zyn-bg-success-alt);
+    color: var(--zyn-fg-success-alt);
+  }
+
+  /*disabled & active buttons*/
+
+  .zyn-btn.active {
+    box-shadow: 0 0 0.4rem var(--zyn-bg-accent);
+    background: var(--zyn-bg-accent);
+    color: var(--zyn-fg-accent);
+  }
+
+  .zyn-btn.active-alt {
+    box-shadow: 0 0 0.4rem var(--zyn-ov-brighter-500);
+    background: var(--zyn-ov-brighter-500);
+    color: var(--zyn-fg-accent);
+  }
+
+  .zyn-btn.disabled, .zyn-btn:disabled {
+    opacity: 0.5;
+    color: var(--zyn-foreground) !important;
+    background: transparent !important;
+    cursor: not-allowed;
+    box-shadow: 0 0 0 transparent;
+  }
+
+  /*icon buttons*/
+  .zyn-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    min-width: 1.85rem;
+    height: 1.85rem;
+    border-radius: var(--zyn-br-sm);
+    color: var(--zyn-foreground);
+    transition: var(--zyn-transition);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--zyn-hover);
+      color: var(--zyn-foreground-alt);
+    }
+
+    &.active {
+      background: var(--zyn-selected);
+      color: var(--zyn-foreground-alt);
+    }
+
+    &.small {
+      min-width: 1.5rem;
+      height: 1.5rem;
+      font-size: 0.85rem;
+    }
+
+    &.muted {
+      opacity: 0.4;
+    }
+
+    &.hover-danger:hover {
+      background: var(--zyn-bg-danger);
+      color: var(--zyn-foreground-alt);
+    }
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      background: transparent;
+    }
+  }
+
+  /*segmented controls*/
+  .zyn-segmented {
+    display: inline-flex;
+    min-width: 0;
+    padding: 2px;
+    gap: 2px;
+    border-radius: var(--zyn-br-sm);
+    background: var(--zyn-input-background);
+    border: 1px solid var(--zyn-input-border);
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.15rem 0.6rem;
+      border-radius: calc(var(--zyn-br-sm) - 2px);
+      font-size: 0.8rem;
+      white-space: nowrap;
+      cursor: pointer;
+      color: var(--zyn-foreground);
+      transition: var(--zyn-transition);
+
+      &:hover {
+        background: var(--zyn-hover);
+        color: var(--zyn-foreground-alt);
+      }
+
+      &.active {
+        background: var(--zyn-pressed);
+        color: var(--zyn-foreground-alt);
+      }
+    }
+
+    &.small button {
+      min-width: 1.6rem;
+      height: 1.5rem;
+      padding: 0 0.4rem;
+      font-size: 0.75rem;
+    }
+  }
+
+  /*inputs*/
+  .zyn-input {
+    min-width: 0;
+    background: var(--zyn-input-background);
+    border: 1px solid var(--zyn-input-border);
+    border-radius: var(--zyn-br-sm);
+    padding: 0.15rem 0.45rem;
+    color: var(--zyn-foreground-alt);
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+
+    &:focus {
+      border-color: var(--zyn-input-focus);
+    }
+  }
+
+  .zyn-range {
+    accent-color: lightgray;
+  }
+
+  .zyn-subtitle {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.6;
+    margin-bottom: 0.2rem;
+  }
+
+  /*badges*/
+  .zyn-badge {
+    padding: 0.05rem 0.45rem;
+    border-radius: 999px;
+    font-size: 0.65rem;
+    background: var(--zyn-ov-brighter-200);
+    color: var(--zyn-foreground);
+  }
+
+  /*glass surfaces, the blur strength is a theme token*/
+  .zyn-glass {
+    backdrop-filter: blur(var(--zyn-glass-blur));
+  }
+
+  /*dialogs, see ZynDialog.vue*/
+  .zyn-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--zyn-backdrop);
+    backdrop-filter: blur(var(--zyn-backdrop-blur));
+
+    &.fixed {
+      position: fixed;
+      z-index: 80;
+    }
+
+    &.floating {
+      background: transparent;
+      backdrop-filter: none;
+      align-items: flex-start;
+      justify-content: flex-end;
+      padding: 6rem 21rem 0 0;
+
+      .zyn-modal {
+        width: min(24rem, 90%);
+      }
+    }
+  }
+
+  .zyn-modal {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: min(26rem, 90%);
+    max-height: calc(100% - 2rem);
+    overflow-y: auto;
+    padding: 1rem;
+    border-radius: var(--zyn-br-lg);
+    background: var(--zyn-surface);
+    border: 1px solid var(--zyn-surface-border);
+    box-shadow: var(--zyn-surface-shadow);
+
+    &.wide {
+      width: min(54rem, 94%);
+    }
+
+    > header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+
+      strong {
+        flex-grow: 1;
+        color: var(--zyn-foreground-alt);
+      }
+    }
+
+    > footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+    }
+  }
+
+  .zyn-drag-handle {
+    cursor: move;
+    user-select: none;
+  }
+
+  /*menus*/
+  .zyn-menu {
+    position: fixed;
+    z-index: 60;
+    min-width: 13rem;
+    padding: 0.25rem;
+    border-radius: var(--zyn-br-md);
+    background: var(--zyn-surface);
+    border: 1px solid var(--zyn-surface-border);
+    box-shadow: var(--zyn-surface-shadow);
+    display: flex;
+    flex-direction: column;
+
+    button {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.3rem 0.6rem;
+      border-radius: var(--zyn-br-sm);
+      font-size: 0.85rem;
+      text-align: left;
+      white-space: nowrap;
+      color: var(--zyn-foreground);
+      cursor: pointer;
+
+      kbd {
+        margin-left: auto;
+        padding-left: 0.35rem;
+        opacity: 0.6;
+      }
+
+      &:hover {
+        background: var(--zyn-hover);
+        color: var(--zyn-foreground-alt);
+      }
+
+      &.danger:hover {
+        background: var(--zyn-bg-danger);
+        color: var(--zyn-foreground-alt);
+      }
+
+      &:disabled {
+        opacity: 0.4;
+        pointer-events: none;
+      }
+
+      &.checked > i:first-child {
+        color: var(--zyn-accent);
+      }
+    }
+
+    hr {
+      border-color: var(--zyn-surface-border);
+      margin: 0.25rem 0;
+    }
+
+    .zyn-menu-label {
+      padding: 0.3rem 0.6rem 0.1rem;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      opacity: 0.5;
+    }
+  }
+
+  /*toasts*/
+  .zyn-toast {
+    position: absolute;
+    left: 50%;
+    bottom: 2.25rem;
+    transform: translateX(-50%);
+    z-index: 40;
+    max-width: min(36rem, 90%);
+    padding: 0.4rem 0.9rem;
+    border-radius: var(--zyn-br-md);
+    background: var(--zyn-surface);
+    border: 1px solid var(--zyn-surface-border);
+    box-shadow: var(--zyn-surface-shadow);
+    font-size: 0.85rem;
+    pointer-events: none;
+
+    &.success {
+      border-color: var(--zyn-success);
+    }
+
+    &.warning {
+      border-color: var(--zyn-warning);
+    }
+
+    &.error {
+      border-color: var(--zyn-danger);
+    }
+  }
+
+  .zyn-fade-enter-active, .zyn-fade-leave-active {
+    transition: opacity 0.2s ease;
+  }
+
+  .zyn-fade-enter-from, .zyn-fade-leave-to {
+    opacity: 0;
+  }
+}

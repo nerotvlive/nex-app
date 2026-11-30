@@ -5,7 +5,7 @@ import {
     i18n,
     createPrimaryRouter,
     createSecondaryRouter,
-    createWebRouter, getApiStatus
+    createWebRouter, getApiStatus, installLogging
 } from './assets/zyneon/scripts'
 import PrimaryFrame from './frames/PrimaryFrame.vue';
 import SecondaryFrame from './frames/SecondaryFrame.vue';
@@ -13,6 +13,9 @@ import SecondaryFrame from './frames/SecondaryFrame.vue';
 const urlParams = new URLSearchParams(window.location.search)
 const isSecondary = urlParams.get('mode') === 'secondary'
 const isWeb = getApiStatus().version.build === "web-static";
+
+installLogging();
+document.documentElement.dataset.os = getApiStatus().system.os.name.toLowerCase().split(' ')[0];
 
 const app = createApp(isSecondary ? SecondaryFrame : PrimaryFrame)
 app.use(i18n)

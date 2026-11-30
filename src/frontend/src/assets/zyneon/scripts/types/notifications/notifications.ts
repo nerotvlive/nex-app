@@ -2,6 +2,7 @@ import { ref } from "vue";
 import { getApplicationStatus } from "../status.ts";
 import { ZyneonSettings } from "../../settings.ts";
 import {i18n} from "../../lang";
+import {getLogger} from "../../logger.ts";
 
 const t = i18n.global.t;
 
@@ -9,10 +10,14 @@ export interface NotificationItem {
     header: string;
     text: string;
     footer: string;
-    timestamp: string;
+    timestamp: string | number;
     type: string;
     dismissable: boolean;
     id: string;
+    /** When the backend forgets the notification, in milliseconds. Only set for stored server notifications. */
+    expires?: number;
+    /** How often an error of the type `log` occurred. */
+    count?: number;
 }
 
 export interface NotificationData {
@@ -41,6 +46,12 @@ const dummyNotificationData: NotificationData = {
     scheme: "dummy"
 };
 
+declare global {
+    interface Window {
+        nexNotificationsChanged?: () => void;
+    }
+}
+
 export const NOTIFICATION_REFRESH_INTERVAL = 3 * 60 * 1000;
 export const NOTIFICATION_RETRY_INTERVAL = 60 * 1000;
 
@@ -62,7 +73,7 @@ function withLocalWarnings(data: NotificationData): NotificationData {
                 timestamp: Date.now().toString(),
                 type: "nexapp-update",
                 dismissable: false,
-                id: "update-announcement-undismissable."+Date.now().toString()
+                id: "update-announcement-undismissable." + applicationStatus.version.latest
             });
         }
 
@@ -113,15 +124,17 @@ function withLocalWarnings(data: NotificationData): NotificationData {
 }
 
 function scheduleRefresh(): void {
-    if (notificationData.value.scheme === "dummy") return;
     window.clearTimeout(refreshTimer);
     const delay = notificationData.value.scheme === "dummy" ? NOTIFICATION_RETRY_INTERVAL : NOTIFICATION_REFRESH_INTERVAL;
     if (delay <= 0) return;
     refreshTimer = window.setTimeout(() => void refreshNotificationData(), delay);
 }
 
+/**
+ * Loads the notifications from the server through the backend, which stores them with an expiry stamp.
+ */
 export async function refreshNotificationData(): Promise<NotificationData> {
-    const data = await fetchNotificationData();
+    const data = await fetchNotificationData(true);
     if (data.scheme !== "dummy" || notificationData.value.scheme === "dummy") {
         notificationData.value = withLocalWarnings(data);
     }
@@ -140,14 +153,35 @@ export function useNotificationData() {
     return notificationData;
 }
 
-async function fetchNotificationData(): Promise<NotificationData> {
+/**
+ * Shows the notifications the backend already has, without contacting the server. The backend calls this through
+ * `window.nexNotificationsChanged` when a notification changed, for example when an error was logged.
+ */
+export async function reloadNotificationData(): Promise<NotificationData> {
+    const data = await fetchNotificationData(false);
+    if (data.scheme !== "dummy") notificationData.value = withLocalWarnings(data);
+    return notificationData.value;
+}
+
+let reloadQueued = false;
+
+window.nexNotificationsChanged = () => {
+    if (reloadQueued) return;
+    reloadQueued = true;
+    window.setTimeout(() => {
+        reloadQueued = false;
+        void reloadNotificationData();
+    }, 250);
+};
+
+async function fetchNotificationData(fromServer: boolean): Promise<NotificationData> {
     let notificationData_: NotificationData = dummyNotificationData;
     try {
-        const response = await fetch("api/notifications/fetch");
+        const response = await fetch(fromServer ? "api/notifications/fetch" : "api/notifications");
         if (!response.ok) throw new Error("Could not establish connection to the metadata server");
         notificationData_ = await response.json();
     } catch (error) {
-        console.error("Could not load notification data:", error);
+        getLogger('Notifications').warn("Could not load notification data:", error);
     }
     return notificationData_;
 }
@@ -172,7 +206,7 @@ function saveIds(key: string, ids: Set<string>): void {
     try {
         localStorage.setItem(key, JSON.stringify([...ids]));
     } catch {
-        console.warn("Could not save notification state");
+        getLogger('Notifications').warn("Could not save notification state");
     }
 }
 

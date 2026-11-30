@@ -1,5 +1,7 @@
 package com.zyneonstudios.apex.nexapp.integrations.discord;
 
+import com.zyneonstudios.apex.nexapp.logging.Logger;
+
 import java.io.IOException;
 import java.lang.foreign.*;
 import java.lang.invoke.MethodHandle;
@@ -12,6 +14,8 @@ import java.nio.charset.StandardCharsets;
  * Reads only happen when {@code PeekNamedPipe} reports data, so a waiting read never blocks a write on the same pipe.
  */
 final class WindowsDiscordTransport implements DiscordTransport {
+
+    private static final Logger LOGGER = Logger.get("Discord");
 
     private static final int GENERIC_READ = 0x80000000;
     private static final int GENERIC_WRITE = 0x40000000;
@@ -150,7 +154,7 @@ final class WindowsDiscordTransport implements DiscordTransport {
             try {
                 int result = (int) closeHandle.invokeExact(handle);
             } catch (Throwable e) {
-                System.err.println("[Discord] Failed to close the pipe: " + e.getMessage());
+                LOGGER.warn("Failed to close the pipe: " + e.getMessage());
             }
         }
     }

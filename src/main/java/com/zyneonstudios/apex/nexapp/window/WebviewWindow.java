@@ -3,6 +3,11 @@ package com.zyneonstudios.apex.nexapp.window;
 import com.zyneonstudios.apex.nexapp.Main;
 import com.zyneonstudios.apex.nexapp.events.AppSetupEvent;
 import com.zyneonstudios.apex.nexapp.events.PageLoadEvent;
+import com.zyneonstudios.apex.nexapp.logging.LogEntry;
+import com.zyneonstudios.apex.nexapp.logging.LogLevel;
+import com.zyneonstudios.apex.nexapp.logging.Logger;
+import com.zyneonstudios.apex.nexapp.notifications.NotificationService;
+import com.zyneonstudios.apex.nexapp.utils.Json;
 import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 import io.avaje.webview.Webview;
 
@@ -13,6 +18,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -24,9 +30,15 @@ import java.util.concurrent.TimeUnit;
  * <p>
  * Every window runs its webview on its own thread. Windows are identified by an id: {@code main} for the main window,
  * the frontend path for secondary windows (for example {@code /skineditor}). The window registers the JavaScript
- * bindings the frontend uses for the window controls, the setup and the skin editor.
+ * bindings the frontend uses for the window controls, the setup, the logger and the skin editor.
+ * <p>
+ * Frontend logging: the binding {@code nexLog(level, source, message, stackTrace)} logs through the {@link Logger}
+ * with the source prefixed by {@code ui/}. New warnings and errors are pushed to every window as
+ * {@code window.nexLogReceived(entry)}, changed notifications as {@code window.nexNotificationsChanged()}.
  */
 public class WebviewWindow {
+
+    private static final Logger LOGGER = Logger.get("Window");
 
     private static final Map<String, WebviewWindow> windows = new ConcurrentHashMap<>();
     private static final Object setupLock = new Object();
@@ -139,7 +151,7 @@ public class WebviewWindow {
             this.webview.run();
         } catch (Throwable e) {
             created.completeExceptionally(e);
-            System.err.println("Failed to launch the window " + id + ": " + e);
+            LOGGER.error("Failed to launch the window " + id + ": " + e);
         } finally {
             if (!restart) {
                 windows.remove(this.id, this);
@@ -176,7 +188,7 @@ public class WebviewWindow {
             Path icon = iconFile();
             if (icon != null) webview.setIcon(icon);
         } catch (Exception e) {
-            System.err.println("Failed to load icon: " + e.getMessage());
+            LOGGER.warn("Failed to load icon: " + e.getMessage());
         }
     }
 
@@ -332,6 +344,16 @@ public class WebviewWindow {
             return null;
         });
 
+        this.webview.bind("nexLog", (args) -> {
+            List<?> params = Json.arguments(args);
+            String message = Json.argument(params, 2);
+            if (message == null) return null;
+            String source = Json.argument(params, 1);
+            LogLevel level = LogLevel.parse(Json.argument(params, 0), LogLevel.INFO);
+            Logger.dispatch(new LogEntry(System.currentTimeMillis(), level, "ui/" + (source == null || source.isBlank() ? id : source), message, Json.argument(params, 3)), true);
+            return null;
+        });
+
         SkinEditorBridge.register(this.webview);
     }
 
@@ -348,6 +370,33 @@ public class WebviewWindow {
             }
         }
         eval("finishIntro();");
+    }
+
+    /**
+     * Runs a script in every open window.
+     *
+     * @param script the JavaScript
+     */
+    public static void evalAll(String script) {
+        for (WebviewWindow window : windows.values()) {
+            try {
+                window.eval(script);
+            } catch (RuntimeException ignored) {
+            }
+        }
+    }
+
+    /**
+     * Pushes new warnings and errors of the {@link Logger} and changes of the notifications to the open windows.
+     *
+     * @param notifications the notifications of the notification panel
+     */
+    public static void forwardToWindows(NotificationService notifications) {
+        notifications.addListener(() -> evalAll("window.nexNotificationsChanged&&window.nexNotificationsChanged()"));
+        Logger.addListener(entry -> {
+            if (!entry.level().isAtLeast(LogLevel.WARN) || entry.source().startsWith("ui/")) return;
+            evalAll("window.nexLogReceived&&window.nexLogReceived(" + Json.mapper().writeValueAsString(entry) + ")");
+        });
     }
 
     private static String argument(String args) {

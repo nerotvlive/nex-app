@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import '../assets/zyneon/css/settings.css';
 import {getApiStatus, reportIssue, showUpdateDialog, ZyneonSettings} from "../assets/zyneon/scripts";
 import {onMounted, ref} from "vue";
 import {useI18n} from "vue-i18n";

@@ -300,7 +300,7 @@ body {
 }
 
 .main.withTitlebar {
-  box-shadow: 0 0 1rem #00000075;
+  box-shadow: 0 0 1rem var(--zyn-ov-darker-700);
   border-left: 1px solid transparent;
   border-top: 1px solid transparent;
   animation: index_corner 4s ease-in-out forwards;

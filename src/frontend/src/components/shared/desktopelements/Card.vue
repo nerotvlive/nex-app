@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import '../../../assets/zyneon/css/components/desktop-element-card.css';
-import DesktopElement from "./DesktopElement.vue";
 const props = withDefaults(
     defineProps<{
       backgroundOverride?: string
@@ -16,9 +14,9 @@ const props = withDefaults(
 </script>
 
 <template>
-  <div class="card zyn-br-md shadow-lg backdrop-blur-lg" :style="{background: backgroundOverride, border: borderOverride}">
-    <DesktopElement class="h-full flex-1 grow">
+  <div class="card zyn-br-md shadow-lg zyn-glass" :style="{background: backgroundOverride, border: borderOverride}">
+    <div class="h-full flex-1 grow">
       <slot></slot>
-    </DesktopElement>
+    </div>
   </div>
 </template>

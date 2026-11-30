@@ -1,5 +1,7 @@
 package com.zyneonstudios.apex.nexapp.utils;
 
+import com.zyneonstudios.apex.nexapp.logging.Logger;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -13,6 +15,8 @@ public enum OperatingSystem {
     MACOS,
     LINUX,
     OTHER;
+
+    private static final Logger LOGGER = Logger.get("System");
 
     private static final OperatingSystem CURRENT = detect();
 
@@ -90,7 +94,7 @@ public enum OperatingSystem {
             try {
                 open(target);
             } catch (IOException e) {
-                System.err.println("Failed to open " + target + ": " + e.getMessage());
+                LOGGER.error("Failed to open " + target + ": " + e.getMessage());
             }
         });
     }

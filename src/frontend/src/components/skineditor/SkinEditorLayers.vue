@@ -147,7 +147,7 @@ const onDragEnd = () => {
 };
 
 const onDocumentPointerDown = (event: PointerEvent) => {
-  if (!(event.target as HTMLElement)?.closest('.skin-editor-menu')) {
+  if (!(event.target as HTMLElement)?.closest('.zyn-menu')) {
     if (menu.value) closeMenu();
     targetMenu.value = null;
   }
@@ -201,23 +201,23 @@ const legacyOverlay = (node: LayerNode) => node.kind === 'layer' && node.target 
     <header class="skin-editor-panel-header">
       <span>{{ t('pages.skineditor.layers.title') }}</span>
       <div class="flex gap-0.5">
-        <button class="skin-editor-icon-btn" :title="t('pages.skineditor.layers.add') + ' (Ctrl+Shift+N)'" @click="editor.addLayer()"><i class="icon-layers-plus"></i></button>
-        <button class="skin-editor-icon-btn" :title="t('pages.skineditor.layers.addGroup') + ' (Ctrl+G)'" @click="editor.addGroup()"><i class="icon-folder-plus"></i></button>
-        <button class="skin-editor-icon-btn" :disabled="!active" :title="t('pages.skineditor.layers.duplicate') + ' (Ctrl+J)'" @click="active && editor.duplicateNode(active.id)"><i class="icon-copy"></i></button>
-        <button class="skin-editor-icon-btn" :disabled="!active" :title="t(mergeLabel) + ' (Ctrl+E)'" @click="active && editor.mergeDown(active.id)"><i class="icon-merge"></i></button>
-        <button class="skin-editor-icon-btn hover-danger" :disabled="!active" :title="t('pages.skineditor.layers.delete')" @click="active && editor.deleteNode(active.id)"><i class="icon-trash-2"></i></button>
+        <button class="zyn-icon-btn" :title="t('pages.skineditor.layers.add') + ' (Ctrl+Shift+N)'" @click="editor.addLayer()"><i class="icon-layers-plus"></i></button>
+        <button class="zyn-icon-btn" :title="t('pages.skineditor.layers.addGroup') + ' (Ctrl+G)'" @click="editor.addGroup()"><i class="icon-folder-plus"></i></button>
+        <button class="zyn-icon-btn" :disabled="!active" :title="t('pages.skineditor.layers.duplicate') + ' (Ctrl+J)'" @click="active && editor.duplicateNode(active.id)"><i class="icon-copy"></i></button>
+        <button class="zyn-icon-btn" :disabled="!active" :title="t(mergeLabel) + ' (Ctrl+E)'" @click="active && editor.mergeDown(active.id)"><i class="icon-merge"></i></button>
+        <button class="zyn-icon-btn hover-danger" :disabled="!active" :title="t('pages.skineditor.layers.delete')" @click="active && editor.deleteNode(active.id)"><i class="icon-trash-2"></i></button>
       </div>
     </header>
 
     <div v-if="active" class="skin-editor-layer-bar">
-      <select class="skin-editor-input" :disabled="!activeLayer" :value="activeLayer?.blend ?? 'normal'" :title="t('pages.skineditor.layers.blend')" @change="setBlend">
+      <select class="zyn-input" :disabled="!activeLayer" :value="activeLayer?.blend ?? 'normal'" :title="t('pages.skineditor.layers.blend')" @change="setBlend">
         <option v-for="mode in BLEND_MODES" :key="mode" :value="mode" class="bg-black text-white">{{ t('pages.skineditor.layers.blendModes.' + mode) }}</option>
       </select>
       <label class="skin-editor-layer-opacity" :title="t('pages.skineditor.layers.opacity')">
-        <input type="range" min="0" max="100" :value="opacityPercent" class="skin-editor-range" @input="setOpacity">
+        <input type="range" min="0" max="100" :value="opacityPercent" class="zyn-range" @input="setOpacity">
         <span>{{ opacityPercent }}%</span>
       </label>
-      <button class="skin-editor-icon-btn" :class="{'active': activeLayer?.clip}" :disabled="!activeLayer" :title="t('pages.skineditor.layers.clip') + ' (Ctrl+Alt+G): ' + t('pages.skineditor.layers.clipHint')" @click="editor.toggleClip()"><i class="icon-corner-down-right"></i></button>
+      <button class="zyn-icon-btn" :class="{'active': activeLayer?.clip}" :disabled="!activeLayer" :title="t('pages.skineditor.layers.clip') + ' (Ctrl+Alt+G): ' + t('pages.skineditor.layers.clipHint')" @click="editor.toggleClip()"><i class="icon-corner-down-right"></i></button>
     </div>
     <div v-if="selectedCount > 1" class="skin-editor-layer-multi">{{ t('pages.skineditor.layers.selectedCount', {count: selectedCount}) }}</div>
 
@@ -238,23 +238,23 @@ const legacyOverlay = (node: LayerNode) => node.kind === 'layer' && node.target 
            :style="{paddingLeft: (0.25 + row.depth * 0.9) + 'rem'}"
            @pointerdown="onRowPointerDown($event, row.node)"
            @contextmenu.prevent="openMenu($event, row.node)">
-        <button class="skin-editor-icon-btn small" @pointerdown.stop :title="t('pages.skineditor.layers.visibility')" @click="editor.setNodeProperty(row.node.id, 'visible', !row.node.visible)">
+        <button class="zyn-icon-btn small" @pointerdown.stop :title="t('pages.skineditor.layers.visibility')" @click="editor.setNodeProperty(row.node.id, 'visible', !row.node.visible)">
           <i :class="row.node.visible ? 'icon-eye' : 'icon-eye-off'"></i>
         </button>
 
-        <button v-if="row.node.kind === 'group'" class="skin-editor-icon-btn small" @pointerdown.stop @click="editor.setNodeProperty(row.node.id, 'collapsed', !row.node.collapsed)">
+        <button v-if="row.node.kind === 'group'" class="zyn-icon-btn small" @pointerdown.stop @click="editor.setNodeProperty(row.node.id, 'collapsed', !row.node.collapsed)">
           <i :class="row.node.collapsed ? 'icon-folder' : 'icon-folder-open'"></i>
         </button>
         <i v-else-if="row.node.clip" class="icon-corner-down-right skin-editor-clip-mark" :title="t('pages.skineditor.layers.clip')"></i>
         <SkinEditorLayerThumb v-if="row.node.kind === 'layer'" :layer="row.node" :layout="editor.layout" :version="editor.version"/>
 
-        <input v-if="renamingId === row.node.id" ref="renameInput" v-model="renameValue" class="skin-editor-input grow min-w-0 text-sm" @pointerdown.stop @keydown.enter="commitRename" @keydown.escape="renamingId = null" @blur="commitRename">
+        <input v-if="renamingId === row.node.id" ref="renameInput" v-model="renameValue" class="zyn-input grow min-w-0 text-sm" @pointerdown.stop @keydown.enter="commitRename" @keydown.escape="renamingId = null" @blur="commitRename">
         <span v-else class="grow min-w-0 truncate text-sm" @dblclick="startRename(row.node)">{{ row.node.name }}</span>
 
         <button v-if="row.node.kind === 'layer'" class="skin-editor-target-badge" :class="[row.node.target, {'warning': legacyOverlay(row.node)}]" :title="t('pages.skineditor.layers.renderTarget') + ': ' + t('pages.skineditor.layers.target.' + row.node.target) + (legacyOverlay(row.node) ? ' · ' + t('pages.skineditor.layers.legacyOverlay') : '')" @pointerdown.stop @click="openTargetMenu($event, row.node)">
           {{ targetShort(row.node) }}
         </button>
-        <button class="skin-editor-icon-btn small" :class="{'muted': !row.node.locked}" @pointerdown.stop :title="t('pages.skineditor.layers.lock')" @click="editor.setNodeProperty(row.node.id, 'locked', !row.node.locked)">
+        <button class="zyn-icon-btn small" :class="{'muted': !row.node.locked}" @pointerdown.stop :title="t('pages.skineditor.layers.lock')" @click="editor.setNodeProperty(row.node.id, 'locked', !row.node.locked)">
           <i :class="row.node.locked ? 'icon-lock' : 'icon-lock-open'"></i>
         </button>
       </div>
@@ -262,14 +262,14 @@ const legacyOverlay = (node: LayerNode) => node.kind === 'layer' && node.target 
     </div>
 
     <Teleport to="body">
-      <div v-if="targetMenu" ref="targetMenuElement" class="skin-editor-menu" :style="{left: targetMenu.x + 'px', top: targetMenu.y + 'px'}">
-        <span class="skin-editor-menu-label">{{ t('pages.skineditor.layers.renderTarget') }}</span>
+      <div v-if="targetMenu" ref="targetMenuElement" class="zyn-menu" :style="{left: targetMenu.x + 'px', top: targetMenu.y + 'px'}">
+        <span class="zyn-menu-label">{{ t('pages.skineditor.layers.renderTarget') }}</span>
         <button v-for="target in targets" :key="target.id" :class="{'checked': editor.doc.findLayer(targetMenu.id)?.target === target.id}" :title="t('pages.skineditor.layers.target.' + target.id + 'Hint')" @click="chooseTarget(target.id)">
           <span class="skin-editor-target-badge" :class="target.id">{{ target.short }}</span>{{ t('pages.skineditor.layers.target.' + target.id) }}
         </button>
       </div>
-      <div v-if="menu" ref="menuElement" class="skin-editor-menu" :style="{left: menu.x + 'px', top: menu.y + 'px'}">
-        <span v-if="selectedCount > 1" class="skin-editor-menu-label">{{ t('pages.skineditor.layers.selectedCount', {count: selectedCount}) }}</span>
+      <div v-if="menu" ref="menuElement" class="zyn-menu" :style="{left: menu.x + 'px', top: menu.y + 'px'}">
+        <span v-if="selectedCount > 1" class="zyn-menu-label">{{ t('pages.skineditor.layers.selectedCount', {count: selectedCount}) }}</span>
         <button v-if="selectedCount < 2" @click="menuAction(() => startRename(menu!.node))"><i class="icon-pencil"></i>{{ t('pages.skineditor.layers.rename') }}</button>
         <button @click="menuAction(() => editor.duplicateNode(menu!.node.id))"><i class="icon-copy"></i>{{ t('pages.skineditor.layers.duplicate') }}<kbd>Ctrl+J</kbd></button>
         <button @click="menuAction(() => editor.mergeDown(menu!.node.id))"><i class="icon-merge"></i>{{ t(mergeLabel) }}<kbd>Ctrl+E</kbd></button>

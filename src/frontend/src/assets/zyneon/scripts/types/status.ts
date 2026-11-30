@@ -1,5 +1,6 @@
 import {ref} from "vue";
 import {ZyneonSettings} from "../settings.ts";
+import {getLogger} from "../logger.ts";
 
 export interface ApplicationStatus {
   service: string
@@ -60,7 +61,7 @@ async function fetchApplicationStatus(): Promise<ApplicationStatus> {
     if (!response.ok) throw new Error('Could not get application status');
     applicationStatus_ = await response.json();
   } catch (error) {
-    console.error('Could not load application status:', error);
+    getLogger('Status').warn('Could not load application status:', error);
   }
   if(applicationStatus_.dev) {
     ZyneonSettings.setDev(true);

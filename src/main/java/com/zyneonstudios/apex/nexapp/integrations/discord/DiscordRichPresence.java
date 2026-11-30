@@ -1,5 +1,7 @@
 package com.zyneonstudios.apex.nexapp.integrations.discord;
 
+import com.zyneonstudios.apex.nexapp.logging.Logger;
+
 import java.time.Duration;
 import java.time.Instant;
 import java.util.concurrent.TimeUnit;
@@ -17,6 +19,8 @@ import java.util.function.UnaryOperator;
  * of the current activity.
  */
 public final class DiscordRichPresence {
+
+    private static final Logger LOGGER = Logger.get("Discord");
 
     private static final Duration UPDATE_INTERVAL = Duration.ofSeconds(4);
     private static final Duration MIN_RECONNECT_DELAY = Duration.ofSeconds(2);
@@ -257,7 +261,7 @@ public final class DiscordRichPresence {
             } catch (InterruptedException e) {
                 break;
             } catch (Exception e) {
-                System.err.println("[Discord] Presence update failed: " + e.getMessage());
+                LOGGER.warn("Presence update failed: " + e.getMessage());
             }
         }
         disconnect();
@@ -286,7 +290,7 @@ public final class DiscordRichPresence {
             try {
                 onReady.accept(connected.getUser());
             } catch (RuntimeException e) {
-                System.err.println("[Discord] Ready listener failed: " + e.getMessage());
+                LOGGER.warn("Ready listener failed: " + e.getMessage());
             }
             return true;
         } catch (Exception e) {
@@ -298,7 +302,7 @@ public final class DiscordRichPresence {
         DiscordIpcClient current = client;
         if (current == null) return;
         current.setActivity(next).exceptionally(error -> {
-            System.err.println("[Discord] Failed to set activity: " + error.getMessage());
+            LOGGER.warn("Failed to set activity: " + error.getMessage());
             return null;
         });
     }
@@ -315,7 +319,7 @@ public final class DiscordRichPresence {
         try {
             onDisconnect.run();
         } catch (RuntimeException e) {
-            System.err.println("[Discord] Disconnect listener failed: " + e.getMessage());
+            LOGGER.warn("Disconnect listener failed: " + e.getMessage());
         }
     }
 

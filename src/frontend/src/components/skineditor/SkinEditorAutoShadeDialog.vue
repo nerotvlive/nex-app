@@ -3,7 +3,7 @@ import {onBeforeUnmount, onMounted, reactive, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import type {ShadingOptions, ShadingStyle, SkinEditor} from "../../assets/zyneon/scripts/skineditor";
 import {DEFAULT_SHADING} from "../../assets/zyneon/scripts/skineditor";
-import {vDraggable} from "./draggable.ts";
+import ModalDialog from "../shared/desktopelements/ModalDialog.vue";
 
 const props = defineProps<{ editor: SkinEditor }>();
 const emit = defineEmits<{ (event: 'close'): void }>();
@@ -42,42 +42,35 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey, true));
 </script>
 
 <template>
-  <div class="skin-editor-modal-backdrop transparent" @pointerdown.self="cancel">
-    <div v-draggable class="skin-editor-modal">
-      <header class="flex items-center gap-2">
-        <i class="icon-sparkles"></i>
-        <strong class="text-white grow">{{ t('pages.skineditor.layers.autoShade') }}</strong>
-        <button class="skin-editor-icon-btn" @click="cancel"><i class="icon-x"></i></button>
-      </header>
-      <p class="text-sm opacity-80">{{ t('pages.skineditor.autoShade.hint') }}</p>
+  <ModalDialog floating icon="icon-sparkles" :title="t('pages.skineditor.layers.autoShade')" @close="cancel">
+    <p class="text-sm opacity-80">{{ t('pages.skineditor.autoShade.hint') }}</p>
 
-      <div class="skin-editor-segmented">
-        <button v-for="style in styles" :key="style" class="grow" :class="{'active': options.style === style}" @click="options.style = style">{{ t('pages.skineditor.autoShade.style.' + style) }}</button>
-      </div>
-
-      <label class="skin-editor-slider-row">
-        <span class="opacity-75">{{ t('pages.skineditor.autoShade.strength') }}</span>
-        <input type="range" min="0" max="1" step="0.05" v-model.number="options.strength" class="skin-editor-range">
-        <span class="text-right">{{ Math.round(options.strength * 100) }}%</span>
-      </label>
-      <label class="skin-editor-slider-row">
-        <span class="opacity-75">{{ t('pages.skineditor.autoShade.highlight') }}</span>
-        <input type="range" min="0" max="1" step="0.05" v-model.number="options.highlight" class="skin-editor-range">
-        <span class="text-right">{{ Math.round(options.highlight * 100) }}%</span>
-      </label>
-      <label class="flex items-center gap-2 text-sm cursor-pointer">
-        <input type="checkbox" v-model="options.edges" class="accent-[var(--zyn-accent)]">
-        <span>{{ t('pages.skineditor.autoShade.edges') }}</span>
-      </label>
-      <label class="flex items-center gap-2 text-sm cursor-pointer">
-        <input type="checkbox" v-model="options.overlay" class="accent-[var(--zyn-accent)]">
-        <span>{{ t('pages.skineditor.autoShade.overlay') }}</span>
-      </label>
-
-      <footer class="flex justify-end gap-2">
-        <button class="zyn-btn compact darker" @click="cancel">{{ t('pages.skineditor.dialog.cancel') }}</button>
-        <button class="zyn-btn compact accent" @click="confirm">{{ t('pages.skineditor.dialog.apply') }}</button>
-      </footer>
+    <div class="zyn-segmented">
+      <button v-for="style in styles" :key="style" class="grow" :class="{'active': options.style === style}" @click="options.style = style">{{ t('pages.skineditor.autoShade.style.' + style) }}</button>
     </div>
-  </div>
+
+    <label class="skin-editor-slider-row">
+      <span class="opacity-75">{{ t('pages.skineditor.autoShade.strength') }}</span>
+      <input type="range" min="0" max="1" step="0.05" v-model.number="options.strength" class="zyn-range">
+      <span class="text-right">{{ Math.round(options.strength * 100) }}%</span>
+    </label>
+    <label class="skin-editor-slider-row">
+      <span class="opacity-75">{{ t('pages.skineditor.autoShade.highlight') }}</span>
+      <input type="range" min="0" max="1" step="0.05" v-model.number="options.highlight" class="zyn-range">
+      <span class="text-right">{{ Math.round(options.highlight * 100) }}%</span>
+    </label>
+    <label class="flex items-center gap-2 text-sm cursor-pointer">
+      <input type="checkbox" v-model="options.edges" class="accent-[var(--zyn-accent)]">
+      <span>{{ t('pages.skineditor.autoShade.edges') }}</span>
+    </label>
+    <label class="flex items-center gap-2 text-sm cursor-pointer">
+      <input type="checkbox" v-model="options.overlay" class="accent-[var(--zyn-accent)]">
+      <span>{{ t('pages.skineditor.autoShade.overlay') }}</span>
+    </label>
+
+    <template #footer>
+      <button class="zyn-btn compact darker" @click="cancel">{{ t('pages.skineditor.dialog.cancel') }}</button>
+      <button class="zyn-btn compact accent" @click="confirm">{{ t('pages.skineditor.dialog.apply') }}</button>
+    </template>
+  </ModalDialog>
 </template>

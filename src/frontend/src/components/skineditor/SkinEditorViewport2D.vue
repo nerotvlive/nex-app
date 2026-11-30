@@ -167,7 +167,7 @@ watch(() => [props.editor.grid, props.editor.guides], () => renderer?.setGrid(pr
   <div class="skin-editor-viewport relative w-full h-full overflow-hidden" :class="{'navigating': editor.navigating}">
     <div ref="container" class="absolute inset-0" @pointerdown="onPointerDown" @pointermove="onPointerMove" @pointerup="endPointer" @pointercancel="endPointer" @pointerleave="onPointerLeave" @mousedown.middle.prevent @contextmenu.prevent></div>
     <div class="skin-editor-floating absolute bottom-2 left-2 flex items-center gap-1 p-1">
-      <button class="skin-editor-icon-btn text-xs px-2" :title="t('pages.skineditor.view.fit')" @click="fit">
+      <button class="zyn-icon-btn text-xs px-2" :title="t('pages.skineditor.view.fit')" @click="fit">
         <i class="icon-maximize"></i>
       </button>
       <span class="text-xs px-1 opacity-75">{{ zoom }}×</span>

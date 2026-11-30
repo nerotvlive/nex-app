@@ -54,7 +54,7 @@ const back = () => {
 <style scoped>
 body {
   .zyneon-desktop-titlebar {
-    background: #0005;
+    background: var(--zyn-ov-darker-500);
 
     .titlebar-back-button {
       height: 40px;

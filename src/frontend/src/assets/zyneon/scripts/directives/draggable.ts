@@ -9,10 +9,15 @@ interface DragState {
 
 const states = new WeakMap<HTMLElement, DragState>();
 
-export const vDraggable: Directive<HTMLElement> = {
-    mounted(element) {
+/**
+ * Makes an element movable by dragging its `header` (or the element itself if it has none). The element stays
+ * inside its offset parent. `v-draggable="false"` turns it off.
+ */
+export const vDraggable: Directive<HTMLElement, boolean | undefined> = {
+    mounted(element, binding) {
+        if (binding.value === false) return;
         const handle = element.querySelector<HTMLElement>('header') ?? element;
-        handle.classList.add('skin-editor-drag-handle');
+        handle.classList.add('zyn-drag-handle');
         const state: DragState = {x: 0, y: 0, clamp: () => {}, cleanup: () => {}};
 
         const apply = (x: number, y: number) => {

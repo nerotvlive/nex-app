@@ -1,5 +1,6 @@
 package com.zyneonstudios.apex.nexapp.integrations.discord;
 
+import com.zyneonstudios.apex.nexapp.logging.Logger;
 import com.zyneonstudios.apex.nexapp.utils.Json;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -19,6 +20,8 @@ import java.util.concurrent.*;
  * {@link DiscordRichPresence} handles reconnecting and rate limits, use this class directly only for other commands.
  */
 public final class DiscordIpcClient implements Closeable {
+
+    private static final Logger LOGGER = Logger.get("Discord");
 
     private static final Duration READY_TIMEOUT = Duration.ofSeconds(10);
     private static final Duration COMMAND_TIMEOUT = Duration.ofSeconds(10);
@@ -166,7 +169,7 @@ public final class DiscordIpcClient implements Closeable {
         try {
             transport.close();
         } catch (IOException e) {
-            System.err.println("[Discord] Failed to close the connection: " + e.getMessage());
+            LOGGER.warn("Failed to close the connection: " + e.getMessage());
         }
         ready.completeExceptionally(cause);
         for (CompletableFuture<JsonNode> future : pending.values()) future.completeExceptionally(cause);
@@ -187,7 +190,7 @@ public final class DiscordIpcClient implements Closeable {
             try {
                 transport.close();
             } catch (IOException e) {
-                System.err.println("[Discord] Failed to close the connection: " + e.getMessage());
+                LOGGER.warn("Failed to close the connection: " + e.getMessage());
             }
         }
     }

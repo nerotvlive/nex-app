@@ -192,10 +192,10 @@ onBeforeUnmount(() => {
     <strong class="scale-85">NEX App</strong>
     <div v-for="menu in menus" :key="menu.id" class="relative">
       <button :class="{'open': openMenu === menu.id}" @click="toggle(menu.id)" @pointerenter="hover(menu.id)">{{ t('pages.skineditor.menu.bar.' + menu.id) }}</button>
-      <div v-if="openMenu === menu.id" class="skin-editor-menu">
+      <div v-if="openMenu === menu.id" class="zyn-menu">
         <template v-for="(entry, index) in menu.entries" :key="index">
           <hr v-if="entry === 'separator'">
-          <span v-else-if="'header' in entry" class="skin-editor-menu-label">{{ t(entry.header) }}</span>
+          <span v-else-if="'header' in entry" class="zyn-menu-label">{{ t(entry.header) }}</span>
           <button v-else :class="{'checked': entry.checked}" :disabled="entry.disabled" @click="run(entry)">
             <i :class="entry.checked ? 'icon-check' : entry.icon"></i>{{ t(entry.label) }}<kbd v-if="entry.kbd">{{ entry.kbd }}</kbd>
           </button>

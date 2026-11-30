@@ -2,6 +2,7 @@ package com.zyneonstudios.apex.nexapp.integrations.zyndex.local;
 
 import com.zyneonstudios.apex.nexapp.integrations.zyndex.EditableZyndex;
 import com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource;
+import com.zyneonstudios.apex.nexapp.logging.Logger;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
@@ -9,6 +10,8 @@ import tools.jackson.databind.node.ObjectNode;
 import java.util.*;
 
 public class LocalZyndex implements EditableZyndex {
+
+    private static final Logger LOGGER = Logger.get("Zyndex");
 
     private String title = "New Zyndex";
     private String version = "0.0.1";
@@ -152,7 +155,7 @@ public class LocalZyndex implements EditableZyndex {
             this.contributors = new ArrayList<>(contributors);
             return true;
         } catch (Exception e) {
-            System.err.println("Failed to set contributors for Zyndex "+title+" ("+slug+"/"+id+"): " + e.getMessage());
+            LOGGER.warn("Failed to set contributors for Zyndex "+title+" ("+slug+"/"+id+"): " + e.getMessage());
             return false;
         }
     }
@@ -163,7 +166,7 @@ public class LocalZyndex implements EditableZyndex {
             contributors.add(contributor);
             return true;
         } else {
-            System.err.println("Failed to add contributor "+contributor+" for Zyndex "+title+" ("+slug+"/"+id+"): Contributor already exists");
+            LOGGER.warn("Failed to add contributor "+contributor+" for Zyndex "+title+" ("+slug+"/"+id+"): Contributor already exists");
         }
         return false;
     }
@@ -183,7 +186,7 @@ public class LocalZyndex implements EditableZyndex {
                 }
             }
         } catch (Exception e) {
-            System.err.println("Failed to add contributors for Zyndex "+title+" ("+slug+"/"+id+"): " + e.getMessage());
+            LOGGER.warn("Failed to add contributors for Zyndex "+title+" ("+slug+"/"+id+"): " + e.getMessage());
             failed = true;
         }
         return !failed;
@@ -195,7 +198,7 @@ public class LocalZyndex implements EditableZyndex {
             contributors.remove(contributor);
             return true;
         } else {
-            System.err.println("Failed to remove contributor "+contributor+" for Zyndex "+title+" ("+slug+"/"+id+"): Contributor does not exist");
+            LOGGER.warn("Failed to remove contributor "+contributor+" for Zyndex "+title+" ("+slug+"/"+id+"): Contributor does not exist");
         }
         return false;
     }
@@ -215,7 +218,7 @@ public class LocalZyndex implements EditableZyndex {
                 }
             }
         } catch (Exception e) {
-            System.err.println("Failed to remove contributors for Zyndex "+title+" ("+slug+"/"+id+"): "+e.getMessage());
+            LOGGER.warn("Failed to remove contributors for Zyndex "+title+" ("+slug+"/"+id+"): "+e.getMessage());
             failed = true;
         }
         return !failed;
@@ -252,7 +255,7 @@ public class LocalZyndex implements EditableZyndex {
                 }
             }
         } catch (Exception e) {
-            System.err.println("Failed to set resources for Zyndex "+title+" ("+slug+"/"+id+"): " + e.getMessage());
+            LOGGER.warn("Failed to set resources for Zyndex "+title+" ("+slug+"/"+id+"): " + e.getMessage());
             failed = true;
         }
         return !failed;
@@ -269,11 +272,11 @@ public class LocalZyndex implements EditableZyndex {
         String id = resource.getId();
         String slug = resource.getSlug();
         if(resources.containsKey(id)) {
-            System.err.println("Could not add resource " + resource.getTitle() + "(" + slug + "/" + id + "). The ID \"" + id + "\" does already exist in Zyndex " + title + " (" + this.slug + "/" + this.id + ")");
+            LOGGER.warn("Could not add resource " + resource.getTitle() + "(" + slug + "/" + id + "). The ID \"" + id + "\" does already exist in Zyndex " + title + " (" + this.slug + "/" + this.id + ")");
             return false;
         }
         if(resources.containsKey(slug)) {
-            System.err.println("Could not add resource " + resource.getTitle() + "(" + slug + "/" + id + "). The Slug \"" + slug + "\" does already exist in Zyndex " + title + " (" + this.slug + "/" + this.id + ")");
+            LOGGER.warn("Could not add resource " + resource.getTitle() + "(" + slug + "/" + id + "). The Slug \"" + slug + "\" does already exist in Zyndex " + title + " (" + this.slug + "/" + this.id + ")");
             return false;
         }
         resources.put(id, resource);
@@ -295,7 +298,7 @@ public class LocalZyndex implements EditableZyndex {
             }
         }
         if(failed) {
-            System.err.println("Failed to add resources for Zyndex "+title+" ("+slug+"/"+id+")");
+            LOGGER.warn("Failed to add resources for Zyndex "+title+" ("+slug+"/"+id+")");
         }
         return !failed;
     }
@@ -305,7 +308,7 @@ public class LocalZyndex implements EditableZyndex {
         if(resources.containsKey(identifier)) {
             return removeResource(resources.get(identifier));
         }
-        System.err.println("Could not remove resource resource with id "+identifier+". It does not exist in Zyndex "+title+" ("+this.slug+"/"+this.id+")");
+        LOGGER.warn("Could not remove resource resource with id "+identifier+". It does not exist in Zyndex "+title+" ("+this.slug+"/"+this.id+")");
         return false;
     }
 
@@ -321,7 +324,7 @@ public class LocalZyndex implements EditableZyndex {
             resources.remove(resource.getSlug());
             return true;
         }
-        System.err.println("Could not remove resource with id "+resource.getTitle()+"("+resource.getSlug()+"/"+identifier+"). It does not exist or matches the given resource in Zyndex "+title+" ("+this.slug+"/"+this.id+")");
+        LOGGER.warn("Could not remove resource with id "+resource.getTitle()+"("+resource.getSlug()+"/"+identifier+"). It does not exist or matches the given resource in Zyndex "+title+" ("+this.slug+"/"+this.id+")");
         return false;
     }
 
@@ -339,7 +342,7 @@ public class LocalZyndex implements EditableZyndex {
             }
         }
         if(failed) {
-            System.err.println("Failed to remove resources for Zyndex "+title+" ("+slug+"/"+id+")");
+            LOGGER.warn("Failed to remove resources for Zyndex "+title+" ("+slug+"/"+id+")");
         }
         return !failed;
     }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {getLogger} from "../../assets/zyneon/scripts/logger.ts";
 import {onBeforeUnmount, onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import type {BackAccessory, Pose, SkinModel, SkinPreview, SkinSource} from "../../assets/zyneon/scripts/skineditor";
@@ -92,7 +93,7 @@ onMounted(() => {
   try {
     renderer = new SkinRenderer3D(container.value);
   } catch (error) {
-    console.error('[SkinViewer] WebGL initialisation failed', error);
+    getLogger('SkinViewer').error('WebGL initialisation failed', error);
     state.value = 'unsupported';
     return;
   }
@@ -128,10 +129,10 @@ watch(model, value => {
 <template>
   <div class="skin-viewer" :class="state" @mousedown.stop>
     <div v-if="controls && state === 'ready'" class="skin-viewer-top">
-      <div v-if="hasCape" class="skin-viewer-segmented">
+      <div v-if="hasCape" class="zyn-segmented small">
         <button v-for="entry in backs" :key="entry.id" :class="{'active': back === entry.id}" :title="t('pages.skins.viewer.back.' + entry.id)" @click="back = entry.id"><i :class="entry.icon"></i></button>
       </div>
-      <div class="skin-viewer-segmented skin-viewer-poses">
+      <div class="zyn-segmented small skin-viewer-poses">
         <button v-for="entry in poses" :key="entry.id" :class="{'active': pose === entry.id}" :title="t('pages.skins.viewer.pose.' + entry.id)" @click="pose = entry.id"><i :class="entry.icon"></i></button>
       </div>
     </div>
@@ -140,7 +141,7 @@ watch(model, value => {
       <i v-if="state === 'loading'" class="icon-loader-circle skin-viewer-status animate-spin"></i>
       <i v-else-if="state === 'error' || state === 'unsupported'" class="icon-image-off skin-viewer-status"></i>
     </div>
-    <div v-if="controls && state === 'ready'" class="skin-viewer-segmented skin-viewer-models">
+    <div v-if="controls && state === 'ready'" class="zyn-segmented small skin-viewer-models">
       <button v-for="entry in models" :key="entry" :class="{'active': model === entry}" @click="model = entry">{{ t('pages.skins.viewer.model.' + entry) }}</button>
     </div>
   </div>
@@ -203,40 +204,6 @@ watch(model, value => {
   }
 }
 
-.skin-viewer-segmented {
-  display: inline-flex;
-  min-width: 0;
-  padding: 2px;
-  gap: 2px;
-  border-radius: var(--zyn-br-sm);
-  background: var(--zyn-ov-darker-300);
-  border: 1px solid var(--zyn-ov-brighter-200);
-
-  button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 1.6rem;
-    height: 1.5rem;
-    padding: 0 0.4rem;
-    border-radius: calc(var(--zyn-br-sm) - 2px);
-    font-size: 0.75rem;
-    white-space: nowrap;
-    cursor: pointer;
-    color: var(--zyn-foreground);
-    transition: var(--zyn-transition);
-
-    &:hover {
-      background: var(--zyn-ov-brighter-200);
-      color: var(--zyn-foreground-alt);
-    }
-
-    &.active {
-      background: var(--zyn-ov-brighter-400);
-      color: white;
-    }
-  }
-}
 
 .skin-viewer-status {
   position: absolute;

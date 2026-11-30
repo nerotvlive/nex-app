@@ -1,5 +1,6 @@
 package com.zyneonstudios.apex.nexapp.utils;
 
+import com.zyneonstudios.apex.nexapp.logging.Logger;
 import com.zyneonstudios.apex.nexapp.utils.Json;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
@@ -21,6 +22,8 @@ import java.time.Duration;
  * Sharing one client keeps connections pooled and avoids creating a new thread pool for every request.
  */
 public final class Http {
+
+    private static final Logger LOGGER = Logger.get("Http");
 
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(10);
     private static final String USER_AGENT = "NEX App";
@@ -61,7 +64,7 @@ public final class Http {
         try {
             return getJsonOrThrow(url);
         } catch (Exception e) {
-            System.err.println("Failed to get JSON from \"" + url + "\": " + e.getMessage());
+            LOGGER.warn("Failed to get JSON from \"" + url + "\": " + e.getMessage());
             return null;
         }
     }

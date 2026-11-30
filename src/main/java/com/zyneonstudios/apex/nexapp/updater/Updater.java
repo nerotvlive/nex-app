@@ -1,6 +1,7 @@
 package com.zyneonstudios.apex.nexapp.updater;
 
 import com.zyneonstudios.apex.nexapp.Main;
+import com.zyneonstudios.apex.nexapp.logging.Logger;
 import com.zyneonstudios.apex.nexapp.utils.Http;
 import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 import tools.jackson.databind.JsonNode;
@@ -24,6 +25,8 @@ import java.util.concurrent.CompletableFuture;
  * the update state never blocks the caller on the network.
  */
 public final class Updater {
+
+    private static final Logger LOGGER = Logger.get("Updater");
 
     /** Location of the update metadata. */
     public static final String METADATA_URL = "https://zyneonapex.github.io/nex-repository/data/application/updater.json";
@@ -211,7 +214,7 @@ public final class Updater {
                 process.start();
                 Main.stop(0);
             } catch (Exception e) {
-                System.err.println("Failed to install the update, opening the download instead: " + e.getMessage());
+                LOGGER.warn("Failed to install the update, opening the download instead: " + e.getMessage());
                 OperatingSystem.openAsync(url);
             }
             return;

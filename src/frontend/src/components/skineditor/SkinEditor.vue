@@ -20,7 +20,7 @@ import SkinEditorConvertDialog from "./SkinEditorConvertDialog.vue";
 import SkinEditorAdjustDialog from "./SkinEditorAdjustDialog.vue";
 import SkinEditorAutoShadeDialog from "./SkinEditorAutoShadeDialog.vue";
 import SkinEditorPalette from "./SkinEditorPalette.vue";
-import {vDraggable} from "./draggable.ts";
+import ModalDialog from "../shared/desktopelements/ModalDialog.vue";
 
 const {t} = useI18n();
 
@@ -322,45 +322,36 @@ onBeforeUnmount(() => {
       <span v-if="editor.mirror" class="zyn-text-accent-alt">{{ t('pages.skineditor.tools.mirror') }}</span>
     </footer>
 
-    <transition name="skin-editor-fade">
-      <div v-if="editor.message" class="skin-editor-toast" :class="editor.message.kind">{{ messageText }}</div>
+    <transition name="zyn-fade">
+      <div v-if="editor.message" class="zyn-toast" :class="editor.message.kind">{{ messageText }}</div>
     </transition>
 
     <SkinEditorConvertDialog v-if="editor.dialog?.kind === 'convert'" :editor="editor" @close="editor.dialog = null"/>
     <SkinEditorAdjustDialog v-if="editor.dialog?.kind === 'adjust'" :key="editor.dialog.adjustment" :editor="editor" :kind="editor.dialog.adjustment" :scope="editor.dialog.scope" :colors="editor.dialog.colors" @close="editor.dialog = null"/>
     <SkinEditorAutoShadeDialog v-if="editor.dialog?.kind === 'autoShade'" :editor="editor" @close="editor.dialog = null"/>
 
-    <div v-if="showHelp" class="skin-editor-modal-backdrop" @pointerdown.self="showHelp = false">
-      <div v-draggable class="skin-editor-modal wide">
-        <header class="flex items-center gap-2">
-          <i class="icon-info"></i>
-          <strong class="text-white grow">{{ t('pages.skineditor.help.title') }}</strong>
-          <button class="skin-editor-icon-btn" @click="showHelp = false"><i class="icon-x"></i></button>
-        </header>
-        <p class="text-sm opacity-80">{{ t('pages.skineditor.help.layers') }}</p>
-        <p class="text-sm opacity-80">{{ t('pages.skineditor.help.mouse') }}</p>
-        <div class="grid grid-cols-2 gap-x-6 gap-y-4">
-          <div v-for="group in shortcuts" :key="group.title" class="flex flex-col gap-1">
-            <span class="skin-editor-subtitle">{{ t(group.title) }}</span>
-            <div class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-              <template v-for="[keys, label] in group.keys" :key="keys">
-                <kbd class="self-start justify-self-start">{{ keys }}</kbd>
-                <span class="leading-snug">{{ t(label) }}</span>
-              </template>
-            </div>
+    <ModalDialog v-if="showHelp" wide icon="icon-info" :title="t('pages.skineditor.help.title')" @close="showHelp = false">
+      <p class="text-sm opacity-80">{{ t('pages.skineditor.help.layers') }}</p>
+      <p class="text-sm opacity-80">{{ t('pages.skineditor.help.mouse') }}</p>
+      <div class="grid grid-cols-2 gap-x-6 gap-y-4">
+        <div v-for="group in shortcuts" :key="group.title" class="flex flex-col gap-1">
+          <span class="zyn-subtitle">{{ t(group.title) }}</span>
+          <div class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+            <template v-for="[keys, label] in group.keys" :key="keys">
+              <kbd class="self-start justify-self-start">{{ keys }}</kbd>
+              <span class="leading-snug">{{ t(label) }}</span>
+            </template>
           </div>
         </div>
       </div>
-    </div>
+    </ModalDialog>
 
-    <div v-if="confirmState" class="skin-editor-modal-backdrop">
-      <div v-draggable class="skin-editor-modal">
-        <p class="text-sm">{{ confirmState.message }}</p>
-        <footer class="flex justify-end gap-2">
-          <button class="zyn-btn compact darker" @click="answerConfirm(false)">{{ t('pages.skineditor.dialog.cancel') }}</button>
-          <button class="zyn-btn compact danger" @click="answerConfirm(true)">{{ confirmState.confirm }}</button>
-        </footer>
-      </div>
-    </div>
+    <ModalDialog v-if="confirmState" :close-on-backdrop="false">
+      <p class="text-sm">{{ confirmState.message }}</p>
+      <template #footer>
+        <button class="zyn-btn compact darker" @click="answerConfirm(false)">{{ t('pages.skineditor.dialog.cancel') }}</button>
+        <button class="zyn-btn compact danger" @click="answerConfirm(true)">{{ confirmState.confirm }}</button>
+      </template>
+    </ModalDialog>
   </div>
 </template>

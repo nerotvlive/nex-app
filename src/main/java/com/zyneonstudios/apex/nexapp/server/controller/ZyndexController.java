@@ -1,10 +1,11 @@
 package com.zyneonstudios.apex.nexapp.server.controller;
 
-import com.zyneonstudios.apex.nexapp.utils.Json;
-import com.zyneonstudios.apex.nexapp.utils.Http;
 import com.zyneonstudios.apex.nexapp.Main;
 import com.zyneonstudios.apex.nexapp.integrations.zyndex.Zyndex;
 import com.zyneonstudios.apex.nexapp.integrations.zyndex.local.LocalZyndex;
+import com.zyneonstudios.apex.nexapp.logging.Logger;
+import com.zyneonstudios.apex.nexapp.utils.Http;
+import com.zyneonstudios.apex.nexapp.utils.Json;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -21,6 +22,8 @@ import java.util.LinkedHashSet;
 @RestController
 @RequestMapping({"/api/zyndex", "/api/index", "/api/zyndexes", "/api/indexes"})
 public class ZyndexController {
+
+    private static final Logger LOGGER = Logger.get("Zyndex");
 
     private static final HashMap<String, Zyndex> indexes = new HashMap<>();
 
@@ -126,7 +129,7 @@ public class ZyndexController {
                 }
             }
         } catch (Exception e) {
-            System.err.println("Failed to set indexes: "+e.getMessage());
+            LOGGER.warn("Failed to set indexes: "+e.getMessage());
             failed = true;
         }
         return !failed;
@@ -158,7 +161,7 @@ public class ZyndexController {
         String slug = index.getSlug();
         String id = index.getId();
         if(indexes.containsKey(slug)||indexes.containsKey(id)) {
-            System.err.println("Index with identifiers \"%s\"&&\"%s\" already exists!".formatted(slug, id));
+            LOGGER.warn("Index with identifiers \"%s\"&&\"%s\" already exists!".formatted(slug, id));
             return false;
         }
         indexes.put(slug, index);

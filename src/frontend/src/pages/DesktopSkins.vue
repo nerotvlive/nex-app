@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {getLogger} from "../assets/zyneon/scripts/logger.ts";
 import SkinEditor from "../components/skineditor/SkinEditor.vue";
 import SkinViewer3D from "../components/skineditor/SkinViewer3D.vue";
 import SkinThumbnail from "../components/skineditor/SkinThumbnail.vue";
@@ -6,6 +7,7 @@ import type {SkinCharacter, SkinOutfit, SkinSource} from "../assets/zyneon/scrip
 import {applyPlayerSkin, canUploadSkin, capeThumbnail, canUseLibraryFiles, fetchPlayerCapes, type PlayerCape, type PlayerSkinState, createCharacter, createOutfitFrom, deleteEntry, editOutfits, importOutfit, isLinkedOutfit, loadLibrary, loadPlayerSkin, openLibraryFolder, openSkinFile, openSkinFolder, outfitNameOf, outfitSource, outfitTarget, rememberCharacterNames, renameEntry, renameOutfit, savePlayerSkin, uuidKey, wearOutfit} from "../assets/zyneon/scripts/skineditor";
 import {computed, nextTick, onBeforeUnmount, onMounted, ref} from "vue";
 import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
+import ModalDialog from "../components/shared/desktopelements/ModalDialog.vue";
 import {useI18n} from "vue-i18n";
 import {getApiStatus, requestAuthStatus} from "../assets/zyneon/scripts";
 
@@ -92,7 +94,7 @@ const stopMarquee = (event: MouseEvent) => {
 };
 
 const report = (cause: unknown) => {
-  console.error('[Skins]', cause);
+  getLogger('Skins').error(cause);
   error.value = String((cause as Error)?.message ?? cause);
 };
 
@@ -100,7 +102,7 @@ const reload = async (characterId: string | null = selectedCharacterId.value, ou
   const previousOutfit = selectedOutfit.value;
   const names = libraryNames(), otherNames = fallbackNames();
   const library = await loadLibrary(bundledSkins, names, otherNames);
-  void rememberCharacterNames(library, names, otherNames).catch(cause => console.warn('[Skins] Could not remember the account name', cause));
+  void rememberCharacterNames(library, names, otherNames).catch(cause => getLogger('Skins').warn('Could not remember the account name', cause));
   for (const skin of Object.values(accountSkins.value)) {
     if (skin !== playerSkin.value) await applyPlayerSkin(library, skin, t("pages.skins.library.currentSkin"));
   }
@@ -222,7 +224,7 @@ const loadAccountSkins = (select: boolean) => run(async () => {
   const players = Object.entries(accountNames.value).map(([uuid, name]) => ({uuid, name}));
   if (account.value && !players.some(player => player.uuid === playerKey.value)) players.push(account.value);
   const skins = await Promise.all(players.map(player => loadPlayerSkin(player.name, player.uuid).catch(cause => {
-    console.warn('[Skins] Could not load the skin of ' + player.name, cause);
+    getLogger('Skins').warn('Could not load the skin of ' + player.name, cause);
     return null;
   })));
   if (load !== accountLoad) return;
@@ -262,7 +264,7 @@ const selectCape = (id: string | null) => {
   try {
     localStorage.setItem(capeKey.value, id ?? 'none');
   } catch {
-    console.warn('[Skins] Could not remember the cape');
+    getLogger('Skins').warn('Could not remember the cape');
   }
 };
 
@@ -308,7 +310,7 @@ const refreshAccount = async () => {
     activeCapeId.value = null;
     await Promise.all([loadAccountSkins(true), loadCapes()]);
   } catch (cause) {
-    console.warn('[Skins] Could not check the account', cause);
+    getLogger('Skins').warn('Could not check the account', cause);
   } finally {
     accountCheck = false;
   }
@@ -387,11 +389,11 @@ onBeforeUnmount(() => {
 
       <section v-if="selectedCharacter" class="skins-section border-b" style="border-bottom: 1px solid var(--zyn-ov-brighter-200);">
         <header class="skins-header">
-          <input v-if="renaming && renaming.path === selectedCharacter.path" v-model="renaming.value" class="skins-rename" spellcheck="false" @keydown.enter="commitRename" @keydown.escape="renaming = null" @blur="commitRename">
+          <input v-if="renaming && renaming.path === selectedCharacter.path" v-model="renaming.value" class="zyn-input skins-rename" spellcheck="false" @keydown.enter="commitRename" @keydown.escape="renaming = null" @blur="commitRename">
           <h2 v-else :title="selectedCharacter.bundled || selectedCharacter.loose || selectedCharacter.uuid ? '' : t('pages.skins.library.renameHint')" @dblclick="!selectedCharacter.bundled && !selectedCharacter.loose && !selectedCharacter.uuid && startRename(selectedCharacter.path, selectedCharacter.name)">{{ characterName(selectedCharacter) }}</h2>
-          <span v-if="selectedCharacter.bundled" class="skins-badge">{{ t("pages.skins.library.example") }}</span>
-          <span v-if="isPlayer(selectedCharacter)" class="skins-badge">{{ t("pages.skins.library.player") }}</span>
-          <span v-else-if="isAccount(selectedCharacter)" class="skins-badge">{{ t("pages.skins.library.account") }}</span>
+          <span v-if="selectedCharacter.bundled" class="zyn-badge">{{ t("pages.skins.library.example") }}</span>
+          <span v-if="isPlayer(selectedCharacter)" class="zyn-badge">{{ t("pages.skins.library.player") }}</span>
+          <span v-else-if="isAccount(selectedCharacter)" class="zyn-badge">{{ t("pages.skins.library.account") }}</span>
           <div class="grow"></div>
           <template v-if="!selectedCharacter.bundled">
             <button v-if="selectedCharacter.outfits.some(outfit => outfit.path)" class="zyn-btn compact darker" :title="t('pages.skins.library.editCharacterHint')" @click="editOutfits(selectedCharacter.outfits)"><i class="bi bi-pencil"></i><span>{{ t("pages.skins.library.edit") }}</span></button>
@@ -402,8 +404,8 @@ onBeforeUnmount(() => {
         <div class="skins-outfits">
           <div v-for="outfit in selectedCharacter.outfits" :key="outfit.id" class="skins-outfit" :class="{'active': outfit.id === selectedOutfitId, 'live': outfit.live}" @click="selectOutfit(outfit)" @mouseenter="startMarquee" @mouseleave="stopMarquee">
             <SkinThumbnail :outfit="outfit"/>
-            <span v-if="(outfit.id === currentOutfitId && !outfit.live) || isLinkedOutfit(outfit)" class="skins-badge skins-outfit-current">{{ t("pages.skins.library.current") }}</span>
-            <input v-if="renaming && renaming.path === outfit.path" v-model="renaming.value" class="skins-rename" spellcheck="false" @click.stop @keydown.enter="commitRename" @keydown.escape="renaming = null" @blur="commitRename">
+            <span v-if="(outfit.id === currentOutfitId && !outfit.live) || isLinkedOutfit(outfit)" class="zyn-badge skins-outfit-current">{{ t("pages.skins.library.current") }}</span>
+            <input v-if="renaming && renaming.path === outfit.path" v-model="renaming.value" class="zyn-input skins-rename" spellcheck="false" @click.stop @keydown.enter="commitRename" @keydown.escape="renaming = null" @blur="commitRename">
             <span v-else class="skins-outfit-name skins-marquee" :title="outfit.bundled || outfit.live ? outfit.name : t('pages.skins.library.renameHint')" @dblclick.stop="!outfit.bundled && !outfit.live && startRename(outfit.path, outfit.name)"><span>{{ outfit.name }}</span></span>
             <div v-if="outfit.live && libraryFiles" class="skins-outfit-actions">
               <button :title="t('pages.skins.library.saveCurrentHint')" @click.stop="savePlayer(outfit)"><i class="bi bi-floppy"></i></button>
@@ -439,7 +441,7 @@ onBeforeUnmount(() => {
               <strong class="skins-marquee"><span>{{ characterName(character) }}</span></strong>
               <div class="skins-meta">
                 <span>{{ t("pages.skins.library.outfitCount", {count: character.outfits.length}, character.outfits.length) }}</span>
-                <span v-if="isPlayer(character)" class="skins-badge">{{ t("pages.skins.library.player") }}</span>
+                <span v-if="isPlayer(character)" class="zyn-badge">{{ t("pages.skins.library.player") }}</span>
               </div>
             </button>
           </div>
@@ -448,16 +450,13 @@ onBeforeUnmount(() => {
       </div>
     </div>
   </div>
-  <div v-if="confirmDelete" class="skins-dialog-backdrop" @mousedown.self="confirmDelete = null">
-    <div class="skins-dialog" role="dialog">
-      <strong>{{ t(confirmDelete.character ? "pages.skins.library.deleteCharacterTitle" : "pages.skins.library.deleteOutfitTitle") }}</strong>
-      <p>{{ t(confirmDelete.character ? "pages.skins.library.deleteCharacterText" : "pages.skins.library.deleteOutfitText", {name: confirmDelete.name}) }}</p>
-      <footer>
-        <button class="zyn-btn compact darker" @click="confirmDelete = null">{{ t("pages.skins.library.cancel") }}</button>
-        <button class="zyn-btn compact skins-danger" @click="remove"><i class="bi bi-trash"></i><span>{{ t("pages.skins.library.delete") }}</span></button>
-      </footer>
-    </div>
-  </div>
+  <ModalDialog v-if="confirmDelete" fixed :draggable="false" :closable="false" icon="bi bi-trash" :title="t(confirmDelete.character ? 'pages.skins.library.deleteCharacterTitle' : 'pages.skins.library.deleteOutfitTitle')" @close="confirmDelete = null">
+    <p class="text-sm opacity-85">{{ t(confirmDelete.character ? "pages.skins.library.deleteCharacterText" : "pages.skins.library.deleteOutfitText", {name: confirmDelete.name}) }}</p>
+    <template #footer>
+      <button class="zyn-btn compact darker" @click="confirmDelete = null">{{ t("pages.skins.library.cancel") }}</button>
+      <button class="zyn-btn compact danger" @click="remove"><i class="bi bi-trash"></i><span>{{ t("pages.skins.library.delete") }}</span></button>
+    </template>
+  </ModalDialog>
   <SkinEditor v-if="view === 'editor'"/>
 </template>
 
@@ -586,73 +585,13 @@ onBeforeUnmount(() => {
   opacity: 0.6;
 }
 
-.skins-dialog-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #0007;
-}
 
-.skins-dialog {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  width: min(26rem, calc(100% - 2rem));
-  padding: 1rem 1.1rem;
-  border-radius: var(--zyn-br-md, 0.5rem);
-  background: var(--zyn-background-color, #202020);
-  border: 1px solid var(--zyn-ov-brighter-200);
-  box-shadow: 0 16px 40px #0009;
 
-  strong {
-    font-size: 1rem;
-    color: var(--zyn-foreground-alt);
-  }
-
-  p {
-    font-size: 0.85rem;
-    opacity: 0.85;
-  }
-
-  footer {
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.5rem;
-    margin-top: 0.25rem;
-  }
-
-  .zyn-btn {
-    margin: 0;
-    width: fit-content;
-    gap: 0.4rem;
-  }
-}
-
-.skins-danger {
-  background: color-mix(in srgb, var(--zyn-danger, #e5484d) 45%, transparent) !important;
-  color: white;
-}
 
 .skins-rename {
-  min-width: 0;
   padding: 0.1rem 0.4rem;
-  border-radius: var(--zyn-br-sm);
-  background: var(--zyn-ov-darker-300);
-  border: 1px solid var(--zyn-ov-brighter-300);
-  color: var(--zyn-foreground-alt);
-  outline: none;
 }
 
-.skins-badge {
-  padding: 0.05rem 0.45rem;
-  border-radius: 999px;
-  font-size: 0.65rem;
-  background: var(--zyn-ov-brighter-200);
-  color: var(--zyn-foreground);
-}
 
 .skins-outfits {
   display: flex;
@@ -669,7 +608,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 0.35rem;
   padding: 0.6rem;
-  border-radius: var(--zyn-br-md, 0.5rem);
+  border-radius: var(--zyn-br-md);
   background: var(--zyn-ov-brighter-100);
   border: 1px solid var(--zyn-ov-brighter-200);
   cursor: pointer;
@@ -790,7 +729,7 @@ onBeforeUnmount(() => {
     gap: 0.3rem;
     width: 100%;
     padding: 0.4rem;
-    border-radius: var(--zyn-br-md, 0.5rem);
+    border-radius: var(--zyn-br-md);
     background: var(--zyn-ov-brighter-100);
     border: 1px dashed var(--zyn-ov-brighter-300);
     font-size: 0.75rem;
@@ -850,8 +789,8 @@ onBeforeUnmount(() => {
   gap: 0.5rem;
   padding: 0.5rem 0.75rem;
   border-radius: var(--zyn-br-sm);
-  background: color-mix(in srgb, var(--zyn-danger, #e5484d) 20%, transparent);
-  border: 1px solid color-mix(in srgb, var(--zyn-danger, #e5484d) 45%, transparent);
+  background: color-mix(in srgb, var(--zyn-danger) 20%, transparent);
+  border: 1px solid color-mix(in srgb, var(--zyn-danger) 45%, transparent);
   font-size: 0.85rem;
 
   button {

@@ -1,5 +1,6 @@
 package com.zyneonstudios.apex.nexapp.data;
 
+import com.zyneonstudios.apex.nexapp.logging.Logger;
 import com.zyneonstudios.apex.nexapp.utils.Json;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -22,6 +23,8 @@ import java.nio.file.StandardCopyOption;
  * is backed up as {@code <name>.corrupted-<time>} before it is overwritten.
  */
 public class JsonStorage implements EditableStorage {
+
+    private static final Logger LOGGER = Logger.get("Storage");
 
     private final ObjectMapper mapper = Json.mapper();
     private final Object lock = new Object();
@@ -175,7 +178,7 @@ public class JsonStorage implements EditableStorage {
                 write(rootNode);
                 return true;
             } catch (Exception e) {
-                System.err.println("Failed to write " + path + " to " + this.path + ": " + e.getMessage());
+                LOGGER.error("Failed to write " + path + " to " + this.path + ": " + e.getMessage());
                 return false;
             }
         }
@@ -196,7 +199,7 @@ public class JsonStorage implements EditableStorage {
                 write(rootNode);
                 return true;
             } catch (Exception e) {
-                System.err.println("Failed to delete " + path + " from " + this.path + ": " + e.getMessage());
+                LOGGER.error("Failed to delete " + path + " from " + this.path + ": " + e.getMessage());
                 return false;
             }
         }
@@ -219,7 +222,7 @@ public class JsonStorage implements EditableStorage {
             JsonNode tree = jsonFile.exists() && size > 0 ? mapper.readTree(jsonFile) : null;
             root = tree instanceof ObjectNode objectNode ? objectNode : mapper.createObjectNode();
         } catch (Exception e) {
-            System.err.println("Failed to read " + this.path + ": " + e.getMessage());
+            LOGGER.error("Failed to read " + this.path + ": " + e.getMessage());
             backupCorrupted();
             if (root == null) root = mapper.createObjectNode();
         }
@@ -233,7 +236,7 @@ public class JsonStorage implements EditableStorage {
             Path target = jsonFile.toPath();
             Files.copy(target, target.resolveSibling(target.getFileName() + ".corrupted-" + System.currentTimeMillis()), StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
-            System.err.println("Failed to back up " + this.path + ": " + e.getMessage());
+            LOGGER.error("Failed to back up " + this.path + ": " + e.getMessage());
         }
     }
 

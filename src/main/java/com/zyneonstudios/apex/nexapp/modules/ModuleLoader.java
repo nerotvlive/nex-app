@@ -1,10 +1,11 @@
 package com.zyneonstudios.apex.nexapp.modules;
 
-import com.zyneonstudios.apex.nexapp.utils.Json;
+import com.zyneonstudios.apex.nexapp.app.NEXApp;
 import com.zyneonstudios.apex.nexapp.events.module.ModuleDisableEvent;
 import com.zyneonstudios.apex.nexapp.events.module.ModuleEnableEvent;
 import com.zyneonstudios.apex.nexapp.events.module.ModuleLoadEvent;
-import com.zyneonstudios.apex.nexapp.app.NEXApp;
+import com.zyneonstudios.apex.nexapp.logging.Logger;
+import com.zyneonstudios.apex.nexapp.utils.Json;
 import tools.jackson.databind.JsonNode;
 
 import java.io.File;
@@ -24,6 +25,8 @@ import java.util.jar.JarFile;
  * It also provides methods to activate and deactivate modules.
  */
 public class ModuleLoader {
+
+    private static final Logger LOGGER = Logger.get("Modules");
 
     // Map to store loaded modules, keyed by their unique ID.
     private final HashMap<String, AppModule> modules = new HashMap<>();
@@ -84,7 +87,7 @@ public class ModuleLoader {
                 JarEntry entry = jarFile.getJarEntry("nexapp-module.json");
 
                 if (entry == null) {
-                    System.err.println("nexapp-module.json not found in " + moduleJar.getPath());
+                    LOGGER.warn("nexapp-module.json not found in " + moduleJar.getPath());
                     return null;
                 }
 
@@ -98,11 +101,11 @@ public class ModuleLoader {
 
                 // Check if a module with the same ID is already loaded.
                 if (moduleJars.containsKey(id)) {
-                    System.err.println("Module with ID '" + id + "' is already loaded. Skipping duplicate.");
+                    LOGGER.warn("Module with ID '" + id + "' is already loaded. Skipping duplicate.");
                     return null;
                 }
             } catch (Exception e) {
-                System.err.println("Couldn't read module JSON from " + moduleJar.getPath() + ": " + e.getMessage());
+                LOGGER.warn("Couldn't read module JSON from " + moduleJar.getPath() + ": " + e.getMessage());
                 return null;
             }
 
@@ -117,10 +120,10 @@ public class ModuleLoader {
                 moduleJars.put(id, moduleJar.getAbsolutePath().replace("\\", "/"));
                 return module;
             } else {
-                System.err.println("Module ID mismatch in " + moduleJar.getPath() + ". Expected: " + id + ", Found: " + module.getModuleId());
+                LOGGER.warn("Module ID mismatch in " + moduleJar.getPath() + ". Expected: " + id + ", Found: " + module.getModuleId());
             }
         } catch (Exception e) {
-            System.err.println("Couldn't read module " + moduleJar.getPath() + ": " + e.getMessage());
+            LOGGER.warn("Couldn't read module " + moduleJar.getPath() + ": " + e.getMessage());
         }
         return null;
     }
@@ -133,18 +136,18 @@ public class ModuleLoader {
     public void loadModule(AppModule module) {
         // Check if a module with the same ID is already loaded.
         if (!modules.containsKey(module.getModuleId())) {
-            System.out.println("Loading module " + module.getModuleId() + " v" + module.getModuleVersion() + " by " + module.getModuleOwner() + "...");
+            LOGGER.info("Loading module " + module.getModuleId() + " v" + module.getModuleVersion() + " by " + module.getModuleOwner() + "...");
             modules.put(module.getModuleId(), module);
             if(module.load().execute()) {
                 for(ModuleLoadEvent event : module.loadEvents()) {
                     event.execute();
                 }
-                System.out.println("Module " + module.getModuleId() + " loaded successfully.");
+                LOGGER.info("Module " + module.getModuleId() + " loaded successfully.");
             } else {
-                System.err.println("Module " + module.getModuleId() + " failed to load.");
+                LOGGER.error("Module " + module.getModuleId() + " failed to load.");
             }
         } else {
-            System.err.println("Module with ID '" + module.getModuleId() + "' is already loaded. Skipping.");
+            LOGGER.warn("Module with ID '" + module.getModuleId() + "' is already loaded. Skipping.");
         }
     }
 
@@ -157,9 +160,9 @@ public class ModuleLoader {
                 for(ModuleEnableEvent event : module.enableEvents()) {
                     event.execute();
                 }
-                System.out.println("Module " + module.getModuleId() + " activated successfully.");
+                LOGGER.info("Module " + module.getModuleId() + " activated successfully.");
             } else {
-                System.err.println("Module " + module.getModuleId() + " failed to activate.");
+                LOGGER.error("Module " + module.getModuleId() + " failed to activate.");
             }
         }
     }
@@ -173,9 +176,9 @@ public class ModuleLoader {
                 for(ModuleDisableEvent event : module.disableEvents()) {
                     event.execute();
                 }
-                System.out.println("Module " + module.getModuleId() + " deactivated successfully.");
+                LOGGER.info("Module " + module.getModuleId() + " deactivated successfully.");
             } else {
-                System.err.println("Module " + module.getModuleId() + " failed to deactivate.");
+                LOGGER.error("Module " + module.getModuleId() + " failed to deactivate.");
             }
         }
     }

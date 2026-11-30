@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import '../assets/zyneon/css/downloads.css';
 import {useI18n} from "vue-i18n";
 import {onMounted} from "vue";
 import {ZyneonSettings} from "../assets/zyneon/scripts";

@@ -1,5 +1,6 @@
 package com.zyneonstudios.apex.nexapp.auth;
 
+import com.zyneonstudios.apex.nexapp.logging.Logger;
 import com.zyneonstudios.apex.nexapp.window.WebviewWindow;
 import io.avaje.webview.Webview;
 
@@ -28,6 +29,8 @@ import java.util.concurrent.TimeoutException;
  * system browser.
  */
 final class MicrosoftLoginWindow {
+
+    private static final Logger LOGGER = Logger.get("Accounts");
 
     private static final Duration TIMEOUT = Duration.ofMinutes(10);
     private static final String DONE_PAGE = """
@@ -63,7 +66,7 @@ final class MicrosoftLoginWindow {
         Thread.ofPlatform().name("nex-login-window").start(() -> showWindow(authorizationUrl, code));
         code.orTimeout(TIMEOUT.toMillis(), TimeUnit.MILLISECONDS).whenComplete((_, error) -> {
             closeQuietly(server);
-            if (error instanceof TimeoutException) System.err.println("[Accounts] The sign in timed out");
+            if (error instanceof TimeoutException) LOGGER.warn("The sign in timed out");
         });
         return code;
     }
@@ -114,7 +117,7 @@ final class MicrosoftLoginWindow {
                     respond(client, "");
                 }
             } catch (IOException e) {
-                if (!server.isClosed()) System.err.println("[Accounts] Sign in listener error: " + e.getMessage());
+                if (!server.isClosed()) LOGGER.warn("Sign in listener error: " + e.getMessage());
             }
         }
     }

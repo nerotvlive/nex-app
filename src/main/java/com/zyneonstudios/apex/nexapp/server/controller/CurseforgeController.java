@@ -1,5 +1,6 @@
 package com.zyneonstudios.apex.nexapp.server.controller;
 
+import com.zyneonstudios.apex.nexapp.logging.Logger;
 import com.zyneonstudios.apex.nexapp.utils.Http;
 import com.zyneonstudios.apex.nexapp.utils.Json;
 import jakarta.servlet.http.HttpServletRequest;
@@ -20,6 +21,8 @@ import java.time.Duration;
 @RestController
 @RequestMapping("/api/curseforge")
 public class CurseforgeController {
+
+    private static final Logger LOGGER = Logger.get("CurseForge");
 
     private static final String API_URL = "https://api.curseforge.com/v1";
     private static final int MINECRAFT_GAME_ID = 432;
@@ -94,7 +97,7 @@ public class CurseforgeController {
             if (response.statusCode() >= 200 && response.statusCode() < 300) return response.body();
             throw new IOException("API request failed with status code: " + response.statusCode() + " | response: " + response.body());
         } catch (Exception e) {
-            System.err.println("Failed to execute CurseForge API request: " + e.getMessage());
+            LOGGER.warn("Failed to execute CurseForge API request: " + e.getMessage());
             return null;
         }
     }

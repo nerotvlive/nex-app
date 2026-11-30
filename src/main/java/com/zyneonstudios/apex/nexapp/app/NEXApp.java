@@ -9,9 +9,10 @@ import com.zyneonstudios.apex.nexapp.data.JsonStorage;
 import com.zyneonstudios.apex.nexapp.events.AppSetupEvent;
 import com.zyneonstudios.apex.nexapp.integrations.discord.DiscordActivity;
 import com.zyneonstudios.apex.nexapp.integrations.discord.DiscordRichPresence;
+import com.zyneonstudios.apex.nexapp.logging.Logger;
 import com.zyneonstudios.apex.nexapp.modules.ModuleLoader;
+import com.zyneonstudios.apex.nexapp.notifications.NotificationService;
 import com.zyneonstudios.apex.nexapp.server.controller.CurseforgeController;
-import com.zyneonstudios.apex.nexapp.server.controller.NotificationController;
 import com.zyneonstudios.apex.nexapp.updater.Updater;
 import com.zyneonstudios.apex.nexapp.window.SkinEditorBridge;
 import com.zyneonstudios.apex.nexapp.window.WebviewWindow;
@@ -19,6 +20,7 @@ import fr.theshark34.openlauncherlib.minecraft.AuthInfos;
 import tools.jackson.databind.node.ObjectNode;
 
 import java.io.InputStream;
+import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
@@ -30,6 +32,8 @@ import java.util.concurrent.CompletableFuture;
  * slow system services is started in the background by {@link #launch()}, so the window opens as fast as possible.
  */
 public class NEXApp {
+
+    private static final Logger LOGGER = Logger.get("NEX App");
 
     private static final String DISCORD_ICON = "icon";
 
@@ -52,7 +56,8 @@ public class NEXApp {
     private ModuleLoader moduleLoader;
     private JsonStorage data;
     private AccountManager accountManager;
-    private CompletableFuture<ObjectNode> notifications = CompletableFuture.completedFuture(null);
+    private CompletableFuture<ObjectNode> notificationsLoaded = CompletableFuture.completedFuture(null);
+    private NotificationService notifications;
 
     /**
      * Reads the build information and the settings and prepares the main window. Doesn't touch the network.
@@ -76,7 +81,7 @@ public class NEXApp {
 
     private void initDiscord() {
         if (discordAppId == null || !discordAppId.matches("\\d+")) {
-            System.out.println("Discord rich presence disabled: No valid application id");
+            LOGGER.info("Discord rich presence disabled: No valid application id");
             return;
         }
         discordRichPresence = new DiscordRichPresence(discordAppId);
@@ -99,7 +104,7 @@ public class NEXApp {
             loadProperty(properties, "curseforgeToken").ifPresent(val -> this.curseforgeToken = val);
             loadProperty(properties, "discordAppId").ifPresent(val -> this.discordAppId = val);
         } catch (Exception e) {
-            System.err.println("Failed to read bootstrap.properties: " + e.getMessage());
+            LOGGER.error("Failed to read bootstrap.properties: " + e.getMessage());
         }
     }
 
@@ -119,26 +124,30 @@ public class NEXApp {
         if (launched) throw new IllegalStateException("NEX App already launched!");
         launched = true;
 
-        data = new JsonStorage(Main.getAppDirectory().resolve("data").resolve("application.json").toFile());
-        accountManager = new AccountManager(data, new CredentialStore(Main.getAppDirectory().resolve("data").resolve("secrets")), new MicrosoftAuthenticator());
+        Path dataDirectory = Main.getAppDirectory().resolve("data");
+        notifications = new NotificationService(dataDirectory.resolve("notifications.json"));
+        Logger.addListener(notifications);
+        WebviewWindow.forwardToWindows(notifications);
+        data = new JsonStorage(dataDirectory.resolve("application.json").toFile());
+        accountManager = new AccountManager(data, new CredentialStore(dataDirectory.resolve("secrets")), new MicrosoftAuthenticator());
         SkinEditorBridge.setAccessTokenProvider(accountManager::getAccessToken);
         Thread.ofPlatform().daemon().name("nex-accounts").start(() -> {
             accountManager.load();
             accountManager.prepareActiveAccount();
         });
         updater.refresh();
-        notifications = CompletableFuture.supplyAsync(NotificationController::fetchNotificationsRoot, runnable -> Thread.ofPlatform().daemon().name("nex-notifications").start(runnable));
+        notificationsLoaded = CompletableFuture.supplyAsync(notifications::refresh, runnable -> Thread.ofPlatform().daemon().name("nex-notifications").start(runnable));
 
         addSetupEvent(new AppSetupEvent() {
             @Override
             public boolean execute() {
                 try {
-                    notifications.join();
+                    notificationsLoaded.join();
                     moduleLoader = new ModuleLoader(NEXApp.this);
                     moduleLoader.activateModules();
                     if (discordRichPresence != null) discordRichPresence.setDetails("Just looking...");
                 } catch (Exception e) {
-                    System.err.println("Failed to finish the setup: " + e.getMessage());
+                    LOGGER.error("Failed to finish the setup: " + e.getMessage());
                 }
                 return true;
             }
@@ -320,5 +329,12 @@ public class NEXApp {
      */
     public void shutdown() {
         if (discordRichPresence != null) discordRichPresence.stop();
+    }
+
+    /**
+     * @return the notifications of the notification panel, {@code null} until NEX App was launched
+     */
+    public NotificationService getNotifications() {
+        return notifications;
     }
 }

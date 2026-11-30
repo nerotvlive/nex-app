@@ -1,4 +1,5 @@
 import {ref} from "vue";
+import {getLogger} from "../logger.ts";
 
 export interface AccountInfo {
   uuid: string
@@ -98,7 +99,7 @@ async function fetchAuthenticationStatus(): Promise<AuthenticationStatus> {
     if (!response.ok) throw new Error('Could not get authentication status');
     authenticationStatus_ = await response.json();
   } catch (error) {
-    console.error('Could not load authentication status:', error);
+    getLogger('Auth').warn('Could not load authentication status:', error);
   }
   return authenticationStatus_;
 }

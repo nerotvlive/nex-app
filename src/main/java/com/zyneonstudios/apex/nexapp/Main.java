@@ -1,8 +1,10 @@
 package com.zyneonstudios.apex.nexapp;
 
+import com.zyneonstudios.apex.nexapp.app.NEXApp;
 import com.zyneonstudios.apex.nexapp.app.instance.InstanceManager;
 import com.zyneonstudios.apex.nexapp.app.instance.LaunchRequest;
-import com.zyneonstudios.apex.nexapp.app.NEXApp;
+import com.zyneonstudios.apex.nexapp.logging.Logger;
+import com.zyneonstudios.apex.nexapp.logging.SpringLogBridge;
 import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 import com.zyneonstudios.apex.nexapp.window.SkinEditorBridge;
 import org.springframework.boot.SpringApplication;
@@ -29,6 +31,9 @@ import java.util.concurrent.CompletableFuture;
 @SpringBootApplication
 public class Main {
 
+    private static final Logger LOGGER = Logger.get("NEX App");
+
+    private static final String AOT_PROCESSING = "spring.aot.processing";
     private static final CompletableFuture<Void> serverReady = new CompletableFuture<>();
     private static final CompletableFuture<Runnable> firstThreadTask = new CompletableFuture<>();
 
@@ -52,6 +57,11 @@ public class Main {
         Main.args = args;
         String[] launchArgs = args.clone();
         resolveArgs();
+        Logger.setDebug(dev);
+        if(Boolean.getBoolean(AOT_PROCESSING)) {
+            createSpringApplication().run(Main.args);
+            return;
+        }
         if(url == null) {
             url = "http://localhost:" + port;
         }
@@ -59,6 +69,7 @@ public class Main {
         if(!InstanceManager.claim(port, launchArgs)) {
             return;
         }
+        Logger.writeToFile(getAppDirectory().resolve("logs"));
         LaunchRequest launchRequest = LaunchRequest.parse(launchArgs, Path.of("").toAbsolutePath());
         if(launchRequest.skinEditor()) {
             mode = "se";
@@ -67,13 +78,13 @@ public class Main {
         initNativeAppName();
         if(OperatingSystem.isMacOS()) {
             if(System.getenv("JAVA_STARTED_ON_FIRST_THREAD_" + ProcessHandle.current().pid()) == null) {
-                System.err.println("NEX App has to be started with -XstartOnFirstThread on macOS");
+                LOGGER.error("NEX App has to be started with -XstartOnFirstThread on macOS");
             }
             Thread.ofPlatform().name("nex-startup").start(Main::start);
             try {
                 firstThreadTask.join().run();
             } catch (Throwable e) {
-                System.err.println("Failed to run the macOS window loop: " + e.getMessage());
+                LOGGER.error("Failed to run the macOS window loop: " + e.getMessage());
                 stop(1);
             }
             stop(0);
@@ -91,20 +102,31 @@ public class Main {
             InstanceManager.setHandler(nexApp::handleLaunchRequest);
             nexApp.setStartMode(mode);
             nexApp.launch();
-            springApp = new SpringApplication(Main.class);
-            springApp.setDefaultProperties(Map.of(
-                    "server.port", String.valueOf(port),
-                    "server.address", "127.0.0.1",
-                    "spring.main.banner-mode", "off"
-            ));
+            springApp = createSpringApplication();
             springApp.run(args);
+            SpringLogBridge.install();
             serverReady.complete(null);
         } catch (Throwable e) {
             serverReady.completeExceptionally(e);
-            System.err.println("Failed to start NEX App: " + e.getMessage());
-            e.printStackTrace();
+            LOGGER.error("Failed to start NEX App: {}", e.getMessage(), e);
             stop(1);
         }
+    }
+
+    /**
+     * Creates the Spring application of the local server. The build uses the same configuration for the
+     * ahead-of-time processing, so the generated code matches the runtime.
+     *
+     * @return the Spring application
+     */
+    private static SpringApplication createSpringApplication() {
+        SpringApplication application = new SpringApplication(Main.class);
+        application.setDefaultProperties(Map.of(
+                "server.port", String.valueOf(port),
+                "server.address", "127.0.0.1",
+                "spring.main.banner-mode", "off"
+        ));
+        return application;
     }
 
     /**
@@ -159,7 +181,7 @@ public class Main {
                 try {
                     nexApp.getWindow().loadUrl(getBaseUrl() + "/loader?shutdown=true");
                 } catch (Exception e) {
-                    System.err.println("Failed to load shutdown URL: " + e.getMessage());
+                    LOGGER.warn("Failed to load shutdown URL: " + e.getMessage());
                 }
             }
             if(nexApp.getModuleLoader()!=null) {
@@ -167,10 +189,11 @@ public class Main {
                     nexApp.getModuleLoader().deactivateModules();
                     nexApp.getModuleLoader().unloadModules();
                 } catch (Exception e) {
-                    System.err.println("Failed to deactivate modules: " + e.getMessage());
+                    LOGGER.warn("Failed to deactivate modules: " + e.getMessage());
                 }
             }
         }
+        Logger.close();
         System.exit(exitCode);
     }
 
@@ -283,10 +306,10 @@ public class Main {
                 if (Files.isDirectory(Path.of("/proc/driver/nvidia"))) {
                     result |= (int) setenv.invokeExact(arena.allocateFrom("__NV_DISABLE_EXPLICIT_SYNC"), arena.allocateFrom("1"), 0);
                 }
-                if (result != 0) System.err.println("Failed to set WebKit rendering environment");
+                if (result != 0) LOGGER.warn("Failed to set WebKit rendering environment");
             }
         } catch (Throwable e) {
-            System.err.println("Failed to initialize Linux rendering: " + e.getMessage());
+            LOGGER.warn("Failed to initialize Linux rendering: " + e.getMessage());
         }
     }
 
@@ -308,7 +331,7 @@ public class Main {
                     }
                 }
             } catch (Throwable e) {
-                System.err.println("Failed to initialize app name: " + e.getMessage());
+                LOGGER.warn("Failed to initialize app name: " + e.getMessage());
             }
         }
     }

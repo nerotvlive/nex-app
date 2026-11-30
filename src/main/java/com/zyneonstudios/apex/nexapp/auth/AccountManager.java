@@ -1,6 +1,7 @@
 package com.zyneonstudios.apex.nexapp.auth;
 
 import com.zyneonstudios.apex.nexapp.data.JsonStorage;
+import com.zyneonstudios.apex.nexapp.logging.Logger;
 import fr.theshark34.openlauncherlib.minecraft.AuthInfos;
 
 import java.util.ArrayList;
@@ -19,6 +20,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * when they are needed, for example by {@link #getAccessToken()}.
  */
 public final class AccountManager {
+
+    private static final Logger LOGGER = Logger.get("Accounts");
 
     private static final String LIST_KEY = "data.accounts.list";
     private static final String ACTIVE_KEY = "data.accounts.active";
@@ -110,12 +113,12 @@ public final class AccountManager {
                 }
                 loginState = LoginState.SUCCESS;
                 loginMessage = account.username();
-                System.out.println("[Accounts] Signed in as " + account.username());
+                LOGGER.info("Signed in as " + account.username());
             } else {
                 Throwable cause = unwrap(error);
                 loginState = LoginState.ERROR;
                 loginMessage = cause.getMessage();
-                System.err.println("[Accounts] Sign in failed: " + cause.getMessage());
+                LOGGER.warn("Sign in failed: " + cause.getMessage());
             }
             notifyListeners();
         });
@@ -220,7 +223,7 @@ public final class AccountManager {
         try {
             return getActiveAccount().accessToken();
         } catch (AuthenticationException e) {
-            if (activeUuid != null) System.err.println("[Accounts] Failed to refresh the active account: " + e.getMessage());
+            if (activeUuid != null) LOGGER.warn("Failed to refresh the active account: " + e.getMessage());
             return null;
         }
     }
@@ -300,7 +303,7 @@ public final class AccountManager {
             try {
                 listener.run();
             } catch (RuntimeException e) {
-                System.err.println("[Accounts] Listener failed: " + e.getMessage());
+                LOGGER.warn("Listener failed: " + e.getMessage());
             }
         }
     }

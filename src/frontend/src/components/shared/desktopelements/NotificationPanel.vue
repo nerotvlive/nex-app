@@ -101,6 +101,7 @@ const hasAnyNotifications = computed(() =>
                   <div class="flex items-center justify-between w-full text-sm">
                     <strong class="zyn-foreground-alt font-semibold mb-1">
                       {{ item.header }}
+                      <span v-if="item.count && item.count > 1" class="zyn-badge ml-1">×{{ item.count }}</span>
                     </strong>
                     <button v-if="item.dismissable" type="button" class="text-xs transition opacity-50 cursor-pointer hover:opacity-100 zyn-foreground-alt" @click="dismissNotification(item)">
                       ✕
@@ -112,7 +113,7 @@ const hasAnyNotifications = computed(() =>
                 </template>
                 <template #footer>
                   <span class="text-sm flex flex-col">
-                    <span v-if="item.footer">{{ item.footer }}</span>
+                    <span v-if="item.footer" class="break-words">{{ item.footer }}</span>
                     <span v-if="item.type !== 'nexapp-update'" class="opacity-50">{{ formatTimestamp(item.timestamp) }}</span>
                     <button v-if="item.type === 'nexapp-update'" @click="showUpdateDialog(true)" class="zyn-btn accent compact">{{ t("overlay.updater.update") }}</button>
                   </span>

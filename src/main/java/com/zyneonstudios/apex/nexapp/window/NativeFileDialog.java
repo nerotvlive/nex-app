@@ -1,5 +1,6 @@
 package com.zyneonstudios.apex.nexapp.window;
 
+import com.zyneonstudios.apex.nexapp.logging.Logger;
 import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 
 import java.io.IOException;
@@ -25,6 +26,8 @@ import static java.lang.foreign.ValueLayout.JAVA_INT;
  * on macOS and zenity or kdialog on Linux.
  */
 public final class NativeFileDialog {
+
+    private static final Logger LOGGER = Logger.get("FileDialog");
 
     /**
      * Options of a file dialog.
@@ -86,7 +89,7 @@ public final class NativeFileDialog {
             if (!result.available()) result = kdialog(save, options);
             return result;
         } catch (Throwable e) {
-            System.err.println("[NativeFileDialog] " + e.getMessage());
+            LOGGER.warn("" + e.getMessage());
             return Result.UNAVAILABLE;
         }
     }

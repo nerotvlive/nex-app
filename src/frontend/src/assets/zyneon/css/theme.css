@@ -1,0 +1,276 @@
+/*
+Design tokens of NEX App. Themes override these variables, components only read colors, radii, shadows and
+timings from here.
+*/
+:root {
+  --zyn-accent: #8400FF;
+  --zyn-accent-alt: color-mix(in oklab, var(--zyn-accent) 70%, #ffffff);
+  --zyn-accent-trans: color-mix(in oklab, var(--zyn-accent) 40%, transparent);
+
+  --zyn-danger: #FB2C36FF;
+  --zyn-danger-alt: color-mix(in oklab, var(--zyn-danger) 70%, #ffffff);
+  --zyn-danger-trans: color-mix(in oklab, var(--zyn-danger) 40%, transparent);
+
+  --zyn-warning: #F0B100FF;
+  --zyn-warning-alt: color-mix(in oklab, var(--zyn-warning) 70%, #ffffff);
+  --zyn-warning-trans: color-mix(in oklab, var(--zyn-warning) 40%, transparent);
+
+  --zyn-success: #00C950FF;
+  --zyn-success-alt: color-mix(in oklab, var(--zyn-success) 70%, #ffffff);
+  --zyn-success-trans: color-mix(in oklab, var(--zyn-success) 40%, transparent);
+
+  /*
+  background
+  */
+
+  --zyn-background-app: #ffffff10;
+
+  --zyn-background-body: radial-gradient(circle at bottom right, #2A22A0 0%, var(--zyn-background-color));
+
+  --zyn-background: var(--zyn-background-color);
+
+  --zyn-background-color: #202020;
+
+  --zyn-background-dark: var(--zyn-ov-darker-100);
+
+  --zyn-background-darker: var(--zyn-ov-darker-200);
+
+  --zyn-background-darkest: var(--zyn-ov-darker-300);
+
+  --zyn-background-alt: black;
+
+  --zyn-background-bright: #ffffff09;
+
+  --zyn-background-brighter: #ffffff13;
+
+  --zyn-background-brightest: var(--zyn-ov-brighter-200);
+
+  --zyn-bg-accent: var(--zyn-accent);
+
+  --zyn-bg-accent-alt: var(--zyn-accent-alt);
+
+  --zyn-bg-accent-trans: var(--zyn-accent-trans);
+
+  --zyn-bg-danger: var(--zyn-danger);
+
+  --zyn-bg-danger-alt: var(--zyn-danger-alt);
+
+  --zyn-bg-danger-trans: var(--zyn-danger-trans);
+
+  --zyn-bg-warning: var(--zyn-warning);
+
+  --zyn-bg-warning-alt: var(--zyn-warning-alt);
+
+  --zyn-bg-warning-trans: var(--zyn-warning-trans);
+
+  --zyn-bg-success: var(--zyn-success);
+
+  --zyn-bg-success-alt: var(--zyn-success-alt);
+
+  --zyn-bg-success-trans: var(--zyn-success-trans);
+
+  /*
+  overlay
+   */
+
+  /*darker overlays*/
+  --zyn-ov-darker: var(--zyn-ov-darker-010);
+
+  --zyn-ov-darker-010: #00000001;
+
+  --zyn-ov-darker-100: #00000010;
+
+  --zyn-ov-darker-200: #00000020;
+
+  --zyn-ov-darker-300: #00000030;
+
+  --zyn-ov-darker-400: #00000040;
+
+  --zyn-ov-darker-500: #00000050;
+
+  --zyn-ov-darker-600: #00000060;
+
+  --zyn-ov-darker-700: #00000070;
+
+  --zyn-ov-darker-800: #00000080;
+
+  --zyn-ov-darker-900: #00000090;
+
+  --zyn-ov-darker-950: #00000095;
+
+  --zyn-ov-darker-990: #00000099;
+
+  --zyn-ov-darker-999: #000000;
+
+  /*brighter overlays*/
+  --zyn-ov-brighter: #ffffff05;
+
+  --zyn-ov-brighter-010: #ffffff01;
+
+  --zyn-ov-brighter-100: #ffffff10;
+
+  --zyn-ov-brighter-200: #ffffff20;
+
+  --zyn-ov-brighter-300: #ffffff30;
+
+  --zyn-ov-brighter-400: #ffffff40;
+
+  --zyn-ov-brighter-500: #ffffff50;
+
+  --zyn-ov-brighter-600: #ffffff60;
+
+  --zyn-ov-brighter-700: #ffffff70;
+
+  --zyn-ov-brighter-800: #ffffff80;
+
+  --zyn-ov-brighter-900: #ffffff90;
+
+  --zyn-ov-brighter-950: #ffffff95;
+
+  --zyn-ov-brighter-990: #ffffff99;
+
+  --zyn-ov-brighter-999: #ffffff;
+
+  /*
+  border radius
+   */
+
+  --zyn-br-none: none;
+
+  --zyn-br-xs: calc(0.25 * var(--zyn-br));
+
+  --zyn-br-sm: calc(0.5 * var(--zyn-br));
+
+  --zyn-br-md: calc(0.75 * var(--zyn-br));
+
+  --zyn-br-df: var(--zyn-br);
+
+  --zyn-br-lg: calc(1.25 * var(--zyn-br));
+
+  --zyn-br-bg: calc(1.5 * var(--zyn-br));
+
+  --zyn-br-xl: calc(1.75 * var(--zyn-br));
+
+  --zyn-br-2xl: calc(2 * var(--zyn-br));
+
+  --zyn-br-3xl: calc(2.25 * var(--zyn-br));
+
+  --zyn-br-full: 9999px;
+
+  --zyn-br-2f: calc(2 * var(--zyn-br));
+
+  --zyn-br: 1rem;
+
+  --zyn-text-accent: var(--zyn-accent);
+
+  --zyn-text-accent-alt: var(--zyn-accent-alt);
+
+  --zyn-text-accent-trans: var(--zyn-accent-trans);
+
+  --zyn-text-danger: var(--zyn-danger);
+
+  --zyn-text-danger-alt: var(--zyn-danger-alt);
+
+  --zyn-text-danger-trans: var(--zyn-danger-trans);
+
+  --zyn-text-warning: var(--zyn-warning);
+
+  --zyn-text-warning-alt: var(--zyn-warning-alt);
+
+  --zyn-text-warning-trans: var(--zyn-warning-trans);
+
+  --zyn-text-success: var(--zyn-success);
+
+  --zyn-text-success-alt: var(--zyn-success-alt);
+
+  --zyn-text-success-trans: var(--zyn-success-trans);
+
+  /*
+  shadow
+  */
+
+  --zyn-box-shadow: 0 0 0.3rem var(--zyn-ov-darker-300);
+
+  --zyn-shadow-sm: 0.2rem 0.2rem 0.25rem var(--zyn-ov-darker-600);
+
+  --zyn-shadow-md: 0.2rem 0.2rem 0.5rem var(--zyn-ov-darker-600);
+
+  --zyn-shadow-lg: 0.2rem 0.2rem 0.75rem var(--zyn-ov-darker-600);
+
+  --zyn-shadow-xl: 0.2rem 0.2rem 1rem var(--zyn-ov-darker-600);
+
+  /*
+  border
+  */
+
+  --zyn-border: #3e3e3e;
+
+  /*
+  foreground
+  */
+
+  --zyn-foreground: color-mix(in oklab, var(--zyn-foreground-alt) 75%, transparent);
+
+  --zyn-foreground-alt: #ffffff;
+
+  /*accent color foreground*/
+  --zyn-fg-accent: var(--zyn-foreground-alt);
+
+  --zyn-fg-accent-alt: var(--zyn-foreground-alt);
+
+  --zyn-fg-danger: black;
+
+  --zyn-fg-danger-alt: var(--zyn-foreground-alt);
+
+  --zyn-fg-warning: black;
+
+  --zyn-fg-warning-alt: var(--zyn-fg-warning);
+
+  --zyn-fg-success: var(--zyn-foreground-alt);
+
+  --zyn-fg-success-alt: var(--zyn-foreground-alt);
+
+  /*
+  other properties
+  */
+  font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          Roboto,
+          Oxygen,
+          Ubuntu,
+          Cantarell,
+          'Open Sans',
+          'Helvetica Neue',
+          sans-serif;
+
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  /*
+  popup surfaces (dialogs, menus, toasts)
+  */
+  --zyn-surface: var(--zyn-background-color);
+  --zyn-surface-border: var(--zyn-ov-brighter-200);
+  --zyn-surface-shadow: 0 16px 40px #0009;
+  --zyn-backdrop: #0008;
+  --zyn-backdrop-blur: 3px;
+  --zyn-glass-blur: 16px;
+
+  /*
+  inputs & interaction
+  */
+  --zyn-input-background: var(--zyn-ov-darker-300);
+  --zyn-input-border: var(--zyn-ov-brighter-200);
+  --zyn-input-focus: var(--zyn-accent-alt);
+  --zyn-hover: var(--zyn-ov-brighter-200);
+  --zyn-pressed: var(--zyn-ov-brighter-400);
+  --zyn-selected: color-mix(in srgb, var(--zyn-accent) 55%, transparent);
+
+  /*
+  motion: only properties the compositor can animate cheaply, never "all"
+  */
+  --zyn-transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, fill 0.15s ease;
+}

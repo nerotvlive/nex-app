@@ -1,5 +1,7 @@
 package com.zyneonstudios.apex.nexapp.auth;
 
+import com.zyneonstudios.apex.nexapp.logging.Logger;
+
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -14,6 +16,8 @@ import java.util.regex.Pattern;
  * accounts have to sign in again after a restart. Tokens are never written to disk unencrypted and never logged.
  */
 public final class CredentialStore {
+
+    private static final Logger LOGGER = Logger.get("Accounts");
 
     /** The service name the tokens are stored under. */
     public static final String SERVICE = "NEX App Accounts";
@@ -34,7 +38,7 @@ public final class CredentialStore {
         try {
             opened = SecretBackend.create(SERVICE, directory);
         } catch (RuntimeException | LinkageError e) {
-            System.err.println("[Accounts] The system secret store is not available, accounts won't be remembered after a restart: " + e.getMessage());
+            LOGGER.warn("The system secret store is not available, accounts won't be remembered after a restart: " + e.getMessage());
         }
         backend = opened;
     }
@@ -120,6 +124,6 @@ public final class CredentialStore {
 
     private void report(String action, Throwable e) {
         failing = true;
-        System.err.println("[Accounts] Failed to " + action + " a token in " + backend.name() + ": " + e.getMessage());
+        LOGGER.error("Failed to " + action + " a token in " + backend.name() + ": " + e.getMessage());
     }
 }
