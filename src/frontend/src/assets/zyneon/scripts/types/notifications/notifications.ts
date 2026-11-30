@@ -86,7 +86,7 @@ function withLocalWarnings(data: NotificationData): NotificationData {
                     header: t("panels.notifications.browser.title"),
                     text: t("panels.notifications.browser.text"),
                     footer: t("panels.notifications.browser.footer"),
-                    timestamp: "1795997407",
+                    timestamp: Date.parse("1795997407").toString(),
                     type: "online",
                     dismissable: false,
                     id: "dummy-browser-warning-undismissable"
