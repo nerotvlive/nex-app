@@ -3,6 +3,7 @@ package com.zyneonstudios.apex.nexapp.updater;
 import com.zyneonstudios.apex.nexapp.Main;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
 import com.zyneonstudios.apex.nexapp.utils.Http;
+import com.zyneonstudios.apex.nexapp.utils.NativeImage;
 import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
@@ -84,6 +85,8 @@ public final class Updater {
     }
 
     private static Path nativeExecutable() {
+        Path nativeImage = NativeImage.executable();
+        if (nativeImage != null) return nativeImage;
         String appImage = System.getenv("APPIMAGE");
         if (appImage != null && !appImage.isBlank()) return Path.of(appImage);
         String appPath = System.getProperty("jpackage.app-path");
@@ -91,6 +94,7 @@ public final class Updater {
     }
 
     private static Path runningJar() {
+        if (NativeImage.isNative()) return null;
         try {
             Path location = Path.of(Main.class.getProtectionDomain().getCodeSource().getLocation().toURI());
             return Files.isRegularFile(location) && location.toString().toLowerCase(Locale.ROOT).endsWith(".jar") ? location : null;

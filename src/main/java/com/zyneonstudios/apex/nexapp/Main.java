@@ -1,6 +1,7 @@
 package com.zyneonstudios.apex.nexapp;
 
 import com.zyneonstudios.apex.nexapp.app.NEXApp;
+import com.zyneonstudios.apex.nexapp.app.NativeRuntimeHints;
 import com.zyneonstudios.apex.nexapp.app.instance.InstanceManager;
 import com.zyneonstudios.apex.nexapp.app.instance.LaunchRequest;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
@@ -9,6 +10,7 @@ import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 import com.zyneonstudios.apex.nexapp.window.SkinEditorBridge;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.ImportRuntimeHints;
 
 import java.lang.foreign.*;
 import java.lang.invoke.MethodHandle;
@@ -29,6 +31,7 @@ import java.util.concurrent.CompletableFuture;
  * hands the first window over with {@link #runOnFirstThread(Runnable)}.
  */
 @SpringBootApplication
+@ImportRuntimeHints(NativeRuntimeHints.class)
 public class Main {
 
     private static final Logger LOGGER = Logger.get("NEX App");
@@ -53,7 +56,7 @@ public class Main {
      *
      * @param args the command line arguments, for example {@code -d} for the development mode or skin files to open
      */
-    static void main(String[] args) {
+    public static void main(String[] args) {
         Main.args = args;
         String[] launchArgs = args.clone();
         resolveArgs();

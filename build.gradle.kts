@@ -7,6 +7,7 @@ plugins {
     id("com.github.node-gradle.node") version "7.1.0"
     id("org.springframework.boot") version "4.1.1"
     id("org.springframework.boot.aot") version "4.1.1"
+    id("org.graalvm.buildtools.native") version "1.1.5"
     id("io.spring.dependency-management") version "1.1.7"
 }
 
@@ -519,6 +520,61 @@ tasks.register("buildLinuxInstallers") {
     group = "distribution"
     description = "Builds every Linux package whose tools are installed (.deb, .tar.gz, AppImage, Flatpak)"
     dependsOn("buildLinuxDeb", "buildLinuxTar", "buildLinuxAppImage", "buildLinuxFlatpak")
+}
+
+// GraalVM native image (experiment) -----------------------------------------------------------------------------------
+//
+// nativeTrace starts NEX App on the JVM with the tracing agent. Everything that is used while it runs (calls into
+// native code, reflection, resources) is merged into src/main/resources/META-INF/native-image/, so click through as
+// many features as possible. nativeCompile then builds build/native/nativeCompile/nex-app(.exe). Like jpackage it only
+// builds for the system it runs on, on Windows it needs the Visual Studio Build Tools (C++).
+// -Pnexapp.native.console keeps a console window on Windows for debugging.
+
+val nativeMetadataDir = layout.projectDirectory.dir("src/main/resources/META-INF/native-image/com.zyneonstudios/nex-app-trace")
+val nativeConsole = providers.gradleProperty("nexapp.native.console").isPresent
+
+graalvmNative {
+    metadataRepository {
+        enabled = true
+    }
+    binaries {
+        named("main") {
+            imageName = "nex-app"
+            mainClass = appMainClass
+            classpath.from(sourceSets["main"].output)
+            javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+            buildArgs.addAll(
+                "--enable-native-access=ALL-UNNAMED",
+                "--enable-url-protocols=http,https",
+                "-march=compatibility",
+                "-H:+UnlockExperimentalVMOptions",
+                "-H:+SharedArenaSupport",
+                "-H:+ReportExceptionStackTraces",
+                "--exclude-config", ".*jauri-webview.*[.]jar", "META-INF/native-image/.*"
+            )
+            if (isWindows && !nativeConsole) {
+                buildArgs.addAll("-H:NativeLinkerOption=/SUBSYSTEM:WINDOWS", "-H:NativeLinkerOption=/ENTRY:mainCRTStartup")
+            }
+        }
+    }
+}
+
+tasks.register<JavaExec>("nativeTrace") {
+    group = "native"
+    description = "Runs NEX App with the GraalVM tracing agent and merges the collected metadata into src/main/resources"
+    dependsOn("aotClasses", "processResources")
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+    classpath = sourceSets["aot"].runtimeClasspath + sourceSets["main"].runtimeClasspath
+    mainClass = appMainClass
+    jvmArgs(
+        "--enable-native-access=ALL-UNNAMED",
+        "-Dspring.aot.enabled=true",
+        "-agentlib:native-image-agent=config-merge-dir=${nativeMetadataDir.asFile.absolutePath}"
+    )
+    if (isMacOS) {
+        jvmArgs("-XstartOnFirstThread")
+    }
+    doFirst { nativeMetadataDir.asFile.mkdirs() }
 }
 
 // All platforms -------------------------------------------------------------------------------------------------------

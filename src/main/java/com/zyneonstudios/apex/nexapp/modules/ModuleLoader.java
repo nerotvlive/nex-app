@@ -6,6 +6,7 @@ import com.zyneonstudios.apex.nexapp.events.module.ModuleEnableEvent;
 import com.zyneonstudios.apex.nexapp.events.module.ModuleLoadEvent;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
 import com.zyneonstudios.apex.nexapp.utils.Json;
+import com.zyneonstudios.apex.nexapp.utils.NativeImage;
 import tools.jackson.databind.JsonNode;
 
 import java.io.File;
@@ -78,6 +79,10 @@ public class ModuleLoader {
      * @return The NexusModule instance if successful, null otherwise.
      */
     public AppModule readModule(File moduleJar) {
+        if (NativeImage.isNative()) {
+            LOGGER.warn("Modules are not available in the native build, skipping " + moduleJar.getPath());
+            return null;
+        }
         try {
             String mainPath;
             String id;
