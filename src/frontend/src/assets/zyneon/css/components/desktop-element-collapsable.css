@@ -1,15 +1,20 @@
+:root {
+    interpolate-size: allow-keywords;
+}
+
 .collapsable {
     max-height: 2.5rem;
     overflow: hidden;
+    transition: max-height 0.2s ease, border-color 0.15s ease;
 
     .collapsable-header {
-        transition: all 0.15s ease;
+        transition: background 0.15s ease, border-color 0.15s ease;
         padding-bottom: 0.5rem;
         position: relative;
         border-bottom: 1px solid transparent;
 
         i {
-            transition: all 0.15s ease;
+            transition: transform 0.15s ease, opacity 0.15s ease;
             position: absolute;
             right: 0.5rem;
             font-size: 1.5rem;
@@ -24,7 +29,9 @@
 }
 
 .collapsable.active {
-    max-height: 100%;
+    /* Passt sich dynamisch an den Inhalt an */
+    max-height: max-content;
+    border-bottom: 1px solid var(--zyn-ov-brighter-100);
 
     .collapsable-header {
         border-bottom: 1px solid var(--zyn-ov-brighter-100);
@@ -44,6 +51,7 @@
     opacity: 0.75;
     max-height: 2.5rem;
     overflow: hidden;
+    transition: none;
 
     .collapsable-header {
         background: transparent;

@@ -28,6 +28,7 @@
     "skins": "Skins",
     "friends": "Freunde und Chat",
     "notifications": "Benachrichtigungen",
+    "download": "NEX App installieren",
     "downloads": "Downloads",
     "settings": "Einstellungen"
   },
@@ -67,6 +68,11 @@
     },
     "discover": {
       "title": "Entdecken"
+    },
+    "download": {
+      "title": "Installiere die",
+      "text": "Kicke den Button unten um die NEX App herunterzuladen und zu installieren!",
+      "button": "Herunterladen"
     },
     "error": {
       "title": "Fehler",
@@ -711,6 +717,11 @@
       "warnings": "Warnungen",
       "announcements": "Ankündigungen",
       "news": "Neuigkeiten",
+      "browser": {
+        "title": "Browserversion",
+        "text": "Du benutzt die Browserversion der Anwendung - nicht alle Funktionen sind verfügbar.",
+        "footer": "Lade die volle NEX App 4 herunter um das gesamte Potenzial zu entfachen!"
+      },
       "connecting": {
         "title": "Verbindungsaufbau...",
         "text": "Bitte warte während die App mit dem Notification-Daten-Server verbunden wird...",

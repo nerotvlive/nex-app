@@ -5,7 +5,7 @@
   import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
   import Badge from "../components/shared/desktopelements/Badge.vue";
   import {computed, onMounted, ref, watch} from 'vue'
-  import {ZyneonSettings} from "../assets/zyneon/scripts";
+  import {refreshNotificationData, ZyneonSettings} from "../assets/zyneon/scripts";
   import {clearFreshNotifications, getApiStatus, getNotifications, markNotificationsSeen, unseenNotificationCategory} from "../assets/zyneon/scripts";
   import {useI18n} from "vue-i18n";
   import { useRoute } from 'vue-router';
@@ -16,6 +16,7 @@
   const friends = ref(false);
   const route = useRoute();
   const { t } = useI18n();
+  const isApp = getApiStatus().version.build !== "web-static";
 
   const withNavigation = computed(() => {
     return (route.path !== '/' && route.path !== '/intro' && route.path !== '/loader');
@@ -44,6 +45,8 @@
     ZyneonSettings.setMenuExpanded(false);
     hideFriends();
     notifications.value = true;
+
+    refreshNotificationData();
   }
 
   const showFriends = () => {
@@ -111,7 +114,7 @@
   <div class="zyneon-desktop zyn-background-body" id="main">
     <DesktopTitlebar class="zyneon-desktop-titlebar" id="titlebar" :class="withTitlebar ? '' : 'hidden'">
       <template #additional-buttons>
-        <button @click="toggleFriends()" :disabled="!friends" type="button" class="disabled:opacity-50 disabled:cursor-not-allowed" style="padding: 0 1rem; width: 40px;"><i class="bi" :class="friends && withNavigation ? 'bi-people-fill text-white' : 'bi-people'"/></button>
+        <button v-if="isApp" @click="toggleFriends()" :disabled="!friends" type="button" class="disabled:opacity-50 disabled:cursor-not-allowed" style="padding: 0 1rem; width: 40px;"><i class="bi" :class="friends && withNavigation ? 'bi-people-fill text-white' : 'bi-people'"/></button>
       </template>
       <template #start>
         <div class="w-full h-full gap-2 flex justify-start items-center">
@@ -144,11 +147,11 @@
                <i class="icon-gallery-vertical-end"></i>
                <span class="grow">{{ t('menu.dashboard') }}</span>
              </router-link>
-             <router-link to="/discover" id="discover-button" class="zyn-btn compact transparent" active-class="active" @mousedown.stop>
+             <router-link v-if="isApp" to="/discover" id="discover-button" class="zyn-btn compact transparent" active-class="active" @mousedown.stop>
                <i class="icon-search"></i>
                <span class="grow">{{ t('menu.discover') }}</span>
              </router-link>
-             <router-link to="/library" id="library-button" class="zyn-btn compact transparent" active-class="active" @mousedown.stop>
+             <router-link v-if="isApp" to="/library" id="library-button" class="zyn-btn compact transparent" active-class="active" @mousedown.stop>
                <i class="icon-library"></i>
                <span class="grow">{{ t('menu.library') }}</span>
              </router-link>
@@ -156,11 +159,15 @@
                <i class="icon-shirt"></i>
                <span class="grow">{{ t('menu.skins') }}</span>
              </router-link>
+             <router-link v-if="!isApp" to="/download" id="download-button" class="zyn-btn compact transparent download" active-class="active" @mousedown.stop>
+               <i class="icon-download"></i>
+               <span class="grow">{{ t('menu.download') }}</span>
+             </router-link>
            </div>
          </template>
          <template #bottom>
            <div class="w-full pt-2">
-             <a @click="hideFriends();" class="disabled zyn-btn compact transparent" :class="{'active-alt': friends && withNavigation, 'hidden': withTitlebar || !withNavigation}" @mousedown.stop>
+             <a v-if="isApp" @click="hideFriends();" class="disabled zyn-btn compact transparent" :class="{'active-alt': friends && withNavigation, 'hidden': withTitlebar || !withNavigation}" @mousedown.stop>
                <i class="bi" :class="friends ? 'bi-people-fill text-white' : 'bi-people'"></i>
                <span class="grow">{{ t('menu.friends') }}</span>
              </a>
@@ -169,7 +176,7 @@
                <span class="grow">{{ t('menu.notifications') }}</span>
              </a>
              <hr class="opacity-20 mb-2" @mousedown.stop>
-             <router-link to="/downloads" id="downloads-button" class="zyn-btn compact transparent" active-class="active" @mousedown.stop>
+             <router-link v-if="isApp" to="/downloads" id="downloads-button" class="zyn-btn compact transparent" active-class="active" @mousedown.stop>
                <i class="icon-download"></i>
                <span class="grow">{{ t('menu.downloads') }}</span>
              </router-link>
@@ -224,6 +231,14 @@
 
 <style scoped>
   body {
+    .download {
+      color: var(--zyn-accent-alt);
+    }
+
+    .download.active {
+      color: var(--zyn-foreground-alt);
+    }
+
     #notifications, #friends {
       min-width: 0;
       max-width: 0;

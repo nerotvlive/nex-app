@@ -2,7 +2,7 @@
 import CardStructured from "./CardStructured.vue";
 import { useI18n } from "vue-i18n";
 import {
-  dismissNotification,
+  dismissNotification, getApiStatus,
   hasFreshNotifications,
   type NotificationCategoryKey,
   type NotificationItem,
@@ -47,7 +47,7 @@ function styleCard(key: NotificationCategory["key"] | string): string {
     case "announcements":
       return "var(--zyn-bg-accent-trans)";
     default:
-      return "";
+      return "var(--zyn-ov-brighter-100)";
   }
 }
 
@@ -60,7 +60,7 @@ function styleText(key: NotificationCategory["key"] | string): string {
     case "announcements":
       return "zyn-text-accent-alt";
     default:
-      return "";
+      return "zyn-foreground-alt";
   }
 }
 
@@ -68,7 +68,7 @@ const categories = computed<NotificationCategory[]>(() => [
   { key: "errors", items: visibleNotifications(notifications.value.errors) },
   { key: "warnings", items: visibleNotifications(notifications.value.warnings) },
   { key: "announcements", items: visibleNotifications(notifications.value.announcements) },
-  { key: "news", items: visibleNotifications(notifications.value.news) },
+  { key: "news", items: visibleNotifications(notifications.value.news) }
 ]);
 
 const hasAnyNotifications = computed(() =>
@@ -79,30 +79,30 @@ const hasAnyNotifications = computed(() =>
 <template>
   <CardStructured class="mr-2 mb-2 grow notifications-card z-10 overflow-hidden overflow-y-auto scrollbar-none" background-override="var(--zyn-background)" padding-x="0" padding-y="0">
     <template #header>
-      <div class="flex justify-between items-center px-3 pt-2 pb-1">
+      <div class="flex justify-between items-center px-3 pt-2 pb-1.75">
         <strong>{{ t('menu.notifications') }}</strong>
       </div>
     </template>
     <template #content>
-      <div v-if="hasAnyNotifications" class="flex flex-col gap-2">
+      <div v-if="hasAnyNotifications" class="flex flex-col gap-2 py-2">
         <template v-for="category in categories" :key="category.key">
-          <Collapsable v-if="category.items.length > 0">
+          <Collapsable v-if="category.items.length > 0" :active="category.key === 'announcements' || category.key === 'news' || getApiStatus().version.build === 'web-static'">
             <template #header>
-              <strong class="zyn-foreground font-semibold flex gap-1 items-center">
+              <span class="zyn-foreground flex gap-1 items-center">
                 {{ t("panels.notifications."+category.key) }}
                 <Badge background="var(--zyn-ov-brighter-200)" :class="hasFreshNotifications(category.items) ? styleText(category.key) : 'opacity-50'">
                   {{ category.items.length }}
                 </Badge>
-              </strong>
+              </span>
             </template>
             <template #content>
               <CardStructured v-for="(item, index) in category.items" :key="item.id || `${category.key}-${index}-${item.header}`" class="my-2 mx-2 overflow-hidden" :background-override="styleCard(category.key)">
                 <template #header>
                   <div class="flex items-center justify-between w-full text-sm">
-                    <strong class="zyn-foreground-alt">
+                    <strong class="zyn-foreground-alt font-semibold mb-1">
                       {{ item.header }}
                     </strong>
-                    <button v-if="item.dismissable" type="button" class="text-xs opacity-90 cursor-pointer hover:opacity-100" @click="dismissNotification(item)">
+                    <button v-if="item.dismissable" type="button" class="text-xs transition opacity-50 cursor-pointer hover:opacity-100 zyn-foreground-alt" @click="dismissNotification(item)">
                       ✕
                     </button>
                   </div>

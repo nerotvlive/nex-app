@@ -11,7 +11,7 @@ defineProps<{
 <template>
   <Spacer width="100%" height="fit-content" :style="{ height: height, width: width, color: color }">
     <slot>
-      <div class="spacer-horizontal my-2">
+      <div class="spacer-horizontal">
         <hr style="color: var(--zyn-ov-brighter-300);" :style="{ backgroundColor: color }">
       </div>
     </slot>

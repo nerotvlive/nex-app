@@ -461,7 +461,7 @@
   foreground variables & classes
   */
 
-  --zyn-foreground: #ffffff99;
+  --zyn-foreground: color-mix(in oklab, var(--zyn-foreground-alt) 75%, transparent);;
   .zyn-foreground {
     color: var(--zyn-foreground);
   }

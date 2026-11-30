@@ -36,7 +36,7 @@ const dummyApplicationStatus = {
   version: {
     build: 'web-static',
     latest: 'web-static',
-    name: 'Backend not connected',
+    name: 'NEX App Web',
     number: '',
     type: 'no-backend'
   },
@@ -50,7 +50,6 @@ export async function getApplicationStatus(): Promise<ApplicationStatus> {
   }
   return applicationStatus.value;
 }
-
 
 async function fetchApplicationStatus(): Promise<ApplicationStatus> {
   let applicationStatus_: ApplicationStatus = dummyApplicationStatus;

@@ -1,16 +1,28 @@
 import { createApp } from 'vue';
 import './assets/zyneon/css/shared.css';
 import 'lucide-static/font/lucide.css';
-import {i18n, createPrimaryRouter, createSecondaryRouter} from './assets/zyneon/scripts'
+import {
+    i18n,
+    createPrimaryRouter,
+    createSecondaryRouter,
+    createWebRouter, getApiStatus
+} from './assets/zyneon/scripts'
 import PrimaryFrame from './frames/PrimaryFrame.vue';
 import SecondaryFrame from './frames/SecondaryFrame.vue';
 
 const urlParams = new URLSearchParams(window.location.search)
 const isSecondary = urlParams.get('mode') === 'secondary'
+const isWeb = getApiStatus().version.build === "web-static";
 
 const app = createApp(isSecondary ? SecondaryFrame : PrimaryFrame)
 app.use(i18n)
-app.use(isSecondary ? createSecondaryRouter() : createPrimaryRouter())
+if(isWeb) {
+    app.use(createWebRouter())
+} else if(isSecondary) {
+    app.use(createSecondaryRouter())
+} else {
+    app.use(createPrimaryRouter())
+}
 app.mount('#app');
 
 document.addEventListener('contextmenu', (e) => {

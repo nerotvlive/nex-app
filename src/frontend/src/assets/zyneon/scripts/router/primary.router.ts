@@ -5,19 +5,16 @@ import DesktopDiscover from "../../../../pages/DesktopDiscover.vue";
 import DesktopDownloads from "../../../../pages/DesktopDownloads.vue";
 import DesktopSkins from "../../../../pages/DesktopSkins.vue";
 import DesktopLibrary from "../../../../pages/DesktopLibrary.vue";
-import DesktopSearch from "../../../../pages/DesktopSearch.vue";
 import DesktopSettings from "../../../../pages/DesktopSettings.vue";
 import ToolsSettings from "../../../../components/shared/settings/ToolsSettings.vue";
 import Error404 from "../../../../pages/errors/Error404.vue";
 import ErrorPage from "../../../../pages/errors/ErrorPage.vue";
-import Error501 from "../../../../pages/errors/Error501.vue";
 import {WindowControls} from "../windowControls.ts";
 import ErrorGame from "../../../../pages/errors/ErrorGame.vue";
 import DesktopIndex from "../../../../pages/DesktopIndex.vue";
 import DesktopIntro from "../../../../components/shared/DesktopIntro.vue";
 import LoadingScreen from "../../../../components/shared/desktopelements/LoadingScreen.vue";
 import {ZyneonSettings} from "../settings.ts";
-import ErrorReport from "../../../../pages/errors/ErrorReport.vue";
 import SkinEditor from "../../../../components/skineditor/SkinEditor.vue";
 
 const routes: Array<RouteRecordRaw> = [
@@ -29,6 +26,7 @@ const routes: Array<RouteRecordRaw> = [
     },
     {
         path: '/',
+        alias: '/start',
         name: 'index',
         meta: { title: 'Start' },
         component: DesktopIndex
@@ -40,12 +38,6 @@ const routes: Array<RouteRecordRaw> = [
         component: DesktopIntro
     },
     {
-        path: '/start',
-        name: 'start',
-        meta: { title: 'Start' },
-        component: DesktopIndex
-    },
-    {
         path: '/dashboard',
         name: 'Dashboard',
         meta: { title: 'Dashboard' },
@@ -53,6 +45,7 @@ const routes: Array<RouteRecordRaw> = [
     },
     {
         path: '/discover',
+        alias: '/search',
         name: 'Discover',
         meta: { title: 'Discover' },
         component: DesktopDiscover
@@ -68,12 +61,6 @@ const routes: Array<RouteRecordRaw> = [
         name: 'Library',
         meta: { title: 'Library' },
         component: DesktopLibrary
-    },
-    {
-        path: '/search',
-        name: 'Search',
-        meta: { title: 'Search' },
-        component: DesktopSearch
     },
     {
         path: '/tools',
@@ -94,22 +81,10 @@ const routes: Array<RouteRecordRaw> = [
         component: SkinEditor
     },
     {
-        path: '/notifications',
-        name: 'Notifications',
-        meta: { title: 'Notifications' },
-        component: Error501
-    },
-    {
         path: '/settings',
         name: 'Settings',
         meta: { title: 'Settings' },
         component: DesktopSettings
-    },
-    {
-        path: '/report',
-        name: 'Report Error',
-        meta: { title: 'Report Error' },
-        component: ErrorReport
     },
     {
         path: '/error',

@@ -53,34 +53,55 @@ function hasWarning(data: NotificationData, id: string): boolean {
 }
 
 function withLocalWarnings(data: NotificationData): NotificationData {
-    if (ZyneonSettings.isDev && !hasWarning(data, "dev-mode-active-warning-undismissable")) {
-        data.warnings.push({
-            header: t("panels.notifications.devMode.title"),
-            text: t("panels.notifications.devMode.text"),
-            footer: t("panels.notifications.devMode.footer"),
-            timestamp: Date.now().toString(),
-            type: "offline",
-            dismissable: false,
-            id: "dev-mode-active-warning-undismissable"
-        });
-    }
+    if(applicationStatus.version.build !== "web-static") {
+        if (ZyneonSettings.isDev && !hasWarning(data, "dev-mode-active-warning-undismissable")) {
+            data.warnings.push({
+                header: t("panels.notifications.devMode.title"),
+                text: t("panels.notifications.devMode.text"),
+                footer: t("panels.notifications.devMode.footer"),
+                timestamp: Date.now().toString(),
+                type: "offline",
+                dismissable: false,
+                id: "dev-mode-active-warning-undismissable"
+            });
+        }
 
-    if (applicationStatus.version.type !== "stable" && !hasWarning(data, "unstable-nex-app-version-warning-undismissable")) {
-        data.warnings.push({
-            header: t("panels.notifications.unstableBuild.title"),
-            text: t("panels.notifications.unstableBuild.text"),
-            footer: `${applicationStatus.version.number}-${applicationStatus.version.type}.${applicationStatus.version.build}`,
-            timestamp: applicationStatus.version.build,
-            type: "offline",
-            dismissable: false,
-            id: "unstable-nex-app-version-warning-undismissable"
-        });
+        if (applicationStatus.version.type !== "stable" && !hasWarning(data, "unstable-nex-app-version-warning-undismissable")) {
+            data.warnings.push({
+                header: t("panels.notifications.unstableBuild.title"),
+                text: t("panels.notifications.unstableBuild.text"),
+                footer: `${applicationStatus.version.number}-${applicationStatus.version.type}.${applicationStatus.version.build}`,
+                timestamp: applicationStatus.version.build,
+                type: "offline",
+                dismissable: false,
+                id: "unstable-nex-app-version-warning-undismissable"
+            });
+        }
+    } else {
+        data = {
+            announcements: [],
+            news: [],
+            warnings: [
+                {
+                    header: t("panels.notifications.browser.title"),
+                    text: t("panels.notifications.browser.text"),
+                    footer: t("panels.notifications.browser.footer"),
+                    timestamp: Date.now().toString(),
+                    type: "offline",
+                    dismissable: false,
+                    id: "dummy-browser-warning-undismissable"
+                }
+            ],
+            errors: [],
+            scheme: "dummy"
+        };
     }
 
     return data;
 }
 
 function scheduleRefresh(): void {
+    if (notificationData.value.scheme === "dummy") return;
     window.clearTimeout(refreshTimer);
     const delay = notificationData.value.scheme === "dummy" ? NOTIFICATION_RETRY_INTERVAL : NOTIFICATION_REFRESH_INTERVAL;
     if (delay <= 0) return;

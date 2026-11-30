@@ -28,6 +28,7 @@
     "skins": "Skins",
     "friends": "Friends and Chat",
     "notifications": "Notifications",
+    "download": "Install NEX App",
     "downloads": "Downloads",
     "settings": "Settings"
   },
@@ -67,6 +68,11 @@
     },
     "discover": {
       "title": "Discover"
+    },
+    "download": {
+      "title": "Install the",
+      "text": "Click the button below to download and install the NEX App!",
+      "button": "Download"
     },
     "error": {
       "title": "Error",
@@ -721,6 +727,11 @@
       "warnings": "Warnings",
       "announcements": "Announcements",
       "news": "News",
+      "browser": {
+        "title": "Browser preview",
+        "text": "This is a preview of the application in your browser - not all features are available.",
+        "footer": "Download and install the NEX App 4 for Windows, Linux or macOS to use its full potential!"
+      },
       "connecting": {
         "title": "Connecting...",
         "text": "Please wait while the app is connecting to the notification data server...",

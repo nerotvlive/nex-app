@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {useLang, WindowControls} from "../assets/zyneon/scripts";
+import {getApiStatus, useLang, WindowControls} from "../assets/zyneon/scripts";
 import {useRoute, useRouter} from "vue-router";
 import {useI18n} from "vue-i18n";
 import CardStructured from "../components/shared/desktopelements/CardStructured.vue";
@@ -112,7 +112,15 @@ let next = () => {
   appearance();
 }
 
-onMounted(() => {
+onMounted( () => {
+  if(getApiStatus().version.build==="web-static") {
+    localStorage.setItem("nexapp.neo.settings.setup.finished","true");
+    if(!localStorage.getItem("nexapp.neo.settings.general.startpage")) {
+      localStorage.setItem("nexapp.neo.settings.general.startpage","/dashboard")
+    }
+    start();
+    return;
+  }
   if (urlParams.get("skip") === "true") {
     start();
   } else if (localStorage.getItem("nexapp.neo.settings.setup.finished") === "true") {

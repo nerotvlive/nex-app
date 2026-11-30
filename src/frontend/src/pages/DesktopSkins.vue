@@ -7,7 +7,7 @@ import {applyPlayerSkin, canUploadSkin, capeThumbnail, canUseLibraryFiles, fetch
 import {computed, nextTick, onBeforeUnmount, onMounted, ref} from "vue";
 import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
 import {useI18n} from "vue-i18n";
-import {requestAuthStatus} from "../assets/zyneon/scripts";
+import {getApiStatus, requestAuthStatus} from "../assets/zyneon/scripts";
 
 const { t } = useI18n();
 const view = ref("library");
@@ -321,6 +321,9 @@ const onFocus = () => {
 let accountTimer: number | undefined;
 
 onMounted(async () => {
+  if(getApiStatus().version.build === "web-static") {
+    view.value = "editor";
+  }
   window.addEventListener('focus', onFocus);
   window.addEventListener('keydown', onConfirmKey);
   await run(() => reload());

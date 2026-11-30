@@ -2,7 +2,7 @@
 import {useRouter, useRoute} from "vue-router";
 import {onMounted, onUnmounted} from "vue";
 import {useI18n} from "vue-i18n";
-import {WindowControls} from "../../assets/zyneon/scripts";
+import {getApiStatus, WindowControls} from "../../assets/zyneon/scripts";
 
 const { t } = useI18n();
 const route = useRoute();
@@ -43,16 +43,29 @@ const finishIntro = () => {
 };
 
 onMounted(() => {
-  window.addEventListener("keydown", handleKeyDown);
-  window.finishIntro = finishIntro;
-  timer = setTimeout(() => {
-    finished = true;
-    if(!window.setup) {
-      finishIntro();
-    } else {
-      window.setup();
+  if(getApiStatus().version.build==="web-static") {
+    if (!finished) {
+      finished = true;
+      router.push({
+        path: '/loader',
+        query: {
+          ...route.query,
+          setup: "false"
+        }
+      });
     }
-  }, 10000);
+  } else {
+    window.addEventListener("keydown", handleKeyDown);
+    window.finishIntro = finishIntro;
+    timer = setTimeout(() => {
+      finished = true;
+      if (!window.setup) {
+        finishIntro();
+      } else {
+        window.setup();
+      }
+    }, 10000);
+  }
 });
 
 onUnmounted(() => {

@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import {onMounted} from "vue";
+import {onMounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import {ZyneonSettings} from "../../assets/zyneon/scripts";
+import ErrorGame from "./ErrorGame.vue";
 
 const { t } = useI18n()
 onMounted(() => {
@@ -35,23 +36,34 @@ if(urlParams.get('errmessage')) {
   injectedError = t('pages.error.injection');
 }
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   showHomeButton?: boolean
   showRetryButton?: boolean
+  accentColor?: string
+  allowGame?: boolean
 }>(), {
   showHomeButton: false,
-  showRetryButton: false
+  showRetryButton: false,
+  accentColor: "-webkit-linear-gradient(#ffbaba, red)",
+  allowGame: true
 })
 
-const redirect = (url:string) => {
+const redirect = (url: string) => {
   const urlParamsString = urlParams.toString();
   window.location.href = url + "?" + urlParamsString;
 }
 
+const view = ref("error");
+
+const openGame = () => {
+  if (props.allowGame) {
+    view.value = 'game'
+  }
+}
 </script>
 
 <template>
-  <div class="error relative h-full flex flex-col">
+  <div class="error relative h-full flex flex-col" v-if="view === 'error'">
     <div class="error-overlay"></div>
     <div class="error-content max-w-6xl mx-auto w-full py-4 grow flex flex-col justify-between items-center text-center">
       <div class="px-4">{{ injectedError }}</div>
@@ -69,16 +81,19 @@ const redirect = (url:string) => {
             <i class="bi bi-arrow-clockwise mr-0.5"></i>
             {{ t('pages.error.buttons.retry') }}
           </a>
-          <slot name="buttons"></slot>
+          <slot name="buttons">
+
+          </slot>
         </div>
       </div>
       <div>
-        <router-link to="/errorgame" class="cursor-crosshair">
-          <i class="bi bi-emoji-tear text-2xl cursor-crosshair"></i>
-        </router-link>
+        <a @click="openGame" :class="{allowGame : 'cursor-crosshair'}">
+          <i class="bi text-2xl" :class="allowGame ? 'bi-emoji-tear cursor-crosshair' : 'bi-emoji-grin'"></i>
+        </a>
       </div>
     </div>
   </div>
+  <ErrorGame v-else-if="view === 'game'" />
 </template>
 
 <style scoped>
@@ -121,7 +136,7 @@ const redirect = (url:string) => {
   }
 
   .special-text {
-    background: -webkit-linear-gradient(#ffbaba, red);
+    background: v-bind(accentColor);
     background-clip: text;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;

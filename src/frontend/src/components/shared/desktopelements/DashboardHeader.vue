@@ -6,6 +6,7 @@ import InputBar from "./InputBar.vue";
 import {useI18n} from "vue-i18n";
 
 const { t } = useI18n();
+const isApp = getApiStatus().version.build !== "web-static";
 
 const props = withDefaults(
     defineProps<{
@@ -38,15 +39,21 @@ const props = withDefaults(
               <slot name="top-left">
                 <span>
                   <span class="text-lg">{{getApiStatus().version.name}}</span>
-                  <span :class="getApiStatus().version.type === 'stable' ? 'hidden' : ''" class="text-md text-nowrap opacity-50"><br>{{getApiStatus().version.number}}-{{getApiStatus().version.type}}.{{getApiStatus().version.build}}</span>
+                  <span v-if="isApp" :class="getApiStatus().version.type === 'stable' ? 'hidden' : ''" class="text-md text-nowrap opacity-50"><br>{{getApiStatus().version.number}}-{{getApiStatus().version.type}}.{{getApiStatus().version.build}}</span>
+                  <router-link to="/download" v-if="!isApp" class="text-md text-nowrap opacity-50"><br>{{t("pages.download.title")}} NEX App</router-link>
                 </span>
               </slot>
             </div>
             <div class="w-full flex flex-col items-end">
               <slot name="top-right">
-                <Badge background="var(--color-yellow-300)" class="text-black shadow-lg shadow-black/25" :class="getApiStatus().version.type === 'stable' ? 'hidden' : ''">
+                <Badge v-if="isApp" background="var(--color-yellow-300)" class="text-black shadow-lg shadow-black/25" :class="getApiStatus().version.type === 'stable' ? 'hidden' : ''">
                   <strong class="text-xs sm:text-sm md:text-md lg:text-lg">
                     {{ t('pages.dashboard.header.unstable') }}
+                  </strong>
+                </Badge>
+                <Badge v-if="!isApp" background="var(--color-blue-300)" class="text-black shadow-lg shadow-black/25">
+                  <strong class="text-xs sm:text-sm md:text-md lg:text-lg">
+                    Web
                   </strong>
                 </Badge>
               </slot>
