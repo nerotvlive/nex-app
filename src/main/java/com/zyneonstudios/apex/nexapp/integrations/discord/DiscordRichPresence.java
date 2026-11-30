@@ -1,8 +1,10 @@
 package com.zyneonstudios.apex.nexapp.integrations.discord;
 
 import java.time.Duration;
+import java.time.Instant;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
+import java.util.function.UnaryOperator;
 
 public final class DiscordRichPresence {
 
@@ -85,6 +87,69 @@ public final class DiscordRichPresence {
 
     public void clearActivity() {
         setActivity(null);
+    }
+
+    public void updateActivity(UnaryOperator<DiscordActivity.Builder> changes) {
+        synchronized (monitor) {
+            DiscordActivity.Builder builder = activity == null ? DiscordActivity.builder() : activity.toBuilder();
+            setActivity(changes.apply(builder).build());
+        }
+    }
+
+    public void setType(DiscordActivity.Type type) {
+        updateActivity(builder -> builder.type(type));
+    }
+
+    public void setDetails(String details) {
+        updateActivity(builder -> builder.details(details));
+    }
+
+    public void setState(String state) {
+        updateActivity(builder -> builder.state(state));
+    }
+
+    public void setStart(Instant start) {
+        updateActivity(builder -> builder.start(start));
+    }
+
+    public void startNow() {
+        updateActivity(DiscordActivity.Builder::startNow);
+    }
+
+    public void setEnd(Instant end) {
+        updateActivity(builder -> builder.end(end));
+    }
+
+    public void clearTimestamps() {
+        updateActivity(DiscordActivity.Builder::clearTimestamps);
+    }
+
+    public void setLargeImage(String key, String text) {
+        updateActivity(builder -> builder.largeImage(key, text));
+    }
+
+    public void setSmallImage(String key, String text) {
+        updateActivity(builder -> builder.smallImage(key, text));
+    }
+
+    public void setParty(String id, int size, int max) {
+        updateActivity(builder -> builder.party(id, size, max));
+    }
+
+    public void clearParty() {
+        updateActivity(DiscordActivity.Builder::clearParty);
+    }
+
+    public void setButtons(DiscordActivity.Button... buttons) {
+        updateActivity(builder -> {
+            builder.clearButtons();
+            for (DiscordActivity.Button button : buttons) builder.button(button.label(), button.url());
+            return builder;
+        });
+    }
+
+    public void clearButtons() {
+        updateActivity(DiscordActivity.Builder::clearButtons);
     }
 
     private void run() {

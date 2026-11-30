@@ -53,8 +53,8 @@ public class NEXApp {
         registerMainWindow(new WebviewWindow());
         discordRichPresence = new DiscordRichPresence(discordAppId);
         discordRichPresence.setActivity(DiscordActivity.builder()
-                .state("Initializing "+version+" ("+versionName+")...").startNow()
-                .largeImage("icon", "NEX App")
+                .details("Initializing...").startNow()
+                .largeImage("icon", "NEX App "+versionType+" "+version+" ("+versionName+")")
                 .build());
         discordRichPresence.start();
     }
@@ -179,9 +179,7 @@ public class NEXApp {
                         moduleLoader = new ModuleLoader(Main.getNEXApp());
                         moduleLoader.activateModules();
 
-                        discordRichPresence.setActivity(DiscordActivity.builder()
-                                .state("Looking at the app").startNow()
-                                .build());
+                        discordRichPresence.setDetails("Just looking...");
                     } catch (Exception e) {
                         System.err.println("Failed to load modules: " + e.getMessage());
                     }

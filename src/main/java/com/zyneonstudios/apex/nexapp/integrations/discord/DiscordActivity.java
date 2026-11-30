@@ -133,6 +133,12 @@ public record DiscordActivity(Type type, String details, String state, Instant s
             return start(Instant.now());
         }
 
+        public Builder clearTimestamps() {
+            this.start = null;
+            this.end = null;
+            return this;
+        }
+
         public Builder end(Instant end) {
             this.end = end;
             return this;
@@ -157,8 +163,17 @@ public record DiscordActivity(Type type, String details, String state, Instant s
             return this;
         }
 
+        public Builder clearParty() {
+            return party(null, 0, 0);
+        }
+
         public Builder button(String label, String url) {
             if (buttons.size() < MAX_BUTTONS) buttons.add(new Button(label, url));
+            return this;
+        }
+
+        public Builder clearButtons() {
+            buttons.clear();
             return this;
         }
 
