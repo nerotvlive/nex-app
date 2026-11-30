@@ -19,7 +19,7 @@
   const isApp = getApiStatus().version.build !== "web-static";
 
   const withNavigation = computed(() => {
-    return (route.path !== '/' && route.path !== '/intro' && route.path !== '/loader');
+    return (route.path !== '/' && route.path !== '/intro');
   });
 
   const withTitlebar = computed(() => {

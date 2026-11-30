@@ -177,13 +177,6 @@ public class Main {
         shutdown = true;
         if(nexApp!=null) {
             nexApp.shutdown();
-            if(nexApp.getWindow()!=null) {
-                try {
-                    nexApp.getWindow().loadUrl(getBaseUrl() + "/loader?shutdown=true");
-                } catch (Exception e) {
-                    LOGGER.warn("Failed to load shutdown URL: " + e.getMessage());
-                }
-            }
             if(nexApp.getModuleLoader()!=null) {
                 try {
                     nexApp.getModuleLoader().deactivateModules();

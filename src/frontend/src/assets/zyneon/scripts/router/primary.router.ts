@@ -13,17 +13,10 @@ import {WindowControls} from "../windowControls.ts";
 import ErrorGame from "../../../../pages/errors/ErrorGame.vue";
 import DesktopIndex from "../../../../pages/DesktopIndex.vue";
 import DesktopIntro from "../../../../components/shared/DesktopIntro.vue";
-import LoadingScreen from "../../../../components/shared/desktopelements/LoadingScreen.vue";
 import {ZyneonSettings} from "../settings.ts";
 import SkinEditor from "../../../../components/skineditor/SkinEditor.vue";
 
 const routes: Array<RouteRecordRaw> = [
-    {
-        path: '/loader',
-        name: 'loader',
-        meta: { title: 'Loading...' },
-        component: LoadingScreen
-    },
     {
         path: '/',
         alias: '/start',
@@ -106,6 +99,19 @@ const routes: Array<RouteRecordRaw> = [
     }
 ]
 
+const SETUP_FINISHED_KEY = "nexapp.neo.settings.setup.finished";
+const START_PAGE_KEY = "nexapp.neo.settings.general.startpage";
+const DEFAULT_START_PAGE = "/dashboard";
+
+/**
+ * The page NEX App opens with: the start page chosen in the settings, if it exists.
+ */
+function startPage(router: ReturnType<typeof createRouter>): string {
+    const page = localStorage.getItem(START_PAGE_KEY);
+    if (!page || page === '/' || page.startsWith('/intro')) return DEFAULT_START_PAGE;
+    return router.resolve(page).name === 'Error: 404' ? DEFAULT_START_PAGE : page;
+}
+
 export function createPrimaryRouter() {
     const router = createRouter({
         history: createWebHistory(),
@@ -118,6 +124,17 @@ export function createPrimaryRouter() {
                 ...to,
                 query: { ...from.query, ...to.query }
             }
+        }
+    });
+
+    router.beforeEach((to) => {
+        if (to.path !== '/') return;
+        if (localStorage.getItem(SETUP_FINISHED_KEY) === "true") {
+            if (!localStorage.getItem(START_PAGE_KEY)) localStorage.setItem(START_PAGE_KEY, DEFAULT_START_PAGE);
+            return {path: startPage(router), query: to.query, replace: true};
+        }
+        if (to.query.intro !== 'skip' && to.query.skip !== 'true') {
+            return {path: '/intro', query: to.query, replace: true};
         }
     });
 

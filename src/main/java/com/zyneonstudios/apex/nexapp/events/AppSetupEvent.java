@@ -5,7 +5,8 @@ import com.zyneonstudios.apex.nexapp.app.NEXApp;
 import java.util.UUID;
 
 /**
- * Runs once when the frontend finished the intro and asks the backend to set up. Returning {@code false} quits NEX App.
+ * Runs once while NEX App starts, in the background parallel to the window, see {@link NEXApp#addSetupEvent}.
+ * Returning {@code false} quits NEX App.
  */
 public abstract class AppSetupEvent implements Event {
 

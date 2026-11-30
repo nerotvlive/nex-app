@@ -1,7 +1,6 @@
 package com.zyneonstudios.apex.nexapp.window;
 
 import com.zyneonstudios.apex.nexapp.Main;
-import com.zyneonstudios.apex.nexapp.events.AppSetupEvent;
 import com.zyneonstudios.apex.nexapp.events.PageLoadEvent;
 import com.zyneonstudios.apex.nexapp.logging.LogEntry;
 import com.zyneonstudios.apex.nexapp.logging.LogLevel;
@@ -41,7 +40,6 @@ public class WebviewWindow {
     private static final Logger LOGGER = Logger.get("Window");
 
     private static final Map<String, WebviewWindow> windows = new ConcurrentHashMap<>();
-    private static final Object setupLock = new Object();
     private static final Duration CREATE_TIMEOUT = Duration.ofSeconds(30);
     private static final String LOADING_PAGE = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><style>"
             + "html,body{margin:0;height:100%;overflow:hidden;background:#202020}"
@@ -50,7 +48,6 @@ public class WebviewWindow {
             + "opacity:0;animation:s 1s linear infinite,f .3s .15s forwards}"
             + "@keyframes s{to{rotate:360deg}}@keyframes f{to{opacity:1}}"
             + "</style></head><body><i></i></body></html>";
-    private static volatile boolean setupDone = false;
     private static volatile Path iconFile;
 
     private final Map<UUID, PageLoadEvent> loadEvents = new ConcurrentHashMap<>();
@@ -59,7 +56,7 @@ public class WebviewWindow {
 
     private volatile Webview webview = null;
     private String id;
-    private String url = Main.getBaseUrl() + "/loader";
+    private String url = Main.getBaseUrl() + "/";
     private int width = 1280;
     private int height = 720;
     private boolean secondary;
@@ -322,7 +319,7 @@ public class WebviewWindow {
         });
 
         this.webview.bind("setup", (_) -> {
-            Thread.ofPlatform().name("nex-setup").start(this::runSetup);
+            Main.getNEXApp().getSetup().thenRun(() -> eval("window.finishIntro&&window.finishIntro();"));
             return null;
         });
 
@@ -355,21 +352,6 @@ public class WebviewWindow {
         });
 
         SkinEditorBridge.register(this.webview);
-    }
-
-    private void runSetup() {
-        synchronized (setupLock) {
-            if (!setupDone) {
-                for (AppSetupEvent event : Main.getNEXApp().getSetupEvents()) {
-                    if (!event.execute()) {
-                        Main.stop(-1);
-                        return;
-                    }
-                }
-                setupDone = true;
-            }
-        }
-        eval("finishIntro();");
     }
 
     /**

@@ -39,6 +39,8 @@ public class NEXApp {
 
     private final JsonStorage settings = new JsonStorage(Main.getAppDirectory().resolve("data").resolve("settings.json").toFile());
     private final Map<UUID, AppSetupEvent> appSetupEvents = Collections.synchronizedMap(new LinkedHashMap<>());
+    private final Set<UUID> executedSetupEvents = Collections.synchronizedSet(new HashSet<>());
+    private final CompletableFuture<Void> setup = new CompletableFuture<>();
     private final Updater updater;
 
     private volatile WebviewWindow window;
@@ -115,8 +117,8 @@ public class NEXApp {
     }
 
     /**
-     * Opens the data storage, starts the background work (accounts, update check, notifications) and opens the main
-     * window. The page in the window is loaded as soon as the local server is ready.
+     * Opens the data storage, starts the background work (accounts, update check, notifications and the setup
+     * events) and opens the main window. The page in the window is loaded as soon as the local server is ready.
      *
      * @throws IllegalStateException if NEX App was already launched
      */
@@ -153,7 +155,40 @@ public class NEXApp {
             }
         });
 
+        Thread.ofPlatform().daemon().name("nex-setup").start(this::runSetup);
         window.launchWindow();
+    }
+
+    private void runSetup() {
+        try {
+            while (true) {
+                AppSetupEvent next;
+                synchronized (appSetupEvents) {
+                    next = appSetupEvents.values().stream().filter(event -> !executedSetupEvents.contains(event.uuid())).findFirst().orElse(null);
+                    if (next == null) {
+                        setup.complete(null);
+                        return;
+                    }
+                    executedSetupEvents.add(next.uuid());
+                }
+                if (!execute(next)) {
+                    Main.stop(-1);
+                    return;
+                }
+            }
+        } catch (RuntimeException e) {
+            LOGGER.error("The setup failed: {}", e.getMessage(), e);
+            setup.complete(null);
+        }
+    }
+
+    private boolean execute(AppSetupEvent event) {
+        try {
+            return event.execute();
+        } catch (RuntimeException e) {
+            LOGGER.error("A setup event failed: {}", e.getMessage(), e);
+            return true;
+        }
     }
 
     /**
@@ -260,12 +295,26 @@ public class NEXApp {
     }
 
     /**
-     * Adds an event that runs once when the frontend finished the intro.
+     * Adds an event that runs once during the setup. The setup starts right when NEX App launches and runs in the
+     * background, parallel to the window. An event added after the setup finished runs immediately on the calling
+     * thread.
      *
      * @param event the event
      */
     public void addSetupEvent(AppSetupEvent event) {
-        appSetupEvents.put(event.uuid(), event);
+        synchronized (appSetupEvents) {
+            appSetupEvents.put(event.uuid(), event);
+            if (!setup.isDone()) return;
+            executedSetupEvents.add(event.uuid());
+        }
+        if (!execute(event)) Main.stop(-1);
+    }
+
+    /**
+     * @return completes when all setup events ran
+     */
+    public CompletableFuture<Void> getSetup() {
+        return setup;
     }
 
     /**

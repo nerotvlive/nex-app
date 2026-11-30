@@ -5,7 +5,6 @@ import DesktopSettings from "../../../../pages/DesktopSettings.vue";
 import Error404 from "../../../../pages/errors/Error404.vue";
 import DesktopIndex from "../../../../pages/DesktopIndex.vue";
 import DesktopIntro from "../../../../components/shared/DesktopIntro.vue";
-import LoadingScreen from "../../../../components/shared/desktopelements/LoadingScreen.vue";
 import {ZyneonSettings} from "../settings.ts";
 import SkinEditor from "../../../../components/skineditor/SkinEditor.vue";
 import DownloadPage from "../../../../components/shared/web/DownloadPage.vue";
@@ -17,12 +16,6 @@ const routes: Array<RouteRecordRaw> = [
         name: 'download',
         meta: { title: 'Download' },
         component: DownloadPage
-    },
-    {
-        path: '/loader',
-        name: 'loader',
-        meta: { title: 'Loading...' },
-        component: LoadingScreen
     },
     {
         path: '/',

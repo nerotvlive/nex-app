@@ -16,10 +16,10 @@ const handleKeyDown = (event: KeyboardEvent) => {
     if(!introFinished) {
       introFinished = true;
       router.push({
-        path: '/loader',
+        path: '/',
         query: {
           ...route.query,
-          setup: localStorage.getItem("nexapp.neo.settings.setup.finished") === "true" ? "false" : "true"
+          intro: 'skip'
         }
       });
     }
@@ -47,11 +47,8 @@ onMounted(() => {
     if (!introFinished) {
       introFinished = true;
       router.push({
-        path: '/loader',
-        query: {
-          ...route.query,
-          setup: "false"
-        }
+        path: '/',
+        query: route.query
       });
     }
   } else {
