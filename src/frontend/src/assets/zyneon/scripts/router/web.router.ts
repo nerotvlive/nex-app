@@ -73,7 +73,7 @@ export function createWebRouter() {
     router.afterEach((to) => {
         const defaultTitle = 'NEX App';
         const title = to.meta.title as string | undefined;
-        document.title = title ? `${title} - Web ${defaultTitle}` : defaultTitle;
+        document.title = title ? `${title} - ${defaultTitle} Web` : defaultTitle;
 
         if(ZyneonSettings.isMenuExpanded) {
             if (window.hideNotifications) {

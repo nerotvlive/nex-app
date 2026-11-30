@@ -10,7 +10,7 @@ const { t } = useI18n()
     <template #error-code>NEX App</template>
     <template #message>{{ t('pages.download.text') }}</template>
     <template #buttons>
-      <a href="https://github.com/nerotvlive/nex-app/releases/latest" class="zyn-btn accent">
+      <a href="https://github.com/nerotvlive/nex-app/releases/latest" target="_blank" class="zyn-btn accent">
         <i class="bi bi-download mr-0.5"></i>
         {{ t('pages.download.button') }}
       </a>
