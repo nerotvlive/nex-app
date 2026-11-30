@@ -10,7 +10,7 @@ plugins {
 }
 
 group = "com.zyneonstudios.apex"
-version = "4.0.3"
+version = "4.0.4"
 
 val jsign = configurations.create("jsign")
 val certFile = file("cert.pfx")
