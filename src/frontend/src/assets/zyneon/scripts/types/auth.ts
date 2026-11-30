@@ -1,15 +1,32 @@
 import {ref} from "vue";
 
+export interface AccountInfo {
+  uuid: string
+  username: string
+  active: boolean
+  loginRequired: boolean
+}
+
+export type LoginState = 'IDLE' | 'RUNNING' | 'SUCCESS' | 'ERROR'
+
+export interface LoginStatus {
+  state: LoginState
+  message: string | null
+}
+
 export interface AuthenticationStatus {
   authenticated: boolean
   active: {
-    uuid: string
-    username: string
+    uuid: string | null
+    username: string | null
+    loginRequired?: boolean
   }
   uuids: string[]
   names: string[]
   byuuid: Record<string, string>
   byname: Record<string, string>
+  accounts?: AccountInfo[]
+  login?: LoginStatus
 }
 
 const dummyAuthenticationStatus = {
@@ -32,6 +49,47 @@ export async function getAuthenticationStatus(force: boolean = false): Promise<A
   return authenticationStatus.value;
 }
 
+
+async function postAuth(path: string, params: Record<string, string> = {}): Promise<Response> {
+  const query = new URLSearchParams(params).toString();
+  return fetch('/api/auth/' + path + (query ? '?' + query : ''), {method: 'POST', headers: {'X-NEX-App': '1'}});
+}
+
+export async function getLoginStatus(): Promise<LoginStatus> {
+  const response = await fetch('/api/auth/login');
+  if (!response.ok) throw new Error('Could not get login status');
+  return await response.json();
+}
+
+export async function login(pollInterval: number = 1000): Promise<LoginStatus> {
+  const response = await postAuth('login');
+  if (!response.ok) throw new Error('Could not start login');
+  let status: LoginStatus = await response.json();
+  while (status.state === 'RUNNING') {
+    await new Promise(resolve => setTimeout(resolve, pollInterval));
+    status = await getLoginStatus();
+  }
+  authenticationStatus.value = await fetchAuthenticationStatus();
+  return status;
+}
+
+export async function logout(uuid?: string): Promise<AuthenticationStatus> {
+  const response = await postAuth('logout', uuid ? {uuid} : {});
+  if (!response.ok) throw new Error('Could not log out');
+  authenticationStatus.value = await response.json();
+  return authenticationStatus.value;
+}
+
+export async function switchAccount(uuid: string): Promise<AuthenticationStatus> {
+  const response = await postAuth('switch', {uuid});
+  if (!response.ok) throw new Error('Could not switch account');
+  authenticationStatus.value = await response.json();
+  return authenticationStatus.value;
+}
+
+export function useAuthenticationStatus() {
+  return authenticationStatus;
+}
 
 async function fetchAuthenticationStatus(): Promise<AuthenticationStatus> {
   let authenticationStatus_: AuthenticationStatus = dummyAuthenticationStatus;

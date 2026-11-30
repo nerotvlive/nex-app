@@ -12,6 +12,16 @@ plugins {
 group = "com.zyneonstudios.apex"
 version = "4.0.5"
 
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Build information
+// ---------------------------------------------------------------------------------------------------------------------
+
 val jsign = configurations.create("jsign")
 val certFile = file("cert.pfx")
 val certPassword = providers.gradleProperty("sign.cert.password").orElse("UNSET").get()
@@ -23,8 +33,25 @@ val apexType = "alpha"
 val apexVendor = "Zyneon Apex"
 val buildNumber: String = System.currentTimeMillis().toString()
 
+val appName = "NEX App"
+val appId = "com.zyneonstudios.apex.NEXApp"
+val appPackage = "nex-app"
+val appDescription = "Minecraft launcher by Zyneon Apex"
+val appMainClass = "com.zyneonstudios.apex.nexapp.Main"
+val appVersion = project.version.toString()
+
+val hostOs = System.getProperty("os.name").lowercase()
+val isWindows = hostOs.contains("win")
+val isMacOS = hostOs.contains("mac")
+val isLinux = hostOs.contains("linux")
+val hostArch = System.getProperty("os.arch").lowercase().let { if (it == "aarch64" || it == "arm64") "arm64" else "amd64" }
+
 val frontendDir = file("src/frontend")
 val packageJson = frontendDir.resolve("package.json")
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Frontend
+// ---------------------------------------------------------------------------------------------------------------------
 
 node {
     version = "24.20.0"
@@ -53,6 +80,10 @@ val buildFrontend = tasks.register<PnpmTask>("buildFrontend") {
     outputs.dir(frontendDir.resolve("dist"))
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// Java
+// ---------------------------------------------------------------------------------------------------------------------
+
 repositories {
     mavenCentral()
     maven("https://maven.zyneonstudios.com/snapshots") { name = "zyneonapex-snapshots" }
@@ -60,17 +91,19 @@ repositories {
 }
 
 dependencies {
-    implementation("org.springframework.boot:spring-boot-starter-web:4.2.0")
+    implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("com.zyneonstudios.apex:jauri-webview:0.34")
     implementation("org.xerial:sqlite-jdbc:3.53.4.0")
 
     implementation("fr.flowarg:flowupdater:1.9.4")
     implementation("fr.flowarg:openlauncherlib:3.2.11")
     implementation("fr.flowarg:azuljavadownloader:1.0.2")
-    implementation("org.zyneonstudios.apex:mojang-auth:2025.12")
-    implementation("com.starxg:java-keytar:1.0.0")
 
     jsign("net.jsign:jsign:7.5")
+}
+
+tasks.withType<JavaCompile>().configureEach {
+    options.encoding = "UTF-8"
 }
 
 tasks.jar {
@@ -81,7 +114,7 @@ tasks.processResources {
     dependsOn(buildFrontend)
     into("static") { from(frontendDir.resolve("dist")) }
     val tokens = mapOf(
-        "project.version" to project.version.toString(),
+        "project.version" to appVersion,
         "apex.name" to apexName,
         "apex.type" to apexType,
         "build.number" to buildNumber,
@@ -93,8 +126,6 @@ tasks.processResources {
         filter<ReplaceTokens>("tokens" to tokens)
     }
 }
-
-val isMacOS = System.getProperty("os.name").lowercase().contains("mac")
 
 tasks.bootRun {
     args("-v")
@@ -111,7 +142,7 @@ tasks.register("dev") {
     dependsOn(installFrontend)
     finalizedBy("bootRun")
     doLast {
-        val pnpmCmd = if (System.getProperty("os.name").lowercase().contains("win")) "pnpm.cmd" else "pnpm"
+        val pnpmCmd = if (isWindows) "pnpm.cmd" else "pnpm"
         val process = ProcessBuilder(pnpmCmd, "run", "dev")
             .directory(frontendDir)
             .inheritIO()
@@ -123,92 +154,137 @@ tasks.register("dev") {
     }
 }
 
-val jpackagePath = javaToolchains.compilerFor {
-    languageVersion = JavaLanguageVersion.of(25)
-}.map { it.metadata.installationPath.file("bin/jpackage").asFile.absolutePath }
+// ---------------------------------------------------------------------------------------------------------------------
+// JavaDoc, published to docs/ for GitHub Pages
+// ---------------------------------------------------------------------------------------------------------------------
 
-val prepareJpackageJar = tasks.register<Copy>("prepareJpackageJar") {
-    dependsOn("bootJar")
-    from(tasks.bootJar.get().archiveFile)
-    into(layout.buildDirectory.dir("jpackage-input"))
-    rename { _ -> "nexapp.jar" }
-}
+val docsDir = layout.projectDirectory.dir("docs")
 
-tasks.register<Exec>("buildWindowsBinary") {
-    description = "Builds a native Windows binary using jpackage"
-    dependsOn(prepareJpackageJar)
-    group = "distribution"
-    executable = jpackagePath.get()
-    args(
-        "--type", "app-image",
-        "--input", layout.buildDirectory.dir("jpackage-input").get().asFile.absolutePath,
-        "--dest", layout.buildDirectory.dir("windows").get().asFile.absolutePath,
-        "--name", "NEX App",
-        "--app-version", project.version.toString(),
-        "--vendor", apexVendor,
-        "--main-jar", "nexapp.jar",
-        "--main-class", "org.springframework.boot.loader.launch.JarLauncher",
-        "--icon", file("src/main/resources/icon.ico").absolutePath,
-        "--java-options", "--enable-native-access=ALL-UNNAMED",
-    )
-}
-
-val buildMacBinary = tasks.register<Exec>("buildMacBinary") {
-    description = "Builds a native macOS app bundle using jpackage (has to run on macOS)"
-    dependsOn(prepareJpackageJar)
-    group = "distribution"
-    onlyIf { isMacOS }
-    executable = jpackagePath.get()
-    val icon = file("src/main/resources/icon.icns")
-    args(
-        "--type", "app-image",
-        "--input", layout.buildDirectory.dir("jpackage-input").get().asFile.absolutePath,
-        "--dest", layout.buildDirectory.dir("macos").get().asFile.absolutePath,
-        "--name", "NEX App",
-        "--app-version", project.version.toString(),
-        "--vendor", apexVendor,
-        "--main-jar", "nexapp.jar",
-        "--main-class", "org.springframework.boot.loader.launch.JarLauncher",
-        "--mac-package-identifier", "com.zyneonstudios.apex.nexapp",
-        "--mac-package-name", "NEX App",
-        "--java-options", "--enable-native-access=ALL-UNNAMED",
-        "--java-options", "-XstartOnFirstThread",
-    )
-    if (icon.exists()) {
-        args("--icon", icon.absolutePath)
+tasks.javadoc {
+    isFailOnError = false
+    (options as StandardJavadocDocletOptions).apply {
+        encoding = "UTF-8"
+        docEncoding = "UTF-8"
+        charSet = "UTF-8"
+        windowTitle = "$appName $appVersion API"
+        docTitle = "$appName $appVersion API"
+        memberLevel = JavadocMemberLevel.PUBLIC
+        links("https://docs.oracle.com/en/java/javase/25/docs/api/")
+        addBooleanOption("Xdoclint:all,-missing", true)
+        addStringOption("Xmaxwarns", "50")
     }
 }
 
-tasks.register<Exec>("buildMacInstaller") {
-    description = "Builds a native macOS .dmg installer using jpackage (has to run on macOS)"
-    dependsOn(buildMacBinary)
+val publishJavadoc = tasks.register<Sync>("publishJavadoc") {
+    group = "documentation"
+    description = "Copies the JavaDoc to docs/ so it can be deployed with GitHub Pages"
+    from(tasks.javadoc)
+    into(docsDir)
+    preserve {
+        include("CNAME")
+        include(".nojekyll")
+    }
+    doLast {
+        docsDir.file(".nojekyll").asFile.writeText("")
+    }
+}
+
+tasks.build {
+    dependsOn(publishJavadoc)
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Native packages (jpackage only builds for the system it runs on)
+// ---------------------------------------------------------------------------------------------------------------------
+
+fun jdkTool(name: String): Provider<String> = javaToolchains.compilerFor {
+    languageVersion = JavaLanguageVersion.of(25)
+}.map { it.metadata.installationPath.file("bin/$name").asFile.absolutePath }
+
+fun commandAvailable(command: String): Boolean = providers.gradleProperty("nexapp.tool.$command").isPresent ||
+        System.getenv("PATH").orEmpty().split(File.pathSeparator).any { File(it, command).canExecute() }
+
+fun commandPath(command: String): String = providers.gradleProperty("nexapp.tool.$command").orElse(command).get()
+
+val jpackagePath = jdkTool("jpackage")
+val javaPath = jdkTool("java")
+val jpackageInput = layout.buildDirectory.dir("jpackage-input")
+val windowsDir = layout.buildDirectory.dir("windows")
+val macosDir = layout.buildDirectory.dir("macos")
+val linuxDir = layout.buildDirectory.dir("linux")
+val commonJavaOptions = listOf("--java-options", "--enable-native-access=ALL-UNNAMED")
+
+val prepareJpackageInput = tasks.register<Exec>("prepareJpackageInput") {
+    description = "Extracts the boot jar into a plain jar and a lib folder, which starts faster than the nested boot jar"
     group = "distribution"
-    onlyIf { isMacOS }
+    dependsOn(tasks.bootJar)
+    val bootJarFile = tasks.bootJar.flatMap { it.archiveFile }
+    inputs.file(bootJarFile)
+    outputs.dir(jpackageInput)
+    doFirst { jpackageInput.get().asFile.deleteRecursively() }
+    executable = javaPath.get()
+    argumentProviders.add(CommandLineArgumentProvider {
+        listOf(
+            "-Djarmode=tools", "-jar", bootJarFile.get().asFile.absolutePath,
+            "extract", "--destination", jpackageInput.get().asFile.absolutePath,
+            "--application-filename", "nexapp.jar", "--force"
+        )
+    })
+}
+
+fun Exec.jpackageAppImage(destination: Provider<Directory>, vararg extra: String) {
+    dependsOn(prepareJpackageInput)
+    group = "distribution"
+    executable = jpackagePath.get()
+    outputs.dir(destination)
+    doFirst { destination.get().asFile.resolve(if (isMacOS) "$appName.app" else appName).deleteRecursively() }
+    args(
+        listOf(
+            "--type", "app-image",
+            "--input", jpackageInput.get().asFile.absolutePath,
+            "--dest", destination.get().asFile.absolutePath,
+            "--name", appName,
+            "--app-version", appVersion,
+            "--vendor", apexVendor,
+            "--description", appDescription,
+            "--main-jar", "nexapp.jar",
+            "--main-class", appMainClass
+        ) + commonJavaOptions + extra
+    )
+}
+
+fun Exec.jpackageInstaller(type: String, appImage: Provider<Directory>, appImageName: String, destination: Provider<Directory>, vararg extra: String) {
+    group = "distribution"
     executable = jpackagePath.get()
     args(
-        "--type", "dmg",
-        "--app-image", layout.buildDirectory.dir("macos/NEX App.app").get().asFile.absolutePath,
-        "--dest", layout.buildDirectory.dir("macos/installers").get().asFile.absolutePath,
-        "--name", "NEX App",
-        "--app-version", project.version.toString(),
-        "--vendor", apexVendor,
+        listOf(
+            "--type", type,
+            "--app-image", appImage.get().asFile.resolve(appImageName).absolutePath,
+            "--dest", destination.get().asFile.absolutePath,
+            "--name", appName,
+            "--app-version", appVersion,
+            "--vendor", apexVendor,
+            "--description", appDescription
+        ) + extra
     )
+}
+
+// Windows -------------------------------------------------------------------------------------------------------------
+
+tasks.register<Exec>("buildWindowsBinary") {
+    description = "Builds the native Windows application using jpackage"
+    onlyIf { isWindows }
+    jpackageAppImage(windowsDir, "--icon", file("src/main/resources/icon.ico").absolutePath)
 }
 
 val installerTasks = listOf("exe").map { type ->
     tasks.register<Exec>("buildWindowsInstaller${type.uppercase()}") {
         description = "Builds a native Windows .$type installer using jpackage"
-        group = "distribution"
+        onlyIf { isWindows }
         dependsOn("buildWindowsBinary")
         dependsOn("signWindowsBinary")
-        executable = jpackagePath.get()
-        args(
-            "--type", type,
-            "--app-image", layout.buildDirectory.dir("windows/NEX App").get().asFile.absolutePath,
-            "--dest", layout.buildDirectory.dir("windows/installers").get().asFile.absolutePath,
-            "--name", "NEX App",
-            "--app-version", project.version.toString(),
-            "--vendor", apexVendor,
+        jpackageInstaller(
+            type, windowsDir, appName, windowsDir.map { it.dir("installers") },
             "--resource-dir", file("files/Windows").absolutePath,
             "--icon", file("src/main/resources/setup.ico").absolutePath,
             "--win-shortcut",
@@ -221,7 +297,7 @@ val installerTasks = listOf("exe").map { type ->
 
 tasks.register("buildWindowsInstallers") {
     group = "distribution"
-    description = "Builds both .msi and .exe native installers using jpackage"
+    description = "Builds the native Windows installers using jpackage"
     dependsOn(installerTasks)
 }
 
@@ -250,10 +326,200 @@ fun registerSignTask(taskName: String, dependsOnTask: Any, targetFiles: () -> Li
     }
 
 val signWindowsBinary = registerSignTask("signWindowsBinary", "buildWindowsBinary") {
-    listOf(layout.buildDirectory.file("windows/NEX App/NEX App.exe").get().asFile)
+    listOf(windowsDir.get().file("$appName/$appName.exe").asFile)
 }
 
 val signWindowsInstallers = registerSignTask("signWindowsInstallers", installerTasks) {
-    layout.buildDirectory.dir("windows/installers").get().asFile
+    windowsDir.get().dir("installers").asFile
         .listFiles { _, name -> name.endsWith(".msi") || name.endsWith(".exe") }?.toList() ?: emptyList()
+}
+
+// macOS ---------------------------------------------------------------------------------------------------------------
+
+tasks.register<Exec>("buildMacBinary") {
+    description = "Builds the native macOS app bundle (.app) using jpackage"
+    onlyIf { isMacOS }
+    val icon = file("src/main/resources/icon.icns")
+    val iconArgs = if (icon.exists()) arrayOf("--icon", icon.absolutePath) else emptyArray()
+    jpackageAppImage(
+        macosDir,
+        "--mac-package-identifier", appId,
+        "--mac-package-name", appName,
+        "--java-options", "-XstartOnFirstThread",
+        *iconArgs
+    )
+}
+
+tasks.register<Exec>("buildMacInstaller") {
+    description = "Builds a native macOS .dmg using jpackage"
+    onlyIf { isMacOS }
+    dependsOn("buildMacBinary")
+    jpackageInstaller("dmg", macosDir, "$appName.app", macosDir.map { it.dir("installers") })
+}
+
+// Linux ---------------------------------------------------------------------------------------------------------------
+
+val linuxIcon = file("src/main/resources/icon.png")
+val linuxArchive = "$appPackage-$appVersion-linux-$hostArch"
+val linuxInstallers = linuxDir.map { it.dir("installers") }
+
+tasks.register<Exec>("buildLinuxBinary") {
+    description = "Builds the native Linux application using jpackage"
+    onlyIf { isLinux }
+    jpackageAppImage(linuxDir, "--icon", linuxIcon.absolutePath)
+}
+
+tasks.register<Exec>("buildLinuxDeb") {
+    description = "Builds a .deb package using jpackage (needs dpkg-deb and fakeroot)"
+    onlyIf { isLinux && commandAvailable("dpkg-deb") }
+    dependsOn("buildLinuxBinary")
+    jpackageInstaller(
+        "deb", linuxDir, appName, linuxInstallers,
+        "--linux-package-name", appPackage,
+        "--linux-shortcut",
+        "--linux-menu-group", "Game",
+        "--linux-app-category", "games",
+        "--linux-package-deps", "libgtk-4-1, libwebkitgtk-6.0-4, libsecret-1-0",
+        "--icon", linuxIcon.absolutePath
+    )
+}
+
+tasks.register<Tar>("buildLinuxTar") {
+    description = "Packs the native Linux application into a .tar.gz"
+    group = "distribution"
+    onlyIf { isLinux }
+    dependsOn("buildLinuxBinary")
+    archiveFileName = "$linuxArchive.tar.gz"
+    destinationDirectory = linuxInstallers
+    compression = Compression.GZIP
+    from(linuxDir.map { it.dir(appName) }) {
+        into(appPackage)
+    }
+}
+
+val desktopEntry = { exec: String, icon: String ->
+    """
+    [Desktop Entry]
+    Type=Application
+    Name=$appName
+    Comment=$appDescription
+    Exec=$exec %F
+    Icon=$icon
+    Terminal=false
+    Categories=Game;
+    StartupWMClass=$appPackage
+    """.trimIndent() + "\n"
+}
+
+val appImageDir = layout.buildDirectory.dir("linux/AppDir")
+
+val prepareLinuxAppImage = tasks.register<Sync>("prepareLinuxAppImage") {
+    description = "Prepares the AppDir for the AppImage"
+    group = "distribution"
+    onlyIf { isLinux }
+    dependsOn("buildLinuxBinary")
+    from(linuxDir.map { it.dir(appName) })
+    from(linuxIcon) { rename { "$appPackage.png" } }
+    into(appImageDir)
+    doLast {
+        val dir = appImageDir.get().asFile
+        dir.resolve("$appPackage.desktop").writeText(desktopEntry("AppRun", appPackage))
+        dir.resolve("AppRun").apply {
+            writeText("#!/bin/sh\nHERE=\"$(dirname \"$(readlink -f \"$0\")\")\"\nexec \"\$HERE/bin/$appName\" \"$@\"\n")
+            setExecutable(true, false)
+        }
+    }
+}
+
+tasks.register<Exec>("buildLinuxAppImage") {
+    description = "Builds an AppImage (needs appimagetool on the PATH or -Pnexapp.tool.appimagetool=<path>)"
+    group = "distribution"
+    onlyIf { isLinux && commandAvailable("appimagetool") }
+    dependsOn(prepareLinuxAppImage)
+    doFirst { linuxInstallers.get().asFile.mkdirs() }
+    environment("ARCH", if (hostArch == "arm64") "aarch64" else "x86_64")
+    executable = commandPath("appimagetool")
+    args(appImageDir.get().asFile.absolutePath, linuxInstallers.get().file("$linuxArchive.AppImage").asFile.absolutePath)
+}
+
+val flatpakDir = layout.buildDirectory.dir("linux/flatpak")
+
+val prepareLinuxFlatpak = tasks.register("prepareLinuxFlatpak") {
+    description = "Writes the Flatpak manifest"
+    group = "distribution"
+    onlyIf { isLinux }
+    dependsOn("buildLinuxTar")
+    val archive = linuxInstallers.map { it.file("$linuxArchive.tar.gz") }
+    outputs.dir(flatpakDir)
+    doLast {
+        val dir = flatpakDir.get().asFile.apply { mkdirs() }
+        linuxIcon.copyTo(dir.resolve("$appId.png"), overwrite = true)
+        dir.resolve("$appId.desktop").writeText(desktopEntry(appPackage, appId))
+        dir.resolve("$appId.yml").writeText(
+            """
+            app-id: $appId
+            runtime: org.gnome.Platform
+            runtime-version: '48'
+            sdk: org.gnome.Sdk
+            command: $appPackage
+            finish-args:
+              - --share=network
+              - --share=ipc
+              - --socket=wayland
+              - --device=dri
+              - --talk-name=org.freedesktop.secrets
+              - --filesystem=xdg-run/discord-ipc-0
+              - --filesystem=xdg-run/app/com.discordapp.Discord:ro
+            modules:
+              - name: $appPackage
+                buildsystem: simple
+                build-commands:
+                  - mkdir -p /app/lib/$appPackage /app/bin
+                  - cp -a app/. /app/lib/$appPackage/
+                  - ln -s "/app/lib/$appPackage/bin/$appName" /app/bin/$appPackage
+                  - install -Dm644 $appId.desktop /app/share/applications/$appId.desktop
+                  - install -Dm644 $appId.png /app/share/icons/hicolor/256x256/apps/$appId.png
+                sources:
+                  - type: archive
+                    path: ${archive.get().asFile.absolutePath}
+                    dest: app
+                  - type: file
+                    path: $appId.desktop
+                  - type: file
+                    path: $appId.png
+            """.trimIndent() + "\n"
+        )
+    }
+}
+
+tasks.register<Exec>("buildLinuxFlatpak") {
+    description = "Builds a Flatpak bundle (needs flatpak-builder)"
+    group = "distribution"
+    onlyIf { isLinux && commandAvailable("flatpak-builder") }
+    dependsOn(prepareLinuxFlatpak)
+    workingDir(flatpakDir)
+    doFirst { linuxInstallers.get().asFile.mkdirs() }
+    val bundle = linuxInstallers.get().file("$linuxArchive.flatpak").asFile.absolutePath
+    commandLine(
+        "sh", "-c",
+        "${commandPath("flatpak-builder")} --user --install-deps-from=flathub --force-clean --repo=repo build $appId.yml && flatpak build-bundle repo '$bundle' $appId"
+    )
+}
+
+tasks.register("buildLinuxInstallers") {
+    group = "distribution"
+    description = "Builds every Linux package whose tools are installed (.deb, .tar.gz, AppImage, Flatpak)"
+    dependsOn("buildLinuxDeb", "buildLinuxTar", "buildLinuxAppImage", "buildLinuxFlatpak")
+}
+
+// All platforms -------------------------------------------------------------------------------------------------------
+
+tasks.register("buildDistribution") {
+    group = "distribution"
+    description = "Builds all packages for the system Gradle runs on"
+    when {
+        isWindows -> dependsOn("buildWindowsInstallers", "signWindowsInstallers")
+        isMacOS -> dependsOn("buildMacInstaller")
+        isLinux -> dependsOn("buildLinuxInstallers")
+    }
 }

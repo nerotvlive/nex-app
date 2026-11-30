@@ -1,0 +1,125 @@
+package com.zyneonstudios.apex.nexapp.auth;
+
+import java.nio.file.Path;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
+
+/**
+ * Stores the refresh tokens of the signed in accounts.
+ * <p>
+ * Tokens are kept in the secret store of the operating system: files encrypted with DPAPI on Windows, the Keychain
+ * on macOS and the Secret Service (libsecret) on Linux. The native stores are accessed through the Foreign Function
+ * and Memory API, no extra library is needed. If the store isn't available, tokens only live in memory and the
+ * accounts have to sign in again after a restart. Tokens are never written to disk unencrypted and never logged.
+ */
+public final class CredentialStore {
+
+    /** The service name the tokens are stored under. */
+    public static final String SERVICE = "NEX App Accounts";
+
+    private static final Pattern KEY = Pattern.compile("[A-Za-z0-9_-]{1,64}");
+
+    private final Map<String, String> memory = new ConcurrentHashMap<>();
+    private final SecretBackend backend;
+    private volatile boolean failing;
+
+    /**
+     * Opens the secret store of the operating system.
+     *
+     * @param directory the directory for the encrypted token files on Windows
+     */
+    public CredentialStore(Path directory) {
+        SecretBackend opened = null;
+        try {
+            opened = SecretBackend.create(SERVICE, directory);
+        } catch (RuntimeException | LinkageError e) {
+            System.err.println("[Accounts] The system secret store is not available, accounts won't be remembered after a restart: " + e.getMessage());
+        }
+        backend = opened;
+    }
+
+    /**
+     * Loads a token.
+     *
+     * @param key the account key, usually the profile id
+     * @return the token or {@code null} if there is none or it couldn't be read
+     */
+    public String load(String key) {
+        checkKey(key);
+        String token = memory.get(key);
+        if (token != null || backend == null) return token;
+        try {
+            token = backend.read(key);
+            failing = false;
+            if (token != null) memory.put(key, token);
+            return token;
+        } catch (RuntimeException | LinkageError e) {
+            report("read", e);
+            return null;
+        }
+    }
+
+    /**
+     * Saves a token, replacing an existing one. If the system store fails, the token is still kept in memory.
+     *
+     * @param key   the account key, usually the profile id
+     * @param token the token, {@code null} deletes it
+     */
+    public void save(String key, String token) {
+        checkKey(key);
+        if (token == null || token.isEmpty()) {
+            delete(key);
+            return;
+        }
+        memory.put(key, token);
+        if (backend == null) return;
+        try {
+            backend.write(key, token);
+            failing = false;
+        } catch (RuntimeException | LinkageError e) {
+            report("save", e);
+        }
+    }
+
+    /**
+     * Deletes a token.
+     *
+     * @param key the account key, usually the profile id
+     */
+    public void delete(String key) {
+        checkKey(key);
+        memory.remove(key);
+        if (backend == null) return;
+        try {
+            backend.delete(key);
+            failing = false;
+        } catch (RuntimeException | LinkageError e) {
+            report("delete", e);
+        }
+    }
+
+    /**
+     * @return {@code true} if tokens are stored in the system store and survive a restart, {@code false} if there is
+     * no system store or the last access to it failed
+     */
+    public boolean isPersistent() {
+        return backend != null && !failing;
+    }
+
+    /**
+     * @return the name of the used system store or {@code null} if tokens only live in memory
+     */
+    public String getStoreName() {
+        return backend == null ? null : backend.name();
+    }
+
+    private static void checkKey(String key) {
+        if (key == null || !KEY.matcher(key).matches()) throw new IllegalArgumentException("Invalid credential key");
+    }
+
+    private void report(String action, Throwable e) {
+        failing = true;
+        System.err.println("[Accounts] Failed to " + action + " a token in " + backend.name() + ": " + e.getMessage());
+    }
+}

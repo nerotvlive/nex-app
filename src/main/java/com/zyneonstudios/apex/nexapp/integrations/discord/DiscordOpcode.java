@@ -1,5 +1,6 @@
 package com.zyneonstudios.apex.nexapp.integrations.discord;
 
+/** Frame types of the Discord IPC protocol. */
 public enum DiscordOpcode {
 
     HANDSHAKE(0),
@@ -14,10 +15,18 @@ public enum DiscordOpcode {
         this.code = code;
     }
 
+    /**
+     * @return the numeric opcode
+     */
     public int getCode() {
         return code;
     }
 
+    /**
+     * @param code a numeric opcode
+     * @return the opcode
+     * @throws IllegalArgumentException if the code is unknown
+     */
     public static DiscordOpcode of(int code) {
         for (DiscordOpcode opcode : values()) {
             if (opcode.code == code) return opcode;

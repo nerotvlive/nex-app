@@ -1,7 +1,7 @@
 package com.zyneonstudios.apex.nexapp.window;
 
+import com.zyneonstudios.apex.nexapp.utils.Json;
 import com.zyneonstudios.apex.nexapp.Main;
-import com.zyneonstudios.apex.nexapp.springboot.controllers.ApiController;
 import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 import io.avaje.webview.Webview;
 
@@ -22,8 +22,15 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
+/**
+ * The JavaScript bindings of the skin editor and the skin library.
+ * <p>
+ * Reads and writes skin files, the library in {@code <data>/skins}, the player skin and capes and uploads skins to
+ * Minecraft. Long running bindings answer asynchronously through {@code window.nexSkinBridgeResolve}.
+ */
 public class SkinEditorBridge {
 
+    /** The id and frontend path of the skin editor window. */
     public static final String WINDOW_ID = "/skineditor";
 
     private static final Queue<Path> pendingFiles = new ConcurrentLinkedQueue<>();
@@ -41,6 +48,9 @@ public class SkinEditorBridge {
         this.webview = webview;
     }
 
+    /**
+     * @param webview the webview to register the bindings in
+     */
     public static void register(Webview webview) {
         SkinEditorBridge bridge = new SkinEditorBridge(webview);
 
@@ -174,6 +184,9 @@ public class SkinEditorBridge {
         });
     }
 
+    /**
+     * @param provider supplies the Minecraft access token of the active account, {@code null} disables everything that needs one
+     */
     public static void setAccessTokenProvider(Supplier<String> provider) {
         accessTokenProvider = provider == null ? () -> null : provider;
     }
@@ -187,14 +200,21 @@ public class SkinEditorBridge {
         }
     }
 
+    /**
+     * @return the directory of the skin library
+     */
     public static Path getSkinsDirectory() {
         return Main.getAppDirectory().resolve("skins");
     }
 
+    /**
+     * @param files skin files the skin editor opens when it starts or on {@link #notifyPendingFiles()}
+     */
     public static void queueFiles(Collection<Path> files) {
         pendingFiles.addAll(files);
     }
 
+    /** Tells an open skin editor to open the queued files. */
     public static void notifyPendingFiles() {
         if (pendingFiles.isEmpty()) return;
         WebviewWindow window = WebviewWindow.getWindow(WINDOW_ID);
@@ -354,7 +374,7 @@ public class SkinEditorBridge {
         Path meta = directory.resolve(CHARACTER_META);
         if (!Files.isRegularFile(meta)) return null;
         try {
-            Map<?, ?> data = ApiController.getObjectMapper().readValue(Files.readString(meta, StandardCharsets.UTF_8), Map.class);
+            Map<?, ?> data = Json.mapper().readValue(Files.readString(meta, StandardCharsets.UTF_8), Map.class);
             return data.get("name") instanceof String name && !name.isBlank() ? name : null;
         } catch (Exception e) {
             System.err.println("[SkinLibrary] Failed to read " + meta + ": " + e.getMessage());
@@ -367,7 +387,7 @@ public class SkinEditorBridge {
             Path directory = libraryPath(getSkinsDirectory().resolve(sanitizeName(folder, "Skins")).toString());
             if (directory == null || !Files.isDirectory(directory)) return error("Character not found");
             if (name == null || name.isBlank()) return error("Invalid name");
-            Files.writeString(directory.resolve(CHARACTER_META), ApiController.getObjectMapper().writeValueAsString(Map.of("name", name.trim())), StandardCharsets.UTF_8);
+            Files.writeString(directory.resolve(CHARACTER_META), Json.mapper().writeValueAsString(Map.of("name", name.trim())), StandardCharsets.UTF_8);
             return result("ok");
         } catch (Exception e) {
             System.err.println("[SkinLibrary] Failed to save character name: " + e.getMessage());
@@ -442,7 +462,7 @@ public class SkinEditorBridge {
     private static Map<String, Object> fetchPlayerSkin(String uuid) {
         try {
             if (uuid == null || !uuid.replace("-", "").matches("[0-9a-fA-F]{32}")) return error("Invalid UUID");
-            Map<?, ?> profile = ApiController.getObjectMapper().readValue(new String(download(SESSION_SERVER + uuid.replace("-", "")), StandardCharsets.UTF_8), Map.class);
+            Map<?, ?> profile = Json.mapper().readValue(new String(download(SESSION_SERVER + uuid.replace("-", "")), StandardCharsets.UTF_8), Map.class);
             String encoded = null;
             if (profile.get("properties") instanceof List<?> properties) {
                 for (Object property : properties) {
@@ -450,7 +470,7 @@ public class SkinEditorBridge {
                 }
             }
             if (encoded == null) return error("No skin found");
-            Map<?, ?> textures = ApiController.getObjectMapper().readValue(new String(Base64.getDecoder().decode(encoded), StandardCharsets.UTF_8), Map.class);
+            Map<?, ?> textures = Json.mapper().readValue(new String(Base64.getDecoder().decode(encoded), StandardCharsets.UTF_8), Map.class);
             Map<?, ?> entries = textures.get("textures") instanceof Map<?, ?> map ? map : Map.of();
             Map<String, Object> result = result("ok");
             result.put("name", profile.get("name"));
@@ -476,7 +496,7 @@ public class SkinEditorBridge {
             if (accessToken != null && !accessToken.isBlank()) {
                 HttpResponse<String> response = HTTP.send(HttpRequest.newBuilder(URI.create(PROFILE_SERVICE)).timeout(Duration.ofSeconds(15)).header("Authorization", "Bearer " + accessToken).header("User-Agent", "NEX App").GET().build(), HttpResponse.BodyHandlers.ofString());
                 if (response.statusCode() != 200) return error("HTTP " + response.statusCode());
-                Map<?, ?> profile = ApiController.getObjectMapper().readValue(response.body(), Map.class);
+                Map<?, ?> profile = Json.mapper().readValue(response.body(), Map.class);
                 if (profile.get("capes") instanceof List<?> owned) {
                     for (Object entry : owned) {
                         if (!(entry instanceof Map<?, ?> cape) || !(cape.get("url") instanceof String url)) continue;
@@ -485,11 +505,11 @@ public class SkinEditorBridge {
                 }
             } else {
                 if (uuid == null || !uuid.replace("-", "").matches("[0-9a-fA-F]{32}")) return error("Invalid UUID");
-                Map<?, ?> profile = ApiController.getObjectMapper().readValue(new String(download(SESSION_SERVER + uuid.replace("-", "")), StandardCharsets.UTF_8), Map.class);
+                Map<?, ?> profile = Json.mapper().readValue(new String(download(SESSION_SERVER + uuid.replace("-", "")), StandardCharsets.UTF_8), Map.class);
                 if (profile.get("properties") instanceof List<?> properties) {
                     for (Object property : properties) {
                         if (!(property instanceof Map<?, ?> map) || !"textures".equals(map.get("name"))) continue;
-                        Map<?, ?> textures = ApiController.getObjectMapper().readValue(new String(Base64.getDecoder().decode(String.valueOf(map.get("value"))), StandardCharsets.UTF_8), Map.class);
+                        Map<?, ?> textures = Json.mapper().readValue(new String(Base64.getDecoder().decode(String.valueOf(map.get("value"))), StandardCharsets.UTF_8), Map.class);
                         if (textures.get("textures") instanceof Map<?, ?> entries && entries.get("CAPE") instanceof Map<?, ?> cape && cape.get("url") instanceof String url) {
                             capes.add(capeEntry(url, null, url, true));
                         }
@@ -522,7 +542,7 @@ public class SkinEditorBridge {
             if ("hide".equals(capeMode)) {
                 profile = profileRequest(accessToken, "/capes/active", "DELETE", HttpRequest.BodyPublishers.noBody(), null);
             } else if ("set".equals(capeMode) && capeId != null && !capeId.isBlank()) {
-                String json = ApiController.getObjectMapper().writeValueAsString(Map.of("capeId", capeId));
+                String json = Json.mapper().writeValueAsString(Map.of("capeId", capeId));
                 profile = profileRequest(accessToken, "/capes/active", "PUT", HttpRequest.BodyPublishers.ofString(json), "application/json");
             }
             Map<String, Object> result = result("ok");
@@ -545,7 +565,7 @@ public class SkinEditorBridge {
         HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(PROFILE_SERVICE + path)).timeout(Duration.ofSeconds(30)).header("Authorization", "Bearer " + accessToken).header("User-Agent", "NEX App").method(method, body);
         if (contentType != null) request.header("Content-Type", contentType);
         HttpResponse<String> response = HTTP.send(request.build(), HttpResponse.BodyHandlers.ofString());
-        Map<?, ?> json = response.body() == null || response.body().isBlank() ? Map.of() : ApiController.getObjectMapper().readValue(response.body(), Map.class);
+        Map<?, ?> json = response.body() == null || response.body().isBlank() ? Map.of() : Json.mapper().readValue(response.body(), Map.class);
         if (response.statusCode() / 100 != 2) {
             Object message = json.get("errorMessage") != null ? json.get("errorMessage") : json.get("error");
             throw new IOException("HTTP " + response.statusCode() + (message != null ? ": " + message : ""));
@@ -605,8 +625,8 @@ public class SkinEditorBridge {
     private void resolve(String requestId, Map<String, Object> result) {
         try {
             String script = "window.nexSkinBridgeResolve && window.nexSkinBridgeResolve("
-                    + ApiController.getObjectMapper().writeValueAsString(requestId) + ","
-                    + ApiController.getObjectMapper().writeValueAsString(result) + ");";
+                    + Json.mapper().writeValueAsString(requestId) + ","
+                    + Json.mapper().writeValueAsString(result) + ");";
             webview.dispatch(() -> webview.eval(script));
         } catch (Exception e) {
             System.err.println("[SkinEditor] Failed to answer request: " + e.getMessage());
@@ -652,7 +672,7 @@ public class SkinEditorBridge {
 
     private static List<?> parse(String args) {
         try {
-            List<?> list = ApiController.getObjectMapper().readValue(args, List.class);
+            List<?> list = Json.mapper().readValue(args, List.class);
             return list != null ? list : List.of();
         } catch (Exception e) {
             return List.of();

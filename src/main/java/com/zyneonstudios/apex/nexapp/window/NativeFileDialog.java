@@ -20,13 +20,35 @@ import static java.lang.foreign.ValueLayout.ADDRESS;
 import static java.lang.foreign.ValueLayout.JAVA_CHAR;
 import static java.lang.foreign.ValueLayout.JAVA_INT;
 
+/**
+ * Opens the file dialogs of the operating system without AWT or Swing: the Win32 common dialogs over FFM, AppleScript
+ * on macOS and zenity or kdialog on Linux.
+ */
 public final class NativeFileDialog {
 
+    /**
+     * Options of a file dialog.
+     *
+     * @param title      the dialog title
+     * @param filterName the name of the file filter
+     * @param extensions the allowed extensions without dot
+     * @param directory  the start directory, may be {@code null}
+     * @param fileName   the suggested file name for save dialogs, may be {@code null}
+     */
     public record Options(String title, String filterName, List<String> extensions, Path directory, String fileName) { }
 
+    /**
+     * The result of a file dialog.
+     *
+     * @param available {@code false} if no dialog could be shown on this system
+     * @param path      the chosen file or {@code null} if the dialog was cancelled
+     */
     public record Result(boolean available, Path path) {
         static final Result UNAVAILABLE = new Result(false, null);
         static final Result CANCELLED = new Result(true, null);
+        /**
+         * @return {@code true} if a dialog was shown but no file was chosen
+         */
         public boolean cancelled() {
             return available && path == null;
         }
@@ -34,10 +56,24 @@ public final class NativeFileDialog {
 
     private NativeFileDialog() { }
 
+    /**
+     * Shows an open dialog and blocks until it was closed.
+     *
+     * @param options the dialog options
+     * @param owner   the native window the dialog belongs to, may be {@link MemorySegment#NULL}
+     * @return the result
+     */
     public static Result open(Options options, MemorySegment owner) {
         return show(false, options, owner);
     }
 
+    /**
+     * Shows a save dialog and blocks until it was closed.
+     *
+     * @param options the dialog options
+     * @param owner   the native window the dialog belongs to, may be {@link MemorySegment#NULL}
+     * @return the result
+     */
     public static Result save(Options options, MemorySegment owner) {
         return show(true, options, owner);
     }

@@ -192,6 +192,19 @@
         "reload": "Recharger",
         "restart": "Redémarrer",
         "native": "Basculer la fenêtre native"
+      },
+      "accounts": {
+        "title": "Gestionnaire de comptes",
+        "description": "Ajoutez des comptes Microsoft, supprimez-les ou cliquez sur un compte pour l'activer.",
+        "empty": "Aucun compte connecté pour le moment.",
+        "add": "Ajouter un compte",
+        "running": "En attente de connexion...",
+        "remove": "Supprimer le compte",
+        "confirm": "Supprimer ?",
+        "active": "Actif",
+        "expired": "Expiré",
+        "expired-hint": "La connexion a expiré. Ajoutez à nouveau le compte pour le reconnecter.",
+        "failed": "La connexion a échoué."
       }
     },
     "settings": {

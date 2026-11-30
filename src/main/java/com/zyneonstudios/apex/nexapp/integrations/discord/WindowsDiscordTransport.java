@@ -6,6 +6,11 @@ import java.lang.invoke.MethodHandle;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 
+/**
+ * Connects through the named pipe of Discord using the Windows API over FFM.
+ * <p>
+ * Reads only happen when {@code PeekNamedPipe} reports data, so a waiting read never blocks a write on the same pipe.
+ */
 final class WindowsDiscordTransport implements DiscordTransport {
 
     private static final int GENERIC_READ = 0x80000000;

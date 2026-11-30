@@ -3,7 +3,6 @@ package com.zyneonstudios.apex.nexapp.window;
 import com.zyneonstudios.apex.nexapp.Main;
 import com.zyneonstudios.apex.nexapp.events.AppSetupEvent;
 import com.zyneonstudios.apex.nexapp.events.PageLoadEvent;
-import com.zyneonstudios.apex.nexapp.springboot.controllers.NotificationController;
 import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 import io.avaje.webview.Webview;
 
@@ -20,11 +19,25 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * A NEX App window showing the frontend in a native webview.
+ * <p>
+ * Every window runs its webview on its own thread. Windows are identified by an id: {@code main} for the main window,
+ * the frontend path for secondary windows (for example {@code /skineditor}). The window registers the JavaScript
+ * bindings the frontend uses for the window controls, the setup and the skin editor.
+ */
 public class WebviewWindow {
 
     private static final Map<String, WebviewWindow> windows = new ConcurrentHashMap<>();
     private static final Object setupLock = new Object();
     private static final Duration CREATE_TIMEOUT = Duration.ofSeconds(30);
+    private static final String LOADING_PAGE = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><style>"
+            + "html,body{margin:0;height:100%;overflow:hidden;background:#202020}"
+            + "body{display:flex;align-items:center;justify-content:center}"
+            + "i{width:2.5rem;height:2.5rem;box-sizing:border-box;border-radius:50%;border:.25rem solid #ffffff1a;border-top-color:#8400ff;"
+            + "opacity:0;animation:s 1s linear infinite,f .3s .15s forwards}"
+            + "@keyframes s{to{rotate:360deg}}@keyframes f{to{opacity:1}}"
+            + "</style></head><body><i></i></body></html>";
     private static volatile boolean setupDone = false;
     private static volatile Path iconFile;
 
@@ -40,10 +53,16 @@ public class WebviewWindow {
     private boolean secondary;
     private volatile boolean restart = false;
 
+    /** Creates the main window. It opens with {@link #launchWindow()}. */
     public WebviewWindow() {
         this("main");
     }
 
+    /**
+     * Creates a window. It opens with {@link #launchWindow()}.
+     *
+     * @param id {@code main} for the main window, otherwise the frontend path of the secondary window
+     */
     public WebviewWindow(String id) {
         this.id = id;
         this.secondary = !id.equals("main");
@@ -70,6 +89,11 @@ public class WebviewWindow {
         return base + (base.contains("?") ? "&" : "?") + key + "=" + value + hash;
     }
 
+    /**
+     * Opens the window on its own thread, on macOS the first window on the first thread of the process. If the local
+     * server isn't ready yet, the window opens right away with a small loading page and loads the frontend as soon as
+     * the server is ready.
+     */
     public void launchWindow() {
         String startMode = Main.getNEXApp().getStartMode().toLowerCase();
         if (startMode.equals("se") || startMode.equals("skineditor")) {
@@ -80,21 +104,22 @@ public class WebviewWindow {
             secondary = true;
             windows.put(id, this);
         }
-        Thread.ofPlatform().name("nex-window-" + id).start(this::runWindow);
+        Runnable task = this::runWindow;
+        if (!Main.runOnFirstThread(task)) Thread.ofPlatform().name("nex-window-" + id).start(task);
     }
 
     private void runWindow() {
         try {
-            this.webview = Webview.builder()
+            boolean earlyStart = !Main.isServerReady();
+            Webview.Builder builder = Webview.builder()
                     .title("NEX App")
                     .minSize(1024, 576)
                     .width(width)
                     .height(height)
                     .enableDeveloperTools(Main.isDev())
-                    .navigate(buildUrl())
                     .borderless(isBorderless, isBorderless)
-                    .transparent(true)
-                    .build();
+                    .transparent(true);
+            this.webview = earlyStart ? builder.html(LOADING_PAGE).build() : builder.navigate(buildUrl()).build();
 
             initWindowControls();
             initBindings();
@@ -109,6 +134,7 @@ public class WebviewWindow {
                 }
             });
 
+            if (earlyStart) Main.onServerReady(this::reload);
             created.complete(this.webview);
             this.webview.run();
         } catch (Throwable e) {
@@ -122,6 +148,12 @@ public class WebviewWindow {
         }
     }
 
+    /**
+     * Waits until the native window exists.
+     *
+     * @param timeout how long to wait at most
+     * @return {@code true} if the window was created in time
+     */
     public boolean awaitCreated(Duration timeout) {
         try {
             created.get(timeout.toMillis(), TimeUnit.MILLISECONDS);
@@ -134,6 +166,11 @@ public class WebviewWindow {
         }
     }
 
+    /**
+     * Sets the NEX App icon, {@code .ico} on Windows and {@code .png} everywhere else.
+     *
+     * @param webview the webview
+     */
     public static void initIcon(Webview webview) {
         try {
             Path icon = iconFile();
@@ -223,9 +260,7 @@ public class WebviewWindow {
         });
 
         this.webview.bind("update", (_) -> {
-            if (NotificationController.getUpdater() != null) {
-                Thread.ofPlatform().name("nex-update").start(() -> NotificationController.getUpdater().update());
-            }
+            Thread.ofPlatform().name("nex-update").start(() -> Main.getNEXApp().getUpdater().update());
             return null;
         });
     }
@@ -320,10 +355,20 @@ public class WebviewWindow {
         return args.replaceAll("^\\s*\\[\\s*\"?|\"?\\s*]\\s*$", "").trim();
     }
 
+    /**
+     * @param id the window id
+     * @return the open window or {@code null}
+     */
     public static WebviewWindow getWindow(String id) {
         return windows.get(id);
     }
 
+    /**
+     * Opens a secondary window or focuses it if it's already open.
+     *
+     * @param path the frontend path, also used as window id
+     * @return the window
+     */
     public static WebviewWindow openSecondary(String path) {
         WebviewWindow window = windows.get(path);
         if (window == null) {
@@ -337,6 +382,11 @@ public class WebviewWindow {
         return window;
     }
 
+    /**
+     * Opens the main window or focuses it if it's already open.
+     *
+     * @return the main window
+     */
     public static WebviewWindow openMain() {
         WebviewWindow window = windows.get("main");
         if (window == null) {
@@ -349,6 +399,7 @@ public class WebviewWindow {
         return window;
     }
 
+    /** Brings the window to the front. */
     public void focus() {
         Webview view = webview;
         if (view == null) return;
@@ -356,27 +407,38 @@ public class WebviewWindow {
         unminimize();
     }
 
+    /**
+     * @param script JavaScript to run in the page, ignored while the webview doesn't exist
+     */
     public void eval(String script) {
         Webview view = webview;
         if (view != null) view.eval(script);
     }
 
+    /**
+     * @param url the page to show, the window parameters are added automatically
+     */
     public void loadUrl(String url) {
         this.url = url;
         Webview view = webview;
         if (view != null) view.navigate(buildUrl());
     }
 
+    /** Closes the window. The application quits when the last window was closed. */
     public void close() {
         Webview view = webview;
         if (view != null) view.close();
     }
 
+    /** Loads the current page again. */
     public void reload() {
         Webview view = webview;
         if (view != null) view.navigate(buildUrl());
     }
 
+    /**
+     * Replaces the window with a new one, for example after switching between native and custom frame. The old window closes once the new one exists.
+     */
     public void restart() {
         restart = true;
         windows.remove(this.id, this);
@@ -391,14 +453,24 @@ public class WebviewWindow {
         });
     }
 
+    /**
+     * @return the window id
+     */
     public String getId() {
         return id;
     }
 
+    /**
+     * @return the current page
+     */
     public String getUrl() {
         return url;
     }
 
+    /**
+     * @param width  the width in pixels
+     * @param height the height in pixels
+     */
     public void setSize(int width, int height) {
         this.width = width;
         this.height = height;
@@ -406,47 +478,67 @@ public class WebviewWindow {
         if (view != null) view.setSize(width, height);
     }
 
+    /**
+     * @param width the width in pixels
+     */
     public void setWidth(int width) {
         setSize(width, this.height);
     }
 
+    /**
+     * @param height the height in pixels
+     */
     public void setHeight(int height) {
         setSize(this.width, height);
     }
 
+    /**
+     * @return the width in pixels
+     */
     public int getWidth() {
         return width;
     }
 
+    /**
+     * @return the height in pixels
+     */
     public int getHeight() {
         return height;
     }
 
+    /** Maximizes the window. */
     public void maximize() {
         Webview view = webview;
         if (view != null) view.maximizeWindow();
     }
 
+    /** Restores the window from the maximized state. */
     public void unmaximize() {
         Webview view = webview;
         if (view != null) view.unmaximizeWindow();
     }
 
+    /**
+     * @return {@code true} if the window is maximized
+     */
     public boolean isMaximized() {
         Webview view = webview;
         return view != null && view.isMaximized();
     }
 
+    /** Maximizes or restores the window. */
     public void toggleMaximize() {
         if (isMaximized()) unmaximize();
         else maximize();
     }
 
+    /** Minimizes the window. */
     public void minimize() {
         Webview view = webview;
         if (view != null) view.minimizeWindow();
     }
 
+    /** Restores and shows the window. */
     public void unminimize() {
         Webview view = webview;
         if (view == null) return;
@@ -455,48 +547,74 @@ public class WebviewWindow {
         view.unminimizeWindow();
     }
 
+    /**
+     * @return {@code true} if the window is minimized
+     */
     public boolean isMinimized() {
         Webview view = webview;
         return view != null && view.isMinimized();
     }
 
+    /** Minimizes or restores the window. */
     public void toggleMinimize() {
         if (isMinimized()) unminimize();
         else minimize();
     }
 
+    /** Hides the window. */
     public void hide() {
         Webview view = webview;
         if (view != null) view.hideWindow();
     }
 
+    /** Shows the window. */
     public void show() {
         unminimize();
     }
 
+    /**
+     * @return {@code true} if the window is hidden
+     */
     public boolean isHidden() {
         Webview view = webview;
         return view != null && view.isHidden();
     }
 
+    /**
+     * Hides or shows the window.
+     *
+     * @return {@code true} if the window is hidden afterwards
+     */
     public boolean toggleHidden() {
         if (isHidden()) show();
         else hide();
         return isHidden();
     }
 
+    /**
+     * @return {@code true} for every window except the main window
+     */
     public boolean isSecondary() {
         return secondary;
     }
 
+    /**
+     * @return {@code true} if the window draws its own frame
+     */
     public boolean isBorderless() {
         return isBorderless;
     }
 
+    /**
+     * @return the webview or {@code null} while it doesn't exist
+     */
     public Webview getWebview() {
         return webview;
     }
 
+    /**
+     * @param event runs whenever the window loaded a page
+     */
     public void registerPageLoadEvent(PageLoadEvent event) {
         loadEvents.put(event.uuid(), event);
     }

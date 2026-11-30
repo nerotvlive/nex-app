@@ -12,6 +12,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+/** Connects through the Unix domain socket of Discord, including the Flatpak and Snap locations. */
 final class UnixDiscordTransport implements DiscordTransport {
 
     private static final String[] ENVIRONMENT = {"XDG_RUNTIME_DIR", "TMPDIR", "TMP", "TEMP"};

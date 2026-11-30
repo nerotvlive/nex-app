@@ -1,0 +1,181 @@
+package com.zyneonstudios.apex.nexapp.auth;
+
+import com.zyneonstudios.apex.nexapp.utils.Http;
+import com.zyneonstudios.apex.nexapp.utils.Json;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
+
+import java.net.URLEncoder;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
+
+/**
+ * Signs Minecraft Java accounts in through Microsoft.
+ * <p>
+ * The flow is Microsoft OAuth (in a {@link MicrosoftLoginWindow}) → Xbox Live → XSTS → Minecraft services. It uses
+ * the same Azure application as the legacy authenticator, so refresh tokens stored by NEX App 3.0 keep working.
+ */
+public final class MicrosoftAuthenticator {
+
+    /** The Azure application id of NEX App. */
+    public static final String CLIENT_ID = "055da844-b0ca-4643-b596-2e9b59987b39";
+    /** The port of the redirect URI registered for the Azure application. */
+    public static final int REDIRECT_PORT = 48521;
+    /** The redirect URI registered for the Azure application. */
+    public static final String REDIRECT_URI = "http://localhost:" + REDIRECT_PORT;
+    /** The requested Microsoft scopes. */
+    public static final String SCOPE = "XboxLive.signin XboxLive.offline_access";
+
+    private static final String AUTHORIZE_URL = "https://login.live.com/oauth20_authorize.srf";
+    private static final String TOKEN_URL = "https://login.live.com/oauth20_token.srf";
+    private static final String XBOX_URL = "https://user.auth.xboxlive.com/user/authenticate";
+    private static final String XSTS_URL = "https://xsts.auth.xboxlive.com/xsts/authorize";
+    private static final String MINECRAFT_LOGIN_URL = "https://api.minecraftservices.com/authentication/login_with_xbox";
+    private static final String MINECRAFT_PROFILE_URL = "https://api.minecraftservices.com/minecraft/profile";
+
+    /**
+     * Opens the sign in window and signs the chosen account in. The window always offers the account selection,
+     * so further accounts can be added.
+     *
+     * @return a future with the signed in account
+     */
+    public CompletableFuture<MinecraftAccount> login() {
+        String url = AUTHORIZE_URL + "?" + form(Map.of(
+                "client_id", CLIENT_ID,
+                "response_type", "code",
+                "scope", SCOPE,
+                "redirect_uri", REDIRECT_URI,
+                "prompt", "select_account"
+        ));
+        return new MicrosoftLoginWindow(REDIRECT_PORT).open(url).thenApplyAsync(code -> {
+            try {
+                return authenticate(microsoftToken(Map.of("code", code, "grant_type", "authorization_code")));
+            } catch (AuthenticationException e) {
+                throw new RuntimeException(e);
+            }
+        }, runnable -> Thread.ofPlatform().daemon().name("nex-login").start(runnable));
+    }
+
+    /**
+     * Gets a new access token for a signed in account. Blocks on the network.
+     *
+     * @param refreshToken the Microsoft refresh token of the account
+     * @return the refreshed account with a new refresh token
+     * @throws AuthenticationException if the refresh fails, {@link AuthenticationException#isLoginRequired()} tells
+     *                                 whether the account has to sign in again
+     */
+    public MinecraftAccount refresh(String refreshToken) throws AuthenticationException {
+        if (refreshToken == null || refreshToken.isBlank()) throw new AuthenticationException("No refresh token stored", true);
+        return authenticate(microsoftToken(Map.of("refresh_token", refreshToken, "grant_type", "refresh_token")));
+    }
+
+    private MinecraftAccount authenticate(JsonNode microsoft) throws AuthenticationException {
+        String microsoftToken = microsoft.path("access_token").asString(null);
+        String refreshToken = microsoft.path("refresh_token").asString(null);
+        if (microsoftToken == null) throw new AuthenticationException("Microsoft returned no access token", false);
+
+        ObjectNode xboxRequest = Json.object();
+        xboxRequest.putObject("Properties").put("AuthMethod", "RPS").put("SiteName", "user.auth.xboxlive.com").put("RpsTicket", "d=" + microsoftToken);
+        xboxRequest.put("RelyingParty", "http://auth.xboxlive.com").put("TokenType", "JWT");
+        JsonNode xbox = postJson(XBOX_URL, xboxRequest, null);
+        String xboxToken = xbox.path("Token").asString(null);
+        String userHash = xbox.path("DisplayClaims").path("xui").path(0).path("uhs").asString(null);
+        if (xboxToken == null || userHash == null) throw new AuthenticationException("Xbox Live returned no token", false);
+
+        ObjectNode xstsRequest = Json.object();
+        ObjectNode properties = xstsRequest.putObject("Properties").put("SandboxId", "RETAIL");
+        properties.putArray("UserTokens").add(xboxToken);
+        xstsRequest.put("RelyingParty", "rp://api.minecraftservices.com/").put("TokenType", "JWT");
+        JsonNode xsts = postJson(XSTS_URL, xstsRequest, null);
+        String xstsToken = xsts.path("Token").asString(null);
+        if (xstsToken == null) throw new AuthenticationException(xstsError(xsts), false);
+
+        JsonNode minecraft = postJson(MINECRAFT_LOGIN_URL, Json.object().put("identityToken", "XBL3.0 x=" + userHash + ";" + xstsToken), null);
+        String accessToken = minecraft.path("access_token").asString(null);
+        if (accessToken == null) throw new AuthenticationException("Minecraft returned no access token", false);
+        Instant expiresAt = Instant.now().plusSeconds(minecraft.path("expires_in").asLong(86400));
+
+        JsonNode profile = getJson(MINECRAFT_PROFILE_URL, accessToken);
+        String uuid = profile.path("id").asString(null);
+        String name = profile.path("name").asString(null);
+        if (uuid == null || name == null) throw new AuthenticationException("This Microsoft account doesn't own Minecraft: Java Edition", false);
+        return new MinecraftAccount(uuid.replace("-", "").toLowerCase(), name, accessToken, expiresAt, refreshToken);
+    }
+
+    private JsonNode microsoftToken(Map<String, String> grant) throws AuthenticationException {
+        Map<String, String> parameters = new LinkedHashMap<>(grant);
+        parameters.put("client_id", CLIENT_ID);
+        parameters.put("redirect_uri", REDIRECT_URI);
+        parameters.put("scope", SCOPE);
+        HttpRequest request = Http.request(TOKEN_URL)
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .header("Accept", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(form(parameters)))
+                .build();
+        JsonNode response = send(request, "Microsoft");
+        if (response.has("error")) {
+            String error = response.path("error").asString("");
+            boolean loginRequired = error.equals("invalid_grant") || error.equals("interaction_required");
+            throw new AuthenticationException("Microsoft sign in failed: " + response.path("error_description").asString(error), loginRequired);
+        }
+        return response;
+    }
+
+    private JsonNode postJson(String url, JsonNode body, String bearer) throws AuthenticationException {
+        HttpRequest.Builder request = Http.request(url)
+                .header("Content-Type", "application/json")
+                .header("Accept", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(body.toString()));
+        if (bearer != null) request.header("Authorization", "Bearer " + bearer);
+        return send(request.build(), url);
+    }
+
+    private JsonNode getJson(String url, String bearer) throws AuthenticationException {
+        return send(Http.request(url).header("Accept", "application/json").header("Authorization", "Bearer " + bearer).GET().build(), url);
+    }
+
+    private JsonNode send(HttpRequest request, String service) throws AuthenticationException {
+        try {
+            HttpResponse<String> response = Http.client().send(request, HttpResponse.BodyHandlers.ofString());
+            JsonNode body = response.body() == null || response.body().isBlank() ? Json.object() : Json.mapper().readTree(response.body());
+            if (response.statusCode() >= 500) throw new AuthenticationException(service + " is not available (HTTP " + response.statusCode() + ")", false);
+            if (response.statusCode() == 404 && request.uri().toString().equals(MINECRAFT_PROFILE_URL)) return Json.object();
+            if (response.statusCode() >= 400 && !body.has("error") && !body.has("XErr")) {
+                throw new AuthenticationException(service + " rejected the request (HTTP " + response.statusCode() + ")", false);
+            }
+            return body;
+        } catch (AuthenticationException e) {
+            throw e;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new AuthenticationException("Interrupted while signing in", e);
+        } catch (Exception e) {
+            throw new AuthenticationException("Failed to reach " + service + ": " + e.getMessage(), e);
+        }
+    }
+
+    private static String xstsError(JsonNode xsts) {
+        long code = xsts.path("XErr").asLong(0);
+        if (code == 2148916233L) return "This Microsoft account has no Xbox profile yet, sign in on minecraft.net once";
+        if (code == 2148916235L) return "Xbox Live is not available in your country";
+        if (code == 2148916236L || code == 2148916237L) return "This account needs an adult verification on xbox.com";
+        if (code == 2148916238L) return "This child account has to be added to a family by an adult";
+        return "Xbox Live authorization failed" + (code != 0 ? " (" + code + ")" : "");
+    }
+
+    private static String encode(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20");
+    }
+
+    private static String form(Map<String, String> parameters) {
+        return parameters.entrySet().stream()
+                .map(entry -> encode(entry.getKey()) + "=" + encode(entry.getValue()))
+                .collect(Collectors.joining("&"));
+    }
+}

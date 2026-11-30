@@ -1,10 +1,10 @@
 package com.zyneonstudios.apex.nexapp.modules;
 
+import com.zyneonstudios.apex.nexapp.utils.Json;
 import com.zyneonstudios.apex.nexapp.events.module.ModuleDisableEvent;
 import com.zyneonstudios.apex.nexapp.events.module.ModuleEnableEvent;
 import com.zyneonstudios.apex.nexapp.events.module.ModuleLoadEvent;
-import com.zyneonstudios.apex.nexapp.main.NEXApp;
-import com.zyneonstudios.apex.nexapp.springboot.controllers.ApiController;
+import com.zyneonstudios.apex.nexapp.app.NEXApp;
 import tools.jackson.databind.JsonNode;
 
 import java.io.File;
@@ -89,7 +89,7 @@ public class ModuleLoader {
                 }
 
                 try (InputStream is = jarFile.getInputStream(entry)) {
-                    JsonNode rootNode = ApiController.getObjectMapper().readTree(is);
+                    JsonNode rootNode = Json.mapper().readTree(is);
                     JsonNode firstModule = rootNode.get("modules").get(0);
 
                     mainPath = firstModule.get("main").asString();

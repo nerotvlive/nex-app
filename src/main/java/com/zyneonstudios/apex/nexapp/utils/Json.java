@@ -1,0 +1,40 @@
+package com.zyneonstudios.apex.nexapp.utils;
+
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
+
+/**
+ * Central access to the Jackson {@link ObjectMapper} used by the whole application.
+ * <p>
+ * The same mapper instance is shared by the REST controllers, the storages, the webview bridges and the
+ * integrations, so every part of NEX App serializes JSON the same way.
+ */
+public final class Json {
+
+    private static final ObjectMapper MAPPER = new ObjectMapper();
+
+    private Json() {
+    }
+
+    /**
+     * @return the shared, thread-safe object mapper
+     */
+    public static ObjectMapper mapper() {
+        return MAPPER;
+    }
+
+    /**
+     * @return a new, empty JSON object
+     */
+    public static ObjectNode object() {
+        return MAPPER.createObjectNode();
+    }
+
+    /**
+     * @return a new, empty JSON array
+     */
+    public static ArrayNode array() {
+        return MAPPER.createArrayNode();
+    }
+}

@@ -192,6 +192,19 @@
         "reload": "Reload",
         "restart": "Restart",
         "native": "Toggle Native Window"
+      },
+      "accounts": {
+        "title": "Account Manager",
+        "description": "Add Microsoft accounts, remove them or click an account to make it the active one.",
+        "empty": "No account signed in yet.",
+        "add": "Add account",
+        "running": "Waiting for sign-in...",
+        "remove": "Remove account",
+        "confirm": "Remove?",
+        "active": "Active",
+        "expired": "Expired",
+        "expired-hint": "The sign-in expired. Add the account again to sign it back in.",
+        "failed": "Sign-in failed."
       }
     },
     "settings": {

@@ -4,6 +4,12 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
+/**
+ * A frame of the Discord IPC protocol: opcode and length as little endian integers, followed by JSON.
+ *
+ * @param opcode  the frame type
+ * @param payload the JSON payload
+ */
 public record DiscordFrame(DiscordOpcode opcode, byte[] payload) {
 
     static final int HEADER_SIZE = 8;

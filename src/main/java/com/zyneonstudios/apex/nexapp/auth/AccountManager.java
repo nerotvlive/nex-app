@@ -1,0 +1,325 @@
+package com.zyneonstudios.apex.nexapp.auth;
+
+import com.zyneonstudios.apex.nexapp.data.JsonStorage;
+import fr.theshark34.openlauncherlib.minecraft.AuthInfos;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+/**
+ * Manages all signed in Minecraft accounts and the active one.
+ * <p>
+ * The account list (profile id and name) and the active account are stored in the application data, the refresh
+ * tokens in the {@link CredentialStore}. Loading the accounts needs no network: access tokens are only requested
+ * when they are needed, for example by {@link #getAccessToken()}.
+ */
+public final class AccountManager {
+
+    private static final String LIST_KEY = "data.accounts.list";
+    private static final String ACTIVE_KEY = "data.accounts.active";
+
+    /** State of the last sign in started with {@link #login()}. */
+    public enum LoginState {
+        /** No sign in was started. */
+        IDLE,
+        /** The sign in window is open or the account is being signed in. */
+        RUNNING,
+        /** The last sign in succeeded. */
+        SUCCESS,
+        /** The last sign in failed or was cancelled. */
+        ERROR
+    }
+
+    /**
+     * Public information about an account, without any tokens.
+     *
+     * @param uuid          the profile id without dashes
+     * @param username      the Minecraft name
+     * @param active        {@code true} for the active account
+     * @param loginRequired {@code true} if the stored credentials are invalid and the account has to sign in again
+     */
+    public record AccountInfo(String uuid, String username, boolean active, boolean loginRequired) {
+    }
+
+    private final JsonStorage data;
+    private final CredentialStore credentials;
+    private final MicrosoftAuthenticator authenticator;
+    private final Map<String, MinecraftAccount> accounts = new LinkedHashMap<>();
+    private final Map<String, Boolean> loginRequired = new LinkedHashMap<>();
+    private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
+    private final Object refreshLock = new Object();
+    private volatile String activeUuid;
+    private volatile LoginState loginState = LoginState.IDLE;
+    private volatile String loginMessage;
+    private CompletableFuture<MinecraftAccount> runningLogin;
+
+    /**
+     * @param data          the application data the account list is stored in
+     * @param credentials   the store for the refresh tokens
+     * @param authenticator the Microsoft authenticator
+     */
+    public AccountManager(JsonStorage data, CredentialStore credentials, MicrosoftAuthenticator authenticator) {
+        this.data = data;
+        this.credentials = credentials;
+        this.authenticator = authenticator;
+    }
+
+    /**
+     * Loads the stored accounts. Reads the system secret store only when a token is needed, so this is fast and
+     * doesn't need the network.
+     */
+    public void load() {
+        synchronized (this) {
+            if (data.get(LIST_KEY) instanceof List<?> list) {
+                for (Object entry : list) {
+                    if (entry instanceof Map<?, ?> map && map.get("uuid") instanceof String uuid && map.get("username") instanceof String name && uuid.matches("[0-9a-f]{32}")) {
+                        accounts.put(uuid, MinecraftAccount.stored(uuid, name, null));
+                    }
+                }
+            }
+            String active = data.getString(ACTIVE_KEY);
+            activeUuid = active != null && accounts.containsKey(active) ? active : accounts.keySet().stream().findFirst().orElse(null);
+        }
+        notifyListeners();
+    }
+
+    /**
+     * Opens the Microsoft sign in window and adds the account. An already known account is updated. The new account
+     * becomes the active one. Only one sign in runs at a time, a second call returns the running one.
+     *
+     * @return a future with the signed in account
+     */
+    public synchronized CompletableFuture<MinecraftAccount> login() {
+        if (runningLogin != null && !runningLogin.isDone()) return runningLogin;
+        loginState = LoginState.RUNNING;
+        loginMessage = null;
+        notifyListeners();
+        runningLogin = authenticator.login().whenComplete((account, error) -> {
+            if (account != null) {
+                synchronized (this) {
+                    accounts.put(account.uuid(), account);
+                    loginRequired.remove(account.uuid());
+                    credentials.save(account.uuid(), account.refreshToken());
+                    activeUuid = account.uuid();
+                    save();
+                }
+                loginState = LoginState.SUCCESS;
+                loginMessage = account.username();
+                System.out.println("[Accounts] Signed in as " + account.username());
+            } else {
+                Throwable cause = unwrap(error);
+                loginState = LoginState.ERROR;
+                loginMessage = cause.getMessage();
+                System.err.println("[Accounts] Sign in failed: " + cause.getMessage());
+            }
+            notifyListeners();
+        });
+        return runningLogin;
+    }
+
+    /**
+     * Signs an account out and forgets its credentials. If it was the active account, the next one becomes active.
+     *
+     * @param uuid the profile id
+     * @return {@code true} if the account existed
+     */
+    public boolean logout(String uuid) {
+        String key = normalize(uuid);
+        synchronized (this) {
+            if (accounts.remove(key) == null) return false;
+            loginRequired.remove(key);
+            credentials.delete(key);
+            if (key.equals(activeUuid)) activeUuid = accounts.keySet().stream().findFirst().orElse(null);
+            save();
+        }
+        notifyListeners();
+        return true;
+    }
+
+    /**
+     * Makes an account the active one. Doesn't need the network, the access token is refreshed when it's needed.
+     *
+     * @param uuid the profile id
+     * @return {@code true} if the account exists
+     */
+    public boolean switchAccount(String uuid) {
+        String key = normalize(uuid);
+        synchronized (this) {
+            if (!accounts.containsKey(key)) return false;
+            activeUuid = key;
+            save();
+        }
+        notifyListeners();
+        return true;
+    }
+
+    /**
+     * Returns the active account with a valid access token and refreshes it if needed. Blocks on the network while
+     * refreshing, so don't call it from a UI thread.
+     *
+     * @return the active account
+     * @throws AuthenticationException if there is no active account or the refresh failed
+     */
+    public MinecraftAccount getActiveAccount() throws AuthenticationException {
+        String uuid = activeUuid;
+        if (uuid == null) throw new AuthenticationException("No account is signed in", true);
+        return getAccount(uuid);
+    }
+
+    /**
+     * Returns an account with a valid access token and refreshes it if needed. Blocks on the network while
+     * refreshing.
+     *
+     * @param uuid the profile id
+     * @return the account
+     * @throws AuthenticationException if the account is unknown or the refresh failed
+     */
+    public MinecraftAccount getAccount(String uuid) throws AuthenticationException {
+        String key = normalize(uuid);
+        synchronized (refreshLock) {
+            MinecraftAccount account;
+            synchronized (this) {
+                account = accounts.get(key);
+            }
+            if (account == null) throw new AuthenticationException("Unknown account " + uuid, true);
+            if (account.hasValidAccessToken()) return account;
+            String refreshToken = account.refreshToken() != null ? account.refreshToken() : credentials.load(key);
+            try {
+                MinecraftAccount refreshed = authenticator.refresh(refreshToken);
+                if (!refreshed.uuid().equals(key)) throw new AuthenticationException("The stored credentials belong to another account", true);
+                synchronized (this) {
+                    if (!accounts.containsKey(key)) throw new AuthenticationException("The account was signed out", true);
+                    accounts.put(key, refreshed);
+                    loginRequired.remove(key);
+                    if (!refreshed.username().equals(account.username())) save();
+                }
+                if (refreshed.refreshToken() != null && !refreshed.refreshToken().equals(refreshToken)) credentials.save(key, refreshed.refreshToken());
+                return refreshed;
+            } catch (AuthenticationException e) {
+                if (e.isLoginRequired()) {
+                    synchronized (this) {
+                        loginRequired.put(key, true);
+                    }
+                    notifyListeners();
+                }
+                throw e;
+            }
+        }
+    }
+
+    /**
+     * @return the access token of the active account, refreshed if needed, or {@code null} if there is no active
+     * account or it couldn't be refreshed
+     */
+    public String getAccessToken() {
+        try {
+            return getActiveAccount().accessToken();
+        } catch (AuthenticationException e) {
+            if (activeUuid != null) System.err.println("[Accounts] Failed to refresh the active account: " + e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * @return the launch data of the active account, refreshed if needed, or {@code null} if there is none
+     */
+    public AuthInfos getAuthInfos() {
+        try {
+            return getActiveAccount().toAuthInfos();
+        } catch (AuthenticationException e) {
+            return null;
+        }
+    }
+
+    /**
+     * Refreshes the active account in the background, so the first request that needs a token is fast.
+     */
+    public void prepareActiveAccount() {
+        if (activeUuid == null) return;
+        Thread.ofPlatform().daemon().name("nex-account-refresh").start(this::getAccessToken);
+    }
+
+    /**
+     * @return {@code true} if an account is active
+     */
+    public boolean isLoggedIn() {
+        return activeUuid != null;
+    }
+
+    /**
+     * @return information about the active account or {@code null} if there is none
+     */
+    public synchronized AccountInfo getActive() {
+        MinecraftAccount account = activeUuid == null ? null : accounts.get(activeUuid);
+        return account == null ? null : info(account);
+    }
+
+    /**
+     * @return information about all accounts, in the order they were added
+     */
+    public synchronized List<AccountInfo> getAccounts() {
+        List<AccountInfo> list = new ArrayList<>();
+        for (MinecraftAccount account : accounts.values()) list.add(info(account));
+        return list;
+    }
+
+    private AccountInfo info(MinecraftAccount account) {
+        return new AccountInfo(account.uuid(), account.username(), account.uuid().equals(activeUuid), loginRequired.getOrDefault(account.uuid(), false));
+    }
+
+    /**
+     * @return the state of the last sign in
+     */
+    public LoginState getLoginState() {
+        return loginState;
+    }
+
+    /**
+     * @return the name of the signed in account or the error of the last sign in, {@code null} while none finished
+     */
+    public String getLoginMessage() {
+        return loginMessage;
+    }
+
+    /**
+     * Registers a listener that is called whenever the accounts, the active account or the sign in state change.
+     *
+     * @param listener the listener
+     */
+    public void addListener(Runnable listener) {
+        listeners.add(listener);
+    }
+
+    private void notifyListeners() {
+        for (Runnable listener : listeners) {
+            try {
+                listener.run();
+            } catch (RuntimeException e) {
+                System.err.println("[Accounts] Listener failed: " + e.getMessage());
+            }
+        }
+    }
+
+    private void save() {
+        List<Map<String, String>> list = new ArrayList<>();
+        for (MinecraftAccount account : accounts.values()) list.add(Map.of("uuid", account.uuid(), "username", account.username()));
+        data.set(LIST_KEY, list);
+        if (activeUuid == null) data.delete(ACTIVE_KEY);
+        else data.set(ACTIVE_KEY, activeUuid);
+    }
+
+    private static String normalize(String uuid) {
+        return uuid == null ? "" : uuid.trim().replace("-", "").toLowerCase();
+    }
+
+    private static Throwable unwrap(Throwable error) {
+        Throwable cause = error;
+        while ((cause instanceof CompletionException || cause instanceof RuntimeException) && cause.getCause() != null) cause = cause.getCause();
+        return cause;
+    }
+}

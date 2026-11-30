@@ -1,6 +1,6 @@
 package com.zyneonstudios.apex.nexapp.data;
 
-import com.zyneonstudios.apex.nexapp.springboot.controllers.ApiController;
+import com.zyneonstudios.apex.nexapp.utils.Json;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
@@ -14,9 +14,16 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 
+/**
+ * A {@link EditableStorage} backed by a pretty printed JSON file.
+ * <p>
+ * The file is cached in memory and read again when it changes on disk. Changes are written to a temporary file which
+ * then replaces the original, so a crash while saving never leaves a broken file behind. A file that can't be parsed
+ * is backed up as {@code <name>.corrupted-<time>} before it is overwritten.
+ */
 public class JsonStorage implements EditableStorage {
 
-    private final ObjectMapper mapper = ApiController.getObjectMapper();
+    private final ObjectMapper mapper = Json.mapper();
     private final Object lock = new Object();
     private final File jsonFile;
     private final String path;
@@ -24,6 +31,11 @@ public class JsonStorage implements EditableStorage {
     private long loadedModified = -1;
     private long loadedSize = -1;
 
+    /**
+     * Opens a storage and creates an empty file if there is none.
+     *
+     * @param file the JSON file
+     */
     public JsonStorage(File file) {
         this.jsonFile = file.getAbsoluteFile();
         this.path = URLDecoder.decode(this.jsonFile.getAbsolutePath(), StandardCharsets.UTF_8);
@@ -38,22 +50,42 @@ public class JsonStorage implements EditableStorage {
         }
     }
 
+    /**
+     * Opens a storage and creates an empty file if there is none.
+     *
+     * @param path the path of the JSON file
+     */
     public JsonStorage(String path) {
         this(new File(path));
     }
 
+    /**
+     * @return the JSON file
+     */
     public File getJsonFile() {
         return this.jsonFile;
     }
 
+    /**
+     * @return the absolute path of the JSON file
+     */
     public String getPath() {
         return this.path;
     }
 
+    /**
+     * @return the object mapper used to read and write the file
+     */
     public ObjectMapper getObjectMapper() {
         return this.mapper;
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Objects are returned as {@link java.util.Map}, arrays as {@link java.util.List} and numbers as the smallest
+     * fitting {@link Number} type.
+     */
     @Override
     public Object get(String path) {
         synchronized (lock) {
@@ -62,6 +94,10 @@ public class JsonStorage implements EditableStorage {
         }
     }
 
+    /**
+     * @param path the key path
+     * @return a copy of the JSON node at the path or {@code null} if there is none
+     */
     public JsonNode getNode(String path) {
         synchronized (lock) {
             JsonNode node = node(path);

@@ -1,0 +1,324 @@
+package com.zyneonstudios.apex.nexapp.app;
+
+import com.zyneonstudios.apex.nexapp.Main;
+import com.zyneonstudios.apex.nexapp.app.instance.LaunchRequest;
+import com.zyneonstudios.apex.nexapp.auth.AccountManager;
+import com.zyneonstudios.apex.nexapp.auth.CredentialStore;
+import com.zyneonstudios.apex.nexapp.auth.MicrosoftAuthenticator;
+import com.zyneonstudios.apex.nexapp.data.JsonStorage;
+import com.zyneonstudios.apex.nexapp.events.AppSetupEvent;
+import com.zyneonstudios.apex.nexapp.integrations.discord.DiscordActivity;
+import com.zyneonstudios.apex.nexapp.integrations.discord.DiscordRichPresence;
+import com.zyneonstudios.apex.nexapp.modules.ModuleLoader;
+import com.zyneonstudios.apex.nexapp.server.controller.CurseforgeController;
+import com.zyneonstudios.apex.nexapp.server.controller.NotificationController;
+import com.zyneonstudios.apex.nexapp.updater.Updater;
+import com.zyneonstudios.apex.nexapp.window.SkinEditorBridge;
+import com.zyneonstudios.apex.nexapp.window.WebviewWindow;
+import fr.theshark34.openlauncherlib.minecraft.AuthInfos;
+import tools.jackson.databind.node.ObjectNode;
+
+import java.io.InputStream;
+import java.util.*;
+import java.util.concurrent.CompletableFuture;
+
+/**
+ * The running NEX App: its version, settings and data, the main window, the accounts, the updater and the
+ * integrations.
+ * <p>
+ * Created once by {@link Main} and available through {@link Main#getNEXApp()}. Everything that needs the network or
+ * slow system services is started in the background by {@link #launch()}, so the window opens as fast as possible.
+ */
+public class NEXApp {
+
+    private static final String DISCORD_ICON = "icon";
+
+    private final JsonStorage settings = new JsonStorage(Main.getAppDirectory().resolve("data").resolve("settings.json").toFile());
+    private final Map<UUID, AppSetupEvent> appSetupEvents = Collections.synchronizedMap(new LinkedHashMap<>());
+    private final Updater updater;
+
+    private volatile WebviewWindow window;
+    private boolean launched = false;
+    private String version = "0.0.0";
+    private String versionName = "Unknown";
+    private String versionType = "unstable";
+    private String versionChannel = Updater.DEFAULT_CHANNEL;
+    private String versionBuild = "0";
+    private String curseforgeToken = "";
+    private String discordAppId = null;
+    private String mode = "";
+
+    private DiscordRichPresence discordRichPresence;
+    private ModuleLoader moduleLoader;
+    private JsonStorage data;
+    private AccountManager accountManager;
+    private CompletableFuture<ObjectNode> notifications = CompletableFuture.completedFuture(null);
+
+    /**
+     * Reads the build information and the settings and prepares the main window. Doesn't touch the network.
+     */
+    public NEXApp() {
+        initResourceData();
+        initSettings();
+        updater = new Updater(versionChannel, versionBuild);
+        CurseforgeController.setApiKey(curseforgeToken);
+        registerMainWindow(new WebviewWindow());
+        initDiscord();
+    }
+
+    private void initSettings() {
+        settings.ensure("settings.application.updater.autoUpdate", true);
+        settings.ensure("settings.application.updater.channel", versionChannel);
+        settings.ensure("settings.application.updater.version", versionBuild);
+        String channel = settings.getString("settings.application.updater.channel");
+        if (channel != null && !channel.isBlank()) versionChannel = channel;
+    }
+
+    private void initDiscord() {
+        if (discordAppId == null || !discordAppId.matches("\\d+")) {
+            System.out.println("Discord rich presence disabled: No valid application id");
+            return;
+        }
+        discordRichPresence = new DiscordRichPresence(discordAppId);
+        discordRichPresence.setActivity(DiscordActivity.builder()
+                .details("Initializing...").startNow()
+                .largeImage(DISCORD_ICON, "NEX App " + versionType + " " + version + " (" + versionName + ")")
+                .build());
+        discordRichPresence.start();
+    }
+
+    private void initResourceData() {
+        try (InputStream is = getClass().getClassLoader().getResourceAsStream("bootstrap.properties")) {
+            if (is == null) return;
+            Properties properties = new Properties();
+            properties.load(is);
+            loadProperty(properties, "version").ifPresent(val -> this.version = val);
+            loadProperty(properties, "versionName").ifPresent(val -> this.versionName = val);
+            loadProperty(properties, "versionType").ifPresent(val -> this.versionType = val);
+            loadProperty(properties, "versionBuild").ifPresent(val -> this.versionBuild = val);
+            loadProperty(properties, "curseforgeToken").ifPresent(val -> this.curseforgeToken = val);
+            loadProperty(properties, "discordAppId").ifPresent(val -> this.discordAppId = val);
+        } catch (Exception e) {
+            System.err.println("Failed to read bootstrap.properties: " + e.getMessage());
+        }
+    }
+
+    private Optional<String> loadProperty(Properties properties, String key) {
+        String val = properties.getProperty(key);
+        if (val == null || val.isBlank() || val.startsWith("${") || val.startsWith("@") || val.equals("UNSET")) return Optional.empty();
+        return Optional.of(val.trim());
+    }
+
+    /**
+     * Opens the data storage, starts the background work (accounts, update check, notifications) and opens the main
+     * window. The page in the window is loaded as soon as the local server is ready.
+     *
+     * @throws IllegalStateException if NEX App was already launched
+     */
+    public synchronized void launch() {
+        if (launched) throw new IllegalStateException("NEX App already launched!");
+        launched = true;
+
+        data = new JsonStorage(Main.getAppDirectory().resolve("data").resolve("application.json").toFile());
+        accountManager = new AccountManager(data, new CredentialStore(Main.getAppDirectory().resolve("data").resolve("secrets")), new MicrosoftAuthenticator());
+        SkinEditorBridge.setAccessTokenProvider(accountManager::getAccessToken);
+        Thread.ofPlatform().daemon().name("nex-accounts").start(() -> {
+            accountManager.load();
+            accountManager.prepareActiveAccount();
+        });
+        updater.refresh();
+        notifications = CompletableFuture.supplyAsync(NotificationController::fetchNotificationsRoot, runnable -> Thread.ofPlatform().daemon().name("nex-notifications").start(runnable));
+
+        addSetupEvent(new AppSetupEvent() {
+            @Override
+            public boolean execute() {
+                try {
+                    notifications.join();
+                    moduleLoader = new ModuleLoader(NEXApp.this);
+                    moduleLoader.activateModules();
+                    if (discordRichPresence != null) discordRichPresence.setDetails("Just looking...");
+                } catch (Exception e) {
+                    System.err.println("Failed to finish the setup: " + e.getMessage());
+                }
+                return true;
+            }
+        });
+
+        window.launchWindow();
+    }
+
+    /**
+     * Handles a launch forwarded by a second NEX App process, for example a skin file opened from the file manager.
+     *
+     * @param request the forwarded launch
+     */
+    public void handleLaunchRequest(LaunchRequest request) {
+        if (request.skinEditor()) {
+            SkinEditorBridge.queueFiles(request.files());
+            WebviewWindow.openSecondary(SkinEditorBridge.WINDOW_ID);
+            SkinEditorBridge.notifyPendingFiles();
+        } else {
+            WebviewWindow.openMain();
+        }
+    }
+
+    /**
+     * Sets the window that counts as main window.
+     *
+     * @param webviewWindow the main window
+     */
+    public void registerMainWindow(WebviewWindow webviewWindow) {
+        window = webviewWindow;
+    }
+
+    /**
+     * @return the main window
+     */
+    public WebviewWindow getWindow() {
+        return window;
+    }
+
+    /**
+     * @return {@code true} after {@link #launch()} was called
+     */
+    public boolean isLaunched() {
+        return launched;
+    }
+
+    /**
+     * @return the version number, for example {@code 4.0.5}
+     */
+    public String getVersion() {
+        return version;
+    }
+
+    /**
+     * @return the build number of the running version
+     */
+    public String getVersionBuild() {
+        return versionBuild;
+    }
+
+    /**
+     * @return the update channel from the settings
+     */
+    public String getVersionChannel() {
+        return versionChannel;
+    }
+
+    /**
+     * @return the newest known build number
+     */
+    public String getVersionLatest() {
+        return updater.getLatestBuild();
+    }
+
+    /**
+     * @return {@code true} if an update can be installed
+     */
+    public boolean isUpdateAvailable() {
+        return updater.updateAvailable();
+    }
+
+    /**
+     * @return the version name, for example {@code Reditus Magnificus}
+     */
+    public String getVersionName() {
+        return versionName;
+    }
+
+    /**
+     * @return the version type, for example {@code alpha}
+     */
+    public String getVersionType() {
+        return versionType;
+    }
+
+    /**
+     * @return the updater
+     */
+    public Updater getUpdater() {
+        return updater;
+    }
+
+    /**
+     * @return a snapshot of the setup events, in the order they were added
+     */
+    public Collection<AppSetupEvent> getSetupEvents() {
+        synchronized (appSetupEvents) {
+            return List.copyOf(appSetupEvents.values());
+        }
+    }
+
+    /**
+     * Adds an event that runs once when the frontend finished the intro.
+     *
+     * @param event the event
+     */
+    public void addSetupEvent(AppSetupEvent event) {
+        appSetupEvents.put(event.uuid(), event);
+    }
+
+    /**
+     * @return the module loader, {@code null} until the setup ran
+     */
+    public ModuleLoader getModuleLoader() {
+        return moduleLoader;
+    }
+
+    /**
+     * @param mode the start mode, {@code se} opens the skin editor instead of the main window
+     */
+    public void setStartMode(String mode) {
+        this.mode = mode == null ? "" : mode;
+    }
+
+    /**
+     * @return the start mode
+     */
+    public String getStartMode() {
+        return mode;
+    }
+
+    /**
+     * @return the application data, {@code null} until {@link #launch()} was called
+     */
+    public JsonStorage getData() {
+        return data;
+    }
+
+    /**
+     * @return the settings
+     */
+    public JsonStorage getSettings() {
+        return settings;
+    }
+
+    /**
+     * @return the account manager, {@code null} until {@link #launch()} was called
+     */
+    public AccountManager getAccountManager() {
+        return accountManager;
+    }
+
+    /**
+     * @return the launch data of the active account or {@code null} if no account is signed in
+     */
+    public AuthInfos getAuthInfos() {
+        return accountManager == null ? null : accountManager.getAuthInfos();
+    }
+
+    /**
+     * @return the Discord rich presence or {@code null} if no Discord application id is configured
+     */
+    public DiscordRichPresence getDiscordRichPresence() {
+        return discordRichPresence;
+    }
+
+    /**
+     * Stops the background services. Called by {@link Main#stop(int)}.
+     */
+    public void shutdown() {
+        if (discordRichPresence != null) discordRichPresence.stop();
+    }
+}

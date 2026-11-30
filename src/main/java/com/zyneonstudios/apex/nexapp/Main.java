@@ -1,11 +1,10 @@
 package com.zyneonstudios.apex.nexapp;
 
-import com.zyneonstudios.apex.nexapp.main.InstanceManager;
-import com.zyneonstudios.apex.nexapp.main.LaunchRequest;
-import com.zyneonstudios.apex.nexapp.main.NEXApp;
+import com.zyneonstudios.apex.nexapp.app.instance.InstanceManager;
+import com.zyneonstudios.apex.nexapp.app.instance.LaunchRequest;
+import com.zyneonstudios.apex.nexapp.app.NEXApp;
 import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 import com.zyneonstudios.apex.nexapp.window.SkinEditorBridge;
-import com.zyneonstudios.apex.nexapp.window.SplashWindow;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
@@ -13,19 +12,30 @@ import java.lang.foreign.*;
 import java.lang.invoke.MethodHandle;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Duration;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
+/**
+ * Entry point of NEX App.
+ * <p>
+ * Starts the single instance lock, the local Spring server and the {@link NEXApp}. The main window and the server
+ * start at the same time: the window shows a small loading page right away and loads the frontend as soon as the
+ * server is ready.
+ * <p>
+ * On macOS the first window has to be created on the first thread of the process, which also runs the Cocoa event
+ * loop. The JVM therefore needs {@code -XstartOnFirstThread} there, everything else starts on a background thread and
+ * hands the first window over with {@link #runOnFirstThread(Runnable)}.
+ */
 @SpringBootApplication
 public class Main {
 
-    private static final Duration WINDOW_TIMEOUT = Duration.ofSeconds(30);
+    private static final CompletableFuture<Void> serverReady = new CompletableFuture<>();
+    private static final CompletableFuture<Runnable> firstThreadTask = new CompletableFuture<>();
 
     private static int port = 8274;
     private static String[] args;
     private static NEXApp nexApp;
     private static SpringApplication springApp;
-    private static SplashWindow splashWindow;
     private static String url = null;
     private static String updateMetaUrl = null;
     private static boolean dev = false;
@@ -33,6 +43,11 @@ public class Main {
     private static volatile boolean shutdown = false;
     private static String mode = "";
 
+    /**
+     * Starts NEX App or hands the launch over to an already running instance.
+     *
+     * @param args the command line arguments, for example {@code -d} for the development mode or skin files to open
+     */
     static void main(String[] args) {
         Main.args = args;
         String[] launchArgs = args.clone();
@@ -50,56 +65,92 @@ public class Main {
         }
         SkinEditorBridge.queueFiles(launchRequest.files());
         initNativeAppName();
-        splashWindow = new SplashWindow();
         if(OperatingSystem.isMacOS()) {
+            if(System.getenv("JAVA_STARTED_ON_FIRST_THREAD_" + ProcessHandle.current().pid()) == null) {
+                System.err.println("NEX App has to be started with -XstartOnFirstThread on macOS");
+            }
             Thread.ofPlatform().name("nex-startup").start(Main::start);
             try {
-                splashWindow.run();
+                firstThreadTask.join().run();
             } catch (Throwable e) {
-                System.err.println("Failed to start the macOS window loop. NEX App has to be started with -XstartOnFirstThread: " + e.getMessage());
+                System.err.println("Failed to run the macOS window loop: " + e.getMessage());
                 stop(1);
             }
             stop(0);
         } else {
-            splashWindow.show();
             start();
         }
     }
 
+    /**
+     * Starts the application, the main window and the local server.
+     */
     private static void start() {
         try {
-            springApp = new SpringApplication(Main.class);
-            springApp.setDefaultProperties(Map.of("server.port", String.valueOf(port), "server.address", "127.0.0.1"));
             nexApp = new NEXApp();
             InstanceManager.setHandler(nexApp::handleLaunchRequest);
-            springApp.run(args);
             nexApp.setStartMode(mode);
             nexApp.launch();
-            if(!nexApp.getWindow().awaitCreated(WINDOW_TIMEOUT)) {
-                System.err.println("The main window did not open in time");
-            }
+            springApp = new SpringApplication(Main.class);
+            springApp.setDefaultProperties(Map.of(
+                    "server.port", String.valueOf(port),
+                    "server.address", "127.0.0.1",
+                    "spring.main.banner-mode", "off"
+            ));
+            springApp.run(args);
+            serverReady.complete(null);
         } catch (Throwable e) {
+            serverReady.completeExceptionally(e);
             System.err.println("Failed to start NEX App: " + e.getMessage());
             e.printStackTrace();
             stop(1);
-        } finally {
-            closeSplash();
         }
     }
 
-    private static void closeSplash() {
-        SplashWindow splash = splashWindow;
-        if(splash != null) {
-            try {
-                splash.close();
-            } catch (Exception e) {
-                System.err.println("Failed to close the splash: " + e.getMessage());
-            }
+    /**
+     * Runs a task on the first thread of the process. Only the first window on macOS uses it: the task has to create
+     * the window and run the Cocoa event loop.
+     *
+     * @param task the task, usually the first window
+     * @return {@code true} if the first thread takes the task, {@code false} if it isn't macOS or the first thread
+     * already has a task, then the caller has to run it itself
+     */
+    public static boolean runOnFirstThread(Runnable task) {
+        return OperatingSystem.isMacOS() && firstThreadTask.complete(task);
+    }
+
+    /**
+     * @return {@code true} once the local server accepts requests
+     */
+    public static boolean isServerReady() {
+        return serverReady.isDone() && !serverReady.isCompletedExceptionally();
+    }
+
+    /**
+     * Blocks until the local server accepts requests or failed to start.
+     */
+    public static void awaitServer() {
+        try {
+            serverReady.join();
+        } catch (Exception ignored) {
         }
     }
 
+    /**
+     * Runs an action as soon as the local server accepts requests, immediately if it already does.
+     *
+     * @param action the action
+     */
+    public static void onServerReady(Runnable action) {
+        serverReady.thenRun(action);
+    }
+
+    /**
+     * Stops the background services and the modules and exits the process. Only the first call has an effect.
+     *
+     * @param exitCode the exit code
+     */
     public static synchronized void stop(int exitCode) {
-        closeSplash();
         if(shutdown) return;
         shutdown = true;
         if(nexApp!=null) {
@@ -123,6 +174,9 @@ public class Main {
         System.exit(exitCode);
     }
 
+    /**
+     * Reads {@code -v/--vite}, {@code -d/--dev}, {@code -se/--skineditor}, {@code -u/--url}, {@code -p/--port}, {@code -nF/--nativeFrame} and {@code -uM/--updateMeta}.
+     */
     private static void resolveArgs() {
         for(int i=0;i<args.length;i++) {
             switch (args[i]) {
@@ -155,30 +209,51 @@ public class Main {
         }
     }
 
+    /**
+     * @return the command line arguments, consumed values are replaced with empty strings
+     */
     public static String[] getArgs() {
         return args;
     }
 
+    /**
+     * @return the running application, {@code null} until it was created
+     */
     public static NEXApp getNEXApp() {
         return nexApp;
     }
 
+    /**
+     * @return the Spring application of the local server
+     */
     public static SpringApplication getSpringApp() {
         return springApp;
     }
 
+    /**
+     * @return the base URL of the frontend, the local server or the vite dev server
+     */
     public static String getBaseUrl() {
         return url;
     }
 
+    /**
+     * @param url the new base URL of the frontend
+     */
     public static void setBaseUrl(String url) {
         Main.url = url;
     }
 
+    /**
+     * @return the port of the local server
+     */
     public static int getPort() {
         return port;
     }
 
+    /**
+     * @return the data directory of NEX App for the current operating system
+     */
     public static Path getAppDirectory() {
         String home = System.getProperty("user.home");
         return switch (OperatingSystem.current()) {
@@ -188,22 +263,12 @@ public class Main {
         };
     }
 
-    /** Location of the NEX App 3.0 data, only read for the migration */
-    public static Path getLegacyDirectory() {
-        String home = System.getProperty("user.home");
-        Path base = switch (OperatingSystem.current()) {
-            case WINDOWS -> Path.of(environment("LOCALAPPDATA", home));
-            case MACOS -> Path.of(home, "Library", "Application Support");
-            default -> Path.of(home, ".local", "share");
-        };
-        return base.resolve("Zyneon").resolve("NEXUS App");
-    }
-
     private static String environment(String name, String fallback) {
         String value = System.getenv(name);
         return value != null && !value.isBlank() ? value : fallback;
     }
 
+    /** Works around WebKitGTK rendering problems on Wayland by setting the WebKit environment before GTK starts. */
     private static void initLinuxRendering() {
         if (!OperatingSystem.isLinux()) return;
         String session = System.getenv("XDG_SESSION_TYPE");
@@ -225,6 +290,7 @@ public class Main {
         }
     }
 
+    /** Sets the GLib program name, which Linux desktops use to match the window to its desktop entry. */
     private static void initNativeAppName() {
         if (OperatingSystem.isLinux()) {
             try {
@@ -247,18 +313,30 @@ public class Main {
         }
     }
 
+    /**
+     * @return the update metadata URL given with {@code -uM}, {@code null} if none was given
+     */
     public static String getUpdateMetaUrl() {
         return updateMetaUrl;
     }
 
+    /**
+     * @return {@code true} if NEX App runs in development mode ({@code -d})
+     */
     public static boolean isDev() {
         return dev;
     }
 
+    /**
+     * @param useNativeFrame {@code true} to use the window frame of the operating system for new windows
+     */
     public static void setUseNativeFrame(boolean useNativeFrame) {
         Main.nativeFrame = useNativeFrame;
     }
 
+    /**
+     * @return {@code true} if windows use the window frame of the operating system
+     */
     public static boolean useNativeFrame() {
         return nativeFrame;
     }

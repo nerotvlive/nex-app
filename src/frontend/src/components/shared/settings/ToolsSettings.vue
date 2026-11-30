@@ -4,6 +4,7 @@ import {onMounted, ref} from "vue";
 import {WindowControls, ZyneonSettings} from "../../../assets/zyneon/scripts";
 import {useI18n} from "vue-i18n";
 import CardStructured from "../desktopelements/CardStructured.vue";
+import AccountManagerCard from "./AccountManagerCard.vue";
 const { t } = useI18n();
 
 const secondarySelect = ref<HTMLSelectElement | null>(null);
@@ -25,6 +26,7 @@ onMounted(()=>{
   <div class="w-full h-full">
     <h1 class="text-2xl font-bold mb-2">{{ t("pages.tools.title") }}</h1>
     <div class="grid grid-cols-[repeat(auto-fit,minmax(550px,1fr))] gap-3">
+      <AccountManagerCard/>
       <CardStructured background="var(--zyn-ov-brighter-100)" border="1px solid var(--zyn-ov-brighter-200)">
         <template #header>
           <strong class="text-white">{{ t('pages.tools.secondary.title') }}</strong>

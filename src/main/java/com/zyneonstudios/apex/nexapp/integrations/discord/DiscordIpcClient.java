@@ -1,6 +1,6 @@
 package com.zyneonstudios.apex.nexapp.integrations.discord;
 
-import com.zyneonstudios.apex.nexapp.springboot.controllers.ApiController;
+import com.zyneonstudios.apex.nexapp.utils.Json;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
@@ -13,13 +13,18 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.*;
 
+/**
+ * A connection to the local Discord client over its IPC socket or named pipe.
+ * <p>
+ * {@link DiscordRichPresence} handles reconnecting and rate limits, use this class directly only for other commands.
+ */
 public final class DiscordIpcClient implements Closeable {
 
     private static final Duration READY_TIMEOUT = Duration.ofSeconds(10);
     private static final Duration COMMAND_TIMEOUT = Duration.ofSeconds(10);
 
     private final DiscordTransport transport;
-    private final ObjectMapper mapper = ApiController.getObjectMapper();
+    private final ObjectMapper mapper = Json.mapper();
     private final Map<String, CompletableFuture<JsonNode>> pending = new ConcurrentHashMap<>();
     private final CompletableFuture<DiscordUser> ready = new CompletableFuture<>();
     private final CompletableFuture<Void> closed = new CompletableFuture<>();
@@ -30,6 +35,13 @@ public final class DiscordIpcClient implements Closeable {
         this.reader = Thread.ofPlatform().daemon().name("nex-discord-reader").unstarted(this::readLoop);
     }
 
+    /**
+     * Connects and waits for Discord to accept the handshake.
+     *
+     * @param clientId the id of the Discord application
+     * @return the connected client
+     * @throws IOException if Discord isn't running or rejected the handshake
+     */
     public static DiscordIpcClient connect(String clientId) throws IOException {
         DiscordIpcClient client = new DiscordIpcClient(DiscordTransport.connect());
         try {
@@ -54,18 +66,31 @@ public final class DiscordIpcClient implements Closeable {
         }
     }
 
+    /**
+     * @return the user Discord reported on connect
+     */
     public DiscordUser getUser() {
         return ready.getNow(null);
     }
 
+    /**
+     * @return {@code true} while the connection is open
+     */
     public boolean isConnected() {
         return transport.isOpen() && !closed.isDone();
     }
 
+    /**
+     * @return a future that completes when the connection is closed
+     */
     public CompletableFuture<Void> onClose() {
         return closed;
     }
 
+    /**
+     * @param activity the activity, {@code null} clears it
+     * @return a future with Discord's answer
+     */
     public CompletableFuture<JsonNode> setActivity(DiscordActivity activity) {
         ObjectNode args = mapper.createObjectNode().put("pid", ProcessHandle.current().pid());
         if (activity == null) args.putNull("activity");
@@ -73,6 +98,13 @@ public final class DiscordIpcClient implements Closeable {
         return command("SET_ACTIVITY", args);
     }
 
+    /**
+     * Sends an RPC command.
+     *
+     * @param command the command, for example {@code SET_ACTIVITY}
+     * @param args    the command arguments
+     * @return a future with the {@code data} of Discord's answer, it fails after ten seconds without answer
+     */
     public CompletableFuture<JsonNode> command(String command, ObjectNode args) {
         String nonce = UUID.randomUUID().toString();
         CompletableFuture<JsonNode> future = new CompletableFuture<JsonNode>().orTimeout(COMMAND_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
@@ -141,6 +173,7 @@ public final class DiscordIpcClient implements Closeable {
         closed.complete(null);
     }
 
+    /** Closes the connection. */
     @Override
     public void close() {
         if (transport.isOpen()) {

@@ -2,15 +2,20 @@ package com.zyneonstudios.apex.nexapp.events;
 
 import java.util.UUID;
 
+/** Runs whenever a window loaded a page. {@link #url()} holds the loaded URL while the event runs. */
 public abstract class PageLoadEvent implements Event {
 
     private final UUID uuid = UUID.randomUUID();
     String url;
 
+    /** Creates an event without URL. */
     public PageLoadEvent() {
         this(null);
     }
 
+    /**
+     * @param url the initial URL
+     */
     public PageLoadEvent(String url) {
         super();
         this.url = url;

@@ -88,26 +88,44 @@ public abstract class AppModule {
         return authors.toArray(new String[0]);
     }
 
+    /**
+     * @param event runs after the module was loaded
+     */
     public final void addLoadEvent(ModuleLoadEvent event) {
         moduleLoadEvents.put(event.uuid(), event);
     }
 
+    /**
+     * @param event runs after the module was enabled
+     */
     public final void addEnableEvent(ModuleEnableEvent event) {
         moduleEnableEvents.put(event.uuid(), event);
     }
 
+    /**
+     * @param event runs after the module was disabled
+     */
     public final void addDisableEvent(ModuleDisableEvent event) {
         moduleDisableEvents.put(event.uuid(), event);
     }
 
+    /**
+     * @return the registered disable events
+     */
     public final ModuleDisableEvent[] disableEvents() {
         return moduleDisableEvents.values().toArray(new ModuleDisableEvent[0]);
     }
 
+    /**
+     * @return the registered enable events
+     */
     public final ModuleEnableEvent[] enableEvents() {
         return moduleEnableEvents.values().toArray(new ModuleEnableEvent[0]);
     }
 
+    /**
+     * @return the registered load events
+     */
     public final ModuleLoadEvent[] loadEvents() {
         return moduleLoadEvents.values().toArray(new ModuleLoadEvent[0]);
     }

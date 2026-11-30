@@ -192,6 +192,19 @@
         "reload": "Neu laden",
         "restart": "Neu starten",
         "native": "Natives Fenster umschalten"
+      },
+      "accounts": {
+        "title": "Account Manager",
+        "description": "Melde Microsoft-Accounts an, entferne sie oder wechsle per Klick den aktiven Account.",
+        "empty": "Noch kein Account angemeldet.",
+        "add": "Account hinzufügen",
+        "running": "Warte auf Anmeldung...",
+        "remove": "Account entfernen",
+        "confirm": "Entfernen?",
+        "active": "Aktiv",
+        "expired": "Abgelaufen",
+        "expired-hint": "Die Anmeldung ist abgelaufen. Füge den Account erneut hinzu, um ihn wieder anzumelden.",
+        "failed": "Die Anmeldung ist fehlgeschlagen."
       }
     },
     "settings": {
