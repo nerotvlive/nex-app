@@ -12,8 +12,8 @@ import java.lang.invoke.MethodHandle;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Collections;
 import java.util.Locale;
+import java.util.Map;
 
 @SpringBootApplication
 public class Main {
@@ -49,7 +49,7 @@ public class Main {
         initNativeAppName();
         nexApp = new NEXApp();
         InstanceManager.setHandler(nexApp::handleLaunchRequest);
-        springApp.setDefaultProperties(Collections.singletonMap("server.port", String.valueOf(port)));
+        springApp.setDefaultProperties(Map.of("server.port", String.valueOf(port), "server.address", "127.0.0.1"));
         springApp.run(args);
         nexApp.setStartMode(mode);
         nexApp.launch();
