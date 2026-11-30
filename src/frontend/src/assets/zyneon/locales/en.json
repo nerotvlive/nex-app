@@ -217,7 +217,8 @@
         "additional": "Additional settings",
         "about": "About NEX App",
         "report": "Report error",
-        "setup": "Rerun setup"
+        "setup": "Rerun setup",
+        "update": "Update available"
       }
     },
     "skineditor": {

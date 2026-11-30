@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import '../assets/zyneon/css/settings.css';
-import {getApiStatus, reportIssue, ZyneonSettings} from "../assets/zyneon/scripts";
+import {getApiStatus, reportIssue, showUpdateDialog, ZyneonSettings} from "../assets/zyneon/scripts";
 import {onMounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
@@ -81,6 +81,10 @@ onMounted(()=>{
       </template>
       <template #bottom>
         <div class="pt-2" @mousedown.stop>
+          <a v-if="isApp && getApiStatus().version.update" class="zyn-btn accent compact" :class="view === 'report' ? 'active-alt' : ''" @click="showUpdateDialog(true)">
+            <i class="bi bi-download"></i>
+            <span class="grow">{{ t("pages.settings.menu.update") }}</span>
+          </a>
           <a v-if="isApp" class="zyn-btn darker compact" :class="view === 'report' ? 'active-alt' : ''" @click="reportIssue('','')">
             <i class="bi bi-bug"></i>
             <span class="grow">{{ t("pages.settings.menu.report") }}</span>

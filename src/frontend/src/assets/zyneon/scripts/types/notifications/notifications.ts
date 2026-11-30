@@ -56,13 +56,13 @@ function withLocalWarnings(data: NotificationData): NotificationData {
     if(applicationStatus.version.build !== "web-static") {
         if(applicationStatus.version.update) {
             data.announcements.push({
-                header: t("panels.notifications.nexappUpdate.title"),
-                text: t("panels.notifications.nexappUpdate.text"),
-                footer: t("panels.notifications.nexappUpdate.footer"),
+                header: t("overlay.updater.title"),
+                text: t("overlay.updater.text"),
+                footer: "",
                 timestamp: Date.now().toString(),
                 type: "nexapp-update",
                 dismissable: false,
-                id: "update-announcement-undismissable"
+                id: "update-announcement-undismissable."+Date.now().toString()
             });
         }
 

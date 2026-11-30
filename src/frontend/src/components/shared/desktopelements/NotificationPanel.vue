@@ -5,7 +5,7 @@ import {
   dismissNotification, getApiStatus,
   hasFreshNotifications,
   type NotificationCategoryKey,
-  type NotificationItem,
+  type NotificationItem, showUpdateDialog,
   useLang,
   useNotificationData,
   visibleNotifications
@@ -113,7 +113,8 @@ const hasAnyNotifications = computed(() =>
                 <template #footer>
                   <span class="text-sm flex flex-col">
                     <span v-if="item.footer">{{ item.footer }}</span>
-                    <span class="opacity-50">{{ formatTimestamp(item.timestamp) }}</span>
+                    <span v-if="item.type !== 'nexapp-update'" class="opacity-50">{{ formatTimestamp(item.timestamp) }}</span>
+                    <button v-if="item.type === 'nexapp-update'" @click="showUpdateDialog(true)" class="zyn-btn accent compact">{{ t("overlay.updater.update") }}</button>
                   </span>
                 </template>
               </CardStructured>

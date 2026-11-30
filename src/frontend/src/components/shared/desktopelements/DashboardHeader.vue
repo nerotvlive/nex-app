@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import Card from "./Card.vue";
-import {getApiStatus, openExternal} from "../../../assets/zyneon/scripts";
+import {getApiStatus, openExternal, showUpdateDialog} from "../../../assets/zyneon/scripts";
 import Badge from "./Badge.vue";
 import InputBar from "./InputBar.vue";
 import {useI18n} from "vue-i18n";
@@ -64,19 +64,26 @@ const props = withDefaults(
 
             <div class="w-full">
               <slot name="bottom-left">
-                <div class="flex gap-2 mt-8 text-md xl:text-lg">
-                  <button @click="openExternal('https://www.zyneonapex.com');" class="zyn-btn compact glass">
-                    <i class="bi bi-globe mr-1 hidden lg:inline"></i>
-                    {{ t('pages.dashboard.header.website') }}
+                <div class="flex flex-col">
+                  <br>
+                  <button v-if="getApiStatus().version.update" @click="showUpdateDialog(true);" class="absolute zyn-btn compact accent w-fit m-0 bottom-13">
+                    <i class="bi bi-download mr-1 hidden lg:inline"></i>
+                    {{ t("pages.settings.menu.update") }}
                   </button>
-                  <button @click="openExternal('https://discord.com/invite/Q2AEWfesZW');" class="zyn-btn compact glass">
-                    <i class="bi bi-discord mr-1 hidden lg:inline"></i>
-                    {{ t('pages.dashboard.header.discord') }}
-                  </button>
-                  <button @click="openExternal('https://github.com/nerotvlive/nex-app');" class="zyn-btn compact glass">
-                    <i class="bi bi-github mr-1 hidden lg:inline"></i>
-                    {{ t('pages.dashboard.header.github') }}
-                  </button>
+                  <div class="flex gap-2 mt-8 text-md xl:text-lg">
+                    <button @click="openExternal('https://www.zyneonapex.com');" class="zyn-btn compact glass">
+                      <i class="bi bi-globe mr-1 hidden lg:inline"></i>
+                      {{ t('pages.dashboard.header.website') }}
+                    </button>
+                    <button @click="openExternal('https://discord.com/invite/Q2AEWfesZW');" class="zyn-btn compact glass">
+                      <i class="bi bi-discord mr-1 hidden lg:inline"></i>
+                      {{ t('pages.dashboard.header.discord') }}
+                    </button>
+                    <button @click="openExternal('https://github.com/nerotvlive/nex-app');" class="zyn-btn compact glass">
+                      <i class="bi bi-github mr-1 hidden lg:inline"></i>
+                      {{ t('pages.dashboard.header.github') }}
+                    </button>
+                  </div>
                 </div>
               </slot>
             </div>
