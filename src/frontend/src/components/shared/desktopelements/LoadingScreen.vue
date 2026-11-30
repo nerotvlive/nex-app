@@ -41,7 +41,7 @@ const finishIntro = () => {
 };
 
 onMounted(() => {
-  if(!localStorage.getItem("nexapp.neo.settings.setup.finished")||localStorage.getItem("nexapp.neo.settings.setup.finished")!=="true") {
+  if(!setup && localStorage.getItem("nexapp.neo.settings.setup.finished") !== "true") {
     window.location.href = "/"
   } else {
     window.finishIntro = finishIntro;

@@ -16,10 +16,12 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class WebviewWindow {
 
     private static final Map<String,WebviewWindow> windows = new ConcurrentHashMap<>();
+    private static final AtomicBoolean setupDone = new AtomicBoolean(false);
 
     private Webview webview = null;
     private final HashMap<UUID, PageLoadEvent> loadEvents = new HashMap<>();
@@ -291,6 +293,10 @@ public class WebviewWindow {
         });
 
         this.webview.bind("setup", (_) -> {
+            if(setupDone.get()) {
+                webview.eval("finishIntro();");
+                return null;
+            }
             boolean success = true;
             for(AppSetupEvent event : Main.getNEXApp().getSetupEvents()) {
                 if(!event.execute()) {
@@ -299,6 +305,7 @@ public class WebviewWindow {
                 }
             }
             if(success) {
+                setupDone.set(true);
                 webview.eval("finishIntro();");
             } else {
                 Main.stop(-1);

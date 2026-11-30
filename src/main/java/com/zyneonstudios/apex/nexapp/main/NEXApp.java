@@ -159,8 +159,10 @@ public class NEXApp {
                 @Override
                 public boolean execute() {
                     try {
+                        System.out.println("Start notification controller...");
                         NotificationController.fetchNotificationsRoot();
 
+                        System.out.println("Start module loader...");
                         moduleLoader = new ModuleLoader(Main.getNEXApp());
                         moduleLoader.activateModules();
                     } catch (Exception e) {

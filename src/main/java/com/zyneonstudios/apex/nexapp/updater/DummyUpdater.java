@@ -14,7 +14,7 @@ public class DummyUpdater extends NEXUpdater {
 
     @Override
     public boolean updateAvailable() {
-        return true;
+        return false;
     }
 
     @Override

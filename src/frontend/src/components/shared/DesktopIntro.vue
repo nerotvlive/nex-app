@@ -8,18 +8,18 @@ const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 let timer: ReturnType<typeof setTimeout> | null = null;
-let finished = false;
+let introFinished = false;
 
 
 const handleKeyDown = (event: KeyboardEvent) => {
   if (event.key === "Escape") {
-    if (!finished) {
-      finished = true;
+    if(!introFinished) {
+      introFinished = true;
       router.push({
         path: '/loader',
         query: {
           ...route.query,
-          setup: "true"
+          setup: localStorage.getItem("nexapp.neo.settings.setup.finished") === "true" ? "false" : "true"
         }
       });
     }
@@ -44,8 +44,8 @@ const finishIntro = () => {
 
 onMounted(() => {
   if(getApiStatus().version.build==="web-static") {
-    if (!finished) {
-      finished = true;
+    if (!introFinished) {
+      introFinished = true;
       router.push({
         path: '/loader',
         query: {
@@ -58,17 +58,20 @@ onMounted(() => {
     window.addEventListener("keydown", handleKeyDown);
     window.finishIntro = finishIntro;
     timer = setTimeout(() => {
-      finished = true;
-      if (!window.setup) {
-        finishIntro();
-      } else {
-        window.setup();
+      if(!introFinished) {
+        introFinished = true;
+        if (!window.setup) {
+          finishIntro();
+        } else {
+          window.setup();
+        }
       }
     }, 10000);
   }
 });
 
 onUnmounted(() => {
+  window.removeEventListener("keydown", handleKeyDown);
   delete window.finishIntro;
   if (timer) {
     clearTimeout(timer);
@@ -79,7 +82,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="main" @mousedown="WindowControls.startDrag()">
+  <div v-if="!introFinished" class="main" @mousedown="WindowControls.startDrag()">
     <div class="northern-aurora absolute inset-0 z-0 pointer-events-none" />
     <div class="z-1 overflow-hidden overflow-y-auto w-full intro" id="intro">
       <h1 class="text-6xl font-mono absolute text-white welcome">{{ t("pages.start.intro.welcome") }}</h1>
@@ -151,6 +154,10 @@ onUnmounted(() => {
         animation: intro_rotate 1s linear infinite;
       }
     }
+  }
+
+  .intro.hidden {
+    display: none !important;
   }
 
   .intro.finish {

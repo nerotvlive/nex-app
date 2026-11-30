@@ -136,7 +136,7 @@
         </div>
       </template>
     </DesktopTitlebar>
-    <UpdateScreen/>
+    <UpdateScreen v-if="withNavigation"/>
     <DesktopRootView class="zyneon-desktop-view">
       <template #left>
        <DesktopSideMenu id="navigation" class="desktop-side-menu flex-col" :class="{'rounded-border': withTitlebar,'hidden': !withNavigation}">
