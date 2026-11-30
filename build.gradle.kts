@@ -290,9 +290,11 @@ val installerTasks = listOf("exe").map { type ->
         onlyIf { isWindows }
         dependsOn("buildWindowsBinary")
         dependsOn("signWindowsBinary")
+        val resourceDir = file("files/Windows")
+        val resources = if (resourceDir.isDirectory) arrayOf("--resource-dir", resourceDir.absolutePath) else emptyArray<String>()
         jpackageInstaller(
             type, windowsDir, appName, windowsDir.map { it.dir("installers") },
-            "--resource-dir", file("files/Windows").absolutePath,
+            *resources,
             "--icon", file("src/main/resources/setup.ico").absolutePath,
             "--win-shortcut",
             "--win-menu",
@@ -347,7 +349,7 @@ tasks.register<Exec>("buildMacBinary") {
     description = "Builds the native macOS app bundle (.app) using jpackage"
     onlyIf { isMacOS }
     val icon = file("src/main/resources/icon.icns")
-    val iconArgs = if (icon.exists()) arrayOf("--icon", icon.absolutePath) else emptyArray()
+    val iconArgs = if (icon.exists()) arrayOf("--icon", icon.absolutePath) else emptyArray<String>()
     jpackageAppImage(
         macosDir,
         "--mac-package-identifier", appId,
