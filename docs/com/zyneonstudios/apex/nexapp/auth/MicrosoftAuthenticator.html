@@ -59,7 +59,6 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
 <li><a href="#field-detail" tabindex="0">Field Details</a>
 <ol class="toc-list">
-<li><a href="#CLIENT_ID" tabindex="0">CLIENT_ID</a></li>
 <li><a href="#REDIRECT_PORT" tabindex="0">REDIRECT_PORT</a></li>
 <li><a href="#REDIRECT_URI" tabindex="0">REDIRECT_URI</a></li>
 <li><a href="#SCOPE" tabindex="0">SCOPE</a></li>
@@ -67,11 +66,12 @@ loadScripts(document, 'script');</script>
 </li>
 <li><a href="#constructor-detail" tabindex="0">Constructor Details</a>
 <ol class="toc-list">
-<li><a href="#%3Cinit%3E()" tabindex="0">MicrosoftAuthenticator()</a></li>
+<li><a href="#%3Cinit%3E(java.lang.String)" tabindex="0">MicrosoftAuthenticator(String)</a></li>
 </ol>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
+<li><a href="#isConfigured()" tabindex="0">isConfigured()</a></li>
 <li><a href="#login()" tabindex="0">login()</a></li>
 <li><a href="#refresh(java.lang.String)" tabindex="0">refresh(String)</a></li>
 </ol>
@@ -93,8 +93,10 @@ loadScripts(document, 'script');</script>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
 <div class="block">Signs Minecraft Java accounts in through Microsoft.
 <p>
-The flow is Microsoft OAuth (in a <code>MicrosoftLoginWindow</code>) → Xbox Live → XSTS → Minecraft services. It uses
-the same Azure application as the legacy authenticator, so refresh tokens stored by NEX App 3.0 keep working.</div>
+The flow is Microsoft OAuth (in a <code>MicrosoftLoginWindow</code>) → Xbox Live → XSTS → Minecraft services.
+<p>
+The id of the Azure application is set at build time with the Gradle property <code>nexapp.microsoft.clientid</code> and
+read from <code>bootstrap.properties</code>. Without it signing in fails with a clear error.</div>
 </div>
 </section>
 <section class="summary">
@@ -108,24 +110,19 @@ the same Azure application as the legacy authenticator, so refresh tokens stored
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Field</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color"><code><a href="#CLIENT_ID" class="member-name-link">CLIENT_ID</a></code></div>
+<div class="col-first even-row-color"><code>static final int</code></div>
+<div class="col-second even-row-color"><code><a href="#REDIRECT_PORT" class="member-name-link">REDIRECT_PORT</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">The Azure application id of NEX App.</div>
-</div>
-<div class="col-first odd-row-color"><code>static final int</code></div>
-<div class="col-second odd-row-color"><code><a href="#REDIRECT_PORT" class="member-name-link">REDIRECT_PORT</a></code></div>
-<div class="col-last odd-row-color">
 <div class="block">The port of the redirect URI registered for the Azure application.</div>
 </div>
-<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color"><code><a href="#REDIRECT_URI" class="member-name-link">REDIRECT_URI</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#REDIRECT_URI" class="member-name-link">REDIRECT_URI</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">The redirect URI registered for the Azure application.</div>
 </div>
-<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#SCOPE" class="member-name-link">SCOPE</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#SCOPE" class="member-name-link">SCOPE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">The requested Microsoft scopes.</div>
 </div>
 </div>
@@ -139,7 +136,7 @@ the same Azure application as the legacy authenticator, so refresh tokens stored
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
-<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E()" class="member-name-link">MicrosoftAuthenticator</a>()</code></div>
+<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.lang.String)" class="member-name-link">MicrosoftAuthenticator</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;clientId)</code></div>
 <div class="col-last even-row-color">&nbsp;</div>
 </div>
 </section>
@@ -155,14 +152,17 @@ the same Azure application as the legacy authenticator, so refresh tokens stored
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CompletableFuture.html" title="class or interface in java.util.concurrent" class="external-link">CompletableFuture</a><wbr>&lt;<a href="MinecraftAccount.html" title="class in com.zyneonstudios.apex.nexapp.auth">MinecraftAccount</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#login()" class="member-name-link">login</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isConfigured()" class="member-name-link">isConfigured</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CompletableFuture.html" title="class or interface in java.util.concurrent" class="external-link">CompletableFuture</a><wbr>&lt;<a href="MinecraftAccount.html" title="class in com.zyneonstudios.apex.nexapp.auth">MinecraftAccount</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#login()" class="member-name-link">login</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Opens the sign in window and signs the chosen account in.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="MinecraftAccount.html" title="class in com.zyneonstudios.apex.nexapp.auth">MinecraftAccount</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#refresh(java.lang.String)" class="member-name-link">refresh</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;refreshToken)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="MinecraftAccount.html" title="class in com.zyneonstudios.apex.nexapp.auth">MinecraftAccount</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#refresh(java.lang.String)" class="member-name-link">refresh</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;refreshToken)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Gets a new access token for a signed in account.</div>
 </div>
 </div>
@@ -182,23 +182,6 @@ the same Azure application as the legacy authenticator, so refresh tokens stored
 <section class="field-details" id="field-detail">
 <h2>Field Details</h2>
 <ul class="member-list">
-<li>
-<section class="detail" id="CLIENT_ID">
-<h3>CLIENT_ID</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">CLIENT_ID</span></div>
-<div class="block">The Azure application id of NEX App.</div>
-<dl class="notes">
-<dt>See Also:</dt>
-<dd>
-<ul class="tag-list">
-<li><a href="../../../../../constant-values.html#com.zyneonstudios.apex.nexapp.auth.MicrosoftAuthenticator.CLIENT_ID">Constant Field Values</a></li>
-</ul>
-</dd>
-</dl>
-</div>
-</section>
-</li>
 <li>
 <section class="detail" id="REDIRECT_PORT">
 <h3>REDIRECT_PORT</h3>
@@ -259,10 +242,14 @@ the same Azure application as the legacy authenticator, so refresh tokens stored
 <h2>Constructor Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="&lt;init&gt;()">
+<section class="detail" id="&lt;init&gt;(java.lang.String)">
 <h3>MicrosoftAuthenticator</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">MicrosoftAuthenticator</span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">MicrosoftAuthenticator</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;clientId)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>clientId</code> - the id of the Azure application, <code>null</code> or an invalid id disables signing in</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -274,6 +261,18 @@ the same Azure application as the legacy authenticator, so refresh tokens stored
 <section class="method-details" id="method-detail">
 <h2>Method Details</h2>
 <ul class="member-list">
+<li>
+<section class="detail" id="isConfigured()">
+<h3>isConfigured</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isConfigured</span>()</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd><code>true</code> if an application id is configured, so accounts can sign in</dd>
+</dl>
+</div>
+</section>
+</li>
 <li>
 <section class="detail" id="login()">
 <h3>login</h3>
