@@ -138,7 +138,7 @@ jobs:
       matrix:
         include:
           - { name: Windows x64, id: windows-x64, runner: windows-latest, jdk: temurin }
-          - { name: Windows arm64, id: windows-arm64, runner: windows-11-arm, jdk: zulu }
+          - { name: Windows arm64, id: windows-arm64, runner: windows-11-arm, jdk: microsoft }
     runs-on: ${{ matrix.runner }}
     defaults:
       run:

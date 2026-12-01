@@ -306,7 +306,10 @@ public class Main {
         }
     }
 
-    /** Sets the GLib program name, which Linux desktops use to match the window to its desktop entry. */
+    /**
+     * Sets the GLib program name, which Linux desktops use as the application id to match the window to its desktop
+     * entry. Inside a Flatpak this is the Flatpak id, otherwise {@code nex-app}.
+     */
     private static void initNativeAppName() {
         if (OperatingSystem.isLinux()) {
             try {
@@ -319,7 +322,7 @@ public class Main {
                             FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
                     );
                     try (Arena arena = Arena.ofConfined()) {
-                        MemorySegment cString = arena.allocateFrom("nex-app");
+                        MemorySegment cString = arena.allocateFrom(linuxApplicationId());
                         gSetPrgname.invokeExact(cString);
                     }
                 }
@@ -327,6 +330,11 @@ public class Main {
                 LOGGER.warn("Failed to initialize app name: " + e.getMessage());
             }
         }
+    }
+
+    private static String linuxApplicationId() {
+        String flatpakId = System.getenv("FLATPAK_ID");
+        return flatpakId != null && !flatpakId.isBlank() ? flatpakId : "nex-app";
     }
 
     /**

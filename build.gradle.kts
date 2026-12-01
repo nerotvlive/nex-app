@@ -416,10 +416,36 @@ tasks.register<Exec>("buildLinuxBinary") {
     jpackageAppImage(linuxDir, "--icon", linuxIcon.absolutePath)
 }
 
+val linuxResources = layout.buildDirectory.dir("linux/resources")
+
+val prepareLinuxResources = tasks.register("prepareLinuxResources") {
+    description = "Writes the jpackage desktop entry template, which links the window to the menu entry and its icon"
+    group = "distribution"
+    onlyIf { isLinux }
+    outputs.dir(linuxResources)
+    doLast {
+        val dir = linuxResources.get().asFile.apply { mkdirs() }
+        dir.resolve("$appName.desktop").writeText(
+            """
+            [Desktop Entry]
+            Name=APPLICATION_NAME
+            Comment=APPLICATION_DESCRIPTION
+            Exec=APPLICATION_LAUNCHER %F
+            Icon=APPLICATION_ICON
+            Terminal=false
+            Type=Application
+            Categories=DEPLOY_BUNDLE_CATEGORY
+            StartupWMClass=$appPackage
+            DESKTOP_MIMES
+            """.trimIndent() + "\n"
+        )
+    }
+}
+
 tasks.register<Exec>("buildLinuxDeb") {
     description = "Builds a .deb package using jpackage (needs dpkg-deb and fakeroot)"
     onlyIf { isLinux && commandAvailable("dpkg-deb") }
-    dependsOn("buildLinuxBinary")
+    dependsOn("buildLinuxBinary", prepareLinuxResources)
     jpackageInstaller(
         "deb", linuxDir, appName, linuxInstallers,
         "--linux-package-name", appPackage,
@@ -427,7 +453,8 @@ tasks.register<Exec>("buildLinuxDeb") {
         "--linux-menu-group", "Game",
         "--linux-app-category", "games",
         "--linux-package-deps", "libgtk-4-1, libwebkitgtk-6.0-4, libsecret-1-0",
-        "--icon", linuxIcon.absolutePath
+        "--icon", linuxIcon.absolutePath,
+        "--resource-dir", linuxResources.get().asFile.absolutePath
     )
 }
 
@@ -467,6 +494,11 @@ val prepareLinuxAppImage = tasks.register<Sync>("prepareLinuxAppImage") {
     dependsOn("buildLinuxBinary")
     from(linuxDir.map { it.dir(appName) })
     from(linuxIcon) { rename { "$appPackage.png" } }
+    from(linuxIcon) { rename { ".DirIcon" } }
+    from(linuxIcon) {
+        into("usr/share/icons/hicolor/256x256/apps")
+        rename { "$appPackage.png" }
+    }
     into(appImageDir)
     doLast {
         val dir = appImageDir.get().asFile
@@ -549,7 +581,7 @@ tasks.register<Exec>("buildLinuxFlatpak") {
     val bundle = linuxInstallers.get().file("$linuxArchive.flatpak").asFile.absolutePath
     commandLine(
         "sh", "-c",
-        "${commandPath("flatpak-builder")} --user --install-deps-from=flathub --force-clean --repo=repo build $appId.yml && flatpak build-bundle repo '$bundle' $appId"
+        "${commandPath("flatpak-builder")} --user --install-deps-from=flathub --force-clean --repo=repo build $appId.yml && flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo repo '$bundle' $appId"
     )
 }
 
