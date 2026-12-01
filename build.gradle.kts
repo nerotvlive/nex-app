@@ -122,6 +122,12 @@ tasks.jar {
     enabled = false
 }
 
+tasks.bootJar {
+    manifest {
+        attributes("Enable-Native-Access" to "ALL-UNNAMED")
+    }
+}
+
 tasks.processResources {
     dependsOn(buildFrontend)
     into("static") { from(frontendDir.resolve("dist")) }
@@ -728,5 +734,36 @@ tasks.register("collectRelease") {
             """.trimMargin() + "\n"
         )
         entries.forEach { logger.lifecycle(it.trim()) }
+    }
+}
+
+tasks.register("collectReleaseJar") {
+    group = "distribution"
+    description = "Copies the platform independent jar into build/release with its release name and writes a manifest"
+    dependsOn(tasks.bootJar)
+    mustRunAfter("collectRelease")
+    val bootJarFile = tasks.bootJar.flatMap { it.archiveFile }
+    doLast {
+        val target = releaseDir.get().asFile.apply { mkdirs() }
+        val name = "NEX-App-$appVersion.jar"
+        val copy = bootJarFile.get().asFile.copyTo(target.resolve(name), overwrite = true)
+        val sha256 = MessageDigest.getInstance("SHA-256")
+            .digest(copy.readBytes()).joinToString("") { byte -> "%02x".format(byte) }
+        target.resolve("NEX-App-$appVersion-jar.json").writeText(
+            """
+            |{
+            |  "name": "$appName",
+            |  "version": "$appVersion",
+            |  "build": "$buildNumber",
+            |  "os": "any",
+            |  "arch": "any",
+            |  "updaterArch": "",
+            |  "files": [
+            |    {"type": "jar", "name": "$name", "size": ${copy.length()}, "sha256": "$sha256"}
+            |  ]
+            |}
+            """.trimMargin() + "\n"
+        )
+        logger.lifecycle("$name $sha256")
     }
 }

@@ -65,7 +65,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: Linux x64, id: linux-x64, os: linux, runner: ubuntu-24.04 }
+          - { name: Linux x64, id: linux-x64, os: linux, runner: ubuntu-24.04, jar: true }
           - { name: Linux arm64, id: linux-arm64, os: linux, runner: ubuntu-24.04-arm }
           - { name: macOS arm64, id: macos-arm64, os: macos, runner: macos-15 }
           - { name: macOS x64, id: macos-x64, os: macos, runner: macos-15-intel }
@@ -121,7 +121,7 @@ jobs:
         run: ./gradlew buildLinuxFlatpak -Pnexapp.build="$BUILD_NUMBER" $TOOL_ARGS --stacktrace
 
       - name: Collect the release files
-        run: ./gradlew collectRelease -Pnexapp.build="$BUILD_NUMBER"
+        run: ./gradlew collectRelease ${{ matrix.jar && 'collectReleaseJar' || '' }} -Pnexapp.build="$BUILD_NUMBER"
 
       - uses: actions/upload-artifact@v7
         with:
@@ -242,7 +242,7 @@ jobs:
           import glob, json, os, sys
 
           version, build, tag, repository = (os.environ[key] for key in ("VERSION", "BUILD_NUMBER", "TAG", "REPOSITORY"))
-          platforms, downloads, sums = [], {}, []
+          platforms, downloads, sums, jar = [], {}, [], None
           for path in sorted(glob.glob("dist/*.json")):
               with open(path) as file:
                   manifest = json.load(file)
@@ -253,17 +253,25 @@ jobs:
                   if not os.path.isfile(os.path.join("dist", entry["name"])):
                       sys.exit(f"::error::{entry['name']} is listed but missing")
                   entry["url"] = f"https://github.com/{repository}/releases/download/{tag}/{entry['name']}"
-                  downloads[f"{entry['type']}-{manifest['updaterArch']}"] = entry["url"]
+                  key = f"{entry['type']}-{manifest['updaterArch']}" if manifest["updaterArch"] else entry["type"]
+                  downloads[key] = entry["url"]
                   sums.append(f"{entry['sha256']}  {entry['name']}")
-              platforms.append({"os": manifest["os"], "arch": manifest["arch"], "files": manifest["files"]})
+              if manifest["os"] == "any":
+                  jar = manifest["files"]
+              else:
+                  platforms.append({"os": manifest["os"], "arch": manifest["arch"], "files": manifest["files"]})
           if not platforms:
               sys.exit("::error::No platform was built")
+          if jar is None:
+              if os.environ.get("DRAFT") != "true":
+                  sys.exit("::error::The jar was not built, a published release needs it")
+              print("::warning::The jar was not built, the draft is incomplete")
           if len(platforms) != 6:
               if os.environ.get("DRAFT") != "true":
                   sys.exit(f"::error::Only {len(platforms)} of 6 platforms were built, a published release needs all of them")
               print(f"::warning::Only {len(platforms)} of 6 platforms were built, the draft is incomplete")
           with open("dist/release.json", "w") as file:
-              json.dump({"name": "NEX App", "version": version, "build": build, "tag": tag, "platforms": platforms}, file, indent=2)
+              json.dump({"name": "NEX App", "version": version, "build": build, "tag": tag, "platforms": platforms, "jar": jar or []}, file, indent=2)
           with open("dist/updater-entry.json", "w") as file:
               json.dump({build: dict(sorted(downloads.items()))}, file, indent=2)
           with open("dist/SHA256SUMS.txt", "w") as file:
