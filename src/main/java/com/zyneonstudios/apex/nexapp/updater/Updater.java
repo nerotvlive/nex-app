@@ -29,7 +29,7 @@ public final class Updater {
     private static final Logger LOGGER = Logger.get("Updater");
 
     /** Location of the update metadata. */
-    public static final String METADATA_URL = "https://zyneonapex.github.io/nex-repository/data/application/updater.json";
+    public static final String METADATA_URL = Main.getUpdateMetaUrl();
     /** How long fetched metadata is reused, in milliseconds. */
     public static final long CACHE_TIME = 5 * 60 * 1000;
     /** The channel used when the configured one doesn't exist. */

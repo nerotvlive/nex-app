@@ -42,7 +42,7 @@ public class Main {
     private static NEXApp nexApp;
     private static SpringApplication springApp;
     private static String url = null;
-    private static String updateMetaUrl = null;
+    private static String updateMetaUrl = "https://zyneonapex.github.io/nex-repository/data/application/updater.json";
     private static boolean dev = false;
     private static boolean nativeFrame = false;
     private static volatile boolean shutdown = false;
@@ -342,7 +342,7 @@ public class Main {
     }
 
     /**
-     * @return the update metadata URL given with {@code -uM}, {@code null} if none was given
+     * @return the update metadata URL given with {@code -uM}
      */
     public static String getUpdateMetaUrl() {
         return updateMetaUrl;

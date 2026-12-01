@@ -105,7 +105,11 @@ public class NEXApp {
             loadProperty(properties, "versionType").ifPresent(val -> this.versionType = val);
             loadProperty(properties, "versionBuild").ifPresent(val -> this.versionBuild = val);
             loadProperty(properties, "curseforgeToken").ifPresent(val -> this.curseforgeToken = val);
-            loadProperty(properties, "discordAppId").ifPresent(val -> this.discordAppId = val);
+            if(Main.isDev()) {
+                loadProperty(properties, "discordAppDevId").ifPresent(val -> this.discordAppId = val);
+            } else {
+                loadProperty(properties, "discordAppId").ifPresent(val -> this.discordAppId = val);
+            }
             loadProperty(properties, "microsoftClientId").ifPresent(val -> this.microsoftClientId = val);
         } catch (Exception e) {
             LOGGER.error("Failed to read bootstrap.properties: " + e.getMessage());

@@ -242,11 +242,12 @@ jobs:
           import glob, json, os, sys
 
           version, build, tag, repository = (os.environ[key] for key in ("VERSION", "BUILD_NUMBER", "TAG", "REPOSITORY"))
-          platforms, downloads, sums, jar = [], {}, [], None
+          platforms, downloads, sums, jar, types = [], {}, [], None, set()
           for path in sorted(glob.glob("dist/*.json")):
               with open(path) as file:
                   manifest = json.load(file)
               os.remove(path)
+              types.add(manifest.get("type", ""))
               if manifest["version"] != version or manifest["build"] != build:
                   sys.exit(f"::error::{os.path.basename(path)} was built as {manifest['version']} build {manifest['build']}, expected {version} build {build}")
               for entry in manifest["files"]:
@@ -262,6 +263,9 @@ jobs:
                   platforms.append({"os": manifest["os"], "arch": manifest["arch"], "files": manifest["files"]})
           if not platforms:
               sys.exit("::error::No platform was built")
+          if len(types) != 1 or "" in types:
+              sys.exit(f"::error::The builds disagree on the release type: {sorted(types)}")
+          release_type = types.pop()
           if jar is None:
               if os.environ.get("DRAFT") != "true":
                   sys.exit("::error::The jar was not built, a published release needs it")
@@ -271,9 +275,9 @@ jobs:
                   sys.exit(f"::error::Only {len(platforms)} of 6 platforms were built, a published release needs all of them")
               print(f"::warning::Only {len(platforms)} of 6 platforms were built, the draft is incomplete")
           with open("dist/release.json", "w") as file:
-              json.dump({"name": "NEX App", "version": version, "build": build, "tag": tag, "platforms": platforms, "jar": jar or []}, file, indent=2)
+              json.dump({"name": "NEX App", "version": version, "type": release_type, "build": build, "tag": tag, "platforms": platforms, "jar": jar or []}, file, indent=2)
           with open("dist/updater-entry.json", "w") as file:
-              json.dump({build: dict(sorted(downloads.items()))}, file, indent=2)
+              json.dump({build: {"number": version, "type": release_type, **dict(sorted(downloads.items()))}}, file, indent=2)
           with open("dist/SHA256SUMS.txt", "w") as file:
               file.write("\n".join(sorted(sums)) + "\n")
           PY

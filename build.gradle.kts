@@ -12,7 +12,7 @@ plugins {
 }
 
 group = "com.zyneonstudios.apex"
-version = "4.0.6"
+version = "4.0.7"
 
 java {
     toolchain {
@@ -29,6 +29,7 @@ val certFile = file("cert.pfx")
 val certPassword = providers.gradleProperty("sign.cert.password").orElse("UNSET").get()
 val curseforgeToken = providers.gradleProperty("curseforge.token").orElse("UNSET").get()
 val discordAppId = providers.gradleProperty("nexapp.discord.appid").orElse("UNSET").get()
+val discordAppDevId = providers.gradleProperty("nexapp.discord.appdevid").orElse("UNSET").get()
 val microsoftClientId = providers.gradleProperty("nexapp.microsoft.clientid").orElse("UNSET").get()
 val installerUUID = providers.gradleProperty("nexapp.installer.neo").orElse(UUID.randomUUID().toString()).get()
 val apexName = "Reditus Magnificus"
@@ -138,6 +139,7 @@ tasks.processResources {
         "build.number" to buildNumber,
         "curseforge.token" to curseforgeToken,
         "discord.app.id" to discordAppId,
+        "discord.app.dev.id" to discordAppDevId,
         "microsoft.client.id" to microsoftClientId
     )
     inputs.properties(tokens)
@@ -723,6 +725,7 @@ tasks.register("collectRelease") {
             |{
             |  "name": "$appName",
             |  "version": "$appVersion",
+            |  "type": "$apexType",
             |  "build": "$buildNumber",
             |  "os": "$releaseOs",
             |  "arch": "$releaseArch",
@@ -754,6 +757,7 @@ tasks.register("collectReleaseJar") {
             |{
             |  "name": "$appName",
             |  "version": "$appVersion",
+            |  "type": "$apexType",
             |  "build": "$buildNumber",
             |  "os": "any",
             |  "arch": "any",
