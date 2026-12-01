@@ -262,7 +262,7 @@ const legacyOverlay = (node: LayerNode) => node.kind === 'layer' && node.target 
     </div>
 
     <Teleport to="body">
-      <div v-if="targetMenu" ref="targetMenuElement" class="zyn-menu" :style="{left: targetMenu.x + 'px', top: targetMenu.y + 'px'}">
+      <div v-if="targetMenu" ref="targetMenuElement" class="zyn-menu zyn-solid" :style="{left: targetMenu.x + 'px', top: targetMenu.y + 'px'}">
         <span class="zyn-menu-label">{{ t('pages.skineditor.layers.renderTarget') }}</span>
         <button v-for="target in targets" :key="target.id" :class="{'checked': editor.doc.findLayer(targetMenu.id)?.target === target.id}" :title="t('pages.skineditor.layers.target.' + target.id + 'Hint')" @click="chooseTarget(target.id)">
           <span class="skin-editor-target-badge" :class="target.id">{{ target.short }}</span>{{ t('pages.skineditor.layers.target.' + target.id) }}

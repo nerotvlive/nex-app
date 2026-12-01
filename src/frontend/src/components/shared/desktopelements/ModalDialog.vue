@@ -25,7 +25,7 @@ const emit = defineEmits<{ (event: 'close'): void }>();
 
 <template>
   <div class="zyn-modal-backdrop" :class="{floating, fixed}" @pointerdown.self="closeOnBackdrop && emit('close')">
-    <CardStructured v-draggable="draggable" class="zyn-modal" :class="{wide}" role="dialog" aria-modal="true">
+    <CardStructured v-draggable="draggable" background-override="var(--zyn-surface)" class="zyn-modal" :class="{wide}" role="dialog" aria-modal="true">
       <template v-if="title || $slots.header || closable" #header>
         <div class="zyn-modal-header">
           <i v-if="icon" :class="icon"></i>

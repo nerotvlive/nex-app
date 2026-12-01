@@ -253,6 +253,7 @@ timings from here.
   popup surfaces (dialogs, menus, toasts), the same look as the cards
   */
   --zyn-surface: var(--zyn-ov-brighter-200);
+  --zyn-surface-solid: color-mix(in srgb, color-mix(in srgb, var(--zyn-background-color) 88%, white) 96%, transparent);
   --zyn-surface-border: var(--zyn-ov-brighter-200);
   --zyn-surface-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
   --zyn-backdrop: #0008;

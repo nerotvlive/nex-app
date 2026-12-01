@@ -1,0 +1,268 @@
+name: Release
+
+# Builds NEX App for all six platforms with one shared build number and publishes them as one GitHub release.
+# Start it in the Actions tab ("Run workflow") or with: gh workflow run release.yml
+# The version comes from build.gradle.kts, the release tag is v<version> and must not exist yet.
+
+on:
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: Create the release as a draft
+        type: boolean
+        default: true
+      prerelease:
+        description: Mark the release as a pre-release
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  JAVA_VERSION: "25"
+
+jobs:
+  prepare:
+    name: Prepare
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.info.outputs.version }}
+      build: ${{ steps.info.outputs.build }}
+      tag: ${{ steps.info.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read version and create the build number
+        id: info
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(tr -d '\r' < build.gradle.kts | sed -n 's/^version = "\(.*\)"$/\1/p' | head -n 1)
+          if [ -z "$version" ]; then
+            echo "::error::No version found in build.gradle.kts"
+            exit 1
+          fi
+          tag="v$version"
+          if gh release view "$tag" > /dev/null 2>&1 || git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null 2>&1; then
+            echo "::error::The release $tag already exists, raise the version in build.gradle.kts first"
+            exit 1
+          fi
+          build=$(date -u +%s%3N)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+          echo "### NEX App $version (build $build)" >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    name: Build ${{ matrix.name }}
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux x64, id: linux-x64, os: linux, runner: ubuntu-24.04 }
+          - { name: Linux arm64, id: linux-arm64, os: linux, runner: ubuntu-24.04-arm }
+          - { name: macOS arm64, id: macos-arm64, os: macos, runner: macos-15 }
+          - { name: macOS x64, id: macos-x64, os: macos, runner: macos-15-intel }
+    runs-on: ${{ matrix.runner }}
+    env:
+      BUILD_NUMBER: ${{ needs.prepare.outputs.build }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Configure the build
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          DISCORD_APPID: ${{ secrets.NEXAPP_DISCORD_APPID }}
+          INSTALLER_UUID: ${{ secrets.NEXAPP_INSTALLER_UUID }}
+          MICROSOFT_CLIENTID: ${{ vars.NEXAPP_MICROSOFT_CLIENTID }}
+        run: |
+          mkdir -p ~/.gradle
+          {
+            echo "curseforge.token=$CURSEFORGE_TOKEN"
+            echo "nexapp.discord.appid=$DISCORD_APPID"
+            echo "nexapp.installer.neo=$INSTALLER_UUID"
+            echo "nexapp.microsoft.clientid=$MICROSOFT_CLIENTID"
+          } >> ~/.gradle/gradle.properties
+          chmod +x gradlew
+
+      - name: Install the Linux packaging tools
+        if: matrix.os == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fakeroot file flatpak flatpak-builder
+          curl -fsSL -o "$RUNNER_TEMP/appimagetool" "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-$(uname -m).AppImage"
+          chmod +x "$RUNNER_TEMP/appimagetool"
+          echo "APPIMAGE_EXTRACT_AND_RUN=1" >> "$GITHUB_ENV"
+          echo "TOOL_ARGS=-Pnexapp.tool.appimagetool=$RUNNER_TEMP/appimagetool" >> "$GITHUB_ENV"
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
+      - name: Build the packages
+        run: ./gradlew buildDistribution -x buildLinuxFlatpak -Pnexapp.build="$BUILD_NUMBER" $TOOL_ARGS --stacktrace
+
+      - name: Build the Flatpak
+        if: matrix.os == 'linux'
+        continue-on-error: true
+        run: ./gradlew buildLinuxFlatpak -Pnexapp.build="$BUILD_NUMBER" $TOOL_ARGS --stacktrace
+
+      - name: Collect the release files
+        run: ./gradlew collectRelease -Pnexapp.build="$BUILD_NUMBER"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ matrix.id }}
+          path: build/release/*
+          if-no-files-found: error
+          retention-days: 7
+
+  build-windows:
+    name: Build ${{ matrix.name }}
+    needs: prepare
+    environment: release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows x64, id: windows-x64, runner: windows-latest }
+          - { name: Windows arm64, id: windows-arm64, runner: windows-11-arm }
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      BUILD_NUMBER: ${{ needs.prepare.outputs.build }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Configure the build and the signing certificate
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          DISCORD_APPID: ${{ secrets.NEXAPP_DISCORD_APPID }}
+          INSTALLER_UUID: ${{ secrets.NEXAPP_INSTALLER_UUID }}
+          MICROSOFT_CLIENTID: ${{ vars.NEXAPP_MICROSOFT_CLIENTID }}
+          CERT_PFX: ${{ secrets.WINDOWS_CERT_PFX }}
+          CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+        run: |
+          $gradleHome = Join-Path $env:USERPROFILE ".gradle"
+          New-Item -ItemType Directory -Force -Path $gradleHome | Out-Null
+          $properties = @(
+            "curseforge.token=$env:CURSEFORGE_TOKEN",
+            "nexapp.discord.appid=$env:DISCORD_APPID",
+            "nexapp.installer.neo=$env:INSTALLER_UUID",
+            "nexapp.microsoft.clientid=$env:MICROSOFT_CLIENTID"
+          )
+          if ($env:CERT_PFX -and $env:CERT_PASSWORD) {
+            [IO.File]::WriteAllBytes((Join-Path $PWD "cert.pfx"), [Convert]::FromBase64String($env:CERT_PFX))
+            $properties += "sign.cert.password=$env:CERT_PASSWORD"
+          } else {
+            Write-Output "::warning::No signing certificate configured, the Windows packages are not signed"
+          }
+          $properties | Add-Content -Path (Join-Path $gradleHome "gradle.properties") -Encoding utf8
+
+      - name: Install WiX
+        run: |
+          if (-not (Get-Command candle.exe -ErrorAction SilentlyContinue)) {
+            choco install wixtoolset --no-progress -y
+            $wix = Get-ChildItem "${env:ProgramFiles(x86)}" -Directory -Filter "WiX Toolset*" | Sort-Object Name -Descending | Select-Object -First 1
+            if (-not $wix) { throw "WiX was not installed" }
+            Join-Path $wix.FullName "bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          }
+
+      - name: Build the packages
+        run: .\gradlew.bat buildDistribution "-Pnexapp.build=$env:BUILD_NUMBER" --stacktrace
+
+      - name: Collect the release files
+        run: .\gradlew.bat collectRelease "-Pnexapp.build=$env:BUILD_NUMBER"
+
+      - name: Remove the signing certificate
+        if: always()
+        run: Remove-Item -Force -ErrorAction SilentlyContinue cert.pfx
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ matrix.id }}
+          path: build/release/*
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    name: Publish the release
+    needs: [prepare, build, build-windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      BUILD_NUMBER: ${{ needs.prepare.outputs.build }}
+      TAG: ${{ needs.prepare.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: release-*
+          path: dist
+          merge-multiple: true
+
+      - name: Verify the builds and write the release metadata
+        env:
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import glob, json, os, sys
+
+          version, build, tag, repository = (os.environ[key] for key in ("VERSION", "BUILD_NUMBER", "TAG", "REPOSITORY"))
+          platforms, downloads, sums = [], {}, []
+          for path in sorted(glob.glob("dist/*.json")):
+              with open(path) as file:
+                  manifest = json.load(file)
+              os.remove(path)
+              if manifest["version"] != version or manifest["build"] != build:
+                  sys.exit(f"::error::{os.path.basename(path)} was built as {manifest['version']} build {manifest['build']}, expected {version} build {build}")
+              for entry in manifest["files"]:
+                  if not os.path.isfile(os.path.join("dist", entry["name"])):
+                      sys.exit(f"::error::{entry['name']} is listed but missing")
+                  entry["url"] = f"https://github.com/{repository}/releases/download/{tag}/{entry['name']}"
+                  downloads[f"{entry['type']}-{manifest['updaterArch']}"] = entry["url"]
+                  sums.append(f"{entry['sha256']}  {entry['name']}")
+              platforms.append({"os": manifest["os"], "arch": manifest["arch"], "files": manifest["files"]})
+          if len(platforms) != 6:
+              print(f"::warning::Only {len(platforms)} of 6 platforms were built")
+          with open("dist/release.json", "w") as file:
+              json.dump({"name": "NEX App", "version": version, "build": build, "tag": tag, "platforms": platforms}, file, indent=2)
+          with open("dist/updater-entry.json", "w") as file:
+              json.dump({build: dict(sorted(downloads.items()))}, file, indent=2)
+          with open("dist/SHA256SUMS.txt", "w") as file:
+              file.write("\n".join(sorted(sums)) + "\n")
+          PY
+          ls -la dist
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRAFT: ${{ inputs.draft }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          args=(--title "NEX App $VERSION" --target "$GITHUB_SHA" --generate-notes)
+          if [ "$DRAFT" = "true" ]; then args+=(--draft); fi
+          if [ "$PRERELEASE" = "true" ]; then args+=(--prerelease); fi
+          gh release create "$TAG" "${args[@]}" dist/*

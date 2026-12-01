@@ -1,4 +1,5 @@
 .skin-editor {
+    --zyn-surface: var(--zyn-surface-solid);
     --se-panel: var(--zyn-ov-brighter-100);
     --se-border: var(--zyn-ov-brighter-200);
     --se-hover: var(--zyn-hover);
@@ -262,8 +263,7 @@
 
 .skin-editor-floating {
     border-radius: var(--zyn-br-sm);
-    background: var(--zyn-ov-darker-500);
-    backdrop-filter: blur(8px);
+    background: color-mix(in srgb, var(--zyn-background-color) 92%, transparent);
     border: 1px solid var(--se-border);
 }
 

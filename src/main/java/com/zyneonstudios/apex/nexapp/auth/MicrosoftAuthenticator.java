@@ -18,13 +18,13 @@ import java.util.stream.Collectors;
 /**
  * Signs Minecraft Java accounts in through Microsoft.
  * <p>
- * The flow is Microsoft OAuth (in a {@link MicrosoftLoginWindow}) → Xbox Live → XSTS → Minecraft services. It uses
- * the same Azure application as the legacy authenticator, so refresh tokens stored by NEX App 3.0 keep working.
+ * The flow is Microsoft OAuth (in a {@link MicrosoftLoginWindow}) → Xbox Live → XSTS → Minecraft services.
+ * <p>
+ * The id of the Azure application is set at build time with the Gradle property {@code nexapp.microsoft.clientid} and
+ * read from {@code bootstrap.properties}. Without it signing in fails with a clear error.
  */
 public final class MicrosoftAuthenticator {
 
-    /** The Azure application id of NEX App. */
-    public static final String CLIENT_ID = "055da844-b0ca-4643-b596-2e9b59987b39";
     /** The port of the redirect URI registered for the Azure application. */
     public static final int REDIRECT_PORT = 48521;
     /** The redirect URI registered for the Azure application. */
@@ -38,6 +38,23 @@ public final class MicrosoftAuthenticator {
     private static final String XSTS_URL = "https://xsts.auth.xboxlive.com/xsts/authorize";
     private static final String MINECRAFT_LOGIN_URL = "https://api.minecraftservices.com/authentication/login_with_xbox";
     private static final String MINECRAFT_PROFILE_URL = "https://api.minecraftservices.com/minecraft/profile";
+    private static final String NOT_CONFIGURED = "This build has no Microsoft application id, signing in is not available";
+
+    private final String clientId;
+
+    /**
+     * @param clientId the id of the Azure application, {@code null} or an invalid id disables signing in
+     */
+    public MicrosoftAuthenticator(String clientId) {
+        this.clientId = clientId != null && clientId.trim().matches("[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}") ? clientId.trim() : null;
+    }
+
+    /**
+     * @return {@code true} if an application id is configured, so accounts can sign in
+     */
+    public boolean isConfigured() {
+        return clientId != null;
+    }
 
     /**
      * Opens the sign in window and signs the chosen account in. The window always offers the account selection,
@@ -46,8 +63,9 @@ public final class MicrosoftAuthenticator {
      * @return a future with the signed in account
      */
     public CompletableFuture<MinecraftAccount> login() {
+        if (clientId == null) return CompletableFuture.failedFuture(new AuthenticationException(NOT_CONFIGURED, false));
         String url = AUTHORIZE_URL + "?" + form(Map.of(
-                "client_id", CLIENT_ID,
+                "client_id", clientId,
                 "response_type", "code",
                 "scope", SCOPE,
                 "redirect_uri", REDIRECT_URI,
@@ -109,8 +127,9 @@ public final class MicrosoftAuthenticator {
     }
 
     private JsonNode microsoftToken(Map<String, String> grant) throws AuthenticationException {
+        if (clientId == null) throw new AuthenticationException(NOT_CONFIGURED, false);
         Map<String, String> parameters = new LinkedHashMap<>(grant);
-        parameters.put("client_id", CLIENT_ID);
+        parameters.put("client_id", clientId);
         parameters.put("redirect_uri", REDIRECT_URI);
         parameters.put("scope", SCOPE);
         HttpRequest request = Http.request(TOKEN_URL)

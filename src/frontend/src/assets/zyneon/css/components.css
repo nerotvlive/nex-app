@@ -256,6 +256,11 @@ body {
     color: var(--zyn-foreground);
   }
 
+  /*nearly opaque popup surfaces for busy backgrounds like the skin editor canvas*/
+  .zyn-solid {
+    --zyn-surface: var(--zyn-surface-solid);
+  }
+
   /*glass surfaces, the blur strength is a theme token*/
   .zyn-glass {
     backdrop-filter: blur(var(--zyn-glass-blur));

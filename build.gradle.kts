@@ -1,5 +1,6 @@
 import com.github.gradle.node.pnpm.task.PnpmTask
 import org.apache.tools.ant.filters.ReplaceTokens
+import java.security.MessageDigest
 import java.util.UUID
 
 plugins {
@@ -28,11 +29,13 @@ val certFile = file("cert.pfx")
 val certPassword = providers.gradleProperty("sign.cert.password").orElse("UNSET").get()
 val curseforgeToken = providers.gradleProperty("curseforge.token").orElse("UNSET").get()
 val discordAppId = providers.gradleProperty("nexapp.discord.appid").orElse("UNSET").get()
+val microsoftClientId = providers.gradleProperty("nexapp.microsoft.clientid").orElse("UNSET").get()
 val installerUUID = providers.gradleProperty("nexapp.installer.neo").orElse(UUID.randomUUID().toString()).get()
 val apexName = "Reditus Magnificus"
 val apexType = "alpha"
 val apexVendor = "Zyneon Apex"
-val buildNumber: String = System.currentTimeMillis().toString()
+val buildNumber: String = providers.gradleProperty("nexapp.build").orNull?.takeIf { it.matches(Regex("\\d+")) }
+    ?: System.currentTimeMillis().toString()
 
 val appName = "NEX App"
 val appId = "com.zyneonstudios.apex.NEXApp"
@@ -46,6 +49,14 @@ val isWindows = hostOs.contains("win")
 val isMacOS = hostOs.contains("mac")
 val isLinux = hostOs.contains("linux")
 val hostArch = System.getProperty("os.arch").lowercase().let { if (it == "aarch64" || it == "arm64") "arm64" else "amd64" }
+
+val releaseOs = when {
+    isWindows -> "windows"
+    isMacOS -> "macos"
+    else -> "linux"
+}
+val releaseArch = if (hostArch == "arm64") "arm64" else "x64"
+val releaseBase = "NEX-App-$appVersion-$releaseOs-$releaseArch"
 
 val frontendDir = file("src/frontend")
 val packageJson = frontendDir.resolve("package.json")
@@ -120,7 +131,8 @@ tasks.processResources {
         "apex.type" to apexType,
         "build.number" to buildNumber,
         "curseforge.token" to curseforgeToken,
-        "discord.app.id" to discordAppId
+        "discord.app.id" to discordAppId,
+        "microsoft.client.id" to microsoftClientId
     )
     inputs.properties(tokens)
     filesMatching("**/bootstrap.properties") {
@@ -310,6 +322,18 @@ tasks.register("buildWindowsInstallers") {
     dependsOn(installerTasks)
 }
 
+tasks.register<Zip>("buildWindowsZip") {
+    description = "Packs the signed Windows application into a portable .zip"
+    group = "distribution"
+    onlyIf { isWindows }
+    dependsOn("buildWindowsBinary", "signWindowsBinary")
+    archiveFileName = "$releaseBase.zip"
+    destinationDirectory = windowsDir.map { it.dir("installers") }
+    from(windowsDir.map { it.dir(appName) }) {
+        into(appName)
+    }
+}
+
 fun registerSignTask(taskName: String, dependsOnTask: Any, targetFiles: () -> List<File>) =
     tasks.register<JavaExec>(taskName) {
         group = "distribution"
@@ -366,10 +390,24 @@ tasks.register<Exec>("buildMacInstaller") {
     jpackageInstaller("dmg", macosDir, "$appName.app", macosDir.map { it.dir("installers") })
 }
 
+tasks.register<Exec>("buildMacPkg") {
+    description = "Builds a native macOS .pkg installer using jpackage"
+    onlyIf { isMacOS }
+    dependsOn("buildMacBinary")
+    mustRunAfter("buildMacInstaller")
+    jpackageInstaller("pkg", macosDir, "$appName.app", macosDir.map { it.dir("installers") })
+}
+
+tasks.register("buildMacInstallers") {
+    group = "distribution"
+    description = "Builds the native macOS installers (.dmg and .pkg) using jpackage"
+    dependsOn("buildMacInstaller", "buildMacPkg")
+}
+
 // Linux ---------------------------------------------------------------------------------------------------------------
 
 val linuxIcon = file("src/main/resources/icon.png")
-val linuxArchive = "$appPackage-$appVersion-linux-$hostArch"
+val linuxArchive = releaseBase
 val linuxInstallers = linuxDir.map { it.dir("installers") }
 
 tasks.register<Exec>("buildLinuxBinary") {
@@ -468,7 +506,7 @@ val prepareLinuxFlatpak = tasks.register("prepareLinuxFlatpak") {
             """
             app-id: $appId
             runtime: org.gnome.Platform
-            runtime-version: '48'
+            runtime-version: '${providers.gradleProperty("nexapp.flatpak.runtime").orElse("50").get()}'
             sdk: org.gnome.Sdk
             command: $appPackage
             finish-args:
@@ -527,8 +565,62 @@ tasks.register("buildDistribution") {
     group = "distribution"
     description = "Builds all packages for the system Gradle runs on"
     when {
-        isWindows -> dependsOn("buildWindowsInstallers", "signWindowsInstallers")
-        isMacOS -> dependsOn("buildMacInstaller")
+        isWindows -> dependsOn("buildWindowsInstallers", "signWindowsInstallers", "buildWindowsZip")
+        isMacOS -> dependsOn("buildMacInstallers")
         isLinux -> dependsOn("buildLinuxInstallers")
+    }
+}
+
+val releaseDir = layout.buildDirectory.dir("release")
+
+tasks.register("collectRelease") {
+    group = "distribution"
+    description = "Copies the packages of this system into build/release with their release names and writes a manifest"
+    mustRunAfter("buildDistribution", "buildLinuxFlatpak", "signWindowsInstallers", "buildWindowsZip")
+    doLast {
+        val target = releaseDir.get().asFile.apply {
+            deleteRecursively()
+            mkdirs()
+        }
+        val types = listOf(
+            ".exe" to ("exe" to "-installer.exe"),
+            ".msi" to ("msi" to "-installer.msi"),
+            ".dmg" to ("dmg" to "-installer.dmg"),
+            ".pkg" to ("pkg" to "-installer.pkg"),
+            ".deb" to ("deb" to "-installer.deb"),
+            ".rpm" to ("rpm" to "-installer.rpm"),
+            ".zip" to ("zip" to ".zip"),
+            ".tar.gz" to ("tar" to ".tar.gz"),
+            ".AppImage" to ("appimage" to ".AppImage"),
+            ".flatpak" to ("flatpak" to ".flatpak")
+        )
+        val entries = listOf(windowsDir, macosDir, linuxDir)
+            .map { it.get().asFile.resolve("installers") }
+            .flatMap { it.listFiles()?.filter(File::isFile) ?: emptyList() }
+            .mapNotNull { file ->
+                val (type, suffix) = types.firstOrNull { file.name.endsWith(it.first) }?.second ?: return@mapNotNull null
+                val name = releaseBase + suffix
+                val copy = file.copyTo(target.resolve(name), overwrite = true)
+                val sha256 = MessageDigest.getInstance("SHA-256")
+                    .digest(copy.readBytes()).joinToString("") { byte -> "%02x".format(byte) }
+                """    {"type": "$type", "name": "$name", "size": ${copy.length()}, "sha256": "$sha256"}"""
+            }
+        if (entries.isEmpty()) throw GradleException("No packages found, run buildDistribution first")
+        target.resolve("$releaseBase.json").writeText(
+            """
+            |{
+            |  "name": "$appName",
+            |  "version": "$appVersion",
+            |  "build": "$buildNumber",
+            |  "os": "$releaseOs",
+            |  "arch": "$releaseArch",
+            |  "updaterArch": "$hostArch",
+            |  "files": [
+            |${entries.joinToString(",\n")}
+            |  ]
+            |}
+            """.trimMargin() + "\n"
+        )
+        entries.forEach { logger.lifecycle(it.trim()) }
     }
 }

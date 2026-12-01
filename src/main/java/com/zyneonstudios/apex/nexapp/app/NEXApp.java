@@ -52,6 +52,7 @@ public class NEXApp {
     private String versionBuild = "0";
     private String curseforgeToken = "";
     private String discordAppId = null;
+    private String microsoftClientId = null;
     private String mode = "";
 
     private DiscordRichPresence discordRichPresence;
@@ -105,9 +106,16 @@ public class NEXApp {
             loadProperty(properties, "versionBuild").ifPresent(val -> this.versionBuild = val);
             loadProperty(properties, "curseforgeToken").ifPresent(val -> this.curseforgeToken = val);
             loadProperty(properties, "discordAppId").ifPresent(val -> this.discordAppId = val);
+            loadProperty(properties, "microsoftClientId").ifPresent(val -> this.microsoftClientId = val);
         } catch (Exception e) {
             LOGGER.error("Failed to read bootstrap.properties: " + e.getMessage());
         }
+    }
+
+    private MicrosoftAuthenticator createAuthenticator() {
+        MicrosoftAuthenticator authenticator = new MicrosoftAuthenticator(microsoftClientId);
+        if (!authenticator.isConfigured()) LOGGER.warn("No Microsoft application id is set (nexapp.microsoft.clientid), signing in is disabled");
+        return authenticator;
     }
 
     private Optional<String> loadProperty(Properties properties, String key) {
@@ -131,7 +139,7 @@ public class NEXApp {
         Logger.addListener(notifications);
         WebviewWindow.forwardToWindows(notifications);
         data = new JsonStorage(dataDirectory.resolve("application.json").toFile());
-        accountManager = new AccountManager(data, new CredentialStore(dataDirectory.resolve("secrets")), new MicrosoftAuthenticator());
+        accountManager = new AccountManager(data, new CredentialStore(dataDirectory.resolve("secrets")), createAuthenticator());
         SkinEditorBridge.setAccessTokenProvider(accountManager::getAccessToken);
         Thread.ofPlatform().daemon().name("nex-accounts").start(() -> {
             accountManager.load();
