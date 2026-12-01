@@ -419,12 +419,14 @@ tasks.register<Exec>("buildLinuxBinary") {
 val linuxResources = layout.buildDirectory.dir("linux/resources")
 
 val prepareLinuxResources = tasks.register("prepareLinuxResources") {
-    description = "Writes the jpackage desktop entry template, which links the window to the menu entry and its icon"
+    description = "Writes the jpackage desktop entry template and icon, which link the window to the menu entry and its icon"
     group = "distribution"
     onlyIf { isLinux }
+    inputs.file(linuxIcon)
     outputs.dir(linuxResources)
     doLast {
         val dir = linuxResources.get().asFile.apply { mkdirs() }
+        linuxIcon.copyTo(dir.resolve("$appName.png"), overwrite = true)
         dir.resolve("$appName.desktop").writeText(
             """
             [Desktop Entry]
@@ -453,7 +455,6 @@ tasks.register<Exec>("buildLinuxDeb") {
         "--linux-menu-group", "Game",
         "--linux-app-category", "games",
         "--linux-package-deps", "libgtk-4-1, libwebkitgtk-6.0-4, libsecret-1-0",
-        "--icon", linuxIcon.absolutePath,
         "--resource-dir", linuxResources.get().asFile.absolutePath
     )
 }
@@ -466,6 +467,7 @@ tasks.register<Tar>("buildLinuxTar") {
     archiveFileName = "$linuxArchive.tar.gz"
     destinationDirectory = linuxInstallers
     compression = Compression.GZIP
+    useFileSystemPermissions()
     from(linuxDir.map { it.dir(appName) }) {
         into(appPackage)
     }
