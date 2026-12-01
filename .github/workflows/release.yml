@@ -89,13 +89,15 @@ jobs:
           INSTALLER_UUID: ${{ secrets.NEXAPP_INSTALLER_UUID }}
           MICROSOFT_CLIENTID: ${{ vars.NEXAPP_MICROSOFT_CLIENTID }}
         run: |
-          mkdir -p ~/.gradle
+          gradle_home="${GRADLE_USER_HOME:-$HOME/.gradle}"
+          mkdir -p "$gradle_home"
           {
             echo "curseforge.token=$CURSEFORGE_TOKEN"
             echo "nexapp.discord.appid=$DISCORD_APPID"
             echo "nexapp.installer.neo=$INSTALLER_UUID"
             echo "nexapp.microsoft.clientid=$MICROSOFT_CLIENTID"
-          } >> ~/.gradle/gradle.properties
+          } >> "$gradle_home/gradle.properties"
+          echo "Gradle properties written to $gradle_home/gradle.properties"
           chmod +x gradlew
 
       - name: Install the Linux packaging tools
@@ -162,7 +164,7 @@ jobs:
           CERT_PFX: ${{ secrets.WINDOWS_CERT_PFX }}
           CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
         run: |
-          $gradleHome = Join-Path $env:USERPROFILE ".gradle"
+          $gradleHome = if ($env:GRADLE_USER_HOME) { $env:GRADLE_USER_HOME } else { Join-Path $env:USERPROFILE ".gradle" }
           New-Item -ItemType Directory -Force -Path $gradleHome | Out-Null
           $properties = @(
             "curseforge.token=$env:CURSEFORGE_TOKEN",
@@ -171,12 +173,18 @@ jobs:
             "nexapp.microsoft.clientid=$env:MICROSOFT_CLIENTID"
           )
           if ($env:CERT_PFX -and $env:CERT_PASSWORD) {
-            [IO.File]::WriteAllBytes((Join-Path $PWD "cert.pfx"), [Convert]::FromBase64String($env:CERT_PFX))
+            $certBytes = [Convert]::FromBase64String($env:CERT_PFX)
+            [IO.File]::WriteAllBytes((Join-Path $PWD "cert.pfx"), $certBytes)
             $properties += "sign.cert.password=$env:CERT_PASSWORD"
+            Write-Output "Signing certificate configured ($($certBytes.Length) bytes)"
           } else {
-            Write-Output "::warning::No signing certificate configured, the Windows packages are not signed"
+            $missing = @()
+            if (-not $env:CERT_PFX) { $missing += "WINDOWS_CERT_PFX" }
+            if (-not $env:CERT_PASSWORD) { $missing += "WINDOWS_CERT_PASSWORD" }
+            Write-Output "::warning::Missing secrets in the environment 'release': $($missing -join ', '), the Windows packages are not signed"
           }
           $properties | Add-Content -Path (Join-Path $gradleHome "gradle.properties") -Encoding utf8
+          Write-Output "Gradle properties written to $(Join-Path $gradleHome 'gradle.properties')"
 
       - name: Install WiX
         run: |
