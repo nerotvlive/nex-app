@@ -121,6 +121,7 @@ public class Main {
      */
     private static SpringApplication createSpringApplication() {
         SpringApplication application = new SpringApplication(Main.class);
+        application.setMainApplicationClass(Main.class);
         application.setDefaultProperties(Map.of(
                 "server.port", String.valueOf(port),
                 "server.address", "127.0.0.1",
