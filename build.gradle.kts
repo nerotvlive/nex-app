@@ -559,6 +559,46 @@ graalvmNative {
     }
 }
 
+val nativeOutputDir = layout.buildDirectory.dir("native/nativeCompile")
+val windowsRuntimeLibraries = listOf("vcruntime140.dll", "vcruntime140_1.dll", "msvcp140.dll")
+
+fun findWindowsRuntimeDirectory(): File? {
+    val programFiles = System.getenv("ProgramFiles(x86)") ?: "C:\\Program Files (x86)"
+    val vswhere = File(programFiles, "Microsoft Visual Studio/Installer/vswhere.exe")
+    if (vswhere.isFile) {
+        val process = ProcessBuilder(
+            vswhere.absolutePath, "-latest", "-products", "*",
+            "-find", "VC\\Redist\\MSVC\\**\\x64\\Microsoft.VC*.CRT\\vcruntime140.dll"
+        ).redirectErrorStream(true).start()
+        val found = process.inputStream.bufferedReader().readLines()
+        process.waitFor()
+        found.map { it.trim() }
+            .filter { it.endsWith("vcruntime140.dll", ignoreCase = true) && !it.contains("onecore", ignoreCase = true) && !it.contains("debug", ignoreCase = true) }
+            .maxOrNull()
+            ?.let { return File(it).parentFile }
+    }
+    val system32 = File(System.getenv("SystemRoot") ?: "C:\\Windows", "System32")
+    return system32.takeIf { File(it, "vcruntime140.dll").isFile }
+}
+
+val bundleNativeRuntime = tasks.register("bundleNativeRuntime") {
+    group = "native"
+    description = "Copies the Microsoft C runtime next to nex-app.exe, so it runs without the Visual C++ Redistributable"
+    onlyIf { isWindows }
+    doLast {
+        val source = findWindowsRuntimeDirectory() ?: throw GradleException("The Visual C++ runtime (vcruntime140.dll) was not found")
+        val target = nativeOutputDir.get().asFile
+        windowsRuntimeLibraries.map { File(source, it) }.filter { it.isFile }.forEach {
+            it.copyTo(File(target, it.name), overwrite = true)
+            logger.lifecycle("Bundled ${it.name} from ${it.parent}")
+        }
+    }
+}
+
+tasks.named("nativeCompile") {
+    finalizedBy(bundleNativeRuntime)
+}
+
 tasks.register<JavaExec>("nativeTrace") {
     group = "native"
     description = "Runs NEX App with the GraalVM tracing agent and merges the collected metadata into src/main/resources"
