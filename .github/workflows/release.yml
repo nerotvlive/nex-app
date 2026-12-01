@@ -135,8 +135,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: Windows x64, id: windows-x64, runner: windows-latest }
-          - { name: Windows arm64, id: windows-arm64, runner: windows-11-arm }
+          - { name: Windows x64, id: windows-x64, runner: windows-latest, jdk: temurin }
+          - { name: Windows arm64, id: windows-arm64, runner: windows-11-arm, jdk: zulu }
     runs-on: ${{ matrix.runner }}
     defaults:
       run:
@@ -148,7 +148,7 @@ jobs:
 
       - uses: actions/setup-java@v6
         with:
-          distribution: temurin
+          distribution: ${{ matrix.jdk }}
           java-version: ${{ env.JAVA_VERSION }}
 
       - uses: gradle/actions/setup-gradle@v5
@@ -207,6 +207,7 @@ jobs:
   release:
     name: Publish the release
     needs: [prepare, build, build-windows]
+    if: ${{ !cancelled() && needs.prepare.result == 'success' && (inputs.draft || (needs.build.result == 'success' && needs['build-windows'].result == 'success')) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -226,6 +227,7 @@ jobs:
       - name: Verify the builds and write the release metadata
         env:
           REPOSITORY: ${{ github.repository }}
+          DRAFT: ${{ inputs.draft }}
         run: |
           python3 - <<'PY'
           import glob, json, os, sys
@@ -245,8 +247,12 @@ jobs:
                   downloads[f"{entry['type']}-{manifest['updaterArch']}"] = entry["url"]
                   sums.append(f"{entry['sha256']}  {entry['name']}")
               platforms.append({"os": manifest["os"], "arch": manifest["arch"], "files": manifest["files"]})
+          if not platforms:
+              sys.exit("::error::No platform was built")
           if len(platforms) != 6:
-              print(f"::warning::Only {len(platforms)} of 6 platforms were built")
+              if os.environ.get("DRAFT") != "true":
+                  sys.exit(f"::error::Only {len(platforms)} of 6 platforms were built, a published release needs all of them")
+              print(f"::warning::Only {len(platforms)} of 6 platforms were built, the draft is incomplete")
           with open("dist/release.json", "w") as file:
               json.dump({"name": "NEX App", "version": version, "build": build, "tag": tag, "platforms": platforms}, file, indent=2)
           with open("dist/updater-entry.json", "w") as file:
