@@ -511,13 +511,15 @@ val prepareLinuxAppImage = tasks.register<Sync>("prepareLinuxAppImage") {
 }
 
 tasks.register<Exec>("buildLinuxAppImage") {
-    description = "Builds an AppImage (needs appimagetool on the PATH or -Pnexapp.tool.appimagetool=<path>)"
+    description = "Builds an AppImage (needs appimagetool on the PATH or -Pnexapp.tool.appimagetool=<path>, optionally -Pnexapp.appimage.runtime=<file>)"
     group = "distribution"
     onlyIf { isLinux && commandAvailable("appimagetool") }
     dependsOn(prepareLinuxAppImage)
     doFirst { linuxInstallers.get().asFile.mkdirs() }
     environment("ARCH", if (hostArch == "arm64") "aarch64" else "x86_64")
     executable = commandPath("appimagetool")
+    val runtimeFile = providers.gradleProperty("nexapp.appimage.runtime").orNull
+    if (runtimeFile != null) args("--runtime-file", file(runtimeFile).absolutePath)
     args(appImageDir.get().asFile.absolutePath, linuxInstallers.get().file("$linuxArchive.AppImage").asFile.absolutePath)
 }
 

@@ -284,11 +284,16 @@ public class Main {
         return value != null && !value.isBlank() ? value : fallback;
     }
 
-    /** Works around WebKitGTK rendering problems on Wayland by setting the WebKit environment before GTK starts. */
+    /**
+     * Works around WebKitGTK rendering problems with the proprietary Nvidia driver on Wayland by setting the WebKit
+     * environment before GTK starts. Other drivers keep the DMA-BUF renderer, which is the fastest path. Variables the
+     * user already set are not overwritten.
+     */
     private static void initLinuxRendering() {
         if (!OperatingSystem.isLinux()) return;
         String session = System.getenv("XDG_SESSION_TYPE");
         if (System.getenv("WAYLAND_DISPLAY") == null && !"wayland".equalsIgnoreCase(session)) return;
+        if (!Files.isDirectory(Path.of("/proc/driver/nvidia"))) return;
         try {
             MethodHandle setenv = Linker.nativeLinker().downcallHandle(
                     Linker.nativeLinker().defaultLookup().find("setenv").orElseThrow(),
@@ -296,9 +301,7 @@ public class Main {
             );
             try (Arena arena = Arena.ofConfined()) {
                 int result = (int) setenv.invokeExact(arena.allocateFrom("WEBKIT_DISABLE_DMABUF_RENDERER"), arena.allocateFrom("1"), 0);
-                if (Files.isDirectory(Path.of("/proc/driver/nvidia"))) {
-                    result |= (int) setenv.invokeExact(arena.allocateFrom("__NV_DISABLE_EXPLICIT_SYNC"), arena.allocateFrom("1"), 0);
-                }
+                result |= (int) setenv.invokeExact(arena.allocateFrom("__NV_DISABLE_EXPLICIT_SYNC"), arena.allocateFrom("1"), 0);
                 if (result != 0) LOGGER.warn("Failed to set WebKit rendering environment");
             }
         } catch (Throwable e) {

@@ -105,10 +105,11 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y fakeroot file flatpak flatpak-builder
-          curl -fsSL -o "$RUNNER_TEMP/appimagetool" "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-$(uname -m).AppImage"
+          curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/appimagetool" "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-$(uname -m).AppImage"
+          curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/appimage-runtime" "https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-$(uname -m)"
           chmod +x "$RUNNER_TEMP/appimagetool"
           echo "APPIMAGE_EXTRACT_AND_RUN=1" >> "$GITHUB_ENV"
-          echo "TOOL_ARGS=-Pnexapp.tool.appimagetool=$RUNNER_TEMP/appimagetool" >> "$GITHUB_ENV"
+          echo "TOOL_ARGS=-Pnexapp.tool.appimagetool=$RUNNER_TEMP/appimagetool -Pnexapp.appimage.runtime=$RUNNER_TEMP/appimage-runtime" >> "$GITHUB_ENV"
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 
       - name: Build the packages
