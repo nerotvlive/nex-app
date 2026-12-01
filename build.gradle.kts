@@ -288,6 +288,21 @@ fun Exec.jpackageInstaller(type: String, appImage: Provider<Directory>, appImage
     )
 }
 
+val nexskinMimeType = "application/x-nexskin"
+val nexskinDescription = "NEX App Skin"
+
+fun nexskinMimeInfo(icon: String) = """
+    <?xml version="1.0" encoding="UTF-8"?>
+    <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+      <mime-type type="$nexskinMimeType">
+        <comment>$nexskinDescription</comment>
+        <sub-class-of type="application/zip"/>
+        <icon name="$icon"/>
+        <glob pattern="*.nexskin"/>
+      </mime-type>
+    </mime-info>
+""".trimIndent() + "\n"
+
 // Windows -------------------------------------------------------------------------------------------------------------
 
 tasks.register<Exec>("buildWindowsBinary") {
@@ -302,12 +317,21 @@ val installerTasks = listOf("exe").map { type ->
         onlyIf { isWindows }
         dependsOn("buildWindowsBinary")
         dependsOn("signWindowsBinary")
+        val associations = windowsDir.get().file("nexskin.properties").asFile
+        doFirst {
+            associations.parentFile.mkdirs()
+            associations.writeText(
+                "extension=nexskin\nmime-type=$nexskinMimeType\ndescription=$nexskinDescription\n" +
+                "icon=${file("src/main/resources/icon.ico").absolutePath.replace("\\", "/")}\n"
+            )
+        }
         val resourceDir = file("files/Windows")
         val resources = if (resourceDir.isDirectory) arrayOf("--resource-dir", resourceDir.absolutePath) else emptyArray<String>()
         jpackageInstaller(
             type, windowsDir, appName, windowsDir.map { it.dir("installers") },
             *resources,
             "--icon", file("src/main/resources/setup.ico").absolutePath,
+            "--file-associations", associations.absolutePath,
             "--win-shortcut",
             "--win-menu",
             "--win-menu-group", apexVendor,
@@ -436,11 +460,51 @@ val prepareLinuxResources = tasks.register("prepareLinuxResources") {
             Icon=APPLICATION_ICON
             Terminal=false
             Type=Application
-            Categories=DEPLOY_BUNDLE_CATEGORY
+            Categories=DEPLOY_BUNDLE_CATEGORY;
+            MimeType=$nexskinMimeType;
             StartupWMClass=$appPackage
-            DESKTOP_MIMES
             """.trimIndent() + "\n"
         )
+        val desktopFile = "/opt/$appPackage/lib/$appPackage-${appName.replace(" ", "_")}.desktop"
+        val iconFile = "/opt/$appPackage/lib/${appName.replace(" ", "_")}.png"
+        val menuEntry = "/usr/share/applications/$appPackage.desktop"
+        val themeIcon = "/usr/share/icons/hicolor/256x256/apps/$appPackage.png"
+        val mimePackage = "/usr/share/mime/packages/$appPackage.xml"
+        val refreshCaches = """
+                command -v update-desktop-database > /dev/null && update-desktop-database -q /usr/share/applications || true
+                command -v gtk-update-icon-cache > /dev/null && gtk-update-icon-cache -q -f -t /usr/share/icons/hicolor || true
+                command -v update-mime-database > /dev/null && update-mime-database /usr/share/mime || true
+        """.trimIndent().prependIndent("        ")
+        dir.resolve("postinst").apply {
+            writeText(
+                "#!/bin/sh\nset -e\n\ncase \"\$1\" in\n" +
+                "    configure)\n" +
+                "        install -Dm644 \"$desktopFile\" $menuEntry\n" +
+                "        sed -i 's|^Icon=.*|Icon=$appPackage|' $menuEntry\n" +
+                "        install -Dm644 \"$iconFile\" $themeIcon\n" +
+                "        mkdir -p /usr/share/mime/packages\n" +
+                "        cat > $mimePackage << 'EOF'\n" + nexskinMimeInfo(appPackage) + "EOF\n" +
+                "$refreshCaches\n" +
+                "    ;;\n\n" +
+                "    abort-upgrade|abort-remove|abort-deconfigure)\n    ;;\n\n" +
+                "    *)\n        echo \"postinst called with unknown argument \\`\$1'\" >&2\n        exit 1\n    ;;\n" +
+                "esac\n\nexit 0\n"
+            )
+            setExecutable(true, false)
+        }
+        dir.resolve("prerm").apply {
+            writeText(
+                "#!/bin/sh\nset -e\n\ncase \"\$1\" in\n" +
+                "    remove|upgrade|deconfigure)\n" +
+                "        rm -f $menuEntry $themeIcon $mimePackage\n" +
+                "$refreshCaches\n" +
+                "    ;;\n\n" +
+                "    failed-upgrade)\n    ;;\n\n" +
+                "    *)\n        echo \"prerm called with unknown argument \\`\$1'\" >&2\n        exit 1\n    ;;\n" +
+                "esac\n\nexit 0\n"
+            )
+            setExecutable(true, false)
+        }
     }
 }
 
@@ -483,6 +547,7 @@ val desktopEntry = { exec: String, icon: String ->
     Icon=$icon
     Terminal=false
     Categories=Game;
+    MimeType=$nexskinMimeType;
     StartupWMClass=$appPackage
     """.trimIndent() + "\n"
 }
@@ -505,6 +570,7 @@ val prepareLinuxAppImage = tasks.register<Sync>("prepareLinuxAppImage") {
     doLast {
         val dir = appImageDir.get().asFile
         dir.resolve("$appPackage.desktop").writeText(desktopEntry("AppRun", appPackage))
+        dir.resolve("usr/share/mime/packages/$appPackage.xml").apply { parentFile.mkdirs() }.writeText(nexskinMimeInfo(appPackage))
         dir.resolve("AppRun").apply {
             writeText("#!/bin/sh\nHERE=\"$(dirname \"$(readlink -f \"$0\")\")\"\nexec \"\$HERE/bin/$appName\" \"$@\"\n")
             setExecutable(true, false)
@@ -538,6 +604,7 @@ val prepareLinuxFlatpak = tasks.register("prepareLinuxFlatpak") {
         val dir = flatpakDir.get().asFile.apply { mkdirs() }
         linuxIcon.copyTo(dir.resolve("$appId.png"), overwrite = true)
         dir.resolve("$appId.desktop").writeText(desktopEntry(appPackage, appId))
+        dir.resolve("$appId.xml").writeText(nexskinMimeInfo(appId))
         dir.resolve("$appId.yml").writeText(
             """
             app-id: $appId
@@ -562,6 +629,7 @@ val prepareLinuxFlatpak = tasks.register("prepareLinuxFlatpak") {
                   - ln -s "/app/lib/$appPackage/bin/$appName" /app/bin/$appPackage
                   - install -Dm644 $appId.desktop /app/share/applications/$appId.desktop
                   - install -Dm644 $appId.png /app/share/icons/hicolor/256x256/apps/$appId.png
+                  - install -Dm644 $appId.xml /app/share/mime/packages/$appId.xml
                 sources:
                   - type: archive
                     path: ${archive.get().asFile.absolutePath}
@@ -570,6 +638,8 @@ val prepareLinuxFlatpak = tasks.register("prepareLinuxFlatpak") {
                     path: $appId.desktop
                   - type: file
                     path: $appId.png
+                  - type: file
+                    path: $appId.xml
             """.trimIndent() + "\n"
         )
     }
