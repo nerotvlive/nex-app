@@ -238,8 +238,8 @@
       </template>
     </DesktopRootView>
   </div>
-  <div class="zyneon-desktop zyn-background-body" id="main" v-if="isMobile" @mousedown="WindowControls.startDrag()">
-    <div class="flex flex-col w-full h-full justify-center items-center text-center">
+  <div class="zyneon-desktop zyn-background-body p-4" id="main" v-if="isMobile" @mousedown="WindowControls.startDrag()">
+    <div class="flex flex-col w-full h-full justify-center items-center gap-2 text-center">
       <h1 class="text-xl">The NEX App is not supported on this device or browser.</h1>
       <p>If you proceed things may break, expect bugs, missing features and more issues.</p>
       <br>
