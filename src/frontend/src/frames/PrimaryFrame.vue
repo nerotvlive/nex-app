@@ -118,8 +118,8 @@
 </script>
 
 <template>
-  <div class="zyneon-desktop zyn-background-body" id="main">
-    <DesktopTitlebar v-if="!isMobileViewport()" class="zyneon-desktop-titlebar" id="titlebar" :class="withTitlebar ? '' : 'hidden'">
+  <div class="zyneon-desktop zyn-background-body" id="main" v-if="!isMobileViewport()">
+    <DesktopTitlebar class="zyneon-desktop-titlebar" id="titlebar" :class="withTitlebar ? '' : 'hidden'">
       <template #additional-buttons>
         <button v-if="isApp" @click="toggleFriends()" :disabled="!friends" type="button" class="disabled:opacity-50 disabled:cursor-not-allowed" style="padding: 0 1rem; width: 40px;"><i class="bi" :class="friends && withNavigation ? 'bi-people-fill text-white' : 'bi-people'"/></button>
       </template>
