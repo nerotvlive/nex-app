@@ -7,7 +7,7 @@ import DesktopIndex from "../../../../pages/DesktopIndex.vue";
 import DesktopIntro from "../../../../components/shared/DesktopIntro.vue";
 import {ZyneonSettings} from "../settings.ts";
 import SkinEditor from "../../../../components/skineditor/SkinEditor.vue";
-import DownloadPage from "../../../../components/shared/web/DownloadPage.vue";
+import InstallSettings from "../../../../components/shared/settings/InstallSettings.vue";
 
 const routes: Array<RouteRecordRaw> = [
     {
@@ -15,7 +15,7 @@ const routes: Array<RouteRecordRaw> = [
         alias: '/downloads',
         name: 'download',
         meta: { title: 'Download' },
-        component: DownloadPage
+        component: InstallSettings
     },
     {
         path: '/',

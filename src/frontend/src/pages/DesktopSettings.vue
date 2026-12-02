@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import '../assets/zyneon/css/settings.css';
-import {getApiStatus, reportIssue, showUpdateDialog, ZyneonSettings} from "../assets/zyneon/scripts";
+import {getApiStatus, reportIssue, ZyneonSettings} from "../assets/zyneon/scripts";
 import {onMounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
@@ -13,6 +13,7 @@ import AccountSettings from "../components/shared/settings/AccountSettings.vue";
 import InstanceSettings from "../components/shared/settings/InstanceSettings.vue";
 import AboutSettings from "../components/shared/settings/AboutSettings.vue";
 import SearchSettings from "../components/shared/settings/SearchSettings.vue";
+import InstallSettings from "../components/shared/settings/InstallSettings.vue";
 const { t } = useI18n();
 
 const isApp = getApiStatus().version.build !== "web-static";
@@ -92,7 +93,7 @@ onMounted(()=>{
       <template #bottom>
         <div class="pt-2 pb-1" @mousedown.stop>
           <p>{{ t("pages.settings.menu.actions") }}</p>
-          <a v-if="isApp && getApiStatus().version.update" class="zyn-btn accent compact" :class="view === 'report' ? 'active-alt' : ''" @click="showUpdateDialog(true)">
+          <a v-if="!isApp || getApiStatus().version.update" class="zyn-btn accent compact" @click="view = 'install'">
             <i class="bi bi-download"></i>
             <span class="grow">{{ t("pages.settings.menu.update") }}</span>
           </a>
@@ -134,6 +135,9 @@ onMounted(()=>{
       </div>
       <div class="setup-settings grow" :class="view === 'setup' ? 'active' : 'hidden'">
         <DesktopIndex v-if="isApp && view === 'setup'"></DesktopIndex>
+      </div>
+      <div class="install-settings grow" :class="view === 'install' ? 'active' : 'hidden'">
+        <InstallSettings v-if="view === 'install'"></InstallSettings>
       </div>
     </div>
   </div>

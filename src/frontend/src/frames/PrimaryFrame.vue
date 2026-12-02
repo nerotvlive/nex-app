@@ -10,7 +10,7 @@
   import { useRoute } from 'vue-router';
   import CardStructured from "../components/shared/desktopelements/CardStructured.vue";
   import NotificationPanel from "../components/shared/desktopelements/NotificationPanel.vue";
-  import UpdateScreen from "../components/shared/desktopelements/UpdateScreen.vue";
+  import UpdateDialog from "../components/shared/desktopelements/UpdateDialog.vue";
 
   const notifications = ref(false);
   const friends = ref(false);
@@ -135,7 +135,7 @@
         </div>
       </template>
     </DesktopTitlebar>
-    <UpdateScreen v-if="withNavigation"/>
+    <UpdateDialog v-if="withNavigation"/>
     <DesktopRootView class="zyneon-desktop-view">
       <template #left>
        <DesktopSideMenu id="navigation" class="desktop-side-menu flex-col" :class="{'rounded-border': withTitlebar,'hidden': !withNavigation}">

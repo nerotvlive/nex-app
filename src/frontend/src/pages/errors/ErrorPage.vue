@@ -70,7 +70,7 @@ const openGame = () => {
       <div class="flex flex-col items-center">
         <div>
           <h1 ref="error-text" class="text-5xl sm:text-6xl md:text-7xl px-4 font-bold"><span class="gray-text"><slot name="error">{{ t('pages.error.title') }}</slot></span> <span class="special-text"><slot name="error-code">{{ errorCode }}</slot></span></h1>
-          <p class="py-4 text-xl"><slot name="message">{{ errorMessage }}</slot></p>
+          <p class="py-4 text-xl mx-24"><slot name="message">{{ errorMessage }}</slot></p>
         </div>
         <div class="flex gap-4 p-4 pt-8">
           <a @click="redirect('/')" class="zyn-btn" v-if="showHomeButton">
