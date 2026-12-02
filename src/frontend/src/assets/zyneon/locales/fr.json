@@ -92,7 +92,7 @@
         "retry": "Réessayer"
       },
       "game": {
-        "resize": "Ne redimensionnez pas la fenêtre pendant que le jeu est en cours !",
+        "resize": "Ne redimensionnez pas la fenêtre pendant que le jeu est en cours!",
         "start": "DÉMARRER",
         "restart": "RÉESSAYER",
         "controls": {
@@ -788,6 +788,15 @@
         "title": "Version instable de NEX App",
         "text": "Vous utilisez une version instable de l'application. Veuillez signaler tout problème rencontré et attendez-vous à des bugs et à de l'instabilité."
       }
+    }
+  },
+  "overlay": {
+    "updater": {
+      "title": "Mise à jour disponible!",
+      "text": "Une nouvelle version de l'application NEX est disponible. Veuillez effectuer la mise à jour vers la dernière version pour profiter des dernières fonctionnalités et améliorations.",
+      "close": "Fermer",
+      "update": "Mettre à jour",
+      "wait": "Téléchargement en cours... Cela peut prendre un certain temps"
     }
   }
 }

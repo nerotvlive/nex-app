@@ -789,5 +789,14 @@
         "text": "Du nutzt eine instabile Version der Anwendung. Melde bitte alle Fehler die du entdeckst und erwarte Instabilität sowie Bugs."
       }
     }
+  },
+  "overlay": {
+    "updater": {
+      "title": "Aktualisierung verfügbar!",
+      "text": "Eine neue Version der NEX App ist verfügbar. Bitte installiere diese um die neusten Funktionen und Verbesserungen zu genießen.",
+      "close": "Nein, danke",
+      "update": "Aktualisierung starten",
+      "wait": "Wird heruntergeladen... Dies kann eine Weile dauern."
+    }
   }
 }
