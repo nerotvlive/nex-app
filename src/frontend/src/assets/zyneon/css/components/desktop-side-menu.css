@@ -41,11 +41,12 @@
         justify-content: flex-end;
     }
 
-    a {
+    a, .zyn-btn {
         width: 2rem;
         height: 2rem;
         overflow: hidden;
         margin: 0 0.5rem 0.5rem 0.5rem;
+        text-align: left;
 
         span {
             display: none;
@@ -62,7 +63,7 @@
     width: 16rem;
     overflow: hidden;
 
-    a {
+    a, .zyn-btn {
         width: calc(100% - 1rem);
 
         span {

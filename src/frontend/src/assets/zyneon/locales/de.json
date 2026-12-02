@@ -79,7 +79,8 @@
     "download": {
       "title": "Installiere die",
       "text": "Kicke den Button unten um die NEX App herunterzuladen und zu installieren!",
-      "button": "Herunterladen"
+      "button": "Herunterladen",
+      "more": "Weitere Downloads"
     },
     "error": {
       "title": "Fehler",

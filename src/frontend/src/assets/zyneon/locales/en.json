@@ -79,7 +79,8 @@
     "download": {
       "title": "Install the",
       "text": "Click the button below to download and install the NEX App!",
-      "button": "Download"
+      "button": "Download",
+      "more": "More downloads"
     },
     "error": {
       "title": "Error",

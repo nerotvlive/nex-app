@@ -54,57 +54,57 @@ onMounted(()=>{
       <template #center>
         <div class="flex flex-col h-full w-full pt-2 overflow-hidden overflow-y-auto" @mousedown.stop>
           <p>{{ t("pages.settings.menu.application") }}</p>
-          <a class="zyn-btn darker compact" :class="view === 'general' ? 'active-darker' : ' '" @click="setView('general')">
+          <button class="zyn-btn darker compact" :class="view === 'general' ? 'active-darker' : ' '" @click="setView('general')">
             <i class="bi bi-gear-wide-connected"></i>
             <span class="grow">{{ t("pages.settings.menu.general") }}</span>
-          </a>
-          <a class="zyn-btn darker compact" :class="view === 'appearance' ? 'active-darker' : ' '" @click="setView('appearance')">
+          </button>
+          <button class="zyn-btn darker compact" :class="view === 'appearance' ? 'active-darker' : ' '" @click="setView('appearance')">
             <i class="bi bi-palette"></i>
             <span class="grow">{{ t("pages.settings.menu.appearance") }}</span>
-          </a>
-          <a v-if="isApp" class="zyn-btn darker compact" :class="view === 'search' ? 'active-darker' : ' '" @click="setView('search')">
+          </button>
+          <button :disabled="!isApp" class="zyn-btn darker compact" :class="view === 'search' ? 'active-darker' : ' '" @click="setView('search')">
             <i class="bi bi-search"></i>
             <span class="grow">{{ t("pages.settings.menu.search") }}</span>
-          </a>
+          </button>
           <p>{{ t("pages.settings.menu.game") }}</p>
-          <a v-if="isApp" class="zyn-btn darker compact" :class="view === 'account' ? 'active-darker' : ' '" @click="setView('account')">
+          <button :disabled="!isApp" class="zyn-btn darker compact" :class="view === 'account' ? 'active-darker' : ' '" @click="setView('account')">
             <i class="bi bi-person-circle"></i>
             <span class="grow">{{ t("pages.settings.menu.account") }}</span>
-          </a>
-          <a v-if="isApp" class="zyn-btn darker compact" :class="view === 'java' ? 'active-darker' : ' '" @click="setView('java')">
+          </button>
+          <button :disabled="!isApp" class="zyn-btn darker compact" :class="view === 'java' ? 'active-darker' : ' '" @click="setView('java')">
             <i class="bi bi-cup-hot"></i>
             <span class="grow">{{ t("pages.settings.menu.java") }}</span>
-          </a>
-          <a v-if="isApp" class="zyn-btn darker compact" :class="view === 'instance' ? 'active-darker' : ' '" @click="setView('instance')">
+          </button>
+          <button :disabled="!isApp" class="zyn-btn darker compact" :class="view === 'instance' ? 'active-darker' : ' '" @click="setView('instance')">
             <i class="bi bi-controller"></i>
             <span class="grow">{{ t("pages.settings.menu.instance") }}</span>
-          </a>
+          </button>
           <p>{{ t("pages.settings.menu.more") }}</p>
-          <a v-if="isApp" class="zyn-btn darker compact" :class="view === 'experimental' ? 'active-darker' : ' '" @click="setView('experimental')">
+          <button :disabled="!isApp" class="zyn-btn darker compact" :class="view === 'experimental' ? 'active-darker' : ' '" @click="setView('experimental')">
             <i class="bi bi-wrench"></i>
             <span class="grow">{{ t("pages.settings.menu.tools") }}</span>
-          </a>
-          <a class="zyn-btn darker compact" :class="view === 'about' ? 'active-darker' : ' '" @click="setView('about')">
+          </button>
+          <button class="zyn-btn darker compact" :class="view === 'about' ? 'active-darker' : ' '" @click="setView('about')">
             <i class="bi bi-question-circle"></i>
             <span class="grow">{{ t("pages.settings.menu.about") }}</span>
-          </a>
+          </button>
         </div>
       </template>
       <template #bottom>
         <div class="pt-2 pb-1" @mousedown.stop>
           <p>{{ t("pages.settings.menu.actions") }}</p>
-          <a v-if="!isApp || getApiStatus().version.update" class="zyn-btn accent compact" @click="view = 'install'">
+          <button v-if="!isApp || getApiStatus().version.update" class="zyn-btn accent compact" @click="view = 'install'">
             <i class="bi bi-download"></i>
-            <span class="grow">{{ t("pages.settings.menu.update") }}</span>
-          </a>
-          <a v-if="isApp" class="zyn-btn darker compact" :class="view === 'report' ? 'active-alt' : ''" @click="reportIssue('','')">
+            <span class="grow">{{ isApp ? t("pages.settings.menu.update") : t("menu.download") }}</span>
+          </button>
+          <button :disabled="!isApp" class="zyn-btn darker compact" :class="view === 'report' ? 'active-alt' : ''" @click="reportIssue('','')">
             <i class="bi bi-bug"></i>
             <span class="grow">{{ t("buttons.issue") }}</span>
-          </a>
-          <a v-if="isApp" class="zyn-btn darker compact" :class="view === 'setup' ? 'active-alt' : ''" @click="setView('setup')">
+          </button>
+          <button :disabled="!isApp" class="zyn-btn darker compact" :class="view === 'setup' ? 'active-alt' : ''" @click="setView('setup')">
             <i class="bi bi-wrench-adjustable"></i>
             <span class="grow">{{ t("pages.settings.menu.setup") }}</span>
-          </a>
+          </button>
         </div>
       </template>
     </DesktopSideMenu>

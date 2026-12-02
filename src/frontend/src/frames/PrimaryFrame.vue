@@ -45,6 +45,9 @@
     ZyneonSettings.setMenuExpanded(false);
     hideFriends();
     notifications.value = true;
+    if(isMobileViewport()) {
+      hideNotifications();
+    }
   }
 
   const showFriends = () => {
@@ -52,6 +55,9 @@
     ZyneonSettings.setMenuExpanded(false);
     hideNotifications();
     friends.value = true;
+    if(isMobileViewport()) {
+      hideFriends();
+    }
   }
 
   const hideNotifications = () => {
@@ -182,7 +188,7 @@
                <i class="bi" :class="friends ? 'bi-people-fill text-white' : 'bi-people'"></i>
                <span class="grow">{{ t('menu.friends') }}</span>
              </a>
-             <a @click="toggleNotifications()" class="zyn-btn compact transparent" :class="{'active-alt': notifications && withNavigation}" @mousedown.stop>
+             <a v-if="!isMobileViewport()" @click="toggleNotifications()" class="zyn-btn compact transparent" :class="{'active-alt': notifications && withNavigation}" @mousedown.stop>
                <i class="icon-bell notification-bell" :class="{'unseen': unseenNotifications}" :style="unseenNotifications ? {'--notification-color': unseenColors[unseenNotifications]} : undefined"></i>
                <span class="grow">{{ t('menu.notifications') }}</span>
              </a>
