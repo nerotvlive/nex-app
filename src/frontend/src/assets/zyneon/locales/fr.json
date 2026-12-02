@@ -236,7 +236,8 @@
         "tools": "Outils & Expériences",
         "additional": "Options supplémentaires",
         "about": "À propos de NEX App",
-        "setup": "Relancer la configuration"
+        "setup": "Relancer la configuration",
+        "update": "Update disponible"
       },
       "about": {
         "description": "Un utilitaire de modding gratuit et open source par Zyneon Apex, une division de Zyneon Studios.",
@@ -796,7 +797,9 @@
       "text": "Une nouvelle version de l'application NEX est disponible. Veuillez effectuer la mise à jour vers la dernière version pour profiter des dernières fonctionnalités et améliorations.",
       "close": "Fermer",
       "update": "Mettre à jour",
-      "wait": "Téléchargement en cours... Cela peut prendre un certain temps"
+      "wait": "Téléchargement en cours... Cela peut prendre un certain temps",
+      "hint": "L'application redémarrera automatiquement lorsque le téléchargement sera terminé.",
+      "updating": "Mise à jour..."
     }
   }
 }

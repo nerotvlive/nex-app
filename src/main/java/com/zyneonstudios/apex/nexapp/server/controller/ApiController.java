@@ -42,7 +42,7 @@ public class ApiController {
                         "latest", app.getVersionLatest(),
                         "name", app.getVersionName(),
                         "type", app.getVersionType(),
-                        "update", app.isUpdateAvailable()
+                        "update", true
                 ),
                 "scheme", "2026.11"
         );

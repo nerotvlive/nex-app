@@ -797,7 +797,9 @@
       "text": "A new version of the NEX App is available. Please update to the latest version to enjoy the latest features and improvements.",
       "close": "Close",
       "update": "Update",
-      "wait": "Downloading... This can take a while"
+      "wait": "Downloading... This can take a while",
+      "hint": "Updating... The app will automatically restart when the download is complete.",
+      "updating": "Updating..."
     }
   }
 }
