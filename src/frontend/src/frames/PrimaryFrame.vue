@@ -4,7 +4,7 @@
   import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
   import Badge from "../components/shared/desktopelements/Badge.vue";
   import {computed, onMounted, ref, watch} from 'vue'
-  import {showUpdateDialog, WindowControls, ZyneonSettings} from "../assets/zyneon/scripts";
+  import {openExternal, showUpdateDialog, WindowControls, ZyneonSettings} from "../assets/zyneon/scripts";
   import {clearFreshNotifications, getApiStatus, getNotifications, markNotificationsSeen, unseenNotificationCategory} from "../assets/zyneon/scripts";
   import {useI18n} from "vue-i18n";
   import { useRoute } from 'vue-router';
@@ -243,7 +243,10 @@
       <h1 class="text-xl">The NEX App is not supported on this device or browser.</h1>
       <p>If you proceed things may break, expect bugs, missing features and more issues.</p>
       <br>
-      <button @mousedown.stop @click="isMobile = false;" class="zyn-btn">Ignore and proceed</button>
+      <div class="flex flex-col gap-2">
+        <button @mousedown.stop @click="isMobile = false;" class="zyn-btn">Ignore and proceed</button>
+        <button @mousedown.stop @click="openExternal('https://github.com/nerotvlive/nex-app/releases/latest')" class="zyn-btn accent">Downloads for supported devices</button>
+      </div>
     </div>
   </div>
 </template>
