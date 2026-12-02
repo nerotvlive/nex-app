@@ -172,9 +172,13 @@
                <i class="icon-library"></i>
                <span class="grow">{{ t('menu.library') }}</span>
              </router-link>
-             <router-link to="/skins" id="skins-button" class="zyn-btn compact transparent" active-class="active" @mousedown.stop>
+             <router-link v-if="isApp" to="/skins" id="skins-button" class="zyn-btn compact transparent" active-class="active" @mousedown.stop>
                <i class="icon-shirt"></i>
                <span class="grow">{{ t('menu.skins') }}</span>
+             </router-link>
+             <router-link v-if="!isApp" to="/skineditor" id="skins-button" class="zyn-btn compact transparent" active-class="active" @mousedown.stop>
+               <i class="bi bi-palette"></i>
+               <span class="grow">{{ t('menu.skineditor') }}</span>
              </router-link>
              <router-link v-if="!isApp" to="/download" id="download-button" class="zyn-btn compact transparent download" active-class="active" @mousedown.stop>
                <i class="icon-download"></i>
