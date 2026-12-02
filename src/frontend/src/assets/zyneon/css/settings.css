@@ -1,0 +1,18 @@
+.settings {
+    .card {
+        border-radius: var(--zyn-br-lg);
+        overflow: hidden;
+    }
+
+    .header {
+        background: radial-gradient(var(--zyn-accent-trans), transparent) center;
+    }
+
+    .zyn-btn {
+        white-space: nowrap;
+    }
+
+    * {
+        border-color: var(--zyn-border);
+    }
+}

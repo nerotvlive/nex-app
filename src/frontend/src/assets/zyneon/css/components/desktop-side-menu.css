@@ -8,6 +8,14 @@
     width: 3rem;
     overflow: hidden;
 
+    p {
+        padding: 0.33rem 0.75rem;
+        font-weight: 500;
+        font-size: 0.75rem;
+        opacity: 0.5;
+        text-transform: uppercase;
+    }
+
     .top, .center, .bottom {
         position: relative;
         display: flex;

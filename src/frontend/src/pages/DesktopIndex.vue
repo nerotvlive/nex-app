@@ -2,11 +2,11 @@
 import {getApiStatus, useLang, WindowControls} from "../assets/zyneon/scripts";
 import {useRoute, useRouter} from "vue-router";
 import {useI18n} from "vue-i18n";
-import CardStructured from "../components/shared/desktopelements/CardStructured.vue";
 import {computed, nextTick, onMounted} from "vue";
 import LanguageSwitcher from "../components/shared/desktopelements/LanguageSwitcher.vue";
 import DesktopTitlebar from "../components/shared/DesktopTitlebar.vue";
 import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
+import Card from "../components/shared/desktopelements/Card.vue";
 
 const urlParams = new URLSearchParams(window.location.search);
 const { t } = useI18n();
@@ -134,7 +134,7 @@ onMounted( () => {
 </script>
 
 <template>
-  <div class="flex flex-col h-full root">
+  <div class="flex flex-col h-full root settings">
     <div class="absolute top-0 left-0 w-full h-full gradient"/>
     <div class="titlebar-container hidden w-full h-10" id="tb-div">
       <DesktopTitlebar class="absolute z-10 controls" @mousedown.stop :class="{ 'hidden': !withControls }">
@@ -170,44 +170,43 @@ onMounted( () => {
         <div class="animated-border-bottom"></div>
         <div class="northern-aurora absolute inset-0 z-0 pointer-events-none" :class="isFirstSetup ? '' : 'hidden'" />
         <div class="text-7xl font-bold flex flex-col uppercase opacity-50 zyn-text-accent-alt z-0 deco">
-          <span class="absolute rotated out deco-appearance">{{ t('pages.start.setup.appearance.title') }}</span>
-          <span class="absolute rotated comeIn deco-language">{{ t('pages.start.setup.language.title') }}</span>
-          <span class="absolute rotated fallOff deco-setup">{{ t('pages.start.setup.title') }}</span>
+          <span class="absolute rotated whitespace-nowrap out deco-appearance">{{ t('pages.start.setup.appearance.title') }}</span>
+          <span class="absolute rotated whitespace-nowrap comeIn deco-language">{{ t('pages.start.setup.language.title') }}</span>
+          <span class="absolute rotated whitespace-nowrap fallOff deco-setup">{{ t('pages.start.setup.title') }}</span>
         </div>
         <div class="z-1 overflow-hidden overflow-y-auto w-full content">
-          <CardStructured @mousedown.stop class="min-w-md z-10 setup-card">
-            <template #header>
-              <strong class="text-xl text-white title">
-                {{ t('pages.start.setup.title') }} » {{ t('pages.start.setup.language.title') }}
-              </strong>
-            </template>
-            <template #content>
-              <p class="text-white description">{{ t('pages.start.setup.language.description') }}</p>
-              <div class="flex flex-col gap-2 card-content">
-                <div class="flex w-full zyn-ov-darker-500 p-2 zyn-br-md my-2">
+          <Card border-override="none" background-override="var(--zyn-ov-brighter-100)" class="setup-card min-w-120" @mousedown.stop>
+            <div class="flex flex-col gap-2 p-4">
+              <div class="flex gap-4 items-center">
+                <i class="bi bi-rocket-takeoff flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+                <span class="font-bold title">{{ t('pages.start.setup.title') }} » {{ t('pages.start.setup.language.title') }}</span>
+              </div>
+              <p class="p-2 description">{{ t('pages.start.setup.language.description') }}</p>
+              <div class="card-content px-2">
+                <div class="flex zyn-ov-darker-500 gap-2 p-2 zyn-br-md my-2">
                   <div class="flex w-full">
-                    <strong>{{ t("pages.settings.language.select") }}</strong>
+                    <strong>{{ t("pages.start.setup.language.select") }}</strong>
                   </div>
                   <div class="flex w-full justify-end align-middle items-center">
                     <LanguageSwitcher/>
                   </div>
                 </div>
               </div>
-            </template>
-            <template #footer>
-              <div class="flex w-full justify-between">
-                <div class="flex gap-1">
-                  <button @click="setLang('en'); router.push('/intro');" class="zyn-btn compact english-button" :class="{ 'hidden': isEnglish }">Use English</button>
-                  <button @click="start()" class="zyn-btn hover-warning-alt compact opacity-50 hover:opacity-100 transition-all" :class="{ 'hidden': !withControls }">{{ t('pages.start.setup.skip') }}</button>
-                  <button @click="restart()" class="zyn-btn hover-danger-alt compact opacity-50 hover:opacity-100 transition-all" :class="{ 'hidden': withControls }">{{ t('pages.start.setup.restart') }}</button>
-                </div>
-                <div class="flex gap-1">
-                  <button class="zyn-btn compact back-button hidden"><i class="bi-arrow-left"></i></button>
-                  <button @click="next();" class="zyn-btn compact">{{ t('pages.start.setup.continue') }}</button>
+              <div class="p-2 flex flex-col sm:flex-row gap-2">
+                <div class="flex w-full justify-between">
+                  <div class="flex gap-1">
+                    <button @click="setLang('en'); router.push('/intro');" class="zyn-btn compact english-button" :class="{ 'hidden': isEnglish }">Use English</button>
+                    <button @click="start()" class="zyn-btn hover-warning-alt compact opacity-50 hover:opacity-100 transition-all" :class="{ 'hidden': !withControls }">{{ t('pages.start.setup.skip') }}</button>
+                    <button @click="restart()" class="zyn-btn hover-danger-alt compact opacity-50 hover:opacity-100 transition-all" :class="{ 'hidden': withControls }">{{ t('pages.start.setup.restart') }}</button>
+                  </div>
+                  <div class="flex gap-1">
+                    <button class="zyn-btn compact back-button hidden"><i class="bi-arrow-left"></i></button>
+                    <button @click="next();" class="zyn-btn compact">{{ t('pages.start.setup.continue') }}</button>
+                  </div>
                 </div>
               </div>
-            </template>
-          </CardStructured>
+            </div>
+          </Card>
         </div>
       </div>
     </div>

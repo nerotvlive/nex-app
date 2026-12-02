@@ -20,6 +20,12 @@
   "titlebar": {
     "back": "Retour"
   },
+  "buttons": {
+    "website": "Site web",
+    "github": "GitHub",
+    "discord": "Discord",
+    "issue": "Signaler un problème"
+  },
   "menu": {
     "toggle": "Basculer le menu",
     "dashboard": "Tableau de bord",
@@ -42,17 +48,18 @@
       },
       "setup": {
         "title": "Configuration",
-        "description": "Commencez par optimiser les paramètres suivants pour vous :",
+        "description": "Commencez par optimiser les paramètres suivants pour vous:",
         "skip": "Passer la configuration",
         "continue": "Continuer",
         "restart": "Réinitialiser",
         "language": {
           "title": "Langue",
-          "description": "Choisissez votre langue préférée :"
+          "description": "Choisissez votre langue préférée:",
+          "select": "Langue"
         },
         "appearance": {
           "title": "Apparence",
-          "description": "Choisissez votre apparence préférée :"
+          "description": "Choisissez votre apparence préférée:"
         }
       }
     },
@@ -205,21 +212,21 @@
         "expired": "Expiré",
         "expired-hint": "La connexion a expiré. Ajoutez à nouveau le compte pour le reconnecter.",
         "failed": "La connexion a échoué."
+      },
+      "clearCache": {
+        "title": "Vider le cache",
+        "description": "Vide le cache de l'interface, réinitialise les paramètres et relance l'introduction.",
+        "clear": "Vider le cache et actualiser",
+        "justClear": "Vider le cache"
       }
     },
     "settings": {
       "title": "Paramètres",
-      "border": {
-        "radius": "Valeur de base du rayon des bordures"
-      },
-      "background": {
-        "color": "Couleur de base de l'arrière-plan",
-        "accent": {
-          "opacity": "Opacité de l'accent d'arrière-plan",
-          "color": "Couleur d'accent d'arrière-plan"
-        }
-      },
       "menu": {
+        "application": "Application",
+        "game": "Jeu",
+        "more": "Avancé",
+        "actions": "Actions",
         "general": "Options générales",
         "appearance": "Apparence",
         "search": "Options de recherche",
@@ -229,8 +236,30 @@
         "tools": "Outils & Expériences",
         "additional": "Options supplémentaires",
         "about": "À propos de NEX App",
-        "report": "Signaler un problème",
         "setup": "Relancer la configuration"
+      },
+      "about": {
+        "description": "Un utilitaire de modding gratuit et open source par Zyneon Apex, une division de Zyneon Studios.",
+        "links": {
+          "title": "Liens"
+        },
+        "version": {
+          "title": "Version",
+          "number": "Numéro",
+          "type": "Type",
+          "build": "Horodatage de compilation",
+          "update": "Mise à jour disponible"
+        },
+        "additional": {
+          "title": "Informations supplémentaires",
+          "api": "Type d'API",
+          "scheme": "Schéma d'API",
+          "system": "Système",
+          "dev": "Mode développeur activé"
+        },
+        "license": {
+          "title": "Licence"
+        }
       }
     },
     "skineditor": {
@@ -308,7 +337,7 @@
         "mirrorSideHint": "Copie les parties du corps sélectionnées du calque actif vers le côté opposé",
         "pencil": {
           "name": "Crayon",
-          "hint": "Clic gauche : couleur principale, clic droit (2D) : couleur secondaire, clic molette : remplir la zone"
+          "hint": "Clic gauche: couleur principale, clic droit (2D): couleur secondaire, clic molette: remplir la zone"
         },
         "eraser": {
           "name": "Gomme",
@@ -320,7 +349,7 @@
         },
         "picker": {
           "name": "Pipette",
-          "hint": "Prélève une couleur du skin. Avec n'importe quel outil : maintenir Alt."
+          "hint": "Prélève une couleur du skin. Avec n'importe quel outil: maintenir Alt."
         },
         "shade": {
           "name": "Pinceau d'ombrage",
@@ -352,11 +381,11 @@
         },
         "hand": {
           "name": "Main",
-          "hint": "Déplace et fait pivoter la vue avec le clic gauche. Temporairement : maintenir Espace."
+          "hint": "Déplace et fait pivoter la vue avec le clic gauche. Temporairement: maintenir Espace."
         },
         "gradient": {
           "name": "Dégradé",
-          "hint": "Glisser pour tracer un dégradé de la couleur principale à la secondaire (clic droit : inversé)"
+          "hint": "Glisser pour tracer un dégradé de la couleur principale à la secondaire (clic droit: inversé)"
         },
         "lasso": {
           "name": "Lasso",
@@ -399,7 +428,7 @@
           "flipH": "Retourner horizontalement",
           "flipV": "Retourner verticalement",
           "deselect": "Désélectionner",
-          "modifiers": "Maj : ajouter · Alt : soustraire"
+          "modifiers": "Maj: ajouter · Alt: soustraire"
         },
         "eraserOpacity": "Intensité",
         "eraserOpacityHint": "100 % efface complètement, des valeurs plus faibles rendent les pixels plus transparents (une fois par trait)",
@@ -422,9 +451,9 @@
         "pencilOpacityHint": "Mélange la couleur avec les pixels existants (une fois par trait)",
         "pressure": {
           "hint": "Ce que contrôle la pression du stylet d’une tablette graphique",
-          "off": "Pression : désactivée",
-          "opacity": "Pression : opacité",
-          "size": "Pression : taille"
+          "off": "Pression: désactivée",
+          "opacity": "Pression: opacité",
+          "size": "Pression: taille"
         },
         "wand": {
           "color": "Couleur",
@@ -441,7 +470,7 @@
       "parts": {
         "title": "Parties du corps",
         "all": "Tout",
-        "selectHint": "Clic : seulement cette partie, Maj/Ctrl + clic : ajouter ou retirer",
+        "selectHint": "Clic: seulement cette partie, Maj/Ctrl + clic: ajouter ou retirer",
         "head": "Tête",
         "body": "Corps",
         "rightArm": "Bras droit",
@@ -456,7 +485,7 @@
           "ghost": "Transparent",
           "lock": "Verrouiller"
         },
-        "figureHint": "Clic droit : afficher / masquer l’overlay"
+        "figureHint": "Clic droit: afficher / masquer l’overlay"
       },
       "colors": {
         "title": "Couleurs",
@@ -544,7 +573,7 @@
         "apply": "Appliquer"
       },
       "draft": {
-        "found": "Brouillons non enregistrés trouvés ({count}) : {names} du {time}.",
+        "found": "Brouillons non enregistrés trouvés ({count}): {names} du {time}.",
         "restore": "Restaurer",
         "discard": "Supprimer"
       },
@@ -554,7 +583,7 @@
       "help": {
         "title": "Aide de l'éditeur de skin",
         "layers": "Chaque calque est rendu sur la base, la couche externe ou l'atlas brut. Les vêtements peuvent avoir leurs propres calques et passer à tout moment de la base à la couche externe sans repeindre.",
-        "mouse": "3D : clic gauche peint, clic droit fait pivoter, clic molette déplace, la molette zoome. Un clic gauche à côté du modèle fait aussi pivoter. 2D : la molette zoome, clic molette, Espace ou l'outil main déplace. Avec le crayon ou le pinceau de bruit, un clic molette (sans glisser) remplit la zone. Dépose des fichiers sur le canevas pour les ajouter comme calques, sur la barre d'onglets pour les ouvrir.",
+        "mouse": "3D: clic gauche peint, clic droit fait pivoter, clic molette déplace, la molette zoome. Un clic gauche à côté du modèle fait aussi pivoter. 2D: la molette zoome, clic molette, Espace ou l'outil main déplace. Avec le crayon ou le pinceau de bruit, un clic molette (sans glisser) remplit la zone. Dépose des fichiers sur le canevas pour les ajouter comme calques, sur la barre d'onglets pour les ouvrir.",
         "keys": {
           "brush": "Crayon, pinceau de bruit, remplacer la couleur",
           "shapes": "Rectangle, ligne",
@@ -565,7 +594,7 @@
           "layerVia": "Calque par copier / par couper",
           "merge": "Fusionner vers le bas / les visibles",
           "group": "Grouper / dissocier",
-          "order": "Calque vers le bas / haut (Maj : tout en bas / haut)",
+          "order": "Calque vers le bas / haut (Maj: tout en bas / haut)",
           "selectLayer": "Sélectionner le calque dessous / dessus",
           "opacity": "Opacité 10 … 90 % / 100 %",
           "fill": "Remplir la sélection avec la couleur principale / secondaire",
@@ -582,8 +611,8 @@
           "parts": "Choisir une partie du corps (Maj ajoute) / tout",
           "fillGradient": "Remplissage, dégradé",
           "hue": "Teinte / Saturation, désaturer",
-          "selectModes": "Ajouter à / soustraire de la sélection (les deux : intersection)",
-          "multiSelect": "Sélectionner plusieurs calques (Ctrl : un par un, Maj : plage)"
+          "selectModes": "Ajouter à / soustraire de la sélection (les deux: intersection)",
+          "multiSelect": "Sélectionner plusieurs calques (Ctrl: un par un, Maj: plage)"
         },
         "groups": {
           "tools": "Outils",
@@ -648,9 +677,9 @@
         "copied": "Copié.",
         "cut": "Coupé.",
         "opened": "{name} ouvert.",
-        "openFailed": "Impossible d'ouvrir le fichier : {error}",
+        "openFailed": "Impossible d'ouvrir le fichier: {error}",
         "saved": "{name} enregistré.",
-        "saveFailed": "Impossible d'enregistrer le fichier : {error}",
+        "saveFailed": "Impossible d'enregistrer le fichier: {error}",
         "exported": "{name} exporté.",
         "exportedTransparent": "Exporté. {count} pixels de base ne sont pas totalement opaques et peuvent mal s'afficher en jeu.",
         "converted": "Skin converti.",
@@ -711,7 +740,7 @@
         "pixels": "{count} pixels",
         "clear": "Effacer la sélection de la palette",
         "recolor": "Recoloriser (Teinte / Saturation)…",
-        "recolorTarget": "Recoloriser {count} couleurs :",
+        "recolorTarget": "Recoloriser {count} couleurs:",
         "replace": "Remplacer par la couleur principale",
         "selectPixels": "Sélectionner les pixels de ces couleurs",
         "similar": "Ajouter les teintes proches"

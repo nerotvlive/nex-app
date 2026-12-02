@@ -20,6 +20,12 @@
   "titlebar": {
     "back": "Zurück"
   },
+  "buttons": {
+    "website": "Website",
+    "github": "GitHub",
+    "discord": "Discord",
+    "issue": "Fehler melden"
+  },
   "menu": {
     "toggle": "Menü umschalten",
     "dashboard": "Dashboard",
@@ -47,8 +53,9 @@
         "continue": "Weiter",
         "restart": "Zurücksetzen",
         "language": {
-          "title": "Sprache",
-          "description": "Wähle deine bevorzugte Sprache:"
+          "title": "Lokalisierung",
+          "description": "Wähle deine bevorzugte Sprache:",
+          "select": "Sprache"
         },
         "appearance": {
           "title": "Aussehen",
@@ -194,7 +201,7 @@
         "native": "Natives Fenster umschalten"
       },
       "accounts": {
-        "title": "Account Manager",
+        "title": "Kontenübersicht",
         "description": "Melde Microsoft-Accounts an, entferne sie oder wechsle per Klick den aktiven Account.",
         "empty": "Noch kein Account angemeldet.",
         "add": "Account hinzufügen",
@@ -205,22 +212,54 @@
         "expired": "Abgelaufen",
         "expired-hint": "Die Anmeldung ist abgelaufen. Füge den Account erneut hinzu, um ihn wieder anzumelden.",
         "failed": "Die Anmeldung ist fehlgeschlagen."
+      },
+      "clearCache": {
+        "title": "Zwischenspeicher leeren",
+        "description": "Löscht den UI-Cache, setzt die Einstellungen zurück und startet das Intro neu.",
+        "clear": "Leeren und neu laden",
+        "justClear": "Leeren"
       }
     },
     "settings": {
       "title": "Einstellungen",
       "menu": {
-        "general": "Allgemeine Optionen",
+        "application": "Anwendung",
+        "game": "Spiel",
+        "more": "Erweitert",
+        "actions": "Aktionen",
+        "general": "Allgemein",
         "appearance": "Erscheinungsbild",
         "search": "Suchoptionen",
-        "java": "Java Optionen",
-        "account": "Account Optionen",
-        "instance": "Instanzoptionen",
+        "java": "Java",
+        "account": "Konten",
+        "instance": "Instanzen",
         "tools": "Tools & Experimente",
         "additional": "Zusätzliche Optionen",
         "about": "Über NEX App",
-        "report": "Fehler melden",
         "setup": "Setup wiederholen"
+      },
+      "about": {
+        "description": "Eine kostenlose und open-source Modding-Utility von Zyneon Apex, einer Zyneon Studios-Division.",
+        "links": {
+          "title": "Links"
+        },
+        "version": {
+          "title": "Version",
+          "number": "Nummer",
+          "type": "Typ",
+          "build": "Zeitstempel",
+          "update": "Update verfügbar"
+        },
+        "additional": {
+          "title": "Erweiterte Informationen",
+          "api": "API Typ",
+          "scheme": "API Schema",
+          "system": "System",
+          "dev": "Entwicklermodus"
+        },
+        "license": {
+          "title": "Lizenz"
+        }
       }
     },
     "skineditor": {

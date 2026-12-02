@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import {computed, onMounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
-import CardStructured from "../desktopelements/CardStructured.vue";
 import {
   type AccountInfo,
   getAuthenticationStatus,
@@ -12,6 +11,7 @@ import {
   switchAccount,
   useAuthenticationStatus
 } from "../../../assets/zyneon/scripts";
+import Card from "./Card.vue";
 const { t } = useI18n();
 
 const status = useAuthenticationStatus();
@@ -78,50 +78,51 @@ onMounted(async () => {
 </script>
 
 <template>
-  <CardStructured background="var(--zyn-ov-brighter-100)" border="1px solid var(--zyn-ov-brighter-200)">
-    <template #header>
-      <strong class="text-white">{{ t('pages.tools.accounts.title') }}</strong>
-    </template>
-    <template #content>
-      {{ t('pages.tools.accounts.description') }}
-      <div class="flex flex-col gap-1 mt-2">
-        <div v-if="accounts.length === 0" class="opacity-50 text-sm py-1">
-          {{ t('pages.tools.accounts.empty') }}
-        </div>
-        <div v-for="account in accounts" :key="account.uuid"
-             class="account-row zyn-br-sm flex items-center gap-2 px-2 py-1"
-             :class="{active: account.active, selectable: !account.active}"
-             @click="selectAccount(account)">
-          <i class="bi text-lg" :class="account.active ? 'bi-person-check-fill' : 'bi-person'"/>
-          <div class="flex flex-col min-w-0 flex-1">
-            <span class="truncate text-white">{{ account.username }}</span>
-            <span class="truncate text-xs opacity-50">{{ account.uuid }}</span>
+  <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
+    <div class="flex flex-col gap-2 p-4">
+      <div class="flex gap-4 items-center">
+        <i class="bi bi-person-circle flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+        <span class="font-bold">{{ t('pages.tools.accounts.title') }}</span>
+      </div>
+      <div class="p-2 flex flex-col gap-2">
+        {{ t('pages.tools.accounts.description') }}
+        <div class="flex flex-col gap-1 mt-2">
+          <div v-if="accounts.length === 0" class="opacity-50 text-sm py-1">
+            {{ t('pages.tools.accounts.empty') }}
           </div>
-          <span v-if="account.loginRequired" class="badge zyn-br-sm text-xs px-1.5 py-0.5"
-                :title="t('pages.tools.accounts.expired-hint')">
+          <div v-for="account in accounts" :key="account.uuid"
+               class="account-row zyn-br-sm flex items-center gap-2 px-2 py-1"
+               :class="{active: account.active, selectable: !account.active}"
+               @click="selectAccount(account)">
+            <i class="bi text-lg" :class="account.active ? 'bi-person-check-fill' : 'bi-person'"/>
+            <div class="flex flex-col min-w-0 flex-1">
+              <span class="truncate text-white">{{ account.username }}</span>
+              <span class="truncate text-xs opacity-50">{{ account.uuid }}</span>
+            </div>
+            <span v-if="account.loginRequired" class="badge zyn-br-sm text-xs px-1.5 py-0.5"
+                  :title="t('pages.tools.accounts.expired-hint')">
             {{ t('pages.tools.accounts.expired') }}
           </span>
-          <span v-if="account.active" class="text-xs opacity-75">{{ t('pages.tools.accounts.active') }}</span>
-          <i v-if="busy === account.uuid" class="bi bi-arrow-repeat icon-loader"/>
-          <button v-else class="zyn-btn compact transparent" :class="{'remove-confirm': confirmRemove === account.uuid}"
-                  :title="t('pages.tools.accounts.remove')" @click.stop="removeAccount(account.uuid)"
-                  @mouseleave="confirmRemove === account.uuid && (confirmRemove = null)">
-            <i class="bi" :class="confirmRemove === account.uuid ? 'bi-trash-fill' : 'bi-trash'"/>
-            <span v-if="confirmRemove === account.uuid">{{ t('pages.tools.accounts.confirm') }}</span>
-          </button>
+            <span v-if="account.active" class="text-xs opacity-75">{{ t('pages.tools.accounts.active') }}</span>
+            <i v-if="busy === account.uuid" class="bi bi-arrow-repeat icon-loader"/>
+            <button v-else class="zyn-btn compact transparent" :class="{'remove-confirm': confirmRemove === account.uuid}"
+                    :title="t('pages.tools.accounts.remove')" @click.stop="removeAccount(account.uuid)"
+                    @mouseleave="confirmRemove === account.uuid && (confirmRemove = null)">
+              <i class="bi" :class="confirmRemove === account.uuid ? 'bi-trash-fill' : 'bi-trash'"/>
+              <span v-if="confirmRemove === account.uuid">{{ t('pages.tools.accounts.confirm') }}</span>
+            </button>
+          </div>
+          <div v-if="error" class="text-sm error-text">{{ error }}</div>
         </div>
-        <div v-if="error" class="text-sm error-text">{{ error }}</div>
       </div>
-    </template>
-    <template #footer>
-      <div class="flex flex-wrap gap-2 mb-1 h-full flex-1 items-end">
+      <div class="flex flex-wrap gap-2 mb-2 h-full flex-1 ml-2 items-end">
         <button @click="addAccount" class="zyn-btn compact" :disabled="loggingIn">
           <i class="bi" :class="loggingIn ? 'bi-arrow-repeat icon-loader' : 'bi-person-plus'"/>
           {{ loggingIn ? t('pages.tools.accounts.running') : t('pages.tools.accounts.add') }}
         </button>
       </div>
-    </template>
-  </CardStructured>
+    </div>
+  </Card>
 </template>
 
 <style scoped>

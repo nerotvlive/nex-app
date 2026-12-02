@@ -129,8 +129,8 @@
       <template #end>
         <div class="w-full h-full flex justify-end items-center pr-6">
           <button @mousedown.stop v-if="getApiStatus().version.update" @click="showUpdateDialog(true);" class="zyn-btn compact scale-75" :class="[getApiStatus().version.type === 'stable' ? 'mr-4' : '']"><span class="px-2 flex gap-3"><i class="bi bi-download zyn-text-accent-alt"/>{{t("pages.settings.menu.update")}}</span></button>
-          <Badge v-if="getApiStatus().version.type !== 'stable'" class="mr-10" background="var(--color-red-300)">
-            <strong class="text-red-900">{{getApiStatus().version.type}}</strong>
+          <Badge v-if="getApiStatus().version.type !== 'stable' || getApiStatus().dev" class="mr-10" :background="getApiStatus().dev ? 'var(--color-blue-500)' : 'var(--zyn-warning)'">
+            <strong>{{getApiStatus().dev ? 'dev' : getApiStatus().version.type}}</strong>
           </Badge>
         </div>
       </template>
@@ -152,7 +152,7 @@
                <span class="grow">{{ t('menu.dashboard') }}</span>
              </router-link>
              <router-link v-if="isApp" to="/discover" id="discover-button" class="zyn-btn compact transparent" active-class="active" @mousedown.stop>
-               <i class="icon-search"></i>
+               <i class="icon-compass"></i>
                <span class="grow">{{ t('menu.discover') }}</span>
              </router-link>
              <router-link v-if="isApp" to="/library" id="library-button" class="zyn-btn compact transparent" active-class="active" @mousedown.stop>

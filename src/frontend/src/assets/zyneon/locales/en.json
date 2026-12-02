@@ -20,6 +20,12 @@
   "titlebar": {
     "back": "Back"
   },
+  "buttons": {
+    "website": "Website",
+    "github": "GitHub",
+    "discord": "Discord",
+    "issue": "Report issue"
+  },
   "menu": {
     "toggle": "Toggle menu",
     "dashboard": "Dashboard",
@@ -48,7 +54,8 @@
         "restart": "Reset",
         "language": {
           "title": "Language",
-          "description": "Choose your preferred language:"
+          "description": "Choose your preferred language:",
+          "select": "Language"
         },
         "appearance": {
           "title": "Appearance",
@@ -205,21 +212,21 @@
         "expired": "Expired",
         "expired-hint": "The sign-in expired. Add the account again to sign it back in.",
         "failed": "Sign-in failed."
+      },
+      "clearCache": {
+        "title": "Clear cache",
+        "description": "Clears the UI cache, reset settings and relaunches the intro.",
+        "clear": "Clear cache and refresh",
+        "justClear": "Clear cache"
       }
     },
     "settings": {
       "title": "Settings",
-      "border": {
-        "radius": "Border radius base value"
-      },
-      "background": {
-        "color": "Background base color",
-        "accent": {
-          "opacity": "Background accent opacity",
-          "color": "Background accent color"
-        }
-      },
       "menu": {
+        "application": "Application",
+        "game": "Game",
+        "more": "More",
+        "actions": "Actions",
         "general": "General settings",
         "appearance": "Appearance settings",
         "search": "Search settings",
@@ -229,9 +236,31 @@
         "tools": "Tools & Experiments",
         "additional": "Additional settings",
         "about": "About NEX App",
-        "report": "Report error",
         "setup": "Rerun setup",
         "update": "Update available"
+      },
+      "about": {
+        "description": "A free and open-source modding utility by Zyneon Apex, a Zyneon Studios division.",
+        "links": {
+          "title": "Links"
+        },
+        "version": {
+          "title": "Version",
+          "number": "Number",
+          "type": "Type",
+          "build": "Build timestamp",
+          "update": "Update available"
+        },
+        "additional": {
+          "title": "Additional information",
+          "api": "API Type",
+          "scheme": "API Scheme",
+          "system": "System",
+          "dev": "Dev mode enabled"
+        },
+        "license": {
+          "title": "License"
+        }
       }
     },
     "skineditor": {
