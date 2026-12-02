@@ -14,7 +14,7 @@ const view = ref("dialog");
     <Card  border-override="none" background-override="var(--zyn-ov-brighter-100)" class="max-w-140">
       <div class="flex flex-col gap-2 p-4">
         <div class="flex gap-4 items-center">
-          <i class="bi bi-window-plus flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+          <i class="bi bi-download flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
           <span class="font-bold">{{ t('overlay.updater.title') }}</span>
         </div>
         <p class="p-2">{{ t('overlay.updater.text') }}</p>
@@ -25,7 +25,7 @@ const view = ref("dialog");
       </div>
     </Card>
   </div>
-  <ModalDialog floating :closable="false">
+  <ModalDialog floating :closable="false" v-if="updateDialog() && view === 'download'">
     <template #header>
       <strong>{{ t('overlay.updater.updating') }}</strong>
     </template>
