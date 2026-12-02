@@ -12,9 +12,9 @@ onMounted(() => {
 
 <template>
   <div v-if="isApp">
-    
+
   </div>
   <div v-else>
-s
+
   </div>
 </template>
