@@ -4,7 +4,7 @@
   import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
   import Badge from "../components/shared/desktopelements/Badge.vue";
   import {computed, onMounted, ref, watch} from 'vue'
-  import {showUpdateDialog, ZyneonSettings} from "../assets/zyneon/scripts";
+  import {showUpdateDialog, WindowControls, ZyneonSettings} from "../assets/zyneon/scripts";
   import {clearFreshNotifications, getApiStatus, getNotifications, markNotificationsSeen, unseenNotificationCategory} from "../assets/zyneon/scripts";
   import {useI18n} from "vue-i18n";
   import { useRoute } from 'vue-router';
@@ -85,6 +85,8 @@
     return window.matchMedia('(max-width: 767px)').matches;
   };
 
+  const isMobile = ref(isMobileViewport());
+
   window.showNotifications = showNotifications;
   window.showFriends = showFriends;
   window.hideNotifications = hideNotifications;
@@ -118,7 +120,7 @@
 </script>
 
 <template>
-  <div class="zyneon-desktop zyn-background-body" id="main" v-if="!isMobileViewport()">
+  <div class="zyneon-desktop zyn-background-body" id="main" v-if="!isMobile">
     <DesktopTitlebar class="zyneon-desktop-titlebar" id="titlebar" :class="withTitlebar ? '' : 'hidden'">
       <template #additional-buttons>
         <button v-if="isApp" @click="toggleFriends()" :disabled="!friends" type="button" class="disabled:opacity-50 disabled:cursor-not-allowed" style="padding: 0 1rem; width: 40px;"><i class="bi" :class="friends && withNavigation ? 'bi-people-fill text-white' : 'bi-people'"/></button>
@@ -235,6 +237,14 @@
         </div>
       </template>
     </DesktopRootView>
+  </div>
+  <div class="zyneon-desktop zyn-background-body" id="main" v-if="isMobile" @mousedown="WindowControls.startDrag()">
+    <div class="flex flex-col w-full h-full justify-center items-center text-center">
+      <h1 class="text-xl">The NEX App is not supported on this device or browser.</h1>
+      <p>If you proceed things may break, expect bugs, missing features and more issues.</p>
+      <br>
+      <button @mousedown.stop @click="isMobile = false;" class="zyn-btn">Ignore and proceed</button>
+    </div>
   </div>
 </template>
 
