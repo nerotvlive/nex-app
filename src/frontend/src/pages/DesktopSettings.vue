@@ -101,7 +101,7 @@ onMounted(()=>{
             <i class="bi bi-bug"></i>
             <span class="grow">{{ t("buttons.issue") }}</span>
           </button>
-          <button :disabled="!isApp" class="zyn-btn darker compact" :class="view === 'setup' ? 'active-alt' : ''" @click="setView('setup')">
+          <button :disabled="!isApp" class="zyn-btn darker compact" :class="view === 'setup' ? 'active-alt' : ''" @click="view = 'setup'">
             <i class="bi bi-wrench-adjustable"></i>
             <span class="grow">{{ t("pages.settings.menu.setup") }}</span>
           </button>
