@@ -22,6 +22,9 @@ import SkinEditorAutoShadeDialog from "./SkinEditorAutoShadeDialog.vue";
 import SkinEditorPalette from "./SkinEditorPalette.vue";
 import ModalDialog from "../shared/desktopelements/ModalDialog.vue";
 
+withDefaults(defineProps<{ back?: boolean }>(), {back: false});
+const emit = defineEmits<{ (event: 'back'): void }>();
+
 const {t} = useI18n();
 
 const editor = createSkinEditor();
@@ -270,7 +273,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="skin-editor flex flex-col w-full h-full overflow-hidden" :class="{'panels-hidden': editor.panelsHidden}" @dragover="onDragOver" @dragleave="onDragLeave" @drop="onDrop">
-    <SkinEditorTopbar @mousedown="WindowControls.startDrag()" :editor="editor" @new="onNew" @open="onOpen" @help="showHelp = true"/>
+    <SkinEditorTopbar @mousedown="WindowControls.startDrag()" :editor="editor" :back="back" @back="emit('back')" @new="onNew" @open="onOpen" @help="showHelp = true"/>
 
     <div v-if="draftInfo" class="skin-editor-banner flex items-center gap-3 px-3 py-1.5 text-sm">
       <i class="icon-info"></i>

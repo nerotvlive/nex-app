@@ -5,8 +5,9 @@ import type {SkinEditor, ViewMode} from "../../assets/zyneon/scripts/skineditor"
 import SkinEditorMenuBar from "./SkinEditorMenuBar.vue";
 import {WindowControls, ZyneonSettings} from "../../assets/zyneon/scripts";
 
-const props = defineProps<{ editor: SkinEditor }>();
+const props = withDefaults(defineProps<{ editor: SkinEditor, back?: boolean }>(), {back: false});
 const emit = defineEmits<{
+  (event: 'back'): void,
   (event: 'new'): void,
   (event: 'open'): void,
   (event: 'help'): void
@@ -27,6 +28,7 @@ const model = computed(() => {
 
 <template>
   <div class="skin-editor-topbar flex items-center gap-2 px-2 py-1.5">
+    <button v-if="back" class="zyn-icon-btn shrink-0" type="button" :title="t('pages.skins.library.backToLibrary')" @mousedown.stop @click="emit('back')"><i class="icon-arrow-left"></i></button>
     <SkinEditorMenuBar @mousedown.stop :editor="editor" @new="emit('new')" @open="emit('open')" @help="emit('help')"/>
 
     <div class="grow"></div>

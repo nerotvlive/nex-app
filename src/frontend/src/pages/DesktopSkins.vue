@@ -4,14 +4,15 @@ import SkinEditor from "../components/skineditor/SkinEditor.vue";
 import SkinViewer3D from "../components/skineditor/SkinViewer3D.vue";
 import SkinThumbnail from "../components/skineditor/SkinThumbnail.vue";
 import type {SkinCharacter, SkinOutfit, SkinSource} from "../assets/zyneon/scripts/skineditor";
-import {applyPlayerSkin, canUploadSkin, capeThumbnail, canUseLibraryFiles, fetchPlayerCapes, type PlayerCape, type PlayerSkinState, createCharacter, createOutfitFrom, deleteEntry, editOutfits, importOutfit, isLinkedOutfit, loadLibrary, loadPlayerSkin, openLibraryFolder, openSkinFile, openSkinFolder, outfitNameOf, outfitSource, outfitTarget, rememberCharacterNames, renameEntry, renameOutfit, savePlayerSkin, uuidKey, wearOutfit} from "../assets/zyneon/scripts/skineditor";
+import {setWebSkinEditorOpener} from "../assets/zyneon/scripts/skineditor/bridge.ts";
+import {applyPlayerSkin, canOpenLibraryFolders, canUploadSkin, capeThumbnail, canUseLibraryFiles, fetchPlayerCapes, type PlayerCape, type PlayerSkinState, createCharacter, createOutfitFrom, deleteEntry, editOutfits, importOutfit, isLinkedOutfit, loadLibrary, loadPlayerSkin, openLibraryFolder, openSkinFile, openSkinFolder, outfitNameOf, outfitSource, outfitTarget, rememberCharacterNames, renameEntry, renameOutfit, savePlayerSkin, uuidKey, wearOutfit} from "../assets/zyneon/scripts/skineditor";
 import {computed, nextTick, onBeforeUnmount, onMounted, ref, watch} from "vue";
 import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
 import ModalDialog from "../components/shared/desktopelements/ModalDialog.vue";
 import {useI18n} from "vue-i18n";
 import {getApiStatus, requestAuthStatus, useAuthenticationStatus} from "../assets/zyneon/scripts";
 import AccountManagerCard from "../components/shared/desktopelements/AccountManagerCard.vue";
-
+const isApp = getApiStatus().version.build !== "web-static"
 const { t } = useI18n();
 const view = ref("library");
 const skinSource = ref<SkinSource | null>(null);
@@ -62,6 +63,7 @@ const activeCapeId = ref<string | null>(null);
 const applying = ref(false);
 const capeKey = computed(() => 'nexapp.neo.skins.cape.' + (playerKey.value ?? 'none'));
 const libraryFiles = canUseLibraryFiles();
+const libraryFolders = canOpenLibraryFolders();
 
 const selectedCharacter = computed(() => characters.value.find(character => character.id === selectedCharacterId.value) ?? null);
 const selectedOutfit = computed(() => selectedCharacter.value?.outfits.find(outfit => outfit.id === selectedOutfitId.value) ?? null);
@@ -323,9 +325,9 @@ const onFocus = () => {
 };
 
 onMounted(async () => {
-  if(getApiStatus().version.build === "web-static") {
+  if (!isApp) setWebSkinEditorOpener(() => {
     view.value = "editor";
-  }
+  });
   window.addEventListener('focus', onFocus);
   window.addEventListener('keydown', onConfirmKey);
   await run(() => reload());
@@ -335,7 +337,13 @@ onMounted(async () => {
 const authStatus = useAuthenticationStatus();
 watch(() => JSON.stringify([authStatus.value.authenticated, authStatus.value.active?.uuid, authStatus.value.active?.username, authStatus.value.byuuid]), () => void refreshAccount());
 
+const closeEditor = () => {
+  view.value = "library";
+  void run(() => reload());
+};
+
 onBeforeUnmount(() => {
+  if (!isApp) setWebSkinEditorOpener(null);
   window.removeEventListener('focus', onFocus);
   window.removeEventListener('keydown', onConfirmKey);
 });
@@ -381,10 +389,14 @@ const showAccountCard = ref(false);
               <i :class="applying ? 'bi bi-hourglass-split' : 'bi bi-luggage'"></i>
               <span class="grow">{{ t("pages.skins.menu.use") }}</span>
             </a>
-            <button class="zyn-btn darker compact w-full" @click="showAccountCard = true">
+            <button v-if="isApp" class="zyn-btn darker compact w-full" @click="showAccountCard = true">
               <i class="bi bi-person-circle"></i>
               <span v-if="account" class="grow">{{ account.name }}</span>
               <span v-else class="grow">{{ t("pages.library.menu.login") }}</span>
+            </button>
+            <button v-if="!isApp" class="zyn-btn darker compact w-full" @click="view = 'editor'">
+              <i class="bi bi-palette"></i>
+              <span class="grow">{{ t("pages.skins.menu.openEditor") }}</span>
             </button>
           </div>
         </div>
@@ -408,7 +420,7 @@ const showAccountCard = ref(false);
           <div class="grow"></div>
           <template v-if="!selectedCharacter.bundled">
             <button v-if="selectedCharacter.outfits.some(outfit => outfit.path)" class="zyn-btn compact darker" :title="t('pages.skins.library.editCharacterHint')" @click="editOutfits(selectedCharacter.outfits)"><i class="bi bi-pencil"></i><span>{{ t("pages.skins.library.edit") }}</span></button>
-            <button v-if="libraryFiles && (selectedCharacter.path || selectedCharacter.loose)" class="zyn-btn compact darker" :title="t('pages.skins.library.openFolder')" @click="selectedCharacter.path ? openLibraryFolder(selectedCharacter.path) : openSkinFolder()"><i class="bi bi-folder2-open"></i></button>
+            <button v-if="libraryFolders && (selectedCharacter.path || selectedCharacter.loose)" class="zyn-btn compact darker" :title="t('pages.skins.library.openFolder')" @click="selectedCharacter.path ? openLibraryFolder(selectedCharacter.path) : openSkinFolder()"><i class="bi bi-folder2-open"></i></button>
             <button v-if="!selectedCharacter.loose && selectedCharacter.path" class="zyn-btn compact darker" :title="t('pages.skins.library.deleteCharacter')" @click="askDelete(selectedCharacter.path, selectedCharacter.name, true)"><i class="bi bi-trash"></i></button>
           </template>
         </header>
@@ -438,7 +450,7 @@ const showAccountCard = ref(false);
           <input v-model="search" type="text" class="zyn-btn darker compact outline-none skins-search" :placeholder="t('pages.skins.library.search')">
           <div class="grow"></div>
           <button v-if="libraryFiles" class="zyn-btn compact darker" @click="newCharacter"><i class="bi bi-person-plus"></i><span>{{ t("pages.skins.library.newCharacter") }}</span></button>
-          <button v-if="libraryFiles" class="zyn-btn compact darker" :title="t('pages.skins.library.openSkinsFolder')" @click="openSkinFolder"><i class="bi bi-folder2-open"></i></button>
+          <button v-if="libraryFolders" class="zyn-btn compact darker" :title="t('pages.skins.library.openSkinsFolder')" @click="openSkinFolder"><i class="bi bi-folder2-open"></i></button>
         </div>
 
         <section v-for="group in [{id: 'saved', characters: savedCharacters}, {id: 'bundled', characters: bundledCharacters}]" :key="group.id" class="skins-section">
@@ -468,7 +480,7 @@ const showAccountCard = ref(false);
       <button class="zyn-btn compact danger" @click="remove"><i class="bi bi-trash"></i><span>{{ t("pages.skins.library.delete") }}</span></button>
     </template>
   </ModalDialog>
-  <SkinEditor v-if="view === 'editor'"/>
+  <SkinEditor v-if="view === 'editor'" back @back="closeEditor"/>
 </template>
 
 <style scoped>

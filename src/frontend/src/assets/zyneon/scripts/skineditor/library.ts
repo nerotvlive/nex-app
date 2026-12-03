@@ -3,7 +3,7 @@ import {loadSkinPreview, toNexSkin, type SkinSource} from "./preview.ts";
 import {decodeImage, encodePng} from "./png.ts";
 import {isNexSkin, readNexSkin, writeNexSkin} from "./nexskin.ts";
 import {SkinDocument} from "./document.ts";
-import {base64ToBytes, type CapeChange, createLibraryCharacter, deleteLibraryEntry, fetchPlayerSkin, hasSkinLibrary, type LibraryFile, type LibraryFolder, listSkinLibrary, openInSkinEditor, renameLibraryEntry, saveSkinFile, uploadPlayerSkin, writeCharacterName, writeLibraryOutfit} from "./bridge.ts";
+import {base64ToBytes, type CapeChange, createLibraryCharacter, deleteLibraryEntry, fetchPlayerSkin, hasNativeSkinLibrary, hasSkinLibrary, type LibraryFile, type LibraryFolder, listSkinLibrary, openInSkinEditor, renameLibraryEntry, saveSkinFile, uploadPlayerSkin, writeCharacterName, writeLibraryOutfit} from "./bridge.ts";
 
 const BUNDLED_PREFIX = 'bundled:';
 const LOOSE_ID = 'loose';
@@ -150,6 +150,13 @@ export function canUseLibraryFiles(): boolean {
     return hasSkinLibrary();
 }
 
+/**
+ * @returns `true` if library folders can be opened in the file manager, only in the app
+ */
+export function canOpenLibraryFolders(): boolean {
+    return hasNativeSkinLibrary();
+}
+
 export async function outfitSource(outfit: SkinOutfit): Promise<SkinSource> {
     const bytes = fileBytes.get(outfit.source);
     if (outfit.bundled && !bytes) return outfit.source;
@@ -219,7 +226,7 @@ function textureId(url: string): string {
 
 export async function loadPlayerSkin(username: string, uuid: string): Promise<PlayerSkinState | null> {
     const key = uuidKey(uuid);
-    if (!hasSkinLibrary() || !key) return null;
+    if (!hasNativeSkinLibrary() || !key) return null;
     const skin = await fetchPlayerSkin(uuid);
     if (!skin) return null;
     const name = skin.name || username;

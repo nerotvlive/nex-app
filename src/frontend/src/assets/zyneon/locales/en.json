@@ -158,6 +158,7 @@
         "createdName": "{name} (New)",
         "edit": "Edit",
         "editCharacterHint": "Open all own outfits of this character in the skin editor",
+        "backToLibrary": "Back to the skin library",
         "deleteOutfit": "Delete outfit",
         "deleteCharacter": "Delete character with all outfits",
         "renameHint": "Double-click to rename",

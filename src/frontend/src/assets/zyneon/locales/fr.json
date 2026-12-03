@@ -158,6 +158,7 @@
         "createdName": "{name} (Nouveau)",
         "edit": "Modifier",
         "editCharacterHint": "Ouvrir toutes les tenues personnelles de ce personnage dans l’éditeur de skin",
+        "backToLibrary": "Retour à la bibliothèque de skins",
         "deleteOutfit": "Supprimer la tenue",
         "deleteCharacter": "Supprimer le personnage et toutes ses tenues",
         "renameHint": "Double-clic pour renommer",

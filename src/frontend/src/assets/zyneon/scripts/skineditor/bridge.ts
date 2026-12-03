@@ -1,3 +1,7 @@
+import {getApiStatus} from "../shared.ts";
+import {getLogger} from "../logger.ts";
+import {createWebCharacter, deleteWebEntry, hasWebSkinLibrary, isWebLibraryPath, listWebLibrary, readWebFiles, renameWebEntry, saveWebFile, writeWebCharacterName, writeWebOutfit} from "./weblibrary.ts";
+
 declare global {
     interface Window {
         skinEditorOpenFile?: (requestId: string) => Promise<unknown>;
@@ -100,6 +104,8 @@ export interface SavedFile {
 }
 
 const pending = new Map<string, (result: BridgeResult) => void>();
+const webPendingFiles: string[] = [];
+let webEditorOpener: (() => void) | null = null;
 
 window.nexSkinBridgeResolve = (requestId: string, result: BridgeResult) => {
     const resolve = pending.get(requestId);
@@ -167,12 +173,25 @@ export async function saveSkinFile(fileName: string, bytes: Uint8Array, path: st
         if (result.status !== 'ok') throw new Error(result.message || 'Could not save file');
         return {name: result.name ?? fileName, path: result.path ?? null};
     }
+    if (!saveAs && isWebLibraryPath(path)) return saveWebFile(path, bytes);
+    if (!saveAs && path && viaBackend()) {
+        const result = await backendCall('library/save', {path, data: bytesToBase64(bytes)});
+        return {name: result.name ?? fileName, path: result.path ?? path};
+    }
     browserDownload(fileName, bytes);
     return {name: fileName, path: null};
 }
 
 export async function takePendingFiles(): Promise<PendingFile[]> {
-    if (!window.skinEditorPendingFiles) return [];
+    if (!window.skinEditorPendingFiles) {
+        if (!webPendingFiles.length) return [];
+        return (await readWebFiles(webPendingFiles.splice(0))).map(file => ({
+            name: file.name,
+            path: file.path,
+            bytes: file.bytes,
+            error: file.bytes ? null : 'The skin no longer exists in the library'
+        }));
+    }
     const result = await request(id => window.skinEditorPendingFiles!(id));
     if (result.status !== 'ok') return [];
     return (result.files ?? []).map(file => ({
@@ -186,6 +205,8 @@ export async function takePendingFiles(): Promise<PendingFile[]> {
 export function openSkinFolder() {
     if (window.skinEditorOpenFolder) {
         void window.skinEditorOpenFolder();
+    } else if (viaBackend()) {
+        backendAction('library/folder');
     }
 }
 
@@ -222,73 +243,160 @@ function browserDownload(fileName: string, bytes: Uint8Array) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function hasSkinLibrary(): boolean {
+function hasWebviewSkinLibrary(): boolean {
     return typeof window.skinLibraryList === 'function';
 }
 
+function viaBackend(): boolean {
+    return !hasWebviewSkinLibrary() && getApiStatus().version.build !== 'web-static';
+}
+
+async function backendCall(path: string, body: Record<string, unknown> = {}): Promise<BridgeResult> {
+    const response = await fetch('/api/skins/' + path, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-NEX-App': '1'},
+        body: JSON.stringify(body)
+    });
+    let result: BridgeResult | null;
+    try {
+        result = await response.json() as BridgeResult;
+    } catch {
+        result = null;
+    }
+    if (!result) throw new Error(`Skin request failed (HTTP ${response.status})`);
+    if (result.status !== 'ok') throw new Error(result.message || `Skin request failed (HTTP ${response.status})`);
+    return result;
+}
+
+function backendAction(path: string, body: Record<string, unknown> = {}) {
+    backendCall(path, body).catch(error => getLogger('Skins').warn(`Request ${path} failed`, error));
+}
+
+/**
+ * @returns `true` if the skin library on the disk is available: through the webview bindings in the app, or through the
+ * REST API when a browser shows the frontend while the app runs on this computer
+ */
+export function hasNativeSkinLibrary(): boolean {
+    return hasWebviewSkinLibrary() || viaBackend();
+}
+
+/**
+ * @returns `true` if a skin library is available: the one of the app, or in the web version the one in the browser
+ */
+export function hasSkinLibrary(): boolean {
+    return hasNativeSkinLibrary() || hasWebSkinLibrary();
+}
+
+/**
+ * Sets how the web version shows the skin editor when skins of the library should be opened in it.
+ *
+ * @param opener navigates to the skin editor
+ */
+export function setWebSkinEditorOpener(opener: (() => void) | null) {
+    webEditorOpener = opener;
+}
+
 async function libraryCall(call: (requestId: string) => Promise<unknown> | undefined): Promise<BridgeResult> {
-    if (!hasSkinLibrary()) throw new Error('The skin library is only available in the app');
+    if (!hasWebviewSkinLibrary()) throw new Error('This is only available in the app');
     const result = await request(call);
     if (result.status !== 'ok') throw new Error(result.message || 'Skin library request failed');
     return result;
 }
 
 export async function listSkinLibrary(): Promise<{ characters: LibraryFolder[], loose: LibraryFile[] }> {
-    if (!hasSkinLibrary()) return {characters: [], loose: []};
+    if (!hasNativeSkinLibrary()) return hasWebSkinLibrary() ? listWebLibrary() : {characters: [], loose: []};
+    if (viaBackend()) {
+        const result = await backendCall('library/list');
+        return {characters: result.characters ?? [], loose: result.loose ?? []};
+    }
     const result = await libraryCall(id => window.skinLibraryList!(id));
     return {characters: result.characters ?? [], loose: result.loose ?? []};
 }
 
 export async function writeLibraryOutfit(character: string, outfit: string, bytes: Uint8Array, overwrite: boolean = false): Promise<string> {
+    if (!hasNativeSkinLibrary()) return writeWebOutfit(character, outfit, bytes, overwrite);
+    if (viaBackend()) return (await backendCall('library/write', {character, outfit, data: bytesToBase64(bytes), overwrite})).path!;
     const result = await libraryCall(id => window.skinLibraryWrite!(id, character, outfit, bytesToBase64(bytes), overwrite));
     return result.path!;
 }
 
 export async function createLibraryCharacter(name: string): Promise<{ name: string, path: string }> {
+    if (!hasNativeSkinLibrary()) return createWebCharacter(name);
+    if (viaBackend()) {
+        const result = await backendCall('library/character', {name});
+        return {name: result.name!, path: result.path!};
+    }
     const result = await libraryCall(id => window.skinLibraryCreateCharacter!(id, name));
     return {name: result.name!, path: result.path!};
 }
 
 export async function renameLibraryEntry(path: string, name: string): Promise<string> {
+    if (!hasNativeSkinLibrary()) return renameWebEntry(path, name);
+    if (viaBackend()) return (await backendCall('library/rename', {path, name})).path!;
     const result = await libraryCall(id => window.skinLibraryRename!(id, path, name));
     return result.path!;
 }
 
 export async function deleteLibraryEntry(path: string): Promise<void> {
+    if (!hasNativeSkinLibrary()) return deleteWebEntry(path);
+    if (viaBackend()) {
+        await backendCall('library/delete', {path});
+        return;
+    }
     await libraryCall(id => window.skinLibraryDelete!(id, path));
 }
 
 export function openLibraryFolder(path: string) {
     if (window.skinLibraryOpenFolder) void window.skinLibraryOpenFolder(path);
+    else if (viaBackend()) backendAction('library/folder', {path});
 }
 
 export function openInSkinEditor(paths: string[]) {
-    if (paths.length && window.skinLibraryOpenInEditor) void window.skinLibraryOpenInEditor(...paths);
+    if (!paths.length) return;
+    if (window.skinLibraryOpenInEditor) {
+        void window.skinLibraryOpenInEditor(...paths);
+        return;
+    }
+    if (viaBackend()) {
+        backendAction('editor', {paths});
+        return;
+    }
+    for (const path of paths) if (isWebLibraryPath(path) && !webPendingFiles.includes(path)) webPendingFiles.push(path);
+    if (window.nexSkinEditorFilesAvailable) window.nexSkinEditorFilesAvailable();
+    else webEditorOpener?.();
 }
 
 export async function fetchPlayerSkin(uuid: string): Promise<PlayerSkin | null> {
-    const result = await libraryCall(id => window.skinLibraryPlayerSkin!(id, uuid));
+    const result = viaBackend() ? await backendCall('player', {uuid}) : await libraryCall(id => window.skinLibraryPlayerSkin!(id, uuid));
     if (!result.data || !result.url) return null;
     return {name: result.name ?? '', url: result.url, model: result.model ?? 'classic', bytes: base64ToBytes(result.data), cape: result.cape ? base64ToBytes(result.cape) : null};
 }
 
 export async function fetchPlayerCapes(uuid: string): Promise<PlayerCape[]> {
-    if (!window.skinLibraryPlayerCapes) return [];
-    const result = await libraryCall(id => window.skinLibraryPlayerCapes!(id, uuid));
+    if (!window.skinLibraryPlayerCapes && !viaBackend()) return [];
+    const result = viaBackend() ? await backendCall('capes', {uuid}) : await libraryCall(id => window.skinLibraryPlayerCapes!(id, uuid));
     return (result.capes ?? []).map(cape => ({id: cape.id, alias: cape.alias, url: cape.url, active: cape.active, bytes: base64ToBytes(cape.data)}));
 }
 
 export async function writeCharacterName(folder: string, name: string): Promise<void> {
+    if (!hasNativeSkinLibrary()) return hasWebSkinLibrary() ? writeWebCharacterName(folder, name) : undefined;
+    if (viaBackend()) {
+        await backendCall('library/name', {folder, name});
+        return;
+    }
     if (!window.skinLibraryCharacterName) return;
     await libraryCall(id => window.skinLibraryCharacterName!(id, folder, name));
 }
 
 export function canUploadSkin(): boolean {
-    return typeof window.skinLibraryApplySkin === 'function';
+    return typeof window.skinLibraryApplySkin === 'function' || viaBackend();
 }
 
 export async function uploadPlayerSkin(png: Uint8Array, model: 'classic' | 'slim', cape: CapeChange): Promise<AppliedSkin> {
-    if (!window.skinLibraryApplySkin) throw new Error('Skins can only be applied in the app');
-    const result = await libraryCall(id => window.skinLibraryApplySkin!(id, bytesToBase64(png), model, cape.mode, cape.mode === 'set' ? cape.id : null));
+    const capeId = cape.mode === 'set' ? cape.id : null;
+    let result: BridgeResult;
+    if (window.skinLibraryApplySkin) result = await libraryCall(id => window.skinLibraryApplySkin!(id, bytesToBase64(png), model, cape.mode, capeId));
+    else if (viaBackend()) result = await backendCall('apply', {data: bytesToBase64(png), variant: model, capeMode: cape.mode, capeId});
+    else throw new Error('Skins can only be applied in the app');
     return {skinUrl: result.skinUrl ?? null, capeId: result.capeId ?? null};
 }

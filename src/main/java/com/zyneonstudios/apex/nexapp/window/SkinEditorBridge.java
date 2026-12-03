@@ -28,6 +28,10 @@ import java.util.stream.Stream;
  * <p>
  * Reads and writes skin files, the library in {@code <data>/skins}, the player skin and capes and uploads skins to
  * Minecraft. Long running bindings answer asynchronously through {@code window.nexSkinBridgeResolve}.
+ * <p>
+ * The public static methods are the same operations for the REST API, which a browser on this computer uses when it
+ * shows the frontend without the webview bindings. They all answer with a map holding {@code status} ({@code ok} or
+ * {@code error}) and either the result or {@code message}.
  */
 public class SkinEditorBridge {
 
@@ -127,18 +131,7 @@ public class SkinEditorBridge {
         });
 
         webview.bind("skinLibraryOpenInEditor", (args) -> {
-            List<?> params = parse(args);
-            List<Path> files = new ArrayList<>();
-            for (Object value : params) {
-                Path file = libraryPath(value == null ? null : value.toString());
-                if (file != null && Files.isRegularFile(file)) files.add(file);
-            }
-            if (files.isEmpty()) return null;
-            Thread.ofPlatform().name("nex-skin-library").start(() -> {
-                queueFiles(files);
-                WebviewWindow.openSecondary(WINDOW_ID);
-                notifyPendingFiles();
-            });
+            openInEditor(parse(args).stream().map(value -> value == null ? null : value.toString()).toList());
             return null;
         });
 
@@ -154,7 +147,7 @@ public class SkinEditorBridge {
             List<?> params = parse(args);
             String requestId = string(params, 0);
             if (requestId == null) return null;
-            Thread.ofPlatform().name("nex-skin-capes").start(() -> bridge.resolve(requestId, fetchPlayerCapes(string(params, 1), accessToken())));
+            Thread.ofPlatform().name("nex-skin-capes").start(() -> bridge.resolve(requestId, playerCapes(string(params, 1))));
             return null;
         });
 
@@ -170,21 +163,105 @@ public class SkinEditorBridge {
             List<?> params = parse(args);
             String requestId = string(params, 0);
             if (requestId == null) return null;
-            Thread.ofPlatform().name("nex-skin-apply").start(() -> bridge.resolve(requestId, applySkin(accessToken(), string(params, 1), string(params, 2), string(params, 3), string(params, 4))));
+            Thread.ofPlatform().name("nex-skin-apply").start(() -> bridge.resolve(requestId, applyPlayerSkin(string(params, 1), string(params, 2), string(params, 3), string(params, 4))));
             return null;
         });
 
         webview.bind("skinEditorOpenFolder", (_) -> {
-            Thread.ofPlatform().name("nex-skin-folder").start(SkinEditorBridge::openSkinsDirectory);
+            openFolder(null);
             return null;
         });
 
         webview.bind("skinLibraryOpenFolder", (args) -> {
-            Path directory = libraryPath(string(parse(args), 0));
-            if (directory == null || !Files.isDirectory(directory)) return null;
-            Thread.ofPlatform().name("nex-skin-folder").start(() -> openDirectory(directory));
+            openFolder(string(parse(args), 0));
             return null;
         });
+    }
+
+    /**
+     * Opens library skins in the skin editor window, opening the window if needed.
+     *
+     * @param paths paths of skins inside the library, others are ignored
+     * @return {@code ok}, or an error if none of the paths is a skin of the library
+     */
+    public static Map<String, Object> openInEditor(List<String> paths) {
+        List<Path> files = new ArrayList<>();
+        for (String value : paths == null ? List.<String>of() : paths) {
+            Path file = libraryPath(value);
+            if (file != null && Files.isRegularFile(file) && hasValidExtension(file.getFileName().toString())) files.add(file);
+        }
+        if (files.isEmpty()) return error("No skin of the library");
+        Thread.ofPlatform().name("nex-skin-library").start(() -> {
+            queueFiles(files);
+            WebviewWindow.openSecondary(WINDOW_ID);
+            notifyPendingFiles();
+        });
+        return result("ok");
+    }
+
+    /**
+     * Opens a folder of the library, or the library itself, in the file manager.
+     *
+     * @param path a folder inside the library, {@code null} for the library
+     * @return {@code ok}, or an error if the path is no folder of the library
+     */
+    public static Map<String, Object> openFolder(String path) {
+        if (path == null) {
+            Thread.ofPlatform().name("nex-skin-folder").start(SkinEditorBridge::openSkinsDirectory);
+            return result("ok");
+        }
+        Path directory = libraryPath(path);
+        if (directory == null || !Files.isDirectory(directory)) return error("Unknown folder");
+        Thread.ofPlatform().name("nex-skin-folder").start(() -> openDirectory(directory));
+        return result("ok");
+    }
+
+    /**
+     * Overwrites a skin of the library, used when a skin is renamed in the library page of a browser.
+     *
+     * @param path the path of an existing skin inside the library
+     * @param data the new file, Base64 encoded
+     * @return the {@code name} and {@code path} of the skin
+     */
+    public static Map<String, Object> saveLibraryFile(String path, String data) {
+        try {
+            Path target = libraryPath(path);
+            if (target == null || !Files.isRegularFile(target) || !hasValidExtension(target.getFileName().toString())) return error("Unknown skin");
+            if (data == null) return error("No data");
+            byte[] bytes = Base64.getDecoder().decode(data);
+            if (bytes.length > MAX_FILE_SIZE) return error("The file is too large");
+            Files.write(target, bytes);
+            Map<String, Object> result = result("ok");
+            result.put("name", target.getFileName().toString());
+            result.put("path", target.toAbsolutePath().toString());
+            return result;
+        } catch (Exception e) {
+            LOGGER.error("Failed to save skin: " + e.getMessage());
+            return error(e.getMessage());
+        }
+    }
+
+    /**
+     * Loads the capes of a player: all owned capes of the active account, otherwise only the visible one.
+     *
+     * @param uuid the profile id of the player
+     * @return the {@code capes} with their Base64 encoded images
+     */
+    public static Map<String, Object> playerCapes(String uuid) {
+        return fetchPlayerCapes(uuid, accessToken());
+    }
+
+    /**
+     * Uploads a skin to the active account and changes its cape.
+     *
+     * @param data     the skin as Base64 encoded PNG
+     * @param variant  {@code classic} or {@code slim}
+     * @param capeMode {@code keep}, {@code hide} or {@code set}
+     * @param capeId   the cape to show for {@code set}
+     * @return the new {@code skinUrl} and the active {@code capeId}
+     */
+    public static Map<String, Object> applyPlayerSkin(String data, String variant, String capeMode, String capeId) {
+        return applySkin(accessToken(), data, variant, capeMode, capeId);
     }
 
     /**
@@ -298,7 +375,12 @@ public class SkinEditorBridge {
         }
     }
 
-    private static Map<String, Object> listLibrary() {
+    /**
+     * Lists the library: the character folders with their outfits and the loose skins.
+     *
+     * @return the {@code characters} and the {@code loose} skins, each skin with its Base64 encoded {@code data}
+     */
+    public static Map<String, Object> listLibrary() {
         try {
             Path root = getSkinsDirectory();
             Files.createDirectories(root);
@@ -353,7 +435,16 @@ public class SkinEditorBridge {
         return Files.isRegularFile(file) && file.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".nexskin");
     }
 
-    private static Map<String, Object> writeOutfit(String characterName, String outfitName, String data, boolean overwrite) {
+    /**
+     * Writes an outfit into a character folder, creating the folder if needed.
+     *
+     * @param characterName the folder name of the character
+     * @param outfitName    the outfit name without extension
+     * @param data          the .nexskin file, Base64 encoded
+     * @param overwrite     {@code true} to replace an outfit of the same name, otherwise a free name is used
+     * @return the {@code name} and {@code path} of the written outfit
+     */
+    public static Map<String, Object> writeOutfit(String characterName, String outfitName, String data, boolean overwrite) {
         try {
             if (data == null) return error("No data");
             byte[] bytes = Base64.getDecoder().decode(data);
@@ -385,7 +476,14 @@ public class SkinEditorBridge {
         }
     }
 
-    private static Map<String, Object> writeDisplayName(String folder, String name) {
+    /**
+     * Stores the display name of a character folder.
+     *
+     * @param folder the folder name
+     * @param name   the display name
+     * @return {@code ok} or an error
+     */
+    public static Map<String, Object> writeDisplayName(String folder, String name) {
         try {
             Path directory = libraryPath(getSkinsDirectory().resolve(sanitizeName(folder, "Skins")).toString());
             if (directory == null || !Files.isDirectory(directory)) return error("Character not found");
@@ -398,7 +496,13 @@ public class SkinEditorBridge {
         }
     }
 
-    private static Map<String, Object> createCharacter(String name) {
+    /**
+     * Creates a character folder with a free name.
+     *
+     * @param name the wanted name
+     * @return the {@code name} and {@code path} of the folder
+     */
+    public static Map<String, Object> createCharacter(String name) {
         try {
             Path directory = uniqueFile(getSkinsDirectory().resolve(sanitizeName(name, "Skins")));
             Files.createDirectories(directory);
@@ -412,7 +516,14 @@ public class SkinEditorBridge {
         }
     }
 
-    private static Map<String, Object> renameEntry(String path, String name) {
+    /**
+     * Renames a character folder or an outfit of the library.
+     *
+     * @param path the path of the entry
+     * @param name the new name, outfits keep their extension
+     * @return the new {@code name} and {@code path}
+     */
+    public static Map<String, Object> renameEntry(String path, String name) {
         try {
             Path source = libraryPath(path);
             if (source == null || !Files.exists(source)) return error("Unknown skin");
@@ -433,7 +544,13 @@ public class SkinEditorBridge {
         }
     }
 
-    private static Map<String, Object> deleteEntry(String path) {
+    /**
+     * Deletes an outfit or a character folder with all its outfits.
+     *
+     * @param path the path of the entry
+     * @return {@code ok} or an error
+     */
+    public static Map<String, Object> deleteEntry(String path) {
         try {
             Path target = libraryPath(path);
             if (target == null || !Files.exists(target)) return error("Unknown skin");
@@ -462,7 +579,13 @@ public class SkinEditorBridge {
         }
     }
 
-    private static Map<String, Object> fetchPlayerSkin(String uuid) {
+    /**
+     * Loads the current skin and cape of a player from the Mojang session server.
+     *
+     * @param uuid the profile id of the player
+     * @return the {@code name}, the skin {@code url}, {@code model} and Base64 {@code data} and the {@code cape}
+     */
+    public static Map<String, Object> fetchPlayerSkin(String uuid) {
         try {
             if (uuid == null || !uuid.replace("-", "").matches("[0-9a-fA-F]{32}")) return error("Invalid UUID");
             Map<?, ?> profile = Json.mapper().readValue(new String(download(SESSION_SERVER + uuid.replace("-", "")), StandardCharsets.UTF_8), Map.class);
