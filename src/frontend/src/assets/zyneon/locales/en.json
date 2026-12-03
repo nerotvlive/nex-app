@@ -115,7 +115,10 @@
       "title": "Library",
       "menu": {
         "add": "New Instance",
-        "search": "Search instances..."
+        "search": "Search instances...",
+        "accounts": "Accounts",
+        "login": "Not logged in",
+        "loginRequired": "You need to sign in with a Microsoft account that owns Minecraft: Java Edition to use this feature."
       }
     },
     "skins": {

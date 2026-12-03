@@ -1,9 +1,20 @@
 <script setup lang="ts">
-import {onMounted} from "vue";
-import {WindowControls, ZyneonSettings} from "../assets/zyneon/scripts";
+import {computed, onMounted, ref, watch} from "vue";
+import {useAuthenticationStatus, WindowControls, ZyneonSettings} from "../assets/zyneon/scripts";
 import {useI18n} from "vue-i18n";
 const { t } = useI18n();
 import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
+import ModalDialog from "../components/shared/desktopelements/ModalDialog.vue";
+import AccountManagerCard from "../components/shared/desktopelements/AccountManagerCard.vue";
+import Card from "../components/shared/desktopelements/Card.vue";
+
+const authStatus = useAuthenticationStatus();
+const loggedIn = computed(() => authStatus.value.authenticated);
+const username = computed(() => authStatus.value.active?.username ?? "");
+const showAccountCard = ref(!loggedIn.value);
+watch(loggedIn, (now) => {
+  if (!now) showAccountCard.value = true;
+});
 
 onMounted(()=>{
   ZyneonSettings.setMenuExpanded(localStorage.getItem("nexapp.neo.settings.view.menu") === "true");
@@ -16,7 +27,7 @@ onMounted(()=>{
 </script>
 
 <template>
-  <div class="flex w-full h-full">
+  <div class="flex w-full h-full relative">
     <DesktopSideMenu class="h-full library-menu small zyn-ov-brighter" style="border-right: 1px solid var(--zyn-ov-brighter-200);">
       <template #top>
         <div class="flex items-center" @mousedown.stop>
@@ -43,7 +54,7 @@ onMounted(()=>{
             <i class="bi bi-arrow-clockwise"></i>
           </a>
         </div>
-        <div class="px-2 pb-2" style="border-bottom: 1px solid var(--zyn-ov-brighter-200);" @mousedown.stop>
+        <div style="border-bottom: 1px solid var(--zyn-ov-brighter-200);" @mousedown.stop>
           <input type="text" class="zyn-btn darker compact outline-none w-full" :placeholder="t('pages.library.menu.search')">
         </div>
         <div class="flex flex-col h-full w-full overflow-hidden overflow-y-auto" @mousedown.stop>
@@ -51,8 +62,12 @@ onMounted(()=>{
         </div>
       </template>
       <template #bottom>
-        <div style="border-top: 1px solid var(--zyn-ov-brighter-200);" @mousedown.stop>
-          -
+        <div class="py-2 pb-0" style="border-top: 1px solid var(--zyn-ov-brighter-200);" @mousedown.stop>
+          <button class="zyn-btn darker compact w-full" @click="showAccountCard = true">
+            <i class="bi bi-person-circle"></i>
+            <span v-if="loggedIn" class="grow">{{ username }}</span>
+            <span v-else class="grow">{{ t("pages.library.menu.login") }}</span>
+          </button>
         </div>
       </template>
     </DesktopSideMenu>
@@ -60,4 +75,8 @@ onMounted(()=>{
 
     </div>
   </div>
+  <ModalDialog :draggable="false" @close="showAccountCard = !loggedIn" v-if="showAccountCard" close-on-backdrop :title="t('pages.library.menu.accounts')">
+    <Card v-if="!loggedIn" background-override="var(--zyn-danger-trans)" border-override="none" class="settings p-4">{{ t("pages.library.menu.loginRequired") }}</Card>
+    <AccountManagerCard></AccountManagerCard>
+  </ModalDialog>
 </template>

@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import {type ComponentPublicInstance, computed, nextTick, onMounted, ref} from "vue";
 import Card from "./Card.vue";
-import {vDraggable} from "../../../assets/zyneon/scripts";
+import {lastPointerPosition, vDraggable} from "../../../assets/zyneon/scripts";
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   title?: string
   icon?: string
   wide?: boolean
@@ -11,21 +12,70 @@ withDefaults(defineProps<{
   draggable?: boolean
   closable?: boolean
   closeOnBackdrop?: boolean
+  x?: number
+  y?: number
+  atPointer?: boolean
 }>(), {
   wide: false,
   floating: false,
   fixed: false,
   draggable: true,
   closable: true,
-  closeOnBackdrop: false
+  closeOnBackdrop: false,
+  x: undefined,
+  y: undefined,
+  atPointer: false
 });
 
 const emit = defineEmits<{ (event: 'close'): void }>();
+
+const EDGE_GAP = 8;
+const POINTER_GAP = 4;
+
+const backdrop = ref<HTMLElement | null>(null);
+const card = ref<ComponentPublicInstance | null>(null);
+const position = ref<{ left: number, top: number } | null>(null);
+const positioned = computed(() => props.x !== undefined || props.y !== undefined || props.atPointer);
+
+const cardStyle = computed(() => {
+  if (!positioned.value) return undefined;
+  if (!position.value) return {position: 'absolute', visibility: 'hidden'};
+  return {position: 'absolute', left: `${position.value.left}px`, top: `${position.value.top}px`, margin: '0'};
+});
+
+function axis(anchor: number | undefined, size: number, start: number, end: number, fromPointer: boolean) {
+  if (anchor === undefined) return start + (end - start - size) / 2;
+  let value = fromPointer ? anchor + POINTER_GAP : anchor;
+  if (fromPointer && value + size > end - EDGE_GAP && anchor - POINTER_GAP - size >= start + EDGE_GAP) {
+    value = anchor - POINTER_GAP - size;
+  }
+  return Math.min(Math.max(value, start + EDGE_GAP), Math.max(start + EDGE_GAP, end - EDGE_GAP - size));
+}
+
+function place() {
+  const element = card.value?.$el as HTMLElement | undefined;
+  if (!element || !backdrop.value) return;
+  const bounds = backdrop.value.getBoundingClientRect();
+  const rect = element.getBoundingClientRect();
+  const pointer = props.atPointer ? lastPointerPosition() : null;
+  const anchorX = props.x ?? pointer?.x;
+  const anchorY = props.y ?? pointer?.y;
+  position.value = {
+    left: axis(anchorX, rect.width, bounds.left, bounds.right, props.x === undefined && pointer !== null) - bounds.left,
+    top: axis(anchorY, rect.height, bounds.top, bounds.bottom, props.y === undefined && pointer !== null) - bounds.top
+  };
+}
+
+onMounted(async () => {
+  if (!positioned.value) return;
+  await nextTick();
+  place();
+});
 </script>
 
 <template>
-  <div class="zyn-modal-backdrop settings" :class="{floating, fixed}" @pointerdown.self="closeOnBackdrop && emit('close')">
-    <Card v-draggable="draggable" background-override="var(--zyn-surface)" class="zyn-modal" :class="{wide}" role="dialog" aria-modal="true" border-override="none">
+  <div ref="backdrop" class="zyn-modal-backdrop settings" :class="{floating, fixed}" @pointerdown.self="closeOnBackdrop && emit('close')">
+    <Card ref="card" v-draggable="draggable" background-override="var(--zyn-surface)" class="zyn-modal" :class="{wide}" :style="cardStyle" role="dialog" aria-modal="true" border-override="none">
       <div class="p-2 px-4">
         <div v-if="title || $slots.header || closable">
           <div class="zyn-modal-header">

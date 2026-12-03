@@ -145,6 +145,7 @@ public class NEXApp {
         data = new JsonStorage(dataDirectory.resolve("application.json").toFile());
         accountManager = new AccountManager(data, new CredentialStore(dataDirectory.resolve("secrets")), createAuthenticator());
         SkinEditorBridge.setAccessTokenProvider(accountManager::getAccessToken);
+        WebviewWindow.forwardToWindows(accountManager);
         Thread.ofPlatform().daemon().name("nex-accounts").start(() -> {
             accountManager.load();
             accountManager.prepareActiveAccount();

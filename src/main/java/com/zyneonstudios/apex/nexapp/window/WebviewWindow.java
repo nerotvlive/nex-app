@@ -1,6 +1,7 @@
 package com.zyneonstudios.apex.nexapp.window;
 
 import com.zyneonstudios.apex.nexapp.Main;
+import com.zyneonstudios.apex.nexapp.auth.AccountManager;
 import com.zyneonstudios.apex.nexapp.events.PageLoadEvent;
 import com.zyneonstudios.apex.nexapp.logging.LogEntry;
 import com.zyneonstudios.apex.nexapp.logging.LogLevel;
@@ -33,7 +34,8 @@ import java.util.concurrent.TimeUnit;
  * <p>
  * Frontend logging: the binding {@code nexLog(level, source, message, stackTrace)} logs through the {@link Logger}
  * with the source prefixed by {@code ui/}. New warnings and errors are pushed to every window as
- * {@code window.nexLogReceived(entry)}, changed notifications as {@code window.nexNotificationsChanged()}.
+ * {@code window.nexLogReceived(entry)}, changed notifications as {@code window.nexNotificationsChanged()} and changed
+ * accounts as {@code window.nexAuthChanged()}.
  */
 public class WebviewWindow {
 
@@ -379,6 +381,16 @@ public class WebviewWindow {
             if (!entry.level().isAtLeast(LogLevel.WARN) || entry.source().startsWith("ui/")) return;
             evalAll("window.nexLogReceived&&window.nexLogReceived(" + Json.mapper().writeValueAsString(entry) + ")");
         });
+    }
+
+    /**
+     * Tells the open windows whenever the accounts, the active account or the sign in state change, so they can reload
+     * the authentication status.
+     *
+     * @param accounts the account manager
+     */
+    public static void forwardToWindows(AccountManager accounts) {
+        accounts.addListener(() -> evalAll("window.nexAuthChanged&&window.nexAuthChanged()"));
     }
 
     private static String argument(String args) {

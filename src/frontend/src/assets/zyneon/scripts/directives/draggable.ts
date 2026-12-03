@@ -9,14 +9,20 @@ interface DragState {
 
 const states = new WeakMap<HTMLElement, DragState>();
 
+const HANDLE_SELECTOR = '.zyn-modal-header, header, .header';
+const INTERACTIVE_SELECTOR = 'button, input, select, textarea, a, label, [role="button"], [contenteditable], [data-no-drag]';
+const DRAG_THRESHOLD = 4;
+
 /**
- * Makes an element movable by dragging its `header` or `.header` (or the element itself if it has none). The element stays
- * inside its offset parent. `v-draggable="false"` turns it off.
+ * Makes an element movable by dragging its `.zyn-modal-header`, `header` or `.header` (or the element itself if it has
+ * none). Dragging only starts after the pointer moved a few pixels, so clicks inside the handle still reach their target.
+ * Interactive elements and elements with `data-no-drag` never start a drag. The element stays inside its offset parent.
+ * `v-draggable="false"` turns it off.
  */
 export const vDraggable: Directive<HTMLElement, boolean | undefined> = {
     mounted(element, binding) {
         if (binding.value === false) return;
-        const handle = element.querySelector<HTMLElement>('header, .header') ?? element;
+        const handle = element.querySelector<HTMLElement>(HANDLE_SELECTOR) ?? element;
         handle.classList.add('zyn-drag-handle');
         const state: DragState = {x: 0, y: 0, clamp: () => {}, cleanup: () => {}};
 
@@ -31,11 +37,19 @@ export const vDraggable: Directive<HTMLElement, boolean | undefined> = {
         state.clamp = () => apply(state.x, state.y);
 
         const onPointerDown = (event: PointerEvent) => {
-            if (event.button !== 0 || (event.target as HTMLElement).closest('button, input, select, textarea')) return;
-            event.preventDefault();
-            const startX = event.clientX - state.x, startY = event.clientY - state.y;
-            handle.setPointerCapture(event.pointerId);
-            const move = (e: PointerEvent) => apply(e.clientX - startX, e.clientY - startY);
+            if (event.button !== 0 || (event.target as HTMLElement).closest(INTERACTIVE_SELECTOR)) return;
+            const downX = event.clientX, downY = event.clientY;
+            const startX = downX - state.x, startY = downY - state.y;
+            let dragging = false;
+            const move = (e: PointerEvent) => {
+                if (!dragging) {
+                    if (Math.hypot(e.clientX - downX, e.clientY - downY) < DRAG_THRESHOLD) return;
+                    dragging = true;
+                    handle.setPointerCapture(e.pointerId);
+                }
+                e.preventDefault();
+                apply(e.clientX - startX, e.clientY - startY);
+            };
             const up = () => {
                 handle.removeEventListener('pointermove', move);
                 handle.removeEventListener('pointerup', up);

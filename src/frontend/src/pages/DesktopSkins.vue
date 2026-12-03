@@ -5,11 +5,12 @@ import SkinViewer3D from "../components/skineditor/SkinViewer3D.vue";
 import SkinThumbnail from "../components/skineditor/SkinThumbnail.vue";
 import type {SkinCharacter, SkinOutfit, SkinSource} from "../assets/zyneon/scripts/skineditor";
 import {applyPlayerSkin, canUploadSkin, capeThumbnail, canUseLibraryFiles, fetchPlayerCapes, type PlayerCape, type PlayerSkinState, createCharacter, createOutfitFrom, deleteEntry, editOutfits, importOutfit, isLinkedOutfit, loadLibrary, loadPlayerSkin, openLibraryFolder, openSkinFile, openSkinFolder, outfitNameOf, outfitSource, outfitTarget, rememberCharacterNames, renameEntry, renameOutfit, savePlayerSkin, uuidKey, wearOutfit} from "../assets/zyneon/scripts/skineditor";
-import {computed, nextTick, onBeforeUnmount, onMounted, ref} from "vue";
+import {computed, nextTick, onBeforeUnmount, onMounted, ref, watch} from "vue";
 import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
 import ModalDialog from "../components/shared/desktopelements/ModalDialog.vue";
 import {useI18n} from "vue-i18n";
-import {getApiStatus, requestAuthStatus} from "../assets/zyneon/scripts";
+import {getApiStatus, requestAuthStatus, useAuthenticationStatus} from "../assets/zyneon/scripts";
+import AccountManagerCard from "../components/shared/desktopelements/AccountManagerCard.vue";
 
 const { t } = useI18n();
 const view = ref("library");
@@ -320,7 +321,6 @@ const onFocus = () => {
   void reload().catch(report);
   void refreshAccount();
 };
-let accountTimer: number | undefined;
 
 onMounted(async () => {
   if(getApiStatus().version.build === "web-static") {
@@ -330,18 +330,24 @@ onMounted(async () => {
   window.addEventListener('keydown', onConfirmKey);
   await run(() => reload());
   await refreshAccount();
-  accountTimer = window.setInterval(refreshAccount, 5000);
 });
 
+const authStatus = useAuthenticationStatus();
+watch(() => JSON.stringify([authStatus.value.authenticated, authStatus.value.active?.uuid, authStatus.value.active?.username, authStatus.value.byuuid]), () => void refreshAccount());
+
 onBeforeUnmount(() => {
-  window.clearInterval(accountTimer);
   window.removeEventListener('focus', onFocus);
   window.removeEventListener('keydown', onConfirmKey);
 });
+
+const showAccountCard = ref(false);
 </script>
 
 <template>
   <div class="flex w-full h-full" v-if="view === 'library'">
+    <ModalDialog :draggable="false" @close="showAccountCard = false" v-if="showAccountCard" close-on-backdrop :title="t('pages.library.menu.accounts')">
+      <AccountManagerCard></AccountManagerCard>
+    </ModalDialog>
     <DesktopSideMenu class="h-full skins-menu active small zyn-ov-brighter" style="border-right: 1px solid var(--zyn-ov-brighter-200);">
       <template #top>
         <div class="flex items-center" @mousedown.stop>
@@ -375,6 +381,11 @@ onBeforeUnmount(() => {
               <i :class="applying ? 'bi bi-hourglass-split' : 'bi bi-luggage'"></i>
               <span class="grow">{{ t("pages.skins.menu.use") }}</span>
             </a>
+            <button class="zyn-btn darker compact w-full" @click="showAccountCard = true">
+              <i class="bi bi-person-circle"></i>
+              <span v-if="account" class="grow">{{ account.name }}</span>
+              <span v-else class="grow">{{ t("pages.library.menu.login") }}</span>
+            </button>
           </div>
         </div>
       </template>

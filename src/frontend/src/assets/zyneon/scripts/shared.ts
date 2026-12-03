@@ -3,12 +3,12 @@ import {
     type AuthenticationStatus,
     getApplicationStatus,
     getAuthenticationStatus,
-    getNotificationData, type NotificationData, useNotificationData
+    getNotificationData, type NotificationData, useAuthenticationStatus, useNotificationData
 } from "./types";
 import {ref} from "vue";
 
 let applicationStatus:ApplicationStatus = await getApplicationStatus();
-let authenticationStatus:AuthenticationStatus = await getAuthenticationStatus();
+await getAuthenticationStatus();
 await getNotificationData();
 
 declare global {
@@ -42,13 +42,12 @@ export const getNotifications = (): NotificationData => {
     return useNotificationData().value;
 }
 
-export const requestAuthStatus = async (force: boolean = false): Promise<AuthenticationStatus> => {
-    authenticationStatus = await getAuthenticationStatus(force);
-    return authenticationStatus;
+export const requestAuthStatus = (force: boolean = false): Promise<AuthenticationStatus> => {
+    return getAuthenticationStatus(force);
 }
 
 export const getAuthStatus = (): AuthenticationStatus => {
-    return authenticationStatus;
+    return useAuthenticationStatus().value;
 }
 
 export const reportIssue = async (title:string, issue:string) => {

@@ -92,6 +92,16 @@ export function useAuthenticationStatus() {
   return authenticationStatus;
 }
 
+declare global {
+  interface Window {
+    nexAuthChanged?: () => void;
+  }
+}
+
+window.nexAuthChanged = () => {
+  void getAuthenticationStatus(true);
+};
+
 async function fetchAuthenticationStatus(): Promise<AuthenticationStatus> {
   let authenticationStatus_: AuthenticationStatus = dummyAuthenticationStatus;
   try {
