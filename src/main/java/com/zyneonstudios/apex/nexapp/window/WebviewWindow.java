@@ -14,6 +14,7 @@ import io.avaje.webview.WebviewBinding;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URI;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.nio.file.Files;
@@ -40,7 +41,9 @@ import java.util.concurrent.TimeUnit;
  * <p>
  * Every native window runs its webview on its own thread. Windows are identified by an id: {@code main} for the main
  * window, the frontend path for secondary windows (for example {@code /skineditor}). The window registers the
- * JavaScript bindings the frontend uses for the window controls, the setup, the logger and the skin editor.
+ * JavaScript bindings the frontend uses for the window controls, the setup, the logger and the skin editor. If the
+ * frontend comes from another server (the online version, started with {@code -u}), the window passes the local API
+ * as URL parameter {@code api}, so the page talks to this app right away.
  * <p>
  * Browser tabs: a browser showing the frontend while the app runs (the development server or the official web
  * version connected to the app) registers as a remote window with {@link #connectRemote(String, boolean, Consumer)}.
@@ -217,7 +220,20 @@ public class WebviewWindow {
         if (targetUrl == null || targetUrl.isBlank()) return "";
         String mode = secondary ? "secondary" : "primary";
         if (isRemote()) return secondary ? withParameter(targetUrl, "mode", mode) : targetUrl;
-        return withParameter(withParameter(targetUrl, "borderless", String.valueOf(isBorderless)), "mode", mode);
+        String target = withParameter(withParameter(targetUrl, "borderless", String.valueOf(isBorderless)), "mode", mode);
+        if (targetUrl.startsWith(Main.getBaseUrl()) && !isLocalUrl(Main.getBaseUrl())) {
+            target = withParameter(target, "api", "http://localhost:" + Main.getPort());
+        }
+        return target;
+    }
+
+    private static boolean isLocalUrl(String url) {
+        try {
+            String host = URI.create(url).getHost();
+            return host == null || host.equalsIgnoreCase("localhost") || host.equals("127.0.0.1") || host.equals("[::1]") || host.equals("::1");
+        } catch (IllegalArgumentException e) {
+            return true;
+        }
     }
 
     private static String withParameter(String url, String key, String value) {

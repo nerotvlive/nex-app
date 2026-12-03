@@ -132,7 +132,9 @@ loadScripts(document, 'script');</script>
 <p>
 Every native window runs its webview on its own thread. Windows are identified by an id: <code>main</code> for the main
 window, the frontend path for secondary windows (for example <code>/skineditor</code>). The window registers the
-JavaScript bindings the frontend uses for the window controls, the setup, the logger and the skin editor.
+JavaScript bindings the frontend uses for the window controls, the setup, the logger and the skin editor. If the
+frontend comes from another server (the online version, started with <code>-u</code>), the window passes the local API
+as URL parameter <code>api</code>, so the page talks to this app right away.
 <p>
 Browser tabs: a browser showing the frontend while the app runs (the development server or the official web
 version connected to the app) registers as a remote window with <a href="#connectRemote(java.lang.String,boolean,java.util.function.Consumer)"><code>connectRemote(String, boolean, Consumer)</code></a>.

@@ -9,6 +9,8 @@ const WEB_ORIGINS = [
 const CONNECT_KEY = 'nexapp.web.localApp';
 const FOUND_KEY = 'nexapp.web.localApp.found';
 const DETECT_TIMEOUT = 1500;
+const APP_API_KEY = 'nexapp.appApi';
+const LOCAL_API = /^http:\/\/(localhost|127\.0\.0\.1):\d{1,5}$/;
 
 let base = '';
 let detection: Promise<void> | null = null;
@@ -70,6 +72,22 @@ function expectsApp(): boolean {
     }
 }
 
+/**
+ * The app passes its local API as URL parameter `api` when its window shows the online version (started with `-u`).
+ * Only trusted inside a native window of the app and only for a local address.
+ */
+function apiOfAppWindow(): string | null {
+    if (typeof (window as unknown as Record<string, unknown>).pageLoadEvent !== 'function') return null;
+    let api = new URLSearchParams(window.location.search).get('api');
+    try {
+        if (api && LOCAL_API.test(api)) sessionStorage.setItem(APP_API_KEY, api);
+        else api = sessionStorage.getItem(APP_API_KEY);
+    } catch {
+        // ignore, the parameter alone still works
+    }
+    return api && LOCAL_API.test(api) ? api : null;
+}
+
 async function probeLocalApp(): Promise<boolean> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), DETECT_TIMEOUT);
@@ -86,11 +104,17 @@ async function probeLocalApp(): Promise<boolean> {
  * Looks once for a NEX App on this computer, only on the official web version and only if the user allowed it. The
  * browser may ask the user once whether the page may access the local network.
  * <p>
- * Only waits for the answer if the app was found the last time. Otherwise the page starts as web version right away
+ * Inside a window of the app showing the online version, the app passes its API itself and nothing is probed.
+ * Otherwise only waits for the answer if the app was found the last time. Otherwise the page starts as web version right away
  * and reloads as soon as the app answers, so a missing app never delays the start.
  */
 export function detectApiBase(): Promise<void> {
     detection ??= (async () => {
+        const appApi = apiOfAppWindow();
+        if (appApi) {
+            base = appApi;
+            return;
+        }
         if (!isOfficialWebOrigin() || !isLocalAppEnabled()) return;
         if (expectsApp()) {
             const found = await probeLocalApp();

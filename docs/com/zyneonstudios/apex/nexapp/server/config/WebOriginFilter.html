@@ -92,9 +92,10 @@ loadScripts(document, 'script');</script>
 @Order(-2147483647)
 </span><span class="modifiers">public class </span><span class="element-name type-name-label">WebOriginFilter</span>
 <span class="extends-implements">extends org.springframework.web.filter.OncePerRequestFilter</span></div>
-<div class="block">Lets the official web version of NEX App use the local API (CORS). Only the exact origins in <a href="#WEB_ORIGINS"><code>WEB_ORIGINS</code></a>
-get the CORS headers and may send the <code>X-NEX-App</code> header after a preflight; every other website still can't
-read an answer or send that header, which keeps the protection of the changing endpoints.
+<div class="block">Lets the official web version of NEX App use the local API (CORS), and the frontend the app was started with
+(<code>-u</code>). Only the exact origins in <a href="#WEB_ORIGINS"><code>WEB_ORIGINS</code></a> and the origin of <a href="../../Main.html#getBaseUrl()"><code>Main.getBaseUrl()</code></a> get the CORS
+headers and may send the <code>X-NEX-App</code> header after a preflight; every other website still can't read an answer
+or send that header, which keeps the protection of the changing endpoints.
 <p>
 Preflights also answer the private network access request of Chromium based browsers.</div>
 </div>
