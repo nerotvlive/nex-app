@@ -56,7 +56,7 @@
         "restart": "Reset",
         "language": {
           "title": "Language",
-          "description": "Choose your preferred language:",
+          "description": "Choose your preferred language",
           "select": "Language"
         },
         "appearance": {

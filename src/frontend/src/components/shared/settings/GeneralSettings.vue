@@ -14,12 +14,12 @@ const { t } = useI18n();
           <i class="bi bi-translate flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
           <div class="flex flex-col">
             <span class="font-bold">{{ t('pages.start.setup.language.title') }}</span>
-            <p class="text-xs opacity-50">{{ t("pages.start.setup.language.description") }}</p>
           </div>
         </div>
         <div class="p-2">
-          <p class="flex justify-between py-2">
-            <span>{{ t("pages.start.setup.language.select") }}</span>
+
+          <p class="flex justify-between">
+            <span>{{ t("pages.start.setup.language.description") }}</span>
             <LanguageSwitcher/>
           </p>
         </div>

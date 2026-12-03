@@ -376,7 +376,7 @@ const showAccountCard = ref(false);
       </template>
       <template #bottom>
         <div @mousedown.stop>
-          <div class="flex pt-2" style="margin-right: 0; border-top: 1px solid var(--zyn-ov-brighter-200);">
+          <div class="flex flex-col pt-2" style="margin-right: 0; border-top: 1px solid var(--zyn-ov-brighter-200);">
             <a v-if="account" class="zyn-btn compact grow accent" :class="{'disabled': !canApply}" @click="applySelected">
               <i :class="applying ? 'bi bi-hourglass-split' : 'bi bi-luggage'"></i>
               <span class="grow">{{ t("pages.skins.menu.use") }}</span>

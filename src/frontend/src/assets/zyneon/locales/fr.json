@@ -56,7 +56,7 @@
         "restart": "Réinitialiser",
         "language": {
           "title": "Langue",
-          "description": "Choisissez votre langue préférée:",
+          "description": "Choisissez votre langue préférée",
           "select": "Langue"
         },
         "appearance": {
@@ -115,7 +115,10 @@
       "title": "Bibliothèque",
       "menu": {
         "add": "Nouvelle instance",
-        "search": "Rechercher des instances..."
+        "search": "Rechercher...",
+        "accounts": "Comptes",
+        "login": "Non connecté",
+        "loginRequired": "Vous devez vous connecter avec un compte Microsoft possédant Minecraft: Java Edition pour utiliser cette fonctionnalité."
       }
     },
     "skins": {

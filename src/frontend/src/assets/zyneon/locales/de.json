@@ -56,7 +56,7 @@
         "restart": "Zurücksetzen",
         "language": {
           "title": "Lokalisierung",
-          "description": "Wähle deine bevorzugte Sprache:",
+          "description": "Wähle deine bevorzugte Sprache",
           "select": "Sprache"
         },
         "appearance": {
@@ -115,7 +115,10 @@
       "title": "Bibliothek",
       "menu": {
         "add": "Neue Instanz",
-        "search": "Durchsuchen..."
+        "search": "Durchsuchen...",
+        "accounts": "Konten",
+        "login": "Nicht angemeldet",
+        "loginRequired": "Du musst dich mit einem Microsoft-Konto anmelden, das Minecraft: Java Edition besitzt, um diese Funktion zu nutzen."
       }
     },
     "skins": {
