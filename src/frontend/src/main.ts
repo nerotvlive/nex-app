@@ -5,7 +5,7 @@ import {
     i18n,
     createPrimaryRouter,
     createSecondaryRouter,
-    createWebRouter, getApiStatus, installLogging, installPointerTracking
+    connectRemoteWindow, createWebRouter, getApiStatus, installLogging, installPointerTracking
 } from './assets/zyneon/scripts'
 import PrimaryFrame from './frames/PrimaryFrame.vue';
 import SecondaryFrame from './frames/SecondaryFrame.vue';
@@ -14,6 +14,7 @@ const urlParams = new URLSearchParams(window.location.search)
 const isSecondary = urlParams.get('mode') === 'secondary'
 const isWeb = getApiStatus().version.build === "web-static";
 
+await connectRemoteWindow();
 installLogging();
 installPointerTracking();
 document.documentElement.dataset.os = getApiStatus().system.os.name.toLowerCase().split(' ')[0];

@@ -28,10 +28,9 @@ import java.util.stream.Stream;
  * <p>
  * Reads and writes skin files, the library in {@code <data>/skins}, the player skin and capes and uploads skins to
  * Minecraft. Long running bindings answer asynchronously through {@code window.nexSkinBridgeResolve}.
- * <p>
- * The public static methods are the same operations for the REST API, which a browser on this computer uses when it
- * shows the frontend without the webview bindings. They all answer with a map holding {@code status} ({@code ok} or
- * {@code error}) and either the result or {@code message}.
+ * The bindings work the same in native windows and in browser tabs connected to the app (see
+ * {@link WebviewWindow#connectRemote(String, boolean, java.util.function.Consumer)}). The operations answer with a map
+ * holding {@code status} ({@code ok} or {@code error}) and either the result or {@code message}.
  */
 public class SkinEditorBridge {
 
@@ -49,19 +48,19 @@ public class SkinEditorBridge {
     private static volatile Supplier<String> accessTokenProvider = () -> null;
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).followRedirects(HttpClient.Redirect.NORMAL).build();
 
-    private final Webview webview;
+    private final WebviewWindow window;
 
-    private SkinEditorBridge(Webview webview) {
-        this.webview = webview;
+    private SkinEditorBridge(WebviewWindow window) {
+        this.window = window;
     }
 
     /**
-     * @param webview the webview to register the bindings in
+     * @param window the window to register the bindings in
      */
-    public static void register(Webview webview) {
-        SkinEditorBridge bridge = new SkinEditorBridge(webview);
+    public static void register(WebviewWindow window) {
+        SkinEditorBridge bridge = new SkinEditorBridge(window);
 
-        webview.bind("skinEditorOpenFile", (args) -> {
+        window.bind("skinEditorOpenFile", (args) -> {
             List<?> params = parse(args);
             String requestId = string(params, 0);
             if (requestId == null) return null;
@@ -69,7 +68,7 @@ public class SkinEditorBridge {
             return null;
         });
 
-        webview.bind("skinEditorSaveFile", (args) -> {
+        window.bind("skinEditorSaveFile", (args) -> {
             List<?> params = parse(args);
             String requestId = string(params, 0);
             if (requestId == null) return null;
@@ -81,7 +80,7 @@ public class SkinEditorBridge {
             return null;
         });
 
-        webview.bind("skinEditorPendingFiles", (args) -> {
+        window.bind("skinEditorPendingFiles", (args) -> {
             List<?> params = parse(args);
             String requestId = string(params, 0);
             if (requestId == null) return null;
@@ -89,7 +88,7 @@ public class SkinEditorBridge {
             return null;
         });
 
-        webview.bind("skinLibraryList", (args) -> {
+        window.bind("skinLibraryList", (args) -> {
             List<?> params = parse(args);
             String requestId = string(params, 0);
             if (requestId == null) return null;
@@ -97,7 +96,7 @@ public class SkinEditorBridge {
             return null;
         });
 
-        webview.bind("skinLibraryWrite", (args) -> {
+        window.bind("skinLibraryWrite", (args) -> {
             List<?> params = parse(args);
             String requestId = string(params, 0);
             if (requestId == null) return null;
@@ -106,7 +105,7 @@ public class SkinEditorBridge {
             return null;
         });
 
-        webview.bind("skinLibraryCreateCharacter", (args) -> {
+        window.bind("skinLibraryCreateCharacter", (args) -> {
             List<?> params = parse(args);
             String requestId = string(params, 0);
             if (requestId == null) return null;
@@ -114,7 +113,7 @@ public class SkinEditorBridge {
             return null;
         });
 
-        webview.bind("skinLibraryRename", (args) -> {
+        window.bind("skinLibraryRename", (args) -> {
             List<?> params = parse(args);
             String requestId = string(params, 0);
             if (requestId == null) return null;
@@ -122,7 +121,7 @@ public class SkinEditorBridge {
             return null;
         });
 
-        webview.bind("skinLibraryDelete", (args) -> {
+        window.bind("skinLibraryDelete", (args) -> {
             List<?> params = parse(args);
             String requestId = string(params, 0);
             if (requestId == null) return null;
@@ -130,12 +129,12 @@ public class SkinEditorBridge {
             return null;
         });
 
-        webview.bind("skinLibraryOpenInEditor", (args) -> {
+        window.bind("skinLibraryOpenInEditor", (args) -> {
             openInEditor(parse(args).stream().map(value -> value == null ? null : value.toString()).toList());
             return null;
         });
 
-        webview.bind("skinLibraryPlayerSkin", (args) -> {
+        window.bind("skinLibraryPlayerSkin", (args) -> {
             List<?> params = parse(args);
             String requestId = string(params, 0);
             if (requestId == null) return null;
@@ -143,7 +142,7 @@ public class SkinEditorBridge {
             return null;
         });
 
-        webview.bind("skinLibraryPlayerCapes", (args) -> {
+        window.bind("skinLibraryPlayerCapes", (args) -> {
             List<?> params = parse(args);
             String requestId = string(params, 0);
             if (requestId == null) return null;
@@ -151,7 +150,7 @@ public class SkinEditorBridge {
             return null;
         });
 
-        webview.bind("skinLibraryCharacterName", (args) -> {
+        window.bind("skinLibraryCharacterName", (args) -> {
             List<?> params = parse(args);
             String requestId = string(params, 0);
             if (requestId == null) return null;
@@ -159,7 +158,7 @@ public class SkinEditorBridge {
             return null;
         });
 
-        webview.bind("skinLibraryApplySkin", (args) -> {
+        window.bind("skinLibraryApplySkin", (args) -> {
             List<?> params = parse(args);
             String requestId = string(params, 0);
             if (requestId == null) return null;
@@ -167,12 +166,12 @@ public class SkinEditorBridge {
             return null;
         });
 
-        webview.bind("skinEditorOpenFolder", (_) -> {
+        window.bind("skinEditorOpenFolder", (_) -> {
             openFolder(null);
             return null;
         });
 
-        webview.bind("skinLibraryOpenFolder", (args) -> {
+        window.bind("skinLibraryOpenFolder", (args) -> {
             openFolder(string(parse(args), 0));
             return null;
         });
@@ -214,31 +213,6 @@ public class SkinEditorBridge {
         if (directory == null || !Files.isDirectory(directory)) return error("Unknown folder");
         Thread.ofPlatform().name("nex-skin-folder").start(() -> openDirectory(directory));
         return result("ok");
-    }
-
-    /**
-     * Overwrites a skin of the library, used when a skin is renamed in the library page of a browser.
-     *
-     * @param path the path of an existing skin inside the library
-     * @param data the new file, Base64 encoded
-     * @return the {@code name} and {@code path} of the skin
-     */
-    public static Map<String, Object> saveLibraryFile(String path, String data) {
-        try {
-            Path target = libraryPath(path);
-            if (target == null || !Files.isRegularFile(target) || !hasValidExtension(target.getFileName().toString())) return error("Unknown skin");
-            if (data == null) return error("No data");
-            byte[] bytes = Base64.getDecoder().decode(data);
-            if (bytes.length > MAX_FILE_SIZE) return error("The file is too large");
-            Files.write(target, bytes);
-            Map<String, Object> result = result("ok");
-            result.put("name", target.getFileName().toString());
-            result.put("path", target.toAbsolutePath().toString());
-            return result;
-        } catch (Exception e) {
-            LOGGER.error("Failed to save skin: " + e.getMessage());
-            return error(e.getMessage());
-        }
     }
 
     /**
@@ -298,9 +272,7 @@ public class SkinEditorBridge {
     public static void notifyPendingFiles() {
         if (pendingFiles.isEmpty()) return;
         WebviewWindow window = WebviewWindow.getWindow(WINDOW_ID);
-        Webview webview = window == null ? null : window.getWebview();
-        if (webview == null) return;
-        webview.dispatch(() -> webview.eval("window.nexSkinEditorFilesAvailable && window.nexSkinEditorFilesAvailable();"));
+        if (window != null) window.call("nexSkinEditorFilesAvailable");
     }
 
     private static Map<String, Object> takePendingFiles() {
@@ -750,10 +722,7 @@ public class SkinEditorBridge {
 
     private void resolve(String requestId, Map<String, Object> result) {
         try {
-            String script = "window.nexSkinBridgeResolve && window.nexSkinBridgeResolve("
-                    + Json.mapper().writeValueAsString(requestId) + ","
-                    + Json.mapper().writeValueAsString(result) + ");";
-            webview.dispatch(() -> webview.eval(script));
+            window.call("nexSkinBridgeResolve", requestId, result);
         } catch (Exception e) {
             LOGGER.warn("Failed to answer request: " + e.getMessage());
         }
@@ -790,7 +759,8 @@ public class SkinEditorBridge {
 
     private MemorySegment owner() {
         try {
-            return webview.nativeWindowPointer();
+            Webview webview = window.getWebview();
+            return webview == null ? MemorySegment.NULL : webview.nativeWindowPointer();
         } catch (Throwable e) {
             return MemorySegment.NULL;
         }

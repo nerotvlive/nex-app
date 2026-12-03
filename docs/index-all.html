@@ -139,10 +139,6 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/events/Event.html#app()" class="member-name-link">app()</a> - Method in interface com.zyneonstudios.apex.nexapp.events.<a href="com/zyneonstudios/apex/nexapp/events/Event.html" title="interface in com.zyneonstudios.apex.nexapp.events">Event</a></dt>
 <dd>&nbsp;</dd>
-<dt><a href="com/zyneonstudios/apex/nexapp/server/controller/SkinController.html#apply(java.lang.String,java.util.Map)" class="member-name-link">apply(String, Map)</a> - Method in class com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/SkinController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">SkinController</a></dt>
-<dd>
-<div class="block">Uploads a skin to the active account, body: <code>data</code>, <code>variant</code>, <code>capeMode</code> and <code>capeId</code>.</div>
-</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html#applyPlayerSkin(java.lang.String,java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">applyPlayerSkin(String, String, String, String)</a> - Static method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html" title="class in com.zyneonstudios.apex.nexapp.window">SkinEditorBridge</a></dt>
 <dd>
 <div class="block">Uploads a skin to the active account and changes its cape.</div>
@@ -201,6 +197,10 @@ switching.</div>
 </dl>
 <h2 class="title" id="I:B">B</h2>
 <dl class="index">
+<dt><a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html#bind(java.lang.String,io.avaje.webview.WebviewBinding)" class="member-name-link">bind(String, WebviewBinding)</a> - Method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html" title="class in com.zyneonstudios.apex.nexapp.window">WebviewWindow</a></dt>
+<dd>
+<div class="block">Registers a JavaScript binding, a global function the frontend can call.</div>
+</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.Builder.html#build()" class="member-name-link">build()</a> - Method in class com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.Builder.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordActivity.Builder</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.html#builder()" class="member-name-link">builder()</a> - Static method in record class com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordActivity</a></dt>
@@ -226,12 +226,20 @@ switching.</div>
 <dd>
 <div class="block">How long fetched metadata is reused, in milliseconds.</div>
 </dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html#call(java.lang.String,java.lang.Object...)" class="member-name-link">call(String, Object...)</a> - Method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html" title="class in com.zyneonstudios.apex.nexapp.window">WebviewWindow</a></dt>
+<dd>
+<div class="block">Calls a global function of the page if the page defines it, ignored while the window doesn't exist.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/server/controller/WindowController.html#call(java.lang.String,java.util.Map)" class="member-name-link">call(String, Map)</a> - Method in class com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/WindowController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">WindowController</a></dt>
+<dd>
+<div class="block">Runs a binding for a browser tab, body: <code>id</code>, <code>token</code>, <code>name</code> and <code>args</code> (an array).</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html#callAll(java.lang.String,java.lang.Object...)" class="member-name-link">callAll(String, Object...)</a> - Static method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html" title="class in com.zyneonstudios.apex.nexapp.window">WebviewWindow</a></dt>
+<dd>
+<div class="block">Calls a global function of the page in every open window, native windows and browser tabs.</div>
+</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/window/NativeFileDialog.Result.html#cancelled()" class="member-name-link">cancelled()</a> - Method in record class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/NativeFileDialog.Result.html" title="class in com.zyneonstudios.apex.nexapp.window">NativeFileDialog.Result</a></dt>
 <dd>&nbsp;</dd>
-<dt><a href="com/zyneonstudios/apex/nexapp/server/controller/SkinController.html#capes(java.lang.String,java.util.Map)" class="member-name-link">capes(String, Map)</a> - Method in class com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/SkinController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">SkinController</a></dt>
-<dd>
-<div class="block">Loads the capes of a player, body: <code>uuid</code>.</div>
-</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/notifications/NotificationService.html#CATEGORIES" class="member-name-link">CATEGORIES</a> - Static variable in class com.zyneonstudios.apex.nexapp.notifications.<a href="com/zyneonstudios/apex/nexapp/notifications/NotificationService.html" title="class in com.zyneonstudios.apex.nexapp.notifications">NotificationService</a></dt>
 <dd>
 <div class="block">The notification categories in the order of their priority.</div>
@@ -373,13 +381,13 @@ web version.</div>
 <dd>
 <div class="block">Connects and waits for Discord to accept the handshake.</div>
 </dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html#connectRemote(java.lang.String,boolean,java.util.function.Consumer)" class="member-name-link">connectRemote(String, boolean, Consumer)</a> - Static method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html" title="class in com.zyneonstudios.apex.nexapp.window">WebviewWindow</a></dt>
+<dd>
+<div class="block">Registers a browser tab as remote window.</div>
+</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html#createCharacter(java.lang.String)" class="member-name-link">createCharacter(String)</a> - Static method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html" title="class in com.zyneonstudios.apex.nexapp.window">SkinEditorBridge</a></dt>
 <dd>
 <div class="block">Creates a character folder with a free name.</div>
-</dd>
-<dt><a href="com/zyneonstudios/apex/nexapp/server/controller/SkinController.html#createCharacter(java.lang.String,java.util.Map)" class="member-name-link">createCharacter(String, Map)</a> - Method in class com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/SkinController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">SkinController</a></dt>
-<dd>
-<div class="block">Creates a character folder, body: <code>name</code>.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/auth/CredentialStore.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.auth">CredentialStore</a> - Class in <a href="com/zyneonstudios/apex/nexapp/auth/package-summary.html">com.zyneonstudios.apex.nexapp.auth</a></dt>
 <dd>
@@ -436,10 +444,6 @@ web version.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/data/JsonStorage.html#delete(java.lang.String)" class="member-name-link">delete(String)</a> - Method in class com.zyneonstudios.apex.nexapp.data.<a href="com/zyneonstudios/apex/nexapp/data/JsonStorage.html" title="class in com.zyneonstudios.apex.nexapp.data">JsonStorage</a></dt>
 <dd>&nbsp;</dd>
-<dt><a href="com/zyneonstudios/apex/nexapp/server/controller/SkinController.html#delete(java.lang.String,java.util.Map)" class="member-name-link">delete(String, Map)</a> - Method in class com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/SkinController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">SkinController</a></dt>
-<dd>
-<div class="block">Deletes a library entry, body: <code>path</code>.</div>
-</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html#deleteEntry(java.lang.String)" class="member-name-link">deleteEntry(String)</a> - Static method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html" title="class in com.zyneonstudios.apex.nexapp.window">SkinEditorBridge</a></dt>
 <dd>
 <div class="block">Deletes an outfit or a character folder with all its outfits.</div>
@@ -464,6 +468,10 @@ web version.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/modules/AppModule.html#disableEvents()" class="member-name-link">disableEvents()</a> - Method in class com.zyneonstudios.apex.nexapp.modules.<a href="com/zyneonstudios/apex/nexapp/modules/AppModule.html" title="class in com.zyneonstudios.apex.nexapp.modules">AppModule</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html#disconnectRemote(java.lang.String)" class="member-name-link">disconnectRemote(String)</a> - Static method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html" title="class in com.zyneonstudios.apex.nexapp.window">WebviewWindow</a></dt>
+<dd>
+<div class="block">Removes a remote window after its browser tab disconnected.</div>
+</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordActivity</a> - Record Class in <a href="com/zyneonstudios/apex/nexapp/integrations/discord/package-summary.html">com.zyneonstudios.apex.nexapp.integrations.discord</a></dt>
 <dd>
 <div class="block">A Discord activity.</div>
@@ -541,10 +549,6 @@ web version.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/EditableZyndex.html" class="type-name-link" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a> - Interface in <a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/package-summary.html">com.zyneonstudios.apex.nexapp.integrations.zyndex</a></dt>
 <dd>&nbsp;</dd>
-<dt><a href="com/zyneonstudios/apex/nexapp/server/controller/SkinController.html#editor(java.lang.String,java.util.Map)" class="member-name-link">editor(String, Map)</a> - Method in class com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/SkinController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">SkinController</a></dt>
-<dd>
-<div class="block">Opens library skins in the skin editor window of the app, body: <code>paths</code>.</div>
-</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/modules/AppModule.html#enable()" class="member-name-link">enable()</a> - Method in class com.zyneonstudios.apex.nexapp.modules.<a href="com/zyneonstudios/apex/nexapp/modules/AppModule.html" title="class in com.zyneonstudios.apex.nexapp.modules">AppModule</a></dt>
 <dd>
 <div class="block">Called when the module is enabled.</div>
@@ -624,14 +628,20 @@ web version.</div>
 <div class="block">Something failed that the user should know about.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html#eval(java.lang.String)" class="member-name-link">eval(String)</a> - Method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html" title="class in com.zyneonstudios.apex.nexapp.window">WebviewWindow</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">Runs a script in the page, ignored while the webview doesn't exist and in browser tabs.</div>
+</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html#evalAll(java.lang.String)" class="member-name-link">evalAll(String)</a> - Static method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html" title="class in com.zyneonstudios.apex.nexapp.window">WebviewWindow</a></dt>
 <dd>
-<div class="block">Runs a script in every open window.</div>
+<div class="block">Runs a script in every open native window.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/events/Event.html" class="type-name-link" title="interface in com.zyneonstudios.apex.nexapp.events">Event</a> - Interface in <a href="com/zyneonstudios/apex/nexapp/events/package-summary.html">com.zyneonstudios.apex.nexapp.events</a></dt>
 <dd>
 <div class="block">An event that NEX App or a module can register to run at a certain point.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/server/controller/WindowController.html#events(java.lang.String,java.lang.String)" class="member-name-link">events(String, String)</a> - Method in class com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/WindowController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">WindowController</a></dt>
+<dd>
+<div class="block">Connects a browser tab.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/events/Event.html#execute()" class="member-name-link">execute()</a> - Method in interface com.zyneonstudios.apex.nexapp.events.<a href="com/zyneonstudios/apex/nexapp/events/Event.html" title="interface in com.zyneonstudios.apex.nexapp.events">Event</a></dt>
 <dd>
@@ -675,10 +685,6 @@ web version.</div>
 <dt><a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html#focus()" class="member-name-link">focus()</a> - Method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html" title="class in com.zyneonstudios.apex.nexapp.window">WebviewWindow</a></dt>
 <dd>
 <div class="block">Brings the window to the front.</div>
-</dd>
-<dt><a href="com/zyneonstudios/apex/nexapp/server/controller/SkinController.html#folder(java.lang.String,java.util.Map)" class="member-name-link">folder(String, Map)</a> - Method in class com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/SkinController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">SkinController</a></dt>
-<dd>
-<div class="block">Opens a library folder in the file manager, body: <code>path</code>, without it the library itself.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html#forwardToWindows(com.zyneonstudios.apex.nexapp.auth.AccountManager)" class="member-name-link">forwardToWindows(AccountManager)</a> - Static method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html" title="class in com.zyneonstudios.apex.nexapp.window">WebviewWindow</a></dt>
 <dd>
@@ -730,6 +736,8 @@ the authentication status.</div>
 <dt><a href="com/zyneonstudios/apex/nexapp/auth/AccountManager.html#getAuthInfos()" class="member-name-link">getAuthInfos()</a> - Method in class com.zyneonstudios.apex.nexapp.auth.<a href="com/zyneonstudios/apex/nexapp/auth/AccountManager.html" title="class in com.zyneonstudios.apex.nexapp.auth">AccountManager</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/Main.html#getBaseUrl()" class="member-name-link">getBaseUrl()</a> - Static method in class com.zyneonstudios.apex.nexapp.<a href="com/zyneonstudios/apex/nexapp/Main.html" title="class in com.zyneonstudios.apex.nexapp">Main</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html#getBindingNames()" class="member-name-link">getBindingNames()</a> - Method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html" title="class in com.zyneonstudios.apex.nexapp.window">WebviewWindow</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/data/JsonStorage.html#getBool(java.lang.String)" class="member-name-link">getBool(String)</a> - Method in class com.zyneonstudios.apex.nexapp.data.<a href="com/zyneonstudios/apex/nexapp/data/JsonStorage.html" title="class in com.zyneonstudios.apex.nexapp.data">JsonStorage</a></dt>
 <dd>&nbsp;</dd>
@@ -900,6 +908,8 @@ the authentication status.</div>
 <dt><a href="com/zyneonstudios/apex/nexapp/Main.html#getPort()" class="member-name-link">getPort()</a> - Static method in class com.zyneonstudios.apex.nexapp.<a href="com/zyneonstudios/apex/nexapp/Main.html" title="class in com.zyneonstudios.apex.nexapp">Main</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/local/SqlZyndex.html#getPrefix()" class="member-name-link">getPrefix()</a> - Method in class com.zyneonstudios.apex.nexapp.integrations.zyndex.local.<a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/local/SqlZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">SqlZyndex</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html#getRemoteToken()" class="member-name-link">getRemoteToken()</a> - Method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html" title="class in com.zyneonstudios.apex.nexapp.window">WebviewWindow</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/local/LocalZyndex.html#getResource(java.lang.String)" class="member-name-link">getResource(String)</a> - Method in class com.zyneonstudios.apex.nexapp.integrations.zyndex.local.<a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/local/LocalZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">LocalZyndex</a></dt>
 <dd>&nbsp;</dd>
@@ -1109,6 +1119,10 @@ the authentication status.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/app/instance/InstanceManager.html#%3Cinit%3E()" class="member-name-link">InstanceManager()</a> - Constructor for class com.zyneonstudios.apex.nexapp.app.instance.<a href="com/zyneonstudios/apex/nexapp/app/instance/InstanceManager.html" title="class in com.zyneonstudios.apex.nexapp.app.instance">InstanceManager</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html#invokeRemote(java.lang.String,java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">invokeRemote(String, String, String, String)</a> - Static method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html" title="class in com.zyneonstudios.apex.nexapp.window">WebviewWindow</a></dt>
+<dd>
+<div class="block">Runs a binding for a remote window.</div>
+</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/logging/LogLevel.html#isAtLeast(com.zyneonstudios.apex.nexapp.logging.LogLevel)" class="member-name-link">isAtLeast(LogLevel)</a> - Method in enum class com.zyneonstudios.apex.nexapp.logging.<a href="com/zyneonstudios/apex/nexapp/logging/LogLevel.html" title="enum class in com.zyneonstudios.apex.nexapp.logging">LogLevel</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html#isBorderless()" class="member-name-link">isBorderless()</a> - Method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html" title="class in com.zyneonstudios.apex.nexapp.window">WebviewWindow</a></dt>
@@ -1142,6 +1156,8 @@ the authentication status.</div>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordTransport.html#isOpen()" class="member-name-link">isOpen()</a> - Method in interface com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordTransport.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordTransport</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/auth/CredentialStore.html#isPersistent()" class="member-name-link">isPersistent()</a> - Method in class com.zyneonstudios.apex.nexapp.auth.<a href="com/zyneonstudios/apex/nexapp/auth/CredentialStore.html" title="class in com.zyneonstudios.apex.nexapp.auth">CredentialStore</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html#isRemote()" class="member-name-link">isRemote()</a> - Method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html" title="class in com.zyneonstudios.apex.nexapp.window">WebviewWindow</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordRichPresence.html#isRunning()" class="member-name-link">isRunning()</a> - Method in class com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordRichPresence.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordRichPresence</a></dt>
 <dd>&nbsp;</dd>
@@ -1222,10 +1238,6 @@ events) and opens the main window.</div>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/utils/OperatingSystem.html#LINUX" class="member-name-link">LINUX</a> - Enum constant in enum class com.zyneonstudios.apex.nexapp.utils.<a href="com/zyneonstudios/apex/nexapp/utils/OperatingSystem.html" title="enum class in com.zyneonstudios.apex.nexapp.utils">OperatingSystem</a></dt>
 <dd>&nbsp;</dd>
-<dt><a href="com/zyneonstudios/apex/nexapp/server/controller/SkinController.html#list(java.lang.String)" class="member-name-link">list(String)</a> - Method in class com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/SkinController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">SkinController</a></dt>
-<dd>
-<div class="block">Lists the library.</div>
-</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.Type.html#LISTENING" class="member-name-link">LISTENING</a> - Enum constant in enum class com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.Type.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordActivity.Type</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html#listLibrary()" class="member-name-link">listLibrary()</a> - Static method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html" title="class in com.zyneonstudios.apex.nexapp.window">SkinEditorBridge</a></dt>
@@ -1423,10 +1435,6 @@ events) and opens the main window.</div>
 </dl>
 <h2 class="title" id="I:N">N</h2>
 <dl class="index">
-<dt><a href="com/zyneonstudios/apex/nexapp/server/controller/SkinController.html#name(java.lang.String,java.util.Map)" class="member-name-link">name(String, Map)</a> - Method in class com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/SkinController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">SkinController</a></dt>
-<dd>
-<div class="block">Stores the display name of a character, body: <code>folder</code> and <code>name</code>.</div>
-</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/updater/Updater.Installation.html#NATIVE" class="member-name-link">NATIVE</a> - Enum constant in enum class com.zyneonstudios.apex.nexapp.updater.<a href="com/zyneonstudios/apex/nexapp/updater/Updater.Installation.html" title="enum class in com.zyneonstudios.apex.nexapp.updater">Updater.Installation</a></dt>
 <dd>
 <div class="block">A native installation created by jpackage (installer, app bundle, AppImage, ...).</div>
@@ -1582,10 +1590,6 @@ integrations.</div>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordOpcode.html#PING" class="member-name-link">PING</a> - Enum constant in enum class com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordOpcode.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordOpcode</a></dt>
 <dd>&nbsp;</dd>
-<dt><a href="com/zyneonstudios/apex/nexapp/server/controller/SkinController.html#player(java.lang.String,java.util.Map)" class="member-name-link">player(String, Map)</a> - Method in class com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/SkinController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">SkinController</a></dt>
-<dd>
-<div class="block">Loads the current skin of a player, body: <code>uuid</code>.</div>
-</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html#playerCapes(java.lang.String)" class="member-name-link">playerCapes(String)</a> - Static method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html" title="class in com.zyneonstudios.apex.nexapp.window">SkinEditorBridge</a></dt>
 <dd>
 <div class="block">Loads the capes of a player: all owned capes of the active account, otherwise only the visible one.</div>
@@ -1643,7 +1647,7 @@ milliseconds.</div>
 <dd>
 <div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/auth/MinecraftAccount.html#param-refreshToken"><code>refreshToken</code></a> record component.</div>
 </dd>
-<dt><a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html#register(io.avaje.webview.Webview)" class="member-name-link">register(Webview)</a> - Static method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html" title="class in com.zyneonstudios.apex.nexapp.window">SkinEditorBridge</a></dt>
+<dt><a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html#register(com.zyneonstudios.apex.nexapp.window.WebviewWindow)" class="member-name-link">register(WebviewWindow)</a> - Static method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html" title="class in com.zyneonstudios.apex.nexapp.window">SkinEditorBridge</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/app/NEXApp.html#registerMainWindow(com.zyneonstudios.apex.nexapp.window.WebviewWindow)" class="member-name-link">registerMainWindow(WebviewWindow)</a> - Method in class com.zyneonstudios.apex.nexapp.app.<a href="com/zyneonstudios/apex/nexapp/app/NEXApp.html" title="class in com.zyneonstudios.apex.nexapp.app">NEXApp</a></dt>
 <dd>
@@ -1697,10 +1701,6 @@ milliseconds.</div>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/local/LocalZyndex.html#removeResources(java.util.Collection)" class="member-name-link">removeResources(Collection)</a> - Method in class com.zyneonstudios.apex.nexapp.integrations.zyndex.local.<a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/local/LocalZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">LocalZyndex</a></dt>
 <dd>&nbsp;</dd>
-<dt><a href="com/zyneonstudios/apex/nexapp/server/controller/SkinController.html#rename(java.lang.String,java.util.Map)" class="member-name-link">rename(String, Map)</a> - Method in class com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/SkinController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">SkinController</a></dt>
-<dd>
-<div class="block">Renames a library entry, body: <code>path</code> and <code>name</code>.</div>
-</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html#renameEntry(java.lang.String,java.lang.String)" class="member-name-link">renameEntry(String, String)</a> - Static method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html" title="class in com.zyneonstudios.apex.nexapp.window">SkinEditorBridge</a></dt>
 <dd>
 <div class="block">Renames a character folder or an outfit of the library.</div>
@@ -1747,14 +1747,6 @@ milliseconds.</div>
 <dt><a href="com/zyneonstudios/apex/nexapp/auth/CredentialStore.html#save(java.lang.String,java.lang.String)" class="member-name-link">save(String, String)</a> - Method in class com.zyneonstudios.apex.nexapp.auth.<a href="com/zyneonstudios/apex/nexapp/auth/CredentialStore.html" title="class in com.zyneonstudios.apex.nexapp.auth">CredentialStore</a></dt>
 <dd>
 <div class="block">Saves a token, replacing an existing one.</div>
-</dd>
-<dt><a href="com/zyneonstudios/apex/nexapp/server/controller/SkinController.html#save(java.lang.String,java.util.Map)" class="member-name-link">save(String, Map)</a> - Method in class com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/SkinController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">SkinController</a></dt>
-<dd>
-<div class="block">Overwrites a skin of the library, body: <code>path</code> and <code>data</code>.</div>
-</dd>
-<dt><a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html#saveLibraryFile(java.lang.String,java.lang.String)" class="member-name-link">saveLibraryFile(String, String)</a> - Static method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html" title="class in com.zyneonstudios.apex.nexapp.window">SkinEditorBridge</a></dt>
-<dd>
-<div class="block">Overwrites a skin of the library, used when a skin is renamed in the library page of a browser.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/auth/MicrosoftAuthenticator.html#SCOPE" class="member-name-link">SCOPE</a> - Static variable in class com.zyneonstudios.apex.nexapp.auth.<a href="com/zyneonstudios/apex/nexapp/auth/MicrosoftAuthenticator.html" title="class in com.zyneonstudios.apex.nexapp.auth">MicrosoftAuthenticator</a></dt>
 <dd>
@@ -1914,13 +1906,6 @@ milliseconds.</div>
 <dd>
 <div class="block">Stops the background services.</div>
 </dd>
-<dt><a href="com/zyneonstudios/apex/nexapp/server/controller/SkinController.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.server.controller">SkinController</a> - Class in <a href="com/zyneonstudios/apex/nexapp/server/controller/package-summary.html">com.zyneonstudios.apex.nexapp.server.controller</a></dt>
-<dd>
-<div class="block">REST access to the skin library and the player skin, the same operations the <a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html" title="class in com.zyneonstudios.apex.nexapp.window"><code>SkinEditorBridge</code></a> offers the
-webview.</div>
-</dd>
-<dt><a href="com/zyneonstudios/apex/nexapp/server/controller/SkinController.html#%3Cinit%3E()" class="member-name-link">SkinController()</a> - Constructor for class com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/SkinController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">SkinController</a></dt>
-<dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/app/instance/LaunchRequest.html#skinEditor()" class="member-name-link">skinEditor()</a> - Method in record class com.zyneonstudios.apex.nexapp.app.instance.<a href="com/zyneonstudios/apex/nexapp/app/instance/LaunchRequest.html" title="class in com.zyneonstudios.apex.nexapp.app.instance">LaunchRequest</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/app/instance/LaunchRequest.html#param-skinEditor"><code>skinEditor</code></a> record component.</div>
@@ -2287,7 +2272,7 @@ the order they are declared.</div>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.window">WebviewWindow</a> - Class in <a href="com/zyneonstudios/apex/nexapp/window/package-summary.html">com.zyneonstudios.apex.nexapp.window</a></dt>
 <dd>
-<div class="block">A NEX App window showing the frontend in a native webview.</div>
+<div class="block">A NEX App window showing the frontend, either in a native webview or in a browser tab connected to the local server.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html#%3Cinit%3E()" class="member-name-link">WebviewWindow()</a> - Constructor for class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html" title="class in com.zyneonstudios.apex.nexapp.window">WebviewWindow</a></dt>
 <dd>
@@ -2301,16 +2286,19 @@ the order they are declared.</div>
 <dd>
 <div class="block">The id and frontend path of the skin editor window.</div>
 </dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/server/controller/WindowController.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.server.controller">WindowController</a> - Class in <a href="com/zyneonstudios/apex/nexapp/server/controller/package-summary.html">com.zyneonstudios.apex.nexapp.server.controller</a></dt>
+<dd>
+<div class="block">Connects browser tabs to the app as remote windows, so a browser showing the frontend while the app runs (the
+development server or the official web version connected to the app) behaves like a window of the app.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/server/controller/WindowController.html#%3Cinit%3E()" class="member-name-link">WindowController()</a> - Constructor for class com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/WindowController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">WindowController</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/utils/OperatingSystem.html#WINDOWS" class="member-name-link">WINDOWS</a> - Enum constant in enum class com.zyneonstudios.apex.nexapp.utils.<a href="com/zyneonstudios/apex/nexapp/utils/OperatingSystem.html" title="enum class in com.zyneonstudios.apex.nexapp.utils">OperatingSystem</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/ZyndexResource.ZyndexResourceType.html#WORLD" class="member-name-link">WORLD</a> - Enum constant in enum class com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.<a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/ZyndexResource.ZyndexResourceType.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource.ZyndexResourceType</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordTransport.html#write(com.zyneonstudios.apex.nexapp.integrations.discord.DiscordFrame)" class="member-name-link">write(DiscordFrame)</a> - Method in interface com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordTransport.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordTransport</a></dt>
 <dd>&nbsp;</dd>
-<dt><a href="com/zyneonstudios/apex/nexapp/server/controller/SkinController.html#write(java.lang.String,java.util.Map)" class="member-name-link">write(String, Map)</a> - Method in class com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/SkinController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">SkinController</a></dt>
-<dd>
-<div class="block">Writes an outfit, body: <code>character</code>, <code>outfit</code>, <code>data</code> and <code>overwrite</code>.</div>
-</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html#writeDisplayName(java.lang.String,java.lang.String)" class="member-name-link">writeDisplayName(String, String)</a> - Static method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html" title="class in com.zyneonstudios.apex.nexapp.window">SkinEditorBridge</a></dt>
 <dd>
 <div class="block">Stores the display name of a character folder.</div>

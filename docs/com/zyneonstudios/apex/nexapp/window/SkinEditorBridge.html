@@ -63,10 +63,9 @@ loadScripts(document, 'script');</script>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
-<li><a href="#register(io.avaje.webview.Webview)" tabindex="0">register(Webview)</a></li>
+<li><a href="#register(com.zyneonstudios.apex.nexapp.window.WebviewWindow)" tabindex="0">register(WebviewWindow)</a></li>
 <li><a href="#openInEditor(java.util.List)" tabindex="0">openInEditor(List)</a></li>
 <li><a href="#openFolder(java.lang.String)" tabindex="0">openFolder(String)</a></li>
-<li><a href="#saveLibraryFile(java.lang.String,java.lang.String)" tabindex="0">saveLibraryFile(String, String)</a></li>
 <li><a href="#playerCapes(java.lang.String)" tabindex="0">playerCapes(String)</a></li>
 <li><a href="#applyPlayerSkin(java.lang.String,java.lang.String,java.lang.String,java.lang.String)" tabindex="0">applyPlayerSkin(String, String, String, String)</a></li>
 <li><a href="#setAccessTokenProvider(java.util.function.Supplier)" tabindex="0">setAccessTokenProvider(Supplier)</a></li>
@@ -101,10 +100,9 @@ loadScripts(document, 'script');</script>
 <p>
 Reads and writes skin files, the library in <code>&lt;data&gt;/skins</code>, the player skin and capes and uploads skins to
 Minecraft. Long running bindings answer asynchronously through <code>window.nexSkinBridgeResolve</code>.
-<p>
-The public static methods are the same operations for the REST API, which a browser on this computer uses when it
-shows the frontend without the webview bindings. They all answer with a map holding <code>status</code> (<code>ok</code> or
-<code>error</code>) and either the result or <code>message</code>.</div>
+The bindings work the same in native windows and in browser tabs connected to the app (see
+<a href="WebviewWindow.html#connectRemote(java.lang.String,boolean,java.util.function.Consumer)"><code>WebviewWindow.connectRemote(String, boolean, java.util.function.Consumer)</code></a>). The operations answer with a map
+holding <code>status</code> (<code>ok</code> or <code>error</code>) and either the result or <code>message</code>.</div>
 </div>
 </section>
 <section class="summary">
@@ -192,7 +190,7 @@ shows the frontend without the webview bindings. They all answer with a map hold
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#queueFiles(java.util.Collection)" class="member-name-link">queueFiles</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&gt;&nbsp;files)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#register(io.avaje.webview.Webview)" class="member-name-link">register</a><wbr>(io.avaje.webview.Webview&nbsp;webview)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#register(com.zyneonstudios.apex.nexapp.window.WebviewWindow)" class="member-name-link">register</a><wbr>(<a href="WebviewWindow.html" title="class in com.zyneonstudios.apex.nexapp.window">WebviewWindow</a>&nbsp;window)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#renameEntry(java.lang.String,java.lang.String)" class="member-name-link">renameEntry</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;path,
@@ -200,27 +198,21 @@ shows the frontend without the webview bindings. They all answer with a map hold
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Renames a character folder or an outfit of the library.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#saveLibraryFile(java.lang.String,java.lang.String)" class="member-name-link">saveLibraryFile</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;path,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;data)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Overwrites a skin of the library, used when a skin is renamed in the library page of a browser.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setAccessTokenProvider(java.util.function.Supplier)" class="member-name-link">setAccessTokenProvider</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;provider)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#writeDisplayName(java.lang.String,java.lang.String)" class="member-name-link">writeDisplayName</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;folder,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setAccessTokenProvider(java.util.function.Supplier)" class="member-name-link">setAccessTokenProvider</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;provider)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#writeDisplayName(java.lang.String,java.lang.String)" class="member-name-link">writeDisplayName</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;folder,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Stores the display name of a character folder.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#writeOutfit(java.lang.String,java.lang.String,java.lang.String,boolean)" class="member-name-link">writeOutfit</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;characterName,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#writeOutfit(java.lang.String,java.lang.String,java.lang.String,boolean)" class="member-name-link">writeOutfit</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;characterName,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;outfitName,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;data,
  boolean&nbsp;overwrite)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Writes an outfit into a character folder, creating the folder if needed.</div>
 </div>
 </div>
@@ -266,13 +258,13 @@ shows the frontend without the webview bindings. They all answer with a map hold
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="register(io.avaje.webview.Webview)">
+<section class="detail" id="register(com.zyneonstudios.apex.nexapp.window.WebviewWindow)">
 <h3>register</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">register</span><wbr><span class="parameters">(io.avaje.webview.Webview&nbsp;webview)</span></div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">register</span><wbr><span class="parameters">(<a href="WebviewWindow.html" title="class in com.zyneonstudios.apex.nexapp.window">WebviewWindow</a>&nbsp;window)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>webview</code> - the webview to register the bindings in</dd>
+<dd><code>window</code> - the window to register the bindings in</dd>
 </dl>
 </div>
 </section>
@@ -303,23 +295,6 @@ shows the frontend without the webview bindings. They all answer with a map hold
 <dd><code>path</code> - a folder inside the library, <code>null</code> for the library</dd>
 <dt>Returns:</dt>
 <dd><code>ok</code>, or an error if the path is no folder of the library</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="saveLibraryFile(java.lang.String,java.lang.String)">
-<h3>saveLibraryFile</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;</span>&nbsp;<span class="element-name">saveLibraryFile</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;path,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;data)</span></div>
-<div class="block">Overwrites a skin of the library, used when a skin is renamed in the library page of a browser.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>path</code> - the path of an existing skin inside the library</dd>
-<dd><code>data</code> - the new file, Base64 encoded</dd>
-<dt>Returns:</dt>
-<dd>the <code>name</code> and <code>path</code> of the skin</dd>
 </dl>
 </div>
 </section>

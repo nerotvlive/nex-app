@@ -10,27 +10,44 @@ import com.zyneonstudios.apex.nexapp.notifications.NotificationService;
 import com.zyneonstudios.apex.nexapp.utils.Json;
 import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 import io.avaje.webview.Webview;
+import io.avaje.webview.WebviewBinding;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Duration;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Base64;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 
 /**
- * A NEX App window showing the frontend in a native webview.
+ * A NEX App window showing the frontend, either in a native webview or in a browser tab connected to the local server.
  * <p>
- * Every window runs its webview on its own thread. Windows are identified by an id: {@code main} for the main window,
- * the frontend path for secondary windows (for example {@code /skineditor}). The window registers the JavaScript
- * bindings the frontend uses for the window controls, the setup, the logger and the skin editor.
+ * Every native window runs its webview on its own thread. Windows are identified by an id: {@code main} for the main
+ * window, the frontend path for secondary windows (for example {@code /skineditor}). The window registers the
+ * JavaScript bindings the frontend uses for the window controls, the setup, the logger and the skin editor.
+ * <p>
+ * Browser tabs: a browser showing the frontend while the app runs (the development server or the official web
+ * version connected to the app) registers as a remote window with {@link #connectRemote(String, boolean, Consumer)}.
+ * It gets the same bindings, called over HTTP, and every window operation, like {@link #loadUrl(String)} or
+ * {@link #call(String, Object...)}, reaches it through a {@link WindowPeer}. New window functions therefore only need
+ * a {@link WindowPeer} method and, if the frontend calls them, a {@link #bind(String, WebviewBinding)} here. Remote
+ * windows are kept apart from the native ones: they don't keep the app running and can't be found by their path.
  * <p>
  * Frontend logging: the binding {@code nexLog(level, source, message, stackTrace)} logs through the {@link Logger}
  * with the source prefixed by {@code ui/}. New warnings and errors are pushed to every window as
@@ -42,6 +59,9 @@ public class WebviewWindow {
     private static final Logger LOGGER = Logger.get("Window");
 
     private static final Map<String, WebviewWindow> windows = new ConcurrentHashMap<>();
+    private static final Map<String, WebviewWindow> remoteWindows = new ConcurrentHashMap<>();
+    private static final Pattern FUNCTION_NAME = Pattern.compile("[A-Za-z_$][A-Za-z0-9_$]*");
+    private static final SecureRandom RANDOM = new SecureRandom();
     private static final Duration CREATE_TIMEOUT = Duration.ofSeconds(30);
     private static final String LOADING_PAGE = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><style>"
             + "html,body{margin:0;height:100%;overflow:hidden;background:#202020}"
@@ -55,8 +75,11 @@ public class WebviewWindow {
     private final Map<UUID, PageLoadEvent> loadEvents = new ConcurrentHashMap<>();
     private final CompletableFuture<Webview> created = new CompletableFuture<>();
     private final boolean isBorderless = !Main.useNativeFrame();
+    private final Map<String, WebviewBinding> bindings = new ConcurrentHashMap<>();
+    private final String token;
 
     private volatile Webview webview = null;
+    private volatile WindowPeer peer = null;
     private String id;
     private String url = Main.getBaseUrl() + "/";
     private int width = 1280;
@@ -77,7 +100,113 @@ public class WebviewWindow {
     public WebviewWindow(String id) {
         this.id = id;
         this.secondary = !id.equals("main");
+        this.token = null;
         windows.put(this.id, this);
+    }
+
+    private WebviewWindow(String path, boolean secondary, WindowPeer peer) {
+        byte[] secret = new byte[32];
+        RANDOM.nextBytes(secret);
+        this.id = "remote-" + UUID.randomUUID();
+        this.secondary = secondary;
+        this.token = Base64.getUrlEncoder().withoutPadding().encodeToString(secret);
+        this.url = Main.getBaseUrl() + (path == null || path.isBlank() ? "/" : path);
+        this.peer = peer;
+        initWindowControls();
+        initBindings();
+    }
+
+    /**
+     * Registers a browser tab as remote window. It gets the bindings of a native window, see
+     * {@link #invokeRemote(String, String, String, String)}, and receives every window operation as JSON command.
+     *
+     * @param path      the frontend path the tab shows
+     * @param secondary {@code true} if the tab shows a secondary window
+     * @param sender    delivers a JSON command to the tab
+     * @return the remote window, its {@link #getId()} and {@link #getRemoteToken()} identify the tab in later calls
+     */
+    public static WebviewWindow connectRemote(String path, boolean secondary, Consumer<String> sender) {
+        WebviewWindow window = new WebviewWindow(path, secondary, new RemoteWindowPeer(sender));
+        remoteWindows.put(window.id, window);
+        return window;
+    }
+
+    /**
+     * Removes a remote window after its browser tab disconnected.
+     *
+     * @param id the id of the remote window
+     */
+    public static void disconnectRemote(String id) {
+        remoteWindows.remove(id);
+    }
+
+    /**
+     * Runs a binding for a remote window.
+     *
+     * @param id    the id of the remote window
+     * @param token the secret of the remote window
+     * @param name  the binding
+     * @param args  the arguments as JSON array
+     * @return the JSON result of the binding, {@code null} if it has none
+     * @throws IllegalArgumentException if the window, the secret or the binding is unknown
+     * @throws Exception                if the binding failed
+     */
+    public static String invokeRemote(String id, String token, String name, String args) throws Exception {
+        WebviewWindow window = id == null ? null : remoteWindows.get(id);
+        if (window == null || token == null || !MessageDigest.isEqual(window.token.getBytes(StandardCharsets.UTF_8), token.getBytes(StandardCharsets.UTF_8))) {
+            throw new IllegalArgumentException("Unknown window");
+        }
+        WebviewBinding binding = name == null ? null : window.bindings.get(name);
+        if (binding == null) throw new IllegalArgumentException("Unknown binding " + name);
+        try {
+            return binding.apply(args == null ? "[]" : args);
+        } catch (Exception | Error e) {
+            throw e;
+        } catch (Throwable e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /**
+     * @return the secret of a remote window, {@code null} for native windows
+     */
+    public String getRemoteToken() {
+        return token;
+    }
+
+    /**
+     * @return the names of the bindings of this window
+     */
+    public Set<String> getBindingNames() {
+        return Set.copyOf(bindings.keySet());
+    }
+
+    /**
+     * @return {@code true} if the window is a browser tab
+     */
+    public boolean isRemote() {
+        return token != null;
+    }
+
+    /**
+     * Registers a JavaScript binding, a global function the frontend can call. Native windows bind it in the webview,
+     * remote windows call it over HTTP.
+     *
+     * @param name    the name of the function on {@code window}
+     * @param binding the handler, gets the arguments as JSON array and returns a JSON result or {@code null}
+     */
+    public void bind(String name, WebviewBinding binding) {
+        bindings.put(name, binding);
+        Webview view = webview;
+        if (view != null && !isRemote()) view.bind(name, binding);
+    }
+
+    static boolean isFunctionName(String name) {
+        return name != null && FUNCTION_NAME.matcher(name).matches();
+    }
+
+    private static Collection<WebviewWindow> allWindows() {
+        return Stream.concat(windows.values().stream(), remoteWindows.values().stream()).toList();
     }
 
     private String buildUrl() {
@@ -87,6 +216,7 @@ public class WebviewWindow {
     private String buildUrl(String targetUrl) {
         if (targetUrl == null || targetUrl.isBlank()) return "";
         String mode = secondary ? "secondary" : "primary";
+        if (isRemote()) return secondary ? withParameter(targetUrl, "mode", mode) : targetUrl;
         return withParameter(withParameter(targetUrl, "borderless", String.valueOf(isBorderless)), "mode", mode);
     }
 
@@ -131,6 +261,7 @@ public class WebviewWindow {
                     .borderless(isBorderless, isBorderless)
                     .transparent(true);
             this.webview = earlyStart ? builder.html(LOADING_PAGE).build() : builder.navigate(buildUrl()).build();
+            this.peer = new NativeWindowPeer(this.webview);
 
             initWindowControls();
             initBindings();
@@ -205,84 +336,87 @@ public class WebviewWindow {
     }
 
     private void initWindowControls() {
-        this.webview.bind("startWindowDrag", (_) -> {
-            if (!Main.useNativeFrame()) this.webview.startWindowDrag();
+        bind("startWindowDrag", (_) -> {
+            WindowPeer view = peer;
+            if (view != null) view.startDrag();
             return null;
         });
 
-        this.webview.bind("closeWindow", (_) -> {
+        bind("closeWindow", (_) -> {
             close();
             return null;
         });
 
-        this.webview.bind("minimizeWindow", (_) -> {
+        bind("minimizeWindow", (_) -> {
             minimize();
             return null;
         });
 
-        this.webview.bind("unminimizeWindow", (_) -> {
+        bind("unminimizeWindow", (_) -> {
             unminimize();
             return null;
         });
 
-        this.webview.bind("toggleMinimizeWindow", (_) -> {
+        bind("toggleMinimizeWindow", (_) -> {
             toggleMinimize();
             return null;
         });
 
-        this.webview.bind("maximizeWindow", (_) -> {
+        bind("maximizeWindow", (_) -> {
             maximize();
             return null;
         });
 
-        this.webview.bind("unmaximizeWindow", (_) -> {
+        bind("unmaximizeWindow", (_) -> {
             unmaximize();
             return null;
         });
 
-        this.webview.bind("toggleMaximizeWindow", (_) -> {
+        bind("toggleMaximizeWindow", (_) -> {
             toggleMaximize();
             return null;
         });
 
-        this.webview.bind("hideWindow", (_) -> {
+        bind("hideWindow", (_) -> {
             hide();
             return null;
         });
 
-        this.webview.bind("showWindow", (_) -> {
+        bind("showWindow", (_) -> {
             show();
             return null;
         });
 
-        this.webview.bind("toggleHideWindow", (_) -> {
+        bind("toggleHideWindow", (_) -> {
             toggleHidden();
             return null;
         });
 
-        this.webview.bind("reloadWindow", (_) -> {
+        bind("reloadWindow", (_) -> {
             reload();
             return null;
         });
 
-        this.webview.bind("restartWindow", (_) -> {
+        bind("restartWindow", (_) -> {
             restart();
             return null;
         });
 
-        this.webview.bind("update", (_) -> {
+        bind("update", (_) -> {
             Thread.ofPlatform().name("nex-update").start(() -> Main.getNEXApp().getUpdater().update());
             return null;
         });
     }
 
     private void initBindings() {
-        this.webview.bind("openSecondaryFrame", (path) -> {
-            openSecondary(argument(path));
+        bind("openSecondaryFrame", (path) -> {
+            String target = argument(path);
+            if (isRemote()) peer.openWindow(Main.getBaseUrl() + target + (target.contains("?") ? "&" : "?") + "mode=secondary");
+            else openSecondary(target);
             return null;
         });
 
-        this.webview.bind("pageLoadEvent", href -> {
+        bind("pageLoadEvent", href -> {
             this.url = argument(href);
             for (PageLoadEvent event : loadEvents.values()) {
                 event.url(this.url);
@@ -293,7 +427,7 @@ public class WebviewWindow {
             return null;
         });
 
-        this.webview.bind("toggleNativeWindow", (_) -> {
+        bind("toggleNativeWindow", (_) -> {
             Main.setUseNativeFrame(!Main.useNativeFrame());
             for (WebviewWindow window : new ArrayList<>(windows.values())) {
                 window.restart();
@@ -301,14 +435,18 @@ public class WebviewWindow {
             return null;
         });
 
-        this.webview.bind("reloadAll", (_) -> {
-            for (WebviewWindow window : windows.values()) {
+        bind("reloadAll", (_) -> {
+            for (WebviewWindow window : allWindows()) {
                 if (window != this) window.reload();
             }
             return null;
         });
 
-        this.webview.bind("openOldWindow", (_) -> {
+        bind("openOldWindow", (_) -> {
+            if (isRemote()) {
+                peer.openWindow("https://cnad.pages.dev");
+                return null;
+            }
             WebviewWindow oldWindow = windows.get("old");
             if (oldWindow != null) {
                 oldWindow.focus();
@@ -320,30 +458,32 @@ public class WebviewWindow {
             return null;
         });
 
-        this.webview.bind("setup", (_) -> {
-            Main.getNEXApp().getSetup().thenRun(() -> eval("window.finishIntro&&window.finishIntro();"));
+        bind("setup", (_) -> {
+            Main.getNEXApp().getSetup().thenRun(() -> call("finishIntro"));
             return null;
         });
 
         if (secondary) {
-            this.webview.bind("reloadMain", (_) -> {
-                WebviewWindow main = windows.get("main");
-                if (main != null) main.reload();
+            bind("reloadMain", (_) -> {
+                for (WebviewWindow window : allWindows()) {
+                    if (!window.isSecondary() && (window.isRemote() || window.id.equals("main"))) window.reload();
+                }
                 return null;
             });
 
-            this.webview.bind("openMain", (_) -> {
-                openMain();
+            bind("openMain", (_) -> {
+                if (isRemote()) peer.openWindow(Main.getBaseUrl() + "/");
+                else openMain();
                 return null;
             });
         }
 
-        this.webview.bind("openUrl", (args) -> {
-            OperatingSystem.openAsync(argument(args));
+        bind("openUrl", (args) -> {
+            peer.openWindow(argument(args));
             return null;
         });
 
-        this.webview.bind("nexLog", (args) -> {
+        bind("nexLog", (args) -> {
             List<?> params = Json.arguments(args);
             String message = Json.argument(params, 2);
             if (message == null) return null;
@@ -353,11 +493,11 @@ public class WebviewWindow {
             return null;
         });
 
-        SkinEditorBridge.register(this.webview);
+        SkinEditorBridge.register(this);
     }
 
     /**
-     * Runs a script in every open window.
+     * Runs a script in every open native window. Browser tabs ignore scripts, prefer {@link #callAll(String, Object...)}.
      *
      * @param script the JavaScript
      */
@@ -371,15 +511,30 @@ public class WebviewWindow {
     }
 
     /**
+     * Calls a global function of the page in every open window, native windows and browser tabs.
+     *
+     * @param function the name of the function on {@code window}
+     * @param args     the arguments, sent as JSON
+     */
+    public static void callAll(String function, Object... args) {
+        for (WebviewWindow window : allWindows()) {
+            try {
+                window.call(function, args);
+            } catch (RuntimeException ignored) {
+            }
+        }
+    }
+
+    /**
      * Pushes new warnings and errors of the {@link Logger} and changes of the notifications to the open windows.
      *
      * @param notifications the notifications of the notification panel
      */
     public static void forwardToWindows(NotificationService notifications) {
-        notifications.addListener(() -> evalAll("window.nexNotificationsChanged&&window.nexNotificationsChanged()"));
+        notifications.addListener(() -> callAll("nexNotificationsChanged"));
         Logger.addListener(entry -> {
             if (!entry.level().isAtLeast(LogLevel.WARN) || entry.source().startsWith("ui/")) return;
-            evalAll("window.nexLogReceived&&window.nexLogReceived(" + Json.mapper().writeValueAsString(entry) + ")");
+            callAll("nexLogReceived", entry);
         });
     }
 
@@ -390,7 +545,7 @@ public class WebviewWindow {
      * @param accounts the account manager
      */
     public static void forwardToWindows(AccountManager accounts) {
-        accounts.addListener(() -> evalAll("window.nexAuthChanged&&window.nexAuthChanged()"));
+        accounts.addListener(() -> callAll("nexAuthChanged"));
     }
 
     private static String argument(String args) {
@@ -400,7 +555,7 @@ public class WebviewWindow {
 
     /**
      * @param id the window id
-     * @return the open window or {@code null}
+     * @return the open native window or {@code null}
      */
     public static WebviewWindow getWindow(String id) {
         return windows.get(id);
@@ -444,18 +599,30 @@ public class WebviewWindow {
 
     /** Brings the window to the front. */
     public void focus() {
-        Webview view = webview;
-        if (view == null) return;
-        view.showWindow();
-        unminimize();
+        WindowPeer view = peer;
+        if (view != null) view.focus();
     }
 
     /**
-     * @param script JavaScript to run in the page, ignored while the webview doesn't exist
+     * Runs a script in the page, ignored while the webview doesn't exist and in browser tabs. Prefer
+     * {@link #call(String, Object...)}, which works everywhere.
+     *
+     * @param script the JavaScript
      */
     public void eval(String script) {
-        Webview view = webview;
+        WindowPeer view = peer;
         if (view != null) view.eval(script);
+    }
+
+    /**
+     * Calls a global function of the page if the page defines it, ignored while the window doesn't exist.
+     *
+     * @param function the name of the function on {@code window}
+     * @param args     the arguments, sent as JSON
+     */
+    public void call(String function, Object... args) {
+        WindowPeer view = peer;
+        if (view != null) view.call(function, args);
     }
 
     /**
@@ -463,19 +630,19 @@ public class WebviewWindow {
      */
     public void loadUrl(String url) {
         this.url = url;
-        Webview view = webview;
+        WindowPeer view = peer;
         if (view != null) view.navigate(buildUrl());
     }
 
-    /** Closes the window. The application quits when the last window was closed. */
+    /** Closes the window. The application quits when the last native window was closed. */
     public void close() {
-        Webview view = webview;
+        WindowPeer view = peer;
         if (view != null) view.close();
     }
 
     /** Loads the current page again. */
     public void reload() {
-        Webview view = webview;
+        WindowPeer view = peer;
         if (view != null) view.navigate(buildUrl());
     }
 
@@ -483,6 +650,10 @@ public class WebviewWindow {
      * Replaces the window with a new one, for example after switching between native and custom frame. The old window closes once the new one exists.
      */
     public void restart() {
+        if (isRemote()) {
+            reload();
+            return;
+        }
         restart = true;
         windows.remove(this.id, this);
         WebviewWindow window = new WebviewWindow(this.id);
@@ -517,7 +688,7 @@ public class WebviewWindow {
     public void setSize(int width, int height) {
         this.width = width;
         this.height = height;
-        Webview view = webview;
+        WindowPeer view = peer;
         if (view != null) view.setSize(width, height);
     }
 
@@ -551,21 +722,21 @@ public class WebviewWindow {
 
     /** Maximizes the window. */
     public void maximize() {
-        Webview view = webview;
-        if (view != null) view.maximizeWindow();
+        WindowPeer view = peer;
+        if (view != null) view.maximize();
     }
 
     /** Restores the window from the maximized state. */
     public void unmaximize() {
-        Webview view = webview;
-        if (view != null) view.unmaximizeWindow();
+        WindowPeer view = peer;
+        if (view != null) view.unmaximize();
     }
 
     /**
      * @return {@code true} if the window is maximized
      */
     public boolean isMaximized() {
-        Webview view = webview;
+        WindowPeer view = peer;
         return view != null && view.isMaximized();
     }
 
@@ -577,24 +748,21 @@ public class WebviewWindow {
 
     /** Minimizes the window. */
     public void minimize() {
-        Webview view = webview;
-        if (view != null) view.minimizeWindow();
+        WindowPeer view = peer;
+        if (view != null) view.minimize();
     }
 
     /** Restores and shows the window. */
     public void unminimize() {
-        Webview view = webview;
-        if (view == null) return;
-        if (OperatingSystem.isWindows()) view.minimizeWindow();
-        view.showWindow();
-        view.unminimizeWindow();
+        WindowPeer view = peer;
+        if (view != null) view.unminimize();
     }
 
     /**
      * @return {@code true} if the window is minimized
      */
     public boolean isMinimized() {
-        Webview view = webview;
+        WindowPeer view = peer;
         return view != null && view.isMinimized();
     }
 
@@ -606,8 +774,8 @@ public class WebviewWindow {
 
     /** Hides the window. */
     public void hide() {
-        Webview view = webview;
-        if (view != null) view.hideWindow();
+        WindowPeer view = peer;
+        if (view != null) view.hide();
     }
 
     /** Shows the window. */
@@ -619,7 +787,7 @@ public class WebviewWindow {
      * @return {@code true} if the window is hidden
      */
     public boolean isHidden() {
-        Webview view = webview;
+        WindowPeer view = peer;
         return view != null && view.isHidden();
     }
 
@@ -649,7 +817,7 @@ public class WebviewWindow {
     }
 
     /**
-     * @return the webview or {@code null} while it doesn't exist
+     * @return the webview or {@code null} while it doesn't exist and for browser tabs
      */
     public Webview getWebview() {
         return webview;
