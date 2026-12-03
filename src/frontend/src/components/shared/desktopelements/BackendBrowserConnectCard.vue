@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Card from "./Card.vue";
 import {
+  isAppWindowWithOnlineUi,
   isLocalAppConnected,
   isLocalAppEnabled,
   isOfficialWebOrigin,
@@ -9,7 +10,7 @@ import {
 import {useI18n} from "vue-i18n";
 
 const { t } = useI18n();
-const officialWeb = isOfficialWebOrigin();
+const visible = isOfficialWebOrigin() && !isAppWindowWithOnlineUi();
 const localAppEnabled = isLocalAppEnabled();
 const localAppConnected = isLocalAppConnected();
 
@@ -20,7 +21,7 @@ const toggleLocalApp = () => {
 </script>
 
 <template>
-  <Card border-override="none" background-override="var(--zyn-ov-brighter-100)" v-if="officialWeb">
+  <Card border-override="none" background-override="var(--zyn-ov-brighter-100)" v-if="visible">
     <div class="flex flex-col gap-2 p-4">
       <div class="flex gap-4 items-center">
         <i class="bi bi-pc-display flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>

@@ -13,6 +13,7 @@ const APP_API_KEY = 'nexapp.appApi';
 const LOCAL_API = /^http:\/\/(localhost|127\.0\.0\.1):\d{1,5}$/;
 
 let base = '';
+let appWindow = false;
 let detection: Promise<void> | null = null;
 
 /**
@@ -46,6 +47,14 @@ export function setLocalAppEnabled(enabled: boolean) {
     } catch {
         // ignore, the setting then stays as it is
     }
+}
+
+/**
+ * @returns `true` if this page runs in a window of the app that shows the online version (started with `-u`) and
+ * talks to the app directly, without the connect setting of the web version
+ */
+export function isAppWindowWithOnlineUi(): boolean {
+    return appWindow;
 }
 
 /**
@@ -113,6 +122,7 @@ export function detectApiBase(): Promise<void> {
         const appApi = apiOfAppWindow();
         if (appApi) {
             base = appApi;
+            appWindow = true;
             return;
         }
         if (!isOfficialWebOrigin() || !isLocalAppEnabled()) return;
