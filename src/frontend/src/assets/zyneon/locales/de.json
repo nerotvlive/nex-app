@@ -267,7 +267,7 @@
         },
         "localApp": {
           "title": "NEX App auf diesem Computer",
-          "description": "Die Web-Version kann eine NEX App nutzen, die auf diesem Computer läuft: deine Skin-Bibliothek auf der Festplatte, deine Konten und das Skin-Editor-Fenster. Dein Browser fragt eventuell einmal, ob diese Seite auf dein lokales Netzwerk zugreifen darf.",
+          "description": "Die Web-Version kann die NEX App nutzen, die auf diesem Computer läuft: so funktioniert sie im Browser fast genau so, wie auf dem Desktop. Dein Browser fragt eventuell einmal, ob diese Seite auf dein lokales Netzwerk zugreifen darf.",
           "connect": "Verbinden",
           "disconnect": "Trennen",
           "connected": "Mit der NEX App auf diesem Computer verbunden",

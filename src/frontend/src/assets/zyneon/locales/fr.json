@@ -267,8 +267,7 @@
         },
         "localApp": {
           "title": "NEX App sur cet ordinateur",
-          "description": "La version web peut utiliser une NEX App qui fonctionne sur cet ordinateur : ta bibliothèque de skins sur le disque, tes comptes et la fenêtre de l'éditeur de skins. Ton navigateur peut demander une fois si cette page peut accéder à ton réseau local.",
-          "connect": "Connecter",
+          "description": "La version web peut utiliser la NEX App exécutée sur cet ordinateur, ce qui lui permet de fonctionner dans votre navigateur presque exactement comme sur le bureau. Votre navigateur vous demandera peut-être une fois l'autorisation d'accéder à votre réseau local.",          "connect": "Connecter",
           "disconnect": "Déconnecter",
           "connected": "Connecté à la NEX App de cet ordinateur",
           "notFound": "Aucune NEX App trouvée sur cet ordinateur, démarre-la et recharge la page"
