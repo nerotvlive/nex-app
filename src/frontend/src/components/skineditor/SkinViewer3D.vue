@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {getLogger} from "../../assets/zyneon/scripts/logger.ts";
+import {getLogger} from "../../assets/zyneon/scripts";
 import {onBeforeUnmount, onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import type {BackAccessory, Pose, SkinModel, SkinPreview, SkinSource} from "../../assets/zyneon/scripts/skineditor";
