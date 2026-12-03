@@ -29,6 +29,7 @@
   "menu": {
     "toggle": "Menü umschalten",
     "dashboard": "Dashboard",
+    "start": "Startseite",
     "discover": "Entdecken",
     "library": "Bibliothek",
     "skins": "Skins",
@@ -261,7 +262,8 @@
           "dev": "Entwicklermodus"
         },
         "license": {
-          "title": "Lizenz"
+          "title": "Lizenz",
+          "description": "Die NEX App ist ein kostenloses Open-Source-Programm von Zyneon Apex – einer Zyneon Studios-Division - und steht unter der GNU-GPL-v3-Lizenz. Lies die vollständige Lizenz hierunter."
         }
       }
     },

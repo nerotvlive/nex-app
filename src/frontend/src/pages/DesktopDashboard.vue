@@ -14,7 +14,8 @@ onMounted(() => {
   <div v-if="isApp">
 
   </div>
-  <div v-else>
-
+  <div v-else class="w-full h-full flex flex-col justify-center items-center">
+    <h1 class="text-2xl font-bold">The NEX App website/web version is still work in progress.</h1>
+    <router-link to="/skineditor" class="opacity-50">But you can use the Skin Editor!</router-link>
   </div>
 </template>

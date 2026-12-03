@@ -4,7 +4,6 @@ import DesktopDashboard from "../../../../pages/DesktopDashboard.vue";
 import DesktopSettings from "../../../../pages/DesktopSettings.vue";
 import Error404 from "../../../../pages/errors/Error404.vue";
 import DesktopIndex from "../../../../pages/DesktopIndex.vue";
-import DesktopIntro from "../../../../components/shared/DesktopIntro.vue";
 import {ZyneonSettings} from "../settings.ts";
 import SkinEditor from "../../../../components/skineditor/SkinEditor.vue";
 import InstallSettings from "../../../../components/shared/settings/InstallSettings.vue";
@@ -19,26 +18,20 @@ const routes: Array<RouteRecordRaw> = [
     },
     {
         path: '/',
-        alias: '/start',
         name: 'index',
         meta: { title: 'Start' },
         component: DesktopIndex
     },
     {
-        path: '/intro',
-        name: 'intro',
-        meta: { title: 'Intro' },
-        component: DesktopIntro
-    },
-    {
         path: '/dashboard',
+        alias: '/start',
         name: 'Dashboard',
         meta: { title: 'Dashboard' },
         component: DesktopDashboard
     },
     {
-        path: '/skins',
-        alias: '/skineditor',
+        path: '/skineditor',
+        alias: '/skins',
         name: 'Skin Editor',
         meta: { title: 'Skin Editor' },
         component: SkinEditor

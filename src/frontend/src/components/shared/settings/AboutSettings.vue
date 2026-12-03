@@ -6,7 +6,7 @@ import {getApiStatus, openExternal, reportIssue} from "../../../assets/zyneon/sc
 import {useI18n} from "vue-i18n";
 import Collapsable from "../desktopelements/Collapsable.vue";
 const { t } = useI18n();
-
+const isApp = getApiStatus().version.build !== "web-static";
 const versionType = getApiStatus().version.type;
 const buildDate = new Date(Number(getApiStatus().version.build)).toLocaleString();
 </script>
@@ -17,7 +17,8 @@ const buildDate = new Date(Number(getApiStatus().version.build)).toLocaleString(
       <div class="flex flex-col gap-2 justify-center items-center p-4 pb-8 header">
         <img :src="titleImage" alt="NexApp" class="max-h-12 m-4">
         <p class="mb-1">{{ t("pages.settings.about.description") }}</p>
-        <Badge v-if="versionType !== 'stable'" background="var(--zyn-bg-warning-trans)" class="uppercase font-bold">{{ versionType }}</Badge>
+        <Badge v-if="isApp && versionType !== 'stable'" background="var(--zyn-bg-warning-trans)" class="uppercase font-bold">{{ versionType }}</Badge>
+        <Badge v-if="!isApp" background="var(--color-blue-500)" class="uppercase font-bold">WEB</Badge>
       </div>
     </Card>
     <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
@@ -39,14 +40,14 @@ const buildDate = new Date(Number(getApiStatus().version.build)).toLocaleString(
             <i class="bi bi-discord"></i>
             {{ t("buttons.discord") }}
           </button>
-          <button class="zyn-btn compact" @click="reportIssue('','')">
+          <button class="zyn-btn compact" @click="reportIssue('','')" v-if="isApp">
             <i class="bi bi-bug"></i>
             {{ t("buttons.issue") }}
           </button>
         </div>
       </div>
     </Card>
-    <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
+    <Card border-override="none" background-override="var(--zyn-ov-brighter-100)" v-if="isApp">
       <div class="flex flex-col gap-2 p-4">
         <div class="flex gap-4 items-center">
           <i class="bi bi-info-circle flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
@@ -72,7 +73,7 @@ const buildDate = new Date(Number(getApiStatus().version.build)).toLocaleString(
         </div>
       </div>
     </Card>
-    <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
+    <Card border-override="none" background-override="var(--zyn-ov-brighter-100)" v-if="isApp">
       <div class="flex flex-col gap-2 p-4">
         <div class="flex gap-4 items-center">
           <i class="bi bi-database flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
@@ -104,10 +105,13 @@ const buildDate = new Date(Number(getApiStatus().version.build)).toLocaleString(
           <i class="bi bi-file-earmark-text flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
           <span class="font-bold">{{ t("pages.settings.about.license.title") }}</span>
         </div>
+        <p class="p-2 pb-0">
+          {{ t("pages.settings.about.license.description") }}
+        </p>
         <div class="p-2">
           <Collapsable background-override="var(--zyn-ov-darker-700)" class="zyn-br-lg">
             <template #header>
-              GNU GENERAL PUBLIC LICENSE Version 3, 29 June 2007
+              GNU GPL v3 (GNU General Public License, Version 3 - {{t("languages.en.name")}})
             </template>
             <template #content>
               <div class="flex font-mono text-center">
