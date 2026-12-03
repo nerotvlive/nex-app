@@ -10,7 +10,12 @@ import {computed, nextTick, onBeforeUnmount, onMounted, ref, watch} from "vue";
 import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
 import ModalDialog from "../components/shared/desktopelements/ModalDialog.vue";
 import {useI18n} from "vue-i18n";
-import {getApiStatus, requestAuthStatus, useAuthenticationStatus} from "../assets/zyneon/scripts";
+import {
+  getApiStatus, isRemoteWindow, openExternal,
+  requestAuthStatus,
+  useAuthenticationStatus,
+  WindowControls
+} from "../assets/zyneon/scripts";
 import AccountManagerCard from "../components/shared/desktopelements/AccountManagerCard.vue";
 const isApp = getApiStatus().version.build !== "web-static"
 const { t } = useI18n();
@@ -349,6 +354,30 @@ onBeforeUnmount(() => {
 });
 
 const showAccountCard = ref(false);
+
+const isNative = isApp && !isRemoteWindow();
+
+const openEditor = (type:boolean) => {
+  if(type) {
+    if(isNative) {
+      view.value = "editor";
+    } else {
+      openExternal("/skins?view=editor");
+    }
+  } else {
+    if(isNative) {
+      WindowControls.openSecondaryFrame("/skineditor");
+    } else {
+      view.value = "editor";
+    }
+  }
+}
+
+const urlParams = new URLSearchParams(window.location.search);
+const paramsView = urlParams.get("view");
+if(paramsView) {
+  view.value = paramsView;
+}
 </script>
 
 <template>
@@ -384,19 +413,24 @@ const showAccountCard = ref(false);
       </template>
       <template #bottom>
         <div @mousedown.stop>
-          <div class="flex flex-col pt-2" style="margin-right: 0; border-top: 1px solid var(--zyn-ov-brighter-200);">
-            <a v-if="account" class="zyn-btn compact grow accent" :class="{'disabled': !canApply}" @click="applySelected">
-              <i :class="applying ? 'bi bi-hourglass-split' : 'bi bi-luggage'"></i>
-              <span class="grow">{{ t("pages.skins.menu.use") }}</span>
-            </a>
+          <a v-if="account && canApply" class="zyn-btn compact grow accent" @click="applySelected">
+            <i :class="applying ? 'bi bi-hourglass-split' : 'bi bi-luggage'"></i>
+            <span class="grow">{{ t("pages.skins.menu.use") }}</span>
+          </a>
+          <div class="flex flex-col" style="margin-right: 0; border-top: 1px solid var(--zyn-ov-brighter-200);">
+            <div class="flex gap-2 pt-2" @mousedown.stop>
+              <a class="zyn-btn darker compact w-full" style="margin-right: 0;" @click="openEditor(false)">
+                <i class="bi bi-palette"></i>
+                <span class="grow">{{ t("pages.skins.menu.openEditor") }}</span>
+              </a>
+              <a class="zyn-btn darker compact" style="width: fit-content; margin-left: 0; padding: 0 0.667rem" @click="openEditor(true)">
+                <i class="bi " :class="isNative ? 'bi-box-arrow-down-left' : 'bi-box-arrow-up-right'"></i>
+              </a>
+            </div>
             <button v-if="isApp" class="zyn-btn darker compact w-full" @click="showAccountCard = true">
               <i class="bi bi-person-circle"></i>
               <span v-if="account" class="grow">{{ account.name }}</span>
               <span v-else class="grow">{{ t("pages.library.menu.login") }}</span>
-            </button>
-            <button v-if="!isApp" class="zyn-btn darker compact w-full" @click="view = 'editor'">
-              <i class="bi bi-palette"></i>
-              <span class="grow">{{ t("pages.skins.menu.openEditor") }}</span>
             </button>
           </div>
         </div>

@@ -36,7 +36,7 @@ final class NativeWindowPeer implements WindowPeer {
 
     @Override
     public void openWindow(String url) {
-        OperatingSystem.openAsync(url);
+        OperatingSystem.openAsync(url != null && url.startsWith("/") && !url.startsWith("//") ? Main.getBaseUrl() + url : url);
     }
 
     @Override

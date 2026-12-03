@@ -39,6 +39,7 @@ final class RemoteWindowPeer implements WindowPeer {
     }
 
     private Object[] target(String url) {
+        if (url != null && url.startsWith("/") && !url.startsWith("//")) return new Object[]{"path", url};
         String base = Main.getBaseUrl();
         if (url != null && base != null && url.startsWith(base)) {
             String path = url.substring(base.length());
