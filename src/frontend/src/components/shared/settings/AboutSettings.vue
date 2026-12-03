@@ -2,7 +2,7 @@
 import Card from "../desktopelements/Card.vue";
 import titleImage from "../../../assets/zyneon/img/nex-app-title.png";
 import Badge from "../desktopelements/Badge.vue";
-import {getApiStatus, openExternal, reportIssue} from "../../../assets/zyneon/scripts";
+import {getApiStatus, isRemoteWindow, openExternal, reportIssue} from "../../../assets/zyneon/scripts";
 import {useI18n} from "vue-i18n";
 import Collapsable from "../desktopelements/Collapsable.vue";
 import BackendBrowserConnectCard from "../desktopelements/BackendBrowserConnectCard.vue";
@@ -18,8 +18,10 @@ const buildDate = new Date(Number(getApiStatus().version.build)).toLocaleString(
       <div class="flex flex-col gap-2 justify-center items-center p-4 pb-8 header">
         <img :src="titleImage" alt="NexApp" class="max-h-12 m-4">
         <p class="mb-1">{{ t("pages.settings.about.description") }}</p>
-        <Badge v-if="isApp && versionType !== 'stable'" background="var(--zyn-bg-warning-trans)" class="uppercase font-bold">{{ versionType }}</Badge>
-        <Badge v-if="!isApp" background="var(--color-blue-500)" class="uppercase font-bold">WEB</Badge>
+        <div class="flex gap-2">
+          <Badge v-if="versionType !== 'stable'" background="var(--zyn-bg-warning-trans)" class="uppercase font-bold">{{ versionType }}</Badge>
+          <Badge v-if="!isApp || isRemoteWindow()" background="var(--color-blue-500)" class="uppercase font-bold">WEB</Badge>
+        </div>
       </div>
     </Card>
     <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
