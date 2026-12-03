@@ -6,7 +6,6 @@ const { t } = useI18n();
 import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
 import ModalDialog from "../components/shared/desktopelements/ModalDialog.vue";
 import AccountManagerCard from "../components/shared/desktopelements/AccountManagerCard.vue";
-import Card from "../components/shared/desktopelements/Card.vue";
 
 const authStatus = useAuthenticationStatus();
 const loggedIn = computed(() => authStatus.value.authenticated);
@@ -75,8 +74,8 @@ onMounted(()=>{
 
     </div>
   </div>
-  <ModalDialog :draggable="false" @close="showAccountCard = !loggedIn" v-if="showAccountCard" close-on-backdrop :title="t('pages.library.menu.accounts')">
-    <Card v-if="!loggedIn" background-override="var(--zyn-danger-trans)" border-override="none" class="settings p-4">{{ t("pages.library.menu.loginRequired") }}</Card>
-    <AccountManagerCard></AccountManagerCard>
+  <ModalDialog :draggable="false" @close="showAccountCard = !loggedIn" v-if="showAccountCard" close-on-backdrop :title="t('pages.library.menu.accounts')" :closable="loggedIn">
+    <p class="text-xs px-1 zyn-text-danger-alt" v-if="!loggedIn">{{ t("pages.library.menu.loginRequired") }}</p>
+    <AccountManagerCard compact/>
   </ModalDialog>
 </template>

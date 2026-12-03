@@ -383,7 +383,7 @@ if(paramsView) {
 <template>
   <div class="flex w-full h-full" v-if="view === 'library'">
     <ModalDialog :draggable="false" @close="showAccountCard = false" v-if="showAccountCard" close-on-backdrop :title="t('pages.library.menu.accounts')">
-      <AccountManagerCard></AccountManagerCard>
+      <AccountManagerCard compact/>
     </ModalDialog>
     <DesktopSideMenu class="h-full skins-menu active small zyn-ov-brighter" style="border-right: 1px solid var(--zyn-ov-brighter-200);">
       <template #top>
@@ -395,7 +395,7 @@ if(paramsView) {
       </template>
       <template #center>
         <div>
-          <SkinViewer3D class="h-90" :source="skinSource" :cape="viewerCape"/>
+          <SkinViewer3D class="h-85" :source="skinSource" :cape="viewerCape"/>
           <div v-if="selectedCharacter && selectedOutfit" class="skins-current" @mousedown.stop>
             <strong class="zyn-foreground-alt truncate">{{ selectedCharacter.name }}</strong>
             <span class="truncate">{{ selectedOutfit.name }}</span>
