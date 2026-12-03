@@ -1,4 +1,5 @@
 import {getLogger} from "../logger.ts";
+import {apiUrl} from "../api.ts";
 export interface InstanceResource {
     background?: string;
     icon?: string;
@@ -48,7 +49,7 @@ export interface InstanceWrapper {
 
 export async function fetchInstances(): Promise<InstanceWrapper[]> {
     try {
-        const response = await fetch('/api/zyndex/main/instances');
+        const response = await fetch(apiUrl('/api/zyndex/main/instances'));
         if (!response.ok) throw new Error('Loading failed');
         return await response.json();
     } catch (error) {

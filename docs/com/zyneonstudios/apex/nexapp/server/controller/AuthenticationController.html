@@ -102,8 +102,9 @@ loadScripts(document, 'script');</script>
 switching.
 <p>
 Requests that change something have to be <code>POST</code> requests with the header <a href="#CSRF_HEADER">"X-NEX-App"</a>. Browsers
-only send that header after a CORS preflight, which this server never allows, so other websites can't sign the
-user out or open the sign in window.</div>
+only send that header after a CORS preflight, which this server only allows for the official web version (see
+<a href="../config/WebOriginFilter.html" title="class in com.zyneonstudios.apex.nexapp.server.config"><code>WebOriginFilter</code></a>), so other websites can't sign the user out or
+open the sign in window.</div>
 </div>
 </section>
 <section class="summary">

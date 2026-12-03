@@ -1,6 +1,7 @@
 import {getApiStatus} from "../shared.ts";
 import {getLogger} from "../logger.ts";
 import {createWebCharacter, deleteWebEntry, hasWebSkinLibrary, isWebLibraryPath, listWebLibrary, readWebFiles, renameWebEntry, saveWebFile, writeWebCharacterName, writeWebOutfit} from "./weblibrary.ts";
+import {apiUrl} from "../api.ts";
 
 declare global {
     interface Window {
@@ -252,7 +253,7 @@ function viaBackend(): boolean {
 }
 
 async function backendCall(path: string, body: Record<string, unknown> = {}): Promise<BridgeResult> {
-    const response = await fetch('/api/skins/' + path, {
+    const response = await fetch(apiUrl('/api/skins/' + path), {
         method: 'POST',
         headers: {'Content-Type': 'application/json', 'X-NEX-App': '1'},
         body: JSON.stringify(body)

@@ -265,6 +265,14 @@
           "system": "System",
           "dev": "Dev mode enabled"
         },
+        "localApp": {
+          "title": "NEX App on this computer",
+          "description": "The web version can use a NEX App running on this computer: your skin library on the disk, your accounts and the skin editor window. Your browser may ask once whether this page may access your local network.",
+          "connect": "Connect",
+          "disconnect": "Disconnect",
+          "connected": "Connected to the NEX App on this computer",
+          "notFound": "No NEX App found on this computer, start it and reload the page"
+        },
         "license": {
           "title": "License",
           "description": "The NEX App is a free and open-source program by Zyneon Apex - a Zyneon Studios division, licensed under the GNU GPL v3. See below for the full license."

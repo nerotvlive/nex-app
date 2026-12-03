@@ -21,8 +21,9 @@ import java.util.List;
  * switching.
  * <p>
  * Requests that change something have to be {@code POST} requests with the header {@value #CSRF_HEADER}. Browsers
- * only send that header after a CORS preflight, which this server never allows, so other websites can't sign the
- * user out or open the sign in window.
+ * only send that header after a CORS preflight, which this server only allows for the official web version (see
+ * {@link com.zyneonstudios.apex.nexapp.server.config.WebOriginFilter}), so other websites can't sign the user out or
+ * open the sign in window.
  */
 @RestController
 @RequestMapping({"/api/auth", "/api/authentication"})

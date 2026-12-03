@@ -1,5 +1,6 @@
 import type { SearchService } from "./searchService";
 import type { SearchResultItem, GameVersion, LoaderTag, CategoryTag } from "./searchResult";
+import {apiUrl} from "../api.ts";
 
 interface CurseforgeAuthor {
     id: number;
@@ -65,7 +66,7 @@ export class CurseForgeSearchService implements SearchService {
             const [loaderRes, versionRes, categoryRes] = await Promise.all([
                 fetch('https://api.modrinth.com/v2/tag/loader'),
                 fetch('https://api.modrinth.com/v2/tag/game_version'),
-                fetch('/api/curseforge/categories'),
+                fetch(apiUrl('/api/curseforge/categories')),
             ]);
 
             this.loaders = await loaderRes.json();
@@ -147,7 +148,7 @@ export class CurseForgeSearchService implements SearchService {
                 facets: JSON.stringify(facets)
             });
 
-            const response = await fetch(`/api/curseforge/search?${params}`);
+            const response = await fetch(apiUrl(`/api/curseforge/search?${params}`));
 
             if (!response.ok) {
                 throw new Error(`Curseforge API error: ${response.statusText}`);

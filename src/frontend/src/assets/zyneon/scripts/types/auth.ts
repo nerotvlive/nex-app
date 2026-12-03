@@ -1,5 +1,6 @@
 import {ref} from "vue";
 import {getLogger} from "../logger.ts";
+import {apiUrl} from "../api.ts";
 
 export interface AccountInfo {
   uuid: string
@@ -53,11 +54,11 @@ export async function getAuthenticationStatus(force: boolean = false): Promise<A
 
 async function postAuth(path: string, params: Record<string, string> = {}): Promise<Response> {
   const query = new URLSearchParams(params).toString();
-  return fetch('/api/auth/' + path + (query ? '?' + query : ''), {method: 'POST', headers: {'X-NEX-App': '1'}});
+  return fetch(apiUrl('/api/auth/' + path + (query ? '?' + query : '')), {method: 'POST', headers: {'X-NEX-App': '1'}});
 }
 
 export async function getLoginStatus(): Promise<LoginStatus> {
-  const response = await fetch('/api/auth/login');
+  const response = await fetch(apiUrl('/api/auth/login'));
   if (!response.ok) throw new Error('Could not get login status');
   return await response.json();
 }
@@ -105,7 +106,7 @@ window.nexAuthChanged = () => {
 async function fetchAuthenticationStatus(): Promise<AuthenticationStatus> {
   let authenticationStatus_: AuthenticationStatus = dummyAuthenticationStatus;
   try {
-    const response = await fetch('/api/auth');
+    const response = await fetch(apiUrl('/api/auth'));
     if (!response.ok) throw new Error('Could not get authentication status');
     authenticationStatus_ = await response.json();
   } catch (error) {

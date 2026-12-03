@@ -1,6 +1,7 @@
 import {ref} from "vue";
 import {ZyneonSettings} from "../settings.ts";
 import {getLogger} from "../logger.ts";
+import {apiUrl, detectApiBase} from "../api.ts";
 
 export interface ApplicationStatus {
   service: string
@@ -57,7 +58,8 @@ export async function getApplicationStatus(): Promise<ApplicationStatus> {
 async function fetchApplicationStatus(): Promise<ApplicationStatus> {
   let applicationStatus_: ApplicationStatus = dummyApplicationStatus;
   try {
-    const response = await fetch('/api/status');
+    await detectApiBase();
+    const response = await fetch(apiUrl('/api/status'));
     if (!response.ok) throw new Error('Could not get application status');
     applicationStatus_ = await response.json();
   } catch (error) {
