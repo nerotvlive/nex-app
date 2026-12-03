@@ -7,6 +7,7 @@ const WEB_ORIGINS = [
     'https://nnad.pages.dev'
 ];
 const CONNECT_KEY = 'nexapp.web.localApp';
+const FOUND_KEY = 'nexapp.web.localApp.found';
 const DETECT_TIMEOUT = 1500;
 
 let base = '';
@@ -39,6 +40,7 @@ export function setLocalAppEnabled(enabled: boolean) {
     try {
         if (enabled) localStorage.setItem(CONNECT_KEY, 'true');
         else localStorage.removeItem(CONNECT_KEY);
+        rememberFound(enabled);
     } catch {
         // ignore, the setting then stays as it is
     }
@@ -51,23 +53,56 @@ export function isLocalAppConnected(): boolean {
     return base !== '';
 }
 
+function rememberFound(found: boolean) {
+    try {
+        if (found) localStorage.setItem(FOUND_KEY, 'true');
+        else localStorage.removeItem(FOUND_KEY);
+    } catch {
+        // ignore, the next start then waits for the app or not
+    }
+}
+
+function expectsApp(): boolean {
+    try {
+        return localStorage.getItem(FOUND_KEY) === 'true';
+    } catch {
+        return false;
+    }
+}
+
+async function probeLocalApp(): Promise<boolean> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), DETECT_TIMEOUT);
+    try {
+        return (await fetch(LOCAL_APP + '/api/status', {signal: controller.signal})).ok;
+    } catch {
+        return false;
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
 /**
  * Looks once for a NEX App on this computer, only on the official web version and only if the user allowed it. The
  * browser may ask the user once whether the page may access the local network.
+ * <p>
+ * Only waits for the answer if the app was found the last time. Otherwise the page starts as web version right away
+ * and reloads as soon as the app answers, so a missing app never delays the start.
  */
 export function detectApiBase(): Promise<void> {
     detection ??= (async () => {
         if (!isOfficialWebOrigin() || !isLocalAppEnabled()) return;
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), DETECT_TIMEOUT);
-        try {
-            const response = await fetch(LOCAL_APP + '/api/status', {signal: controller.signal});
-            if (response.ok) base = LOCAL_APP;
-        } catch {
-            // no app running on this computer
-        } finally {
-            clearTimeout(timer);
+        if (expectsApp()) {
+            const found = await probeLocalApp();
+            if (found) base = LOCAL_APP;
+            else rememberFound(false);
+            return;
         }
+        void probeLocalApp().then(found => {
+            if (!found) return;
+            rememberFound(true);
+            window.location.reload();
+        });
     })();
     return detection;
 }
