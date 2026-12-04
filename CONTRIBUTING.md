@@ -1,0 +1,170 @@
+# Contributing to NEX App
+
+Thanks for your interest in NEX App! This document explains how the project is built and how its parts work
+together, so you can find your way around before opening a pull request. If something here is outdated or unclear,
+please tell us in an issue or on [our Discord server](https://discord.com/invite/Q2AEWfesZW).
+
+## Overview
+
+NEX App is a desktop application with two halves in one repository:
+
+| Part     | Location        | Technology                                                                    |
+|----------|-----------------|-------------------------------------------------------------------------------|
+| Backend  | `src/main/java` | Java 25, Spring Boot, a native webview (jauri-webview, FFM), Jackson 3         |
+| Frontend | `src/frontend`  | Vue 3, TypeScript, Vite, Tailwind CSS 4, vue-i18n, pnpm                       |
+
+The backend starts a small local HTTP server (default `http://localhost:8274`), serves the built frontend from it and
+opens native webview windows that show the frontend. The frontend talks to the backend through the REST API under
+`/api` and through JavaScript *bindings*, global functions the window provides (for example `window.closeWindow()`).
+
+The same frontend also runs as a website (the web version) without any backend.
+
+## Getting started
+
+Requirements: a Java 25 JDK. Node.js and pnpm are downloaded by Gradle.
+
+```bash
+./gradlew dev          # starts the Vite dev server and the app in development mode (-v -d)
+./gradlew bootJar      # builds the runnable jar
+./gradlew buildDistribution   # builds the native packages of your operating system with jpackage
+./gradlew javadoc      # builds the JavaDoc
+```
+
+Some features need secrets that are not part of the repository. Put them into your `~/.gradle/gradle.properties`;
+without them the app still builds, the features are just disabled:
+
+| Property                    | Used for                                      |
+|-----------------------------|-----------------------------------------------|
+| `nexapp.microsoft.clientid` | Microsoft sign in (an Azure application id)   |
+| `nexapp.discord.appid`      | Discord Rich Presence                         |
+| `nexapp.discord.appdevid`   | Discord Rich Presence in development mode     |
+| `curseforge.token`          | CurseForge API                                |
+
+### Command line options
+
+| Option                    | Meaning                                                                            |
+|---------------------------|------------------------------------------------------------------------------------|
+| `-d`, `--dev`             | Development mode, for example debug logging                                        |
+| `-v`, `--vite`            | Load the frontend from the Vite dev server (`http://localhost:5278`)               |
+| `-u`, `--url <url>`       | Load the frontend from another URL, for example the online version                 |
+| `-p`, `--port <port>`     | Port of the local server (default 8274)                                            |
+| `-nF`, `--nativeFrame`    | Use the window frame of the operating system instead of the own title bar          |
+| `-se`, `--skineditor`     | Open the skin editor instead of the main window                                    |
+| `-uM`, `--updateMeta <url>` | Use another update metadata URL                                                  |
+| skin files (`.png`, `.nexskin`) | Open them in the skin editor                                                 |
+
+## Backend
+
+All code lives in `com.zyneonstudios.apex.nexapp`:
+
+| Package                  | Content                                                                                   |
+|--------------------------|-------------------------------------------------------------------------------------------|
+| `Main`                   | Entry point: arguments, single instance check, Spring server, first window                |
+| `app`                    | `NEXApp`, the running application: setup, data, accounts, notifications                   |
+| `auth`                   | Microsoft sign in, accounts and the secret stores of the operating systems (FFM)          |
+| `window`                 | Windows (`WebviewWindow`), their bindings and the skin editor bridge                      |
+| `server.controller`      | REST endpoints under `/api`                                                               |
+| `server.config`          | Frontend delivery, the local only filter and CORS for the web version                      |
+| `logging`                | The own `Logger`, also used for frontend logs                                              |
+| `notifications`          | The notification panel                                                                    |
+| `integrations`           | Discord Rich Presence and Zyndex                                                          |
+| `updater`, `data`, `utils`, `events`, `modules` | Updater, JSON storage, helpers, events, modules                    |
+
+Conventions:
+
+- Every class and public member has JavaDoc (in English). There are no other comments in Java code.
+- Use the own `Logger` (`Logger.get(...)`), never `System.out`.
+- No AWT or Swing. Native features use the Foreign Function & Memory API.
+- JSON is handled with Jackson 3 (`Json.mapper()`).
+- Line endings are CRLF.
+
+### Security of the local API
+
+The local server only answers requests from this computer that address it as `localhost` (`LocalOnlyFilter`).
+Endpoints that change something are `POST` requests and require the header `X-NEX-App`. Browsers only send that
+header after a CORS preflight, which the server only allows for the official web version and the URL the app was
+started with (`WebOriginFilter`). Keep new changing endpoints behind the same check.
+
+## Frontend
+
+```
+src/frontend/src
+├── main.ts                 start: status, remote window, logging, router, mount
+├── frames/                 PrimaryFrame (main window) and SecondaryFrame (secondary windows)
+├── pages/                  one component per page (library, skins, settings, ...)
+├── components/
+│   ├── shared/             reusable parts, desktopelements/ holds cards, dialogs, skin heads, ...
+│   └── skineditor/         the skin editor
+└── assets/zyneon/
+    ├── css/                theme.css (design tokens), components.css (zyn-* classes), ...
+    ├── locales/            translations (en, de, fr)
+    └── scripts/            all logic that is not a component, exported through scripts/index.ts
+```
+
+Conventions:
+
+- Exported functions, types and constants in `assets/zyneon/scripts` have a TSDoc comment. Props of components have a
+  comment in their `defineProps` type. Other code only gets a comment where something unexpected happens.
+- Colours, surfaces and spacing come from the CSS variables in `theme.css` (`--zyn-*`) and the `zyn-*` classes in
+  `components.css`. Dialogs use `ModalDialog`, cards use `Card`.
+- Every user visible text goes into the three locale files.
+- New pnpm dependencies need to be discussed first, we try to keep them few.
+
+### Three ways the frontend runs
+
+The same frontend runs in three situations. Most code doesn't care, but some features depend on it:
+
+| Situation | How to detect it | Backend | Window bindings |
+|-----------|------------------|---------|-----------------|
+| **App window**: a native webview of the app | `getApiStatus().version.build !== 'web-static' && !isRemoteWindow()` | yes | native |
+| **Connected browser tab**: a browser while the app runs (the Vite dev server, or the web version connected to the app) | `isRemoteWindow()` | yes | over HTTP |
+| **Web version**: a website without app | `getApiStatus().version.build === 'web-static'` | no | none |
+
+Pages often use `isApp = getApiStatus().version.build !== 'web-static'` for "the backend is available".
+
+### Talking to the backend
+
+- Always build API URLs with `apiUrl('/api/...')` from `scripts/api.ts`. It returns the path itself, or the path on the
+  local app when the web version is connected to it, or when an app window shows the online version (`-u`).
+- `scripts/types/` holds the API calls and types for status, accounts, instances, notifications and the updater.
+
+### Windows and bindings
+
+A `WebviewWindow` shows the frontend either in a native webview or, as *remote window*, in a browser tab. Every
+window operation goes through the `WindowPeer` interface with one implementation per kind:
+
+- `NativeWindowPeer` uses the webview.
+- `RemoteWindowPeer` sends each operation as JSON command to the tab over the event stream of
+  `GET /api/window/events`. The tab runs it in `scripts/remoteWindow.ts`.
+
+Bindings are registered with `window.bind(name, handler)` and exist in both kinds of windows: native windows bind them
+in the webview, browser tabs call them through `POST /api/window/call`. The backend calls frontend functions with
+`window.call("functionName", args...)` or `WebviewWindow.callAll(...)`, which works in both kinds of windows. Avoid
+`eval`, browser tabs ignore it.
+
+To add a window function:
+
+1. Add the method to `WindowPeer` and implement it in `NativeWindowPeer` and `RemoteWindowPeer` (for a browser tab
+   this usually means sending a command, or doing nothing if a tab can't do it).
+2. If the frontend calls it, register a binding in `WebviewWindow`. It reaches browser tabs automatically.
+3. If browser tabs have to react to a new command, handle it in `run()` of `scripts/remoteWindow.ts`.
+
+### Skin library
+
+The skin library and the skin editor (`scripts/skineditor/`) work with `.nexskin` files, zip files with the layers of
+a skin. `bridge.ts` decides where the library lives:
+
+- with window bindings (app window or connected tab): on the disk, in the `skins` folder of the app data, through
+  `SkinEditorBridge` in the backend;
+- in the web version: in the browser (IndexedDB, `weblibrary.ts`), with the skin editor embedded in the skins page.
+
+`SkinFace` and `SkinSkull` show the face or the 3D head of a player. The app loads the skin from Mojang itself
+(`GET /api/skins/texture`), so the frontend doesn't depend on other websites; without app they show Mark Mann, the own
+default skin of NEX App.
+
+## Pull requests
+
+- Keep pull requests focused on one topic and describe what and why.
+- Make sure `./gradlew build` and `pnpm run build` in `src/frontend` pass.
+- Follow the conventions above. If your change affects something described in this document, update it in the same
+  pull request.
