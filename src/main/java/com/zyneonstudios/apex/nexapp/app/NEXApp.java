@@ -17,8 +17,10 @@ import com.zyneonstudios.apex.nexapp.updater.Updater;
 import com.zyneonstudios.apex.nexapp.window.SkinEditorBridge;
 import com.zyneonstudios.apex.nexapp.window.WebviewWindow;
 import fr.theshark34.openlauncherlib.minecraft.AuthInfos;
+import org.apache.commons.io.FileUtils;
 import tools.jackson.databind.node.ObjectNode;
 
+import java.io.File;
 import java.io.InputStream;
 import java.nio.file.Path;
 import java.util.*;
@@ -66,12 +68,45 @@ public class NEXApp {
      * Reads the build information and the settings and prepares the main window. Doesn't touch the network.
      */
     public NEXApp() {
+        initTempFolder();
         initResourceData();
         initSettings();
         updater = new Updater(versionChannel, versionBuild);
         CurseforgeController.setApiKey(curseforgeToken);
         registerMainWindow(new WebviewWindow());
         initDiscord();
+    }
+    
+    private void initTempFolder() {
+        File tempFolder = Main.getAppDirectory().resolve("temp").toFile();
+        if(tempFolder.exists()) {
+            try {
+                FileUtils.deleteDirectory(tempFolder);
+            } catch (Exception e) {
+                LOGGER.error("Failed to delete temp folder", e);
+                File[] files = tempFolder.listFiles();
+                if(files != null) {
+                    for(File file : files) {
+                        try {
+                            if(!file.delete()) {
+                                file.deleteOnExit();
+                            }
+                        } catch (Exception e_) {
+                            LOGGER.error("Failed to delete file in temp folder", e_);
+                        }
+                    }
+                }
+                LOGGER.error("Retry temp folder deletion...", e);
+                try {
+                    FileUtils.deleteDirectory(tempFolder);
+                } catch (Exception e_) {
+                    LOGGER.error("Failed to delete temp folder... skipping", e_);
+                }
+            }
+        }
+        if(!tempFolder.exists()) {
+            LOGGER.debug("Tempfolder created: "+tempFolder.mkdirs());
+        }
     }
 
     private void initSettings() {
