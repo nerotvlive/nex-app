@@ -12,7 +12,7 @@ const buildDate = new Date(Number(getApiStatus().version.build)).toLocaleString(
 </script>
 
 <template>
-  <div class="flex flex-col gap-4 px-4 py-5">
+  <div class="p-4 flex flex-col gap-4 w-full">
     <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
       <div class="flex flex-col gap-2 justify-center items-center p-4 pb-8 header">
         <img :src="titleImage" alt="NexApp" class="max-h-12 m-4">

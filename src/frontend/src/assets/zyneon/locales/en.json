@@ -245,6 +245,46 @@
         "setup": "Rerun setup",
         "update": "Update available"
       },
+      "appearance": {
+        "reset": "Reset",
+        "colors": {
+          "title": "Colors",
+          "description": "Choose the colors of NEX App.",
+          "custom": "Custom color",
+          "accent": {
+            "title": "Accent color",
+            "description": "Used for buttons, highlights and icons."
+          },
+          "background": {
+            "title": "Background color",
+            "description": "The base color of every window."
+          },
+          "glow": {
+            "title": "Glow",
+            "description": "The colored glow in the bottom right corner and its strength. By default it follows the accent color."
+          }
+        },
+        "display": {
+          "title": "Display",
+          "description": "Adjust the size and the look of the windows.",
+          "scale": {
+            "title": "UI scale",
+            "description": "Makes text and elements bigger or smaller."
+          },
+          "borderRadiusMultiplier": {
+            "title": "Corner rounding",
+            "description": "How round the corners of cards, buttons and windows are."
+          },
+          "classicMenu": {
+            "title": "Classic menu",
+            "description": "Uses the darker classic look for the menu and the window background."
+          },
+          "nativeFrame": {
+            "title": "Native window frame",
+            "description": "Uses the title bar of your operating system instead of the one of NEX App. The windows open again when you change this."
+          }
+        }
+      },
       "about": {
         "description": "A free and open-source modding utility by Zyneon Apex, a Zyneon Studios division.",
         "links": {

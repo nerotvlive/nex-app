@@ -213,7 +213,7 @@ const legacyOverlay = (node: LayerNode) => node.kind === 'layer' && node.target 
     </header>
 
     <div v-if="active" class="skin-editor-layer-bar">
-      <select class="zyn-input" :disabled="!activeLayer" :value="activeLayer?.blend ?? 'normal'" :title="t('pages.skineditor.layers.blend')" @change="setBlend">
+      <select class="zyn-select" :disabled="!activeLayer" :value="activeLayer?.blend ?? 'normal'" :title="t('pages.skineditor.layers.blend')" @change="setBlend">
         <option v-for="mode in BLEND_MODES" :key="mode" :value="mode" class="bg-black text-white">{{ t('pages.skineditor.layers.blendModes.' + mode) }}</option>
       </select>
       <label class="skin-editor-layer-opacity" :title="t('pages.skineditor.layers.opacity')">

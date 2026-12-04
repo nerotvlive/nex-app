@@ -135,6 +135,9 @@ Conventions:
 - Colours, surfaces and spacing come from the CSS variables in `theme.css` (`--zyn-*`) and the `zyn-*` classes in
   `components.css`. Dialogs use `ModalDialog`, cards use `Card`.
 - Every user visible text goes into the three locale files.
+- Settings that only concern the UI are stored in the local storage, not in the backend. The appearance (colours,
+  scale, corner rounding, classic menu) lives in `ZyneonSettings.appearance` in `scripts/settings.ts`: it is reactive,
+  changing a field applies it and stores it, and the other windows follow through the storage event.
 - New pnpm dependencies need to be discussed first, we try to keep them few.
 
 ### Three ways the frontend runs

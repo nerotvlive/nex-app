@@ -17,13 +17,7 @@ const withTitlebar = computed(() => {
 });
 
 onMounted(() => {
-  ZyneonSettings.setClassicMenu(ZyneonSettings.useClassicMenu);
-  ZyneonSettings.setBackgroundColor(ZyneonSettings.getBackgroundColor());
-  ZyneonSettings.setBackgroundAccent(ZyneonSettings.getBackgroundAccent());
-  ZyneonSettings.setRoundingMultiplier(false,ZyneonSettings.getRoundingMultiplier());
-  ZyneonSettings.setBackgroundAccentOpacity(false,ZyneonSettings.getBackgroundAccentOpacity());
   ZyneonSettings.setSecondaryFrame(true);
-  ZyneonSettings.setCanReloadMain(true);
 })
 
 const back = () => {

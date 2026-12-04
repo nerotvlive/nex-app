@@ -245,6 +245,46 @@
         "setup": "Setup wiederholen",
         "update": "Update verfügbar"
       },
+      "appearance": {
+        "reset": "Zurücksetzen",
+        "colors": {
+          "title": "Farben",
+          "description": "Wähle die Farben der NEX App.",
+          "custom": "Eigene Farbe",
+          "accent": {
+            "title": "Akzentfarbe",
+            "description": "Für Buttons, Hervorhebungen und Icons."
+          },
+          "background": {
+            "title": "Hintergrundfarbe",
+            "description": "Die Grundfarbe aller Fenster."
+          },
+          "glow": {
+            "title": "Leuchten",
+            "description": "Das farbige Leuchten unten rechts und seine Stärke. Standardmäßig folgt es der Akzentfarbe."
+          }
+        },
+        "display": {
+          "title": "Darstellung",
+          "description": "Passe Größe und Aussehen der Fenster an.",
+          "scale": {
+            "title": "UI-Skalierung",
+            "description": "Macht Text und Elemente größer oder kleiner."
+          },
+          "borderRadiusMultiplier": {
+            "title": "Eckenrundung",
+            "description": "Wie rund die Ecken von Karten, Buttons und Fenstern sind."
+          },
+          "classicMenu": {
+            "title": "Klassisches Menü",
+            "description": "Nutzt den dunkleren, klassischen Look für das Menü und den Fensterhintergrund."
+          },
+          "nativeFrame": {
+            "title": "Nativer Fensterrahmen",
+            "description": "Nutzt die Titelleiste deines Betriebssystems statt der von NEX App. Die Fenster öffnen sich dabei neu."
+          }
+        }
+      },
       "about": {
         "description": "Eine kostenlose und open-source Modding-Utility von Zyneon Apex, einer Zyneon Studios-Division.",
         "links": {

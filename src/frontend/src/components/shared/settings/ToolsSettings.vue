@@ -28,7 +28,7 @@ onMounted(()=>{
 </script>
 
 <template>
-  <div class="flex flex-col gap-4 px-4 py-5">
+  <div class="p-4 flex flex-col gap-4 w-full">
     <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
       <div class="flex flex-col gap-2 p-4">
         <div class="flex gap-4 items-center">
@@ -37,7 +37,7 @@ onMounted(()=>{
         </div>
         <p class="p-2">{{ t('pages.tools.secondary.description') }}</p>
         <div class="p-2 flex flex-col sm:flex-row gap-2">
-          <select ref="secondarySelect" class="zyn-btn compact">
+          <select ref="secondarySelect" class="zyn-select">
             <option class="bg-black text-white" value="/404">Error 404</option>
             <option class="bg-black text-white" value="/">Error 500</option>
             <option class="bg-black text-white" value="/501">Error 501</option>

@@ -119,14 +119,8 @@
   window.toggleFriends = toggleFriends;
 
   onMounted(() => {
-    ZyneonSettings.setClassicMenu(ZyneonSettings.useClassicMenu);
-    ZyneonSettings.setBackgroundColor(ZyneonSettings.getBackgroundColor());
-    ZyneonSettings.setBackgroundAccent(ZyneonSettings.getBackgroundAccent());
-    ZyneonSettings.setRoundingMultiplier(false, ZyneonSettings.getRoundingMultiplier());
-    ZyneonSettings.setBackgroundAccentOpacity(false, ZyneonSettings.getBackgroundAccentOpacity());
     ZyneonSettings.setSecondaryFrame(false);
-
-    ZyneonSettings.setCanReloadMain(true);
+    ZyneonSettings.restoreNativeFrame();
 
     if (localStorage.getItem("nexapp.neo.settings.view.notifications") === "true") {
       showNotifications();

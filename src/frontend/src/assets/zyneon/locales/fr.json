@@ -245,6 +245,46 @@
         "setup": "Relancer la configuration",
         "update": "Update disponible"
       },
+      "appearance": {
+        "reset": "Réinitialiser",
+        "colors": {
+          "title": "Couleurs",
+          "description": "Choisis les couleurs de NEX App.",
+          "custom": "Couleur personnalisée",
+          "accent": {
+            "title": "Couleur d'accent",
+            "description": "Utilisée pour les boutons, les mises en évidence et les icônes."
+          },
+          "background": {
+            "title": "Couleur de fond",
+            "description": "La couleur de base de toutes les fenêtres."
+          },
+          "glow": {
+            "title": "Lueur",
+            "description": "La lueur colorée en bas à droite et son intensité. Par défaut, elle suit la couleur d'accent."
+          }
+        },
+        "display": {
+          "title": "Affichage",
+          "description": "Ajuste la taille et l'apparence des fenêtres.",
+          "scale": {
+            "title": "Échelle de l'interface",
+            "description": "Agrandit ou réduit le texte et les éléments."
+          },
+          "borderRadiusMultiplier": {
+            "title": "Arrondi des coins",
+            "description": "L'arrondi des coins des cartes, des boutons et des fenêtres."
+          },
+          "classicMenu": {
+            "title": "Menu classique",
+            "description": "Utilise l'apparence classique plus sombre pour le menu et le fond de la fenêtre."
+          },
+          "nativeFrame": {
+            "title": "Cadre de fenêtre natif",
+            "description": "Utilise la barre de titre de ton système au lieu de celle de NEX App. Les fenêtres se rouvrent lors du changement."
+          }
+        }
+      },
       "about": {
         "description": "Un utilitaire de modding gratuit et open source par Zyneon Apex, une division de Zyneon Studios.",
         "links": {

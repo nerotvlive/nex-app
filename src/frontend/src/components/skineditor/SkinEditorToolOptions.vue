@@ -153,7 +153,7 @@ const scrollOptions = (event: WheelEvent) => {
 
       <label v-if="hasPressure && editor.penDetected" class="flex items-center gap-2 whitespace-nowrap" :title="t('pages.skineditor.options.pressure.hint')">
         <i class="icon-pen-tool opacity-75"></i>
-        <select class="zyn-input text-xs" v-model="editor.pressureMode">
+        <select class="zyn-select text-xs" v-model="editor.pressureMode">
           <option v-for="mode in pressureModes" :key="mode" :value="mode" class="bg-black text-white">{{ t('pages.skineditor.options.pressure.' + mode) }}</option>
         </select>
       </label>
@@ -162,7 +162,7 @@ const scrollOptions = (event: WheelEvent) => {
         <button v-for="pose in poses" :key="pose.id" class="zyn-btn compact transparent" :class="{'active-darker': editor.pose === pose.id}" :title="t('pages.skineditor.preview.pose.' + pose.id)" @click="editor.pose = pose.id">
           <i class="mt-px" :class="pose.icon"></i>
         </button>
-        <select class="zyn-input text-xs" v-model="editor.backAccessory" :title="t('pages.skineditor.preview.backHint')">
+        <select class="zyn-select text-xs" v-model="editor.backAccessory" :title="t('pages.skineditor.preview.backHint')">
           <option v-for="back in backs" :key="back" :value="back" class="bg-black text-white">{{ t('pages.skineditor.preview.back.' + back) }}</option>
         </select>
         <button v-if="editor.backAccessory !== 'none'" class="zyn-btn compact transparent" :title="t('pages.skineditor.preview.loadCape')" @click="editor.loadCape()">

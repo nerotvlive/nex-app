@@ -1,7 +1,7 @@
 <script setup lang="ts">
     import { ref, computed } from "vue"
     import { useI18n } from "vue-i18n"
-    import {useLang} from "../../../assets/zyneon/scripts/lang";
+    import {useLang} from "../../../assets/zyneon/scripts";
     const { t } = useI18n()
     const { setLang } = useLang()
     const selectedLang = ref(localStorage.getItem('user-lang') || 'auto')
@@ -20,7 +20,7 @@
 </script>
 
 <template>
-    <select :value="selectedLang" @change="handleChange" class="bg-zinc-900 px-2 py-0.5 rounded">
+    <select :value="selectedLang" @change="handleChange" class="zyn-select">
         <option v-for="lang in languages" :key="lang.code" :value="lang.code">
             {{ lang.label }}
         </option>
