@@ -635,7 +635,7 @@ tasks.register<Exec>("buildLinuxDeb") {
         "--linux-shortcut",
         "--linux-menu-group", "Game",
         "--linux-app-category", "games",
-        "--linux-package-deps", "libgtk-4-1, libwebkitgtk-6.0-4, libsecret-1-0",
+        "--linux-package-deps", "libgtk-4-1, libwebkitgtk-6.0-4, libsecret-1-0, zenity",
         "--resource-dir", linuxResources.get().asFile.absolutePath
     )
 }
@@ -650,7 +650,7 @@ tasks.register<Exec>("buildLinuxRpm") {
         "--linux-shortcut",
         "--linux-menu-group", "Game",
         "--linux-rpm-license-type", "GPL-3.0-only",
-        "--linux-package-deps", "libgtk-4.so.1()(64bit), libwebkitgtk-6.0.so.4()(64bit), libsecret-1.so.0()(64bit)",
+        "--linux-package-deps", "libgtk-4.so.1()(64bit), libwebkitgtk-6.0.so.4()(64bit), libsecret-1.so.0()(64bit), zenity",
         "--resource-dir", linuxResources.get().asFile.absolutePath
     )
 }

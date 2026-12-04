@@ -71,26 +71,27 @@ The release also contains `SHA256SUMS.txt` with the checksums of all files.
 #### Linux
 - A **Wayland** session. The app is not optimized for X11, and some features break there.
 - The Flatpak brings everything it needs. The `.deb` and `.rpm` packages install their dependencies automatically.
-  For the AppImage, the `.tar.gz` archive and the jar, install GTK 4, WebKitGTK 6.0 and libsecret yourself:
+  For the AppImage, the `.tar.gz` archive and the jar, install GTK 4, WebKitGTK 6.0, libsecret and zenity (for the
+  file dialogs) yourself:
 
 ##### Arch based (Arch, CachyOS & co.)
 ```bash
-sudo pacman -S --needed gtk4 webkitgtk-6.0 libsecret
+sudo pacman -S --needed gtk4 webkitgtk-6.0 libsecret zenity
 ```
 
 ##### Debian based (Debian, Ubuntu, Zorin OS & co.)
 ```bash
-sudo apt-get install -y libgtk-4-1 libwebkitgtk-6.0-4 libsecret-1-0
+sudo apt-get install -y libgtk-4-1 libwebkitgtk-6.0-4 libsecret-1-0 zenity
 ```
 
 ##### Fedora
 ```bash
-sudo dnf install gtk4 webkitgtk6.0 libsecret
+sudo dnf install gtk4 webkitgtk6.0 libsecret zenity
 ```
 
 ##### openSUSE
 ```bash
-sudo zypper install libgtk-4-1 libwebkitgtk-6_0-4 libsecret-1-0
+sudo zypper install libgtk-4-1 libwebkitgtk-6_0-4 libsecret-1-0 zenity
 ```
 
 ##### Flatpak
