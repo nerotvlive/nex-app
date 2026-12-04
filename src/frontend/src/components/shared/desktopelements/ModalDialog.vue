@@ -4,16 +4,27 @@ import Card from "./Card.vue";
 import {lastPointerPosition, vDraggable} from "../../../assets/zyneon/scripts";
 
 const props = withDefaults(defineProps<{
+  /** The heading in the header. */
   title?: string
+  /** An icon class shown before the title. */
   icon?: string
+  /** Makes the dialog wider, for content with columns. */
   wide?: boolean
+  /** Shows the dialog without a darkened backdrop in the top right, the page behind stays usable. */
   floating?: boolean
+  /** Places the backdrop relative to the window instead of the nearest positioned parent. */
   fixed?: boolean
+  /** Lets the user move the dialog by its header. */
   draggable?: boolean
+  /** Shows the close button in the header. */
   closable?: boolean
+  /** Closes the dialog on a click on the backdrop. */
   closeOnBackdrop?: boolean
+  /** Horizontal position of the dialog in pixels, kept inside the window. Centred if neither `x`, `y` nor `atPointer` is set. */
   x?: number
+  /** Vertical position of the dialog in pixels, kept inside the window. */
   y?: number
+  /** Opens the dialog next to the last pointer position, `x` and `y` take precedence per axis. */
   atPointer?: boolean
 }>(), {
   wide: false,

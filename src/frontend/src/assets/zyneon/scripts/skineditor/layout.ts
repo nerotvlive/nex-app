@@ -10,6 +10,10 @@ import {
     type Vec3
 } from "./types.ts";
 
+/**
+ * A face of a box and where it lies on the texture: `rect` is the texture area, `origin`, `uAxis` and `vAxis` place
+ * its texels in model space.
+ */
 export interface FaceDef {
     dir: FaceDir;
     normal: Vec3;
@@ -19,6 +23,7 @@ export interface FaceDef {
     vAxis: Vec3;
 }
 
+/** A box of the player model: the base or the overlay of a body part with its six faces. */
 export interface BoxDef {
     id: number;
     part: PartId;
@@ -29,6 +34,11 @@ export interface BoxDef {
     faces: FaceDef[];
 }
 
+/**
+ * Everything the editor needs to know about a texture format and model, precomputed once. The pixel tables have one
+ * entry per texture pixel (`y * width + x`): which part, layer kind, box and face it belongs to, its mirrored pixel,
+ * its centre in model space, and where base and overlay coordinates lie on the texture.
+ */
 export interface SkinLayout {
     format: SkinFormat;
     model: SkinModel;
@@ -49,6 +59,9 @@ export interface SkinLayout {
     boxPixels: number[][];
 }
 
+/**
+ * The order of the faces in {@link BoxDef.faces}.
+ */
 export const FACE_ORDER: readonly FaceDir[] = ['top', 'bottom', 'right', 'front', 'left', 'back'];
 
 interface PartUv {
@@ -75,6 +88,7 @@ const LEGACY_UV: Record<PartId, PartUv> = {
     leftLeg: {base: [0, 16], overlay: null, mirrored: true}
 };
 
+/** The part on the other side of the body, used for mirrored painting. */
 export const MIRROR_PART: Record<PartId, PartId> = {
     head: 'head',
     body: 'body',
@@ -84,6 +98,7 @@ export const MIRROR_PART: Record<PartId, PartId> = {
     leftLeg: 'rightLeg'
 };
 
+/** How far the overlay box of a part sticks out of the base box, in pixels. */
 export const OVERLAY_INFLATE: Record<PartId, number> = {
     head: 0.5,
     body: 0.25,
@@ -93,6 +108,9 @@ export const OVERLAY_INFLATE: Record<PartId, number> = {
     leftLeg: 0.25
 };
 
+/**
+ * @returns the size and position of a body part in model space
+ */
 export function partBox(part: PartId, model: SkinModel): { size: Vec3, min: Vec3 } {
     const armWidth = model === 'slim' ? 3 : 4;
     switch (part) {
@@ -111,10 +129,18 @@ export function partBox(part: PartId, model: SkinModel): { size: Vec3, min: Vec3
     }
 }
 
+/**
+ * @returns the texture height of a format: 64 or 32 pixels
+ */
 export function skinHeight(format: SkinFormat): number {
     return format === 'legacy' ? 32 : 64;
 }
 
+/**
+ * Creates the six faces of a box whose texture net starts at `u`, `v`.
+ *
+ * @param mirrored `true` for the left arm and leg of legacy skins, which reuse the right ones mirrored
+ */
 export function buildFaces(u: number, v: number, size: Vec3, min: Vec3, mirrored: boolean): FaceDef[] {
     const [w, h, d] = size;
     const [x0, y0, z0] = min;
@@ -142,6 +168,9 @@ export function buildFaces(u: number, v: number, size: Vec3, min: Vec3, mirrored
     return faces;
 }
 
+/**
+ * @returns the base and overlay boxes of all parts that exist in the format
+ */
 export function buildBoxes(format: SkinFormat, model: SkinModel): BoxDef[] {
     const uvs = format === 'legacy' ? LEGACY_UV : MODERN_UV;
     const boxes: BoxDef[] = [];
@@ -165,6 +194,9 @@ export function buildBoxes(format: SkinFormat, model: SkinModel): BoxDef[] {
     return boxes;
 }
 
+/**
+ * @returns the point in model space at texel position `s`, `t` of a face
+ */
 export function facePoint(face: FaceDef, s: number, t: number): Vec3 {
     return [
         face.origin[0] + s * face.uAxis[0] + t * face.vAxis[0],
@@ -173,6 +205,9 @@ export function facePoint(face: FaceDef, s: number, t: number): Vec3 {
     ];
 }
 
+/**
+ * Like {@link facePoint}, moved outwards by the inflation of the box (and `extra`), for overlays.
+ */
 export function inflatedFacePoint(box: BoxDef, face: FaceDef, s: number, t: number, extra: number = 0): Vec3 {
     const p = facePoint(face, s, t);
     const grow = box.inflate + extra;
@@ -186,6 +221,9 @@ export function inflatedFacePoint(box: BoxDef, face: FaceDef, s: number, t: numb
     return out;
 }
 
+/**
+ * @returns the texel position on a face of a point in model space, the reverse of {@link facePoint}
+ */
 export function faceTexel(face: FaceDef, p: Vec3): [number, number] {
     const dx = p[0] - face.origin[0], dy = p[1] - face.origin[1], dz = p[2] - face.origin[2];
     return [
@@ -198,16 +236,25 @@ function sameVec(a: Vec3, b: Vec3): boolean {
     return a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
 }
 
+/**
+ * @returns the face of a box that points in the direction
+ */
 export function findFaceByNormal(box: BoxDef, normal: Vec3): FaceDef | undefined {
     return box.faces.find(face => sameVec(face.normal, normal));
 }
 
+/**
+ * @returns the box of a part and layer kind, `undefined` if the format has none
+ */
 export function findBox(boxes: BoxDef[], part: PartId, kind: SkinLayerKind): BoxDef | undefined {
     return boxes.find(box => box.part === part && box.kind === kind);
 }
 
 const layoutCache = new Map<string, SkinLayout>();
 
+/**
+ * @returns the layout of a format and model, created once and cached
+ */
 export function getLayout(format: SkinFormat, model: SkinModel): SkinLayout {
     const key = format + ':' + model;
     let layout = layoutCache.get(key);
@@ -330,6 +377,10 @@ function forEachTexel(rect: Rect, width: number, height: number, callback: (inde
 
 const neighbourCache = new WeakMap<SkinLayout, number[][]>();
 
+/**
+ * Lists for every texture pixel the pixels next to it on the 3D surface, also across the edges of faces. Pixels
+ * outside the model get their neighbours on the texture. Used by the fill tool and the magic wand, cached per layout.
+ */
 export function surfaceNeighbours(layout: SkinLayout): number[][] {
     const cached = neighbourCache.get(layout);
     if (cached) return cached;
@@ -359,12 +410,21 @@ export function surfaceNeighbours(layout: SkinLayout): number[][] {
     return out;
 }
 
+/**
+ * @returns the table from storage coordinates of a layer target to texture pixels, `null` for `atlas`, which needs
+ * none
+ */
 export function destTable(layout: SkinLayout, target: LayerTarget): Int32Array | null {
     if (target === 'base') return layout.destBase;
     if (target === 'overlay') return layout.destOverlay;
     return null;
 }
 
+/**
+ * Converts a texture pixel into the storage coordinate of a layer target.
+ *
+ * @returns the storage index, -1 if the layer can't paint that pixel
+ */
 export function atlasToStorage(layout: SkinLayout, target: LayerTarget, index: number): number {
     if (index < 0 || index >= layout.width * layout.height) return -1;
     if (target === 'atlas') return index;
@@ -378,12 +438,18 @@ export function atlasToStorage(layout: SkinLayout, target: LayerTarget, index: n
     return layout.destOverlay[storage] === index ? storage : -1;
 }
 
+/**
+ * @returns the face a texture pixel belongs to, `null` for pixels outside the model
+ */
 export function faceOfPixel(layout: SkinLayout, index: number): FaceDef | null {
     const id = layout.pixelFace[index] ?? -1;
     if (id < 0) return null;
     return layout.boxes[Math.floor(id / 6)]?.faces[id % 6] ?? null;
 }
 
+/**
+ * @returns a bit mask of the parts, bit `i` stands for `PART_IDS[i]`
+ */
 export function partMask(parts: Iterable<PartId>): number {
     let mask = 0;
     for (const part of parts) mask |= 1 << PART_IDS.indexOf(part);

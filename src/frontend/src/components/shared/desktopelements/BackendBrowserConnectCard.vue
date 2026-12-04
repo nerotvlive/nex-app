@@ -11,8 +11,11 @@ import {useI18n} from "vue-i18n";
 import {ref} from "vue";
 
 const props = withDefaults(defineProps<{
+  /** Shows a button to hide the card, only while the local app is not enabled or connected. */
   closable?: boolean
+  /** A CSS border for the card. */
   borderOverride?: string
+  /** A CSS background for the card. */
   backgroundOverride?: string
 }>(), {
   closable: false,

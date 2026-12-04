@@ -1,5 +1,9 @@
 import {WindowControls} from "./windowControls.ts";
 
+/**
+ * The view settings of the frontend (menu, frame, development mode, theme, ...), stored in the local storage. Use the
+ * shared instance {@link ZyneonSettings}.
+ */
 export class settings {
 
     private classicMenu = false;
@@ -233,4 +237,5 @@ export class settings {
     }
 }
 
+/** The view settings of the frontend. */
 export const ZyneonSettings = new settings();

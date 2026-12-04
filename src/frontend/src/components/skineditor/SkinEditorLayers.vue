@@ -6,7 +6,10 @@ import type {LayerNode} from "../../assets/zyneon/scripts/skineditor/document.ts
 import {BLEND_MODES, type LayerTarget} from "../../assets/zyneon/scripts/skineditor/types.ts";
 import SkinEditorLayerThumb from "./SkinEditorLayerThumb.vue";
 
-const props = defineProps<{ editor: SkinEditor }>();
+const props = defineProps<{
+  /** The editor whose state is shown and changed. */
+  editor: SkinEditor
+}>();
 const {t} = useI18n();
 
 interface Row {

@@ -1,7 +1,11 @@
 import type {Rect} from "./types.ts";
 
+/** How a new selection is combined with the current one. */
 export type SelectionMode = 'replace' | 'add' | 'subtract' | 'intersect';
 
+/**
+ * @returns a mask with the pixels of a rectangle, clipped to the texture
+ */
 export function rectMask(rect: Rect, width: number, height: number): Uint8Array {
     const mask = new Uint8Array(width * height);
     for (let y = Math.max(0, rect.y); y < Math.min(height, rect.y + rect.h); y++) {
@@ -10,6 +14,10 @@ export function rectMask(rect: Rect, width: number, height: number): Uint8Array 
     return mask;
 }
 
+/**
+ * @returns a mask with the pixels whose centre lies inside the polygon and the corner pixels themselves (for the
+ * lasso)
+ */
 export function polygonMask(points: { x: number, y: number }[], width: number, height: number): Uint8Array {
     const mask = new Uint8Array(width * height);
     if (points.length < 3) return mask;
@@ -32,6 +40,7 @@ export function polygonMask(points: { x: number, y: number }[], width: number, h
     return mask;
 }
 
+/** Combines the current selection with a new one. */
 export function combineMasks(base: Uint8Array | null, mask: Uint8Array, mode: SelectionMode): Uint8Array {
     if (mode === 'replace' || !base) return mode === 'subtract' ? new Uint8Array(mask.length) : mask;
     const out = new Uint8Array(mask.length);
@@ -42,6 +51,9 @@ export function combineMasks(base: Uint8Array | null, mask: Uint8Array, mode: Se
     return out;
 }
 
+/**
+ * @returns the smallest rectangle around the selected pixels, `null` if none is selected
+ */
 export function maskBounds(mask: Uint8Array, width: number): Rect | null {
     let minX = Infinity, minY = Infinity, maxX = -1, maxY = -1;
     for (let i = 0; i < mask.length; i++) {
@@ -55,6 +67,9 @@ export function maskBounds(mask: Uint8Array, width: number): Rect | null {
     return maxX < 0 ? null : {x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1};
 }
 
+/**
+ * @returns the mask moved by `dx`, `dy`, pixels moved outside the texture are dropped
+ */
 export function shiftMask(mask: Uint8Array, width: number, height: number, dx: number, dy: number): Uint8Array {
     const out = new Uint8Array(mask.length);
     for (let i = 0; i < mask.length; i++) {
@@ -65,6 +80,9 @@ export function shiftMask(mask: Uint8Array, width: number, height: number, dx: n
     return out;
 }
 
+/**
+ * @returns the border of the selection as line segments, four numbers each (x1, y1, x2, y2) on pixel corners
+ */
 export function maskOutline(mask: Uint8Array, width: number, height: number): number[] {
     const segments: number[] = [];
     const at = (x: number, y: number) => x >= 0 && y >= 0 && x < width && y < height && mask[y * width + x] === 1;

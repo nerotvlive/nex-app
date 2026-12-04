@@ -5,7 +5,9 @@ import {decodePng, encodePng} from "./png.ts";
 import {compositeDocument} from "./compositor.ts";
 import {getLayout, skinHeight} from "./layout.ts";
 
+/** The file extension of NEX App skin files. */
 export const NEXSKIN_EXTENSION = '.nexskin';
+/** The format version written into new `.nexskin` files. */
 export const NEXSKIN_VERSION = 1;
 
 interface ManifestNodeBase {
@@ -32,6 +34,7 @@ interface ManifestGroup extends ManifestNodeBase {
 
 type ManifestNode = ManifestLayer | ManifestGroup;
 
+/** The `manifest.json` of a `.nexskin` file: format, model and the layer tree, the pixels lie in PNG files next to it. */
 export interface NexSkinManifest {
     type: 'nexskin';
     version: number;
@@ -46,6 +49,12 @@ export interface NexSkinManifest {
     layers: ManifestNode[];
 }
 
+/**
+ * Saves a document as `.nexskin` file: a zip with `manifest.json`, one PNG per layer and `preview.png` with the
+ * finished texture.
+ *
+ * @returns the file
+ */
 export function writeNexSkin(doc: SkinDocument): Uint8Array {
     const files: Zippable = {};
     const toManifest = (node: LayerNode): ManifestNode => {
@@ -71,6 +80,11 @@ export function writeNexSkin(doc: SkinDocument): Uint8Array {
     return zipSync(files);
 }
 
+/**
+ * Reads a `.nexskin` file.
+ *
+ * @throws Error if the file is broken or was written by a newer version
+ */
 export function readNexSkin(bytes: Uint8Array): SkinDocument {
     const files = unzipSync(bytes);
     const manifestFile = files['manifest.json'];
@@ -121,11 +135,17 @@ export function readNexSkin(bytes: Uint8Array): SkinDocument {
     return new SkinDocument(String(manifest.name ?? 'Skin'), format, model, (manifest.layers ?? []).map(fromManifest));
 }
 
+/**
+ * @returns the `preview.png` of a `.nexskin` file without reading the layers, `null` if it has none
+ */
 export function readNexSkinPreview(bytes: Uint8Array): Uint8Array | null {
     const files = unzipSync(bytes, {filter: file => file.name === 'preview.png'});
     return files['preview.png'] ?? null;
 }
 
+/**
+ * @returns `true` if the bytes start like a zip file, which every `.nexskin` file is
+ */
 export function isNexSkin(bytes: Uint8Array): boolean {
     return bytes.length > 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04;
 }

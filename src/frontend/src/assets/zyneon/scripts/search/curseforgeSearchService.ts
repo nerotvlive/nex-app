@@ -40,6 +40,7 @@ interface CurseforgeSearchResponse {
     };
 }
 
+/** Searches CurseForge for projects through the app, which holds the API token. */
 export class CurseForgeSearchService implements SearchService {
     public query: string = '';
     public projectType: string = 'modpack';

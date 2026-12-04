@@ -1,6 +1,7 @@
 import type {BlendMode, LayerTarget, SkinFormat, SkinModel} from "./types.ts";
 import {skinHeight} from "./layout.ts";
 
+/** What layers and groups have in common. */
 export interface LayerNodeBase {
     id: string;
     name: string;
@@ -9,6 +10,10 @@ export interface LayerNodeBase {
     opacity: number;
 }
 
+/**
+ * A layer with pixels. Its `pixels` are stored in the coordinates of its `target`, see {@link LayerTarget}. With
+ * `clip` the layer only shows where the next unclipped layer below has pixels (a clipping mask).
+ */
 export interface PixelLayer extends LayerNodeBase {
     kind: 'layer';
     target: LayerTarget;
@@ -17,14 +22,17 @@ export interface PixelLayer extends LayerNodeBase {
     pixels: Uint8ClampedArray;
 }
 
+/** A group of layers, shown and blended together. */
 export interface LayerGroup extends LayerNodeBase {
     kind: 'group';
     collapsed: boolean;
     children: LayerNode[];
 }
 
+/** A layer or a group in the layer tree. */
 export type LayerNode = PixelLayer | LayerGroup;
 
+/** Where a node lies in the layer tree. */
 export interface NodeLocation {
     node: LayerNode;
     siblings: LayerNode[];
@@ -32,6 +40,7 @@ export interface NodeLocation {
     parent: LayerGroup | null;
 }
 
+/** A copy of the document state, used for undo of changes to the layer tree. */
 export interface DocumentSnapshot {
     name: string;
     format: SkinFormat;
@@ -41,6 +50,9 @@ export interface DocumentSnapshot {
 
 let idCounter = 0;
 
+/**
+ * @returns a new random id for layers and groups
+ */
 export function createId(): string {
     idCounter++;
     if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -49,6 +61,11 @@ export function createId(): string {
     return Date.now().toString(36) + idCounter.toString(36) + Math.random().toString(36).substring(2, 6);
 }
 
+/**
+ * Creates a visible, unlocked layer with normal blending.
+ *
+ * @param pixels the initial pixels, transparent if omitted
+ */
 export function createPixelLayer(name: string, target: LayerTarget, width: number, height: number, pixels?: Uint8ClampedArray): PixelLayer {
     return {
         id: createId(),
@@ -64,6 +81,7 @@ export function createPixelLayer(name: string, target: LayerTarget, width: numbe
     };
 }
 
+/** Creates a visible, expanded group. */
 export function createGroup(name: string, children: LayerNode[] = []): LayerGroup {
     return {
         id: createId(),
@@ -77,6 +95,11 @@ export function createGroup(name: string, children: LayerNode[] = []): LayerGrou
     };
 }
 
+/**
+ * Copies a node with its children and pixels.
+ *
+ * @param keepIds `false` to give the copy and its children new ids
+ */
 export function cloneNode(node: LayerNode, keepIds: boolean = true): LayerNode {
     if (node.kind === 'layer') {
         return {...node, id: keepIds ? node.id : createId(), pixels: new Uint8ClampedArray(node.pixels)};
@@ -84,6 +107,10 @@ export function cloneNode(node: LayerNode, keepIds: boolean = true): LayerNode {
     return {...node, id: keepIds ? node.id : createId(), children: node.children.map(child => cloneNode(child, keepIds))};
 }
 
+/**
+ * A skin made of layers: its name, texture format, arm model and layer tree. The first node of `layers` lies on top.
+ * Saved as `.nexskin` file, see `nexskin.ts`.
+ */
 export class SkinDocument {
 
     name: string;

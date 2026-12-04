@@ -1,13 +1,16 @@
 <script setup lang="ts">
 const props = withDefaults(
     defineProps<{
+      /** A CSS background. */
       backgroundOverride?: string
+      /** A CSS border. */
       borderOverride?: string
+      /** Currently without effect. */
       disabled?: boolean
     }>(),
     {
-      backgroundOverride: "var(--zyn-ov-brighter-200)",
-      borderOverride: "1px solid var(--zyn-ov-brighter-200)",
+      backgroundOverride: "var(--zyn-ov-brighter-100)",
+      borderOverride: "none",
       disabled: false
     }
 )

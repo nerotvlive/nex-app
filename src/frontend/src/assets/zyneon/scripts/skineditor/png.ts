@@ -1,5 +1,6 @@
 import {unzlibSync, zlibSync} from "fflate";
 
+/** An image as RGBA pixels. */
 export interface DecodedImage {
     width: number;
     height: number;
@@ -34,6 +35,11 @@ function chunk(type: string, data: Uint8Array): Uint8Array {
     return out;
 }
 
+/**
+ * Encodes RGBA pixels as PNG without any library.
+ *
+ * @returns the PNG file
+ */
 export function encodePng(rgba: Uint8ClampedArray | Uint8Array, width: number, height: number): Uint8Array {
     const header = new Uint8Array(13);
     const headerView = new DataView(header.buffer);
@@ -75,6 +81,11 @@ function paeth(a: number, b: number, c: number): number {
     return c;
 }
 
+/**
+ * Decodes a PNG file without any library.
+ *
+ * @throws Error for files that are no PNG or use features it doesn't support, like interlacing or 16 bit
+ */
 export function decodePng(bytes: Uint8Array): DecodedImage {
     for (let i = 0; i < 8; i++) {
         if (bytes[i] !== SIGNATURE[i]) throw new Error('Not a PNG file');
@@ -188,6 +199,10 @@ export function decodePng(bytes: Uint8Array): DecodedImage {
     return {width, height, data};
 }
 
+/**
+ * Decodes an image, with {@link decodePng} first and through the browser if that fails (other formats, unusual
+ * PNG files).
+ */
 export async function decodeImage(bytes: Uint8Array): Promise<DecodedImage> {
     try {
         return decodePng(bytes);

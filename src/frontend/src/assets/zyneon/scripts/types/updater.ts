@@ -1,5 +1,6 @@
 import { ref } from "vue";
 
+/** A release in `updater.json`: version number, type and the download URL of each package, keyed `type-arch`. */
 export interface VersionRelease {
     number: string;
     type: string;
@@ -23,6 +24,7 @@ export interface VersionRelease {
     [key: string]: unknown;
 }
 
+/** The `updater.json` of the NEX repository: the latest version of each channel and all versions. */
 export interface UpdaterData {
     channels?: string[];
     stable?: {
@@ -39,6 +41,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+/**
+ * @returns the latest release of a channel from `updater.json`, `null` if the data doesn't fit
+ */
 export function extractLatestVersion(
     raw: unknown,
     channel: "stable" | "unstable" = "stable"
@@ -73,6 +78,11 @@ export function extractLatestVersion(
 const UPDATER_URL =
     "https://zyneonapex.github.io/nex-repository/data/application/updater.json";
 
+/**
+ * Loads the latest release of a channel from the NEX repository.
+ *
+ * @returns reactive refs for the data, the latest release, loading and error, and `fetchUpdater` to (re)load
+ */
 export function useUpdater(channel: "stable" | "unstable" = "stable") {
     const rawData = ref<UpdaterData | null>(null);
     const latestVersion = ref<VersionRelease | null>(null);

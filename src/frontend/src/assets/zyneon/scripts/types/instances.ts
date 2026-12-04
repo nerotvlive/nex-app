@@ -1,5 +1,6 @@
 import {getLogger} from "../logger.ts";
 import {apiUrl} from "../api.ts";
+/** Image URLs of an instance. */
 export interface InstanceResource {
     background?: string;
     icon?: string;
@@ -7,6 +8,7 @@ export interface InstanceResource {
     thumbnail?: string;
 }
 
+/** The Minecraft version and the mod loader versions of an instance. */
 export interface InstanceVersions {
     fabric?: string;
     forge?: string;
@@ -15,6 +17,7 @@ export interface InstanceVersions {
     minecraft: string;
 }
 
+/** Technical data of an instance: id, where it comes from and is stored, and how it may be changed. */
 export interface InstanceMeta {
     description: string;
     download: string;
@@ -28,6 +31,7 @@ export interface InstanceMeta {
     forgeType?: string;
 }
 
+/** The shown data of an instance: name, authors, version and texts. */
 export interface InstanceInfo {
     author: string;
     authors: string[];
@@ -37,6 +41,7 @@ export interface InstanceInfo {
     version: string;
 }
 
+/** An instance as the zyndex lists it, `scheme` is the version of its format. */
 export interface InstanceWrapper {
     instance: {
         info: InstanceInfo;
@@ -47,6 +52,9 @@ export interface InstanceWrapper {
     scheme: string;
 }
 
+/**
+ * @returns the instances of the main zyndex, empty if they can't be loaded
+ */
 export async function fetchInstances(): Promise<InstanceWrapper[]> {
     try {
         const response = await fetch(apiUrl('/api/zyndex/main/instances'));

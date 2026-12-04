@@ -39,13 +39,16 @@ interface BridgeResult {
     capeId?: string | null;
 }
 
+/** What happens to the cape when a skin is applied: keep the current one, hide it or show another owned cape. */
 export type CapeChange = { mode: 'keep' } | { mode: 'hide' } | { mode: 'set', id: string };
 
+/** The result of applying a skin: the URL of the new skin and the cape that is shown now. */
 export interface AppliedSkin {
     skinUrl: string | null;
     capeId: string | null;
 }
 
+/** A cape of the player with its image. */
 export interface PlayerCape {
     id: string;
     alias: string | null;
@@ -54,6 +57,7 @@ export interface PlayerCape {
     bytes: Uint8Array;
 }
 
+/** A skin file of the library, `data` holds the file Base64 encoded (`null` for very large files). */
 export interface LibraryFile {
     name: string;
     path: string;
@@ -61,6 +65,7 @@ export interface LibraryFile {
     data: string | null;
 }
 
+/** A character folder of the library with its outfits. `displayName` is the stored name of account folders. */
 export interface LibraryFolder {
     name: string;
     path: string;
@@ -68,6 +73,7 @@ export interface LibraryFolder {
     outfits: LibraryFile[];
 }
 
+/** The current skin of a player loaded from Mojang, with the cape image if the player shows one. */
 export interface PlayerSkin {
     name: string;
     url: string;
@@ -83,6 +89,7 @@ interface PendingFileResult {
     error?: string;
 }
 
+/** A file the skin editor should open, `error` is set if it couldn't be read. */
 export interface PendingFile {
     name: string;
     path: string;
@@ -90,12 +97,14 @@ export interface PendingFile {
     error: string | null;
 }
 
+/** A skin file the user opened. */
 export interface OpenedFile {
     name: string;
     path: string | null;
     bytes: Uint8Array;
 }
 
+/** A saved skin file, `path` is `null` when it was downloaded in the browser. */
 export interface SavedFile {
     name: string;
     path: string | null;
@@ -132,10 +141,16 @@ function request(call: (requestId: string) => Promise<unknown> | undefined): Pro
     });
 }
 
+/**
+ * @returns `true` if the app provides file dialogs, otherwise the browser picker and downloads are used
+ */
 export function hasNativeFileAccess(): boolean {
     return typeof window.skinEditorOpenFile === 'function' && typeof window.skinEditorSaveFile === 'function';
 }
 
+/**
+ * @returns the bytes Base64 encoded, also for large arrays
+ */
 export function bytesToBase64(bytes: Uint8Array): string {
     let binary = '';
     const chunkSize = 0x8000;
@@ -145,6 +160,9 @@ export function bytesToBase64(bytes: Uint8Array): string {
     return btoa(binary);
 }
 
+/**
+ * @returns the bytes of a Base64 text
+ */
 export function base64ToBytes(base64: string): Uint8Array {
     const binary = atob(base64);
     const bytes = new Uint8Array(binary.length);
@@ -152,6 +170,11 @@ export function base64ToBytes(base64: string): Uint8Array {
     return bytes;
 }
 
+/**
+ * Lets the user pick a `.png` or `.nexskin` file, with the file dialog of the app or the browser picker.
+ *
+ * @returns the file, `null` if the user cancelled
+ */
 export async function openSkinFile(): Promise<OpenedFile | null> {
     if (window.skinEditorOpenFile) {
         const result = await request(id => window.skinEditorOpenFile!(id));
@@ -164,6 +187,12 @@ export async function openSkinFile(): Promise<OpenedFile | null> {
     return browserOpen();
 }
 
+/**
+ * Saves a skin file. With a known `path` and without `saveAs` it is overwritten directly (also library skins of the
+ * web version), otherwise the app shows a save dialog or the browser downloads the file.
+ *
+ * @returns the saved file, `null` if the user cancelled
+ */
 export async function saveSkinFile(fileName: string, bytes: Uint8Array, path: string | null, saveAs: boolean): Promise<SavedFile | null> {
     if (window.skinEditorSaveFile) {
         const result = await request(id => window.skinEditorSaveFile!(id, fileName, bytesToBase64(bytes), path, saveAs));
@@ -176,6 +205,10 @@ export async function saveSkinFile(fileName: string, bytes: Uint8Array, path: st
     return {name: fileName, path: null};
 }
 
+/**
+ * @returns the files the skin editor should open (from the command line, the library or the web library), each
+ * only once
+ */
 export async function takePendingFiles(): Promise<PendingFile[]> {
     if (!window.skinEditorPendingFiles) {
         if (!webPendingFiles.length) return [];
@@ -196,6 +229,7 @@ export async function takePendingFiles(): Promise<PendingFile[]> {
     }));
 }
 
+/** Opens the skin library folder in the file manager, only in the app. */
 export function openSkinFolder() {
     if (window.skinEditorOpenFolder) {
         void window.skinEditorOpenFolder();
@@ -265,39 +299,65 @@ async function libraryCall(call: (requestId: string) => Promise<unknown> | undef
     return result;
 }
 
+/**
+ * @returns the character folders and loose skins of the library: on the disk with the app, in the browser in the
+ * web version
+ */
 export async function listSkinLibrary(): Promise<{ characters: LibraryFolder[], loose: LibraryFile[] }> {
     if (!hasNativeSkinLibrary()) return hasWebSkinLibrary() ? listWebLibrary() : {characters: [], loose: []};
     const result = await libraryCall(id => window.skinLibraryList!(id));
     return {characters: result.characters ?? [], loose: result.loose ?? []};
 }
 
+/**
+ * Writes an outfit into a character folder of the library, creating the folder if needed.
+ *
+ * @param overwrite `true` to replace an outfit of the same name, otherwise a free name is used
+ * @returns the path of the outfit
+ */
 export async function writeLibraryOutfit(character: string, outfit: string, bytes: Uint8Array, overwrite: boolean = false): Promise<string> {
     if (!hasNativeSkinLibrary()) return writeWebOutfit(character, outfit, bytes, overwrite);
     const result = await libraryCall(id => window.skinLibraryWrite!(id, character, outfit, bytesToBase64(bytes), overwrite));
     return result.path!;
 }
 
+/**
+ * Creates a character folder with a free name in the library.
+ *
+ * @returns the name and path of the folder
+ */
 export async function createLibraryCharacter(name: string): Promise<{ name: string, path: string }> {
     if (!hasNativeSkinLibrary()) return createWebCharacter(name);
     const result = await libraryCall(id => window.skinLibraryCreateCharacter!(id, name));
     return {name: result.name!, path: result.path!};
 }
 
+/**
+ * Renames a character folder or an outfit of the library.
+ *
+ * @returns the new path
+ */
 export async function renameLibraryEntry(path: string, name: string): Promise<string> {
     if (!hasNativeSkinLibrary()) return renameWebEntry(path, name);
     const result = await libraryCall(id => window.skinLibraryRename!(id, path, name));
     return result.path!;
 }
 
+/** Deletes an outfit or a character folder with all its outfits. */
 export async function deleteLibraryEntry(path: string): Promise<void> {
     if (!hasNativeSkinLibrary()) return deleteWebEntry(path);
     await libraryCall(id => window.skinLibraryDelete!(id, path));
 }
 
+/** Opens a folder of the library in the file manager, only in the app. */
 export function openLibraryFolder(path: string) {
     if (window.skinLibraryOpenFolder) void window.skinLibraryOpenFolder(path);
 }
 
+/**
+ * Opens library skins in the skin editor: in its own window in the app, in the embedded editor of the skins page in
+ * the web version.
+ */
 export function openInSkinEditor(paths: string[]) {
     if (!paths.length) return;
     if (window.skinLibraryOpenInEditor) {
@@ -309,28 +369,49 @@ export function openInSkinEditor(paths: string[]) {
     else webEditorOpener?.();
 }
 
+/**
+ * Loads the current skin of a player through the app.
+ *
+ * @returns the skin, `null` if the player has none
+ */
 export async function fetchPlayerSkin(uuid: string): Promise<PlayerSkin | null> {
     const result = await libraryCall(id => window.skinLibraryPlayerSkin!(id, uuid));
     if (!result.data || !result.url) return null;
     return {name: result.name ?? '', url: result.url, model: result.model ?? 'classic', bytes: base64ToBytes(result.data), cape: result.cape ? base64ToBytes(result.cape) : null};
 }
 
+/**
+ * Loads the capes of a player through the app: all owned capes of the signed in account, otherwise only the visible
+ * one. Empty outside the app.
+ */
 export async function fetchPlayerCapes(uuid: string): Promise<PlayerCape[]> {
     if (!window.skinLibraryPlayerCapes) return [];
     const result = await libraryCall(id => window.skinLibraryPlayerCapes!(id, uuid));
     return (result.capes ?? []).map(cape => ({id: cape.id, alias: cape.alias, url: cape.url, active: cape.active, bytes: base64ToBytes(cape.data)}));
 }
 
+/** Stores the display name of a character folder, used for account folders named by profile id. */
 export async function writeCharacterName(folder: string, name: string): Promise<void> {
     if (!hasNativeSkinLibrary()) return hasWebSkinLibrary() ? writeWebCharacterName(folder, name) : undefined;
     if (!window.skinLibraryCharacterName) return;
     await libraryCall(id => window.skinLibraryCharacterName!(id, folder, name));
 }
 
+/**
+ * @returns `true` if skins can be applied to the account, only with the app
+ */
 export function canUploadSkin(): boolean {
     return typeof window.skinLibraryApplySkin === 'function';
 }
 
+/**
+ * Uploads a skin to the active account and changes its cape.
+ *
+ * @param png the finished skin texture
+ * @param model the arm model
+ * @param cape what happens to the cape
+ * @returns the new skin URL and the cape that is shown now
+ */
 export async function uploadPlayerSkin(png: Uint8Array, model: 'classic' | 'slim', cape: CapeChange): Promise<AppliedSkin> {
     if (!window.skinLibraryApplySkin) throw new Error('Skins can only be applied in the app');
     const result = await libraryCall(id => window.skinLibraryApplySkin!(id, bytesToBase64(png), model, cape.mode, cape.mode === 'set' ? cape.id : null));

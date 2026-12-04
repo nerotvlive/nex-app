@@ -5,7 +5,10 @@ import {useI18n} from "vue-i18n";
 import type {PointerInfo, SkinEditor} from "../../assets/zyneon/scripts/skineditor";
 import {type CameraPreset, type Hit3D, SkinRenderer3D} from "../../assets/zyneon/scripts/skineditor/renderer3d.ts";
 
-const props = defineProps<{ editor: SkinEditor }>();
+const props = defineProps<{
+  /** The editor whose state is shown and changed. */
+  editor: SkinEditor
+}>();
 const {t} = useI18n();
 
 const container = ref<HTMLDivElement | null>(null);

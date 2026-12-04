@@ -43,6 +43,10 @@ public class SkinEditorBridge {
     private static final Set<String> EXTENSIONS = Set.of("png", "nexskin");
     private static final long MAX_FILE_SIZE = 16L * 1024 * 1024;
     private static final String SESSION_SERVER = "https://sessionserver.mojang.com/session/minecraft/profile/";
+    private static final String PROFILE_LOOKUP = "https://api.mojang.com/users/profiles/minecraft/";
+    private static final Duration TEXTURE_CACHE = Duration.ofMinutes(10);
+    private static final Duration MISSING_CACHE = Duration.ofMinutes(1);
+    private static final Map<String, CachedTexture> textures = new java.util.concurrent.ConcurrentHashMap<>();
     private static final String CHARACTER_META = "character.json";
     private static final String PROFILE_SERVICE = "https://api.minecraftservices.com/minecraft/profile";
     private static volatile Supplier<String> accessTokenProvider = () -> null;
@@ -551,6 +555,45 @@ public class SkinEditorBridge {
         }
     }
 
+    private record CachedTexture(byte[] png, long expires) {
+    }
+
+    /**
+     * Loads the skin texture of a player for small previews like faces and heads. Results are cached for a few
+     * minutes, players without skin or unknown names for a minute. A skin applied through the app replaces the cached
+     * texture of its account right away.
+     *
+     * @param uuid     the profile id, preferred if given
+     * @param username the player name, looked up if no profile id is given
+     * @return the skin as PNG, {@code null} if the player or the skin can't be found
+     */
+    public static byte[] playerTexture(String uuid, String username) {
+        String id = uuid == null ? null : uuid.replace("-", "").toLowerCase(Locale.ROOT);
+        if (id != null && !id.matches("[0-9a-f]{32}")) id = null;
+        String name = username == null ? null : username.trim();
+        if (id == null && (name == null || !name.matches("[A-Za-z0-9_]{1,16}"))) return null;
+        String key = id != null ? id : "name:" + name.toLowerCase(Locale.ROOT);
+        CachedTexture cached = textures.get(key);
+        if (cached != null && cached.expires() > System.currentTimeMillis()) return cached.png();
+        byte[] png = null;
+        try {
+            if (id == null) {
+                Map<?, ?> profile = Json.mapper().readValue(new String(download(PROFILE_LOOKUP + name), StandardCharsets.UTF_8), Map.class);
+                id = profile.get("id") instanceof String found ? found : null;
+            }
+            if (id != null) {
+                Map<String, Object> skin = fetchPlayerSkin(id);
+                if (skin.get("data") instanceof String data) png = Base64.getDecoder().decode(data);
+            }
+        } catch (Exception e) {
+            LOGGER.debug("No skin texture for {}: {}", key, e.getMessage());
+        }
+        long expires = System.currentTimeMillis() + (png != null ? TEXTURE_CACHE : MISSING_CACHE).toMillis();
+        if (textures.size() > 512) textures.clear();
+        textures.put(key, new CachedTexture(png, expires));
+        return png;
+    }
+
     /**
      * Loads the current skin and cape of a player from the Mojang session server.
      *
@@ -637,6 +680,10 @@ public class SkinEditorBridge {
             body.write(png);
             body.write(("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
             Map<?, ?> profile = profileRequest(accessToken, "/skins", "POST", HttpRequest.BodyPublishers.ofByteArray(body.toByteArray()), "multipart/form-data; boundary=" + boundary);
+            if (profile.get("id") instanceof String id && id.matches("[0-9a-fA-F]{32}")) {
+                textures.put(id.toLowerCase(Locale.ROOT), new CachedTexture(png, System.currentTimeMillis() + TEXTURE_CACHE.toMillis()));
+                if (profile.get("name") instanceof String name) textures.remove("name:" + name.toLowerCase(Locale.ROOT));
+            }
             if ("hide".equals(capeMode)) {
                 profile = profileRequest(accessToken, "/capes/active", "DELETE", HttpRequest.BodyPublishers.noBody(), null);
             } else if ("set".equals(capeMode) && capeId != null && !capeId.isBlank()) {

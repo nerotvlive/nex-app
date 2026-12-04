@@ -2,12 +2,17 @@ import type {BlendMode} from "./types.ts";
 import type {LayerNode, PixelLayer, SkinDocument} from "./document.ts";
 import {destTable, type SkinLayout} from "./layout.ts";
 
+/** A visible layer with its resulting opacity, after resolving groups. */
 export interface FlatLayer {
     layer: PixelLayer;
     opacity: number;
     clipped: boolean;
 }
 
+/**
+ * Lists the visible layers of a layer tree from bottom to top, groups resolved and their opacity multiplied in.
+ * Clipped layers whose base layer is hidden are left out.
+ */
 export function flattenVisible(nodes: LayerNode[], opacity: number = 1, out: FlatLayer[] = []): FlatLayer[] {
     let baseVisible = false;
     for (let i = nodes.length - 1; i >= 0; i--) {
@@ -55,6 +60,11 @@ function blendChannel(mode: BlendMode, backdrop: number, source: number): number
     }
 }
 
+/**
+ * Blends a layer onto an accumulated image (straight colours, floats from 0 to 1) with its blend mode.
+ *
+ * @param mask an optional alpha mask (for clipped layers)
+ */
 export function blendLayerInto(accumulator: Float32Array, layer: PixelLayer, opacity: number, layout: SkinLayout, mask: Float32Array | null = null) {
     const src = layer.pixels;
     const dest = destTable(layout, layer.target);
@@ -83,6 +93,13 @@ export function blendLayerInto(accumulator: Float32Array, layer: PixelLayer, opa
     }
 }
 
+/**
+ * Renders the visible layers of a document into one texture.
+ *
+ * @param out a buffer to reuse
+ * @param layers the result of {@link flattenVisible}, if already known
+ * @returns the texture as RGBA
+ */
 export function compositeDocument(doc: SkinDocument, layout: SkinLayout, out?: Uint8ClampedArray, layers?: FlatLayer[]): Uint8ClampedArray {
     const count = layout.width * layout.height;
     const result = out && out.length === count * 4 ? out : new Uint8ClampedArray(count * 4);
@@ -100,6 +117,9 @@ export function compositeDocument(doc: SkinDocument, layout: SkinLayout, out?: U
     return result;
 }
 
+/**
+ * @returns the pixels of one layer placed on the texture, without blending
+ */
 export function renderLayerToAtlas(layer: PixelLayer, layout: SkinLayout, out?: Uint8ClampedArray): Uint8ClampedArray {
     const count = layout.width * layout.height;
     const result = out && out.length === count * 4 ? out : new Uint8ClampedArray(count * 4);
@@ -115,10 +135,12 @@ export function renderLayerToAtlas(layer: PixelLayer, layout: SkinLayout, out?: 
     return result;
 }
 
+/** Problems of a finished texture that Minecraft shows differently than the editor. */
 export interface CompositeWarnings {
     transparentBasePixels: number;
 }
 
+/** Checks a finished texture for transparent pixels on the base layer, which Minecraft doesn't show transparent. */
 export function analyzeComposite(composite: Uint8ClampedArray, layout: SkinLayout): CompositeWarnings {
     let transparentBasePixels = 0;
     const count = layout.width * layout.height;

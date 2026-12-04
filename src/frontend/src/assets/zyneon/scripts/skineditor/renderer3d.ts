@@ -28,12 +28,14 @@ import {PART_IDS, type LayerTarget, type PartId, type Vec3} from "./types.ts";
 import {type BoxDef, buildFaces, inflatedFacePoint, type SkinLayout} from "./layout.ts";
 import type {BackAccessory, HiddenPartMode, Pose} from "./editor.ts";
 
+/** An RGBA image used as texture, for example a cape. */
 export interface TextureImage {
     width: number;
     height: number;
     data: Uint8ClampedArray;
 }
 
+/** The texture pixel under the mouse in the 3D view. */
 export interface Hit3D {
     x: number;
     y: number;
@@ -42,12 +44,14 @@ export interface Hit3D {
     faceIndex: number;
 }
 
+/** Which parts the 3D view shows and how hidden parts are drawn. */
 export interface PartViewState {
     selected: PartId[];
     overlay: Record<PartId, boolean>;
     mode: HiddenPartMode;
 }
 
+/** The fixed camera positions of the 3D view. */
 export type CameraPreset = 'front' | 'back' | 'left' | 'right' | 'top' | 'iso';
 
 const FACE_SHADE: Record<string, number> = {top: 1, bottom: 0.55, front: 0.86, back: 0.86, right: 0.72, left: 0.72};
@@ -56,6 +60,10 @@ const TARGET_Y = 16;
 const TURNTABLE_POLAR = Math.PI / 2 - 0.18;
 const TURNTABLE_AZIMUTH = 0.6;
 
+/**
+ * The 3D view of the skin editor and the skin library (three.js): the player model with pose, cape or elytra,
+ * shading, hover and picking of texture pixels.
+ */
 export class SkinRenderer3D {
 
     readonly canvas: HTMLCanvasElement;

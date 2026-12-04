@@ -5,7 +5,12 @@ import type {SkinEditor, ViewMode} from "../../assets/zyneon/scripts/skineditor"
 import SkinEditorMenuBar from "./SkinEditorMenuBar.vue";
 import {WindowControls, ZyneonSettings} from "../../assets/zyneon/scripts";
 
-const props = withDefaults(defineProps<{ editor: SkinEditor, back?: boolean }>(), {back: false});
+const props = withDefaults(defineProps<{
+  /** The editor whose state is shown and changed. */
+  editor: SkinEditor
+  /** Shows a button that emits `back`, used when the editor is embedded in the skin library. */
+  back?: boolean
+}>(), {back: false});
 const emit = defineEmits<{
   (event: 'back'): void,
   (event: 'new'): void,

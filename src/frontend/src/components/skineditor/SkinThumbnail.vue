@@ -3,7 +3,10 @@ import {ref, watch} from "vue";
 import type {SkinModel, SkinOutfit} from "../../assets/zyneon/scripts/skineditor";
 import {outfitThumbnail} from "../../assets/zyneon/scripts/skineditor";
 
-const props = defineProps<{ outfit: SkinOutfit | null }>();
+const props = defineProps<{
+  /** The outfit to show, `null` shows nothing. */
+  outfit: SkinOutfit | null
+}>();
 const emit = defineEmits<{ (event: 'model', model: SkinModel): void }>();
 
 const url = ref<string | null>(null);

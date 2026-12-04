@@ -4,7 +4,10 @@ import {usePanelState} from "./panelState.ts";
 import {PART_IDS, type PartId} from "../../assets/zyneon/scripts/skineditor";
 import type {HiddenPartMode, SkinEditor} from "../../assets/zyneon/scripts/skineditor";
 
-const props = defineProps<{ editor: SkinEditor }>();
+const props = defineProps<{
+  /** The editor whose state is shown and changed. */
+  editor: SkinEditor
+}>();
 const {t} = useI18n();
 const collapsed = usePanelState('parts');
 

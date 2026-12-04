@@ -6,7 +6,10 @@ import type {SkinEditor} from "../../assets/zyneon/scripts/skineditor";
 import {alphaOf, fromHex, hsvToPacked, hsvToRgb, type Hsv, packedToHsv, toCss, toHex} from "../../assets/zyneon/scripts/skineditor";
 import type {PackedColor} from "../../assets/zyneon/scripts/skineditor";
 
-const props = defineProps<{ editor: SkinEditor }>();
+const props = defineProps<{
+  /** The editor whose state is shown and changed. */
+  editor: SkinEditor
+}>();
 const {t} = useI18n();
 const collapsed = usePanelState('colors');
 

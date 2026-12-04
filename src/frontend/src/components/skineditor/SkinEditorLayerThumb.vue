@@ -4,7 +4,14 @@ import type {PixelLayer} from "../../assets/zyneon/scripts/skineditor";
 import type {SkinLayout} from "../../assets/zyneon/scripts/skineditor";
 import {renderLayerToAtlas} from "../../assets/zyneon/scripts/skineditor";
 
-const props = defineProps<{ layer: PixelLayer, layout: SkinLayout, version: number }>();
+const props = defineProps<{
+  /** The layer to show. */
+  layer: PixelLayer
+  /** The layout of the document. */
+  layout: SkinLayout
+  /** Changes whenever the pixels changed, so the thumbnail is drawn again. */
+  version: number
+}>();
 const canvas = ref<HTMLCanvasElement | null>(null);
 let timer: number | null = null;
 

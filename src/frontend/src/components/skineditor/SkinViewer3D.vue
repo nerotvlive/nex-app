@@ -6,7 +6,20 @@ import type {BackAccessory, Pose, SkinModel, SkinPreview, SkinSource} from "../.
 import {getLayout, loadCapeImage, loadSkinPreview} from "../../assets/zyneon/scripts/skineditor";
 import {SkinRenderer3D, type TextureImage} from "../../assets/zyneon/scripts/skineditor/renderer3d.ts";
 
-const props = withDefaults(defineProps<{ source: SkinSource | null, model?: SkinModel, pose?: Pose, cape?: SkinSource | null, back?: BackAccessory, controls?: boolean }>(), {pose: 'idle', cape: null, controls: true});
+const props = withDefaults(defineProps<{
+  /** The skin to show, `null` for none. */
+  source: SkinSource | null
+  /** The arm model, the one of the skin if omitted. */
+  model?: SkinModel
+  /** The pose of the player model, the user can change it with `controls`. */
+  pose?: Pose
+  /** A cape texture to show. */
+  cape?: SkinSource | null
+  /** What the player wears on its back, a cape if omitted and `cape` is set. */
+  back?: BackAccessory
+  /** Shows the buttons for pose, back accessory and arm model. */
+  controls?: boolean
+}>(), {pose: 'idle', cape: null, controls: true});
 const emit = defineEmits<{ (event: 'error', error: unknown): void }>();
 const {t} = useI18n();
 

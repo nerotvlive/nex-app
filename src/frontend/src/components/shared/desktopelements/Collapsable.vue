@@ -3,9 +3,13 @@ import '../../../assets/zyneon/css/components/desktop-element-collapsable.css';
 
 const props = withDefaults(
     defineProps<{
+      /** A CSS background. */
       backgroundOverride?: string
+      /** A CSS border. */
       borderOverride?: string
+      /** Shows the collapsable as disabled. */
       disabled?: boolean,
+      /** Starts expanded. */
       active?: boolean
     }>(),
     {

@@ -5,7 +5,10 @@ import type {AdjustmentKind, AdjustScope, SkinEditor} from "../../assets/zyneon/
 import {hasNativeFileAccess, hasParameters, openSkinFolder} from "../../assets/zyneon/scripts/skineditor";
 import {WindowControls, ZyneonSettings} from "../../assets/zyneon/scripts";
 
-const props = defineProps<{ editor: SkinEditor }>();
+const props = defineProps<{
+  /** The editor whose state is shown and changed. */
+  editor: SkinEditor
+}>();
 const emit = defineEmits<{
   (event: 'new'): void,
   (event: 'open'): void,

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 defineProps<{
+  /** The CSS background colour. */
   background: string
 }>()
 </script>

@@ -112,6 +112,10 @@ function startPage(router: ReturnType<typeof createRouter>): string {
     return router.resolve(page).name === 'Error: 404' ? DEFAULT_START_PAGE : page;
 }
 
+/**
+ * Creates the router of the main window. It keeps the query parameters of the window when navigating, and the start
+ * page sends the user to the intro until the setup is finished, afterwards to the chosen start page.
+ */
 export function createPrimaryRouter() {
     const router = createRouter({
         history: createWebHistory(),

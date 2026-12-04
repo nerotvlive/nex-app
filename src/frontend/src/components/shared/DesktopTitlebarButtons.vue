@@ -6,6 +6,7 @@ import {ZyneonSettings} from "../../assets/zyneon/scripts";
 
 const props = withDefaults(
     defineProps<{
+      /** Meant to hide the window instead of closing it, currently without effect. */
       hideInsteadClose?: boolean
     }>(),
     {

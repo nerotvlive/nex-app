@@ -1,5 +1,6 @@
 import type {DocumentSnapshot, PixelLayer, SkinDocument} from "./document.ts";
 
+/** An undoable change. `bytes` estimates its memory use. */
 export interface HistoryEntry {
     label: string;
     bytes?: number;
@@ -7,6 +8,7 @@ export interface HistoryEntry {
     redo(): void;
 }
 
+/** The undo and redo stacks of a document. Drops the oldest entries above 500 entries or 32 MB by default. */
 export class History {
 
     private undoStack: HistoryEntry[] = [];
@@ -73,6 +75,7 @@ export class History {
     }
 }
 
+/** Records the pixel changes of one stroke on one layer, so the stroke can be undone as one step. */
 export class PixelStroke {
 
     readonly layer: PixelLayer;
@@ -165,6 +168,9 @@ function snapshotBytes(snapshot: DocumentSnapshot): number {
     return bytes;
 }
 
+/**
+ * @returns a history entry that switches the document between two snapshots of its layer tree
+ */
 export function snapshotEntry(label: string, doc: SkinDocument, before: DocumentSnapshot, after: DocumentSnapshot, onChange: () => void): HistoryEntry {
     return {
         label,

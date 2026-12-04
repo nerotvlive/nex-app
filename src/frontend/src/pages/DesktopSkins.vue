@@ -17,6 +17,7 @@ import {
   WindowControls
 } from "../assets/zyneon/scripts";
 import AccountManagerCard from "../components/shared/desktopelements/AccountManagerCard.vue";
+import SkinFace from "../components/shared/desktopelements/SkinFace.vue";
 const isApp = getApiStatus().version.build !== "web-static"
 const { t } = useI18n();
 const view = ref("library");
@@ -47,7 +48,7 @@ const bundledSkins: string[] = [
 ];
 
 
-const defaultSkin = "/assets/zyneon/img/skins/Steve (Classic).nexskin";
+const defaultSkin = "/assets/zyneon/img/skins/Mark Mann (Classic).nexskin";
 const characters = ref<SkinCharacter[]>([]);
 const selectedCharacterId = ref<string | null>(null);
 const selectedOutfitId = ref<string | null>(null);
@@ -404,7 +405,7 @@ if(paramsView) {
         <div v-if="capes.length" class="skins-capes overflow-hidden overflow-y-auto min-h-40" @mousedown.stop>
           <span class="skins-capes-title">{{ t("pages.skins.capes.title") }}</span>
           <div class="skins-capes-grid">
-            <button class="skins-cape" :class="{'active': !selectedCapeId}" :title="t('pages.skins.capes.none')" @click="selectCape(null)"><i class="bi bi-x-lg"></i></button>
+            <button class="skins-cape no-cape" :class="{'active': !selectedCapeId}" :title="t('pages.skins.capes.none')" @click="selectCape(null)"><i class="bi bi-x-lg"></i></button>
             <button v-for="cape in capes" :key="cape.id" class="skins-cape" :class="{'active': cape.id === selectedCapeId}" :title="capeName(cape)" @click="selectCape(cape.id)">
               <img v-if="capeImages[cape.id]" :src="capeImages[cape.id]" alt="" draggable="false">
             </button>
@@ -428,7 +429,8 @@ if(paramsView) {
               </a>
             </div>
             <button v-if="isApp" class="zyn-btn darker compact w-full" @click="showAccountCard = true">
-              <i class="bi bi-person-circle"></i>
+              <SkinFace v-if="account" :size=24 :uuid="account.uuid" class="zyn-br-xs"/>
+              <i v-else class="bi bi-person-circle"></i>
               <span v-if="account" class="grow">{{ account.name }}</span>
               <span v-else class="grow">{{ t("pages.library.menu.login") }}</span>
             </button>
@@ -555,7 +557,7 @@ if(paramsView) {
   overflow: hidden;
   border-radius: var(--zyn-br-sm);
   opacity: 0.5;
-  border: 1px solid var(--zyn-ov-brighter-200);
+  border: 1px solid transparent;
   color: var(--zyn-foreground);
   cursor: pointer;
   transition: var(--zyn-transition);
@@ -570,6 +572,10 @@ if(paramsView) {
   &:hover {
     opacity: 1;
     background: var(--zyn-ov-brighter-100);
+  }
+
+  &.no-cape {
+    border-color: var(--zyn-ov-brighter-300);
   }
 
   &.active {
@@ -667,7 +673,6 @@ if(paramsView) {
   padding: 0.6rem;
   border-radius: var(--zyn-br-md);
   background: var(--zyn-ov-brighter-100);
-  border: 1px solid var(--zyn-ov-brighter-200);
   cursor: pointer;
   transition: var(--zyn-transition);
 
@@ -788,7 +793,6 @@ if(paramsView) {
     padding: 0.4rem;
     border-radius: var(--zyn-br-md);
     background: var(--zyn-ov-brighter-100);
-    border: 1px dashed var(--zyn-ov-brighter-300);
     font-size: 0.75rem;
     text-align: center;
     color: var(--zyn-foreground);

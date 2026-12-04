@@ -22,7 +22,10 @@ import SkinEditorAutoShadeDialog from "./SkinEditorAutoShadeDialog.vue";
 import SkinEditorPalette from "./SkinEditorPalette.vue";
 import ModalDialog from "../shared/desktopelements/ModalDialog.vue";
 
-withDefaults(defineProps<{ back?: boolean }>(), {back: false});
+withDefaults(defineProps<{
+  /** Shows a back button in the top bar and emits `back`, used when the editor is embedded in the skin library. */
+  back?: boolean
+}>(), {back: false});
 const emit = defineEmits<{ (event: 'back'): void }>();
 
 const {t} = useI18n();

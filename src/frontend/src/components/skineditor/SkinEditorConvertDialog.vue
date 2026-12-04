@@ -5,7 +5,10 @@ import type {SkinEditor} from "../../assets/zyneon/scripts/skineditor";
 import type {SkinFormat, SkinModel} from "../../assets/zyneon/scripts/skineditor";
 import ModalDialog from "../shared/desktopelements/ModalDialog.vue";
 
-const props = defineProps<{ editor: SkinEditor }>();
+const props = defineProps<{
+  /** The editor whose state is shown and changed. */
+  editor: SkinEditor
+}>();
 const emit = defineEmits<{ (event: 'close'): void }>();
 const {t} = useI18n();
 

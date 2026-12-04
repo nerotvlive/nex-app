@@ -12,8 +12,10 @@ import {
   useAuthenticationStatus
 } from "../../../assets/zyneon/scripts";
 import Card from "./Card.vue";
+import SkinFace from "./SkinFace.vue";
 
 const props = withDefaults(defineProps<{
+  /** Shows only the account list and buttons, without heading and description. */
   compact?: boolean
 }>(), {
   compact: false
@@ -97,13 +99,12 @@ onMounted(async () => {
             {{ t('pages.tools.accounts.empty') }}
           </div>
           <div v-for="account in accounts" :key="account.uuid" class="account-row zyn-br-sm flex items-center gap-2 px-2 py-1" :class="{active: account.active, selectable: !account.active}" @click="selectAccount(account)">
-            <i class="bi text-lg mx-1" :class="account.active ? 'bi-person-check-fill' : 'bi-person'"/>
+            <SkinFace :uuid="account.uuid" :size="40" shadow/>
             <div class="flex flex-col min-w-0 flex-1">
               <span class="truncate text-white">{{ account.username }}</span>
               <span class="truncate text-xs opacity-50">{{ account.uuid }}</span>
             </div>
-            <span v-if="account.loginRequired" class="badge zyn-br-sm text-xs px-1.5 py-0.5"
-                  :title="t('pages.tools.accounts.expired-hint')">
+            <span v-if="account.loginRequired" class="badge zyn-br-sm text-xs px-1.5 py-0.5" :title="t('pages.tools.accounts.expired-hint')">
             {{ t('pages.tools.accounts.expired') }}
           </span>
             <span v-if="account.active" class="text-xs opacity-75">{{ t('pages.tools.accounts.active') }}</span>

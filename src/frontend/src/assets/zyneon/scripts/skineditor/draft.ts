@@ -2,12 +2,14 @@ const DATABASE = 'nexapp-skineditor';
 const STORE = 'drafts';
 const KEY = 'current';
 
+/** An open editor tab in a draft. */
 export interface DraftTab {
     name: string;
     path: string | null;
     bytes: Uint8Array;
 }
 
+/** The open tabs of the skin editor, saved regularly so unsaved work survives a crash. */
 export interface Draft {
     savedAt: number;
     tabs: DraftTab[];
@@ -40,6 +42,7 @@ async function run<T>(mode: IDBTransactionMode, action: (store: IDBObjectStore) 
     }
 }
 
+/** Saves the draft in IndexedDB, errors are ignored. */
 export async function saveDraft(draft: Draft): Promise<void> {
     try {
         await run('readwrite', store => store.put(draft, KEY));
@@ -48,6 +51,9 @@ export async function saveDraft(draft: Draft): Promise<void> {
     }
 }
 
+/**
+ * @returns the saved draft, `null` if there is none or it can't be read
+ */
 export async function loadDraft(): Promise<Draft | null> {
     try {
         const draft = await run<unknown>('readonly', store => store.get(KEY)) as Partial<Draft> & Partial<DraftTab> | undefined;
@@ -59,6 +65,7 @@ export async function loadDraft(): Promise<Draft | null> {
     }
 }
 
+/** Deletes the saved draft. */
 export async function clearDraft(): Promise<void> {
     try {
         await run('readwrite', store => store.delete(KEY));

@@ -1,3 +1,4 @@
+/** The kinds of projects the search knows. */
 export type ProjectType =
     | 'mod'
     | 'modpack'
@@ -6,6 +7,7 @@ export type ProjectType =
     | 'datapack'
     | 'plugin';
 
+/** A category projects can be filtered by. */
 export interface CategoryTag {
     icon: string;
     name: string;
@@ -13,12 +15,14 @@ export interface CategoryTag {
     header: string;
 }
 
+/** A mod loader projects can be filtered by. */
 export interface LoaderTag {
     name: string;
     icon: string;
     supported_project_types: string[];
 }
 
+/** A Minecraft version projects can be filtered by. */
 export interface GameVersion {
     version: string;
     version_type: 'release' | 'snapshot' | 'alpha' | 'beta';
@@ -26,6 +30,7 @@ export interface GameVersion {
     major: boolean;
 }
 
+/** A project in the search results, in the form of the Modrinth API. */
 export interface SearchResultItem {
     project_id: string;
     project_type: ProjectType;
@@ -44,6 +49,7 @@ export interface SearchResultItem {
     license: string;
 }
 
+/** The paging information of a CurseForge answer. */
 export interface CurseforgePagination {
     index: number;
     pageSize: number;
@@ -51,6 +57,7 @@ export interface CurseforgePagination {
     totalCount: number;
 }
 
+/** An answer of a search, with the fields of Modrinth (`hits`, `offset`) and CurseForge (`data`, `index`). */
 export interface SearchResponse {
     hits: SearchResultItem[];
     data: SearchResultItem[];

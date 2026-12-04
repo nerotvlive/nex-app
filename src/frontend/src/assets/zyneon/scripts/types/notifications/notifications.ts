@@ -7,6 +7,7 @@ import {apiUrl} from "../../api.ts";
 
 const t = i18n.global.t;
 
+/** A notification. Notifications with an id ending in `-undismissable` are made by the frontend itself. */
 export interface NotificationItem {
     header: string;
     text: string;
@@ -21,6 +22,7 @@ export interface NotificationItem {
     count?: number;
 }
 
+/** All notifications by category, `scheme` is `dummy` while the backend can't be reached. */
 export interface NotificationData {
     announcements: NotificationItem[];
     news: NotificationItem[];
@@ -53,7 +55,9 @@ declare global {
     }
 }
 
+/** How often the notifications are loaded from the server, in milliseconds. */
 export const NOTIFICATION_REFRESH_INTERVAL = 3 * 60 * 1000;
+/** How soon loading is tried again while the backend can't be reached, in milliseconds. */
 export const NOTIFICATION_RETRY_INTERVAL = 60 * 1000;
 
 const applicationStatus = await getApplicationStatus();
@@ -143,6 +147,9 @@ export async function refreshNotificationData(): Promise<NotificationData> {
     return notificationData.value;
 }
 
+/**
+ * @returns the current notifications, loaded first if they weren't yet
+ */
 export async function getNotificationData(): Promise<NotificationData> {
     if (notificationData.value.scheme === "dummy" && refreshTimer === undefined) {
         return refreshNotificationData();
@@ -150,6 +157,9 @@ export async function getNotificationData(): Promise<NotificationData> {
     return notificationData.value;
 }
 
+/**
+ * @returns the shared reactive notifications
+ */
 export function useNotificationData() {
     return notificationData;
 }
@@ -187,8 +197,10 @@ async function fetchNotificationData(fromServer: boolean): Promise<NotificationD
     return notificationData_;
 }
 
+/** The categories of notifications. */
 export type NotificationCategoryKey = "errors" | "warnings" | "announcements" | "news";
 
+/** The categories in display order. */
 export const notificationCategories: NotificationCategoryKey[] = ["errors", "warnings", "announcements", "news"];
 
 const DISMISSED_STORAGE_KEY = "zyn:dismissed-notifications";
@@ -211,14 +223,23 @@ function saveIds(key: string, ids: Set<string>): void {
     }
 }
 
+/** The ids of dismissed notifications, kept in localStorage. */
 export const dismissedNotificationIds = ref<Set<string>>(loadIds(DISMISSED_STORAGE_KEY));
+/** The keys of notifications the user has seen, kept in localStorage. */
 export const seenNotificationIds = ref<Set<string>>(loadIds(SEEN_STORAGE_KEY));
+/**
+ * The keys of notifications that are new since the panel was opened, highlighted until {@link clearFreshNotifications}.
+ */
 export const freshNotificationIds = ref<Set<string>>(new Set());
 
+/**
+ * @returns a key for a notification, its id or header and time if it has none
+ */
 export function notificationKey(item: NotificationItem): string {
     return item.id || `${item.header}|${item.timestamp}`;
 }
 
+/** Hides a dismissable notification for good. */
 export function dismissNotification(item: NotificationItem): void {
     if (!item.dismissable || !item.id) return;
     const next = new Set(dismissedNotificationIds.value);
@@ -227,6 +248,9 @@ export function dismissNotification(item: NotificationItem): void {
     saveIds(DISMISSED_STORAGE_KEY, next);
 }
 
+/**
+ * @returns the notifications without dismissed ones and without duplicates of the same id (the last one wins)
+ */
 export function visibleNotifications(items: NotificationItem[] = []): NotificationItem[] {
     const deduped: NotificationItem[] = [];
     for (const item of items) {
@@ -239,6 +263,7 @@ export function visibleNotifications(items: NotificationItem[] = []): Notificati
     return deduped.filter((item) => !(item.dismissable && item.id && dismissedNotificationIds.value.has(item.id)));
 }
 
+/** Marks all visible notifications as seen, those not seen before become fresh. */
 export function markNotificationsSeen(data: NotificationData): void {
     const next = new Set(notificationCategories.flatMap((key) => visibleNotifications(data[key]).map(notificationKey)));
     const fresh = [...next].filter((key) => !seenNotificationIds.value.has(key) && !freshNotificationIds.value.has(key));
@@ -248,14 +273,21 @@ export function markNotificationsSeen(data: NotificationData): void {
     saveIds(SEEN_STORAGE_KEY, next);
 }
 
+/** Removes the highlight of all fresh notifications. */
 export function clearFreshNotifications(): void {
     if (freshNotificationIds.value.size) freshNotificationIds.value = new Set();
 }
 
+/**
+ * @returns `true` if one of the notifications is fresh
+ */
 export function hasFreshNotifications(items: NotificationItem[]): boolean {
     return items.some((item) => freshNotificationIds.value.has(notificationKey(item)));
 }
 
+/**
+ * @returns the first category with a notification the user hasn't seen, `null` if all are seen
+ */
 export function unseenNotificationCategory(data: NotificationData): NotificationCategoryKey | null {
     return notificationCategories.find((key) => visibleNotifications(data[key]).some((item) => !seenNotificationIds.value.has(notificationKey(item)))) ?? null;
 }

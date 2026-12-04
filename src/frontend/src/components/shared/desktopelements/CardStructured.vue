@@ -4,16 +4,22 @@ import SpacerHorizontal from "./SpacerHorizontal.vue";
 
 const props = withDefaults(
     defineProps<{
+      /** A CSS background. */
       backgroundOverride?: string
+      /** A CSS border. */
       borderOverride?: string
+      /** Passed on to `Card`. */
       disabled?: boolean
+      /** A CSS padding for header, content and footer, overridden by `paddingX` and `paddingY`. */
       cardPadding?: string
+      /** The horizontal padding of header, content and footer. */
       paddingX?: string
+      /** The vertical padding of header, content and footer. */
       paddingY?: string
     }>(),
     {
-      backgroundOverride: "var(--zyn-ov-brighter-200)",
-      borderOverride: "1px solid var(--zyn-ov-brighter-200)",
+      backgroundOverride: "var(--zyn-ov-brighter-100)",
+      borderOverride: "none",
       disabled: false,
       cardPadding: "",
       paddingX: "0.667rem",

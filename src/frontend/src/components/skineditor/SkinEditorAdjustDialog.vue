@@ -5,7 +5,16 @@ import type {Adjustment, AdjustmentKind, AdjustScope, PackedColor, SkinEditor} f
 import {defaultAdjustment, toCss} from "../../assets/zyneon/scripts/skineditor";
 import ModalDialog from "../shared/desktopelements/ModalDialog.vue";
 
-const props = defineProps<{ editor: SkinEditor, kind: AdjustmentKind, scope: AdjustScope, colors: PackedColor[] | null }>();
+const props = defineProps<{
+  /** The editor whose state is shown and changed. */
+  editor: SkinEditor
+  /** The adjustment to set up. */
+  kind: AdjustmentKind
+  /** Whether the active layer or the whole image is changed. */
+  scope: AdjustScope
+  /** Limits the adjustment to these colours, `null` for all. */
+  colors: PackedColor[] | null
+}>();
 const emit = defineEmits<{ (event: 'close'): void }>();
 const {t} = useI18n();
 

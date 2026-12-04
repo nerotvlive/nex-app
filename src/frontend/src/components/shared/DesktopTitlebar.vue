@@ -5,7 +5,9 @@
 
   withDefaults(
       defineProps<{
+        /** The text shown in the title bar. */
         title?: string
+        /** Passed on to `DesktopTitlebarButtons`. */
         hideInsteadClose?: boolean
       }>(),
       {

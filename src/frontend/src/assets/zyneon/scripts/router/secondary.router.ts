@@ -81,6 +81,7 @@ const routes: Array<RouteRecordRaw> = [
     }
 ]
 
+/** Creates the router of secondary windows, for example the skin editor window. */
 export function createSecondaryRouter() {
     const router = createRouter({
         history: createWebHistory(),

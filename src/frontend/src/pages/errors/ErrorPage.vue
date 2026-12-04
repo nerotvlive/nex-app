@@ -37,9 +37,13 @@ if(urlParams.get('errmessage')) {
 }
 
 const props = withDefaults(defineProps<{
+  /** Shows a button back to the start page. */
   showHomeButton?: boolean
+  /** Shows a button that reloads the page. */
   showRetryButton?: boolean
+  /** The CSS background of the error code, usually a gradient. */
   accentColor?: string
+  /** Lets a click on the icon start the small hidden game. */
   allowGame?: boolean
 }>(), {
   showHomeButton: false,

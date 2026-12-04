@@ -348,7 +348,6 @@ body {
     border-radius: var(--zyn-br-md);
     backdrop-filter: blur(var(--zyn-glass-blur));
     background: var(--zyn-surface);
-    border: 1px solid var(--zyn-surface-border);
     box-shadow: var(--zyn-surface-shadow);
     display: flex;
     flex-direction: column;

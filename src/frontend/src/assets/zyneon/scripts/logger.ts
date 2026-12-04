@@ -13,6 +13,7 @@ export interface LogEntry {
     stackTrace: string | null
 }
 
+/** Receives every log entry of the frontend and every warning or error the backend pushes. */
 export type LogListener = (entry: LogEntry) => void;
 
 declare global {

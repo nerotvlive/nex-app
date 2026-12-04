@@ -50,6 +50,7 @@ const routes: Array<RouteRecordRaw> = [
     }
 ]
 
+/** Creates the router of the web version with the pages that are available there. */
 export function createWebRouter() {
     const router = createRouter({
         history: createWebHistory(),

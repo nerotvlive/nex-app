@@ -1,5 +1,9 @@
 import { onMounted, onUnmounted } from 'vue'
 
+/**
+ * Lets a gamepad move the focus between focusable elements and press them. Call it in the setup of a component, it
+ * listens while the component is mounted.
+ */
 export function useGlobalGamepadNavigation() {
     let animationFrameId: number
     let gamepadIndex: number | null = null

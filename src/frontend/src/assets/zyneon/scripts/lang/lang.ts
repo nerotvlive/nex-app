@@ -1,6 +1,10 @@
 import { useI18n } from 'vue-i18n'
 import {ZyneonSettings} from "../settings.ts";
 
+/**
+ * Gives the current language and `setLang` to change it: a language code saves it, `auto` follows the browser and
+ * `reset` forgets the choice and reloads the page. Every change reloads the main window as well.
+ */
 export const useLang = () => {
     const { locale } = useI18n()
 

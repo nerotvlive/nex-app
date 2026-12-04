@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import Spacer from "./Spacer.vue";
 defineProps<{
+  /** A CSS width. */
   width?: string
+  /** A CSS height. */
   height?: string
+  /** The colour of the line. */
   color?: string
 }>()
 </script>

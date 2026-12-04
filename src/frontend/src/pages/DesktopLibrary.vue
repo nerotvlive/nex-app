@@ -6,10 +6,12 @@ const { t } = useI18n();
 import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
 import ModalDialog from "../components/shared/desktopelements/ModalDialog.vue";
 import AccountManagerCard from "../components/shared/desktopelements/AccountManagerCard.vue";
+import SkinFace from "../components/shared/desktopelements/SkinFace.vue";
 
 const authStatus = useAuthenticationStatus();
 const loggedIn = computed(() => authStatus.value.authenticated);
 const username = computed(() => authStatus.value.active?.username ?? "");
+const uuid = computed(() => authStatus.value.active?.uuid ?? "");
 const showAccountCard = ref(!loggedIn.value);
 watch(loggedIn, (now) => {
   if (!now) showAccountCard.value = true;
@@ -63,7 +65,8 @@ onMounted(()=>{
       <template #bottom>
         <div class="py-2 pb-0" style="border-top: 1px solid var(--zyn-ov-brighter-200);" @mousedown.stop>
           <button class="zyn-btn darker compact w-full" @click="showAccountCard = true">
-            <i class="bi bi-person-circle"></i>
+            <SkinFace v-if="loggedIn" :size=24 :uuid="uuid" class="zyn-br-xs"/>
+            <i v-else class="bi bi-person-circle"></i>
             <span v-if="loggedIn" class="grow">{{ username }}</span>
             <span v-else class="grow">{{ t("pages.library.menu.login") }}</span>
           </button>

@@ -5,7 +5,10 @@ import {usePanelState} from "./panelState.ts";
 import type {PackedColor, SkinEditor} from "../../assets/zyneon/scripts/skineditor";
 import {toCss, toHex} from "../../assets/zyneon/scripts/skineditor";
 
-const props = defineProps<{ editor: SkinEditor }>();
+const props = defineProps<{
+  /** The editor whose state is shown and changed. */
+  editor: SkinEditor
+}>();
 const {t} = useI18n();
 const collapsed = usePanelState('palette');
 

@@ -1,10 +1,12 @@
 import type { SearchResultItem, GameVersion, LoaderTag, CategoryTag } from "./searchResult";
 
+/** A client or server environment projects can be filtered by. */
 export interface SearchEnvironmentOption {
     id: string;
     label: string;
 }
 
+/** A searchable platform. Holds the query, the filters and the results, so pages can bind to it directly. */
 export interface SearchService {
     query: string;
     projectType: string;

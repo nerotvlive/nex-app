@@ -7,8 +7,10 @@ import {isNexSkin, readNexSkin, writeNexSkin} from "./nexskin.ts";
 import {detectModel} from "./editor.ts";
 import type {TextureImage} from "./renderer3d.ts";
 
+/** Where a skin comes from: a URL or the file content. */
 export type SkinSource = string | Uint8Array | ArrayBuffer | Blob;
 
+/** A skin ready to show: the finished texture with its format, layout and arm model. */
 export interface SkinPreview {
     format: SkinFormat;
     layout: SkinLayout;
@@ -25,12 +27,22 @@ async function sourceBytes(source: SkinSource): Promise<Uint8Array> {
     return new Uint8Array(await response.arrayBuffer());
 }
 
+/**
+ * Loads a cape texture.
+ *
+ * @throws Error if the image is too small for a cape
+ */
 export async function loadCapeImage(source: SkinSource): Promise<TextureImage> {
     const image = await decodeImage(await sourceBytes(source));
     if (image.width < 22 || image.height < 17) throw new Error(`Unsupported cape size ${image.width}x${image.height}`);
     return image;
 }
 
+/**
+ * Loads a skin (`.nexskin` or PNG) and renders its finished texture.
+ *
+ * @param model shows the skin with another arm model, the one of the skin if omitted
+ */
 export async function loadSkinPreview(source: SkinSource, model?: SkinModel): Promise<SkinPreview> {
     const bytes = await sourceBytes(source);
     let doc;
@@ -46,6 +58,11 @@ export async function loadSkinPreview(source: SkinSource, model?: SkinModel): Pr
     return {format: doc.format, layout, composite: compositeDocument(doc, getLayout(doc.format, doc.model)), model: resolvedModel};
 }
 
+/**
+ * Converts a PNG skin into a `.nexskin` file, `.nexskin` files are returned as they are.
+ *
+ * @param title the name of the skin and its layers
+ */
 export async function toNexSkin(bytes: Uint8Array, title: string, model?: SkinModel): Promise<Uint8Array> {
     if (isNexSkin(bytes)) return bytes;
     const image = await decodeImage(bytes);

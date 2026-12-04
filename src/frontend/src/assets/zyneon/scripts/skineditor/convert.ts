@@ -2,6 +2,12 @@ import {PART_IDS, type SkinFormat, type SkinLayerKind, type SkinModel, type Vec3
 import {createPixelLayer, type LayerNode, type PixelLayer, SkinDocument} from "./document.ts";
 import {type BoxDef, facePoint, faceTexel, findBox, findFaceByNormal, getLayout, type SkinLayout} from "./layout.ts";
 
+/**
+ * Moves pixels from one layout to another by matching the boxes and faces of the parts, for example from classic
+ * to slim arms. Faces of different size are scaled.
+ *
+ * @param kinds which boxes to move: base, overlay or both
+ */
 export function resamplePixels(pixels: Uint8ClampedArray, kinds: SkinLayerKind[], from: SkinLayout, to: SkinLayout): Uint8ClampedArray {
     const out = new Uint8ClampedArray(to.width * to.height * 4);
     const src = new Uint32Array(pixels.buffer, pixels.byteOffset, from.width * from.height);
@@ -43,11 +49,15 @@ function clampInt(value: number, min: number, max: number): number {
     return value < min ? min : value > max ? max : value;
 }
 
+/**
+ * @returns the pixels of a layer moved from one layout to another
+ */
 export function convertLayer(layer: PixelLayer, from: SkinLayout, to: SkinLayout): Uint8ClampedArray {
     const kinds: SkinLayerKind[] = layer.target === 'atlas' ? ['base', 'overlay'] : ['base'];
     return resamplePixels(layer.pixels, kinds, from, to);
 }
 
+/** Converts all layers of a document to another texture format and arm model. */
 export function convertDocument(doc: SkinDocument, format: SkinFormat, model: SkinModel) {
     const from = getLayout(doc.format, doc.model);
     const to = getLayout(format, model);
@@ -62,6 +72,7 @@ export function convertDocument(doc: SkinDocument, format: SkinFormat, model: Sk
     doc.model = model;
 }
 
+/** Splits a texture into the base pixels and the overlay pixels, both in base coordinates. */
 export function splitAtlasPixels(pixels: Uint8ClampedArray, layout: SkinLayout): [Uint8ClampedArray, Uint8ClampedArray] {
     const count = layout.width * layout.height;
     const base = new Uint8ClampedArray(count * 4);
@@ -78,6 +89,10 @@ export function splitAtlasPixels(pixels: Uint8ClampedArray, layout: SkinLayout):
     return [base, overlay];
 }
 
+/**
+ * Creates a document from a plain skin texture with one base and one overlay layer. Legacy skins with a fully opaque
+ * hat get it removed, old Minecraft versions ignored it.
+ */
 export function documentFromImage(name: string, rgba: Uint8ClampedArray, format: SkinFormat, model: SkinModel, bodyName: string, outerName: string): SkinDocument {
     const layout = getLayout(format, model);
     const [base, overlay] = splitAtlasPixels(rgba, layout);

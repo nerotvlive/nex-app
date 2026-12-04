@@ -3,7 +3,12 @@ import {nextTick, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import type {SkinEditor} from "../../assets/zyneon/scripts/skineditor";
 
-const props = defineProps<{ editor: SkinEditor, dropActive: boolean }>();
+const props = defineProps<{
+  /** The editor whose state is shown and changed. */
+  editor: SkinEditor
+  /** Highlights the tab bar while files are dragged over the editor. */
+  dropActive: boolean
+}>();
 const emit = defineEmits<{
   (event: 'close', id: string): void,
   (event: 'new'): void

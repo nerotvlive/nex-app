@@ -32,6 +32,10 @@ declare global {
     }
 }
 
+/**
+ * Controls the window the page runs in through the window bindings: moving, minimizing, maximizing, closing, opening
+ * other windows and links. Does nothing where the bindings are missing. Use the shared instance {@link WindowControls}.
+ */
 export class windowControls {
 
     constructor() {
@@ -190,4 +194,5 @@ export class windowControls {
     }
 }
 
+/** Controls the window the page runs in. */
 export const WindowControls = new windowControls();

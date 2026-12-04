@@ -15,8 +15,13 @@ import {openSkinFile, saveSkinFile, takePendingFiles} from "./bridge.ts";
 import {clearDraft, loadDraft, saveDraft, type DraftTab} from "./draft.ts";
 import {getLogger} from "../logger.ts";
 
+/** The tools of the skin editor. */
 export type ToolId = 'pencil' | 'eraser' | 'fill' | 'gradient' | 'picker' | 'shade' | 'noise' | 'dither' | 'select' | 'lasso' | 'wand' | 'move' | 'line' | 'rect' | 'replace' | 'hand';
 
+/**
+ * A tool with its icon and shortcut key. `primary` tools are shown directly in the toolbar, the others in its
+ * overflow menu.
+ */
 export interface ToolInfo {
     id: ToolId;
     icon: string;
@@ -24,6 +29,9 @@ export interface ToolInfo {
     primary: boolean;
 }
 
+/**
+ * All tools in toolbar order. Tools may share a key, see {@link toolShortcut}.
+ */
 export const TOOLS: readonly ToolInfo[] = [
     {id: 'pencil', icon: 'icon-pencil', key: 'B', primary: true},
     {id: 'eraser', icon: 'icon-eraser', key: 'E', primary: true},
@@ -43,11 +51,15 @@ export const TOOLS: readonly ToolInfo[] = [
     {id: 'hand', icon: 'icon-hand', key: 'H', primary: false}
 ];
 
+/**
+ * @returns the shortcut of a tool: the key for the first tool with that key, `Shift+` and the key for the others
+ */
 export function toolShortcut(tool: ToolInfo): string {
     const first = TOOLS.find(t => t.key === tool.key);
     return first === tool ? tool.key : 'Shift+' + tool.key;
 }
 
+/** An open document in the editor with its undo history, file and selection. */
 export interface DocumentTab {
     id: string;
     doc: SkinDocument;
@@ -60,6 +72,7 @@ export interface DocumentTab {
     selectionMask: Uint8Array | null;
 }
 
+/** What the tab bar shows of an open document. */
 export interface TabInfo {
     id: string;
     name: string;
@@ -68,28 +81,41 @@ export interface TabInfo {
     format: SkinFormat;
 }
 
+/** A one-time request to the views: fit the skin into the view or zoom. */
 export type ViewRequest = 'fit' | 'zoomIn' | 'zoomOut';
 
+/** Which views the editor shows: 3D, the flat texture or both side by side. */
 export type ViewMode = '3d' | '2d' | 'split';
+/** How hidden parts behave: hidden completely, shown faintly, or shown but locked against painting. */
 export type HiddenPartMode = 'hide' | 'ghost' | 'lock';
+/** How far the fill tool spreads: within one face, one part or over the whole texture. */
 export type FillMode = 'face' | 'part' | 'global';
+/** Whether the rectangle tool draws an outline or a filled rectangle. */
 export type RectMode = 'outline' | 'filled';
+/** What the pen pressure changes: nothing, the opacity or the brush size. */
 export type PressureMode = 'off' | 'opacity' | 'size';
+/** What the magic wand selects: connected pixels of similar colour, one face or one part. */
 export type WandMode = 'color' | 'face' | 'part';
+/** The poses of the player model in the 3D view. */
 export type Pose = 'stand' | 'idle' | 'walk' | 'tpose';
+/** What the player model wears on its back in the 3D view. */
 export type BackAccessory = 'none' | 'cape' | 'elytra';
+/** Whether a colour adjustment changes the active layer or the whole image. */
 export type AdjustScope = 'layer' | 'image';
 
+/** The dialog the editor wants to show, `null` for none. */
 export type EditorDialog =
     | { kind: 'adjust', adjustment: AdjustmentKind, scope: AdjustScope, colors: PackedColor[] | null }
     | { kind: 'autoShade' }
     | { kind: 'convert' };
 
+/** A colour of the skin with the number of pixels using it. */
 export interface PaletteEntry {
     color: PackedColor;
     count: number;
 }
 
+/** The texture pixel under the pointer and the view it is in. */
 export interface PointerHit {
     x: number;
     y: number;
@@ -97,6 +123,7 @@ export interface PointerHit {
     view: '2d' | '3d';
 }
 
+/** The pressed button, modifier keys and pen pressure of a pointer event. */
 export interface PointerInfo {
     button: number;
     shift: boolean;
@@ -105,12 +132,14 @@ export interface PointerInfo {
     pressure?: number;
 }
 
+/** A message the editor shows as toast, `key` is a translation key. */
 export interface EditorMessage {
     key: string;
     params?: Record<string, unknown>;
     kind: 'info' | 'warning' | 'error' | 'success';
 }
 
+/** Translates a key with parameters, passed in by the Vue layer. */
 export type Translate = (key: string, params?: Record<string, unknown>) => string;
 
 interface Clipboard {
@@ -131,6 +160,10 @@ const DEFAULT_COLORS: PackedColor[] = [
     pack(0x89, 0x32, 0xb8), pack(0xc7, 0x4e, 0xbd), pack(0xf3, 0x8b, 0xaa), pack(0x83, 0x54, 0x32)
 ];
 
+/**
+ * The state and logic of the skin editor without any Vue: open tabs, tools, colours, selection, layers, views and
+ * undo. The components only show it and forward input. Create it with {@link createSkinEditor}.
+ */
 export class SkinEditor {
     doc: SkinDocument;
     layout: SkinLayout;
@@ -2602,6 +2635,9 @@ export class SkinEditor {
     }
 }
 
+/**
+ * @returns `slim` if the arm area of a 64 px wide skin that only classic arms use is fully transparent
+ */
 export function detectModel(rgba: Uint8ClampedArray, width: number, height: number): 'classic' | 'slim' {
     if (width !== 64 || height < 32) return 'classic';
     for (let y = 20; y < 32; y++) {
@@ -2612,6 +2648,9 @@ export function detectModel(rgba: Uint8ClampedArray, width: number, height: numb
     return 'slim';
 }
 
+/**
+ * @returns the colour of the finished texture at a pixel
+ */
 export function colorAt(editor: SkinEditor, x: number, y: number): PackedColor {
     const i = (y * editor.layout.width + x) * 4;
     const c = editor.composite;
@@ -2619,6 +2658,9 @@ export function colorAt(editor: SkinEditor, x: number, y: number): PackedColor {
 }
 
 
+/**
+ * @returns a new editor, shallowly reactive so Vue sees changes of its fields
+ */
 export function createSkinEditor(): SkinEditor {
     return shallowReactive(new SkinEditor()) as SkinEditor;
 }

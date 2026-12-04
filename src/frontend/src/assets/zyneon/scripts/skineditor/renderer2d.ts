@@ -2,6 +2,10 @@ import type {Rect} from "./types.ts";
 import type {SkinLayout} from "./layout.ts";
 import {maskOutline} from "./selection.ts";
 
+/**
+ * Draws the texture of the skin editor as flat image on a canvas: zoom, pan, grid, guides, selection, hover and
+ * problem pixels.
+ */
 export class SkinRenderer2D {
 
     readonly canvas: HTMLCanvasElement;

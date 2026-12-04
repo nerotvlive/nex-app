@@ -1,8 +1,13 @@
 import {bayer, pack} from "./color.ts";
 import type {SkinLayout} from "./layout.ts";
 
+/** How the automatic shading is drawn: as soft transparent pixels or as dithered black and white pixels. */
 export type ShadingStyle = 'smooth' | 'dither';
 
+/**
+ * The options of the automatic shading: shadow strength, highlight strength, style, darker side edges and whether
+ * overlays are shaded too.
+ */
 export interface ShadingOptions {
     strength: number;
     highlight: number;
@@ -11,8 +16,17 @@ export interface ShadingOptions {
     overlay: boolean;
 }
 
+/** The default options of the automatic shading. */
 export const DEFAULT_SHADING: ShadingOptions = {strength: 0.45, highlight: 0.2, style: 'smooth', edges: true, overlay: true};
 
+/**
+ * Creates a shading layer for a skin: shadows growing towards the bottom of each side face, on the bottom faces and
+ * on the side edges, highlights on the top faces and the top row of the side faces.
+ *
+ * @param composite the finished texture, only covered pixels get shading
+ * @param allowed limits the shading to some pixels, for example a selection
+ * @returns the shading as RGBA texture
+ */
 export function autoShade(composite: Uint8ClampedArray, layout: SkinLayout, options: ShadingOptions, allowed: (index: number) => boolean = () => true): Uint8ClampedArray {
     const width = layout.width;
     const out = new Uint8ClampedArray(width * layout.height * 4);

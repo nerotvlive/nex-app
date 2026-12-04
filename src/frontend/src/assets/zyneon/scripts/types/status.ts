@@ -3,6 +3,10 @@ import {ZyneonSettings} from "../settings.ts";
 import {getLogger} from "../logger.ts";
 import {apiUrl, detectApiBase} from "../api.ts";
 
+/**
+ * The status of the backend: system, version and whether an update is available. Without backend `version.build` is
+ * `web-static` and `version.type` is `no-backend`.
+ */
 export interface ApplicationStatus {
   service: string
   status: string
@@ -48,6 +52,12 @@ const dummyApplicationStatus = {
 };
 
 const applicationStatus = ref<ApplicationStatus>(dummyApplicationStatus);
+/**
+ * Loads the status once and keeps it, as long as the backend couldn't be reached it is asked again on every call.
+ * Also finds the backend address first, see `detectApiBase` in `api.ts`.
+ *
+ * @returns the status, an offline placeholder without backend
+ */
 export async function getApplicationStatus(): Promise<ApplicationStatus> {
   if(applicationStatus.value.status === 'error') {
     applicationStatus.value = await fetchApplicationStatus();

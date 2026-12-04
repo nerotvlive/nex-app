@@ -1,8 +1,10 @@
 import type {PackedColor} from "./types.ts";
 import {clampByte, hslToRgb, pack, rgbToHsl, unpack} from "./color.ts";
 
+/** The colour adjustments of the editor. */
 export type AdjustmentKind = 'brightnessContrast' | 'hueSaturation' | 'invert' | 'desaturate' | 'posterize' | 'replace';
 
+/** An adjustment and its values, only the ones of its kind are used. */
 export interface Adjustment {
     kind: AdjustmentKind;
     brightness?: number;
@@ -15,8 +17,12 @@ export interface Adjustment {
     replaceWith?: PackedColor;
 }
 
+/** The adjustments the editor offers in its menu (`replace` is used by the colour replace tool). */
 export const ADJUSTMENT_KINDS: readonly AdjustmentKind[] = ['brightnessContrast', 'hueSaturation', 'invert', 'desaturate', 'posterize'];
 
+/**
+ * @returns an adjustment of the kind that changes nothing yet
+ */
 export function defaultAdjustment(kind: AdjustmentKind): Adjustment {
     switch (kind) {
         case 'brightnessContrast':
@@ -30,10 +36,14 @@ export function defaultAdjustment(kind: AdjustmentKind): Adjustment {
     }
 }
 
+/**
+ * @returns `true` if the adjustment has values to set
+ */
 export function hasParameters(kind: AdjustmentKind): boolean {
     return kind === 'brightnessContrast' || kind === 'hueSaturation' || kind === 'posterize';
 }
 
+/** Applies an adjustment to one colour, transparent colours stay as they are. */
 export function adjustColor(color: PackedColor, adjustment: Adjustment): PackedColor {
     const c = unpack(color);
     if (c.a === 0) return color;

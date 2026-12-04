@@ -77,7 +77,7 @@ const hasAnyNotifications = computed(() =>
 </script>
 
 <template>
-  <CardStructured class="mr-2 mb-2 grow notifications-card z-10 overflow-hidden overflow-y-auto scrollbar-none" background-override="var(--zyn-background)" padding-x="0" padding-y="0">
+  <CardStructured class="mr-2 mb-2 grow notifications-card z-10 overflow-hidden overflow-y-auto scrollbar-none" background-override="var(--zyn-background)" borderOverride="1px solid var(--zyn-ov-brighter-200)" padding-x="0" padding-y="0">
     <template #header>
       <div class="flex justify-between items-center px-3 pt-2 pb-1.75">
         <strong>{{ t('menu.notifications') }}</strong>
@@ -96,7 +96,7 @@ const hasAnyNotifications = computed(() =>
               </span>
             </template>
             <template #content>
-              <CardStructured v-for="(item, index) in category.items" :key="item.id || `${category.key}-${index}-${item.header}`" class="my-2 mx-2 overflow-hidden" :background-override="styleCard(category.key)">
+              <CardStructured v-for="(item, index) in category.items" :key="item.id || `${category.key}-${index}-${item.header}`" class="my-2 mx-2 overflow-hidden zyn-br" :background-override="styleCard(category.key)">
                 <template #header>
                   <div class="flex items-center justify-between w-full text-sm">
                     <strong class="zyn-foreground-alt font-semibold mb-1">

@@ -1,6 +1,7 @@
 import type { SearchService } from "./searchService";
 import type { SearchResultItem, GameVersion, LoaderTag, CategoryTag, SearchResponse } from "./searchResult";
 
+/** Searches Modrinth for projects, directly through its public API. */
 export class ModrinthSearchService implements SearchService {
     public query: string = '';
     public projectType: string = 'modpack';

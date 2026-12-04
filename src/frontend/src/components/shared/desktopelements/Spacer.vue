@@ -1,7 +1,10 @@
 <script setup lang="ts">
 defineProps<{
+  /** A CSS width. */
   width?: string
+  /** A CSS height. */
   height?: string
+  /** Unused. */
   color?: string
 }>()
 </script>

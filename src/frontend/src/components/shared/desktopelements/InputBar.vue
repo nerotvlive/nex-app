@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import '../../../assets/zyneon/css/components/desktop-element-input.css';
 defineProps<{
+  /** The CSS background colour. */
   background: string
+  /** The placeholder of the input. */
   placeholder?: string
 }>()
 </script>

@@ -3,6 +3,7 @@ import type {PackedColor} from "./types.ts";
 const probe = new Uint32Array(new Uint8Array([1, 0, 0, 0]).buffer);
 const LITTLE_ENDIAN = probe[0] === 1;
 
+/** A colour with channels from 0 to 255. */
 export interface Rgba {
     r: number;
     g: number;
@@ -10,14 +11,19 @@ export interface Rgba {
     a: number;
 }
 
+/** A colour as hue (0 to 360), saturation and value (0 to 1). */
 export interface Hsv {
     h: number;
     s: number;
     v: number;
 }
 
+/** The fully transparent colour. */
 export const TRANSPARENT: PackedColor = 0;
 
+/**
+ * Packs channels into a {@link PackedColor}, values are rounded and clamped to 0 to 255.
+ */
 export function pack(r: number, g: number, b: number, a: number = 255): PackedColor {
     r = clampByte(r);
     g = clampByte(g);
@@ -28,6 +34,9 @@ export function pack(r: number, g: number, b: number, a: number = 255): PackedCo
         : ((r << 24) | (g << 16) | (b << 8) | a)) >>> 0;
 }
 
+/**
+ * Splits a {@link PackedColor} into its channels.
+ */
 export function unpack(color: PackedColor): Rgba {
     if (LITTLE_ENDIAN) {
         return {r: color & 255, g: (color >>> 8) & 255, b: (color >>> 16) & 255, a: (color >>> 24) & 255};
@@ -35,25 +44,40 @@ export function unpack(color: PackedColor): Rgba {
     return {r: (color >>> 24) & 255, g: (color >>> 16) & 255, b: (color >>> 8) & 255, a: color & 255};
 }
 
+/**
+ * @returns the alpha channel (0 to 255) of a packed colour
+ */
 export function alphaOf(color: PackedColor): number {
     return LITTLE_ENDIAN ? (color >>> 24) & 255 : color & 255;
 }
 
+/**
+ * @returns the colour with another alpha channel
+ */
 export function withAlpha(color: PackedColor, alpha: number): PackedColor {
     const c = unpack(color);
     return pack(c.r, c.g, c.b, alpha);
 }
 
+/**
+ * @returns the value rounded and clamped to 0 to 255
+ */
 export function clampByte(value: number): number {
     return value < 0 ? 0 : value > 255 ? 255 : Math.round(value);
 }
 
+/** Formats a colour as `#rrggbb`, with `aa` added for transparent colours if `withAlphaChannel` is set. */
 export function toHex(color: PackedColor, withAlphaChannel: boolean = true): string {
     const c = unpack(color);
     const hex = (n: number) => n.toString(16).padStart(2, '0');
     return '#' + hex(c.r) + hex(c.g) + hex(c.b) + (withAlphaChannel && c.a !== 255 ? hex(c.a) : '');
 }
 
+/**
+ * Reads `#rgb`, `#rgba`, `#rrggbb` or `#rrggbbaa`.
+ *
+ * @returns the colour, `null` if the text is no valid colour
+ */
 export function fromHex(value: string): PackedColor | null {
     let hex = value.trim().replace(/^#/, '');
     if (hex.length === 3 || hex.length === 4) hex = hex.split('').map(c => c + c).join('');
@@ -62,11 +86,17 @@ export function fromHex(value: string): PackedColor | null {
     return pack(n(0), n(2), n(4), hex.length === 8 ? n(6) : 255);
 }
 
+/**
+ * @returns the colour as CSS `rgba(...)`
+ */
 export function toCss(color: PackedColor): string {
     const c = unpack(color);
     return `rgba(${c.r}, ${c.g}, ${c.b}, ${(c.a / 255).toFixed(3)})`;
 }
 
+/**
+ * Converts channels from 0 to 255 into {@link Hsv}.
+ */
 export function rgbToHsv(r: number, g: number, b: number): Hsv {
     r /= 255;
     g /= 255;
@@ -84,6 +114,9 @@ export function rgbToHsv(r: number, g: number, b: number): Hsv {
     return {h, s: max === 0 ? 0 : delta / max, v: max};
 }
 
+/**
+ * Converts {@link Hsv} values into channels from 0 to 255 (not rounded).
+ */
 export function hsvToRgb(h: number, s: number, v: number): [number, number, number] {
     h = ((h % 360) + 360) % 360;
     const c = v * s;
@@ -99,11 +132,17 @@ export function hsvToRgb(h: number, s: number, v: number): [number, number, numb
     return [(r + m) * 255, (g + m) * 255, (b + m) * 255];
 }
 
+/**
+ * @returns the hue, saturation and value of a packed colour
+ */
 export function packedToHsv(color: PackedColor): Hsv {
     const c = unpack(color);
     return rgbToHsv(c.r, c.g, c.b);
 }
 
+/**
+ * @returns the packed colour of {@link Hsv} values
+ */
 export function hsvToPacked(hsv: Hsv, alpha: number = 255): PackedColor {
     const [r, g, b] = hsvToRgb(hsv.h, hsv.s, hsv.v);
     return pack(r, g, b, alpha);
@@ -115,6 +154,16 @@ function shiftHue(h: number, target: number, amount: number): number {
     return (h + Math.sign(diff) * amount + 360) % 360;
 }
 
+/**
+ * Makes a colour darker (negative `step`) or lighter (positive `step`) the way pixel artists do: darker colours move
+ * towards blue and get more saturated, lighter ones towards yellow and less saturated. Grey colours only change in
+ * brightness.
+ *
+ * @param color the colour
+ * @param step how many steps, negative for darker
+ * @param strength the size of one step, 1 is normal
+ * @returns the shaded colour with the same alpha
+ */
 export function shade(color: PackedColor, step: number, strength: number = 1): PackedColor {
     if (step === 0) return color;
     const c = unpack(color);
@@ -135,6 +184,9 @@ export function shade(color: PackedColor, step: number, strength: number = 1): P
     return hsvToPacked(hsv, c.a);
 }
 
+/**
+ * @returns `steps` shades of the colour from darkest to lightest, the colour itself in the middle
+ */
 export function shadeRamp(color: PackedColor, steps: number = 9, strength: number = 1): PackedColor[] {
     const half = Math.floor(steps / 2);
     const ramp: PackedColor[] = [];
@@ -142,12 +194,22 @@ export function shadeRamp(color: PackedColor, steps: number = 9, strength: numbe
     return ramp;
 }
 
+/**
+ * Mixes two colours, transparent colours take the colour of the other one so the mix doesn't turn grey.
+ *
+ * @param t 0 gives `from`, 1 gives `to`
+ */
 export function mix(from: PackedColor, to: PackedColor, t: number): PackedColor {
     const a = unpack(from), b = unpack(to);
     const ar = a.a === 0 ? b : a, br = b.a === 0 ? a : b;
     return pack(ar.r + (br.r - ar.r) * t, ar.g + (br.g - ar.g) * t, ar.b + (br.b - ar.b) * t, a.a + (b.a - a.a) * t);
 }
 
+/**
+ * Changes hue and brightness of a colour a little at random, used for noise brushes.
+ *
+ * @param amount the strength of the change, 0 to 1
+ */
 export function jitter(color: PackedColor, amount: number, random: () => number = Math.random): PackedColor {
     const c = unpack(color);
     const hsv = rgbToHsv(c.r, c.g, c.b);
@@ -156,6 +218,7 @@ export function jitter(color: PackedColor, amount: number, random: () => number 
     return hsvToPacked(hsv, c.a);
 }
 
+/** Converts channels from 0 to 255 into hue (0 to 360), saturation and lightness (0 to 1). */
 export function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
     r /= 255;
     g /= 255;
@@ -172,6 +235,7 @@ export function rgbToHsl(r: number, g: number, b: number): [number, number, numb
     return [h * 60, s, l];
 }
 
+/** Converts hue, saturation and lightness into channels from 0 to 255 (not rounded). */
 export function hslToRgb(h: number, s: number, l: number): [number, number, number] {
     h = ((h % 360) + 360) % 360 / 360;
     if (s === 0) return [l * 255, l * 255, l * 255];
@@ -190,10 +254,18 @@ export function hslToRgb(h: number, s: number, l: number): [number, number, numb
 
 const BAYER_4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
+/**
+ * @returns the threshold of a 4x4 Bayer matrix for a pixel, between 0 and 1, used for ordered dithering
+ */
 export function bayer(x: number, y: number): number {
     return (BAYER_4[(y & 3) * 4 + (x & 3)]! + 0.5) / 16;
 }
 
+/**
+ * Draws `source` over `backdrop` with normal alpha blending.
+ *
+ * @param opacity an extra opacity of the source, 0 to 1
+ */
 export function over(backdrop: PackedColor, source: PackedColor, opacity: number): PackedColor {
     const b = unpack(backdrop), s = unpack(source);
     const sa = s.a / 255 * opacity, ba = b.a / 255;
@@ -203,6 +275,9 @@ export function over(backdrop: PackedColor, source: PackedColor, opacity: number
     return pack(channel(s.r, b.r), channel(s.g, b.g), channel(s.b, b.b), outAlpha * 255);
 }
 
+/**
+ * @returns the largest difference of the four channels, 0 for equal colours
+ */
 export function colorDistance(a: PackedColor, b: PackedColor): number {
     const x = unpack(a), y = unpack(b);
     return Math.max(Math.abs(x.r - y.r), Math.abs(x.g - y.g), Math.abs(x.b - y.b), Math.abs(x.a - y.a));

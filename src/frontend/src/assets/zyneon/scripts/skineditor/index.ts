@@ -14,3 +14,5 @@ export * from './bridge.ts'
 export * from './editor.ts'
 export * from './preview.ts'
 export * from './library.ts'
+
+export * from './heads.ts'

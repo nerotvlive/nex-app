@@ -4,7 +4,10 @@ import {useI18n} from "vue-i18n";
 import {type SkinEditor, TOOLS, type ToolInfo, toolShortcut} from "../../assets/zyneon/scripts/skineditor";
 import {toCss} from "../../assets/zyneon/scripts/skineditor";
 
-const props = defineProps<{ editor: SkinEditor }>();
+const props = defineProps<{
+  /** The editor whose state is shown and changed. */
+  editor: SkinEditor
+}>();
 const {t} = useI18n();
 
 const primaryTools = TOOLS.filter(tool => tool.primary);
