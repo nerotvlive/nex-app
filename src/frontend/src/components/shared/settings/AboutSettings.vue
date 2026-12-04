@@ -5,7 +5,6 @@ import Badge from "../desktopelements/Badge.vue";
 import {getApiStatus, isRemoteWindow, openExternal, reportIssue} from "../../../assets/zyneon/scripts";
 import {useI18n} from "vue-i18n";
 import Collapsable from "../desktopelements/Collapsable.vue";
-import BackendBrowserConnectCard from "../desktopelements/BackendBrowserConnectCard.vue";
 const { t } = useI18n();
 const isApp = getApiStatus().version.build !== "web-static";
 const versionType = getApiStatus().version.type;
@@ -50,7 +49,6 @@ const buildDate = new Date(Number(getApiStatus().version.build)).toLocaleString(
         </div>
       </div>
     </Card>
-    <BackendBrowserConnectCard/>
     <Card border-override="none" background-override="var(--zyn-ov-brighter-100)" v-if="isApp">
       <div class="flex flex-col gap-2 p-4">
         <div class="flex gap-4 items-center">
