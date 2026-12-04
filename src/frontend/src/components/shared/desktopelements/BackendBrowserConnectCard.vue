@@ -50,7 +50,7 @@ const toggleLocalApp = () => {
       <div class="p-2 flex flex-col gap-2">
         <p>{{ t("pages.settings.about.localApp.description") }}</p>
         <p v-if="localAppConnected" class="text-sm opacity-75"><i class="bi bi-check-circle"></i> {{ t("pages.settings.about.localApp.connected") }}</p>
-        <p v-else-if="localAppEnabled" class="text-sm opacity-75 zyn-text-accent-alt"><i class="bi bi-exclamation-circle"></i> {{ t("pages.settings.about.localApp.notFound") }}</p>
+        <p v-else-if="localAppEnabled" class="text-sm opacity-75 zyn-text-danger-alt"><i class="bi bi-exclamation-circle"></i> {{ t("pages.settings.about.localApp.notFound") }}</p>
         <div class="flex gap-2 pt-2">
           <button class="zyn-btn compact" @click="toggleLocalApp">
             <i class="bi" :class="localAppEnabled ? 'bi-plug' : 'bi-plug-fill'"></i>
