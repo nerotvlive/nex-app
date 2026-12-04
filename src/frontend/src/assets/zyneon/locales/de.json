@@ -246,11 +246,35 @@
         "update": "Update verfügbar"
       },
       "appearance": {
+        "themes": {
+          "title": "Themes",
+          "description": "Wechsle zwischen gespeicherten Looks oder speichere den aktuellen als neues Theme. Die UI-Skalierung gehört nicht zum Theme.",
+          "add": "Aktuelles speichern",
+          "namePlaceholder": "Name des Themes",
+          "defaultName": "Mein Theme {number}",
+          "save": "Speichern",
+          "cancel": "Abbrechen",
+          "delete": "Löschen",
+          "confirmDelete": "Zum Löschen erneut klicken",
+          "builtIn": {
+            "nex": "NEX",
+            "ocean": "Ozean",
+            "forest": "Wald",
+            "sunset": "Sonnenuntergang",
+            "classic": "Klassisch",
+            "petrol": "Petrol",
+            "light": "Hell"
+          }
+        },
         "reset": "Zurücksetzen",
         "colors": {
           "title": "Farben",
           "description": "Wähle die Farben der NEX App.",
           "custom": "Eigene Farbe",
+          "light": {
+            "title": "Heller Modus",
+            "description": "Passt Buttons, Karten und Eingabefelder an einen hellen Hintergrund an. Beim Einschalten werden auch helle Farben gewählt."
+          },
           "accent": {
             "title": "Akzentfarbe",
             "description": "Für Buttons, Hervorhebungen und Icons."
@@ -258,6 +282,10 @@
           "background": {
             "title": "Hintergrundfarbe",
             "description": "Die Grundfarbe aller Fenster."
+          },
+          "foreground": {
+            "title": "Textfarbe",
+            "description": "Die Farbe von Texten und Icons."
           },
           "glow": {
             "title": "Leuchten",

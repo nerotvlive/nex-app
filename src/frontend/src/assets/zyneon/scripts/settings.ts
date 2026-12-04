@@ -1,4 +1,4 @@
-import {reactive, watch} from "vue";
+import {reactive, ref, watch} from "vue";
 import {WindowControls} from "./windowControls.ts";
 
 /** The look of the frontend, stored in the local storage and shared by all windows. */
@@ -7,6 +7,8 @@ export interface Appearance {
     accent: string;
     /** The background color of all windows as hex color. */
     background: string;
+    /** The color of text and icons as hex color. */
+    foreground: string;
     /** The color of the glow in the bottom right corner as hex color, or `accent` to follow the accent color. */
     glow: string;
     /** The strength of the glow, from 0 to 1. */
@@ -17,18 +19,60 @@ export interface Appearance {
     rounding: number;
     /** Uses the darker classic look for the menu and the window background. */
     classicMenu: boolean;
+    /** Optimises overlays, inputs and buttons for a light background, see `:root.zyn-light` in theme.css. */
+    light: boolean;
 }
 
 /** The appearance of a fresh installation. */
 export const DEFAULT_APPEARANCE: Readonly<Appearance> = Object.freeze({
     accent: "#8400FF",
     background: "#131316",
+    foreground: "#FFFFFF",
     glow: "accent",
     glowStrength: 0.15,
     scale: 1,
     rounding: 1,
-    classicMenu: false
+    classicMenu: false,
+    light: false
 });
+
+/** The background and text color a light theme starts with. */
+export const LIGHT_COLORS = Object.freeze({background: "#d0d0e7", foreground: "#18181B"});
+
+/** The parts of the appearance a theme sets. The scale is left out, it depends on the screen and not on the look. */
+export type ThemeValues = Omit<Appearance, "scale">;
+
+/** A named set of appearance values to switch between. */
+export interface Theme {
+    /** A unique id, built-in themes use fixed ids. */
+    id: string;
+    /** The name of a custom theme, built-in themes are named by the translation `pages.settings.appearance.themes.builtIn.<id>`. */
+    name: string;
+    /** `true` for the themes that come with NEX App, they can't be deleted. */
+    builtIn: boolean;
+    /** The values the theme sets. */
+    values: ThemeValues;
+}
+
+/** The fields a theme sets, in a fixed order. */
+export const THEME_FIELDS: readonly (keyof ThemeValues)[] = Object.freeze(
+    ["accent", "background", "foreground", "glow", "glowStrength", "rounding", "classicMenu", "light"]);
+
+function theme(id: string, values: Partial<ThemeValues>): Theme {
+    const {scale: _scale, ...defaults} = DEFAULT_APPEARANCE;
+    return {id, name: id, builtIn: true, values: {...defaults, ...values}};
+}
+
+/** The themes that come with NEX App. */
+export const BUILT_IN_THEMES: readonly Theme[] = Object.freeze([
+    theme("nex", {}),
+    theme("ocean", {accent: "#2563EB", background: "#101820", foreground: "#E0F2FE"}),
+    theme("forest", {accent: "#0BE052", background: "#0F1A14", foreground: "#ECFDF5", glowStrength: 0.1}),
+    theme("sunset", {accent: "#F97316", background: "#1C1917", foreground: "#FFF7ED", glow: "#EF4444", glowStrength: 0.2}),
+    theme("classic", {accent: "#8B5CF6", background: "#18181b", foreground: "#E4E4E7", glowStrength: 0.05, classicMenu: true}),
+    theme("petrol", {accent: "#007194", background: "#101820", foreground: "#FFF7ED", glowStrength: 0.15, classicMenu: false}),
+    theme("light", {...LIGHT_COLORS, glowStrength: 0.3, light: true})
+]);
 
 /** The allowed range of {@link Appearance.scale}. */
 export const SCALE_RANGE = {min: 0.75, max: 1.5} as const;
@@ -40,12 +84,16 @@ const THEME_KEY = "nexapp.neo.settings.theme.default.";
 const STORAGE_KEYS: Record<keyof Appearance, string> = {
     accent: THEME_KEY + "accent",
     background: THEME_KEY + "backgroundColor",
+    foreground: THEME_KEY + "foreground",
     glow: THEME_KEY + "backgroundAccent",
     glowStrength: THEME_KEY + "backgroundAccentOpacity",
     scale: "nexapp.neo.settings.view.scale",
     rounding: THEME_KEY + "roundingMultiplier",
-    classicMenu: THEME_KEY + "classicMenu"
+    classicMenu: THEME_KEY + "classicMenu",
+    light: THEME_KEY + "light"
 };
+const CUSTOM_THEMES_KEY = "nexapp.neo.settings.theme.custom";
+const SELECTED_THEME_KEY = "nexapp.neo.settings.theme.selected";
 const NATIVE_FRAME_KEY = "nexapp.neo.settings.view.nativeFrame";
 const NATIVE_FRAME_APPLIED_KEY = "nexapp.neo.settings.view.nativeFrameApplied";
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
@@ -82,12 +130,56 @@ function loadAppearance(): Appearance {
     return {
         accent: readColor(STORAGE_KEYS.accent, DEFAULT_APPEARANCE.accent),
         background: readColor(STORAGE_KEYS.background, DEFAULT_APPEARANCE.background),
+        foreground: readColor(STORAGE_KEYS.foreground, DEFAULT_APPEARANCE.foreground),
         glow: glow === "accent" ? glow : readColor(STORAGE_KEYS.glow, DEFAULT_APPEARANCE.glow),
         glowStrength: readNumber(STORAGE_KEYS.glowStrength, DEFAULT_APPEARANCE.glowStrength, {min: 0, max: 1}),
         scale: readNumber(STORAGE_KEYS.scale, DEFAULT_APPEARANCE.scale, SCALE_RANGE),
         rounding: readNumber(STORAGE_KEYS.rounding, DEFAULT_APPEARANCE.rounding, ROUNDING_RANGE),
-        classicMenu: localStorage.getItem(STORAGE_KEYS.classicMenu) === "true"
+        classicMenu: localStorage.getItem(STORAGE_KEYS.classicMenu) === "true",
+        light: localStorage.getItem(STORAGE_KEYS.light) === "true"
     };
+}
+
+function loadCustomThemes(): Theme[] {
+    try {
+        const stored = JSON.parse(localStorage.getItem(CUSTOM_THEMES_KEY) ?? "[]");
+        if (!Array.isArray(stored)) return [];
+        return stored.filter(entry => entry && typeof entry.id === "string" && typeof entry.name === "string" && entry.values)
+            .map(entry => ({id: entry.id, name: entry.name, builtIn: false, values: themeValues(entry.values)}));
+    } catch {
+        return [];
+    }
+}
+
+function themeValues(values: Partial<ThemeValues>): ThemeValues {
+    const color = (value: unknown, fallback: string) => typeof value === "string" && HEX_COLOR.test(value) ? value : fallback;
+    const number = (value: unknown, fallback: number, range: {min: number, max: number}) =>
+        typeof value === "number" && Number.isFinite(value) ? clamp(value, range) : fallback;
+    return {
+        accent: color(values.accent, DEFAULT_APPEARANCE.accent),
+        background: color(values.background, DEFAULT_APPEARANCE.background),
+        foreground: color(values.foreground, DEFAULT_APPEARANCE.foreground),
+        glow: values.glow === "accent" ? "accent" : color(values.glow, DEFAULT_APPEARANCE.glow),
+        glowStrength: number(values.glowStrength, DEFAULT_APPEARANCE.glowStrength, {min: 0, max: 1}),
+        rounding: number(values.rounding, DEFAULT_APPEARANCE.rounding, ROUNDING_RANGE),
+        classicMenu: values.classicMenu === true,
+        light: values.light === true
+    };
+}
+
+function isLightColor(hex: string): boolean {
+    const value = parseInt(hex.slice(1), 16);
+    const channel = (shift: number) => {
+        const c = ((value >> shift) & 255) / 255;
+        return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * channel(16) + 0.7152 * channel(8) + 0.0722 * channel(0) > 0.4;
+}
+
+function sameValue(a: unknown, b: unknown): boolean {
+    if (typeof a === "string" && typeof b === "string") return a.toLowerCase() === b.toLowerCase();
+    if (typeof a === "number" && typeof b === "number") return Math.abs(a - b) < 0.005;
+    return a === b;
 }
 
 /**
@@ -102,6 +194,11 @@ export class settings {
      */
     public readonly appearance: Appearance;
 
+    /** The themes the user saved, reactive and shared by all windows of the app like {@link appearance}. */
+    public readonly customThemes: Theme[];
+
+    private readonly selectedTheme = ref(localStorage.getItem(SELECTED_THEME_KEY));
+
     private menuExpanded = false;
     private dev = false;
     private borderless = false;
@@ -111,6 +208,7 @@ export class settings {
     constructor() {
         migrateAppearance();
         this.appearance = reactive(loadAppearance());
+        this.customThemes = reactive(loadCustomThemes());
 
         const params = new URLSearchParams(window.location.search);
         if (params.has("borderless")) {
@@ -131,6 +229,12 @@ export class settings {
         window.addEventListener("storage", event => {
             if (event.key === null || Object.values(STORAGE_KEYS).includes(event.key)) {
                 Object.assign(this.appearance, loadAppearance());
+            }
+            if (event.key === null || event.key === CUSTOM_THEMES_KEY) {
+                this.customThemes.splice(0, this.customThemes.length, ...loadCustomThemes());
+            }
+            if (event.key === null || event.key === SELECTED_THEME_KEY) {
+                this.selectedTheme.value = localStorage.getItem(SELECTED_THEME_KEY);
             }
         });
     }
@@ -162,6 +266,76 @@ export class settings {
         const fields = keys.length > 0 ? keys : Object.keys(DEFAULT_APPEARANCE) as (keyof Appearance)[];
         for (const key of fields) {
             (this.appearance as any)[key] = DEFAULT_APPEARANCE[key];
+        }
+    }
+
+    /** The built-in themes followed by the custom themes. */
+    public get themes(): Theme[] {
+        return [...BUILT_IN_THEMES, ...this.customThemes];
+    }
+
+    /**
+     * @returns the theme whose values match the current appearance, `null` if none matches. If several themes have the
+     * same values, the one picked or saved last wins.
+     */
+    public get activeTheme(): Theme | null {
+        const matches = (theme: Theme) => THEME_FIELDS.every(field => sameValue(theme.values[field], this.appearance[field]));
+        const themes = this.themes;
+        const selected = themes.find(theme => theme.id === this.selectedTheme.value);
+        return selected && matches(selected) ? selected : themes.find(matches) ?? null;
+    }
+
+    /**
+     * Switches the optimisations for light backgrounds on or off. A dark background with light text is swapped for
+     * {@link LIGHT_COLORS} when switching on, and a light one back to the default colors when switching off.
+     */
+    public setLight(light: boolean) {
+        const appearance = this.appearance;
+        if (light && !isLightColor(appearance.background)) {
+            appearance.background = LIGHT_COLORS.background;
+            appearance.foreground = LIGHT_COLORS.foreground;
+        } else if (!light && isLightColor(appearance.background)) {
+            appearance.background = DEFAULT_APPEARANCE.background;
+            appearance.foreground = DEFAULT_APPEARANCE.foreground;
+        }
+        appearance.light = light;
+    }
+
+    /** Applies the values of a theme to the appearance, the scale stays as it is. */
+    public applyTheme(theme: Theme) {
+        Object.assign(this.appearance, theme.values);
+        this.selectTheme(theme.id);
+    }
+
+    /**
+     * Saves the current appearance as a new custom theme.
+     *
+     * @param name the name of the theme, trimmed
+     * @returns the new theme
+     */
+    public saveTheme(name: string): Theme {
+        const values = {} as Record<string, unknown>;
+        for (const field of THEME_FIELDS) {
+            values[field] = this.appearance[field];
+        }
+        const created: Theme = {
+            id: `custom-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+            name: name.trim(),
+            builtIn: false,
+            values: values as unknown as ThemeValues
+        };
+        this.customThemes.push(created);
+        this.saveCustomThemes();
+        this.selectTheme(created.id);
+        return created;
+    }
+
+    /** Deletes a custom theme, built-in themes stay. */
+    public deleteTheme(id: string) {
+        const index = this.customThemes.findIndex(theme => theme.id === id);
+        if (index >= 0) {
+            this.customThemes.splice(index, 1);
+            this.saveCustomThemes();
         }
     }
 
@@ -236,6 +410,19 @@ export class settings {
         }
     }
 
+    private selectTheme(id: string) {
+        this.selectedTheme.value = id;
+        localStorage.setItem(SELECTED_THEME_KEY, id);
+    }
+
+    private saveCustomThemes() {
+        localStorage.setItem(CUSTOM_THEMES_KEY, JSON.stringify(this.customThemes.map(theme => ({
+            id: theme.id,
+            name: theme.name,
+            values: theme.values
+        }))));
+    }
+
     private saveAppearance() {
         for (const key of Object.keys(STORAGE_KEYS) as (keyof Appearance)[]) {
             const value = String(this.appearance[key]);
@@ -252,11 +439,13 @@ export class settings {
         const strength = Math.round(clamp(appearance.glowStrength, {min: 0, max: 1}) * 100);
         root.setProperty("--zyn-accent", appearance.accent);
         root.setProperty("--zyn-background-color", appearance.background);
+        root.setProperty("--zyn-foreground-alt", appearance.foreground);
         root.setProperty("--zyn-background-body",
             `radial-gradient(circle at bottom right, color-mix(in srgb, ${glow} ${strength}%, transparent) 0%, var(--zyn-background-color) 90%)`);
         root.setProperty("--zyn-br", `${clamp(appearance.rounding, ROUNDING_RANGE)}rem`);
         root.fontSize = `${clamp(appearance.scale, SCALE_RANGE) * 100}%`;
         document.body?.classList.toggle("classic-menu", appearance.classicMenu);
+        document.documentElement.classList.toggle("zyn-light", appearance.light);
     }
 }
 

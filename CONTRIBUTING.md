@@ -137,7 +137,9 @@ Conventions:
 - Every user visible text goes into the three locale files.
 - Settings that only concern the UI are stored in the local storage, not in the backend. The appearance (colours,
   scale, corner rounding, classic menu) lives in `ZyneonSettings.appearance` in `scripts/settings.ts`: it is reactive,
-  changing a field applies it and stores it, and the other windows follow through the storage event.
+  changing a field applies it and stores it, and the other windows follow through the storage event. Themes are named
+  sets of these values (everything but the scale): the built-in ones are `BUILT_IN_THEMES`, the ones users save are
+  stored as JSON under `nexapp.neo.settings.theme.custom`.
 - New pnpm dependencies need to be discussed first, we try to keep them few.
 
 ### Three ways the frontend runs

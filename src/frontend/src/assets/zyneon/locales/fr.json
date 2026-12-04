@@ -246,11 +246,35 @@
         "update": "Update disponible"
       },
       "appearance": {
+        "themes": {
+          "title": "Thèmes",
+          "description": "Passe d'un style enregistré à l'autre ou enregistre le style actuel comme nouveau thème. L'échelle de l'interface ne fait pas partie d'un thème.",
+          "add": "Enregistrer l'actuel",
+          "namePlaceholder": "Nom du thème",
+          "defaultName": "Mon thème {number}",
+          "save": "Enregistrer",
+          "cancel": "Annuler",
+          "delete": "Supprimer",
+          "confirmDelete": "Clique à nouveau pour supprimer",
+          "builtIn": {
+            "nex": "NEX",
+            "ocean": "Océan",
+            "forest": "Forêt",
+            "sunset": "Coucher de soleil",
+            "classic": "Classique",
+            "petrol": "Bleu pétrole",
+            "light": "Clair"
+          }
+        },
         "reset": "Réinitialiser",
         "colors": {
           "title": "Couleurs",
           "description": "Choisis les couleurs de NEX App.",
           "custom": "Couleur personnalisée",
+          "light": {
+            "title": "Mode clair",
+            "description": "Adapte les boutons, les cartes et les champs à un fond clair. L'activer choisit aussi des couleurs claires."
+          },
           "accent": {
             "title": "Couleur d'accent",
             "description": "Utilisée pour les boutons, les mises en évidence et les icônes."
@@ -258,6 +282,10 @@
           "background": {
             "title": "Couleur de fond",
             "description": "La couleur de base de toutes les fenêtres."
+          },
+          "foreground": {
+            "title": "Couleur du texte",
+            "description": "La couleur des textes et des icônes."
           },
           "glow": {
             "title": "Lueur",

@@ -1,14 +1,17 @@
 <script setup lang="ts">
-import {ref} from "vue";
+import {computed, nextTick, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import Card from "../desktopelements/Card.vue";
 import LanguageChangerCard from "../desktopelements/LanguageChangerCard.vue";
-import {ROUNDING_RANGE, SCALE_RANGE, ZyneonSettings} from "../../../assets/zyneon/scripts/settings.ts";
+import {ROUNDING_RANGE, SCALE_RANGE, ZyneonSettings, type Theme} from "../../../assets/zyneon/scripts";
 
 const { t } = useI18n();
 
 const ACCENT_PRESETS = ["#8400FF", "#2563EB", "#0BE052", "#FFEA00", "#F97316", "#EF4444"];
-const BACKGROUNDS = ["#131316", "#0b0b0d", "#18181b", "#1a1625", "#101820", "#1c1917"];
+const DARK_BACKGROUNDS = ["#131316", "#0b0b0d", "#18181b", "#1a1625", "#101820", "#1c1917"];
+const LIGHT_BACKGROUNDS = ["#F4F4F5", "#FFFFFF", "#FAF5FF", "#EFF6FF", "#F0FDF4", "#FFF7ED"];
+const LIGHT_FOREGROUNDS = ["#FFFFFF", "#E4E4E7", "#A1A1AA", "#E0F2FE", "#ECFDF5", "#FFF7ED"];
+const DARK_FOREGROUNDS = ["#18181B", "#27272A", "#52525B", "#1E3A8A", "#14532D", "#7C2D12"];
 
 const appearance = ZyneonSettings.appearance;
 const canChangeFrame = ZyneonSettings.canChangeFrame;
@@ -23,6 +26,46 @@ const inputValue = (event: Event) => (event.target as HTMLInputElement).value;
 const inputChecked = (event: Event) => (event.target as HTMLInputElement).checked;
 
 const glowColor = () => appearance.glow === "accent" ? appearance.accent : appearance.glow;
+
+const BACKGROUNDS = computed(() => appearance.light ? LIGHT_BACKGROUNDS : DARK_BACKGROUNDS);
+const FOREGROUNDS = computed(() => appearance.light ? DARK_FOREGROUNDS : LIGHT_FOREGROUNDS);
+
+const themes = computed(() => ZyneonSettings.themes);
+const activeTheme = computed(() => ZyneonSettings.activeTheme);
+const themeName = (theme: Theme) => theme.builtIn ? t(`pages.settings.appearance.themes.builtIn.${theme.id}`) : theme.name;
+const themePreview = (theme: Theme) => {
+  const glow = theme.values.glow === "accent" ? theme.values.accent : theme.values.glow;
+  const strength = Math.round(theme.values.glowStrength * 100);
+  return {
+    background: `radial-gradient(circle at bottom right, color-mix(in srgb, ${glow} ${strength}%, transparent) 0%, ${theme.values.background} 90%)`,
+    color: theme.values.foreground,
+    borderRadius: `${0.5 * theme.values.rounding}rem`
+  };
+};
+
+const addingTheme = ref(false);
+const newThemeName = ref("");
+const newThemeInput = ref<HTMLInputElement | null>(null);
+const startAddingTheme = async () => {
+  newThemeName.value = t("pages.settings.appearance.themes.defaultName", {number: ZyneonSettings.customThemes.length + 1});
+  addingTheme.value = true;
+  await nextTick();
+  newThemeInput.value?.select();
+};
+const saveNewTheme = () => {
+  if (newThemeName.value.trim()) ZyneonSettings.saveTheme(newThemeName.value);
+  addingTheme.value = false;
+};
+
+const confirmDelete = ref<string | null>(null);
+const deleteTheme = (theme: Theme) => {
+  if (confirmDelete.value === theme.id) {
+    ZyneonSettings.deleteTheme(theme.id);
+    confirmDelete.value = null;
+  } else {
+    confirmDelete.value = theme.id;
+  }
+};
 
 const commitScale = (event: Event) => {
   appearance.scale = Number(inputValue(event)) / 100;
@@ -47,15 +90,66 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
     <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
       <div class="flex flex-col gap-2 p-4">
         <div class="flex gap-4 items-center">
+          <i class="bi bi-stars flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+          <span class="font-bold grow">{{ t('pages.settings.appearance.themes.title') }}</span>
+        </div>
+        <p class="px-2 pt-2">{{ t('pages.settings.appearance.themes.description') }}</p>
+        <div class="theme-grid px-2 pt-2 text-sm">
+          <div v-for="theme in themes" :key="theme.id" class="theme" :class="{active: activeTheme?.id === theme.id}"
+               role="button" tabindex="0" :title="themeName(theme)"
+               @click="ZyneonSettings.applyTheme(theme)" @keydown.enter="ZyneonSettings.applyTheme(theme)" @mouseleave="confirmDelete = confirmDelete === theme.id ? null : confirmDelete">
+            <div class="preview" :style="themePreview(theme)">
+              <span class="dot" :style="{background: theme.values.accent}"></span>
+              <span class="sample">Aa</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="grow truncate">{{ themeName(theme) }}</span>
+              <button v-if="!theme.builtIn" class="delete" :class="{confirm: confirmDelete === theme.id}"
+                      :title="t(confirmDelete === theme.id ? 'pages.settings.appearance.themes.confirmDelete' : 'pages.settings.appearance.themes.delete')"
+                      @click.stop="deleteTheme(theme)" @keydown.enter.stop>
+                <i class="bi" :class="confirmDelete === theme.id ? 'bi-check-lg' : 'bi-trash'"></i>
+              </button>
+            </div>
+          </div>
+          <div v-if="!addingTheme" class="theme add" role="button" tabindex="0" :title="t('pages.settings.appearance.themes.add')"
+               @click="startAddingTheme" @keydown.enter="startAddingTheme">
+            <div class="preview"><i class="bi bi-plus-lg text-xl"></i></div>
+            <span class="truncate">{{ t('pages.settings.appearance.themes.add') }}</span>
+          </div>
+          <div v-else class="theme add editing">
+            <div class="preview" :style="activeTheme ? themePreview(activeTheme) : {}"><i class="bi bi-floppy text-xl"></i></div>
+            <div class="flex items-center gap-1">
+              <input ref="newThemeInput" v-model="newThemeName" class="zyn-input grow min-w-0" maxlength="40"
+                     :placeholder="t('pages.settings.appearance.themes.namePlaceholder')"
+                     @keydown.enter="saveNewTheme" @keydown.esc="addingTheme = false">
+              <button class="delete" :title="t('pages.settings.appearance.themes.save')" @click="saveNewTheme"><i class="bi bi-check-lg"></i></button>
+              <button class="delete" :title="t('pages.settings.appearance.themes.cancel')" @click="addingTheme = false"><i class="bi bi-x-lg"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Card>
+    <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
+      <div class="flex flex-col gap-2 p-4">
+        <div class="flex gap-4 items-center">
           <i class="bi bi-palette flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
           <span class="font-bold grow">{{ t('pages.settings.appearance.colors.title') }}</span>
-          <button class="zyn-btn compact transparent" @click="ZyneonSettings.resetAppearance('accent', 'background', 'glow', 'glowStrength')">
+          <button class="zyn-btn compact transparent" @click="ZyneonSettings.resetAppearance('accent', 'background', 'foreground', 'glow', 'glowStrength', 'light')">
             <i class="bi bi-arrow-counterclockwise"></i>
             <span>{{ t('pages.settings.appearance.reset') }}</span>
           </button>
         </div>
         <p class="px-2 pt-2">{{ t('pages.settings.appearance.colors.description') }}</p>
         <div class="flex flex-col px-2 text-sm">
+          <div class="flex flex-col lg:justify-between lg:flex-row border-b py-2">
+            <p>
+              <span class="text-base">{{ t("pages.settings.appearance.colors.light.title") }}</span><br>
+              <span class="opacity-50">{{ t("pages.settings.appearance.colors.light.description") }}</span>
+            </p>
+            <div class="flex items-center justify-center">
+              <input type="checkbox" class="zyn-switch" :checked="appearance.light" @change="ZyneonSettings.setLight(inputChecked($event))">
+            </div>
+          </div>
           <div class="flex flex-col lg:justify-between lg:flex-row border-b py-2">
             <p>
               <span class="text-base">{{ t("pages.settings.appearance.colors.accent.title") }}</span><br>
@@ -79,6 +173,19 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
               <label class="swatch custom" :class="{active: isCustom(appearance.background, BACKGROUNDS)}" :style="isCustom(appearance.background, BACKGROUNDS) ? {background: appearance.background} : {}" :title="t('pages.settings.appearance.colors.custom')">
                 <i class="bi bi-eyedropper"></i>
                 <input type="color" :value="appearance.background" @input="appearance.background = inputValue($event)">
+              </label>
+            </div>
+          </div>
+          <div class="flex flex-col lg:justify-between lg:flex-row border-b py-2">
+            <p>
+              <span class="text-base">{{ t("pages.settings.appearance.colors.foreground.title") }}</span><br>
+              <span class="opacity-50">{{ t("pages.settings.appearance.colors.foreground.description") }}</span>
+            </p>
+            <div class="flex gap-2 py-2">
+              <button v-for="color in FOREGROUNDS" :key="color" class="swatch" :class="{active: sameColor(color, appearance.foreground)}" :style="{background: color}" :title="color" @click="appearance.foreground = color"></button>
+              <label class="swatch custom" :class="{active: isCustom(appearance.foreground, FOREGROUNDS)}" :style="isCustom(appearance.foreground, FOREGROUNDS) ? {background: appearance.foreground} : {}" :title="t('pages.settings.appearance.colors.custom')">
+                <i class="bi bi-eyedropper"></i>
+                <input type="color" :value="appearance.foreground" @input="appearance.foreground = inputValue($event)">
               </label>
             </div>
           </div>
@@ -168,6 +275,89 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
 </template>
 
 <style scoped>
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.75rem;
+}
+
+.theme {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.4rem;
+  border-radius: var(--zyn-br-md);
+  outline: 2px solid transparent;
+  cursor: pointer;
+  transition: background 0.15s ease, outline-color 0.15s ease;
+}
+
+.theme:hover, .theme:focus-visible {
+  background: var(--zyn-ov-brighter-100);
+}
+
+.theme.active {
+  outline-color: var(--zyn-foreground-alt);
+}
+
+.theme .preview {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 4rem;
+  border-radius: var(--zyn-br-sm);
+  box-shadow: inset 0 0 0 1px var(--zyn-ov-brighter-300);
+  overflow: hidden;
+}
+
+.theme .dot {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 999px;
+}
+
+.theme .sample {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.theme.add .preview {
+  border: 1px dashed var(--zyn-ov-brighter-400);
+  box-shadow: none;
+  opacity: 0.75;
+}
+
+.theme.editing {
+  cursor: default;
+}
+
+.theme .delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+  border-radius: var(--zyn-br-xs);
+  opacity: 0.6;
+  cursor: pointer;
+}
+
+.theme .delete:hover {
+  opacity: 1;
+  background: var(--zyn-ov-brighter-200);
+}
+
+.theme .delete.confirm {
+  opacity: 1;
+  color: var(--zyn-fg-danger-alt);
+  background: var(--zyn-danger);
+}
+
 .swatch {
   position: relative;
   width: 1.9rem;
@@ -176,7 +366,7 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
   cursor: pointer;
   outline: 2px solid transparent;
   outline-offset: 2px;
-  box-shadow: inset 0 0 0 1px #ffffff26;
+  box-shadow: inset 0 0 0 1px var(--zyn-ov-brighter-300);
   transition: transform 0.15s ease, outline-color 0.15s ease;
 }
 

@@ -246,11 +246,35 @@
         "update": "Update available"
       },
       "appearance": {
+        "themes": {
+          "title": "Themes",
+          "description": "Switch between saved looks or save the current one as a new theme. The UI scale is not part of a theme.",
+          "add": "Save current",
+          "namePlaceholder": "Name of the theme",
+          "defaultName": "My theme {number}",
+          "save": "Save",
+          "cancel": "Cancel",
+          "delete": "Delete",
+          "confirmDelete": "Click again to delete",
+          "builtIn": {
+            "nex": "NEX",
+            "ocean": "Ocean",
+            "forest": "Forest",
+            "sunset": "Sunset",
+            "classic": "Classic",
+            "petrol": "Teal",
+            "light": "Light"
+          }
+        },
         "reset": "Reset",
         "colors": {
           "title": "Colors",
           "description": "Choose the colors of NEX App.",
           "custom": "Custom color",
+          "light": {
+            "title": "Light mode",
+            "description": "Optimizes buttons, cards and inputs for a light background. Switching it on also picks light colors."
+          },
           "accent": {
             "title": "Accent color",
             "description": "Used for buttons, highlights and icons."
@@ -258,6 +282,10 @@
           "background": {
             "title": "Background color",
             "description": "The base color of every window."
+          },
+          "foreground": {
+            "title": "Text color",
+            "description": "The color of text and icons."
           },
           "glow": {
             "title": "Glow",
