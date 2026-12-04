@@ -25,7 +25,7 @@ const conCardBg = "linear-gradient(var(--zyn-accent-trans), var(--zyn-ov-brighte
     <div v-if="isApp">
       <BackendBrowserConnectCard :backgroundOverride="conCardBg" closable/>
     </div>
-    <div v-else class="pt-20 flex flex-col gap-3">
+    <div v-else class="pt-20 flex flex-col gap-4">
       <Card borderOverride="none" backgroundOverride="var(--zyn-ov-brighter-100)" class="p-4 h-14 absolute top-4 left-0 right-0 mx-2">
         <div class="flex justify-between items-center h-full w-full">
           <img :src="titleImage" class="h-full w-auto" alt="NEX App Logo" />
