@@ -1,12 +1,19 @@
 <script setup lang="ts">
 import {getApiStatus, ZyneonSettings} from "../assets/zyneon/scripts";
 import {onMounted} from "vue";
+import BackendBrowserConnectCard from "../components/shared/desktopelements/BackendBrowserConnectCard.vue";
+import Card from "../components/shared/desktopelements/Card.vue";
+import titleImage from "../assets/zyneon/img/nex-app-title.png";
+import {useI18n} from "vue-i18n";
 
+const { t } = useI18n();
 const isApp = getApiStatus().version.build !== "web-static";
 
 onMounted(() => {
   ZyneonSettings.setMenuExpanded(localStorage.getItem("nexapp.neo.settings.view.menu") === "true");
 });
+
+const conCardBg = "linear-gradient(var(--zyn-accent-trans), var(--zyn-ov-brighter-100))";
 
 </script>
 
@@ -14,8 +21,24 @@ onMounted(() => {
   <div v-if="isApp">
 
   </div>
-  <div v-else class="w-full h-full flex flex-col justify-center items-center">
-    <h1 class="text-2xl font-bold">The NEX App website/web version is still work in progress.</h1>
-    <router-link to="/skineditor" class="opacity-50">But you can use the Skin Editor!</router-link>
+  <div v-else class="w-full h-full flex flex-col settings p-4 pt-24 max-w-screen-xl mx-auto flex flex-col gap-3 relative">
+    <Card borderOverride="none" backgroundOverride="var(--zyn-ov-brighter-100)" class="p-4 h-14 absolute top-4 left-0 right-0 mx-2">
+      <div class="flex justify-between items-center h-full w-full">
+        <img :src="titleImage" class="h-full w-auto" alt="NEX App Logo" />
+        <div class="flex gap-2 text-xs md:text-sm lg:text-base">
+          <button class="zyn-btn compact" @click="$router.push('/skins')">{{ t("menu.skins") }}</button>
+          <button class="zyn-btn compact" @click="$router.push('/skins?view=editor')">{{ t("menu.skineditor") }}</button>
+          <button class="zyn-btn compact accent" @click="$router.push('/download')">
+            <i class="bi bi-download"></i>
+            <span>{{ t("menu.download") }}</span>
+          </button>
+        </div>
+      </div>
+    </Card>
+    <BackendBrowserConnectCard :backgroundOverride="conCardBg" closable/>
+    <Card borderOverride="none" backgroundOverride="var(--zyn-bg-danger-trans)" class="p-4">
+      <h1 class="text-xl pb-2 font-bold">{{ t("pages.dashboard.web.wip.title") }}</h1>
+      <p>{{t("pages.dashboard.web.wip.description")}}</p>
+    </Card>
   </div>
 </template>

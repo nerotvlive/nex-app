@@ -67,12 +67,11 @@
     },
     "dashboard": {
       "title": "NEX App",
-      "header": {
-        "search": "Durchsuchen...",
-        "unstable": "INSTABILER BUILD",
-        "website": "Webseite",
-        "discord": "Discord",
-        "github": "GitHub"
+      "web": {
+        "wip": {
+          "title": "In Arbeit",
+          "description": "Die NEX App Webversion/Webseite ist noch in Entwicklung. Funktionen funktionieren vielleicht nicht wie erwartet oder sind nicht verfügbar."
+        }
       }
     },
     "discover": {
