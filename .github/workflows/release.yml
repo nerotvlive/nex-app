@@ -111,7 +111,16 @@ jobs:
           chmod +x "$RUNNER_TEMP/appimagetool"
           echo "APPIMAGE_EXTRACT_AND_RUN=1" >> "$GITHUB_ENV"
           echo "TOOL_ARGS=-Pnexapp.tool.appimagetool=$RUNNER_TEMP/appimagetool -Pnexapp.appimage.runtime=$RUNNER_TEMP/appimage-runtime" >> "$GITHUB_ENV"
-          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          for attempt in 1 2 3 4; do
+            if flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo; then
+              break
+            fi
+            if [ "$attempt" = 4 ]; then
+              echo "::warning::Flathub could not be added, the Flatpak will not be built"
+            else
+              sleep $((20 * attempt))
+            fi
+          done
 
       - name: Build the packages
         run: ./gradlew buildDistribution -x buildLinuxFlatpak -x buildLinuxRpm -Pnexapp.build="$BUILD_NUMBER" $TOOL_ARGS --stacktrace
