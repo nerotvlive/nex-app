@@ -18,29 +18,32 @@ const conCardBg = "linear-gradient(var(--zyn-accent-trans), var(--zyn-ov-brighte
 </script>
 
 <template>
-  <div v-if="isApp">
-    <div class="p-4">
+  <div >
+
+  </div>
+  <div class="w-full h-full flex flex-col p-4 max-w-screen-xl mx-auto flex flex-col gap-3 relative">
+    <div v-if="isApp">
       <BackendBrowserConnectCard :backgroundOverride="conCardBg" closable/>
     </div>
-  </div>
-  <div v-else class="w-full h-full flex flex-col settings p-4 pt-24 max-w-screen-xl mx-auto flex flex-col gap-3 relative">
-    <Card borderOverride="none" backgroundOverride="var(--zyn-ov-brighter-100)" class="p-4 h-14 absolute top-4 left-0 right-0 mx-2">
-      <div class="flex justify-between items-center h-full w-full">
-        <img :src="titleImage" class="h-full w-auto" alt="NEX App Logo" />
-        <div class="flex gap-2 text-xs md:text-sm lg:text-base">
-          <button class="zyn-btn compact" @click="$router.push('/skins')">{{ t("menu.skins") }}</button>
-          <button class="zyn-btn compact" @click="$router.push('/skins?view=editor')">{{ t("menu.skineditor") }}</button>
-          <button class="zyn-btn compact accent" @click="$router.push('/download')">
-            <i class="bi bi-download"></i>
-            <span>{{ t("menu.download") }}</span>
-          </button>
+    <div v-else class="pt-20">
+      <Card borderOverride="none" backgroundOverride="var(--zyn-ov-brighter-100)" class="p-4 h-14 absolute top-4 left-0 right-0 mx-2">
+        <div class="flex justify-between items-center h-full w-full">
+          <img :src="titleImage" class="h-full w-auto" alt="NEX App Logo" />
+          <div class="flex gap-2 text-xs md:text-sm lg:text-base">
+            <button class="zyn-btn compact" @click="$router.push('/skins')">{{ t("menu.skins") }}</button>
+            <button class="zyn-btn compact" @click="$router.push('/skins?view=editor')">{{ t("menu.skineditor") }}</button>
+            <button class="zyn-btn compact accent" @click="$router.push('/download')">
+              <i class="bi bi-download"></i>
+              <span>{{ t("menu.download") }}</span>
+            </button>
+          </div>
         </div>
-      </div>
-    </Card>
-    <BackendBrowserConnectCard :backgroundOverride="conCardBg" closable/>
-    <Card borderOverride="none" backgroundOverride="var(--zyn-bg-danger-trans)" class="p-4">
-      <h1 class="text-xl pb-2 font-bold">{{ t("pages.dashboard.web.wip.title") }}</h1>
-      <p>{{t("pages.dashboard.web.wip.description")}}</p>
-    </Card>
+      </Card>
+      <BackendBrowserConnectCard :backgroundOverride="conCardBg" closable/>
+      <Card borderOverride="none" backgroundOverride="var(--zyn-bg-danger-trans)" class="p-4">
+        <h1 class="text-xl pb-2 font-bold">{{ t("pages.dashboard.web.wip.title") }}</h1>
+        <p>{{t("pages.dashboard.web.wip.description")}}</p>
+      </Card>
+    </div>
   </div>
 </template>

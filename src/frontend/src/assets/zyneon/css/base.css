@@ -9,6 +9,11 @@ body {
   -webkit-user-select: none;
   animation: fadeIn 1s ease-in-out forwards;
 
+  .card {
+    border-radius: var(--zyn-br-lg);
+    overflow: hidden;
+  }
+
   #main {
     transition: background-color 1s ease;
   }
