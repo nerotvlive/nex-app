@@ -334,13 +334,12 @@ val installerTasks = listOf("exe").map { type ->
                 "icon=${file("src/main/resources/icon.ico").absolutePath.replace("\\", "/")}\n"
             )
         }
-        val resourceDir = file("files/Windows")
-        val resources = if (resourceDir.isDirectory) arrayOf("--resource-dir", resourceDir.absolutePath) else emptyArray<String>()
         jpackageInstaller(
             type, windowsDir, appName, windowsDir.map { it.dir("installers") },
-            *resources,
+            "--resource-dir", file("src/main/packaging/windows").absolutePath,
             "--icon", file("src/main/resources/setup.ico").absolutePath,
             "--file-associations", associations.absolutePath,
+            "--win-dir-chooser",
             "--win-shortcut",
             "--win-menu",
             "--win-menu-group", apexVendor,

@@ -7,6 +7,8 @@ import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -206,8 +208,9 @@ public final class Updater {
     }
 
     /**
-     * Installs the latest update. Windows installers are downloaded and started silently, after which NEX App
-     * quits. On every other installation the download is opened in the browser. Does nothing if no update is
+     * Installs the latest update. On Windows the installer is downloaded and NEX App quits. A small script then
+     * waits until NEX App has ended, so no file is locked anymore, installs the update silently into the current
+     * install folder and starts NEX App again. On every other installation the download is opened in the browser. Does nothing if no update is
      * available. Blocks while downloading, so call it from a background thread.
      */
     public void update() {
@@ -217,10 +220,7 @@ public final class Updater {
             try {
                 String extension = url.toLowerCase(Locale.ROOT).contains(".msi") ? ".msi" : ".exe";
                 Path installer = Http.download(url, Main.getAppDirectory().resolve("temp").resolve("update-" + latestBuild + extension));
-                ProcessBuilder process = extension.equals(".msi")
-                        ? new ProcessBuilder("msiexec.exe", "/i", installer.toString(), "/passive", "/norestart")
-                        : new ProcessBuilder(installer.toString(), "/passive", "/norestart");
-                process.start();
+                startWindowsUpdate(installer, extension.equals(".msi"));
                 Main.stop(0);
             } catch (Exception e) {
                 LOGGER.warn("Failed to install the update, opening the download instead: " + e.getMessage());
@@ -229,6 +229,35 @@ public final class Updater {
             return;
         }
         OperatingSystem.openAsync(url);
+    }
+
+    private void startWindowsUpdate(Path installer, boolean msi) throws IOException {
+        Path script = installer.resolveSibling("update-" + latestBuild + ".cmd");
+        Path log = installer.resolveSibling("update-" + latestBuild + ".log");
+        String pid = Long.toString(ProcessHandle.current().pid());
+        String install = (msi ? "msiexec.exe /i " : "") + quote(installer)
+                + " /passive /norestart INSTALLDIR=" + quote(executable.getParent()) + " /l*v " + quote(log);
+        List<String> lines = List.of(
+                "@echo off",
+                "chcp 65001 > nul",
+                "set tries=0",
+                ":wait",
+                "tasklist /fi \"PID eq " + pid + "\" /nh | find \"" + pid + "\" > nul",
+                "if not errorlevel 1 if %tries% lss 120 (set /a tries+=1 & ping -n 2 127.0.0.1 > nul & goto wait)",
+                install,
+                "start \"\" " + quote(executable),
+                "del " + quote(installer),
+                "(goto) 2> nul & del \"%~f0\""
+        );
+        Files.writeString(script, String.join("\r\n", lines) + "\r\n", StandardCharsets.UTF_8);
+        new ProcessBuilder("cmd.exe", "/c", script.toString())
+                .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                .redirectError(ProcessBuilder.Redirect.DISCARD)
+                .start();
+    }
+
+    private static String quote(Path path) {
+        return "\"" + path.toString().replace("%", "%%") + "\"";
     }
 
     /**

@@ -46,6 +46,15 @@ The `.deb` and `.rpm` packages install the menu entry as `nex-app.desktop`, beca
 menu entry by this name. Both get it from `prepareLinuxResources`: the `.deb` through generated `postinst` and
 `prerm` scripts, the `.rpm` through a generated spec file. Keep both in sync when you change one of them.
 
+The Windows installer lets the user choose the install folder and can start the app from its last page. Both come
+from `src/main/packaging/windows`, which contains copies of the WiX files of jpackage (JDK 25) with a few additions,
+each marked with "NEX App". The chosen folder is stored in the registry, so later installers and the updater install
+into the same folder. When you update the JDK, compare these files with the new jpackage versions.
+
+The Windows updater doesn't run the installer itself, because the running app locks its own files. It writes a small
+script to the temp folder that waits until the app has ended, installs the update silently into the current folder
+and starts the app again.
+
 Releases are built by the GitHub workflow `release.yml` for all platforms at once, see the comment at its top.
 
 Some features need secrets that are not part of the repository. Put them into your `~/.gradle/gradle.properties`;
