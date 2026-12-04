@@ -367,8 +367,8 @@ tasks.register<Zip>("buildWindowsZip") {
     }
 }
 
-// The arm64 launcher of jpackage points to a certificate table of size 0, which Jsign can't replace. Clearing the
-// entry lets Jsign append a new table instead.
+// The arm64 launcher of jpackage points to an empty certificate table, which Jsign can't replace. Clearing the
+// entry (and cutting off the empty table at the end of the file) lets Jsign append a new table instead.
 fun clearEmptyCertificateTable(file: File) {
     if (!file.name.endsWith(".exe", ignoreCase = true)) return
     RandomAccessFile(file, "rw").use { pe ->
@@ -382,11 +382,19 @@ fun clearEmptyCertificateTable(file: File) {
         if (int32(header) != 0x00004550) return
         val magic = int32(header + 24) and 0xFFFF
         val entry = header + 24 + (if (magic == 0x20B) 112 else 96) + 4 * 8
-        if (int32(entry) != 0 && int32(entry + 4) == 0) {
-            pe.seek(entry)
-            pe.write(ByteArray(8))
-            logger.lifecycle("Removed the empty certificate table entry of ${file.name}")
+        val address = int32(entry).toLong() and 0xFFFFFFFFL
+        val size = int32(entry + 4).toLong() and 0xFFFFFFFFL
+        if (address == 0L) return
+        val atEnd = address + size == pe.length()
+        val empty = size < 8 || address + 4 > pe.length() || int32(address) == 0
+        if (!empty && atEnd) {
+            logger.lifecycle("Kept the certificate table of ${file.name} (address $address, size $size)")
+            return
         }
+        pe.seek(entry)
+        pe.write(ByteArray(8))
+        if (atEnd) pe.setLength(address)
+        logger.lifecycle("Removed the broken certificate table of ${file.name} (address $address, size $size)")
     }
 }
 
