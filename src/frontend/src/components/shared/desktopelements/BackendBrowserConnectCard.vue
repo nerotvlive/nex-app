@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import Card from "./Card.vue";
 import {
-  getApiStatus,
   isAppWindowWithOnlineUi,
   isLocalAppConnected,
   isLocalAppEnabled,
-  isOfficialWebOrigin, isRemoteWindow,
+  isOfficialWebOrigin,
   setLocalAppEnabled
 } from "../../../assets/zyneon/scripts";
 import {useI18n} from "vue-i18n";
@@ -24,7 +23,7 @@ const props = withDefaults(defineProps<{
 const closed = ref(false);
 
 const { t } = useI18n();
-const visible = ((isOfficialWebOrigin() && !isAppWindowWithOnlineUi()) || getApiStatus().dev) && isRemoteWindow();
+const visible = isOfficialWebOrigin() && !isAppWindowWithOnlineUi();
 const localAppEnabled = isLocalAppEnabled();
 const localAppConnected = isLocalAppConnected();
 const closable_ = ref(props.closable && !localAppEnabled && !localAppConnected);
