@@ -30,6 +30,24 @@ Requirements: a Java 25 JDK. Node.js and pnpm are downloaded by Gradle.
 ./gradlew javadoc      # builds the JavaDoc
 ```
 
+`buildDistribution` needs these tools. On Linux it skips the packages whose tools are missing:
+
+| System  | Packages                     | Tools                                                                    |
+|---------|------------------------------|--------------------------------------------------------------------------|
+| Windows | `.exe`, `.zip`               | WiX Toolset (signing needs `cert.pfx` and `sign.cert.password`)          |
+| macOS   | `.dmg`, `.pkg`               | nothing extra                                                            |
+| Linux   | `.deb`                       | `dpkg-deb`, `fakeroot`                                                   |
+| Linux   | `.rpm`                       | `rpmbuild` (package `rpm` on Debian and Ubuntu, `rpm-build` on Fedora)   |
+| Linux   | AppImage                     | `appimagetool`                                                           |
+| Linux   | Flatpak                      | `flatpak-builder` with Flathub set up                                    |
+| Linux   | `.tar.gz`                    | nothing                                                                  |
+
+The `.deb` and `.rpm` packages install the menu entry as `nex-app.desktop`, because Wayland matches the window to the
+menu entry by this name. Both get it from `prepareLinuxResources`: the `.deb` through generated `postinst` and
+`prerm` scripts, the `.rpm` through a generated spec file. Keep both in sync when you change one of them.
+
+Releases are built by the GitHub workflow `release.yml` for all platforms at once, see the comment at its top.
+
 Some features need secrets that are not part of the repository. Put them into your `~/.gradle/gradle.properties`;
 without them the app still builds, the features are just disabled:
 

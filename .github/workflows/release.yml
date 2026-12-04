@@ -104,7 +104,7 @@ jobs:
         if: matrix.os == 'linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y fakeroot file flatpak flatpak-builder
+          sudo apt-get install -y fakeroot file flatpak flatpak-builder rpm
           curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/appimagetool" "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-$(uname -m).AppImage"
           curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/appimage-runtime" "https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-$(uname -m)"
           chmod +x "$RUNNER_TEMP/appimagetool"
@@ -113,7 +113,12 @@ jobs:
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 
       - name: Build the packages
-        run: ./gradlew buildDistribution -x buildLinuxFlatpak -Pnexapp.build="$BUILD_NUMBER" $TOOL_ARGS --stacktrace
+        run: ./gradlew buildDistribution -x buildLinuxFlatpak -x buildLinuxRpm -Pnexapp.build="$BUILD_NUMBER" $TOOL_ARGS --stacktrace
+
+      - name: Build the RPM package
+        if: matrix.os == 'linux'
+        continue-on-error: true
+        run: ./gradlew buildLinuxRpm -Pnexapp.build="$BUILD_NUMBER" $TOOL_ARGS --stacktrace
 
       - name: Build the Flatpak
         if: matrix.os == 'linux'

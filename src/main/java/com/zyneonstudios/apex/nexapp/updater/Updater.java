@@ -27,6 +27,8 @@ import java.util.concurrent.CompletableFuture;
 public final class Updater {
 
     private static final Logger LOGGER = Logger.get("Updater");
+    private static final Path LINUX_PACKAGE_DIRECTORY = Path.of("/opt/nex-app");
+    private static final Path DPKG_FILE_LIST = Path.of("/var/lib/dpkg/info/nex-app.list");
 
     /** Location of the update metadata. */
     public static final String METADATA_URL = Main.getUpdateMetaUrl();
@@ -163,7 +165,7 @@ public final class Updater {
         List<String> types = switch (OperatingSystem.current()) {
             case WINDOWS -> List.of("exe", "msi");
             case MACOS -> List.of("dmg");
-            case LINUX -> System.getenv("APPIMAGE") != null ? List.of("appimage") : List.of("deb", "tar");
+            case LINUX -> List.of(linuxPackageType());
             case OTHER -> List.of();
         };
         List<String> keys = new ArrayList<>();
@@ -172,6 +174,13 @@ public final class Updater {
             if (!arch.equals("amd64") && !OperatingSystem.isLinux()) keys.add(type + "-amd64");
         }
         return keys;
+    }
+
+    private String linuxPackageType() {
+        if (System.getenv("APPIMAGE") != null) return "appimage";
+        if (System.getenv("FLATPAK_ID") != null) return "flatpak";
+        if (executable != null && executable.startsWith(LINUX_PACKAGE_DIRECTORY)) return Files.exists(DPKG_FILE_LIST) ? "deb" : "rpm";
+        return "tar";
     }
 
     private static String architecture() {

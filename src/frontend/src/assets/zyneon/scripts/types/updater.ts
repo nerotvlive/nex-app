@@ -17,6 +17,8 @@ export interface VersionRelease {
     jar?: string;
     "pkg-amd64"?: string;
     "pkg-arm64"?: string;
+    "rpm-amd64"?: string;
+    "rpm-arm64"?: string;
     "tar-amd64"?: string;
     "tar-arm64"?: string;
     "zip-amd64"?: string;

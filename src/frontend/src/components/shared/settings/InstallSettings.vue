@@ -29,6 +29,8 @@ const KEY_LABELS: Record<string, string> = {
   "appimage-arm64": "Linux AppImage (ARM64)",
   "deb-amd64": "Debian / Ubuntu (.deb, x64)",
   "deb-arm64": "Debian / Ubuntu (.deb, ARM64)",
+  "rpm-amd64": "Fedora / openSUSE (.rpm, x64)",
+  "rpm-arm64": "Fedora / openSUSE (.rpm, ARM64)",
   "flatpak-amd64": "Flatpak (x64)",
   "flatpak-arm64": "Flatpak (ARM64)",
   "tar-amd64": "Linux Archive (.tar.gz, x64)",

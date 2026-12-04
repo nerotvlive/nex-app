@@ -11,57 +11,112 @@ by **Zyneon Apex**, a **Zyneon Studios** division
 [![Discord](https://img.shields.io/badge/Discord_Server-7289da?style=for-the-badge&logo=discord&logoColor=%23FFFFFF)](https://discord.com/invite/Q2AEWfesZW)
 [![JavaDoc](https://img.shields.io/badge/JavaDoc-white?style=for-the-badge)](https://nerotvlive.github.io/nex-app/)
 
-[![GPLv3 License](https://img.shields.io/badge/License-GPLv3-green.svg)](https://github.com/nerotvlive/nex-app/blob/master/LICENSE)
-[![Latest stable version](https://img.shields.io/badge/Stable_Version-3.1.0-blue.svg)](https://github.com/nerotvlive/nex-app-legacy/releases/latest)
-[![Latest alpha version](https://img.shields.io/badge/Unstable_Version-4.0.8_Alpha-red.svg)](https://github.com/nerotvlive/nex-app/releases/latest)
+[![GPLv3 License](https://img.shields.io/badge/License-GPLv3-green.svg)](https://github.com/nerotvlive/nex-app/blob/main/LICENSE)
+[![Latest stable version](https://img.shields.io/github/v/release/nerotvlive/nex-app-legacy?label=Stable%20Version&color=blue)](https://github.com/nerotvlive/nex-app-legacy/releases/latest)
+[![Latest alpha version](https://img.shields.io/github/v/release/nerotvlive/nex-app?include_prereleases&label=Alpha%20Version&color=red)](https://github.com/nerotvlive/nex-app/releases)
 
 - - -
 
 ![Logo](https://i.ibb.co/rGqGjPMw/nexapp.png)
 
-The NEX App is a modern and cross-platform Minecraft: Java Edition modding utility, manager, installer, and launcher.
-It integrates CurseForge, Modrinth and our own self-hostable content distribution system Zyndex.
+The NEX App is a modern, cross-platform Minecraft: Java Edition modding utility, manager, installer and launcher.
+It integrates CurseForge, Modrinth and Zyndex, our own self-hostable content distribution system, and comes with a
+skin library and a layer based skin editor.
+
+You can also try the [web version](https://nex-app.zyneonstudios.com) in your browser. It works without installing
+anything and can connect to the app running on the same computer.
 <br><br>
 
 [![Download Stable](https://img.shields.io/badge/Download_Stable-blue.svg?style=for-the-badge)](https://github.com/nerotvlive/nex-app-legacy/releases/latest)
-[![Download Prerelease](https://img.shields.io/badge/Download_New_App_Alpha-red.svg?style=for-the-badge)](https://github.com/nerotvlive/nex-app/releases/latest)
+[![Download Alpha](https://img.shields.io/badge/Download_New_App_Alpha-red.svg?style=for-the-badge)](https://github.com/nerotvlive/nex-app/releases)
 
 - - -
 
 > [!IMPORTANT]
-> **We're searching for help**<br>
-> Currently, the NEX App effectively has only two developers who are working on it as a hobby and is entirely self-taught, so we are looking for support.<br>
-> GitHub contributions, issue reports, and feedback are highly welcome.<br>
-> If you are interested in joining the team, please get in touch via [our Discord server](https://discord.com/invite/Q2AEWfesZW) or message @dnl.nsmnn directly.
+> **We're looking for help**<br>
+> The NEX App is currently developed by only two people, as a hobby and entirely self-taught, so we are looking for
+> support.<br>
+> GitHub contributions, issue reports and feedback are very welcome; see [CONTRIBUTING.md](CONTRIBUTING.md) to get
+> started.<br>
+> If you are interested in joining the team, please get in touch on [our Discord server](https://discord.com/invite/Q2AEWfesZW) or message @dnl.nsmnn directly.
 
 - - -
 
-### Dependencies
+### Downloads
 
-##### JAR File (only way to run the app for macOS)
-- Java 25, we recommend [Azul Zulu JDK](https://www.azul.com/downloads/?version=java-25-lts&package=jdk#zulu)
-- The native webview runtimes for your operating system if you are on Windows 10 and Linux. On Windows 11 and macOS they should be pre-installed.
+Every [release](https://github.com/nerotvlive/nex-app/releases) contains these packages. All of them except the jar
+include their own Java runtime.
 
-#### Windows 10+:
-- [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2)
-  - Should be pre-installed on Windows 11 systems, but if it is not, you can download it from the official Microsoft website linked above.
-- If you want to launch the .jar, you have to install Java 25; we recommend [Azul Zulu JDK](https://www.azul.com/downloads/?version=java-25-lts&os=windows&package=jdk#zulu).
+| System                                       | x64 | ARM64 | Packages                                       |
+|----------------------------------------------|:---:|:-----:|------------------------------------------------|
+| Windows 10 and 11                            |  ✓  |   ✓   | Installer (`.exe`), portable `.zip`            |
+| macOS                                        |  ✓  |   ✓   | `.dmg`, `.pkg`                                 |
+| Debian, Ubuntu, Linux Mint, Zorin OS & co.   |  ✓  |   ✓   | `.deb`                                         |
+| Fedora, openSUSE, RHEL & co.                 |  ✓  |   ✓   | `.rpm`                                         |
+| Any Linux distribution                       |  ✓  |   ✓   | Flatpak, AppImage, `.tar.gz` archive           |
+| Any system with Java 25                      |  ✓  |   ✓   | `.jar`                                         |
 
-#### Linux:
-- The application requires Wayland, it is not optimized for X11, and some features will break if you are using X11.
+The release also contains `SHA256SUMS.txt` with the checksums of all files.
 
-##### Arch-based (Arch, CachyOS & Co)
+### Requirements
+
+#### Windows
+- [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2). It is pre-installed on Windows 11
+  and on most Windows 10 systems; otherwise download it from the official Microsoft website linked above.
+
+#### macOS
+- Nothing else is needed. The app is not notarized yet, so macOS may ask you to allow it in
+  *System Settings → Privacy & Security* the first time you open it.
+
+#### Linux
+- A **Wayland** session. The app is not optimized for X11, and some features break there.
+- The Flatpak brings everything it needs. The `.deb` and `.rpm` packages install their dependencies automatically.
+  For the AppImage, the `.tar.gz` archive and the jar, install GTK 4, WebKitGTK 6.0 and libsecret yourself:
+
+##### Arch based (Arch, CachyOS & co.)
 ```bash
-sudo pacman -S gtk4 webkit2gtk-4.1 webkitgtk-6.0 jdk25-openjdk --needed
+sudo pacman -S --needed gtk4 webkitgtk-6.0 libsecret
 ```
 
-##### Debian-based (Debian, Ubuntu, ZorinOS & Co):
+##### Debian based (Debian, Ubuntu, Zorin OS & co.)
 ```bash
-sudo apt-get install libgtk-4-1 libwebkit2gtk-4.1-0 libwebkitgtk-6.0-4 libjavascriptcoregtk-6.0-1 openjdk-25-jdk -y
+sudo apt-get install -y libgtk-4-1 libwebkitgtk-6.0-4 libsecret-1-0
 ```
 
-##### Other distros:
-You need webkit/webkitgtk support and a Java 25 jdk. We're working on more distro based dependency commands. A Flatpak with inbuilt dependencies is in the works.
+##### Fedora
+```bash
+sudo dnf install gtk4 webkitgtk6.0 libsecret
+```
+
+##### openSUSE
+```bash
+sudo zypper install libgtk-4-1 libwebkitgtk-6_0-4 libsecret-1-0
+```
+
+##### Flatpak
+The Flatpak needs the GNOME runtime from Flathub, which Flatpak installs automatically if Flathub is set up:
+```bash
+flatpak install --user ./NEX-App-<version>-linux-<arch>.flatpak
+```
+
+#### Jar
+- Java 25, for example [Azul Zulu](https://www.azul.com/downloads/?version=java-25-lts&package=jdk#zulu).
+- The webview of your system as described above (WebView2 on Windows, WebKitGTK 6.0 on Linux).
+- Start it with `java -jar NEX-App-<version>.jar`.
+
+- - -
+
+### Building from source
+
+You need a Java 25 JDK; Gradle downloads Node.js and pnpm itself.
+
+```bash
+./gradlew dev                 # runs the app in development mode with the Vite dev server
+./gradlew bootJar             # builds the jar
+./gradlew buildDistribution   # builds the native packages for your system
+```
+
+[CONTRIBUTING.md](CONTRIBUTING.md) explains the project structure, the packaging tools and our conventions.
 
 - - -
 

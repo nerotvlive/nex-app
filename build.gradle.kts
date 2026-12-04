@@ -451,7 +451,7 @@ tasks.register<Exec>("buildLinuxBinary") {
 val linuxResources = layout.buildDirectory.dir("linux/resources")
 
 val prepareLinuxResources = tasks.register("prepareLinuxResources") {
-    description = "Writes the jpackage desktop entry template and icon, which link the window to the menu entry and its icon"
+    description = "Writes the jpackage desktop entry template, icon, deb scripts and rpm spec, which link the window to the menu entry and its icon"
     group = "distribution"
     onlyIf { isLinux }
     inputs.file(linuxIcon)
@@ -513,6 +513,83 @@ val prepareLinuxResources = tasks.register("prepareLinuxResources") {
             )
             setExecutable(true, false)
         }
+        val rpmRefreshCaches = listOf(
+            "update-desktop-database -q /usr/share/applications",
+            "gtk-update-icon-cache -q -f -t /usr/share/icons/hicolor",
+            "update-mime-database /usr/share/mime"
+        ).joinToString("\n            ") { "command -v ${it.substringBefore(' ')} > /dev/null && $it || :" }
+        dir.resolve("$appPackage.spec").writeText(
+            """
+            Summary: APPLICATION_SUMMARY
+            Name: APPLICATION_PACKAGE
+            Version: APPLICATION_VERSION
+            Release: APPLICATION_RELEASE
+            License: APPLICATION_LICENSE_TYPE
+            Vendor: APPLICATION_VENDOR
+
+            %if "xAPPLICATION_URL" != "x"
+            URL: APPLICATION_URL
+            %endif
+
+            Provides: APPLICATION_PACKAGE
+
+            %if "xAPPLICATION_GROUP" != "x"
+            Group: APPLICATION_GROUP
+            %endif
+
+            Autoprov: 0
+            Autoreq: 0
+            %if "xPACKAGE_DEFAULT_DEPENDENCIES" != "x" || "xPACKAGE_CUSTOM_DEPENDENCIES" != "x"
+            Requires: PACKAGE_DEFAULT_DEPENDENCIES PACKAGE_CUSTOM_DEPENDENCIES
+            %endif
+
+            %define __jar_repack %{nil}
+            %define _build_id_links none
+
+            %define package_filelist %{_builddir}/%{name}.files
+            %define app_filelist %{_builddir}/%{name}.app.files
+            %define filesystem_filelist %{_builddir}/%{name}.filesystem.files
+
+            %define default_filesystem / /opt /usr /usr/bin /usr/lib /usr/local /usr/local/bin /usr/local/lib
+
+            %description
+            APPLICATION_DESCRIPTION
+
+            %global __os_install_post %{nil}
+
+            %prep
+
+            %build
+
+            %install
+            rm -rf %{buildroot}
+            install -d -m 755 %{buildroot}APPLICATION_DIRECTORY
+            cp -r %{_sourcedir}APPLICATION_DIRECTORY/* %{buildroot}APPLICATION_DIRECTORY
+            (cd %{buildroot} && find . -type d -print) | sed -e 's/^\.//' -e '/^$/d' | sort > %{app_filelist}
+            { rpm -ql filesystem || echo %{default_filesystem}; } | sort > %{filesystem_filelist}
+            comm -23 %{app_filelist} %{filesystem_filelist} > %{package_filelist}
+            sed -i -e 's/.*/%dir "&"/' %{package_filelist}
+            (cd %{buildroot} && find . -not -type d) | sed -e 's/^\.//' -e 's/.*/"&"/' >> %{package_filelist}
+            install -Dm644 "%{buildroot}$desktopFile" %{buildroot}$menuEntry
+            sed -i 's|^Icon=.*|Icon=$appPackage|' %{buildroot}$menuEntry
+            install -Dm644 "%{buildroot}$iconFile" %{buildroot}$themeIcon
+            mkdir -p %{buildroot}/usr/share/mime/packages
+            cat > %{buildroot}$mimePackage << 'EOF'
+            ${nexskinMimeInfo(appPackage).trimEnd().replace("\n", "\n            ")}
+            EOF
+            printf '"%%s"\n' $menuEntry $themeIcon $mimePackage >> %{package_filelist}
+
+            %files -f %{package_filelist}
+
+            %post
+            ${rpmRefreshCaches}
+
+            %postun
+            ${rpmRefreshCaches}
+
+            %clean
+            """.trimIndent() + "\n"
+        )
     }
 }
 
@@ -527,6 +604,21 @@ tasks.register<Exec>("buildLinuxDeb") {
         "--linux-menu-group", "Game",
         "--linux-app-category", "games",
         "--linux-package-deps", "libgtk-4-1, libwebkitgtk-6.0-4, libsecret-1-0",
+        "--resource-dir", linuxResources.get().asFile.absolutePath
+    )
+}
+
+tasks.register<Exec>("buildLinuxRpm") {
+    description = "Builds a .rpm package for Fedora, openSUSE and other RPM based distributions using jpackage (needs rpmbuild)"
+    onlyIf { isLinux && commandAvailable("rpmbuild") }
+    dependsOn("buildLinuxBinary", prepareLinuxResources)
+    jpackageInstaller(
+        "rpm", linuxDir, appName, linuxInstallers,
+        "--linux-package-name", appPackage,
+        "--linux-shortcut",
+        "--linux-menu-group", "Game",
+        "--linux-rpm-license-type", "GPL-3.0-only",
+        "--linux-package-deps", "libgtk-4.so.1()(64bit), libwebkitgtk-6.0.so.4()(64bit), libsecret-1.so.0()(64bit)",
         "--resource-dir", linuxResources.get().asFile.absolutePath
     )
 }
@@ -669,8 +761,8 @@ tasks.register<Exec>("buildLinuxFlatpak") {
 
 tasks.register("buildLinuxInstallers") {
     group = "distribution"
-    description = "Builds every Linux package whose tools are installed (.deb, .tar.gz, AppImage, Flatpak)"
-    dependsOn("buildLinuxDeb", "buildLinuxTar", "buildLinuxAppImage", "buildLinuxFlatpak")
+    description = "Builds every Linux package whose tools are installed (.deb, .rpm, .tar.gz, AppImage, Flatpak)"
+    dependsOn("buildLinuxDeb", "buildLinuxRpm", "buildLinuxTar", "buildLinuxAppImage", "buildLinuxFlatpak")
 }
 
 // All platforms -------------------------------------------------------------------------------------------------------
@@ -690,7 +782,7 @@ val releaseDir = layout.buildDirectory.dir("release")
 tasks.register("collectRelease") {
     group = "distribution"
     description = "Copies the packages of this system into build/release with their release names and writes a manifest"
-    mustRunAfter("buildDistribution", "buildLinuxFlatpak", "signWindowsInstallers", "buildWindowsZip")
+    mustRunAfter("buildDistribution", "buildLinuxFlatpak", "buildLinuxRpm", "signWindowsInstallers", "buildWindowsZip")
     doLast {
         val target = releaseDir.get().asFile.apply {
             deleteRecursively()
