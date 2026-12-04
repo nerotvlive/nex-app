@@ -4,6 +4,7 @@ import {useI18n} from "vue-i18n";
 import Card from "../desktopelements/Card.vue";
 import LanguageChangerCard from "../desktopelements/LanguageChangerCard.vue";
 import {ROUNDING_RANGE, SCALE_RANGE, ZyneonSettings, type Theme} from "../../../assets/zyneon/scripts";
+import {openTextFile, saveTextFile, type TextFileOptions} from "../../../assets/zyneon/scripts/files.ts";
 
 const { t } = useI18n();
 
@@ -57,6 +58,38 @@ const saveNewTheme = () => {
   addingTheme.value = false;
 };
 
+const themeFileOptions = (title: string): TextFileOptions => ({title, filterName: t("pages.settings.appearance.themes.fileType"), extension: "json"});
+const themeMessage = ref<{text: string, error: boolean} | null>(null);
+let themeMessageTimer: ReturnType<typeof setTimeout> | undefined;
+const showThemeMessage = (text: string, error = false) => {
+  themeMessage.value = {text, error};
+  clearTimeout(themeMessageTimer);
+  themeMessageTimer = setTimeout(() => themeMessage.value = null, 5000);
+};
+const fileName = (name: string) => (name.replace(/[\\/:*?"<>|]/g, "_").trim() || "theme") + ".json";
+
+const exportThemes = async (list: Theme[], name: string) => {
+  try {
+    const text = ZyneonSettings.exportThemes(list, themeName);
+    if (await saveTextFile(themeFileOptions(t("pages.settings.appearance.themes.export")), fileName(name), text)) {
+      showThemeMessage(t("pages.settings.appearance.themes.exported", {count: list.length}));
+    }
+  } catch (error) {
+    showThemeMessage(t("pages.settings.appearance.themes.exportFailed", {error: (error as Error).message}), true);
+  }
+};
+
+const importThemes = async () => {
+  try {
+    const file = await openTextFile(themeFileOptions(t("pages.settings.appearance.themes.import")));
+    if (!file) return;
+    const added = ZyneonSettings.importThemes(file.text);
+    showThemeMessage(t("pages.settings.appearance.themes.imported", {count: added.length}));
+  } catch (error) {
+    showThemeMessage(t("pages.settings.appearance.themes.importFailed", {error: (error as Error).message}), true);
+  }
+};
+
 const confirmDelete = ref<string | null>(null);
 const deleteTheme = (theme: Theme) => {
   if (confirmDelete.value === theme.id) {
@@ -90,38 +123,43 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
     <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
       <div class="flex flex-col gap-2 p-4">
         <div class="flex gap-4 items-center">
-          <i class="bi bi-stars flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+          <i class="icon-paintbrush flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
           <span class="font-bold grow">{{ t('pages.settings.appearance.themes.title') }}</span>
+          <button class="zyn-btn compact transparent" :title="t('pages.settings.appearance.themes.importHint')" @click="importThemes">
+            <i class="bi bi-box-arrow-in-down"></i>
+            <span>{{ t('pages.settings.appearance.themes.import') }}</span>
+          </button>
+          <button class="zyn-btn compact transparent" :disabled="ZyneonSettings.customThemes.length === 0" :title="t('pages.settings.appearance.themes.exportAllHint')" @click="exportThemes(ZyneonSettings.customThemes, t('pages.settings.appearance.themes.exportAllFile'))">
+            <i class="bi bi-box-arrow-up"></i>
+            <span>{{ t('pages.settings.appearance.themes.exportAll') }}</span>
+          </button>
         </div>
         <p class="px-2 pt-2">{{ t('pages.settings.appearance.themes.description') }}</p>
+        <p v-if="themeMessage" class="px-2 text-sm" :class="themeMessage.error ? 'zyn-text-danger' : 'opacity-75'">{{ themeMessage.text }}</p>
         <div class="theme-grid px-2 pt-2 text-sm">
-          <div v-for="theme in themes" :key="theme.id" class="theme" :class="{active: activeTheme?.id === theme.id}"
-               role="button" tabindex="0" :title="themeName(theme)"
-               @click="ZyneonSettings.applyTheme(theme)" @keydown.enter="ZyneonSettings.applyTheme(theme)" @mouseleave="confirmDelete = confirmDelete === theme.id ? null : confirmDelete">
+          <div v-for="theme in themes" :key="theme.id" class="theme" :class="{active: activeTheme?.id === theme.id}" role="button" tabindex="0" :title="themeName(theme)" @click="ZyneonSettings.applyTheme(theme)" @keydown.enter="ZyneonSettings.applyTheme(theme)" @mouseleave="confirmDelete = confirmDelete === theme.id ? null : confirmDelete">
             <div class="preview" :style="themePreview(theme)">
               <span class="dot" :style="{background: theme.values.accent}"></span>
               <span class="sample">Aa</span>
             </div>
             <div class="flex items-center gap-1">
-              <span class="grow truncate">{{ themeName(theme) }}</span>
-              <button v-if="!theme.builtIn" class="delete" :class="{confirm: confirmDelete === theme.id}"
-                      :title="t(confirmDelete === theme.id ? 'pages.settings.appearance.themes.confirmDelete' : 'pages.settings.appearance.themes.delete')"
-                      @click.stop="deleteTheme(theme)" @keydown.enter.stop>
+              <span class="grow truncate px-1">{{ themeName(theme) }}</span>
+              <button class="delete" :title="t('pages.settings.appearance.themes.export')" @click.stop="exportThemes([theme], themeName(theme))" @keydown.enter.stop>
+                <i class="bi bi-download"></i>
+              </button>
+              <button v-if="!theme.builtIn" class="delete" :class="{confirm: confirmDelete === theme.id}" :title="t(confirmDelete === theme.id ? 'pages.settings.appearance.themes.confirmDelete' : 'pages.settings.appearance.themes.delete')" @click.stop="deleteTheme(theme)" @keydown.enter.stop>
                 <i class="bi" :class="confirmDelete === theme.id ? 'bi-check-lg' : 'bi-trash'"></i>
               </button>
             </div>
           </div>
-          <div v-if="!addingTheme" class="theme add" role="button" tabindex="0" :title="t('pages.settings.appearance.themes.add')"
-               @click="startAddingTheme" @keydown.enter="startAddingTheme">
+          <div v-if="!addingTheme" class="theme add" role="button" tabindex="0" :title="t('pages.settings.appearance.themes.add')" @click="startAddingTheme" @keydown.enter="startAddingTheme">
             <div class="preview"><i class="bi bi-plus-lg text-xl"></i></div>
             <span class="truncate">{{ t('pages.settings.appearance.themes.add') }}</span>
           </div>
           <div v-else class="theme add editing">
             <div class="preview" :style="activeTheme ? themePreview(activeTheme) : {}"><i class="bi bi-floppy text-xl"></i></div>
             <div class="flex items-center gap-1">
-              <input ref="newThemeInput" v-model="newThemeName" class="zyn-input grow min-w-0" maxlength="40"
-                     :placeholder="t('pages.settings.appearance.themes.namePlaceholder')"
-                     @keydown.enter="saveNewTheme" @keydown.esc="addingTheme = false">
+              <input ref="newThemeInput" v-model="newThemeName" class="zyn-input grow min-w-0" maxlength="40" :placeholder="t('pages.settings.appearance.themes.namePlaceholder')" @keydown.enter="saveNewTheme" @keydown.esc="addingTheme = false">
               <button class="delete" :title="t('pages.settings.appearance.themes.save')" @click="saveNewTheme"><i class="bi bi-check-lg"></i></button>
               <button class="delete" :title="t('pages.settings.appearance.themes.cancel')" @click="addingTheme = false"><i class="bi bi-x-lg"></i></button>
             </div>

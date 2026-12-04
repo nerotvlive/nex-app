@@ -510,6 +510,7 @@ public class WebviewWindow {
         });
 
         SkinEditorBridge.register(this);
+        TextFileBridge.register(this);
     }
 
     /**

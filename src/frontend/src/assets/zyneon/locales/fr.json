@@ -247,6 +247,17 @@
       },
       "appearance": {
         "themes": {
+          "import": "Importer",
+          "importHint": "Ajoute les thèmes d'un fichier de thèmes",
+          "export": "Exporter",
+          "exportAll": "Tout exporter",
+          "exportAllHint": "Enregistre tous tes thèmes dans un seul fichier",
+          "exportAllFile": "Thèmes NEX App",
+          "fileType": "Thème NEX App",
+          "exported": "{count} thème(s) exporté(s).",
+          "imported": "{count} thème(s) importé(s).",
+          "exportFailed": "Échec de l'export : {error}",
+          "importFailed": "Échec de l'import : {error}",
           "title": "Thèmes",
           "description": "Passe d'un style enregistré à l'autre ou enregistre le style actuel comme nouveau thème. L'échelle de l'interface ne fait pas partie d'un thème.",
           "add": "Enregistrer l'actuel",
@@ -259,8 +270,8 @@
           "builtIn": {
             "nex": "NEX",
             "ocean": "Océan",
-            "forest": "Forêt",
-            "sunset": "Coucher de soleil",
+            "mint": "Menthe",
+            "dark": "Monochrome",
             "classic": "Classique",
             "petrol": "Bleu pétrole",
             "light": "Clair"

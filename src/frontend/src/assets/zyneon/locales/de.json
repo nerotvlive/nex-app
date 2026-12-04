@@ -247,6 +247,17 @@
       },
       "appearance": {
         "themes": {
+          "import": "Importieren",
+          "importHint": "Fügt die Themes einer Theme-Datei hinzu",
+          "export": "Exportieren",
+          "exportAll": "Alle exportieren",
+          "exportAllHint": "Speichert alle eigenen Themes in einer Datei",
+          "exportAllFile": "NEX App Themes",
+          "fileType": "NEX App Theme",
+          "exported": "{count} Theme(s) exportiert.",
+          "imported": "{count} Theme(s) importiert.",
+          "exportFailed": "Export fehlgeschlagen: {error}",
+          "importFailed": "Import fehlgeschlagen: {error}",
           "title": "Themes",
           "description": "Wechsle zwischen gespeicherten Looks oder speichere den aktuellen als neues Theme. Die UI-Skalierung gehört nicht zum Theme.",
           "add": "Aktuelles speichern",
@@ -259,8 +270,8 @@
           "builtIn": {
             "nex": "NEX",
             "ocean": "Ozean",
-            "forest": "Wald",
-            "sunset": "Sonnenuntergang",
+            "mint": "Minze",
+            "dark": "Monochrom",
             "classic": "Klassisch",
             "petrol": "Petrol",
             "light": "Hell"

@@ -66,12 +66,12 @@ function theme(id: string, values: Partial<ThemeValues>): Theme {
 /** The themes that come with NEX App. */
 export const BUILT_IN_THEMES: readonly Theme[] = Object.freeze([
     theme("nex", {}),
-    theme("ocean", {accent: "#2563EB", background: "#101820", foreground: "#E0F2FE"}),
-    theme("forest", {accent: "#0BE052", background: "#0F1A14", foreground: "#ECFDF5", glowStrength: 0.1}),
-    theme("sunset", {accent: "#F97316", background: "#1C1917", foreground: "#FFF7ED", glow: "#EF4444", glowStrength: 0.2}),
-    theme("classic", {accent: "#8B5CF6", background: "#18181b", foreground: "#E4E4E7", glowStrength: 0.05, classicMenu: true}),
+    theme("ocean", {accent: "#117CFF", background: "#001B35", foreground: "#FFFFFF", glowStrength: 0.4}),
+    theme("mint", {accent: "#3FAD76", background: "#18181B", foreground: "#ECFDF5", glowStrength: 0.2}),
+    theme("dark", {accent: "#383838", background: "#000000", foreground: "#FFFFFF", glow: "#000000", glowStrength: 0, classicMenu: true}),
+    theme("classic", {accent: "#8B5CF6", background: "#18181b", foreground: "#E4E4E7", glowStrength: 0.15, classicMenu: true}),
     theme("petrol", {accent: "#007194", background: "#101820", foreground: "#FFF7ED", glowStrength: 0.15, classicMenu: false}),
-    theme("light", {...LIGHT_COLORS, glowStrength: 0.3, light: true})
+    theme("light", {accent: "#a94dff", background: "#c3c3d0", foreground: "#18181b", glowStrength: 0.3, light: true})
 ]);
 
 /** The allowed range of {@link Appearance.scale}. */
@@ -92,6 +92,9 @@ const STORAGE_KEYS: Record<keyof Appearance, string> = {
     classicMenu: THEME_KEY + "classicMenu",
     light: THEME_KEY + "light"
 };
+/** The `format` field of exported theme files. */
+export const THEME_FILE_FORMAT = "nexapp-themes";
+
 const CUSTOM_THEMES_KEY = "nexapp.neo.settings.theme.custom";
 const SELECTED_THEME_KEY = "nexapp.neo.settings.theme.selected";
 const NATIVE_FRAME_KEY = "nexapp.neo.settings.view.nativeFrame";
@@ -328,6 +331,51 @@ export class settings {
         this.saveCustomThemes();
         this.selectTheme(created.id);
         return created;
+    }
+
+    /**
+     * Writes themes as JSON for a theme file: `{"format": "nexapp-themes", "version": 1, "themes": [{name, values}]}`.
+     *
+     * @param themes the themes to write
+     * @param name the name each theme gets in the file, built-in themes are named by translations in the UI
+     */
+    public exportThemes(themes: Theme[], name: (theme: Theme) => string = theme => theme.name): string {
+        return JSON.stringify({
+            format: THEME_FILE_FORMAT,
+            version: 1,
+            themes: themes.map(theme => ({name: name(theme), values: theme.values}))
+        }, null, 2);
+    }
+
+    /**
+     * Adds the themes of a theme file as custom themes. Missing or invalid values get the default values, so files of
+     * older or newer versions still load. A single theme object (`{name, values}`) is accepted as well.
+     *
+     * @param json the content of the file
+     * @returns the added themes
+     * @throws Error if the text is no theme file
+     */
+    public importThemes(json: string): Theme[] {
+        let data: any;
+        try {
+            data = JSON.parse(json);
+        } catch {
+            throw new Error("The file is no valid JSON");
+        }
+        const entries: any[] = Array.isArray(data?.themes) ? data.themes : data?.values ? [data] : [];
+        const valid = entries.filter(entry => entry && typeof entry === "object" && entry.values && typeof entry.values === "object");
+        if (valid.length === 0) {
+            throw new Error("The file contains no themes");
+        }
+        const added = valid.map((entry, index) => ({
+            id: `custom-${Date.now().toString(36)}-${index}-${Math.random().toString(36).slice(2, 6)}`,
+            name: typeof entry.name === "string" && entry.name.trim() ? entry.name.trim().slice(0, 40) : "Theme",
+            builtIn: false,
+            values: themeValues(entry.values)
+        }));
+        this.customThemes.push(...added);
+        this.saveCustomThemes();
+        return added;
     }
 
     /** Deletes a custom theme, built-in themes stay. */

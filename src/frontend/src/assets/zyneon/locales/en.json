@@ -247,6 +247,17 @@
       },
       "appearance": {
         "themes": {
+          "import": "Import",
+          "importHint": "Adds the themes of a theme file",
+          "export": "Export",
+          "exportAll": "Export all",
+          "exportAllHint": "Saves all own themes in one file",
+          "exportAllFile": "NEX App themes",
+          "fileType": "NEX App theme",
+          "exported": "Exported {count} theme(s).",
+          "imported": "Imported {count} theme(s).",
+          "exportFailed": "Export failed: {error}",
+          "importFailed": "Import failed: {error}",
           "title": "Themes",
           "description": "Switch between saved looks or save the current one as a new theme. The UI scale is not part of a theme.",
           "add": "Save current",
@@ -259,8 +270,8 @@
           "builtIn": {
             "nex": "NEX",
             "ocean": "Ocean",
-            "forest": "Forest",
-            "sunset": "Sunset",
+            "mint": "Mint",
+            "dark": "Monochrome",
             "classic": "Classic",
             "petrol": "Teal",
             "light": "Light"
