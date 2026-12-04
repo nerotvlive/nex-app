@@ -51,9 +51,9 @@ from `src/main/packaging/windows`, which contains copies of the WiX files of jpa
 each marked with "NEX App". The chosen folder is stored in the registry, so later installers and the updater install
 into the same folder. When you update the JDK, compare these files with the new jpackage versions.
 
-The Windows updater doesn't run the installer itself, because the running app locks its own files. It writes a small
-script to the temp folder that waits until the app has ended, installs the update silently into the current folder
-and starts the app again.
+The Windows updater starts the installer with `/passive` and quits. Older versions of the app do exactly the same, so
+keep the installer working this way. After such a silent install the installer starts the app again (through
+`explorer.exe`, so it doesn't run with admin rights).
 
 Releases are built by the GitHub workflow `release.yml` for all platforms at once, see the comment at its top.
 

@@ -15,9 +15,11 @@
   <?include $(var.JpConfigDir)/overrides.wxi ?>
 
   <!--
-    NEX App: copy of the main.wxs of jpackage (JDK 25) with three additions, marked with "NEX App" below:
-    the install folder is remembered in the registry and reused by later installers, the dir chooser doesn't
-    warn about the existing folder when updating in place, and the finish page can start the app.
+    NEX App: copy of the main.wxs of jpackage (JDK 25) with additions, marked with "NEX App" below: the install
+    folder is remembered in the registry and reused by later installers, the dir chooser doesn't warn about the
+    existing folder when updating in place, the finish page can start the app and silent updates (/passive, as the
+    updater of the app runs them) start the app again when they are done. The app is started through explorer.exe,
+    so it runs as the signed in user without admin rights even though the installer is elevated.
   -->
   <?ifdef JpIsSystemWide ?>
     <?define NexRegistryRoot="HKLM"?>
@@ -102,10 +104,10 @@
       </Component>
     </DirectoryRef>
 
-    <!-- NEX App: start the app from the finish page -->
+    <!-- NEX App: start the app from the finish page and after silent updates -->
     <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch $(var.JpAppName)"/>
     <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1"/>
-    <CustomAction Id="NexLaunchApp" Directory="INSTALLDIR" ExeCommand="&quot;[INSTALLDIR]$(var.JpAppName).exe&quot;" Return="asyncNoWait"/>
+    <CustomAction Id="NexLaunchApp" Directory="INSTALLDIR" ExeCommand="&quot;[WindowsFolder]explorer.exe&quot; &quot;[INSTALLDIR]$(var.JpAppName).exe&quot;" Return="asyncNoWait"/>
     <UI>
       <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="NexLaunchApp" Order="1">WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed</Publish>
     </UI>
@@ -159,6 +161,7 @@
       <RemoveExistingProducts Before="CostInitialize"/>
       <Custom Action="JpFindRelatedProducts" After="FindRelatedProducts"/>
       <Custom Action="NexUseSavedInstallDir" After="AppSearch">NEX_SAVED_INSTALLDIR AND NOT INSTALLDIR</Custom>
+      <Custom Action="NexLaunchApp" After="InstallFinalize">UILevel = 3 AND NOT Installed AND NOT REMOVE</Custom>
     </InstallExecuteSequence>
 
     <InstallUISequence>
