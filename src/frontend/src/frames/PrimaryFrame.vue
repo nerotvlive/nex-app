@@ -24,11 +24,13 @@
     forceTitlebar = urlParams.get("forceTitlebar") === "true";
     localStorage.setItem("nexapp.neo.settings.titlebar.force",forceTitlebar+"");
   }
+  if(localStorage.getItem("nexapp.neo.settings.titlebar.force")) {
+    forceTitlebar = localStorage.getItem("nexapp.neo.settings.titlebar.force") === "true";
+  }
 
   let hideTitlebar = false;
   if(urlParams.has("hideTitlebar")) {
-    hideTitlebar = urlParams.get("hideTitlebar") !== "true";
-    localStorage.setItem("nexapp.neo.settings.titlebar.force",!forceTitlebar+"");
+    hideTitlebar = urlParams.get("hideTitlebar") === "true";
     if(hideTitlebar) {
       forceTitlebar = false;
     }
