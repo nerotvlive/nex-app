@@ -250,7 +250,8 @@ public final class Updater {
                 "(goto) 2> nul & del \"%~f0\""
         );
         Files.writeString(script, String.join("\r\n", lines) + "\r\n", StandardCharsets.UTF_8);
-        new ProcessBuilder("cmd.exe", "/c", script.toString())
+        new ProcessBuilder("cmd.exe", "/d", "/c", script.getFileName().toString())
+                .directory(script.getParent().toFile())
                 .redirectOutput(ProcessBuilder.Redirect.DISCARD)
                 .redirectError(ProcessBuilder.Redirect.DISCARD)
                 .start();
