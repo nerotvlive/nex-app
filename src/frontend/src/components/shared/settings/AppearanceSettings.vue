@@ -134,7 +134,10 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
             <span>{{ t('pages.settings.appearance.themes.exportAll') }}</span>
           </button>
         </div>
-        <p class="px-2 pt-2">{{ t('pages.settings.appearance.themes.description') }}</p>
+        <p class="px-2 pt-2">
+          {{ t('pages.settings.appearance.themes.description') }}<br>
+          <span class="opacity-50 text-sm">{{ t('pages.settings.appearance.themes.hint') }}</span>
+        </p>
         <p v-if="themeMessage" class="px-2 text-sm" :class="themeMessage.error ? 'zyn-text-danger' : 'opacity-75'">{{ themeMessage.text }}</p>
         <div class="theme-grid px-2 pt-2 text-sm">
           <div v-for="theme in themes" :key="theme.id" class="theme" :class="{active: activeTheme?.id === theme.id}" role="button" tabindex="0" :title="themeName(theme)" @click="ZyneonSettings.applyTheme(theme)" @keydown.enter="ZyneonSettings.applyTheme(theme)" @mouseleave="confirmDelete = confirmDelete === theme.id ? null : confirmDelete">
