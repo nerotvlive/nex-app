@@ -44,7 +44,7 @@ const dummyApplicationStatus = {
     type: 'no-backend',
     update: false
   },
-  scheme: '2026.11'
+  scheme: '2026.12'
 };
 
 const applicationStatus = ref<ApplicationStatus>(dummyApplicationStatus);
