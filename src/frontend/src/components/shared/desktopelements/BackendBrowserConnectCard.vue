@@ -24,7 +24,7 @@ const props = withDefaults(defineProps<{
 const closed = ref(false);
 
 const { t } = useI18n();
-const visible = (isOfficialWebOrigin() && !isAppWindowWithOnlineUi()) || !getApiStatus().dev;
+const visible = (isOfficialWebOrigin() && !isAppWindowWithOnlineUi()) || getApiStatus().dev;
 const localAppEnabled = isLocalAppEnabled();
 const localAppConnected = isLocalAppConnected();
 const closable_ = ref(props.closable && !localAppEnabled && !localAppConnected);
