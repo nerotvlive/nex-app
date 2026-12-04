@@ -366,6 +366,28 @@ tasks.register<Zip>("buildWindowsZip") {
     }
 }
 
+// The arm64 launcher of jpackage points to a certificate table of size 0, which Jsign can't replace. Clearing the
+// entry lets Jsign append a new table instead.
+fun clearEmptyCertificateTable(file: File) {
+    if (!file.name.endsWith(".exe", ignoreCase = true)) return
+    java.io.RandomAccessFile(file, "rw").use { pe ->
+        fun int32(position: Long): Int {
+            pe.seek(position)
+            return Integer.reverseBytes(pe.readInt())
+        }
+        val header = int32(0x3C).toLong()
+        if (int32(header) != 0x00004550) return
+        pe.seek(header + 24)
+        val magic = java.lang.Short.reverseBytes(pe.readShort()).toInt()
+        val entry = header + 24 + (if (magic == 0x20B) 112 else 96) + 4 * 8
+        if (int32(entry) != 0 && int32(entry + 4) == 0) {
+            pe.seek(entry)
+            pe.write(ByteArray(8))
+            logger.lifecycle("Removed the empty certificate table entry of ${file.name}")
+        }
+    }
+}
+
 fun registerSignTask(taskName: String, dependsOnTask: Any, targetFiles: () -> List<File>) =
     tasks.register<JavaExec>(taskName) {
         group = "distribution"
@@ -378,6 +400,7 @@ fun registerSignTask(taskName: String, dependsOnTask: Any, targetFiles: () -> Li
             val existingFiles = targetFiles().filter { it.exists() }
             existingFiles.forEach { file ->
                 file.setWritable(true)
+                clearEmptyCertificateTable(file)
             }
             val files = existingFiles.map { it.absolutePath }
             if (files.isNotEmpty()) {
