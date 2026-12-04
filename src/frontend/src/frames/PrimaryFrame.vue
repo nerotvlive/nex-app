@@ -160,7 +160,7 @@
       <template #end>
         <div class="w-full h-full flex justify-end items-center pr-6">
           <button @mousedown.stop v-if="getApiStatus().version.update" @click="showUpdateDialog(true);" class="zyn-btn compact scale-75" :class="[getApiStatus().version.type === 'stable' ? 'mr-4' : '']"><span class="px-2 flex gap-3"><i class="bi bi-download zyn-text-accent-alt"/>{{t("pages.settings.menu.update")}}</span></button>
-          <Badge v-if="getApiStatus().version.type !== 'stable' || getApiStatus().dev" class="mr-10" :background="getApiStatus().dev ? 'var(--color-blue-500)' : 'var(--zyn-warning)'">
+          <Badge v-if="(getApiStatus().version.type !== 'stable' && getApiStatus().version.type !== 'no-backend') || getApiStatus().dev" class="mr-10" :background="getApiStatus().dev ? 'var(--color-blue-500)' : 'var(--zyn-warning)'">
             <strong>{{getApiStatus().dev ? 'dev' : getApiStatus().version.type}}</strong>
           </Badge>
         </div>
