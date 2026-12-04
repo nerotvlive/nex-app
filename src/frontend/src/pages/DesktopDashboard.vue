@@ -1,12 +1,10 @@
 <script setup lang="ts">
-import {getApiStatus, getAuthStatus, ZyneonSettings} from "../assets/zyneon/scripts";
+import {getApiStatus, ZyneonSettings} from "../assets/zyneon/scripts";
 import {onMounted} from "vue";
 import BackendBrowserConnectCard from "../components/shared/desktopelements/BackendBrowserConnectCard.vue";
 import Card from "../components/shared/desktopelements/Card.vue";
 import titleImage from "../assets/zyneon/img/nex-app-title.png";
 import {useI18n} from "vue-i18n";
-import SkinFace from "../components/shared/desktopelements/SkinFace.vue";
-import SkinSkull from "../components/shared/desktopelements/SkinSkull.vue";
 
 const { t } = useI18n();
 const isApp = getApiStatus().version.build !== "web-static";
@@ -22,12 +20,7 @@ const conCardBg = "linear-gradient(var(--zyn-accent-trans), var(--zyn-ov-brighte
 <template>
   <div class="w-full h-full flex p-4 max-w-screen-2xl mx-auto relative">
     <div v-if="isApp" class="w-full flex flex-col gap-4">
-      <Card>
-        Test
-      </Card>
-      <SkinFace :uuid="getAuthStatus().active.uuid"></SkinFace>
-      <SkinSkull :uuid="getAuthStatus().active.uuid" :size="512" shadow></SkinSkull>
-      <BackendBrowserConnectCard :backgroundOverride="conCardBg" closable/>
+
     </div>
     <div v-else class="pt-20 w-full flex flex-col gap-4">
       <Card borderOverride="none" backgroundOverride="var(--zyn-ov-brighter-100)" class="p-4 h-14 absolute top-4 left-0 right-0 mx-2">
