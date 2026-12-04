@@ -3,6 +3,7 @@ name: Release
 # Builds NEX App for all six platforms with one shared build number and publishes them as one GitHub release.
 # Start it in the Actions tab ("Run workflow") or with: gh workflow run release.yml
 # The version comes from build.gradle.kts, the release tag is v<version> and must not exist yet.
+# If single jobs failed, "Re-run failed jobs" builds them again and adds their files to the existing release.
 
 on:
   workflow_dispatch:
@@ -301,7 +302,12 @@ jobs:
           DRAFT: ${{ inputs.draft }}
           PRERELEASE: ${{ inputs.prerelease }}
         run: |
-          args=(--title "NEX App $VERSION" --target "$GITHUB_SHA" --generate-notes)
-          if [ "$DRAFT" = "true" ]; then args+=(--draft); fi
-          if [ "$PRERELEASE" = "true" ]; then args+=(--prerelease); fi
-          gh release create "$TAG" "${args[@]}" dist/*
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+            echo "### Updated the existing release $TAG" >> "$GITHUB_STEP_SUMMARY"
+          else
+            args=(--title "NEX App $VERSION" --target "$GITHUB_SHA" --generate-notes)
+            if [ "$DRAFT" = "true" ]; then args+=(--draft); fi
+            if [ "$PRERELEASE" = "true" ]; then args+=(--prerelease); fi
+            gh release create "$TAG" "${args[@]}" dist/*
+          fi
