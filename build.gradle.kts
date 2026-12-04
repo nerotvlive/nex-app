@@ -1,5 +1,6 @@
 import com.github.gradle.node.pnpm.task.PnpmTask
 import org.apache.tools.ant.filters.ReplaceTokens
+import java.io.RandomAccessFile
 import java.security.MessageDigest
 import java.util.UUID
 
@@ -370,15 +371,16 @@ tasks.register<Zip>("buildWindowsZip") {
 // entry lets Jsign append a new table instead.
 fun clearEmptyCertificateTable(file: File) {
     if (!file.name.endsWith(".exe", ignoreCase = true)) return
-    java.io.RandomAccessFile(file, "rw").use { pe ->
+    RandomAccessFile(file, "rw").use { pe ->
         fun int32(position: Long): Int {
+            val bytes = ByteArray(4)
             pe.seek(position)
-            return Integer.reverseBytes(pe.readInt())
+            pe.readFully(bytes)
+            return bytes.foldIndexed(0) { index, value, byte -> value or ((byte.toInt() and 0xFF) shl (8 * index)) }
         }
         val header = int32(0x3C).toLong()
         if (int32(header) != 0x00004550) return
-        pe.seek(header + 24)
-        val magic = java.lang.Short.reverseBytes(pe.readShort()).toInt()
+        val magic = int32(header + 24) and 0xFFFF
         val entry = header + 24 + (if (magic == 0x20B) 112 else 96) + 4 * 8
         if (int32(entry) != 0 && int32(entry + 4) == 0) {
             pe.seek(entry)
