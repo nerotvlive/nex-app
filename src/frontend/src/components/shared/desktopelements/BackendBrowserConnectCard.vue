@@ -56,7 +56,7 @@ const toggleLocalApp = () => {
             <i class="bi" :class="localAppEnabled ? 'bi-plug' : 'bi-plug-fill'"></i>
             {{ localAppEnabled ? t("pages.settings.about.localApp.disconnect") : t("pages.settings.about.localApp.connect") }}
           </button>
-          <button class="zyn-btn compact accent" @click="closed = true">
+          <button class="zyn-btn compact accent" @click="closed = true" v-if="!localAppConnected">
             <i class="bi bi-download"></i>
             <span>{{ t("menu.download") }}</span>
           </button>
