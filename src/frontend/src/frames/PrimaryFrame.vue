@@ -19,12 +19,27 @@
   const isApp = getApiStatus().version.build !== "web-static";
   const urlParams = new URLSearchParams(window.location.search);
 
+  let forceTitlebar = false;
+  if(urlParams.has("forceTitlebar")) {
+    forceTitlebar = urlParams.get("forceTitlebar") === "true";
+    localStorage.setItem("nexapp.neo.settings.titlebar.force",forceTitlebar+"");
+  }
+
+  let hideTitlebar = false;
+  if(urlParams.has("hideTitlebar")) {
+    hideTitlebar = urlParams.get("hideTitlebar") !== "true";
+    localStorage.setItem("nexapp.neo.settings.titlebar.force",!forceTitlebar+"");
+    if(hideTitlebar) {
+      forceTitlebar = false;
+    }
+  }
+
   const withNavigation = computed(() => {
     return (route.path !== '/' && route.path !== '/intro') && !((urlParams.has("hideNavigation") && urlParams.get("hideNavigation") === "true"));
   });
 
   const withTitlebar = computed(() => {
-    return ((withNavigation.value && ZyneonSettings.isBorderless) || ((urlParams.has("forceTitlebar") && urlParams.get("forceTitlebar") === "true") || (localStorage.getItem("nexapp.neo.settings.titlebar.force") && localStorage.getItem("nexapp.neo.settings.titlebar.force") === "true"))) && !((urlParams.has("hideTitlebar") && urlParams.get("hideTitlebar") === "true"));
+    return ((withNavigation.value && ZyneonSettings.isBorderless) || forceTitlebar) && !hideTitlebar;
   });
 
   const unseenColors = {
