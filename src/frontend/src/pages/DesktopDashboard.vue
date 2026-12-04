@@ -14,7 +14,6 @@ onMounted(() => {
 });
 
 const conCardBg = "linear-gradient(var(--zyn-accent-trans), var(--zyn-ov-brighter-100))";
-
 </script>
 
 <template>
