@@ -3,6 +3,7 @@ package com.zyneonstudios.apex.nexapp.utils;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
 
 import java.io.IOException;
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -69,6 +70,29 @@ public enum OperatingSystem {
             default -> List.of("xdg-open", target);
         };
         new ProcessBuilder(command).start();
+    }
+
+    /**
+     * Checks if a link may be handed to the system opener: only absolute {@code http}, {@code https} and {@code mailto}
+     * links pass. Everything else, like local files, network shares or custom protocols, could start programs.
+     *
+     * @param target the link
+     * @return {@code true} if the link is safe to open
+     */
+    public static boolean isWebLink(String target) {
+        if (target == null || target.isBlank() || !target.equals(target.strip())) return false;
+        try {
+            URI uri = new URI(target);
+            String scheme = uri.getScheme();
+            if (scheme == null) return false;
+            return switch (scheme.toLowerCase(Locale.ROOT)) {
+                case "http", "https" -> uri.getHost() != null && !uri.getHost().isBlank();
+                case "mailto" -> true;
+                default -> false;
+            };
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     /**

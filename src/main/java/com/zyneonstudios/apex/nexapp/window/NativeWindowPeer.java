@@ -1,6 +1,7 @@
 package com.zyneonstudios.apex.nexapp.window;
 
 import com.zyneonstudios.apex.nexapp.Main;
+import com.zyneonstudios.apex.nexapp.logging.Logger;
 import com.zyneonstudios.apex.nexapp.utils.Json;
 import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 import io.avaje.webview.Webview;
@@ -10,6 +11,8 @@ import java.util.stream.Collectors;
 
 /** A {@link WindowPeer} backed by a native webview of the app. */
 final class NativeWindowPeer implements WindowPeer {
+
+    private static final Logger LOGGER = Logger.get("Window");
 
     private final Webview webview;
 
@@ -36,7 +39,12 @@ final class NativeWindowPeer implements WindowPeer {
 
     @Override
     public void openWindow(String url) {
-        OperatingSystem.openAsync(url != null && url.startsWith("/") && !url.startsWith("//") ? Main.getBaseUrl() + url : url);
+        String target = url != null && url.startsWith("/") && !url.startsWith("//") ? Main.getBaseUrl() + url : url;
+        if (!OperatingSystem.isWebLink(target)) {
+            LOGGER.warn("Blocked opening a link that is not a web link: " + target);
+            return;
+        }
+        OperatingSystem.openAsync(target);
     }
 
     @Override

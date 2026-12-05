@@ -103,7 +103,8 @@ Reads and writes skin files, the library in <code>&lt;data&gt;/skins</code>, the
 Minecraft. Long running bindings answer asynchronously through <code>window.nexSkinBridgeResolve</code>.
 The bindings work the same in native windows and in browser tabs connected to the app (see
 <a href="WebviewWindow.html#connectRemote(java.lang.String,boolean,java.util.function.Consumer)"><code>WebviewWindow.connectRemote(String, boolean, java.util.function.Consumer)</code></a>). The operations answer with a map
-holding <code>status</code> (<code>ok</code> or <code>error</code>) and either the result or <code>message</code>.</div>
+holding <code>status</code> (<code>ok</code> or <code>error</code>) and either the result or <code>message</code>. Saving without a
+dialog only works for files that were opened or saved before or that are in the library.</div>
 </div>
 </section>
 <section class="summary">

@@ -1,0 +1,16 @@
+/*
+Focus ring for the navigation with gamepads. It lives outside of the layers and uses !important, because scoped page
+styles often set their own outline and would hide it otherwise. Everything only applies while a gamepad is used.
+*/
+:root.zyn-gamepad {
+    .zyn-gamepad-focus {
+        outline: 2px solid var(--zyn-accent) !important;
+        outline-offset: 2px !important;
+        box-shadow: 0 0 0 5px color-mix(in srgb, var(--zyn-accent) 35%, transparent) !important;
+        opacity: 1 !important;
+    }
+
+    .zyn-gamepad-within {
+        background-color: var(--zyn-ov-brighter-200);
+    }
+}

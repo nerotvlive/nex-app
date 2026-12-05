@@ -19,7 +19,6 @@ declare global {
         toggleNativeWindow?: () => void;
         pageLoadEvent?: (href: string) => void;
         openSecondaryFrame?: (tool: any) => void;
-        openOldWindow?: () => void;
         finishIntro?: () => void;
         setup?: () => void;
         showNotifications?: () => void;
@@ -69,12 +68,6 @@ export class windowControls {
     openMain(): void {
         if(window.openMain) {
             window.openMain();
-        }
-    }
-
-    openOld(): void {
-        if(window.openOldWindow) {
-            window.openOldWindow();
         }
     }
 

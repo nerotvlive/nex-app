@@ -458,22 +458,6 @@ public class WebviewWindow {
             return null;
         });
 
-        bind("openOldWindow", (_) -> {
-            if (isRemote()) {
-                peer.openWindow("https://cnad.pages.dev");
-                return null;
-            }
-            WebviewWindow oldWindow = windows.get("old");
-            if (oldWindow != null) {
-                oldWindow.focus();
-            } else {
-                oldWindow = new WebviewWindow("old");
-                oldWindow.loadUrl("https://cnad.pages.dev");
-                oldWindow.launchWindow();
-            }
-            return null;
-        });
-
         bind("setup", (_) -> {
             Main.getNEXApp().getSetup().thenRun(() -> call("finishIntro"));
             return null;

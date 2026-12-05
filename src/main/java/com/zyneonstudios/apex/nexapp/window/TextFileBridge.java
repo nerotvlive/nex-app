@@ -12,16 +12,19 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Lets the frontend open and save small text files, for example exported themes, with the file dialogs of the
  * operating system. Every call answers later through {@code nexTextFileResolve(requestId, result)}, the result has a
  * {@code status} of {@code ok}, {@code cancelled}, {@code unavailable} (no dialog on this system) or {@code error}.
+ * Only {@code .json} and {@code .txt} files can be opened and saved, so a page can't create scripts or programs.
  */
 public final class TextFileBridge {
 
     private static final Logger LOGGER = Logger.get("Files");
     private static final long MAX_FILE_SIZE = 1024 * 1024;
+    private static final Set<String> EXTENSIONS = Set.of("json", "txt");
 
     private final WebviewWindow window;
 
@@ -66,10 +69,12 @@ public final class TextFileBridge {
     private Map<String, Object> open(String title, String filterName, String extension) {
         try {
             String ext = normalizeExtension(extension);
+            if (ext == null) return error("Unsupported file type");
             NativeFileDialog.Result dialog = NativeFileDialog.open(options(title, filterName, ext, null), owner());
             if (!dialog.available()) return result("unavailable");
             if (dialog.cancelled()) return result("cancelled");
             Path file = dialog.path();
+            if (normalizeExtension(extensionOf(file)) == null) return error("Unsupported file type");
             if (Files.size(file) > MAX_FILE_SIZE) return error("The file is too large");
             Map<String, Object> result = result("ok");
             result.put("name", file.getFileName().toString());
@@ -85,6 +90,7 @@ public final class TextFileBridge {
         try {
             if (text == null) return error("No data");
             String ext = normalizeExtension(extension);
+            if (ext == null) return error("Unsupported file type");
             String name = sanitizeFileName(fileName == null || fileName.isBlank() ? "export." + ext : fileName);
             NativeFileDialog.Result dialog = NativeFileDialog.save(options(title, filterName, ext, name), owner());
             if (!dialog.available()) return result("unavailable");
@@ -114,7 +120,13 @@ public final class TextFileBridge {
     private static String normalizeExtension(String extension) {
         String ext = extension == null ? "" : extension.trim().toLowerCase(Locale.ROOT);
         if (ext.startsWith(".")) ext = ext.substring(1);
-        return ext.matches("[a-z0-9]{1,10}") ? ext : "txt";
+        return EXTENSIONS.contains(ext) ? ext : null;
+    }
+
+    private static String extensionOf(Path file) {
+        String name = file.getFileName().toString();
+        int dot = name.lastIndexOf('.');
+        return dot > 0 ? name.substring(dot + 1) : "";
     }
 
     private static String sanitizeFileName(String name) {

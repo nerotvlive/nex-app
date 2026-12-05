@@ -269,13 +269,15 @@
           "delete": "Delete",
           "confirmDelete": "Click again to delete",
           "builtIn": {
-            "nex": "NEX",
+            "nex": "NEO",
             "ocean": "Ocean",
-            "mint": "Mint",
-            "dark": "Monochrome",
-            "classic": "Classic",
             "petrol": "Teal",
-            "light": "Light"
+            "mint": "Mint",
+            "anvil": "Anvil",
+            "emerald": "Emerald",
+            "classic": "Classic",
+            "dark": "Monochrome",
+            "light": "Light (beta)"
           }
         },
         "reset": "Reset",

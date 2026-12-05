@@ -163,7 +163,7 @@
     <UpdateDialog v-if="withNavigation"/>
     <DesktopRootView class="zyneon-desktop-view">
       <template #left>
-       <DesktopSideMenu id="navigation" class="desktop-side-menu flex-col" :class="{'rounded-border': withTitlebar,'hidden': !withNavigation}">
+       <DesktopSideMenu id="navigation" data-gamepad-zone="menu" data-gamepad-tabs="main" class="desktop-side-menu flex-col" :class="{'rounded-border': withTitlebar,'hidden': !withNavigation}">
          <template #top>
            <a class="zyn-btn compact transparent" @mousedown.stop @click="ZyneonSettings.toggleMenuExpanded">
              <i class="icon-text-align-justify"></i>
@@ -229,7 +229,7 @@
       <template #center>
         <div class="zyneon-desktop-content" :class="{'rounded-border': withTitlebar,'border-none': !withNavigation,'friends': friends}">
           <div class="zyneon-desktop-content-background" />
-          <div class="zyneon-desktop-content-pages">
+          <div class="zyneon-desktop-content-pages" data-gamepad-zone="content">
             <router-view />
           </div>
         </div>

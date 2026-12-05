@@ -30,7 +30,8 @@ import java.util.stream.Stream;
  * Minecraft. Long running bindings answer asynchronously through {@code window.nexSkinBridgeResolve}.
  * The bindings work the same in native windows and in browser tabs connected to the app (see
  * {@link WebviewWindow#connectRemote(String, boolean, java.util.function.Consumer)}). The operations answer with a map
- * holding {@code status} ({@code ok} or {@code error}) and either the result or {@code message}.
+ * holding {@code status} ({@code ok} or {@code error}) and either the result or {@code message}. Saving without a
+ * dialog only works for files that were opened or saved before or that are in the library.
  */
 public class SkinEditorBridge {
 
@@ -40,6 +41,7 @@ public class SkinEditorBridge {
     public static final String WINDOW_ID = "/skineditor";
 
     private static final Queue<Path> pendingFiles = new ConcurrentLinkedQueue<>();
+    private static final Set<Path> knownFiles = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private static final Set<String> EXTENSIONS = Set.of("png", "nexskin");
     private static final long MAX_FILE_SIZE = 16L * 1024 * 1024;
     private static final String SESSION_SERVER = "https://sessionserver.mojang.com/session/minecraft/profile/";
@@ -286,6 +288,7 @@ public class SkinEditorBridge {
             Map<String, Object> entry = new LinkedHashMap<>();
             entry.put("name", file.getFileName().toString());
             entry.put("path", file.toAbsolutePath().toString());
+            remember(file);
             try {
                 if (!hasValidExtension(file.getFileName().toString())) throw new IOException("Only .png and .nexskin files are supported");
                 if (Files.size(file) > MAX_FILE_SIZE) throw new IOException("The file is too large");
@@ -312,6 +315,7 @@ public class SkinEditorBridge {
             result.put("name", file.getFileName().toString());
             result.put("path", file.toAbsolutePath().toString());
             result.put("data", Base64.getEncoder().encodeToString(Files.readAllBytes(file)));
+            remember(file);
             return result;
         } catch (Exception e) {
             LOGGER.error("Failed to open file: " + e.getMessage());
@@ -325,7 +329,7 @@ public class SkinEditorBridge {
             String suggestedName = sanitizeFileName(fileName == null || fileName.isBlank() ? "skin.nexskin" : fileName);
             Path target = null;
             Path known = path == null || path.isBlank() ? null : Path.of(path);
-            if (!saveAs && known != null && hasValidExtension(known.getFileName().toString())) {
+            if (!saveAs && known != null && hasValidExtension(known.getFileName().toString()) && isKnownFile(known)) {
                 target = known;
             }
             if (target == null) {
@@ -341,6 +345,7 @@ public class SkinEditorBridge {
             Path parent = target.toAbsolutePath().getParent();
             if (parent != null) Files.createDirectories(parent);
             Files.write(target, bytes);
+            remember(target);
             Map<String, Object> result = result("ok");
             result.put("name", target.getFileName().toString());
             result.put("path", target.toAbsolutePath().toString());
@@ -542,6 +547,15 @@ public class SkinEditorBridge {
             LOGGER.error("Failed to delete: " + e.getMessage());
             return error(e.getMessage());
         }
+    }
+
+    private static void remember(Path file) {
+        knownFiles.add(file.toAbsolutePath().normalize());
+    }
+
+    private static boolean isKnownFile(Path file) {
+        Path normalized = file.toAbsolutePath().normalize();
+        return knownFiles.contains(normalized) || libraryPath(normalized.toString()) != null;
     }
 
     private static Path libraryPath(String path) {

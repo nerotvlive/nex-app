@@ -269,13 +269,15 @@
           "delete": "Löschen",
           "confirmDelete": "Zum Löschen erneut klicken",
           "builtIn": {
-            "nex": "NEX",
+            "nex": "NEO",
             "ocean": "Ozean",
-            "mint": "Minze",
-            "dark": "Monochrom",
-            "classic": "Klassisch",
             "petrol": "Petrol",
-            "light": "Hell"
+            "mint": "Minze",
+            "anvil": "Amboss",
+            "emerald": "Smaragd",
+            "classic": "Klassisch",
+            "dark": "Monochrom",
+            "light": "Licht (beta)"
           }
         },
         "reset": "Zurücksetzen",

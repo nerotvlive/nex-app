@@ -77,7 +77,8 @@ loadScripts(document, 'script');</script>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
 <div class="block">Lets the frontend open and save small text files, for example exported themes, with the file dialogs of the
 operating system. Every call answers later through <code>nexTextFileResolve(requestId, result)</code>, the result has a
-<code>status</code> of <code>ok</code>, <code>cancelled</code>, <code>unavailable</code> (no dialog on this system) or <code>error</code>.</div>
+<code>status</code> of <code>ok</code>, <code>cancelled</code>, <code>unavailable</code> (no dialog on this system) or <code>error</code>.
+Only <code>.json</code> and <code>.txt</code> files can be opened and saved, so a page can't create scripts or programs.</div>
 </div>
 </section>
 <section class="summary">

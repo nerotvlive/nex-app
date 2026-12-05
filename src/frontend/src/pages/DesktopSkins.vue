@@ -703,7 +703,9 @@ if(paramsView) {
   }
 }
 
-.skins-outfit.live .skins-outfit-actions {
+.skins-outfit.live .skins-outfit-actions,
+.skins-outfit.zyn-gamepad-focus .skins-outfit-actions,
+.skins-outfit.zyn-gamepad-within .skins-outfit-actions {
   opacity: 1;
 }
 

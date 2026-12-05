@@ -5,7 +5,7 @@ import {
     i18n,
     createPrimaryRouter,
     createSecondaryRouter,
-    connectRemoteWindow, createWebRouter, getApiStatus, installLogging, installPointerTracking
+    connectRemoteWindow, createWebRouter, getApiStatus, installLogging, installPointerTracking, startGamepadNavigation
 } from './assets/zyneon/scripts'
 import PrimaryFrame from './frames/PrimaryFrame.vue';
 import SecondaryFrame from './frames/SecondaryFrame.vue';
@@ -29,6 +29,7 @@ if(isWeb) {
     app.use(createPrimaryRouter())
 }
 app.mount('#app');
+startGamepadNavigation();
 
 document.addEventListener('contextmenu', (e) => {
     e.preventDefault()

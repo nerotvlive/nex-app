@@ -67,10 +67,12 @@ function theme(id: string, values: Partial<ThemeValues>): Theme {
 export const BUILT_IN_THEMES: readonly Theme[] = Object.freeze([
     theme("nex", {}),
     theme("ocean", {accent: "#117CFF", background: "#001B35", foreground: "#FFFFFF", glowStrength: 0.4}),
-    theme("mint", {accent: "#3FAD76", background: "#18181B", foreground: "#ECFDF5", glowStrength: 0.2}),
-    theme("dark", {accent: "#383838", background: "#000000", foreground: "#FFFFFF", glow: "#000000", glowStrength: 1, classicMenu: true}),
-    theme("classic", {accent: "#8B5CF6", background: "#18181b", foreground: "#E4E4E7", glowStrength: 0.15, classicMenu: true}),
     theme("petrol", {accent: "#007194", background: "#101820", foreground: "#FFF7ED", glowStrength: 0.15, classicMenu: false}),
+    theme("mint", {accent: "#3FAD76", background: "#18181B", foreground: "#ECFDF5", glowStrength: 0.2}),
+    theme("anvil", {accent: "#EB622B", background: "#0B0B0D", foreground: "#FFF7ED", glow: "#000000", glowStrength: 0.6, classicMenu: false, rounding: 0}),
+    theme("emerald", {accent: "#1BBB5E", background: "#27292E", foreground: "#FFFFFF", glow: "#16181C", glowStrength: 1, classicMenu: false, rounding: 1.25}),
+    theme("classic", {accent: "#8B5CF6", background: "#18181b", foreground: "#E4E4E7", glowStrength: 0.15, classicMenu: true}),
+    theme("dark", {accent: "#383838", background: "#000000", foreground: "#FFFFFF", glow: "#000000", glowStrength: 1, classicMenu: true}),
     theme("light", {accent: "#a94dff", background: "#c3c3d0", foreground: "#18181b", glowStrength: 0.3, light: true})
 ]);
 

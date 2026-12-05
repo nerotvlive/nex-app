@@ -112,6 +112,11 @@ Endpoints that change something are `POST` requests and require the header `X-NE
 header after a CORS preflight, which the server only allows for the official web version and the URL the app was
 started with (`WebOriginFilter`). Keep new changing endpoints behind the same check.
 
+Bindings can be called by any script in the window, so they never trust paths or links from the frontend:
+`openUrl` only opens `http`, `https` and `mailto` links (`OperatingSystem.isWebLink`), files are only written to paths
+the user chose in a dialog, that were opened before or that lie in the skin library, and `TextFileBridge` only
+handles `.json` and `.txt` files.
+
 ## Frontend
 
 ```
@@ -142,6 +147,15 @@ Conventions:
   stored as JSON under `nexapp.neo.settings.theme.custom`. They can be exported and imported as `.json` files.
 - Small text files (like theme files) are opened and saved with `openTextFile` and `saveTextFile` in
   `scripts/files.ts`: in the app through the file dialogs of `TextFileBridge`, in browser tabs as upload and download.
+- Gamepads are handled by `startGamepadNavigation` in `scripts/gamepad.ts`, started once per window in `main.ts`. The
+  D-pad and the left stick move the focus to the closest element in that direction, A presses, B goes back (topmost
+  dialog or menu, the side menu, the history), LB/RB switch the tabs of the page, LT/RT the main menu, Start opens the
+  main menu and the right stick scrolls. Nintendo controllers use A and B as labelled. Mark a tab list with
+  `data-gamepad-tabs="page"` (the main menu is `"main"`), an area that should remember its last focused element with
+  `data-gamepad-zone` and anything that should be skipped with `data-gamepad-ignore`. Everything with a pointer cursor
+  counts as focusable; buttons inside such an element (card actions) are reached with down and left with up or left.
+  The focus ring lives in `gamepad.css`, outside the layers, so scoped page styles can't hide it. A close button inside a dialog
+  can be marked with `data-gamepad-back`, otherwise B sends Escape.
 - New pnpm dependencies need to be discussed first, we try to keep them few.
 
 ### Three ways the frontend runs

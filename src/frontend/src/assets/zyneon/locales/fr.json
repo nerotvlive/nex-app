@@ -269,13 +269,15 @@
           "delete": "Supprimer",
           "confirmDelete": "Clique à nouveau pour supprimer",
           "builtIn": {
-            "nex": "NEX",
+            "nex": "NEO",
             "ocean": "Océan",
-            "mint": "Menthe",
-            "dark": "Monochrome",
-            "classic": "Classique",
             "petrol": "Bleu pétrole",
-            "light": "Clair"
+            "mint": "Menthe",
+            "anvil": "Enclume",
+            "emerald": "Émeraude",
+            "classic": "Classique",
+            "dark": "Monochrome",
+            "light": "Clair (beta)"
           }
         },
         "reset": "Réinitialiser",

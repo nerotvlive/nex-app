@@ -52,7 +52,7 @@ onMounted(()=>{
         </div>
       </template>
       <template #center>
-        <div class="flex flex-col h-full w-full pt-2 overflow-hidden overflow-y-auto" @mousedown.stop>
+        <div class="flex flex-col h-full w-full pt-2 overflow-hidden overflow-y-auto" data-gamepad-zone="settings-menu" data-gamepad-tabs="page" @mousedown.stop>
           <p>{{ t("pages.settings.menu.application") }}</p>
           <button class="zyn-btn darker compact" :class="view === 'general' ? 'active-darker' : ' '" @click="setView('general')">
             <i class="bi bi-gear-wide-connected"></i>
