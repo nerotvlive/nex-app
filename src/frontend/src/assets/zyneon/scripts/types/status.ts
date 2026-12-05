@@ -1,7 +1,7 @@
 import {ref} from "vue";
 import {ZyneonSettings} from "../settings.ts";
 import {getLogger} from "../logger.ts";
-import {apiUrl, detectApiBase} from "../api.ts";
+import {apiFetch, hasBackend} from "../api.ts";
 
 /**
  * The status of the backend: system, version and whether an update is available. Without backend `version.build` is
@@ -54,7 +54,7 @@ const dummyApplicationStatus = {
 const applicationStatus = ref<ApplicationStatus>(dummyApplicationStatus);
 /**
  * Loads the status once and keeps it, as long as the backend couldn't be reached it is asked again on every call.
- * Also finds the backend address first, see `detectApiBase` in `api.ts`.
+ * Without a backend (the web version) nothing is requested.
  *
  * @returns the status, an offline placeholder without backend
  */
@@ -68,8 +68,8 @@ export async function getApplicationStatus(): Promise<ApplicationStatus> {
 async function fetchApplicationStatus(): Promise<ApplicationStatus> {
   let applicationStatus_: ApplicationStatus = dummyApplicationStatus;
   try {
-    await detectApiBase();
-    const response = await fetch(apiUrl('/api/status'));
+    if (!hasBackend()) return dummyApplicationStatus;
+    const response = await apiFetch('/api/status');
     if (!response.ok) throw new Error('Could not get application status');
     applicationStatus_ = await response.json();
   } catch (error) {

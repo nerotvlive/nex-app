@@ -17,7 +17,8 @@ The backend starts a small local HTTP server (default `http://localhost:8274`), 
 opens native webview windows that show the frontend. The frontend talks to the backend through the REST API under
 `/api` and through JavaScript *bindings*, global functions the window provides (for example `window.closeWindow()`).
 
-The same frontend also runs as a website (the web version) without any backend.
+The same frontend also runs as a website (the web version, the download page) without any backend. The web version
+never connects to a local app.
 
 ## Getting started
 
@@ -73,7 +74,6 @@ without them the app still builds, the features are just disabled:
 |---------------------------|------------------------------------------------------------------------------------|
 | `-d`, `--dev`             | Development mode, for example debug logging                                        |
 | `-v`, `--vite`            | Load the frontend from the Vite dev server (`http://localhost:5278`)               |
-| `-u`, `--url <url>`       | Load the frontend from another URL, for example the online version                 |
 | `-p`, `--port <port>`     | Port of the local server (default 8274)                                            |
 | `-nF`, `--nativeFrame`    | Use the window frame of the operating system instead of the own title bar          |
 | `-se`, `--skineditor`     | Open the skin editor instead of the main window                                    |
@@ -91,7 +91,7 @@ All code lives in `com.zyneonstudios.apex.nexapp`:
 | `auth`                   | Microsoft sign in, accounts and the secret stores of the operating systems (FFM)          |
 | `window`                 | Windows (`WebviewWindow`), their bindings and the skin editor bridge                      |
 | `server.controller`      | REST endpoints under `/api`                                                               |
-| `server.config`          | Frontend delivery, the local only filter and CORS for the web version                      |
+| `server.config`          | Frontend delivery, the local only filter, the API secret and the Content Security Policy   |
 | `logging`                | The own `Logger`, also used for frontend logs                                              |
 | `notifications`          | The notification panel                                                                    |
 | `integrations`           | Discord Rich Presence and Zyndex                                                          |
@@ -107,10 +107,21 @@ Conventions:
 
 ### Security of the local API
 
-The local server only answers requests from this computer that address it as `localhost` (`LocalOnlyFilter`).
-Endpoints that change something are `POST` requests and require the header `X-NEX-App`. Browsers only send that
-header after a CORS preflight, which the server only allows for the official web version and the URL the app was
-started with (`WebOriginFilter`). Keep new changing endpoints behind the same check.
+The local server binds to `127.0.0.1` only and `LocalOnlyFilter` guards every request:
+
+- The request has to come from this computer and its `Host` header has to be exactly `127.0.0.1:<port>` or
+  `localhost:<port>` (DNS rebinding).
+- Every request to `/api` needs the secret of this launch in the `X-NEX-Secret` header (`ApiSecret`, 256 random
+  bits, compared in constant time). Native windows get it only through the binding `nexApiSecret()`; it never goes
+  into URLs, cookies, files or logs. In the frontend, always call the API with `apiFetch('/api/...')` from
+  `scripts/api.ts`, which adds the header.
+- An `Origin` header, if sent, has to be the app's own origin (or the Vite dev server with `-v`).
+- The server sends no CORS headers at all. Endpoints that change something are `POST` requests, never `GET`.
+
+`ContentSecurityPolicyFilter` sends a strict Content Security Policy: scripts only from the bundled app (no inline
+scripts, no `eval`), images only from the app, `data:` and `blob:` (more hosts only through `addImageSource`), and
+network requests only to the app and the hosts in `CONNECT_SOURCES`. A new external host has to be added there.
+Never render content from other users or websites with `v-html`.
 
 Bindings can be called by any script in the window, so they never trust paths or links from the frontend:
 `openUrl` only opens `http`, `https` and `mailto` links (`OperatingSystem.isWebLink`), files are only written to paths
@@ -121,7 +132,7 @@ handles `.json` and `.txt` files.
 
 ```
 src/frontend/src
-├── main.ts                 start: status, remote window, logging, router, mount
+├── main.ts                 start: status, logging, router, mount
 ├── frames/                 PrimaryFrame (main window) and SecondaryFrame (secondary windows)
 ├── pages/                  one component per page (library, skins, settings, ...)
 ├── components/
@@ -145,10 +156,10 @@ Conventions:
   changing a field applies it and stores it, and the other windows follow through the storage event. Themes are named
   sets of these values (everything but the scale): the built-in ones are `BUILT_IN_THEMES`, the ones users save are
   files in `<data>/themes` (`ThemeBridge`, one `<id>.json` per theme in the export format), so clearing the UI cache
-  keeps them and connected browser tabs share them. The local storage (`nexapp.neo.settings.theme.custom`) only keeps
+  keeps them and all windows share them. The local storage (`nexapp.neo.settings.theme.custom`) only keeps
   a copy for a fast start and for the web version. They can be exported and imported as `.json` files.
 - Small text files (like theme files) are opened and saved with `openTextFile` and `saveTextFile` in
-  `scripts/files.ts`: in the app through the file dialogs of `TextFileBridge`, in browser tabs as upload and download.
+  `scripts/files.ts`: in the app through the file dialogs of `TextFileBridge`, in the web version as upload and download.
 - Gamepads are handled by `startGamepadNavigation` in `scripts/gamepad.ts`, started once per window in `main.ts`. The
   D-pad and the left stick move the focus to the closest element in that direction, A presses, B goes back (topmost
   dialog or menu, the side menu, the history), LB/RB switch the tabs of the page, LT/RT the main menu, Start opens the
@@ -160,51 +171,41 @@ Conventions:
   can be marked with `data-gamepad-back`, otherwise B sends Escape.
 - New pnpm dependencies need to be discussed first, we try to keep them few.
 
-### Three ways the frontend runs
-
-The same frontend runs in three situations. Most code doesn't care, but some features depend on it:
+### Two ways the frontend runs
 
 | Situation | How to detect it | Backend | Window bindings |
 |-----------|------------------|---------|-----------------|
-| **App window**: a native webview of the app | `getApiStatus().version.build !== 'web-static' && !isRemoteWindow()` | yes | native |
-| **Connected browser tab**: a browser while the app runs (the Vite dev server, or the web version connected to the app) | `isRemoteWindow()` | yes | over HTTP |
-| **Web version**: a website without app | `getApiStatus().version.build === 'web-static'` | no | none |
+| **App window**: a native webview of the app | `getApiStatus().version.build !== 'web-static'` (or `hasBackend()` from `scripts/api.ts`) | yes | native |
+| **Web version**: the download page without app | `getApiStatus().version.build === 'web-static'` | no | none |
 
-Pages often use `isApp = getApiStatus().version.build !== 'web-static'` for "the backend is available".
+Pages often use `isApp = getApiStatus().version.build !== 'web-static'` for "the backend is available". There are no
+browser tabs connected to the app: the API and the bindings only exist in native windows.
 
 ### Talking to the backend
 
-- Always build API URLs with `apiUrl('/api/...')` from `scripts/api.ts`. It returns the path itself, or the path on the
-  local app when the web version is connected to it, or when an app window shows the online version (`-u`).
+- Always call the API with `apiFetch('/api/...')` from `scripts/api.ts`. It adds the secret of this launch, without
+  it the backend answers with 403 (see "Security of the local API").
 - `scripts/types/` holds the API calls and types for status, accounts, instances, notifications and the updater.
 
 ### Windows and bindings
 
-A `WebviewWindow` shows the frontend either in a native webview or, as *remote window*, in a browser tab. Every
-window operation goes through the `WindowPeer` interface with one implementation per kind:
+A `WebviewWindow` shows the frontend in a native webview. Every window operation goes through the `WindowPeer`
+interface, implemented by `NativeWindowPeer`.
 
-- `NativeWindowPeer` uses the webview.
-- `RemoteWindowPeer` sends each operation as JSON command to the tab over the event stream of
-  `GET /api/window/events`. The tab runs it in `scripts/remoteWindow.ts`.
-
-Bindings are registered with `window.bind(name, handler)` and exist in both kinds of windows: native windows bind them
-in the webview, browser tabs call them through `POST /api/window/call`. The backend calls frontend functions with
-`window.call("functionName", args...)` or `WebviewWindow.callAll(...)`, which works in both kinds of windows. Avoid
-`eval`, browser tabs ignore it.
+Bindings are registered with `window.bind(name, handler)` in `WebviewWindow`. The backend calls frontend functions with
+`window.call("functionName", args...)` or `WebviewWindow.callAll(...)`.
 
 To add a window function:
 
-1. Add the method to `WindowPeer` and implement it in `NativeWindowPeer` and `RemoteWindowPeer` (for a browser tab
-   this usually means sending a command, or doing nothing if a tab can't do it).
-2. If the frontend calls it, register a binding in `WebviewWindow`. It reaches browser tabs automatically.
-3. If browser tabs have to react to a new command, handle it in `run()` of `scripts/remoteWindow.ts`.
+1. Add the method to `WindowPeer` and implement it in `NativeWindowPeer`.
+2. If the frontend calls it, register a binding in `WebviewWindow`.
 
 ### Skin library
 
 The skin library and the skin editor (`scripts/skineditor/`) work with `.nexskin` files, zip files with the layers of
 a skin. `bridge.ts` decides where the library lives:
 
-- with window bindings (app window or connected tab): on the disk, in the `skins` folder of the app data, through
+- with window bindings (app window): on the disk, in the `skins` folder of the app data, through
   `SkinEditorBridge` in the backend;
 - in the web version: in the browser (IndexedDB, `weblibrary.ts`), with the skin editor embedded in the skins page.
 

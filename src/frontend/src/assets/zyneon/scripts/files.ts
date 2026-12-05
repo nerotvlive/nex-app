@@ -57,7 +57,7 @@ function request(call: (requestId: string) => Promise<unknown> | undefined): Pro
     });
 }
 
-/** @returns `true` if the file dialogs of the app are used, in browser tabs the browser picker and downloads are used */
+/** @returns `true` if the file dialogs of the app are used, in the web version the browser picker and downloads are used */
 export function hasNativeTextFiles(): boolean {
     return nativeWindow && typeof window.textFileOpen === "function" && typeof window.textFileSave === "function";
 }
@@ -94,7 +94,7 @@ function downloadInBrowser(fileName: string, text: string) {
 }
 
 /**
- * Lets the user pick a text file: with the file dialog of the app, or the browser picker in browser tabs and where the
+ * Lets the user pick a text file: with the file dialog of the app, or the browser picker in the web version and where the
  * app can't show a dialog.
  *
  * @returns the file, `null` if the user cancelled
@@ -111,7 +111,7 @@ export async function openTextFile(options: TextFileOptions): Promise<TextFile |
 }
 
 /**
- * Saves a text file: with the save dialog of the app, or as a download in browser tabs and where the app can't show a
+ * Saves a text file: with the save dialog of the app, or as a download in the web version and where the app can't show a
  * dialog.
  *
  * @param fileName the suggested file name with extension

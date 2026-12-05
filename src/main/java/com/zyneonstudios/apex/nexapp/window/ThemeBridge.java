@@ -22,8 +22,8 @@ import java.util.stream.Stream;
 
 /**
  * Stores the custom themes of the appearance settings as files in {@code <data>/themes}, one theme per
- * {@code <id>.json} in the format of exported theme files. Clearing the cache of the UI keeps them, and browser tabs
- * connected to the app share them with the native windows. After every change all windows get
+ * {@code <id>.json} in the format of exported theme files. Clearing the cache of the UI keeps them, and all windows of
+ * the app share them. After every change all windows get
  * {@code nexThemesChanged()}.
  * <p>
  * The bindings answer directly: {@code themeList()} with {@code {status, themes: [{id, name, values}]}},

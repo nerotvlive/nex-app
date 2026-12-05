@@ -109,9 +109,4 @@ final class NativeWindowPeer implements WindowPeer {
     public void setSize(int width, int height) {
         webview.setSize(width, height);
     }
-
-    @Override
-    public boolean isRemote() {
-        return false;
-    }
 }

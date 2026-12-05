@@ -11,7 +11,7 @@ import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
 import ModalDialog from "../components/shared/desktopelements/ModalDialog.vue";
 import {useI18n} from "vue-i18n";
 import {
-  getApiStatus, isRemoteWindow, openExternal,
+  getApiStatus, openExternal,
   requestAuthStatus,
   useAuthenticationStatus,
   WindowControls
@@ -356,7 +356,7 @@ onBeforeUnmount(() => {
 
 const showAccountCard = ref(false);
 
-const isNative = isApp && !isRemoteWindow();
+const isNative = isApp;
 
 const openEditor = (type:boolean) => {
   if(type) {

@@ -7,7 +7,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -20,17 +19,12 @@ import java.util.List;
  * REST access to the {@link AccountManager}: the signed in accounts, the active account and signing in, out and
  * switching.
  * <p>
- * Requests that change something have to be {@code POST} requests with the header {@value #CSRF_HEADER}. Browsers
- * only send that header after a CORS preflight, which this server only allows for the official web version (see
- * {@link com.zyneonstudios.apex.nexapp.server.config.WebOriginFilter}), so other websites can't sign the user out or
- * open the sign in window.
+ * Requests that change something are {@code POST} requests. Like every API request they need the secret of this
+ * launch, see {@link com.zyneonstudios.apex.nexapp.server.config.LocalOnlyFilter}.
  */
 @RestController
 @RequestMapping({"/api/auth", "/api/authentication"})
 public class AuthenticationController {
-
-    /** Header every changing request has to send. */
-    public static final String CSRF_HEADER = "X-NEX-App";
 
     private static AccountManager accounts() {
         return Main.getNEXApp().getAccountManager();
@@ -132,12 +126,10 @@ public class AuthenticationController {
     /**
      * Opens the Microsoft sign in window. Returns immediately, poll {@code GET /api/auth/login} for the result.
      *
-     * @param csrf the {@value #CSRF_HEADER} header
      * @return the sign in state
      */
     @PostMapping({"/login", "/login/"})
-    public ResponseEntity<ObjectNode> login(@RequestHeader(value = CSRF_HEADER, required = false) String csrf) {
-        if (csrf == null) return forbidden();
+    public ResponseEntity<ObjectNode> login() {
         AccountManager manager = accounts();
         if (manager == null) return unavailable();
         manager.login();
@@ -147,13 +139,11 @@ public class AuthenticationController {
     /**
      * Signs an account out.
      *
-     * @param csrf the {@value #CSRF_HEADER} header
      * @param uuid the profile id, the active account if omitted
      * @return the new authentication status
      */
     @PostMapping({"/logout", "/logout/"})
-    public ResponseEntity<ObjectNode> logout(@RequestHeader(value = CSRF_HEADER, required = false) String csrf, @RequestParam(required = false) String uuid) {
-        if (csrf == null) return forbidden();
+    public ResponseEntity<ObjectNode> logout(@RequestParam(required = false) String uuid) {
         AccountManager manager = accounts();
         if (manager == null) return unavailable();
         String target = uuid != null ? uuid : manager.getActive() != null ? manager.getActive().uuid() : null;
@@ -164,22 +154,16 @@ public class AuthenticationController {
     /**
      * Makes another account the active one.
      *
-     * @param csrf the {@value #CSRF_HEADER} header
      * @param uuid the profile id
      * @return the new authentication status
      */
     @PostMapping({"/switch", "/switch/"})
-    public ResponseEntity<ObjectNode> switchAccount(@RequestHeader(value = CSRF_HEADER, required = false) String csrf, @RequestParam String uuid) {
-        if (csrf == null) return forbidden();
+    public ResponseEntity<ObjectNode> switchAccount(@RequestParam String uuid) {
         AccountManager manager = accounts();
         if (manager == null) return unavailable();
         if (!manager.switchAccount(uuid)) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiController.error("404", "Unknown account"));
         manager.prepareActiveAccount();
         return ResponseEntity.ok(getRoot());
-    }
-
-    private static ResponseEntity<ObjectNode> forbidden() {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ApiController.error("403", "Missing " + CSRF_HEADER + " header"));
     }
 
     private static ResponseEntity<ObjectNode> unavailable() {

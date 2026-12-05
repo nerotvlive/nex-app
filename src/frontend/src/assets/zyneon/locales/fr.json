@@ -352,13 +352,6 @@
           "system": "Système",
           "dev": "Mode développeur activé"
         },
-        "localApp": {
-          "title": "NEX App sur cet ordinateur",
-          "description": "La version web peut utiliser la NEX App exécutée sur cet ordinateur, ce qui lui permet de fonctionner dans votre navigateur presque exactement comme sur le bureau. Votre navigateur vous demandera peut-être une fois l'autorisation d'accéder à votre réseau local.",          "connect": "Connecter",
-          "disconnect": "Déconnecter",
-          "connected": "Connecté à la NEX App de cet ordinateur",
-          "notFound": "Aucune NEX App trouvée sur cet ordinateur, démarre-la et recharge la page"
-        },
         "license": {
           "title": "Licence",
           "description": "La NEX App est un programme gratuit et open source de Zyneon Apex – une division de Zyneon Studios, publié sous la licence GNU GPL v3. Consultez la licence complète ci-dessous."

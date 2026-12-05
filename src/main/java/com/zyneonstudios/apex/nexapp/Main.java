@@ -192,7 +192,7 @@ public class Main {
     }
 
     /**
-     * Reads {@code -v/--vite}, {@code -d/--dev}, {@code -se/--skineditor}, {@code -u/--url}, {@code -p/--port}, {@code -nF/--nativeFrame} and {@code -uM/--updateMeta}.
+     * Reads {@code -v/--vite}, {@code -d/--dev}, {@code -se/--skineditor}, {@code -p/--port}, {@code -nF/--nativeFrame} and {@code -uM/--updateMeta}.
      */
     private static void resolveArgs() {
         for(int i=0;i<args.length;i++) {
@@ -200,13 +200,6 @@ public class Main {
                 case "-v", "--vite" -> url = "http://localhost:5278";
                 case "-d", "--dev" -> dev = true;
                 case "-se", "--skineditor" -> mode = "se";
-                case "-u", "--url" -> {
-                    if (args.length > i + 1) {
-                        url = args[i + 1];
-                        args[i] = "";
-                        args[i + 1] = "";
-                    }
-                }
                 case "-p", "--port" -> {
                     if (args.length > i + 1) {
                         port = Integer.parseInt(args[i + 1]);

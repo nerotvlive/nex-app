@@ -211,7 +211,7 @@ export class settings {
 
     /**
      * The themes the user saved, reactive. In the app they are stored as files (see {@link loadThemeFiles}) and shared
-     * with connected browser tabs, the local storage only keeps a copy for a fast start and for the web version.
+     * by all windows, the local storage only keeps a copy for a fast start and for the web version.
      */
     public readonly customThemes: Theme[];
 
@@ -275,7 +275,7 @@ export class settings {
         return this.borderless;
     }
 
-    /** `true` if the window frame can be switched, only in windows of the app and not in browser tabs. */
+    /** `true` if the window frame can be switched, only in windows of the app. */
     public get canChangeFrame(): boolean {
         return this.nativeWindow && typeof window.toggleNativeWindow === "function";
     }
@@ -398,9 +398,9 @@ export class settings {
     }
 
     /**
-     * Loads the custom themes from the theme files of the app (`<data>/themes`), if this window runs in the app or is
-     * connected to it. The first time, themes that only exist in the local storage of this window are written as files,
-     * so they move over from older versions and from browser tabs. Runs at the start and whenever the files changed.
+     * Loads the custom themes from the theme files of the app (`<data>/themes`), if this window runs in the app.
+     * The first time, themes that only exist in the local storage of this window are written as files,
+     * so they move over from older versions. Runs at the start and whenever the files changed.
      */
     public async loadThemeFiles(): Promise<void> {
         if (typeof window.themeList !== "function") return;

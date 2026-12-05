@@ -4,6 +4,7 @@ import com.zyneonstudios.apex.nexapp.Main;
 import com.zyneonstudios.apex.nexapp.notifications.NotificationService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
@@ -31,7 +32,7 @@ public class NotificationController {
      *
      * @return the current notifications
      */
-    @GetMapping({"/fetch", "/fetch/"})
+    @PostMapping({"/fetch", "/fetch/"})
     public ObjectNode fetchNotifications() {
         return service().refresh();
     }

@@ -1,5 +1,5 @@
 /**
- * Configuration of the local server: frontend delivery, the local only filter and the CORS access of the official
- * web version.
+ * Configuration of the local server: frontend delivery, the local only filter with the secret of this launch and the
+ * Content Security Policy.
  */
 package com.zyneonstudios.apex.nexapp.server.config;

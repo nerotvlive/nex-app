@@ -28,8 +28,7 @@ import java.util.stream.Stream;
  * <p>
  * Reads and writes skin files, the library in {@code <data>/skins}, the player skin and capes and uploads skins to
  * Minecraft. Long running bindings answer asynchronously through {@code window.nexSkinBridgeResolve}.
- * The bindings work the same in native windows and in browser tabs connected to the app (see
- * {@link WebviewWindow#connectRemote(String, boolean, java.util.function.Consumer)}). The operations answer with a map
+ * The operations answer with a map
  * holding {@code status} ({@code ok} or {@code error}) and either the result or {@code message}. Saving without a
  * dialog only works for files that were opened or saved before or that are in the library.
  */

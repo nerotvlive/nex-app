@@ -3,7 +3,7 @@ import Card from "../desktopelements/Card.vue";
 import titleImage from "../../../assets/zyneon/img/nex-app-title.png";
 import titleImageInvert from "../../../assets/zyneon/img/nex-app-title-invert.png";
 import Badge from "../desktopelements/Badge.vue";
-import {getApiStatus, isRemoteWindow, openExternal, reportIssue, ZyneonSettings} from "../../../assets/zyneon/scripts";
+import {getApiStatus, openExternal, reportIssue, ZyneonSettings} from "../../../assets/zyneon/scripts";
 import {useI18n} from "vue-i18n";
 import Collapsable from "../desktopelements/Collapsable.vue";
 const { t } = useI18n();
@@ -20,7 +20,7 @@ const buildDate = new Date(Number(getApiStatus().version.build)).toLocaleString(
         <p class="mb-1">{{ t("pages.settings.about.description") }}</p>
         <div class="flex gap-2">
           <Badge v-if="versionType !== 'stable'" background="var(--zyn-bg-warning-trans)" class="uppercase font-bold">{{ versionType }}</Badge>
-          <Badge v-if="!isApp || isRemoteWindow()" background="var(--color-blue-500)" class="uppercase font-bold">WEB</Badge>
+          <Badge v-if="!isApp" background="var(--color-blue-500)" class="uppercase font-bold">WEB</Badge>
         </div>
       </div>
     </Card>

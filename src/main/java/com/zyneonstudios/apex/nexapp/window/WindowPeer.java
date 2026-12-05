@@ -1,9 +1,8 @@
 package com.zyneonstudios.apex.nexapp.window;
 
 /**
- * Where a {@link WebviewWindow} shows the frontend: a native webview of the app or a browser tab connected to the
- * local server. Every window operation goes through this interface, so a new window function only needs an
- * implementation here, in {@link NativeWindowPeer} and in {@link RemoteWindowPeer}.
+ * Where a {@link WebviewWindow} shows the frontend. Every window operation goes through this interface, implemented by
+ * {@link NativeWindowPeer} for the native webview of the app.
  */
 interface WindowPeer {
 
@@ -16,7 +15,7 @@ interface WindowPeer {
     void call(String function, Object... args);
 
     /**
-     * Runs a script in the page. Only native webviews support it, browser tabs ignore it.
+     * Runs a script in the page.
      *
      * @param script the JavaScript
      */
@@ -30,7 +29,7 @@ interface WindowPeer {
     void navigate(String url);
 
     /**
-     * Opens a page outside this window: a new browser tab for a browser tab, the default browser for a native webview.
+     * Opens a page outside this window, in the default browser.
      *
      * @param url the page, on {@link com.zyneonstudios.apex.nexapp.Main#getBaseUrl()} or an external website
      */
@@ -74,7 +73,4 @@ interface WindowPeer {
      * @param height the height in pixels
      */
     void setSize(int width, int height);
-
-    /** @return {@code true} for a browser tab */
-    boolean isRemote();
 }

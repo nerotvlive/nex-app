@@ -1,6 +1,7 @@
 package com.zyneonstudios.apex.nexapp.window;
 
 import com.zyneonstudios.apex.nexapp.Main;
+import com.zyneonstudios.apex.nexapp.server.config.ApiSecret;
 import com.zyneonstudios.apex.nexapp.auth.AccountManager;
 import com.zyneonstudios.apex.nexapp.events.PageLoadEvent;
 import com.zyneonstudios.apex.nexapp.logging.LogEntry;
@@ -14,43 +15,28 @@ import io.avaje.webview.WebviewBinding;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.URI;
-import java.security.MessageDigest;
-import java.security.SecureRandom;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Duration;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Base64;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
-import java.util.function.Consumer;
 import java.util.regex.Pattern;
-import java.util.stream.Stream;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 
 /**
- * A NEX App window showing the frontend, either in a native webview or in a browser tab connected to the local server.
+ * A NEX App window showing the frontend in a native webview.
  * <p>
- * Every native window runs its webview on its own thread. Windows are identified by an id: {@code main} for the main
+ * Every window runs its webview on its own thread. Windows are identified by an id: {@code main} for the main
  * window, the frontend path for secondary windows (for example {@code /skineditor}). The window registers the
- * JavaScript bindings the frontend uses for the window controls, the setup, the logger and the skin editor. If the
- * frontend comes from another server (the online version, started with {@code -u}), the window passes the local API
- * as URL parameter {@code api}, so the page talks to this app right away.
- * <p>
- * Browser tabs: a browser showing the frontend while the app runs (the development server or the official web
- * version connected to the app) registers as a remote window with {@link #connectRemote(String, boolean, Consumer)}.
- * It gets the same bindings, called over HTTP, and every window operation, like {@link #loadUrl(String)} or
- * {@link #call(String, Object...)}, reaches it through a {@link WindowPeer}. New window functions therefore only need
- * a {@link WindowPeer} method and, if the frontend calls them, a {@link #bind(String, WebviewBinding)} here. Remote
- * windows are kept apart from the native ones: they don't keep the app running and can't be found by their path.
+ * JavaScript bindings the frontend uses for the window controls, the setup, the logger and the skin editor. The
+ * binding {@code nexApiSecret()} hands the secret of the local API ({@link ApiSecret}) to the page, the only way the
+ * page gets it. Bindings only exist in native windows, there are no browser tabs connected to the app.
  * <p>
  * Frontend logging: the binding {@code nexLog(level, source, message, stackTrace)} logs through the {@link Logger}
  * with the source prefixed by {@code ui/}. New warnings and errors are pushed to every window as
@@ -62,9 +48,7 @@ public class WebviewWindow {
     private static final Logger LOGGER = Logger.get("Window");
 
     private static final Map<String, WebviewWindow> windows = new ConcurrentHashMap<>();
-    private static final Map<String, WebviewWindow> remoteWindows = new ConcurrentHashMap<>();
     private static final Pattern FUNCTION_NAME = Pattern.compile("[A-Za-z_$][A-Za-z0-9_$]*");
-    private static final SecureRandom RANDOM = new SecureRandom();
     private static final Duration CREATE_TIMEOUT = Duration.ofSeconds(30);
     private static final String LOADING_PAGE = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><style>"
             + "html,body{margin:0;height:100%;overflow:hidden;background:#202020}"
@@ -78,8 +62,6 @@ public class WebviewWindow {
     private final Map<UUID, PageLoadEvent> loadEvents = new ConcurrentHashMap<>();
     private final CompletableFuture<Webview> created = new CompletableFuture<>();
     private final boolean isBorderless = !Main.useNativeFrame();
-    private final Map<String, WebviewBinding> bindings = new ConcurrentHashMap<>();
-    private final String token;
 
     private volatile Webview webview = null;
     private volatile WindowPeer peer = null;
@@ -103,105 +85,18 @@ public class WebviewWindow {
     public WebviewWindow(String id) {
         this.id = id;
         this.secondary = !id.equals("main");
-        this.token = null;
         windows.put(this.id, this);
     }
 
-    private WebviewWindow(String path, boolean secondary, WindowPeer peer) {
-        byte[] secret = new byte[32];
-        RANDOM.nextBytes(secret);
-        this.id = "remote-" + UUID.randomUUID();
-        this.secondary = secondary;
-        this.token = Base64.getUrlEncoder().withoutPadding().encodeToString(secret);
-        this.url = Main.getBaseUrl() + (path == null || path.isBlank() ? "/" : path);
-        this.peer = peer;
-        initWindowControls();
-        initBindings();
-    }
-
     /**
-     * Registers a browser tab as remote window. It gets the bindings of a native window, see
-     * {@link #invokeRemote(String, String, String, String)}, and receives every window operation as JSON command.
-     *
-     * @param path      the frontend path the tab shows
-     * @param secondary {@code true} if the tab shows a secondary window
-     * @param sender    delivers a JSON command to the tab
-     * @return the remote window, its {@link #getId()} and {@link #getRemoteToken()} identify the tab in later calls
-     */
-    public static WebviewWindow connectRemote(String path, boolean secondary, Consumer<String> sender) {
-        WebviewWindow window = new WebviewWindow(path, secondary, new RemoteWindowPeer(sender));
-        remoteWindows.put(window.id, window);
-        return window;
-    }
-
-    /**
-     * Removes a remote window after its browser tab disconnected.
-     *
-     * @param id the id of the remote window
-     */
-    public static void disconnectRemote(String id) {
-        remoteWindows.remove(id);
-    }
-
-    /**
-     * Runs a binding for a remote window.
-     *
-     * @param id    the id of the remote window
-     * @param token the secret of the remote window
-     * @param name  the binding
-     * @param args  the arguments as JSON array
-     * @return the JSON result of the binding, {@code null} if it has none
-     * @throws IllegalArgumentException if the window, the secret or the binding is unknown
-     * @throws Exception                if the binding failed
-     */
-    public static String invokeRemote(String id, String token, String name, String args) throws Exception {
-        WebviewWindow window = id == null ? null : remoteWindows.get(id);
-        if (window == null || token == null || !MessageDigest.isEqual(window.token.getBytes(StandardCharsets.UTF_8), token.getBytes(StandardCharsets.UTF_8))) {
-            throw new IllegalArgumentException("Unknown window");
-        }
-        WebviewBinding binding = name == null ? null : window.bindings.get(name);
-        if (binding == null) throw new IllegalArgumentException("Unknown binding " + name);
-        try {
-            return binding.apply(args == null ? "[]" : args);
-        } catch (Exception | Error e) {
-            throw e;
-        } catch (Throwable e) {
-            throw new IllegalStateException(e);
-        }
-    }
-
-    /**
-     * @return the secret of a remote window, {@code null} for native windows
-     */
-    public String getRemoteToken() {
-        return token;
-    }
-
-    /**
-     * @return the names of the bindings of this window
-     */
-    public Set<String> getBindingNames() {
-        return Set.copyOf(bindings.keySet());
-    }
-
-    /**
-     * @return {@code true} if the window is a browser tab
-     */
-    public boolean isRemote() {
-        return token != null;
-    }
-
-    /**
-     * Registers a JavaScript binding, a global function the frontend can call. Native windows bind it in the webview,
-     * remote windows call it over HTTP.
+     * Registers a JavaScript binding, a global function the frontend can call.
      *
      * @param name    the name of the function on {@code window}
      * @param binding the handler, gets the arguments as JSON array and returns a JSON result or {@code null}
      */
     public void bind(String name, WebviewBinding binding) {
-        bindings.put(name, binding);
         Webview view = webview;
-        if (view != null && !isRemote()) view.bind(name, binding);
+        if (view != null) view.bind(name, binding);
     }
 
     static boolean isFunctionName(String name) {
@@ -209,7 +104,7 @@ public class WebviewWindow {
     }
 
     private static Collection<WebviewWindow> allWindows() {
-        return Stream.concat(windows.values().stream(), remoteWindows.values().stream()).toList();
+        return List.copyOf(windows.values());
     }
 
     private String buildUrl() {
@@ -219,21 +114,7 @@ public class WebviewWindow {
     private String buildUrl(String targetUrl) {
         if (targetUrl == null || targetUrl.isBlank()) return "";
         String mode = secondary ? "secondary" : "primary";
-        if (isRemote()) return secondary ? withParameter(targetUrl, "mode", mode) : targetUrl;
-        String target = withParameter(withParameter(targetUrl, "borderless", String.valueOf(isBorderless)), "mode", mode);
-        if (targetUrl.startsWith(Main.getBaseUrl()) && !isLocalUrl(Main.getBaseUrl())) {
-            target = withParameter(target, "api", "http://localhost:" + Main.getPort());
-        }
-        return target;
-    }
-
-    private static boolean isLocalUrl(String url) {
-        try {
-            String host = URI.create(url).getHost();
-            return host == null || host.equalsIgnoreCase("localhost") || host.equals("127.0.0.1") || host.equals("[::1]") || host.equals("::1");
-        } catch (IllegalArgumentException e) {
-            return true;
-        }
+        return withParameter(withParameter(targetUrl, "borderless", String.valueOf(isBorderless)), "mode", mode);
     }
 
     private static String withParameter(String url, String key, String value) {
@@ -427,8 +308,7 @@ public class WebviewWindow {
     private void initBindings() {
         bind("openSecondaryFrame", (path) -> {
             String target = argument(path);
-            if (isRemote()) peer.openWindow(Main.getBaseUrl() + target + (target.contains("?") ? "&" : "?") + "mode=secondary");
-            else openSecondary(target);
+            openSecondary(target);
             return null;
         });
 
@@ -466,17 +346,18 @@ public class WebviewWindow {
         if (secondary) {
             bind("reloadMain", (_) -> {
                 for (WebviewWindow window : allWindows()) {
-                    if (!window.isSecondary() && (window.isRemote() || window.id.equals("main"))) window.reload();
+                    if (!window.isSecondary() && window.id.equals("main")) window.reload();
                 }
                 return null;
             });
 
             bind("openMain", (_) -> {
-                if (isRemote()) peer.openWindow(Main.getBaseUrl() + "/");
-                else openMain();
+                openMain();
                 return null;
             });
         }
+
+        bind("nexApiSecret", (_) -> Json.mapper().writeValueAsString(ApiSecret.value()));
 
         bind("openUrl", (args) -> {
             peer.openWindow(argument(args));
@@ -499,7 +380,7 @@ public class WebviewWindow {
     }
 
     /**
-     * Runs a script in every open native window. Browser tabs ignore scripts, prefer {@link #callAll(String, Object...)}.
+     * Runs a script in every open window. Prefer {@link #callAll(String, Object...)}.
      *
      * @param script the JavaScript
      */
@@ -513,7 +394,7 @@ public class WebviewWindow {
     }
 
     /**
-     * Calls a global function of the page in every open window, native windows and browser tabs.
+     * Calls a global function of the page in every open window.
      *
      * @param function the name of the function on {@code window}
      * @param args     the arguments, sent as JSON
@@ -606,7 +487,7 @@ public class WebviewWindow {
     }
 
     /**
-     * Runs a script in the page, ignored while the webview doesn't exist and in browser tabs. Prefer
+     * Runs a script in the page, ignored while the webview doesn't exist. Prefer
      * {@link #call(String, Object...)}, which works everywhere.
      *
      * @param script the JavaScript
@@ -652,10 +533,6 @@ public class WebviewWindow {
      * Replaces the window with a new one, for example after switching between native and custom frame. The old window closes once the new one exists.
      */
     public void restart() {
-        if (isRemote()) {
-            reload();
-            return;
-        }
         restart = true;
         windows.remove(this.id, this);
         WebviewWindow window = new WebviewWindow(this.id);
@@ -819,7 +696,7 @@ public class WebviewWindow {
     }
 
     /**
-     * @return the webview or {@code null} while it doesn't exist and for browser tabs
+     * @return the webview or {@code null} while it doesn't exist
      */
     public Webview getWebview() {
         return webview;

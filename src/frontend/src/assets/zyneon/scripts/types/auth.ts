@@ -1,6 +1,6 @@
 import {ref} from "vue";
 import {getLogger} from "../logger.ts";
-import {apiUrl} from "../api.ts";
+import {apiFetch} from "../api.ts";
 
 /** A Microsoft account known to the backend. `loginRequired` is set when its session expired. */
 export interface AccountInfo {
@@ -65,7 +65,7 @@ export async function getAuthenticationStatus(force: boolean = false): Promise<A
 
 async function postAuth(path: string, params: Record<string, string> = {}): Promise<Response> {
   const query = new URLSearchParams(params).toString();
-  return fetch(apiUrl('/api/auth/' + path + (query ? '?' + query : '')), {method: 'POST', headers: {'X-NEX-App': '1'}});
+  return apiFetch('/api/auth/' + path + (query ? '?' + query : ''), {method: 'POST'});
 }
 
 /**
@@ -73,7 +73,7 @@ async function postAuth(path: string, params: Record<string, string> = {}): Prom
  * @throws Error if the backend can't be reached
  */
 export async function getLoginStatus(): Promise<LoginStatus> {
-  const response = await fetch(apiUrl('/api/auth/login'));
+  const response = await apiFetch('/api/auth/login');
   if (!response.ok) throw new Error('Could not get login status');
   return await response.json();
 }
@@ -143,7 +143,7 @@ window.nexAuthChanged = () => {
 async function fetchAuthenticationStatus(): Promise<AuthenticationStatus> {
   let authenticationStatus_: AuthenticationStatus = dummyAuthenticationStatus;
   try {
-    const response = await fetch(apiUrl('/api/auth'));
+    const response = await apiFetch('/api/auth');
     if (!response.ok) throw new Error('Could not get authentication status');
     authenticationStatus_ = await response.json();
   } catch (error) {
