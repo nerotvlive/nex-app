@@ -50,8 +50,13 @@ public class InstanceManager {
         socket = socketPath(port);
         try {
             Files.createDirectories(socket.getParent());
+            Path legacy = legacySocketPath(port);
+            if (Files.exists(legacy)) {
+                if (forward(legacy, args)) return false;
+                Files.deleteIfExists(legacy);
+            }
             if (Files.exists(socket)) {
-                if (forward(args)) return false;
+                if (forward(socket, args)) return false;
                 Files.deleteIfExists(socket);
             }
             try {
@@ -60,9 +65,10 @@ public class InstanceManager {
             } catch (IOException e) {
                 if (server != null) server.close();
                 server = null;
-                if (forward(args)) return false;
+                if (forward(socket, args)) return false;
                 throw e;
             }
+            hide(socket);
             Runtime.getRuntime().addShutdownHook(new Thread(InstanceManager::release));
             Thread.ofPlatform().daemon().name("nex-instance").start(InstanceManager::listen);
         } catch (Exception e) {
@@ -71,10 +77,39 @@ public class InstanceManager {
         return true;
     }
 
+    /**
+     * @param port the port of the local server
+     * @return the hidden socket file, {@code .instance-<port>.sock} in the app directory or, if that path is too long
+     * for a socket, {@code .nex-app-<port>.sock} in the temp directory
+     */
     private static Path socketPath(int port) {
+        Path path = Main.getAppDirectory().resolve(".instance-" + port + ".sock");
+        if (path.toString().getBytes(StandardCharsets.UTF_8).length < MAX_SOCKET_PATH) return path;
+        return Path.of(System.getProperty("java.io.tmpdir"), ".nex-app-" + port + ".sock");
+    }
+
+    /**
+     * @param port the port of the local server
+     * @return the socket file of older versions, used to hand launches to a running older version
+     */
+    private static Path legacySocketPath(int port) {
         Path path = Main.getAppDirectory().resolve("instance-" + port + ".sock");
         if (path.toString().getBytes(StandardCharsets.UTF_8).length < MAX_SOCKET_PATH) return path;
         return Path.of(System.getProperty("java.io.tmpdir"), "nex-app-" + port + ".sock");
+    }
+
+    /**
+     * Hides the socket file on Windows, on macOS and Linux the leading dot hides it. Failures are ignored.
+     *
+     * @param path the socket file
+     */
+    private static void hide(Path path) {
+        if (!OperatingSystem.isWindows()) return;
+        try {
+            Files.setAttribute(path, "dos:hidden", true);
+        } catch (IOException | RuntimeException e) {
+            LOGGER.debug("Could not hide the instance socket: " + e.getMessage());
+        }
     }
 
     /**
@@ -84,8 +119,8 @@ public class InstanceManager {
         InstanceManager.handler = handler;
     }
 
-    private static boolean forward(String[] args) {
-        try (SocketChannel channel = SocketChannel.open(UnixDomainSocketAddress.of(socket))) {
+    private static boolean forward(Path target, String[] args) {
+        try (SocketChannel channel = SocketChannel.open(UnixDomainSocketAddress.of(target))) {
             allowForeground();
             Map<String, Object> message = new LinkedHashMap<>();
             message.put("cwd", Path.of("").toAbsolutePath().toString());
