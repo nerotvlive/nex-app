@@ -56,7 +56,7 @@
         "restart": "Zurücksetzen",
         "language": {
           "title": "Lokalisierung",
-          "description": "Wähle deine bevorzugte Sprache",
+          "description": "Wähle deine bevorzugte Sprache.",
           "select": "Sprache"
         },
         "appearance": {
@@ -244,6 +244,16 @@
         "about": "Über NEX App",
         "setup": "Setup wiederholen",
         "update": "Update verfügbar"
+      },
+      "general": {
+        "basics": {
+          "title": "Grundlagen",
+          "description": "Ändere die Startseite und andere grundlegende Einstellungen.",
+          "landingPage": {
+            "title": "Startseite",
+            "description": "Ändere die Startseite der App."
+          }
+        }
       },
       "appearance": {
         "themes": {

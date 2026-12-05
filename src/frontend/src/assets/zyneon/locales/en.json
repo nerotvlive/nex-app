@@ -56,7 +56,7 @@
         "restart": "Reset",
         "language": {
           "title": "Language",
-          "description": "Choose your preferred language",
+          "description": "Choose your preferred language.",
           "select": "Language"
         },
         "appearance": {
@@ -244,6 +244,16 @@
         "about": "About NEX App",
         "setup": "Rerun setup",
         "update": "Update available"
+      },
+      "general": {
+        "basics": {
+          "title": "Basics",
+          "description": "Change the start page and other basic settings.",
+          "landingPage": {
+            "title": "Start Page",
+            "description": "Change the app's start page."
+          }
+        }
       },
       "appearance": {
         "themes": {
