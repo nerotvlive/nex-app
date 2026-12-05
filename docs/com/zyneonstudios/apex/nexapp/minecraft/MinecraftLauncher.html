@@ -65,6 +65,7 @@ loadScripts(document, 'script');</script>
 <ol class="toc-list">
 <li><a href="#paths()" tabindex="0">paths()</a></li>
 <li><a href="#versions()" tabindex="0">versions()</a></li>
+<li><a href="#compatibleVersions(com.zyneonstudios.apex.nexapp.minecraft.ModLoader)" tabindex="0">compatibleVersions(ModLoader)</a></li>
 <li><a href="#loaderVersions(com.zyneonstudios.apex.nexapp.minecraft.ModLoader,java.lang.String)" tabindex="0">loaderVersions(ModLoader, String)</a></li>
 <li><a href="#recommendedLoaderVersion(com.zyneonstudios.apex.nexapp.minecraft.ModLoader,java.lang.String)" tabindex="0">recommendedLoaderVersion(ModLoader, String)</a></li>
 <li><a href="#install(com.zyneonstudios.apex.nexapp.minecraft.GameTarget,com.zyneonstudios.apex.nexapp.minecraft.InstallListener)" tabindex="0">install(GameTarget, InstallListener)</a></li>
@@ -122,38 +123,41 @@ Installations are serialized per launcher, launching is thread safe.</div>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#install(com.zyneonstudios.apex.nexapp.minecraft.GameTarget,com.zyneonstudios.apex.nexapp.minecraft.InstallListener)" class="member-name-link">install</a><wbr>(<a href="GameTarget.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">GameTarget</a>&nbsp;target,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="GameVersion.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">GameVersion</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#compatibleVersions(com.zyneonstudios.apex.nexapp.minecraft.ModLoader)" class="member-name-link">compatibleVersions</a><wbr>(<a href="ModLoader.html" title="enum class in com.zyneonstudios.apex.nexapp.minecraft">ModLoader</a>&nbsp;loader)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#install(com.zyneonstudios.apex.nexapp.minecraft.GameTarget,com.zyneonstudios.apex.nexapp.minecraft.InstallListener)" class="member-name-link">install</a><wbr>(<a href="GameTarget.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">GameTarget</a>&nbsp;target,
  <a href="InstallListener.html" title="interface in com.zyneonstudios.apex.nexapp.minecraft">InstallListener</a>&nbsp;listener)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Installs a game, already downloaded files are checked and kept.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#installedVersions()" class="member-name-link">installedVersions</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isInstalled(java.lang.String)" class="member-name-link">isInstalled</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#installedVersions()" class="member-name-link">installedVersions</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Process.html" title="class or interface in java.lang" class="external-link">Process</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#launch(java.lang.String,com.zyneonstudios.apex.nexapp.minecraft.LaunchOptions)" class="member-name-link">launch</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isInstalled(java.lang.String)" class="member-name-link">isInstalled</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Process.html" title="class or interface in java.lang" class="external-link">Process</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#launch(java.lang.String,com.zyneonstudios.apex.nexapp.minecraft.LaunchOptions)" class="member-name-link">launch</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
  <a href="LaunchOptions.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">LaunchOptions</a>&nbsp;options)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Starts an installed version.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#loaderVersions(com.zyneonstudios.apex.nexapp.minecraft.ModLoader,java.lang.String)" class="member-name-link">loaderVersions</a><wbr>(<a href="ModLoader.html" title="enum class in com.zyneonstudios.apex.nexapp.minecraft">ModLoader</a>&nbsp;loader,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#loaderVersions(com.zyneonstudios.apex.nexapp.minecraft.ModLoader,java.lang.String)" class="member-name-link">loaderVersions</a><wbr>(<a href="ModLoader.html" title="enum class in com.zyneonstudios.apex.nexapp.minecraft">ModLoader</a>&nbsp;loader,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;minecraftVersion)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="MinecraftPaths.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">MinecraftPaths</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#paths()" class="member-name-link">paths</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#recommendedLoaderVersion(com.zyneonstudios.apex.nexapp.minecraft.ModLoader,java.lang.String)" class="member-name-link">recommendedLoaderVersion</a><wbr>(<a href="ModLoader.html" title="enum class in com.zyneonstudios.apex.nexapp.minecraft">ModLoader</a>&nbsp;loader,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;minecraftVersion)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="MinecraftPaths.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">MinecraftPaths</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#paths()" class="member-name-link">paths</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="VersionManifest.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">VersionManifest</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#versions()" class="member-name-link">versions</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#recommendedLoaderVersion(com.zyneonstudios.apex.nexapp.minecraft.ModLoader,java.lang.String)" class="member-name-link">recommendedLoaderVersion</a><wbr>(<a href="ModLoader.html" title="enum class in com.zyneonstudios.apex.nexapp.minecraft">ModLoader</a>&nbsp;loader,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;minecraftVersion)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="VersionManifest.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">VersionManifest</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#versions()" class="member-name-link">versions</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Downloads Mojang's version manifest, or uses the cached copy while offline.</div>
 </div>
 </div>
@@ -217,6 +221,23 @@ Installations are serialized per launcher, launching is thread safe.</div>
 <dd>every Minecraft version</dd>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if the manifest can't be loaded</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="compatibleVersions(com.zyneonstudios.apex.nexapp.minecraft.ModLoader)">
+<h3>compatibleVersions</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="GameVersion.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">GameVersion</a>&gt;</span>&nbsp;<span class="element-name">compatibleVersions</span><wbr><span class="parameters">(<a href="ModLoader.html" title="enum class in com.zyneonstudios.apex.nexapp.minecraft">ModLoader</a>&nbsp;loader)</span>
+                                     throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>loader</code> - the selected mod loader</dd>
+<dt>Returns:</dt>
+<dd>Minecraft versions supported by the mod loader, newest first</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if version metadata cannot be loaded</dd>
 </dl>
 </div>
 </section>

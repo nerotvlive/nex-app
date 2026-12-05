@@ -64,7 +64,7 @@ loadScripts(document, 'script');</script>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
-<li><a href="#versions()" tabindex="0">versions()</a></li>
+<li><a href="#versions(com.zyneonstudios.apex.nexapp.minecraft.ModLoader)" tabindex="0">versions(ModLoader)</a></li>
 <li><a href="#loaders(com.zyneonstudios.apex.nexapp.minecraft.ModLoader,java.lang.String)" tabindex="0">loaders(ModLoader, String)</a></li>
 <li><a href="#status()" tabindex="0">status()</a></li>
 <li><a href="#install(com.zyneonstudios.apex.nexapp.server.controller.MinecraftTestController.Request)" tabindex="0">install(MinecraftTestController.Request)</a></li>
@@ -152,8 +152,8 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="MinecraftTestController.Status.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">MinecraftTestController.Status</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#status()" class="member-name-link">status</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../minecraft/VersionManifest.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">VersionManifest</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#versions()" class="member-name-link">versions</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="../../minecraft/GameVersion.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">GameVersion</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#versions(com.zyneonstudios.apex.nexapp.minecraft.ModLoader)" class="member-name-link">versions</a><wbr>(<a href="../../minecraft/ModLoader.html" title="enum class in com.zyneonstudios.apex.nexapp.minecraft">ModLoader</a>&nbsp;loader)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
@@ -189,17 +189,20 @@ loadScripts(document, 'script');</script>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="versions()">
+<section class="detail" id="versions(com.zyneonstudios.apex.nexapp.minecraft.ModLoader)">
 <h3>versions</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="annotations">@GetMapping("/versions")
-</span><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../minecraft/VersionManifest.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">VersionManifest</a></span>&nbsp;<span class="element-name">versions</span>()
-                         throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="../../minecraft/GameVersion.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">GameVersion</a>&gt;</span>&nbsp;<span class="element-name">versions</span><wbr><span class="parameters">(@RequestParam(defaultValue="VANILLA")
+ <a href="../../minecraft/ModLoader.html" title="enum class in com.zyneonstudios.apex.nexapp.minecraft">ModLoader</a>&nbsp;loader)</span>
+                           throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
 <dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>loader</code> - the selected mod loader</dd>
 <dt>Returns:</dt>
-<dd>the Minecraft version manifest</dd>
+<dd>compatible Minecraft versions</dd>
 <dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if version metadata cannot be loaded</dd>
 </dl>
 </div>
 </section>
