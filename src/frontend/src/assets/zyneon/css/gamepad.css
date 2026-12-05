@@ -10,6 +10,11 @@ styles often set their own outline and would hide it otherwise. Everything only 
         opacity: 1 !important;
     }
 
+    .collapsable-header.zyn-gamepad-focus {
+        outline-offset: -2px !important;
+        box-shadow: inset 0 0 0 5px color-mix(in srgb, var(--zyn-accent) 35%, transparent) !important;
+    }
+
     .zyn-gamepad-within {
         background-color: var(--zyn-ov-brighter-200);
     }

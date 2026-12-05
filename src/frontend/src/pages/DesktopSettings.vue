@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import '../assets/zyneon/css/settings.css';
-import {getApiStatus, reportIssue, ZyneonSettings} from "../assets/zyneon/scripts";
-import {onMounted, ref} from "vue";
+import {getApiStatus, reportIssue, useAuthenticationStatus, ZyneonSettings} from "../assets/zyneon/scripts";
+import {computed, onMounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
 import ToolsSettings from "../components/shared/settings/ToolsSettings.vue";
@@ -14,6 +14,7 @@ import InstanceSettings from "../components/shared/settings/InstanceSettings.vue
 import AboutSettings from "../components/shared/settings/AboutSettings.vue";
 import SearchSettings from "../components/shared/settings/SearchSettings.vue";
 import InstallSettings from "../components/shared/settings/InstallSettings.vue";
+import SkinFace from "../components/shared/desktopelements/SkinFace.vue";
 const { t } = useI18n();
 
 const isApp = getApiStatus().version.build !== "web-static";
@@ -30,6 +31,11 @@ if (lastView) {
 } else {
   setView("general");
 }
+
+const authStatus = useAuthenticationStatus();
+const loggedIn = computed(() => authStatus.value.authenticated);
+const username = computed(() => authStatus.value.active?.username ?? "");
+const uuid = computed(() => authStatus.value.active?.uuid ?? "");
 
 onMounted(()=>{
   ZyneonSettings.setMenuExpanded(localStorage.getItem("nexapp.neo.settings.view.menu") === "true");
@@ -104,6 +110,14 @@ onMounted(()=>{
           <button :disabled="!isApp" class="zyn-btn darker compact" :class="view === 'setup' ? 'active-alt' : ''" @click="view = 'setup'">
             <i class="bi bi-wrench-adjustable"></i>
             <span class="grow">{{ t("pages.settings.menu.setup") }}</span>
+          </button>
+        </div>
+        <div class="py-2 pb-0" style="border-top: 1px solid var(--zyn-ov-brighter-200);" @mousedown.stop>
+          <button class="zyn-btn darker compact w-full" @click="view = 'account'">
+            <SkinFace v-if="loggedIn" :size=24 :uuid="uuid" class="zyn-br-xs"/>
+            <i v-else class="bi bi-person-circle"></i>
+            <span v-if="loggedIn" class="grow">{{ username }}</span>
+            <span v-else class="grow">{{ t("pages.library.menu.login") }}</span>
           </button>
         </div>
       </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {ref, watch} from "vue";
 import '../../../assets/zyneon/css/components/desktop-element-collapsable.css';
 
 const props = withDefaults(
@@ -19,11 +20,18 @@ const props = withDefaults(
       active: false
     }
 )
+
+const expanded = ref(props.active);
+watch(() => props.active, value => expanded.value = value);
+
+const toggle = () => {
+  if (!props.disabled) expanded.value = !expanded.value;
+};
 </script>
 
 <template>
-    <div class="collapsable flex flex-col h-full" :class="[disabled ? 'disabled' : '', active ? 'active' : '']" :style="{background: backgroundOverride, border: borderOverride}">
-      <div class="collapsable-header px-3 pt-2" onclick="this.parentElement.classList.toggle('active')">
+    <div class="collapsable flex flex-col h-full" :class="[disabled ? 'disabled' : '', expanded ? 'active' : '']" :style="{background: backgroundOverride, border: borderOverride}">
+      <div class="collapsable-header px-3 pt-2" role="button" :tabindex="disabled ? -1 : 0" :aria-expanded="expanded" :aria-disabled="disabled" @click="toggle" @keydown.enter.prevent="toggle" @keydown.space.prevent="toggle">
         <slot name="header"></slot>
         <i class="icon-chevron-down"></i>
       </div>

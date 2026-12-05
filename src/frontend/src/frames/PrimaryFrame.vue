@@ -8,11 +8,11 @@
   import {clearFreshNotifications, getApiStatus, getNotifications, markNotificationsSeen, unseenNotificationCategory} from "../assets/zyneon/scripts";
   import {useI18n} from "vue-i18n";
   import { useRoute } from 'vue-router';
-  import CardStructured from "../components/shared/desktopelements/CardStructured.vue";
   import titleImage from "../assets/zyneon/img/nex-app-title.png";
   import titleImageInvert from "../assets/zyneon/img/nex-app-title-invert.png";
   import NotificationPanel from "../components/shared/desktopelements/NotificationPanel.vue";
   import UpdateDialog from "../components/shared/desktopelements/UpdateDialog.vue";
+  import ApexConnectPanel from "../components/shared/desktopelements/ApexConnectPanel.vue";
 
   const notifications = ref(false);
   const friends = ref(false);
@@ -143,7 +143,7 @@
   <div class="zyneon-desktop zyn-background-body" id="main" v-if="!isMobile">
     <DesktopTitlebar class="zyneon-desktop-titlebar" id="titlebar" :class="withTitlebar ? '' : 'hidden'">
       <template #additional-buttons>
-        <button v-if="isApp" @click="toggleFriends()" :disabled="!friends" type="button" class="disabled:opacity-50 disabled:cursor-not-allowed" style="padding: 0 1rem; width: 40px;"><i class="bi" :class="friends && withNavigation ? 'bi-people-fill text-white' : 'bi-people'"/></button>
+        <button v-if="isApp" @click="toggleFriends()" type="button" class="disabled:opacity-50 disabled:cursor-not-allowed" style="padding: 0 1rem; width: 40px;"><i class="bi" :class="friends && withNavigation ? 'bi-people-fill text-white' : 'bi-people'"/></button>
       </template>
       <template #start>
         <div class="w-full h-full gap-2 flex justify-start items-center">
@@ -202,7 +202,7 @@
          </template>
          <template #bottom>
            <div class="w-full pt-2">
-             <a v-if="isApp" @click="hideFriends();" class="disabled zyn-btn compact transparent" :class="{'active-alt': friends && withNavigation, 'hidden': withTitlebar || !withNavigation}" @mousedown.stop>
+             <a v-if="isApp" @click="toggleFriends();" class="zyn-btn compact transparent" :class="{'active-alt': friends && withNavigation, 'hidden': withTitlebar || !withNavigation}" @mousedown.stop>
                <i class="bi" :class="friends ? 'bi-people-fill text-white' : 'bi-people'"></i>
                <span class="grow">{{ t('menu.friends') }}</span>
              </a>
@@ -238,26 +238,7 @@
       </template>
       <template #right>
         <div class="h-full flex flex-col" :class="{'active': friends && withNavigation, 'full': !withTitlebar}" id="friends">
-          <CardStructured class="ml-2 mb-2 grow friends-card z-10" backgroundOverride="var(--zyn-background)">
-            <template #header>
-              <strong>{{ t('menu.friends') }}</strong>
-            </template>
-            <template #content>
-              <div class="flex flex-col w-full justify-center items-center text-center">
-                <CardStructured>
-                  <template #header>
-                    <strong class="zyn-text-danger-alt font-mono">FORBIDDEN</strong>
-                  </template>
-                  <template #content>
-                    <strong>Apex Connect</strong> is currently in development.<br>
-                    <br>You need a whitelisted account and the early access module to access its preview.<br>
-                    <br>Registration is not yet available.<br>
-                    <br>This NEX App build is not supported.
-                  </template>
-                </CardStructured>
-              </div>
-            </template>
-          </CardStructured>
+          <ApexConnectPanel/>
         </div>
       </template>
     </DesktopRootView>
