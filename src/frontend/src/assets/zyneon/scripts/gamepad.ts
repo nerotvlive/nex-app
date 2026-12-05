@@ -153,7 +153,7 @@ function setGamepadMode(active: boolean) {
 }
 
 function isVisible(element: HTMLElement): boolean {
-    if (element.closest("[data-gamepad-ignore], [inert], [aria-hidden=true]")) return false;
+    if (element.closest("[data-gamepad-ignore], [inert], [aria-hidden=true], .collapsable:not(.active) > .content")) return false;
     const rect = element.getBoundingClientRect();
     if (rect.width < 2 || rect.height < 2) return false;
     if (typeof element.checkVisibility === "function") return element.checkVisibility({visibilityProperty: true});

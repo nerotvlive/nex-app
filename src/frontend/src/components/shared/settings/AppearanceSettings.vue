@@ -3,7 +3,8 @@ import {computed, nextTick, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import Card from "../desktopelements/Card.vue";
 import LanguageChangerCard from "../desktopelements/LanguageChangerCard.vue";
-import {ROUNDING_RANGE, SCALE_RANGE, ZyneonSettings, type Theme} from "../../../assets/zyneon/scripts";
+import Collapsable from "../desktopelements/Collapsable.vue";
+import {FEATURED_THEMES, ROUNDING_RANGE, SCALE_RANGE, ZyneonSettings, type Theme} from "../../../assets/zyneon/scripts";
 import {openTextFile, saveTextFile, type TextFileOptions} from "../../../assets/zyneon/scripts/files.ts";
 
 const { t } = useI18n();
@@ -33,6 +34,13 @@ const FOREGROUNDS = computed(() => appearance.light ? DARK_FOREGROUNDS : LIGHT_F
 
 const themes = computed(() => ZyneonSettings.themes);
 const activeTheme = computed(() => ZyneonSettings.activeTheme);
+// the active theme stays in its place among the other themes as well, so clicking it there doesn't move the grid
+const featuredThemes = computed(() => {
+  const featured = themes.value.filter(theme => FEATURED_THEMES.includes(theme.id));
+  const active = activeTheme.value;
+  return active && !featured.includes(active) ? [...featured, active] : featured;
+});
+const otherThemes = computed(() => themes.value.filter(theme => !FEATURED_THEMES.includes(theme.id)));
 const themeName = (theme: Theme) => theme.builtIn ? t(`pages.settings.appearance.themes.builtIn.${theme.id}`) : theme.name;
 const themePreview = (theme: Theme) => {
   const glow = theme.values.glow === "accent" ? theme.values.accent : theme.values.glow;
@@ -140,7 +148,7 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
         </p>
         <p v-if="themeMessage" class="px-2 text-sm" :class="themeMessage.error ? 'zyn-text-danger' : 'opacity-75'">{{ themeMessage.text }}</p>
         <div class="theme-grid px-2 pt-2 text-sm">
-          <div v-for="theme in themes" :key="theme.id" class="theme" :class="{active: activeTheme?.id === theme.id}" role="button" tabindex="0" :title="themeName(theme)" @click="ZyneonSettings.applyTheme(theme)" @keydown.enter="ZyneonSettings.applyTheme(theme)" @mouseleave="confirmDelete = confirmDelete === theme.id ? null : confirmDelete">
+          <div v-for="theme in featuredThemes" :key="theme.id" class="theme" :class="{active: activeTheme?.id === theme.id}" role="button" tabindex="0" :title="themeName(theme)" @click="ZyneonSettings.applyTheme(theme)" @keydown.enter="ZyneonSettings.applyTheme(theme)" @mouseleave="confirmDelete = confirmDelete === theme.id ? null : confirmDelete">
             <div class="preview" :style="themePreview(theme)">
               <span class="dot" :style="{background: theme.values.accent}"></span>
               <span class="sample">Aa</span>
@@ -167,6 +175,32 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
               <button class="delete" :title="t('pages.settings.appearance.themes.cancel')" @click="addingTheme = false"><i class="bi bi-x-lg"></i></button>
             </div>
           </div>
+        </div>
+        <div v-if="otherThemes.length > 0" class="px-2 pt-3">
+          <Collapsable class="zyn-br-md text-sm">
+            <template #header>
+              <span class="text-base">{{ t('pages.settings.appearance.themes.more', {count: otherThemes.length}) }}</span>
+            </template>
+            <template #content>
+              <div class="theme-grid p-3">
+                <div v-for="theme in otherThemes" :key="theme.id" class="theme" :class="{active: activeTheme?.id === theme.id}" role="button" tabindex="0" :title="themeName(theme)" @click="ZyneonSettings.applyTheme(theme)" @keydown.enter="ZyneonSettings.applyTheme(theme)" @mouseleave="confirmDelete = confirmDelete === theme.id ? null : confirmDelete">
+                  <div class="preview" :style="themePreview(theme)">
+                    <span class="dot" :style="{background: theme.values.accent}"></span>
+                    <span class="sample">Aa</span>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <span class="grow truncate px-1">{{ themeName(theme) }}</span>
+                    <button class="delete" :title="t('pages.settings.appearance.themes.export')" @click.stop="exportThemes([theme], themeName(theme))" @keydown.enter.stop>
+                      <i class="bi bi-download"></i>
+                    </button>
+                    <button v-if="!theme.builtIn" class="delete" :class="{confirm: confirmDelete === theme.id}" :title="t(confirmDelete === theme.id ? 'pages.settings.appearance.themes.confirmDelete' : 'pages.settings.appearance.themes.delete')" @click.stop="deleteTheme(theme)" @keydown.enter.stop>
+                      <i class="bi" :class="confirmDelete === theme.id ? 'bi-check-lg' : 'bi-trash'"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </template>
+          </Collapsable>
         </div>
       </div>
     </Card>

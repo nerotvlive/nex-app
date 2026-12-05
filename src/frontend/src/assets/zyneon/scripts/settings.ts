@@ -72,17 +72,24 @@ function theme(id: string, values: Partial<ThemeValues>): Theme {
 
 /** The themes that come with NEX App. */
 export const BUILT_IN_THEMES: readonly Theme[] = Object.freeze([
-    theme("nex", {}),
+    theme("neoAmethyst", {}),
+    theme("neoTeal", {accent: "#007194", background: "#131316", foreground: "#FFF7ED", glowStrength: 0.3}),
+    theme("neoOcean", {accent: "#117CFF", background: "#18181b", foreground: "#FFFFFF", glowStrength: 0.3}),
+    theme("neoMint", {accent: "#3FAD76", background: "#18181B", foreground: "#ECFDF5", glowStrength: 0.2}),
+    theme("amethyst", {background: "#1a1625"}),
+    theme("teal", {accent: "#007194", background: "#101820", foreground: "#FFF7ED", glowStrength: 0.15, classicMenu: false}),
     theme("ocean", {accent: "#117CFF", background: "#001B35", foreground: "#FFFFFF", glowStrength: 0.4}),
-    theme("petrol", {accent: "#007194", background: "#101820", foreground: "#FFF7ED", glowStrength: 0.15, classicMenu: false}),
-    theme("mint", {accent: "#3FAD76", background: "#18181B", foreground: "#ECFDF5", glowStrength: 0.2}),
+    theme("mint", {accent: "#3FAD76", background: "#002324", foreground: "#ECFDF5", glowStrength: 0.2}),
+    theme("monochrome", {accent: "#383838", background: "#000000", foreground: "#FFFFFF", glow: "#000000", glowStrength: 1, classicMenu: false}),
+    theme("classic", {accent: "#8400FF", background: "#18181B", foreground: "#E4E4E7", glow: "#18181B", glowStrength: 1, classicMenu: true, rounding: 0.8}),
     theme("anvil", {accent: "#EB622B", background: "#0B0B0D", foreground: "#FFF7ED", glow: "#000000", glowStrength: 0.6, classicMenu: false, rounding: 0}),
     theme("emerald", {accent: "#1BBB5E", background: "#27292E", foreground: "#FFFFFF", glow: "#16181C", glowStrength: 1, classicMenu: false, rounding: 1.25}),
-    theme("classic", {accent: "#8400FF", background: "#18181B", foreground: "#E4E4E7", glow: "#18181B", glowStrength: 1, classicMenu: true, rounding: 0.8}),
-    theme("dark", {accent: "#383838", background: "#000000", foreground: "#FFFFFF", glow: "#000000", glowStrength: 1, classicMenu: true}),
     theme("light", {accent: "#a94dff", background: "#c3c3d0", foreground: "#18181b", glowStrength: 0.3, light: true}),
     theme("lightClassic", {accent: "#8400ff", background: "#f5f5f5", foreground: "#18181b", glow: "#adadad", glowStrength: 1, light: true, classicMenu: true, rounding: 0.8})
 ]);
+
+/** The ids of the main themes, always shown in the theme settings. The other themes are folded away there. */
+export const FEATURED_THEMES: readonly string[] = Object.freeze(["neoAmethyst", "neoTeal", "neoOcean", "neoMint"]);
 
 /** The allowed range of {@link Appearance.scale}. */
 export const SCALE_RANGE = {min: 0.75, max: 1.5} as const;

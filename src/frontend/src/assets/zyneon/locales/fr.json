@@ -268,17 +268,22 @@
           "cancel": "Annuler",
           "delete": "Supprimer",
           "confirmDelete": "Clique à nouveau pour supprimer",
+          "more": "Plus de thèmes ({count})",
           "builtIn": {
-            "nex": "NEO",
+            "neoAmethyst": "NEO Améthyste",
+            "neoTeal": "NEO Bleu pétrole",
+            "neoOcean": "NEO Océan",
+            "neoMint": "NEO Menthe",
+            "amethyst": "Améthyste",
             "ocean": "Océan",
-            "petrol": "Bleu pétrole",
+            "teal": "Bleu pétrole",
             "mint": "Menthe",
             "anvil": "Enclume",
             "emerald": "Émeraude",
             "classic": "Classique",
-            "dark": "Monochrome",
+            "monochrome": "Monochrome",
             "light": "Clair (bêta)",
-            "lightClassic": "Classique Clair (bêta)"
+            "lightClassic": "Classique clair (bêta)"
           }
         },
         "reset": "Réinitialiser",

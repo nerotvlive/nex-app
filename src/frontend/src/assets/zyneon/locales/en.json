@@ -268,15 +268,20 @@
           "cancel": "Cancel",
           "delete": "Delete",
           "confirmDelete": "Click again to delete",
+          "more": "More themes ({count})",
           "builtIn": {
-            "nex": "NEO",
+            "neoAmethyst": "NEO Amethyst",
+            "neoTeal": "NEO Teal",
+            "neoOcean": "NEO Ocean",
+            "neoMint": "NEO Mint",
+            "amethyst": "Amethyst",
             "ocean": "Ocean",
-            "petrol": "Teal",
+            "teal": "Teal",
             "mint": "Mint",
             "anvil": "Anvil",
             "emerald": "Emerald",
             "classic": "Classic",
-            "dark": "Monochrome",
+            "monochrome": "Monochrome",
             "light": "Light (beta)",
             "lightClassic": "Classic Light (beta)"
           }

@@ -268,17 +268,22 @@
           "cancel": "Abbrechen",
           "delete": "Löschen",
           "confirmDelete": "Zum Löschen erneut klicken",
+          "more": "Weitere Themes ({count})",
           "builtIn": {
-            "nex": "NEO",
+            "neoAmethyst": "NEO Amethyst",
+            "neoTeal": "NEO Petrol",
+            "neoOcean": "NEO Ozean",
+            "neoMint": "NEO Minze",
+            "amethyst": "Amethyst",
             "ocean": "Ozean",
-            "petrol": "Petrol",
+            "teal": "Petrol",
             "mint": "Minze",
             "anvil": "Amboss",
             "emerald": "Smaragd",
             "classic": "Klassisch",
-            "dark": "Monochrom",
-            "light": "Hell (beta)",
-            "lightClassic": "Klassisch Hell (beta)"
+            "monochrome": "Monochrom",
+            "light": "Hell (Beta)",
+            "lightClassic": "Klassisch Hell (Beta)"
           }
         },
         "reset": "Zurücksetzen",
