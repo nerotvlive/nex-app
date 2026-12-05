@@ -329,10 +329,6 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
         <div class="flex gap-4 items-center">
           <i class="bi bi-person-gear flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
           <span class="font-bold grow">{{ t('pages.settings.appearance.personal.title') }}</span>
-          <button class="zyn-btn compact transparent" @click="ZyneonSettings.resetAppearance('scale', 'transparency', 'shadows', 'animations')">
-            <i class="bi bi-arrow-counterclockwise"></i>
-            <span>{{ t('pages.settings.appearance.reset') }}</span>
-          </button>
         </div>
         <p class="px-2 pt-2">{{ t('pages.settings.appearance.personal.description') }}</p>
         <div class="flex flex-col px-2 text-sm">
