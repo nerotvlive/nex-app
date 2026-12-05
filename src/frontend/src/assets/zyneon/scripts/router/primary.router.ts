@@ -2,7 +2,6 @@ import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
 import DesktopDashboard from "../../../../pages/DesktopDashboard.vue";
 import DesktopDiscover from "../../../../pages/DesktopDiscover.vue";
-import DesktopDownloads from "../../../../pages/DesktopDownloads.vue";
 import DesktopSkins from "../../../../pages/DesktopSkins.vue";
 import DesktopLibrary from "../../../../pages/DesktopLibrary.vue";
 import DesktopSettings from "../../../../pages/DesktopSettings.vue";
@@ -42,12 +41,6 @@ const routes: Array<RouteRecordRaw> = [
         name: 'Discover',
         meta: { title: 'Discover' },
         component: DesktopDiscover
-    },
-    {
-        path: '/downloads',
-        name: 'Downloads',
-        meta: { title: 'Downloads' },
-        component: DesktopDownloads
     },
     {
         path: '/library',

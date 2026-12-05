@@ -4,7 +4,6 @@ import ErrorPage from "../../../../pages/errors/ErrorPage.vue";
 import DesktopSettings from "../../../../pages/DesktopSettings.vue";
 import DesktopLibrary from "../../../../pages/DesktopLibrary.vue";
 import ToolsSettings from "../../../../components/shared/settings/ToolsSettings.vue";
-import DesktopDownloads from "../../../../pages/DesktopDownloads.vue";
 import {WindowControls} from "../windowControls.ts";
 import ErrorGame from "../../../../pages/errors/ErrorGame.vue";
 import Error404 from "../../../../pages/errors/Error404.vue";
@@ -30,12 +29,6 @@ const routes: Array<RouteRecordRaw> = [
         name: 'Tools',
         meta: { title: 'Tools' },
         component: ToolsSettings
-    },
-    {
-        path: '/downloads',
-        name: 'Downloads',
-        meta: { title: 'Downloads' },
-        component: DesktopDownloads
     },
     {
         path: '/skins',

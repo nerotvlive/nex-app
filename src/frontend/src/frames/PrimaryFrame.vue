@@ -13,9 +13,11 @@
   import NotificationPanel from "../components/shared/desktopelements/NotificationPanel.vue";
   import UpdateDialog from "../components/shared/desktopelements/UpdateDialog.vue";
   import ApexConnectPanel from "../components/shared/desktopelements/ApexConnectPanel.vue";
+  import DownloadsModal from "../components/shared/desktopelements/DownloadsModal.vue";
 
   const notifications = ref(false);
   const friends = ref(false);
+  const downloads = ref(false);
   const route = useRoute();
   const { t } = useI18n();
   const isApp = getApiStatus().version.build !== "web-static";
@@ -80,6 +82,11 @@
     }
   }
 
+  const showDownloads = () => {
+    localStorage.setItem("nexapp.neo.settings.view.downloads", "true");
+    downloads.value = true;
+  }
+
   const hideNotifications = () => {
     localStorage.setItem("nexapp.neo.settings.view.notifications", "false");
     notifications.value = false;
@@ -88,6 +95,11 @@
   const hideFriends = () => {
     localStorage.setItem("nexapp.neo.settings.view.friends", "false");
     friends.value = false;
+  }
+
+  const hideDownloads = () => {
+    localStorage.setItem("nexapp.neo.settings.view.downloads", "false");
+    downloads.value = false;
   }
 
   const toggleNotifications = () => {
@@ -103,6 +115,14 @@
       hideFriends();
     } else {
       showFriends();
+    }
+  }
+
+  const toggleDownloads = () => {
+    if(downloads.value) {
+      hideDownloads();
+    } else {
+      showDownloads();
     }
   }
 
@@ -163,6 +183,7 @@
       </template>
     </DesktopTitlebar>
     <UpdateDialog v-if="withNavigation"/>
+    <DownloadsModal v-if="downloads" @close="hideDownloads"/>
     <DesktopRootView class="zyneon-desktop-view">
       <template #left>
        <DesktopSideMenu id="navigation" data-gamepad-zone="menu" data-gamepad-tabs="main" class="desktop-side-menu flex-col" :class="{'rounded-border': withTitlebar,'hidden': !withNavigation}">
@@ -210,11 +231,11 @@
                <i class="icon-bell notification-bell" :class="{'unseen': unseenNotifications}" :style="unseenNotifications ? {'--notification-color': unseenColors[unseenNotifications]} : undefined"></i>
                <span class="grow">{{ t('menu.notifications') }}</span>
              </a>
-             <hr class="opacity-20 mb-2" @mousedown.stop>
-             <router-link v-if="isApp" to="/downloads" id="downloads-button" class="zyn-btn compact transparent" active-class="active" @mousedown.stop>
+             <a v-if="isApp" @click="toggleDownloads()" id="downloads-button" class="zyn-btn compact transparent" :class="{'active-alt': downloads}" @mousedown.stop>
                <i class="icon-download"></i>
                <span class="grow">{{ t('menu.downloads') }}</span>
-             </router-link>
+             </a>
+             <hr class="opacity-20 mb-2" @mousedown.stop>
              <router-link to="/settings" id="settings-button" class="zyn-btn compact transparent" active-class="active" @mousedown.stop>
                <i class="icon-bolt"></i>
                <span class="grow">{{ t('menu.settings') }}</span>
