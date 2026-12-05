@@ -143,7 +143,7 @@
   <div class="zyneon-desktop zyn-background-body" id="main" v-if="!isMobile">
     <DesktopTitlebar class="zyneon-desktop-titlebar" id="titlebar" :class="withTitlebar ? '' : 'hidden'">
       <template #additional-buttons>
-        <button v-if="isApp" @click="toggleFriends()" type="button" class="disabled:opacity-50 disabled:cursor-not-allowed" style="padding: 0 1rem; width: 40px;"><i class="bi" :class="friends && withNavigation ? 'bi-people-fill text-white' : 'bi-people'"/></button>
+        <button v-if="isApp" @click="toggleFriends()" type="button" class="disabled:opacity-50 disabled:cursor-not-allowed" style="padding: 0 1rem; width: 2.5rem;"><i class="bi" :class="friends && withNavigation ? 'bi-people-fill text-white' : 'bi-people'"/></button>
       </template>
       <template #start>
         <div class="w-full h-full gap-2 flex justify-start items-center">
@@ -154,9 +154,9 @@
         <div class="hidden"/>
       </template>
       <template #end>
-        <div class="w-full h-full flex justify-end items-center pr-6">
-          <button @mousedown.stop v-if="getApiStatus().version.update" @click="showUpdateDialog(true);" class="zyn-btn compact scale-75" :class="[getApiStatus().version.type === 'stable' ? 'mr-4' : '']"><span class="px-2 flex gap-3"><i class="bi bi-download zyn-text-accent-alt"/>{{t("pages.settings.menu.update")}}</span></button>
-          <Badge v-if="(getApiStatus().version.type !== 'stable' && getApiStatus().version.type !== 'no-backend') || getApiStatus().dev" class="mr-10" :background="getApiStatus().dev ? 'var(--color-blue-500)' : 'var(--zyn-warning)'">
+        <div class="w-full h-full flex justify-end items-center gap-2 pr-3">
+          <button @mousedown.stop v-if="getApiStatus().version.update" @click="showUpdateDialog(true);" class="zyn-btn compact scale-75"><span class="px-2 flex gap-3"><i class="bi bi-download zyn-text-accent-alt"/>{{t("pages.settings.menu.update")}}</span></button>
+          <Badge v-if="(getApiStatus().version.type !== 'stable' && getApiStatus().version.type !== 'no-backend') || getApiStatus().dev" :background="getApiStatus().dev ? 'var(--color-blue-500)' : 'var(--zyn-warning)'">
             <strong>{{getApiStatus().dev ? 'dev' : getApiStatus().version.type}}</strong>
           </Badge>
         </div>

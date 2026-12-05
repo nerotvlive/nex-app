@@ -14,6 +14,7 @@
         font-size: 0.75rem;
         opacity: 0.5;
         text-transform: uppercase;
+        flex-shrink: 0;
     }
 
     .top, .center, .bottom {
@@ -44,6 +45,7 @@
     a, .zyn-btn {
         width: 2rem;
         height: 2rem;
+        flex-shrink: 0;
         overflow: hidden;
         margin: 0 0.5rem 0.5rem 0.5rem;
         text-align: left;

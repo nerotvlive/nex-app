@@ -306,7 +306,7 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
               <span class="opacity-50">{{ t("pages.settings.appearance.display.scale.description") }}</span>
             </p>
             <div class="flex items-center justify-center">
-              <input type="range" class="zyn-range w-40" :min="SCALE_RANGE.min * 100" :max="SCALE_RANGE.max * 100" step="5" :value="Math.round(appearance.scale * 100)" @input="scaleDraft = Number(inputValue($event)) / 100" @change="commitScale">
+              <input type="range" class="zyn-range w-40" :min="SCALE_RANGE.min * 100" :max="SCALE_RANGE.max * 100" step="5" :value="Math.round((scaleDraft ?? appearance.scale) * 100)" @input="scaleDraft = Number(inputValue($event)) / 100" @change="commitScale">
               <label class="value">
                 <input type="number" :min="SCALE_RANGE.min * 100" :max="SCALE_RANGE.max * 100" step="1" :value="Math.round((scaleDraft ?? appearance.scale) * 100)" @change="commitTyped($event, SCALE_RANGE.min * 100, SCALE_RANGE.max * 100, value => appearance.scale = value, appearance.scale)" @keydown.enter="($event.target as HTMLInputElement).blur()">%
               </label>

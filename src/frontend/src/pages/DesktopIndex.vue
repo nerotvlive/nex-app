@@ -426,8 +426,8 @@ body {
   }
 
   100% {
-    height: 40px;
-    max-height: 40px !important;
+    height: 2.5rem;
+    max-height: 2.5rem !important;
     overflow: hidden;
   }
 }

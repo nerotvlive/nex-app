@@ -51,7 +51,7 @@ body {
     background: var(--zyn-ov-darker-500);
 
     .titlebar-back-button {
-      height: 40px;
+      height: 2.5rem;
       padding: 0 1rem;
     }
 

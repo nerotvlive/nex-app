@@ -1,7 +1,7 @@
 .titlebar {
     position: relative;
     width: 100%;
-    height: 40px;
+    height: 2.5rem;
     overflow: hidden;
     user-select: none;
 
@@ -11,8 +11,8 @@
 
         .start, .end {
             width: fit-content;
-            min-height: 40px;
-            max-height: 40px;
+            min-height: 2.5rem;
+            max-height: 2.5rem;
             display: flex;
             align-items: center;
             overflow: hidden;
@@ -24,8 +24,8 @@
 
         .title {
             display: flex;
-            min-height: 40px;
-            max-height: 40px;
+            min-height: 2.5rem;
+            max-height: 2.5rem;
             align-items: center;
             line-height: 1;
             font-weight: 500;
@@ -34,11 +34,6 @@
 
         .end {
             justify-content: end;
-
-            .window-controls-placeholder {
-                width: 116px;
-                height: 40px;
-            }
         }
     }
 }

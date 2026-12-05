@@ -16,7 +16,7 @@ const props = withDefaults(
 </script>
 
 <template>
-  <div class="titlebar-buttons w-fit absolute right-0 top-0" id="titlebar-buttons" :class="ZyneonSettings.isBorderless ? 'flex' : 'hidden'">
+  <div class="titlebar-buttons w-fit h-full shrink-0" id="titlebar-buttons" :class="ZyneonSettings.isBorderless ? 'flex' : 'hidden'">
     <slot name="additional-buttons"></slot>
     <button type="button" @click="WindowControls.minimize()" id="titlebar-button-minimize"><i class="icon-minus"></i></button>
     <button type="button" @click="WindowControls.toggleMaximize()" class="smaller" id="titlebar-button-maximize"><i class="icon-square"></i></button>
