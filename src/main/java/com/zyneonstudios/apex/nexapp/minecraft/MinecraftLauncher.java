@@ -165,18 +165,27 @@ public final class MinecraftLauncher {
         Path logging = installer.loggingFile(version);
         if (logging != null && !Files.isRegularFile(logging)) logging = null;
         Path legacyTweaker = LegacyTweaker.applies(version, options) ? LegacyTweaker.prepare(paths, version) : null;
-        List<String> command = LaunchCommand.build(paths, version, options, java, natives, gameAssets, logging, legacyTweaker);
-        LOGGER.info("Launching Minecraft " + id + " for " + options.session().username());
-        String token = options.session().accessToken();
-        LOGGER.debug(String.join(" ", command).replace(token, "***"));
-        ProcessBuilder builder = new ProcessBuilder(command).directory(options.gameDirectory().toFile()).redirectErrorStream(true);
-        if (options.output() == null) builder.redirectOutput(ProcessBuilder.Redirect.DISCARD);
-        Process process = builder.start();
-        if (options.output() != null) {
-            Consumer<String> output = options.output();
-            Thread.ofVirtual().name("nex-game-output").start(() -> forward(process.getInputStream(), output));
+        LegacyPatches patches = LegacyPatches.prepare(paths, version, options.session());
+        try {
+            List<String> command = LaunchCommand.build(paths, version, options, java, natives, gameAssets, logging, legacyTweaker, patches);
+            LOGGER.info("Launching Minecraft " + id + " for " + options.session().username());
+            String token = options.session().accessToken();
+            String debug = String.join(" ", command).replace(token, "***");
+            LOGGER.debug(patches == null ? debug : patches.redact(debug));
+            ProcessBuilder builder = new ProcessBuilder(command).directory(options.gameDirectory().toFile()).redirectErrorStream(true);
+            if (options.output() == null) builder.redirectOutput(ProcessBuilder.Redirect.DISCARD);
+            Process process = builder.start();
+            if (patches != null) process.onExit().thenRun(patches::close);
+            if (options.output() != null) {
+                Consumer<String> output = options.output();
+                Thread.ofVirtual().name("nex-game-output").start(() -> forward(process.getInputStream(),
+                        line -> output.accept(patches == null ? line : patches.redact(line))));
+            }
+            return process;
+        } catch (IOException | RuntimeException e) {
+            if (patches != null) patches.close();
+            throw e;
         }
-        return process;
     }
 
     private static void forward(InputStream stream, Consumer<String> output) {

@@ -28,10 +28,11 @@ final class LaunchCommand {
      * @param gameAssets the asset directory of old versions
      * @param logging    the log4j configuration or {@code null}
      * @param legacyTweaker the early directory helper classpath or {@code null}
+     * @param patches    the legacy compatibility overlay or {@code null}
      * @return the full command line
      * @throws GameInstallException if the version has no main class
      */
-    static List<String> build(MinecraftPaths paths, ResolvedVersion version, LaunchOptions options, Path java, Path natives, Path gameAssets, Path logging, Path legacyTweaker) throws GameInstallException {
+    static List<String> build(MinecraftPaths paths, ResolvedVersion version, LaunchOptions options, Path java, Path natives, Path gameAssets, Path logging, Path legacyTweaker, LegacyPatches patches) throws GameInstallException {
         String mainClass = version.mainClass();
         if (mainClass == null) throw new GameInstallException("Version " + version.id() + " has no main class");
         boolean resolution = options.width() > 0 && options.height() > 0;
@@ -43,6 +44,7 @@ final class LaunchCommand {
         features.put("is_quick_play_multiplayer", quickPlay);
 
         Set<String> classpath = new LinkedHashSet<>();
+        if (patches != null) classpath.add(patches.overlay().toString());
         for (Library library : version.libraries(paths)) {
             if (!library.natives()) classpath.add(library.path().toString());
         }
@@ -54,7 +56,7 @@ final class LaunchCommand {
         values.put("auth_player_name", session.username());
         values.put("auth_uuid", session.uuid());
         values.put("auth_access_token", session.accessToken());
-        values.put("auth_session", "token:" + session.accessToken() + ":" + session.uuid());
+        values.put("auth_session", patches != null ? patches.sessionArgument(session) : "token:" + session.accessToken() + ":" + session.uuid());
         values.put("auth_xuid", session.xuid());
         values.put("clientid", session.clientId());
         values.put("user_type", session.userType());

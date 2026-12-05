@@ -151,6 +151,26 @@ with the shared game version, and the original game and LaunchWrapper jars are u
 are not replaced. The supplied game directory is always the actual instance directory, with no nested .minecraft
 folder and no global home directory changes.
 
+### Legacy compatibility patches
+
+LegacyPatches applies narrowly scoped NEX-owned fixes at launch for vanilla releases up to 1.7.7 and historical
+alpha/beta clients. It creates a temporary classpath overlay containing only changed classes and never modifies the
+original client or library jars. Modern versions and inherited modded profiles are not modified.
+
+- LegacyGameBridge is a per-game loopback HTTP service with a random capability path, no CORS and no external
+  proxy. It resolves public skins and capes through official Mojang HTTPS endpoints. LegacySkinPng crops ordinary
+  non-interlaced 64x64 PNG skins to 64x32 without AWT; classic skins remain unchanged. Modern body overlays and slim
+  model conversion are not yet implemented.
+- The known obsolete client joinserver.jsp URL is replaced with a local request using an opaque per-game session
+  placeholder instead of the real access token. The bridge verifies the local request and submits the actual account
+  session to the official Mojang HTTPS join endpoint; only HTTP 204 counts as success. It never fakes a successful
+  login or alters server-side online-mode verification. Legacy servers must independently support modern session
+  verification; authenticated gameplay on those servers still needs runtime testing.
+- For vanilla 1.7.6 and 1.7.7, the original AuthLib's deprecated one-argument profile lookup requests signed
+  properties instead of unsigned ones. All original signature and identity checks remain enabled.
+- The bridge and temporary overlay are released when the game exits. Legacy games use the exact supplied instance
+  directory. The app must remain running for the local compatibility service to work.
+
 ### Temporary Minecraft test tool
 
 Settings > Tools includes a native-app-only Minecraft test card. MinecraftTestController exposes version and loader
