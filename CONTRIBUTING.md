@@ -144,7 +144,9 @@ Conventions:
   scale, corner rounding, classic menu) lives in `ZyneonSettings.appearance` in `scripts/settings.ts`: it is reactive,
   changing a field applies it and stores it, and the other windows follow through the storage event. Themes are named
   sets of these values (everything but the scale): the built-in ones are `BUILT_IN_THEMES`, the ones users save are
-  stored as JSON under `nexapp.neo.settings.theme.custom`. They can be exported and imported as `.json` files.
+  files in `<data>/themes` (`ThemeBridge`, one `<id>.json` per theme in the export format), so clearing the UI cache
+  keeps them and connected browser tabs share them. The local storage (`nexapp.neo.settings.theme.custom`) only keeps
+  a copy for a fast start and for the web version. They can be exported and imported as `.json` files.
 - Small text files (like theme files) are opened and saved with `openTextFile` and `saveTextFile` in
   `scripts/files.ts`: in the app through the file dialogs of `TextFileBridge`, in browser tabs as upload and download.
 - Gamepads are handled by `startGamepadNavigation` in `scripts/gamepad.ts`, started once per window in `main.ts`. The

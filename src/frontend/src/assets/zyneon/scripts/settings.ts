@@ -1,6 +1,15 @@
 import {reactive, ref, watch} from "vue";
 import {WindowControls} from "./windowControls.ts";
 
+declare global {
+    interface Window {
+        themeList?: () => Promise<unknown>;
+        themeWrite?: (id: string, name: string, values: ThemeValues) => Promise<unknown>;
+        themeDelete?: (id: string) => Promise<unknown>;
+        nexThemesChanged?: () => void;
+    }
+}
+
 /** The look of the frontend, stored in the local storage and shared by all windows. */
 export interface Appearance {
     /** The accent color as hex color. */
@@ -97,6 +106,7 @@ const STORAGE_KEYS: Record<keyof Appearance, string> = {
 export const THEME_FILE_FORMAT = "nexapp-themes";
 
 const CUSTOM_THEMES_KEY = "nexapp.neo.settings.theme.custom";
+const THEME_FILES_KEY = "nexapp.neo.settings.theme.files";
 const SELECTED_THEME_KEY = "nexapp.neo.settings.theme.selected";
 const NATIVE_FRAME_KEY = "nexapp.neo.settings.view.nativeFrame";
 const NATIVE_FRAME_APPLIED_KEY = "nexapp.neo.settings.view.nativeFrameApplied";
@@ -146,13 +156,16 @@ function loadAppearance(): Appearance {
 
 function loadCustomThemes(): Theme[] {
     try {
-        const stored = JSON.parse(localStorage.getItem(CUSTOM_THEMES_KEY) ?? "[]");
-        if (!Array.isArray(stored)) return [];
-        return stored.filter(entry => entry && typeof entry.id === "string" && typeof entry.name === "string" && entry.values)
-            .map(entry => ({id: entry.id, name: entry.name, builtIn: false, values: themeValues(entry.values)}));
+        return parseThemes(JSON.parse(localStorage.getItem(CUSTOM_THEMES_KEY) ?? "[]"));
     } catch {
         return [];
     }
+}
+
+function parseThemes(stored: unknown): Theme[] {
+    if (!Array.isArray(stored)) return [];
+    return stored.filter(entry => entry && typeof entry.id === "string" && typeof entry.name === "string" && entry.values && typeof entry.values === "object")
+        .map(entry => ({id: entry.id, name: entry.name, builtIn: false, values: themeValues(entry.values)}));
 }
 
 function themeValues(values: Partial<ThemeValues>): ThemeValues {
@@ -189,7 +202,10 @@ export class settings {
      */
     public readonly appearance: Appearance;
 
-    /** The themes the user saved, reactive and shared by all windows of the app like {@link appearance}. */
+    /**
+     * The themes the user saved, reactive. In the app they are stored as files (see {@link loadThemeFiles}) and shared
+     * with connected browser tabs, the local storage only keeps a copy for a fast start and for the web version.
+     */
     public readonly customThemes: Theme[];
 
     private readonly selectedTheme = ref(localStorage.getItem(SELECTED_THEME_KEY));
@@ -204,6 +220,7 @@ export class settings {
         migrateAppearance();
         this.appearance = reactive(loadAppearance());
         this.customThemes = reactive(loadCustomThemes());
+        window.nexThemesChanged = () => void this.loadThemeFiles();
 
         const params = new URLSearchParams(window.location.search);
         if (params.has("borderless")) {
@@ -310,6 +327,7 @@ export class settings {
         };
         this.customThemes.push(created);
         this.saveCustomThemes();
+        void this.writeThemeFile(created);
         this.selectTheme(created.id);
         return created;
     }
@@ -356,6 +374,7 @@ export class settings {
         }));
         this.customThemes.push(...added);
         this.saveCustomThemes();
+        added.forEach(theme => void this.writeThemeFile(theme));
         return added;
     }
 
@@ -365,6 +384,33 @@ export class settings {
         if (index >= 0) {
             this.customThemes.splice(index, 1);
             this.saveCustomThemes();
+            if (typeof window.themeDelete === "function") {
+                window.themeDelete(id).catch(error => console.warn("Failed to delete the theme file", error));
+            }
+        }
+    }
+
+    /**
+     * Loads the custom themes from the theme files of the app (`<data>/themes`), if this window runs in the app or is
+     * connected to it. The first time, themes that only exist in the local storage of this window are written as files,
+     * so they move over from older versions and from browser tabs. Runs at the start and whenever the files changed.
+     */
+    public async loadThemeFiles(): Promise<void> {
+        if (typeof window.themeList !== "function") return;
+        try {
+            const result = await window.themeList() as {status?: string, themes?: unknown} | null;
+            if (result?.status !== "ok") return;
+            const stored = parseThemes(result.themes);
+            if (localStorage.getItem(THEME_FILES_KEY) !== "true") {
+                localStorage.setItem(THEME_FILES_KEY, "true");
+                const missing = this.customThemes.filter(theme => !stored.some(file => file.id === theme.id));
+                await Promise.all(missing.map(theme => this.writeThemeFile(theme)));
+                stored.push(...missing);
+            }
+            this.customThemes.splice(0, this.customThemes.length, ...stored);
+            this.saveCustomThemes();
+        } catch (error) {
+            console.warn("Failed to load the theme files", error);
         }
     }
 
@@ -442,6 +488,15 @@ export class settings {
     private selectTheme(id: string) {
         this.selectedTheme.value = id;
         localStorage.setItem(SELECTED_THEME_KEY, id);
+    }
+
+    private async writeThemeFile(theme: Theme) {
+        if (typeof window.themeWrite !== "function") return;
+        try {
+            await window.themeWrite(theme.id, theme.name, {...theme.values});
+        } catch (error) {
+            console.warn("Failed to write the theme file", error);
+        }
     }
 
     private saveCustomThemes() {
