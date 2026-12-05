@@ -47,7 +47,7 @@ onMounted(()=>{
       </template>
       <template #center>
         <div class="flex gap-2 pt-2" @mousedown.stop>
-          <a class="zyn-btn darker compact w-full" style="margin-right: 0;">
+          <a class="zyn-btn darker compact flex-1" style="margin-right: 0;">
             <i class="bi bi-plus-lg"></i>
             <span class="grow">{{ t("pages.library.menu.add") }}</span>
           </a>

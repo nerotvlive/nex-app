@@ -420,7 +420,7 @@ if(paramsView) {
           </a>
           <div class="flex flex-col" style="margin-right: 0; border-top: 1px solid var(--zyn-ov-brighter-200);">
             <div class="flex gap-2 pt-2" @mousedown.stop>
-              <a class="zyn-btn darker compact w-full" style="margin-right: 0;" @click="openEditor(false)">
+              <a class="zyn-btn darker compact flex-1" style="margin-right: 0;" @click="openEditor(false)">
                 <i class="bi bi-palette"></i>
                 <span class="grow">{{ t("pages.skins.menu.openEditor") }}</span>
               </a>
