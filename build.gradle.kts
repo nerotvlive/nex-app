@@ -33,7 +33,7 @@ val discordAppId = providers.gradleProperty("nexapp.discord.appid").orElse("UNSE
 val discordAppDevId = providers.gradleProperty("nexapp.discord.appdevid").orElse("UNSET").get()
 val microsoftClientId = providers.gradleProperty("nexapp.microsoft.clientid").orElse("UNSET").get()
 val apexConnectDomain = providers.gradleProperty("nexapp.apexconnect.domain").orElse("UNSET").get()
-val apexConnectPackages = providers.gradleProperty("ApexConnectUsername").isPresent && providers.gradleProperty("ApexConnectPassword").isPresent
+val apexConnectPackages = !providers.gradleProperty("ApexConnectUsername").orNull.isNullOrBlank() && !providers.gradleProperty("ApexConnectPassword").orNull.isNullOrBlank()
 val apexConnectLocal = providers.gradleProperty("nexapp.apexconnect.mavenLocal").map { it.toBoolean() }.orElse(false).get()
 // Without access to the protocol package the build uses the no-op client in src/apexstub, so nobody needs GitHub credentials
 val apexConnectBuild = apexConnectPackages || apexConnectLocal
