@@ -72,6 +72,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#getLogin()" tabindex="0">getLogin()</a></li>
 <li><a href="#login()" tabindex="0">login()</a></li>
 <li><a href="#logout(java.lang.String)" tabindex="0">logout(String)</a></li>
+<li><a href="#logoutAll()" tabindex="0">logoutAll()</a></li>
 <li><a href="#switchAccount(java.lang.String)" tabindex="0">switchAccount(String)</a></li>
 </ol>
 </li>
@@ -159,8 +160,13 @@ launch, see <a href="../config/LocalOnlyFilter.html" title="class in com.zyneons
 <div class="block">Signs an account out.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>org.springframework.http.ResponseEntity<wbr>&lt;tools.jackson.databind.node.ObjectNode&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#switchAccount(java.lang.String)" class="member-name-link">switchAccount</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;uuid)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#logoutAll()" class="member-name-link">logoutAll</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Signs every account out and deletes all stored credentials.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>org.springframework.http.ResponseEntity<wbr>&lt;tools.jackson.databind.node.ObjectNode&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#switchAccount(java.lang.String)" class="member-name-link">switchAccount</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;uuid)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Makes another account the active one.</div>
 </div>
 </div>
@@ -315,6 +321,20 @@ holds the signed in name or the error</dd>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>uuid</code> - the profile id, the active account if omitted</dd>
+<dt>Returns:</dt>
+<dd>the new authentication status</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="logoutAll()">
+<h3>logoutAll</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations">@PostMapping({"/logout/all","/logout/all/"})
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">org.springframework.http.ResponseEntity&lt;tools.jackson.databind.node.ObjectNode&gt;</span>&nbsp;<span class="element-name">logoutAll</span>()</div>
+<div class="block">Signs every account out and deletes all stored credentials.</div>
+<dl class="notes">
 <dt>Returns:</dt>
 <dd>the new authentication status</dd>
 </dl>

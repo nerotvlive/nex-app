@@ -362,6 +362,39 @@ public class WebviewWindow {
 
         bind("nexApiSecret", (_) -> Json.mapper().writeValueAsString(ApiSecret.value()));
 
+        bind("accountSettings", (_) -> {
+            NEXApp app = Main.getNEXApp();
+            AccountManager manager = app == null ? null : app.getAccountManager();
+            return Json.mapper().writeValueAsString(Map.of(
+                    "rememberAvailable", manager != null && manager.canRememberCredentials(),
+                    "remember", manager != null && manager.isRememberCredentials()));
+        });
+
+        bind("setRememberAccounts", (args) -> {
+            NEXApp app = Main.getNEXApp();
+            if (app != null) {
+                boolean remember = Boolean.parseBoolean(argument(args));
+                Thread.ofPlatform().daemon().name("nex-remember-accounts").start(() -> app.setRememberAccounts(remember));
+            }
+            return null;
+        });
+
+        bind("discordRpcStatus", (_) -> {
+            NEXApp app = Main.getNEXApp();
+            return Json.mapper().writeValueAsString(Map.of(
+                    "available", app != null && app.isDiscordRichPresenceAvailable(),
+                    "enabled", app != null && app.isDiscordRichPresenceEnabled()));
+        });
+
+        bind("setDiscordRpc", (args) -> {
+            NEXApp app = Main.getNEXApp();
+            if (app != null) {
+                boolean enabled = Boolean.parseBoolean(argument(args));
+                Thread.ofPlatform().daemon().name("nex-discord-toggle").start(() -> app.setDiscordRichPresenceEnabled(enabled));
+            }
+            return null;
+        });
+
         bind("openUrl", (args) -> {
             peer.openWindow(argument(args));
             return null;

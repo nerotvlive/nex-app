@@ -253,6 +253,26 @@
             "title": "Page d'accueil",
             "description": "Modifiez la page d'accueil de l'application."
           }
+        },
+        "privacy": {
+          "title": "Confidentialité",
+          "description": "Gérez vos préférences concernant vos données.",
+          "rememberAccounts": {
+            "title": "Rester connecté",
+            "description": "Garde vos connexions Minecraft dans le trousseau de votre système. Désactivé : vous vous reconnectez à chaque démarrage."
+          },
+          "signOutAll": {
+            "title": "Se déconnecter partout",
+            "description": "Déconnecte tous les comptes Minecraft et supprime les données de connexion enregistrées sur cet ordinateur.",
+            "idle": "Tout déconnecter",
+            "confirm": "Cliquez à nouveau pour confirmer",
+            "done": "Déconnecté",
+            "failed": "Échec"
+          },
+          "discordRPC": {
+            "title": "Discord RPC",
+            "description": "Affiche la NEX App dans Discord."
+          }
         }
       },
       "appearance": {

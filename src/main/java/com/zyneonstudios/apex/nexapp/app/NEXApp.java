@@ -47,6 +47,12 @@ public class NEXApp {
     /** The settings path of the window frame choice, {@code true} for the frame of the operating system. */
     public static final String NATIVE_FRAME_SETTING = "settings.window.nativeFrame";
 
+    /** The settings path of the Discord Rich Presence switch, {@code true} to show the activity in Discord. */
+    public static final String DISCORD_SETTING = "settings.privacy.discordRichPresence";
+
+    /** The settings path of the switch that keeps sign-ins across restarts. */
+    public static final String REMEMBER_ACCOUNTS_SETTING = "settings.privacy.rememberAccounts";
+
     private final JsonStorage settings = new JsonStorage(Main.getAppDirectory().resolve("data").resolve("settings.json").toFile());
     private final Map<UUID, AppSetupEvent> appSetupEvents = Collections.synchronizedMap(new LinkedHashMap<>());
     private final Set<UUID> executedSetupEvents = Collections.synchronizedSet(new HashSet<>());
@@ -132,6 +138,8 @@ public class NEXApp {
     }
 
     private void initSettings() {
+        settings.ensure(DISCORD_SETTING, true);
+        settings.ensure(REMEMBER_ACCOUNTS_SETTING, true);
         settings.ensure(NATIVE_FRAME_SETTING, false);
         if (settings.getBool(NATIVE_FRAME_SETTING)) Main.setUseNativeFrame(true);
         settings.ensure("settings.application.updater.autoUpdate", true);
@@ -151,7 +159,44 @@ public class NEXApp {
                 .details("Initializing...").startNow()
                 .largeImage(DISCORD_ICON, "NEX App " + versionType + " " + version + " (" + versionName + ")")
                 .build());
-        discordRichPresence.start();
+        if (isDiscordRichPresenceEnabled()) discordRichPresence.start();
+    }
+
+    /**
+     * @return {@code true} if the user allows showing the activity in Discord
+     */
+    public boolean isDiscordRichPresenceEnabled() {
+        return settings.getBool(DISCORD_SETTING);
+    }
+
+    /**
+     * @return {@code true} if this build has a Discord application id, so Rich Presence can work at all
+     */
+    public boolean isDiscordRichPresenceAvailable() {
+        return discordRichPresence != null;
+    }
+
+    /**
+     * Chooses whether sign-ins are kept across restarts and stores the choice in {@code data/settings.json}.
+     *
+     * @param remember {@code true} to keep sign-ins across restarts
+     */
+    public void setRememberAccounts(boolean remember) {
+        settings.set(REMEMBER_ACCOUNTS_SETTING, remember);
+        if (accountManager != null) accountManager.setRememberCredentials(remember);
+    }
+
+    /**
+     * Turns Discord Rich Presence on or off and stores the choice in {@code data/settings.json}. Turning it off removes
+     * the activity from Discord right away.
+     *
+     * @param enabled {@code true} to show the activity in Discord
+     */
+    public void setDiscordRichPresenceEnabled(boolean enabled) {
+        settings.set(DISCORD_SETTING, enabled);
+        if (discordRichPresence == null) return;
+        if (enabled) discordRichPresence.start();
+        else discordRichPresence.stop();
     }
 
     private void initResourceData() {
@@ -204,6 +249,7 @@ public class NEXApp {
         WebviewWindow.forwardToWindows(notifications);
         data = new JsonStorage(dataDirectory.resolve("application.json").toFile());
         CredentialStore credentials = new CredentialStore(CredentialStore.prepareDirectory(dataDirectory));
+        credentials.setRemember(settings.getBool(REMEMBER_ACCOUNTS_SETTING));
         accountManager = new AccountManager(data, credentials, createAuthenticator());
         apexConnect = ApexConnectService.create(apexConnectDomain, Main.getApexUrlOverride(), accountManager, credentials, "NEX-App/" + version);
         if (apexConnect.getServer() != null) ContentSecurityPolicyFilter.addImageSource(apexConnect.getServer().toString());

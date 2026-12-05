@@ -126,10 +126,58 @@ public final class AccountManager {
     }
 
     /**
-     * Signs an account out and forgets its credentials. If it was the active account, the next one becomes active.
+     * Chooses whether the sign-ins are kept across restarts. Loads the stored tokens of all accounts first, so turning it
+     * off removes every one of them from the system store while the current session stays signed in.
+     *
+     * @param remember {@code true} to keep sign-ins across restarts
+     */
+    public void setRememberCredentials(boolean remember) {
+        List<String> keys;
+        synchronized (this) {
+            keys = new ArrayList<>(accounts.keySet());
+        }
+        for (String key : keys) credentials.load(key);
+        credentials.setRemember(remember);
+    }
+
+    /**
+     * @return {@code true} if sign-ins are kept across restarts
+     */
+    public boolean isRememberCredentials() {
+        return credentials.isRemember();
+    }
+
+    /**
+     * @return {@code true} if a secret store of the operating system is available to keep sign-ins
+     */
+    public boolean canRememberCredentials() {
+        return credentials.hasSystemStore();
+    }
+
+    /**
+     * Signs every account out and deletes all stored credentials (refresh tokens) of NEX App accounts.
+     *
+     * @return how many accounts were signed out
+     */
+    public int logoutAll() {
+        int count;
+        synchronized (this) {
+            count = accounts.size();
+            for (String key : accounts.keySet()) credentials.delete(key);
+            accounts.clear();
+            loginRequired.clear();
+            activeUuid = null;
+            save();
+        }
+        notifyListeners();
+        return count;
+    }
+
+    /**
+     * Signs an account out and deletes its stored credentials.
      *
      * @param uuid the profile id
-     * @return {@code true} if the account existed
+     * @return {@code true} if the account was known
      */
     public boolean logout(String uuid) {
         String key = normalize(uuid);

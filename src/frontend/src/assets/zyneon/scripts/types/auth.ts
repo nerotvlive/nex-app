@@ -111,6 +111,18 @@ export async function logout(uuid?: string): Promise<AuthenticationStatus> {
 }
 
 /**
+ * Signs every account out and deletes all stored credentials of the app.
+ *
+ * @returns the new authentication status
+ */
+export async function logoutAll(): Promise<AuthenticationStatus> {
+  const response = await postAuth('logout/all');
+  if (!response.ok) throw new Error('Could not log out');
+  authenticationStatus.value = await response.json();
+  return authenticationStatus.value;
+}
+
+/**
  * Makes another account the active one.
  *
  * @returns the new authentication status

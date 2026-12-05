@@ -13,6 +13,7 @@ import {
 } from "../../../assets/zyneon/scripts";
 import Card from "./Card.vue";
 import SkinFace from "./SkinFace.vue";
+import AccountPrivacySettings from "../settings/AccountPrivacySettings.vue";
 
 const props = withDefaults(defineProps<{
   /** Shows only the account list and buttons, without heading and description. */
@@ -123,6 +124,7 @@ onMounted(async () => {
           {{ loggingIn ? t('pages.tools.accounts.running') : t('pages.tools.accounts.add') }}
         </button>
       </div>
+      <AccountPrivacySettings v-if="!compact" class="border-t mx-2"/>
     </div>
   </Card>
 </template>

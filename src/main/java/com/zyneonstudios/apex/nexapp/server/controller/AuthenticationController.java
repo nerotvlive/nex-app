@@ -152,6 +152,19 @@ public class AuthenticationController {
     }
 
     /**
+     * Signs every account out and deletes all stored credentials.
+     *
+     * @return the new authentication status
+     */
+    @PostMapping({"/logout/all", "/logout/all/"})
+    public ResponseEntity<ObjectNode> logoutAll() {
+        AccountManager manager = accounts();
+        if (manager == null) return unavailable();
+        manager.logoutAll();
+        return ResponseEntity.ok(getRoot());
+    }
+
+    /**
      * Makes another account the active one.
      *
      * @param uuid the profile id

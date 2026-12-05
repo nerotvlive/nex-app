@@ -253,6 +253,26 @@
             "title": "Start Page",
             "description": "Change the app's start page."
           }
+        },
+        "privacy": {
+          "title": "Privacy",
+          "description": "Manage your data preferences.",
+          "rememberAccounts": {
+            "title": "Stay signed in",
+            "description": "Keeps your Minecraft sign-ins in the secret store of your system. Off: you sign in again after every start."
+          },
+          "signOutAll": {
+            "title": "Sign out everywhere",
+            "description": "Signs out all Minecraft accounts and deletes the stored sign-in data from this computer.",
+            "idle": "Sign out all",
+            "confirm": "Click again to confirm",
+            "done": "Signed out",
+            "failed": "Failed"
+          },
+          "discordRPC": {
+            "title": "Discord RPC",
+            "description": "Displays the NEX App in Discord."
+          }
         }
       },
       "appearance": {

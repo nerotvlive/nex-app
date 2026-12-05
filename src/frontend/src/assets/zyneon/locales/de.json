@@ -253,6 +253,26 @@
             "title": "Startseite",
             "description": "Ändere die Startseite der App."
           }
+        },
+        "privacy": {
+          "title": "Privatsphäre",
+          "description": "Entscheide über deine Daten.",
+          "rememberAccounts": {
+            "title": "Angemeldet bleiben",
+            "description": "Speichert deine Minecraft-Anmeldungen im Schlüsselbund deines Systems. Aus: Du meldest dich nach jedem Start neu an."
+          },
+          "signOutAll": {
+            "title": "Überall abmelden",
+            "description": "Meldet alle Minecraft-Konten ab und löscht die gespeicherten Anmeldedaten von diesem Rechner.",
+            "idle": "Alle abmelden",
+            "confirm": "Zum Bestätigen erneut klicken",
+            "done": "Abgemeldet",
+            "failed": "Fehlgeschlagen"
+          },
+          "discordRPC": {
+            "title": "Discord RPC",
+            "description": "Zeigt die NEX App in Discord an."
+          }
         }
       },
       "appearance": {

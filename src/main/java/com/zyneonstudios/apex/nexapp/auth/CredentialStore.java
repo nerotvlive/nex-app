@@ -30,6 +30,7 @@ public final class CredentialStore {
     private final Map<String, String> memory = new ConcurrentHashMap<>();
     private final SecretBackend backend;
     private volatile boolean failing;
+    private volatile boolean remember = true;
 
     /**
      * Returns the directory for the encrypted token files, {@code <data>/.secrets}. Moves the {@code secrets} folder
@@ -102,7 +103,7 @@ public final class CredentialStore {
             return;
         }
         memory.put(key, token);
-        if (backend == null) return;
+        if (backend == null || !remember) return;
         try {
             backend.write(key, token);
             failing = false;
@@ -133,7 +134,42 @@ public final class CredentialStore {
      * no system store or the last access to it failed
      */
     public boolean isPersistent() {
-        return backend != null && !failing;
+        return backend != null && !failing && remember;
+    }
+
+    /**
+     * @return {@code true} if a secret store of the operating system is available at all
+     */
+    public boolean hasSystemStore() {
+        return backend != null;
+    }
+
+    /**
+     * @return {@code true} if tokens are written to the system store, see {@link #setRemember(boolean)}
+     */
+    public boolean isRemember() {
+        return remember;
+    }
+
+    /**
+     * Chooses whether tokens are written to the system store. Turning it off deletes the tokens known in memory from
+     * the system store but keeps them in memory, so the current session stays signed in until NEX App exits. Turning
+     * it on writes them back.
+     *
+     * @param remember {@code true} to keep sign-ins across restarts
+     */
+    public void setRemember(boolean remember) {
+        this.remember = remember;
+        if (backend == null) return;
+        for (Map.Entry<String, String> entry : memory.entrySet()) {
+            try {
+                if (remember) backend.write(entry.getKey(), entry.getValue());
+                else backend.delete(entry.getKey());
+                failing = false;
+            } catch (RuntimeException | LinkageError e) {
+                report(remember ? "save" : "delete", e);
+            }
+        }
     }
 
     /**

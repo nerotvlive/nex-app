@@ -60,6 +60,8 @@ loadScripts(document, 'script');</script>
 <li><a href="#field-detail" tabindex="0">Field Details</a>
 <ol class="toc-list">
 <li><a href="#NATIVE_FRAME_SETTING" tabindex="0">NATIVE_FRAME_SETTING</a></li>
+<li><a href="#DISCORD_SETTING" tabindex="0">DISCORD_SETTING</a></li>
+<li><a href="#REMEMBER_ACCOUNTS_SETTING" tabindex="0">REMEMBER_ACCOUNTS_SETTING</a></li>
 </ol>
 </li>
 <li><a href="#constructor-detail" tabindex="0">Constructor Details</a>
@@ -69,6 +71,10 @@ loadScripts(document, 'script');</script>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
+<li><a href="#isDiscordRichPresenceEnabled()" tabindex="0">isDiscordRichPresenceEnabled()</a></li>
+<li><a href="#isDiscordRichPresenceAvailable()" tabindex="0">isDiscordRichPresenceAvailable()</a></li>
+<li><a href="#setRememberAccounts(boolean)" tabindex="0">setRememberAccounts(boolean)</a></li>
+<li><a href="#setDiscordRichPresenceEnabled(boolean)" tabindex="0">setDiscordRichPresenceEnabled(boolean)</a></li>
 <li><a href="#launch()" tabindex="0">launch()</a></li>
 <li><a href="#handleLaunchRequest(com.zyneonstudios.apex.nexapp.app.instance.LaunchRequest)" tabindex="0">handleLaunchRequest(LaunchRequest)</a></li>
 <li><a href="#registerMainWindow(com.zyneonstudios.apex.nexapp.window.WebviewWindow)" tabindex="0">registerMainWindow(WebviewWindow)</a></li>
@@ -132,9 +138,19 @@ slow system services is started in the background by <a href="#launch()"><code>l
 <div class="table-header col-second">Field</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color"><code><a href="#NATIVE_FRAME_SETTING" class="member-name-link">NATIVE_FRAME_SETTING</a></code></div>
+<div class="col-second even-row-color"><code><a href="#DISCORD_SETTING" class="member-name-link">DISCORD_SETTING</a></code></div>
 <div class="col-last even-row-color">
+<div class="block">The settings path of the Discord Rich Presence switch, <code>true</code> to show the activity in Discord.</div>
+</div>
+<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#NATIVE_FRAME_SETTING" class="member-name-link">NATIVE_FRAME_SETTING</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">The settings path of the window frame choice, <code>true</code> for the frame of the operating system.</div>
+</div>
+<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#REMEMBER_ACCOUNTS_SETTING" class="member-name-link">REMEMBER_ACCOUNTS_SETTING</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">The settings path of the switch that keeps sign-ins across restarts.</div>
 </div>
 </div>
 </section>
@@ -233,6 +249,12 @@ slow system services is started in the background by <a href="#launch()"><code>l
 <div class="block">Handles a launch forwarded by a second NEX App process, for example a skin file opened from the file manager.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isDiscordRichPresenceAvailable()" class="member-name-link">isDiscordRichPresenceAvailable</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isDiscordRichPresenceEnabled()" class="member-name-link">isDiscordRichPresenceEnabled</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isLaunched()" class="member-name-link">isLaunched</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
@@ -248,6 +270,16 @@ events) and opens the main window.</div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#registerMainWindow(com.zyneonstudios.apex.nexapp.window.WebviewWindow)" class="member-name-link">registerMainWindow</a><wbr>(<a href="../window/WebviewWindow.html" title="class in com.zyneonstudios.apex.nexapp.window">WebviewWindow</a>&nbsp;webviewWindow)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Sets the window that counts as main window.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setDiscordRichPresenceEnabled(boolean)" class="member-name-link">setDiscordRichPresenceEnabled</a><wbr>(boolean&nbsp;enabled)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Turns Discord Rich Presence on or off and stores the choice in <code>data/settings.json</code>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setRememberAccounts(boolean)" class="member-name-link">setRememberAccounts</a><wbr>(boolean&nbsp;remember)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Chooses whether sign-ins are kept across restarts and stores the choice in <code>data/settings.json</code>.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setStartMode(java.lang.String)" class="member-name-link">setStartMode</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;mode)</code></div>
@@ -291,6 +323,40 @@ events) and opens the main window.</div>
 </div>
 </section>
 </li>
+<li>
+<section class="detail" id="DISCORD_SETTING">
+<h3>DISCORD_SETTING</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">DISCORD_SETTING</span></div>
+<div class="block">The settings path of the Discord Rich Presence switch, <code>true</code> to show the activity in Discord.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../constant-values.html#com.zyneonstudios.apex.nexapp.app.NEXApp.DISCORD_SETTING">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="REMEMBER_ACCOUNTS_SETTING">
+<h3>REMEMBER_ACCOUNTS_SETTING</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">REMEMBER_ACCOUNTS_SETTING</span></div>
+<div class="block">The settings path of the switch that keeps sign-ins across restarts.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../constant-values.html#com.zyneonstudios.apex.nexapp.app.NEXApp.REMEMBER_ACCOUNTS_SETTING">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
 </ul>
 </section>
 </li>
@@ -316,6 +382,57 @@ events) and opens the main window.</div>
 <section class="method-details" id="method-detail">
 <h2>Method Details</h2>
 <ul class="member-list">
+<li>
+<section class="detail" id="isDiscordRichPresenceEnabled()">
+<h3>isDiscordRichPresenceEnabled</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isDiscordRichPresenceEnabled</span>()</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd><code>true</code> if the user allows showing the activity in Discord</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="isDiscordRichPresenceAvailable()">
+<h3>isDiscordRichPresenceAvailable</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isDiscordRichPresenceAvailable</span>()</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd><code>true</code> if this build has a Discord application id, so Rich Presence can work at all</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="setRememberAccounts(boolean)">
+<h3>setRememberAccounts</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setRememberAccounts</span><wbr><span class="parameters">(boolean&nbsp;remember)</span></div>
+<div class="block">Chooses whether sign-ins are kept across restarts and stores the choice in <code>data/settings.json</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>remember</code> - <code>true</code> to keep sign-ins across restarts</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="setDiscordRichPresenceEnabled(boolean)">
+<h3>setDiscordRichPresenceEnabled</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setDiscordRichPresenceEnabled</span><wbr><span class="parameters">(boolean&nbsp;enabled)</span></div>
+<div class="block">Turns Discord Rich Presence on or off and stores the choice in <code>data/settings.json</code>. Turning it off removes
+the activity from Discord right away.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>enabled</code> - <code>true</code> to show the activity in Discord</dd>
+</dl>
+</div>
+</section>
+</li>
 <li>
 <section class="detail" id="launch()">
 <h3>launch</h3>
