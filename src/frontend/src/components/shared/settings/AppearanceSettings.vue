@@ -4,7 +4,7 @@ import {useI18n} from "vue-i18n";
 import Card from "../desktopelements/Card.vue";
 import LanguageChangerCard from "../desktopelements/LanguageChangerCard.vue";
 import Collapsable from "../desktopelements/Collapsable.vue";
-import {FEATURED_THEMES, ROUNDING_RANGE, SCALE_RANGE, ZyneonSettings, type Theme} from "../../../assets/zyneon/scripts";
+import {ANIMATION_LEVELS, FEATURED_THEMES, ROUNDING_RANGE, SCALE_RANGE, ZyneonSettings, type Theme} from "../../../assets/zyneon/scripts";
 import {openTextFile, saveTextFile, type TextFileOptions} from "../../../assets/zyneon/scripts/files.ts";
 
 const { t } = useI18n();
@@ -293,12 +293,48 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
         <div class="flex gap-4 items-center">
           <i class="bi bi-window flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
           <span class="font-bold grow">{{ t('pages.settings.appearance.display.title') }}</span>
-          <button class="zyn-btn compact transparent" @click="ZyneonSettings.resetAppearance('scale', 'rounding', 'classicMenu')">
+          <button class="zyn-btn compact transparent" @click="ZyneonSettings.resetAppearance('rounding', 'classicMenu')">
             <i class="bi bi-arrow-counterclockwise"></i>
             <span>{{ t('pages.settings.appearance.reset') }}</span>
           </button>
         </div>
         <p class="px-2 pt-2">{{ t('pages.settings.appearance.display.description') }}</p>
+        <div class="flex flex-col px-2 text-sm">
+          <div class="flex justify-between border-b py-2">
+            <p>
+              <span class="text-base">{{ t("pages.settings.appearance.display.borderRadiusMultiplier.title") }}</span><br>
+              <span class="opacity-50">{{ t("pages.settings.appearance.display.borderRadiusMultiplier.description") }}</span>
+            </p>
+            <div class="flex items-center justify-center">
+              <input type="range" class="zyn-range w-40" :min="ROUNDING_RANGE.min * 100" :max="ROUNDING_RANGE.max * 100" step="5" :value="Math.round(appearance.rounding * 100)" @input="appearance.rounding = Number(inputValue($event)) / 100">
+              <label class="value">
+                <input type="number" :min="ROUNDING_RANGE.min * 100" :max="ROUNDING_RANGE.max * 100" step="1" :value="Math.round(appearance.rounding * 100)" @change="commitTyped($event, ROUNDING_RANGE.min * 100, ROUNDING_RANGE.max * 100, value => appearance.rounding = value, appearance.rounding)" @keydown.enter="($event.target as HTMLInputElement).blur()">%
+              </label>
+            </div>
+          </div>
+          <div class="flex flex-col lg:justify-between lg:flex-row py-2">
+            <p>
+              <span class="text-base">{{ t("pages.settings.appearance.display.classicMenu.title") }}</span><br>
+              <span class="opacity-50">{{ t("pages.settings.appearance.display.classicMenu.description") }}</span>
+            </p>
+            <div class="flex items-center justify-center">
+              <input type="checkbox" class="zyn-switch" v-model="appearance.classicMenu">
+            </div>
+          </div>
+        </div>
+      </div>
+    </Card>
+    <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
+      <div class="flex flex-col gap-2 p-4">
+        <div class="flex gap-4 items-center">
+          <i class="bi bi-person-gear flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+          <span class="font-bold grow">{{ t('pages.settings.appearance.personal.title') }}</span>
+          <button class="zyn-btn compact transparent" @click="ZyneonSettings.resetAppearance('scale', 'transparency', 'shadows', 'animations')">
+            <i class="bi bi-arrow-counterclockwise"></i>
+            <span>{{ t('pages.settings.appearance.reset') }}</span>
+          </button>
+        </div>
+        <p class="px-2 pt-2">{{ t('pages.settings.appearance.personal.description') }}</p>
         <div class="flex flex-col px-2 text-sm">
           <div class="flex justify-between border-b py-2">
             <p>
@@ -312,25 +348,33 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
               </label>
             </div>
           </div>
-          <div class="flex justify-between border-b py-2">
+          <div class="flex flex-col lg:justify-between lg:flex-row border-b py-2">
             <p>
-              <span class="text-base">{{ t("pages.settings.appearance.display.borderRadiusMultiplier.title") }}</span><br>
-              <span class="opacity-50">{{ t("pages.settings.appearance.display.borderRadiusMultiplier.description") }}</span>
+              <span class="text-base">{{ t("pages.settings.appearance.personal.transparency.title") }}</span><br>
+              <span class="opacity-50">{{ t("pages.settings.appearance.personal.transparency.description") }}</span>
             </p>
             <div class="flex items-center justify-center">
-              <input type="range" class="zyn-range w-40" :min="ROUNDING_RANGE.min * 100" :max="ROUNDING_RANGE.max * 100" step="5" :value="Math.round(appearance.rounding * 100)" @input="appearance.rounding = Number(inputValue($event)) / 100">
-              <label class="value">
-                <input type="number" :min="ROUNDING_RANGE.min * 100" :max="ROUNDING_RANGE.max * 100" step="1" :value="Math.round(appearance.rounding * 100)" @change="commitTyped($event, ROUNDING_RANGE.min * 100, ROUNDING_RANGE.max * 100, value => appearance.rounding = value, appearance.rounding)" @keydown.enter="($event.target as HTMLInputElement).blur()">%
-              </label>
+              <input type="checkbox" class="zyn-switch" v-model="appearance.transparency">
             </div>
           </div>
-          <div class="flex flex-col lg:justify-between lg:flex-row py-2" :class="{'border-b': canChangeFrame}">
+          <div class="flex flex-col lg:justify-between lg:flex-row border-b py-2">
             <p>
-              <span class="text-base">{{ t("pages.settings.appearance.display.classicMenu.title") }}</span><br>
-              <span class="opacity-50">{{ t("pages.settings.appearance.display.classicMenu.description") }}</span>
+              <span class="text-base">{{ t("pages.settings.appearance.personal.shadows.title") }}</span><br>
+              <span class="opacity-50">{{ t("pages.settings.appearance.personal.shadows.description") }}</span>
             </p>
             <div class="flex items-center justify-center">
-              <input type="checkbox" class="zyn-switch" v-model="appearance.classicMenu">
+              <input type="checkbox" class="zyn-switch" v-model="appearance.shadows">
+            </div>
+          </div>
+          <div class="flex flex-col lg:justify-between lg:flex-row gap-2 py-2" :class="{'border-b': canChangeFrame}">
+            <p>
+              <span class="text-base">{{ t("pages.settings.appearance.personal.animations.title") }}</span><br>
+              <span class="opacity-50">{{ t("pages.settings.appearance.personal.animations.description") }}</span>
+            </p>
+            <div class="flex items-center justify-center">
+              <div class="zyn-segmented">
+                <button v-for="level in ANIMATION_LEVELS" :key="level" type="button" :class="{'active': appearance.animations === level}" @click="appearance.animations = level">{{ t('pages.settings.appearance.personal.animations.' + level) }}</button>
+              </div>
             </div>
           </div>
           <div v-if="canChangeFrame" class="flex flex-col lg:justify-between lg:flex-row py-2">

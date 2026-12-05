@@ -260,7 +260,7 @@
           "importFailed": "Import failed: {error}",
           "title": "Themes",
           "description": "Switch between saved looks or save the current one as a new theme.",
-          "hint": "UI scale and language are not part of a theme.",
+          "hint": "UI scaling, animations, shadows, native window, glow and transparency effects, and language are not part of the theme.",
           "add": "Save current",
           "namePlaceholder": "Name of the theme",
           "defaultName": "My theme {number}",
@@ -310,6 +310,25 @@
           "glow": {
             "title": "Glow",
             "description": "The colored glow in the bottom right corner and its strength. By default it follows the accent color."
+          }
+        },
+        "personal": {
+          "title": "Personal",
+          "description": "Your own preferences; themes do not change them.",
+          "shadows": {
+            "title": "Shadows & Glow",
+            "description": "Enables or disables shadows and glow effects on UI elements. May impact performance."
+          },
+          "transparency": {
+            "title": "Transparency",
+            "description": "Off makes surfaces opaque and disables background blur behind menus and dialogs. May impact performance."
+          },
+          "animations": {
+            "title": "Animations",
+            "description": "Reduced keeps only menu expansion and collapse animations. May impact performance.",
+            "none": "None",
+            "reduced": "Reduced",
+            "all": "All"
           }
         },
         "display": {

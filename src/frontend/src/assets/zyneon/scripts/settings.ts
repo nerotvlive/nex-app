@@ -30,7 +30,19 @@ export interface Appearance {
     classicMenu: boolean;
     /** Optimises overlays, inputs and buttons for a light background, see `:root.zyn-light` in theme.css. */
     light: boolean;
+    /** `false` turns off all transparency and blur, a personal preference that themes don't change. */
+    transparency: boolean;
+    /** `false` turns off all shadows, a personal preference that themes don't change. */
+    shadows: boolean;
+    /** Which animations play, a personal preference that themes don't change. */
+    animations: AnimationLevel;
 }
+
+/** How many animations play: `none`, `reduced` (only the side menu slides) or `all`. */
+export type AnimationLevel = "none" | "reduced" | "all";
+
+/** The animation levels in the order of the selector. */
+export const ANIMATION_LEVELS: readonly AnimationLevel[] = Object.freeze(["none", "reduced", "all"]);
 
 /** The appearance of a fresh installation. */
 export const DEFAULT_APPEARANCE: Readonly<Appearance> = Object.freeze({
@@ -42,12 +54,18 @@ export const DEFAULT_APPEARANCE: Readonly<Appearance> = Object.freeze({
     scale: 1,
     rounding: 1,
     classicMenu: false,
-    light: false
+    light: false,
+    transparency: true,
+    shadows: true,
+    animations: "all"
 });
 
 
-/** The parts of the appearance a theme sets. The scale is left out, it depends on the screen and not on the look. */
-export type ThemeValues = Omit<Appearance, "scale">;
+/**
+ * The parts of the appearance a theme sets. The scale, the transparency, the shadows and the animations are left out, they are
+ * personal preferences and not part of a look.
+ */
+export type ThemeValues = Omit<Appearance, "scale" | "transparency" | "shadows" | "animations">;
 
 /** A named set of appearance values to switch between. */
 export interface Theme {
@@ -66,7 +84,7 @@ export const THEME_FIELDS: readonly (keyof ThemeValues)[] = Object.freeze(
     ["accent", "background", "foreground", "glow", "glowStrength", "rounding", "classicMenu", "light"]);
 
 function theme(id: string, values: Partial<ThemeValues>): Theme {
-    const {scale: _scale, ...defaults} = DEFAULT_APPEARANCE;
+    const {scale: _scale, transparency: _transparency, shadows: _shadows, animations: _animations, ...defaults} = DEFAULT_APPEARANCE;
     return {id, name: id, builtIn: true, values: {...defaults, ...values}};
 }
 
@@ -107,7 +125,10 @@ const STORAGE_KEYS: Record<keyof Appearance, string> = {
     scale: "nexapp.neo.settings.view.scale",
     rounding: THEME_KEY + "roundingMultiplier",
     classicMenu: THEME_KEY + "classicMenu",
-    light: THEME_KEY + "light"
+    light: THEME_KEY + "light",
+    transparency: "nexapp.neo.settings.view.transparency",
+    shadows: "nexapp.neo.settings.view.shadows",
+    animations: "nexapp.neo.settings.view.animations"
 };
 /** The `format` field of exported theme files. */
 export const THEME_FILE_FORMAT = "nexapp-themes";
@@ -157,7 +178,10 @@ function loadAppearance(): Appearance {
         scale: readNumber(STORAGE_KEYS.scale, DEFAULT_APPEARANCE.scale, SCALE_RANGE),
         rounding: readNumber(STORAGE_KEYS.rounding, DEFAULT_APPEARANCE.rounding, ROUNDING_RANGE),
         classicMenu: localStorage.getItem(STORAGE_KEYS.classicMenu) === "true",
-        light: localStorage.getItem(STORAGE_KEYS.light) === "true"
+        light: localStorage.getItem(STORAGE_KEYS.light) === "true",
+        transparency: localStorage.getItem(STORAGE_KEYS.transparency) !== "false",
+        shadows: localStorage.getItem(STORAGE_KEYS.shadows) !== "false",
+        animations: ANIMATION_LEVELS.find(level => level === localStorage.getItem(STORAGE_KEYS.animations)) ?? DEFAULT_APPEARANCE.animations
     };
 }
 
@@ -532,6 +556,10 @@ export class settings {
         root.fontSize = `${clamp(appearance.scale, SCALE_RANGE) * 100}%`;
         document.body?.classList.toggle("classic-menu", appearance.classicMenu);
         document.documentElement.classList.toggle("zyn-light", appearance.light);
+        document.documentElement.classList.toggle("zyn-no-transparency", !appearance.transparency);
+        document.documentElement.classList.toggle("zyn-no-shadows", !appearance.shadows);
+        document.documentElement.classList.toggle("zyn-animations-none", appearance.animations === "none");
+        document.documentElement.classList.toggle("zyn-animations-reduced", appearance.animations === "reduced");
     }
 }
 

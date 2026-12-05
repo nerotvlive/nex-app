@@ -1,0 +1,46 @@
+/*
+Personal display preferences of the user that themes can't change, set in the appearance settings. They live outside
+of the layers and use !important, so they also win over scoped page styles.
+*/
+
+/* No transparency: no blur, solid surfaces and a solid backdrop behind dialogs */
+:root.zyn-no-transparency {
+    --zyn-backdrop-blur: 0px;
+    --zyn-glass-blur: 0px;
+    --zyn-surface: var(--zyn-surface-solid);
+    --zyn-backdrop: #000000cc;
+
+    *, *::before, *::after {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+}
+
+/* No shadows: box and text shadows are removed everywhere, for slower computers */
+:root.zyn-no-shadows {
+    *, *::before, *::after {
+        box-shadow: none !important;
+        text-shadow: none !important;
+    }
+}
+
+/*
+Animations "none" and "reduced": everything jumps to its end state at once. Durations are made tiny instead of removing
+the animations, so elements that fade in still end up visible and transition events still fire. Loading spinners
+(.animate-spin) keep turning, they show that something is happening.
+*/
+:root.zyn-animations-none, :root.zyn-animations-reduced {
+    *:not(.animate-spin), *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        transition-delay: 0s !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Animations "reduced": only the side menu still slides open and closed */
+:root.zyn-animations-reduced .side-menu {
+    transition-duration: 0.15s !important;
+}

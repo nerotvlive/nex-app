@@ -195,7 +195,8 @@ Conventions:
 - Settings that only concern the UI are stored in the local storage, not in the backend. The appearance (colours,
   scale, corner rounding, classic menu) lives in `ZyneonSettings.appearance` in `scripts/settings.ts`: it is reactive,
   changing a field applies it and stores it, and the other windows follow through the storage event. Themes are named
-  sets of these values (everything but the scale): the built-in ones are `BUILT_IN_THEMES`, the ones users save are
+  sets of these values (everything but the personal preferences scale, transparency, shadows and animations, which
+  themes never change; `preferences.css` applies the last three): the built-in ones are `BUILT_IN_THEMES`, the ones users save are
   files in `<data>/themes` (`ThemeBridge`, one `<id>.json` per theme in the export format), so clearing the UI cache
   keeps them and all windows share them. The local storage (`nexapp.neo.settings.theme.custom`) only keeps
   a copy for a fast start and for the web version. They can be exported and imported as `.json` files.

@@ -260,7 +260,7 @@
           "importFailed": "Échec de l'import : {error}",
           "title": "Thèmes",
           "description": "Passe d'un style enregistré à l'autre ou enregistre le style actuel comme nouveau thème.",
-          "hint": "La mise à l'échelle de l'interface et la langue ne font pas partie d'un thème.",
+          "hint": "La mise à l'échelle de l'interface, les animations, les ombres, la fenêtre native, les effets de lueur et de transparence ainsi que la langue ne font pas partie du thème.",
           "add": "Enregistrer l'actuel",
           "namePlaceholder": "Nom du thème",
           "defaultName": "Mon thème {number}",
@@ -310,6 +310,25 @@
           "glow": {
             "title": "Lueur",
             "description": "La lueur colorée en bas à droite et son intensité. Par défaut, elle suit la couleur d'accent."
+          }
+        },
+        "personal": {
+          "title": "Personnel",
+          "description": "Vos propres préférences ; les thèmes ne les modifient pas.",
+          "shadows": {
+            "title": "Ombres et lueurs",
+            "description": "Active ou désactive les ombres et effets de lueur des éléments de l'interface. Peut affecter les performances."
+          },
+          "transparency": {
+            "title": "Transparence",
+            "description": "Désactivé rend les surfaces opaques et désactive le flou d'arrière-plan derrière les menus et boîtes de dialogue. Peut affecter les performances."
+          },
+          "animations": {
+            "title": "Animations",
+            "description": "Réduit conserve uniquement l'ouverture et la fermeture du menu. Peut affecter les performances.",
+            "none": "Aucune",
+            "reduced": "Réduites",
+            "all": "Toutes"
           }
         },
         "display": {

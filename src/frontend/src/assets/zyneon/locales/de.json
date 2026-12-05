@@ -260,7 +260,7 @@
           "importFailed": "Import fehlgeschlagen: {error}",
           "title": "Themes",
           "description": "Wechsle zwischen gespeicherten Looks oder speichere den aktuellen als neues Theme.",
-          "hint": "Die UI-Skalierung und die Sprache sind nicht Teil des Themes.",
+          "hint": "Die UI-Skalierung, Animationen, Schatten, natives Fenster, Glüh- und Transparenzeffekte sowie die Sprache sind nicht Teil des Themes.",
           "add": "Aktuelles speichern",
           "namePlaceholder": "Name des Themes",
           "defaultName": "Mein Theme {number}",
@@ -310,6 +310,25 @@
           "glow": {
             "title": "Leuchten",
             "description": "Das farbige Leuchten unten rechts und seine Stärke. Standardmäßig folgt es der Akzentfarbe."
+          }
+        },
+        "personal": {
+          "title": "Persönlich",
+          "description": "Deine eigenen Vorlieben, Themes ändern sie nicht.",
+          "shadows": {
+            "title": "Schatten & Glühen",
+            "description": "Aktiviert oder deaktiviert Schatten und Glüheffekte der UI Elemente. Kann Performance beeinträchtigen."
+          },
+          "transparency": {
+            "title": "Transparenz",
+            "description": "Aus macht Flächen undurchsichtig und schaltet die Unschärfe hinter Menüs und Dialogen ab. Kann Performance beeinträchtigen."
+          },
+          "animations": {
+            "title": "Animationen",
+            "description": "Reduziert behält nur das Auf- und Zuklappen des Menüs. Kann Performance beeinträchtigen.",
+            "none": "Keine",
+            "reduced": "Reduziert",
+            "all": "Alle"
           }
         },
         "display": {
