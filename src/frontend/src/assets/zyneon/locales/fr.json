@@ -287,7 +287,7 @@
           "custom": "Couleur personnalisée",
           "light": {
             "title": "Mode clair (bêta)",
-            "description": "Adapte les boutons, les cartes et les champs à un fond clair. L'activer choisit aussi des couleurs claires."
+            "description": "Adapte les boutons, les cartes et les champs à un fond clair."
           },
           "accent": {
             "title": "Couleur d'accent",

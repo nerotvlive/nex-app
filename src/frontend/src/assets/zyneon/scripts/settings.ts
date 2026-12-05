@@ -36,8 +36,6 @@ export const DEFAULT_APPEARANCE: Readonly<Appearance> = Object.freeze({
     light: false
 });
 
-/** The background and text color a light theme starts with. */
-export const LIGHT_COLORS = Object.freeze({background: "#d0d0e7", foreground: "#18181B"});
 
 /** The parts of the appearance a theme sets. The scale is left out, it depends on the screen and not on the look. */
 export type ThemeValues = Omit<Appearance, "scale">;
@@ -172,15 +170,6 @@ function themeValues(values: Partial<ThemeValues>): ThemeValues {
     };
 }
 
-function isLightColor(hex: string): boolean {
-    const value = parseInt(hex.slice(1), 16);
-    const channel = (shift: number) => {
-        const c = ((value >> shift) & 255) / 255;
-        return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-    };
-    return 0.2126 * channel(16) + 0.7152 * channel(8) + 0.0722 * channel(0) > 0.4;
-}
-
 function sameValue(a: unknown, b: unknown): boolean {
     if (typeof a === "string" && typeof b === "string") return a.toLowerCase() === b.toLowerCase();
     if (typeof a === "number" && typeof b === "number") return Math.abs(a - b) < 0.005;
@@ -290,20 +279,9 @@ export class settings {
         return selected && matches(selected) ? selected : themes.find(matches) ?? null;
     }
 
-    /**
-     * Switches the optimisations for light backgrounds on or off. A dark background with light text is swapped for
-     * {@link LIGHT_COLORS} when switching on, and a light one back to the default colors when switching off.
-     */
+    /** Switches the optimisations for light backgrounds on or off. The colors stay as they are. */
     public setLight(light: boolean) {
-        const appearance = this.appearance;
-        if (light && !isLightColor(appearance.background)) {
-            appearance.background = LIGHT_COLORS.background;
-            appearance.foreground = LIGHT_COLORS.foreground;
-        } else if (!light && isLightColor(appearance.background)) {
-            appearance.background = DEFAULT_APPEARANCE.background;
-            appearance.foreground = DEFAULT_APPEARANCE.foreground;
-        }
-        appearance.light = light;
+        this.appearance.light = light;
     }
 
     /** Applies the values of a theme to the appearance, the scale stays as it is. */

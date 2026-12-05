@@ -287,7 +287,7 @@
           "custom": "Custom color",
           "light": {
             "title": "Light mode (beta)",
-            "description": "Optimizes buttons, cards and inputs for a light background. Switching it on also picks light colors."
+            "description": "Optimizes buttons, cards and inputs for a light background."
           },
           "accent": {
             "title": "Accent color",
