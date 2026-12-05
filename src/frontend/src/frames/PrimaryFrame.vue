@@ -122,7 +122,7 @@
 
   onMounted(() => {
     ZyneonSettings.setSecondaryFrame(false);
-    ZyneonSettings.restoreNativeFrame();
+    ZyneonSettings.migrateNativeFrame();
 
     if (localStorage.getItem("nexapp.neo.settings.view.notifications") === "true") {
       showNotifications();

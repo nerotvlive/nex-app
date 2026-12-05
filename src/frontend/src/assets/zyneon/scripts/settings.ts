@@ -422,34 +422,29 @@ export class settings {
     }
 
     /**
-     * Switches between the frame of the operating system and the own title bar. The choice is stored, and the windows
-     * of the app open again with the new frame.
+     * Switches between the frame of the operating system and the own title bar. The backend stores the choice in
+     * `data/settings.json`, and the windows of the app open again with the new frame.
      *
      * @param nativeFrame `true` for the frame of the operating system
      */
     public setNativeFrame(nativeFrame: boolean) {
-        localStorage.setItem(NATIVE_FRAME_KEY, String(nativeFrame));
         if (nativeFrame === this.borderless) {
             WindowControls.toggleNative();
         }
     }
 
     /**
-     * Opens the windows again with the stored frame choice if it differs from the current frame, for example after a
-     * start of the app. Does nothing if this happened in the last 30 seconds, so a frame that can't be changed doesn't
-     * reopen the windows over and over.
+     * Moves a frame choice that older versions kept in the local storage to the backend once, which stores it from now
+     * on. Switches the frame if the old choice differs from the current one.
      */
-    public restoreNativeFrame() {
+    public migrateNativeFrame() {
         const stored = localStorage.getItem(NATIVE_FRAME_KEY);
-        if (stored === null || !this.canChangeFrame || (stored === "true") !== this.borderless) {
-            return;
+        if (stored === null) return;
+        localStorage.removeItem(NATIVE_FRAME_KEY);
+        localStorage.removeItem(NATIVE_FRAME_APPLIED_KEY);
+        if (this.canChangeFrame && (stored === "true") === this.borderless) {
+            WindowControls.toggleNative();
         }
-        const lastApplied = parseInt(localStorage.getItem(NATIVE_FRAME_APPLIED_KEY) ?? "0");
-        if (Date.now() - lastApplied < 30_000) {
-            return;
-        }
-        localStorage.setItem(NATIVE_FRAME_APPLIED_KEY, String(Date.now()));
-        WindowControls.toggleNative();
     }
 
     public setSecondaryFrame(value: boolean) {

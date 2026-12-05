@@ -1,6 +1,7 @@
 package com.zyneonstudios.apex.nexapp.window;
 
 import com.zyneonstudios.apex.nexapp.Main;
+import com.zyneonstudios.apex.nexapp.app.NEXApp;
 import com.zyneonstudios.apex.nexapp.server.config.ApiSecret;
 import com.zyneonstudios.apex.nexapp.connect.ApexBindings;
 import com.zyneonstudios.apex.nexapp.auth.AccountManager;
@@ -326,6 +327,7 @@ public class WebviewWindow {
 
         bind("toggleNativeWindow", (_) -> {
             Main.setUseNativeFrame(!Main.useNativeFrame());
+            if (Main.getNEXApp() != null) Main.getNEXApp().getSettings().set(NEXApp.NATIVE_FRAME_SETTING, Main.useNativeFrame());
             for (WebviewWindow window : new ArrayList<>(windows.values())) {
                 window.restart();
             }

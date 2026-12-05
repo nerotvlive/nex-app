@@ -44,6 +44,9 @@ public class NEXApp {
 
     private static final String DISCORD_ICON = "icon";
 
+    /** The settings path of the window frame choice, {@code true} for the frame of the operating system. */
+    public static final String NATIVE_FRAME_SETTING = "settings.window.nativeFrame";
+
     private final JsonStorage settings = new JsonStorage(Main.getAppDirectory().resolve("data").resolve("settings.json").toFile());
     private final Map<UUID, AppSetupEvent> appSetupEvents = Collections.synchronizedMap(new LinkedHashMap<>());
     private final Set<UUID> executedSetupEvents = Collections.synchronizedSet(new HashSet<>());
@@ -129,6 +132,8 @@ public class NEXApp {
     }
 
     private void initSettings() {
+        settings.ensure(NATIVE_FRAME_SETTING, false);
+        if (settings.getBool(NATIVE_FRAME_SETTING)) Main.setUseNativeFrame(true);
         settings.ensure("settings.application.updater.autoUpdate", true);
         settings.ensure("settings.application.updater.channel", versionChannel);
         settings.ensure("settings.application.updater.version", versionBuild);
@@ -198,7 +203,7 @@ public class NEXApp {
         Logger.addListener(notifications);
         WebviewWindow.forwardToWindows(notifications);
         data = new JsonStorage(dataDirectory.resolve("application.json").toFile());
-        CredentialStore credentials = new CredentialStore(dataDirectory.resolve("secrets"));
+        CredentialStore credentials = new CredentialStore(CredentialStore.prepareDirectory(dataDirectory));
         accountManager = new AccountManager(data, credentials, createAuthenticator());
         apexConnect = ApexConnectService.create(apexConnectDomain, Main.getApexUrlOverride(), accountManager, credentials, "NEX-App/" + version);
         if (apexConnect.getServer() != null) ContentSecurityPolicyFilter.addImageSource(apexConnect.getServer().toString());

@@ -1,7 +1,10 @@
 package com.zyneonstudios.apex.nexapp.auth;
 
 import com.zyneonstudios.apex.nexapp.logging.Logger;
+import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -27,6 +30,28 @@ public final class CredentialStore {
     private final Map<String, String> memory = new ConcurrentHashMap<>();
     private final SecretBackend backend;
     private volatile boolean failing;
+
+    /**
+     * Returns the directory for the encrypted token files, {@code <data>/.secrets}. Moves the {@code secrets} folder
+     * of older versions there and hides the directory on Windows; on macOS and Linux the dot hides it.
+     *
+     * @param dataDirectory the data directory of the app
+     * @return the directory
+     */
+    public static Path prepareDirectory(Path dataDirectory) {
+        Path directory = dataDirectory.resolve(".secrets");
+        Path old = dataDirectory.resolve("secrets");
+        try {
+            if (Files.isDirectory(old) && !Files.exists(directory)) Files.move(old, directory);
+            if (OperatingSystem.isWindows()) {
+                Files.createDirectories(directory);
+                Files.setAttribute(directory, "dos:hidden", true);
+            }
+        } catch (IOException | RuntimeException e) {
+            LOGGER.warn("Failed to prepare the secrets directory: " + e.getMessage());
+        }
+        return directory;
+    }
 
     /**
      * Opens the secret store of the operating system.
