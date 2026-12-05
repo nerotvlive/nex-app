@@ -286,7 +286,7 @@
           "description": "Wähle die Farben der NEX App.",
           "custom": "Eigene Farbe",
           "light": {
-            "title": "Heller Modus",
+            "title": "Heller Modus (beta)",
             "description": "Passt Buttons, Karten und Eingabefelder an einen hellen Hintergrund an. Beim Einschalten werden auch helle Farben gewählt."
           },
           "accent": {

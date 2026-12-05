@@ -286,7 +286,7 @@
           "description": "Choose the colors of NEX App.",
           "custom": "Custom color",
           "light": {
-            "title": "Light mode",
+            "title": "Light mode (beta)",
             "description": "Optimizes buttons, cards and inputs for a light background. Switching it on also picks light colors."
           },
           "accent": {

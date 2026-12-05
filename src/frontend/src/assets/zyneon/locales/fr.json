@@ -286,7 +286,7 @@
           "description": "Choisis les couleurs de NEX App.",
           "custom": "Couleur personnalisée",
           "light": {
-            "title": "Mode clair",
+            "title": "Mode clair (bêta)",
             "description": "Adapte les boutons, les cartes et les champs à un fond clair. L'activer choisit aussi des couleurs claires."
           },
           "accent": {
