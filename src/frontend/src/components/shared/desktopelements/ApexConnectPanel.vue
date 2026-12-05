@@ -42,13 +42,10 @@ const formatTime = (value: string | null) => value ? new Date(value).toLocaleStr
       <div v-else class="flex flex-col w-full justify-center items-center text-center">
         <CardStructured>
           <template #header>
-            <strong class="zyn-text-danger-alt font-mono">FORBIDDEN</strong>
+            <strong class="zyn-text-warning-alt">{{ t('panels.apexConnect.unavailable.title') }}</strong>
           </template>
           <template #content>
-            <strong>Apex Connect</strong> is currently in development.<br>
-            <br>You need a whitelisted account and the early access module to access its preview.<br>
-            <br>Registration is not yet available.<br>
-            <br>This NEX App build is not supported.
+            <p>{{ t('panels.apexConnect.unavailable.text') }}</p>
           </template>
         </CardStructured>
       </div>

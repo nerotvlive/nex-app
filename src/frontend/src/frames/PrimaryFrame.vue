@@ -143,7 +143,7 @@
   <div class="zyneon-desktop zyn-background-body" id="main" v-if="!isMobile">
     <DesktopTitlebar class="zyneon-desktop-titlebar" id="titlebar" :class="withTitlebar ? '' : 'hidden'">
       <template #additional-buttons>
-        <button v-if="isApp" @click="toggleFriends()" type="button" class="disabled:opacity-50 disabled:cursor-not-allowed" style="padding: 0 1rem; width: 2.5rem;"><i class="bi" :class="friends && withNavigation ? 'bi-people-fill text-white' : 'bi-people'"/></button>
+        <button v-if="isApp" @click="toggleFriends()" :disabled="!friends" type="button" class="disabled:opacity-50 disabled:cursor-not-allowed" style="padding: 0 1rem; width: 2.5rem;"><i class="bi" :class="friends && withNavigation ? 'bi-people-fill text-white' : 'bi-people'"/></button>
       </template>
       <template #start>
         <div class="w-full h-full gap-2 flex justify-start items-center">
@@ -202,7 +202,7 @@
          </template>
          <template #bottom>
            <div class="w-full pt-2">
-             <a v-if="isApp" @click="toggleFriends();" class="zyn-btn compact transparent" :class="{'active-alt': friends && withNavigation, 'hidden': withTitlebar || !withNavigation}" @mousedown.stop>
+             <a v-if="isApp" @click="hideFriends();" class="disabled zyn-btn compact transparent" :class="{'active-alt': friends && withNavigation, 'hidden': withTitlebar || !withNavigation}" @mousedown.stop>
                <i class="bi" :class="friends ? 'bi-people-fill text-white' : 'bi-people'"></i>
                <span class="grow">{{ t('menu.friends') }}</span>
              </a>

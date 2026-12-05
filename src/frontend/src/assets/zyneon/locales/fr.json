@@ -919,6 +919,10 @@
       "bannedUntil": "Jusqu'au {date}",
       "bannedPermanent": "Ce bannissement est définitif.",
       "retryAt": "Prochaine tentative : {time}",
+      "unavailable": {
+        "title": "En développement",
+        "text": "Apex Connect, le système d'amis et de discussion de NEX App, est encore en développement et n'est disponible qu'en bêta fermée. Il n'y a pas encore de date de sortie."
+      },
       "comingSoon": "Les amis et le chat arrivent bientôt."
     },
     "notifications": {
