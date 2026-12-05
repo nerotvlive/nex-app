@@ -89,7 +89,7 @@ export const BUILT_IN_THEMES: readonly Theme[] = Object.freeze([
 ]);
 
 /** The ids of the main themes, always shown in the theme settings. The other themes are folded away there. */
-export const FEATURED_THEMES: readonly string[] = Object.freeze(["neoAmethyst", "neoTeal", "neoOcean", "neoMint","legacy"]);
+export const FEATURED_THEMES: readonly string[] = Object.freeze(["neoAmethyst", "neoTeal", "neoOcean", "neoMint","legacy","monochrome"]);
 
 /** The allowed range of {@link Appearance.scale}. */
 export const SCALE_RANGE = {min: 0.75, max: 1.5} as const;
