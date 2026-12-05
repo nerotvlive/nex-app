@@ -75,6 +75,8 @@ loadScripts(document, 'script');</script>
 <li><a href="#getActiveAccount()" tabindex="0">getActiveAccount()</a></li>
 <li><a href="#getAccount(java.lang.String)" tabindex="0">getAccount(String)</a></li>
 <li><a href="#getAccessToken()" tabindex="0">getAccessToken()</a></li>
+<li><a href="#getAccessTokenOrReauthenticate()" tabindex="0">getAccessTokenOrReauthenticate()</a></li>
+<li><a href="#getSessionOrReauthenticate()" tabindex="0">getSessionOrReauthenticate()</a></li>
 <li><a href="#getSession()" tabindex="0">getSession()</a></li>
 <li><a href="#prepareActiveAccount()" tabindex="0">prepareActiveAccount()</a></li>
 <li><a href="#isLoggedIn()" tabindex="0">isLoggedIn()</a></li>
@@ -168,31 +170,42 @@ when they are needed, for example by <a href="#getAccessToken()"><code>getAccess
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getAccessToken()" class="member-name-link">getAccessToken</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="MinecraftAccount.html" title="class in com.zyneonstudios.apex.nexapp.auth">MinecraftAccount</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getAccount(java.lang.String)" class="member-name-link">getAccount</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;uuid)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getAccessTokenOrReauthenticate()" class="member-name-link">getAccessTokenOrReauthenticate</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the access token of the active account for an action the user started.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="MinecraftAccount.html" title="class in com.zyneonstudios.apex.nexapp.auth">MinecraftAccount</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getAccount(java.lang.String)" class="member-name-link">getAccount</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;uuid)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns an account with a valid access token and refreshes it if needed.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="AccountManager.AccountInfo.html" title="class in com.zyneonstudios.apex.nexapp.auth">AccountManager.AccountInfo</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getAccounts()" class="member-name-link">getAccounts</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="AccountManager.AccountInfo.html" title="class in com.zyneonstudios.apex.nexapp.auth">AccountManager.AccountInfo</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getActive()" class="member-name-link">getActive</a>()</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="AccountManager.AccountInfo.html" title="class in com.zyneonstudios.apex.nexapp.auth">AccountManager.AccountInfo</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getAccounts()" class="member-name-link">getAccounts</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="MinecraftAccount.html" title="class in com.zyneonstudios.apex.nexapp.auth">MinecraftAccount</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getActiveAccount()" class="member-name-link">getActiveAccount</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="AccountManager.AccountInfo.html" title="class in com.zyneonstudios.apex.nexapp.auth">AccountManager.AccountInfo</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getActive()" class="member-name-link">getActive</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="MinecraftAccount.html" title="class in com.zyneonstudios.apex.nexapp.auth">MinecraftAccount</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getActiveAccount()" class="member-name-link">getActiveAccount</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the active account with a valid access token and refreshes it if needed.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getLoginMessage()" class="member-name-link">getLoginMessage</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getLoginMessage()" class="member-name-link">getLoginMessage</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="AccountManager.LoginState.html" title="enum class in com.zyneonstudios.apex.nexapp.auth">AccountManager.LoginState</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getLoginState()" class="member-name-link">getLoginState</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="AccountManager.LoginState.html" title="enum class in com.zyneonstudios.apex.nexapp.auth">AccountManager.LoginState</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getLoginState()" class="member-name-link">getLoginState</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../minecraft/MinecraftSession.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">MinecraftSession</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getSession()" class="member-name-link">getSession</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../minecraft/MinecraftSession.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">MinecraftSession</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getSession()" class="member-name-link">getSession</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getSessionOrReauthenticate()" class="member-name-link">getSessionOrReauthenticate</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the launch session of the active account for a game start, signing in again first if the account
+expired, see <a href="#getAccessTokenOrReauthenticate()"><code>getAccessTokenOrReauthenticate()</code></a>.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isLoggedIn()" class="member-name-link">isLoggedIn</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
@@ -425,6 +438,35 @@ refreshing.</div>
 <dt>Returns:</dt>
 <dd>the access token of the active account, refreshed if needed, or <code>null</code> if there is no active
 account or it couldn't be refreshed</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="getAccessTokenOrReauthenticate()">
+<h3>getAccessTokenOrReauthenticate</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getAccessTokenOrReauthenticate</span>()</div>
+<div class="block">Returns the access token of the active account for an action the user started. If the account has to sign in
+again (expired or revoked credentials) or no account is signed in, the Microsoft sign in starts and the call waits
+for it (at most ten minutes). Blocks, so don't call it from a UI thread.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the access token, or <code>null</code> if signing in failed, was cancelled or ended with another account</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="getSessionOrReauthenticate()">
+<h3>getSessionOrReauthenticate</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../minecraft/MinecraftSession.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">MinecraftSession</a></span>&nbsp;<span class="element-name">getSessionOrReauthenticate</span>()</div>
+<div class="block">Returns the launch session of the active account for a game start, signing in again first if the account
+expired, see <a href="#getAccessTokenOrReauthenticate()"><code>getAccessTokenOrReauthenticate()</code></a>.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the session, or <code>null</code> if there is no usable account</dd>
 </dl>
 </div>
 </section>

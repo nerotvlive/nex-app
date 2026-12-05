@@ -51,6 +51,7 @@ public class SkinEditorBridge {
     private static final String CHARACTER_META = "character.json";
     private static final String PROFILE_SERVICE = "https://api.minecraftservices.com/minecraft/profile";
     private static volatile Supplier<String> accessTokenProvider = () -> null;
+    private static volatile Supplier<String> interactiveAccessTokenProvider = null;
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).followRedirects(HttpClient.Redirect.NORMAL).build();
 
     private final WebviewWindow window;
@@ -240,7 +241,7 @@ public class SkinEditorBridge {
      * @return the new {@code skinUrl} and the active {@code capeId}
      */
     public static Map<String, Object> applyPlayerSkin(String data, String variant, String capeMode, String capeId) {
-        return applySkin(accessToken(), data, variant, capeMode, capeId);
+        return applySkin(token(interactiveAccessTokenProvider), data, variant, capeMode, capeId);
     }
 
     /**
@@ -250,9 +251,21 @@ public class SkinEditorBridge {
         accessTokenProvider = provider == null ? () -> null : provider;
     }
 
+    /**
+     * @param provider supplies the access token for actions the user started, signing in again if the account expired;
+     *                 {@code null} falls back to the normal provider
+     */
+    public static void setInteractiveAccessTokenProvider(Supplier<String> provider) {
+        interactiveAccessTokenProvider = provider;
+    }
+
     private static String accessToken() {
+        return token(accessTokenProvider);
+    }
+
+    private static String token(Supplier<String> provider) {
         try {
-            return accessTokenProvider.get();
+            return (provider == null ? accessTokenProvider : provider).get();
         } catch (Exception e) {
             LOGGER.warn("Failed to get access token: " + e.getMessage());
             return null;

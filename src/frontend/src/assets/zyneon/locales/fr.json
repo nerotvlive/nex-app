@@ -199,13 +199,6 @@
         "description": "Lance une fenêtre secondaire pour déboguer et tester des fonctionnalités. Vous pouvez sélectionner la page que vous souhaitez détacher dans le menu déroulant.",
         "launch": "Lancer"
       },
-      "controls": {
-        "title": "Contrôles avancés",
-        "description": "Contrôles supplémentaires pour déboguer et tester la webview/fenêtre.",
-        "reload": "Recharger",
-        "restart": "Redémarrer",
-        "native": "Basculer la fenêtre native"
-      },
       "accounts": {
         "title": "Gestionnaire de comptes",
         "description": "Ajoutez des comptes Microsoft, supprimez-les ou cliquez sur un compte pour l'activer.",

@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Manages all signed in Minecraft accounts and the active one.
@@ -274,6 +275,51 @@ public final class AccountManager {
             if (activeUuid != null) LOGGER.warn("Failed to refresh the active account: " + e.getMessage());
             return null;
         }
+    }
+
+    /**
+     * Returns the access token of the active account for an action the user started. If the account has to sign in
+     * again (expired or revoked credentials) or no account is signed in, the Microsoft sign in starts and the call waits
+     * for it (at most ten minutes). Blocks, so don't call it from a UI thread.
+     *
+     * @return the access token, or {@code null} if signing in failed, was cancelled or ended with another account
+     */
+    public String getAccessTokenOrReauthenticate() {
+        String expected = activeUuid;
+        try {
+            return getActiveAccount().accessToken();
+        } catch (AuthenticationException e) {
+            if (!e.isLoginRequired()) {
+                LOGGER.warn("Failed to refresh the active account: " + e.getMessage());
+                return null;
+            }
+        }
+        LOGGER.info(expected == null ? "No account is signed in, starting the sign in" : "The account has to sign in again, starting the sign in");
+        try {
+            MinecraftAccount account = login().get(10, TimeUnit.MINUTES);
+            if (account == null) return null;
+            if (expected != null && !expected.equals(account.uuid())) {
+                LOGGER.warn("Signed in with another account than the one that had to sign in again");
+                return null;
+            }
+            return account.accessToken();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return null;
+        } catch (Exception e) {
+            LOGGER.warn("Signing in again failed: " + e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * Returns the launch session of the active account for a game start, signing in again first if the account
+     * expired, see {@link #getAccessTokenOrReauthenticate()}.
+     *
+     * @return the session, or {@code null} if there is no usable account
+     */
+    public MinecraftSession getSessionOrReauthenticate() {
+        return getAccessTokenOrReauthenticate() == null ? null : getSession();
     }
 
     /**

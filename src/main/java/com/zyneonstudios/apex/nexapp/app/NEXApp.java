@@ -255,6 +255,7 @@ public class NEXApp {
         if (apexConnect.getServer() != null) ContentSecurityPolicyFilter.addImageSource(apexConnect.getServer().toString());
         ApexBindings.forwardToWindows(apexConnect);
         SkinEditorBridge.setAccessTokenProvider(accountManager::getAccessToken);
+        SkinEditorBridge.setInteractiveAccessTokenProvider(accountManager::getAccessTokenOrReauthenticate);
         WebviewWindow.forwardToWindows(accountManager);
         Thread.ofPlatform().daemon().name("nex-accounts").start(() -> {
             accountManager.load();
