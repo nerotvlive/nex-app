@@ -64,6 +64,15 @@ public final class MinecraftLauncher {
     }
 
     /**
+     * @param loader the selected mod loader
+     * @return Minecraft versions supported by the mod loader, newest first
+     * @throws IOException if version metadata cannot be loaded
+     */
+    public List<GameVersion> compatibleVersions(ModLoader loader) throws IOException {
+        return LoaderVersions.games(loader, installer.manifest(false).versions());
+    }
+
+    /**
      * @param loader           the mod loader
      * @param minecraftVersion the Minecraft version
      * @return the versions of the loader for this Minecraft version, newest first

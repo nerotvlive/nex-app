@@ -6,6 +6,8 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -122,6 +124,50 @@ final class LoaderVersions {
         } catch (IOException ignored) {
         }
         return full;
+    }
+
+    /**
+     * Filters the Mojang manifest using a loader's published game versions or Maven metadata.
+     *
+     * @param loader the selected mod loader
+     * @param versions Minecraft versions in manifest order
+     * @return supported Minecraft versions in manifest order
+     * @throws IOException if loader metadata cannot be loaded
+     */
+    static List<GameVersion> games(ModLoader loader, List<GameVersion> versions) throws IOException {
+        return switch (loader) {
+            case VANILLA -> versions;
+            case FABRIC, QUILT -> {
+                JsonNode response = Downloader.json(FabricInstaller.meta(loader) + "/versions/game");
+                if (!response.isArray()) throw new IOException("Invalid game version list for " + loader);
+                Set<String> ids = new HashSet<>();
+                for (JsonNode entry : response) {
+                    String id = Nodes.text(entry, "version");
+                    if (id != null) ids.add(id);
+                }
+                yield versions.stream().filter(version -> ids.contains(version.id())).toList();
+            }
+            case FORGE -> {
+                Set<String> ids = new HashSet<>();
+                String metadata = Downloader.text(ForgeInstaller.FORGE_MAVEN + "net/minecraftforge/forge/maven-metadata.xml");
+                Matcher matcher = MAVEN_VERSION.matcher(metadata);
+                while (matcher.find()) ids.add(matcher.group(1));
+                yield versions.stream().filter(version -> ids.stream().anyMatch(id -> id.startsWith(version.id() + "-"))).toList();
+            }
+            case NEOFORGE -> {
+                List<JsonNode> modern = Nodes.array(Downloader.json(NEOFORGE_VERSIONS + "neoforge"), "versions");
+                List<JsonNode> legacy = Nodes.array(Downloader.json(NEOFORGE_VERSIONS + "forge"), "versions");
+                yield versions.stream().filter(version -> {
+                    String id = version.id();
+                    if (id.equals("1.20.1")) {
+                        return legacy.stream().anyMatch(entry -> entry.isString() && entry.stringValue().startsWith("1.20.1-"));
+                    }
+                    if (!id.matches("\\d+\\.\\d+(?:\\.\\d+)?")) return false;
+                    String prefix = neoForgePrefix(id);
+                    return modern.stream().anyMatch(entry -> entry.isString() && entry.stringValue().startsWith(prefix));
+                }).toList();
+            }
+        };
     }
 
     private static List<JsonNode> fabricEntries(ModLoader loader, String minecraftVersion) throws IOException {

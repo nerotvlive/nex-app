@@ -144,6 +144,18 @@ Conventions:
 - `MinecraftSession` replaces OpenLauncherLib's `AuthInfos`: `MinecraftAccount.toSession()`,
   `AccountManager.getSession()`, `NEXApp.getSession()`.
 
+### Temporary Minecraft test tool
+
+Settings > Tools includes a native-app-only Minecraft test card. MinecraftTestController exposes version and loader
+lists, installation and authenticated launch operations under /api/tools/minecraft. Select the loader first; the
+game version list is filtered against loader metadata, and loader versions are loaded for the selected game version.
+Snapshots and historical Minecraft versions are hidden by default and can be enabled independently. One background operation or
+test game can run at a time; the card polls status and displays progress. Launch installs or checks the selected
+version first, then obtains a session through AccountManager.getSessionOrReauthenticate(). Advanced options apply
+to that launch only (RAM, resolution, server, JVM and game arguments, one argument per line). Shared files live
+in <app directory>/minecraft and test game directories in <app directory>/minecraft-test/<version id>.
+This is a temporary test integration, not the permanent instance or download manager.
+
 ### Security of the local API
 
 The local server binds to `127.0.0.1` only and `LocalOnlyFilter` guards every request:
