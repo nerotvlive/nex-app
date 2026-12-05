@@ -27,10 +27,11 @@ final class LaunchCommand {
      * @param natives    the directory with the extracted native libraries
      * @param gameAssets the asset directory of old versions
      * @param logging    the log4j configuration or {@code null}
+     * @param legacyTweaker the early directory helper classpath or {@code null}
      * @return the full command line
      * @throws GameInstallException if the version has no main class
      */
-    static List<String> build(MinecraftPaths paths, ResolvedVersion version, LaunchOptions options, Path java, Path natives, Path gameAssets, Path logging) throws GameInstallException {
+    static List<String> build(MinecraftPaths paths, ResolvedVersion version, LaunchOptions options, Path java, Path natives, Path gameAssets, Path logging, Path legacyTweaker) throws GameInstallException {
         String mainClass = version.mainClass();
         if (mainClass == null) throw new GameInstallException("Version " + version.id() + " has no main class");
         boolean resolution = options.width() > 0 && options.height() > 0;
@@ -46,6 +47,7 @@ final class LaunchCommand {
             if (!library.natives()) classpath.add(library.path().toString());
         }
         classpath.add(paths.versionJar(version.id()).toString());
+        if (legacyTweaker != null) classpath.add(legacyTweaker.toString());
 
         MinecraftSession session = options.session();
         Map<String, String> values = new HashMap<>();
@@ -108,6 +110,7 @@ final class LaunchCommand {
             int colon = server.lastIndexOf(':');
             command.addAll(List.of("--server", server.substring(0, colon), "--port", server.substring(colon + 1)));
         }
+        if (legacyTweaker != null) command.addAll(List.of("--tweakClass", LegacyTweaker.NAME));
         command.addAll(options.gameArguments());
         return command;
     }

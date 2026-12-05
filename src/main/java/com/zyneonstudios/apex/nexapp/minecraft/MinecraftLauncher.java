@@ -164,7 +164,8 @@ public final class MinecraftLauncher {
         Path gameAssets = prepareAssets(version, options.gameDirectory());
         Path logging = installer.loggingFile(version);
         if (logging != null && !Files.isRegularFile(logging)) logging = null;
-        List<String> command = LaunchCommand.build(paths, version, options, java, natives, gameAssets, logging);
+        Path legacyTweaker = LegacyTweaker.applies(version, options) ? LegacyTweaker.prepare(paths, version) : null;
+        List<String> command = LaunchCommand.build(paths, version, options, java, natives, gameAssets, logging, legacyTweaker);
         LOGGER.info("Launching Minecraft " + id + " for " + options.session().username());
         String token = options.session().accessToken();
         LOGGER.debug(String.join(" ", command).replace(token, "***"));

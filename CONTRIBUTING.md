@@ -144,6 +144,13 @@ Conventions:
 - `MinecraftSession` replaces OpenLauncherLib's `AuthInfos`: `MinecraftAccount.toSession()`,
   `AccountManager.getSession()`, `NEXApp.getSession()`.
 
+For vanilla pre-1.6 LaunchWrapper versions, LegacyTweaker generates a small Java 8 classpath helper using the
+Java 25 Class-File API. It extends the original VanillaTweaker and initializes the client's static game directory
+before main is invoked, rather than relying on the original late injection at the end of main. The helper is stored
+with the shared game version, and the original game and LaunchWrapper jars are unchanged. Special or modded tweakers
+are not replaced. The supplied game directory is always the actual instance directory, with no nested .minecraft
+folder and no global home directory changes.
+
 ### Temporary Minecraft test tool
 
 Settings > Tools includes a native-app-only Minecraft test card. MinecraftTestController exposes version and loader
