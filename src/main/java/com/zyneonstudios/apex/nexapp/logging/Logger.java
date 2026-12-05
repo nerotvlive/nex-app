@@ -22,7 +22,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * Every class gets its logger with {@link #get(String)} or {@link #get(Class)}:
  * <pre>{@code
  * private static final Logger LOGGER = Logger.get("Accounts");
- * LOGGER.info("Signed in as {}", name);
+ * LOGGER.debug("Signed in as {}", name);
  * LOGGER.error("Failed to save {}", file, exception);
  * }</pre>
  * {@code {}} is replaced with the arguments in order. A {@link Throwable} as last argument is logged with its stack

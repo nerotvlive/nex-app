@@ -100,7 +100,7 @@ loadScripts(document, 'script');</script>
 <p>
 Every class gets its logger with <a href="#get(java.lang.String)"><code>get(String)</code></a> or <a href="#get(java.lang.Class)"><code>get(Class)</code></a>:
 <pre><code>private static final Logger LOGGER = Logger.get("Accounts");
-LOGGER.info("Signed in as {}", name);
+LOGGER.debug("Signed in as {}", name);
 LOGGER.error("Failed to save {}", file, exception);
 </code></pre>
 <code>{}</code> is replaced with the arguments in order. A <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Throwable.html" title="class or interface in java.lang" class="external-link"><code>Throwable</code></a> as last argument is logged with its stack

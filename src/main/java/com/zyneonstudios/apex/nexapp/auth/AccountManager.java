@@ -113,7 +113,7 @@ public final class AccountManager {
                 }
                 loginState = LoginState.SUCCESS;
                 loginMessage = account.username();
-                LOGGER.info("Signed in as " + account.username());
+                LOGGER.debug("Signed in as " + account.username());
             } else {
                 Throwable cause = unwrap(error);
                 loginState = LoginState.ERROR;
