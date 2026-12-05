@@ -52,8 +52,7 @@ bin/
 cert.pfx
 .mvpom-bak.xml
 
-# AI hand-over notes and local secrets
-AI_HANDOVER.md
+# Local secrets
 *.p12
 *.jks
 *.key
