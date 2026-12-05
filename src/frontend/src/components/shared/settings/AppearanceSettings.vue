@@ -2,10 +2,10 @@
 import {computed, nextTick, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import Card from "../desktopelements/Card.vue";
-import LanguageChangerCard from "../desktopelements/LanguageChangerCard.vue";
 import Collapsable from "../desktopelements/Collapsable.vue";
 import {ANIMATION_LEVELS, FEATURED_THEMES, ROUNDING_RANGE, SCALE_RANGE, ZyneonSettings, type Theme} from "../../../assets/zyneon/scripts";
 import {openTextFile, saveTextFile, type TextFileOptions} from "../../../assets/zyneon/scripts/files.ts";
+import LanguageSwitcher from "../desktopelements/LanguageSwitcher.vue";
 
 const { t } = useI18n();
 
@@ -338,6 +338,15 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
         <div class="flex flex-col px-2 text-sm">
           <div class="flex justify-between border-b py-2">
             <p>
+              <span class="text-base">{{ t('pages.start.setup.language.title') }}</span><br>
+              <span class="opacity-50">{{ t('pages.start.setup.language.description') }}</span>
+            </p>
+            <div class="flex items-center justify-center">
+              <LanguageSwitcher/>
+            </div>
+          </div>
+          <div class="flex justify-between border-b py-2">
+            <p>
               <span class="text-base">{{ t("pages.settings.appearance.display.scale.title") }}</span><br>
               <span class="opacity-50">{{ t("pages.settings.appearance.display.scale.description") }}</span>
             </p>
@@ -389,7 +398,6 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
         </div>
       </div>
     </Card>
-    <LanguageChangerCard/>
   </div>
 </template>
 
