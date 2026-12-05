@@ -44,7 +44,6 @@ final class LaunchCommand {
         features.put("is_quick_play_multiplayer", quickPlay);
 
         Set<String> classpath = new LinkedHashSet<>();
-        if (patches != null) classpath.add(patches.overlay().toString());
         for (Library library : version.libraries(paths)) {
             if (!library.natives()) classpath.add(library.path().toString());
         }
@@ -81,6 +80,7 @@ final class LaunchCommand {
 
         List<String> command = new ArrayList<>();
         command.add(java.toString());
+        if (patches != null) command.add(patches.agentArgument());
         if (options.minMemory() > 0) command.add("-Xms" + options.minMemory() + "M");
         if (options.maxMemory() > 0) command.add("-Xmx" + options.maxMemory() + "M");
         List<String> jvm = new ArrayList<>();

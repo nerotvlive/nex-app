@@ -7,9 +7,17 @@ import java.lang.classfile.ClassFile;
 import java.lang.classfile.ClassTransform;
 import java.lang.classfile.Opcode;
 import java.lang.classfile.instruction.ConstantInstruction;
+import java.lang.classfile.instruction.InvokeInstruction;
+import java.lang.constant.ClassDesc;
+import java.lang.constant.MethodTypeDesc;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.Arrays;
 import java.util.Enumeration;
+import java.util.HexFormat;
+import java.util.Properties;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.zip.ZipEntry;
@@ -18,7 +26,7 @@ import java.util.zip.ZipOutputStream;
 
 /**
  * Own, narrowly scoped compatibility patches for old vanilla clients.
- * Modified classes are written to a temporary classpath overlay; installed Mojang artifacts remain unchanged.
+ * Modified classes are applied by the game-side NEX agent; installed Mojang artifacts and their signers remain unchanged.
  */
 final class LegacyPatches implements AutoCloseable {
 
@@ -26,18 +34,29 @@ final class LegacyPatches implements AutoCloseable {
     private static final Logger LOGGER = Logger.get("MinecraftLegacy");
 
     /** Exact legacy cosmetic URL prefixes found in the original clients. */
-    private static final List<String> SKINS = List.of("http://s3.amazonaws.com/MinecraftSkins/", "http://skins.minecraft.net/MinecraftSkins/");
+    private static final List<String> SKINS = List.of("http://s3.amazonaws.com/MinecraftSkins/", "http://skins.minecraft.net/MinecraftSkins/",
+            "http://www.minecraft.net/skin/");
 
     /** Exact legacy cape URL prefixes. */
     private static final List<String> CAPES = List.of("http://s3.amazonaws.com/MinecraftCloaks/", "http://skins.minecraft.net/MinecraftCloaks/");
 
-    /** Legacy client authentication endpoint, not the server-side verification endpoint. */
-    private static final String JOIN = "http://session.minecraft.net/game/joinserver.jsp";
+    /** Original cape endpoint used before Amazon S3. */
+    private static final String OLD_CAPE = "http://www.minecraft.net/cloak/get.jsp?user=";
+
+    /** Original line-based resource listing endpoint used before Alpha 1.1.2_01. */
+    private static final String OLD_RESOURCES = "http://www.minecraft.net/resources/";
+
+    /** Legacy client authentication endpoints, not server-side verification endpoints. */
+    private static final List<String> JOIN = List.of("http://session.minecraft.net/game/joinserver.jsp",
+            "http://www.minecraft.net/game/joinserver.jsp");
 
     /** Authlib compatibility target containing the old unsigned default profile lookup. */
     private static final String PROFILE_SERVICE = "com/mojang/authlib/minecraft/BaseMinecraftSessionService.class";
 
-    /** Temporary overlay with only changed classes. */
+    /** Java 8 compatibility agent extracted from the application resources. */
+    private final Path agent;
+
+    /** Temporary archive containing only changed classes and their expected original hashes. */
     private final Path overlay;
 
     /** Game-specific local service. */
@@ -49,11 +68,13 @@ final class LegacyPatches implements AutoCloseable {
     /**
      * Holds the resources needed for a single launch.
      *
-     * @param overlay patched classpath entries
+     * @param agent bundled compatibility agent
+     * @param overlay prepared patch archive
      * @param bridge loopback service
      * @param clientJoin whether the old join URL was replaced
      */
-    private LegacyPatches(Path overlay, LegacyGameBridge bridge, boolean clientJoin) {
+    private LegacyPatches(Path agent, Path overlay, LegacyGameBridge bridge, boolean clientJoin) {
+        this.agent = agent;
         this.overlay = overlay;
         this.bridge = bridge;
         this.clientJoin = clientJoin;
@@ -75,13 +96,15 @@ final class LegacyPatches implements AutoCloseable {
                 || !(id.matches("1\\.[0-6](?:\\.\\d+)?") || id.matches("1\\.7(?:\\.[0-7])?")
                 || "old_alpha".equals(version.type()) || "old_beta".equals(version.type()))) return null;
 
-        LegacyGameBridge bridge = new LegacyGameBridge(session);
+        LegacyGameBridge bridge = new LegacyGameBridge(session, LegacyResourceIndex.load(paths, version));
         Path overlay = null;
         boolean prepared = false;
         try {
             overlay = Files.createTempFile(paths.versionDirectory(id), "nex-legacy-", ".jar");
             boolean joined = false;
             int patched = 0;
+            Properties originals = new Properties();
+            boolean earlyProfile = id.equals("1.7.6") || id.equals("1.7.7");
             try (ZipOutputStream out = new ZipOutputStream(Files.newOutputStream(overlay));
                  ZipFile original = new ZipFile(paths.versionJar(id).toFile())) {
                 Enumeration<? extends ZipEntry> entries = original.entries();
@@ -93,30 +116,39 @@ final class LegacyPatches implements AutoCloseable {
                         data = input.readAllBytes();
                     }
                     Rewritten changed = rewrite(data, bridge.base());
-                    if (changed == null) continue;
-                    put(out, entry.getName(), changed.bytes());
-                    joined |= changed.join();
+                    byte[] replacement = changed == null ? null : changed.bytes();
+                    if (earlyProfile && "btw.class".equals(entry.getName())) {
+                        replacement = cosmeticProfileLookup(replacement == null ? data : replacement);
+                    }
+                    if (replacement == null) continue;
+                    put(out, originals, entry.getName(), data, replacement);
+                    if (changed != null) joined |= changed.join();
                     patched++;
                 }
-                if (id.equals("1.7.6") || id.equals("1.7.7")) {
+                if (earlyProfile) {
                     for (Library library : version.libraries(paths)) {
                         if (library.natives() || !library.relative().matches("com/mojang/authlib/1\\.5\\.[68]/authlib-1\\.5\\.[68]\\.jar")) continue;
                         try (ZipFile authlib = new ZipFile(library.path().toFile())) {
                             ZipEntry target = authlib.getEntry(PROFILE_SERVICE);
                             if (target == null) throw new IOException("Legacy AuthLib profile service missing");
                             try (InputStream input = authlib.getInputStream(target)) {
-                                put(out, PROFILE_SERVICE, signedProfileLookup(input.readAllBytes()));
+                                byte[] data = input.readAllBytes();
+                                put(out, originals, PROFILE_SERVICE, data, signedProfileLookup(data));
                                 patched++;
                             }
                         }
                         break;
                     }
                 }
+                out.putNextEntry(new ZipEntry("META-INF/nex-originals.properties"));
+                originals.store(out, "NEX legacy compatibility");
+                out.closeEntry();
             }
             if (patched == 0) return null;
+            Path agent = agent(paths);
             LOGGER.info("Prepared " + patched + " legacy compatibility classes for Minecraft " + id);
             prepared = true;
-            return new LegacyPatches(overlay, bridge, joined);
+            return new LegacyPatches(agent, overlay, bridge, joined);
         } finally {
             if (!prepared) {
                 bridge.close();
@@ -165,9 +197,13 @@ final class LegacyPatches implements AutoCloseable {
                 String replacement = null;
                 for (String prefix : SKINS) if (original.startsWith(prefix)) replacement = base + "skin/" + original.substring(prefix.length());
                 for (String prefix : CAPES) if (original.startsWith(prefix)) replacement = base + "cape/" + original.substring(prefix.length());
-                if (original.equals(JOIN) || original.startsWith(JOIN + "?")) {
-                    replacement = base + "join" + original.substring(JOIN.length());
-                    joined = true;
+                if (original.startsWith(OLD_CAPE)) replacement = base + "cape/" + original.substring(OLD_CAPE.length());
+                if (original.equals(OLD_RESOURCES)) replacement = base + "resources/";
+                for (String endpoint : JOIN) {
+                    if (original.equals(endpoint) || original.startsWith(endpoint + "?")) {
+                        replacement = base + "join" + original.substring(endpoint.length());
+                        joined = true;
+                    }
                 }
                 if (replacement != null) {
                     output.writeUTF(replacement);
@@ -220,20 +256,88 @@ final class LegacyPatches implements AutoCloseable {
     }
 
     /**
-     * Writes one patched class into the overlay.
+     * Makes the first texture lookup in the known 1.7.6/1.7.7 cosmetic worker complete a missing signed profile.
+     * The game's original secure lookup flag and AuthLib's verification remain intact.
      *
-     * @param out output archive
+     * @param source original client skin worker
+     * @return modified worker class
+     * @throws IOException if the expected call is absent
+     */
+    static byte[] cosmeticProfileLookup(byte[] source) throws IOException {
+        ClassFile files = ClassFile.of();
+        AtomicInteger replaced = new AtomicInteger();
+        byte[] result = files.transformClass(files.parse(source), ClassTransform.transformingMethodBodies(
+                method -> method.methodName().equalsString("run") && method.methodType().equalsString("()V"),
+                (builder, element) -> {
+                    if (replaced.get() == 0 && element instanceof InvokeInstruction instruction
+                            && instruction.owner().asInternalName().equals("com/mojang/authlib/minecraft/MinecraftSessionService")
+                            && instruction.name().equalsString("getTextures")
+                            && instruction.type().equalsString("(Lcom/mojang/authlib/GameProfile;Z)Ljava/util/Map;")) {
+                        builder.invokestatic(ClassDesc.of("com.zyneonstudios.apex.nexapp.legacy.LegacyPatchAgent"),
+                                "skinTextures", MethodTypeDesc.ofDescriptor("(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/util/Map;"));
+                        replaced.incrementAndGet();
+                    } else builder.with(element);
+                }));
+        if (replaced.get() != 1) throw new IOException("Unexpected legacy skin worker");
+        return result;
+    }
+
+    /**
+     * Extracts the bundled Java 8 agent to a shared, content-addressed path.
+     *
+     * @param paths shared Minecraft paths
+     * @return the agent JAR
+     * @throws IOException if resources cannot be read or written
+     */
+    private static Path agent(MinecraftPaths paths) throws IOException {
+        byte[] bytes;
+        try (InputStream input = LegacyPatches.class.getResourceAsStream("/legacy/nex-legacy-agent.jar")) {
+            if (input == null) throw new IOException("Bundled legacy agent is missing");
+            bytes = input.readAllBytes();
+        }
+        Path target = paths.root().resolve("legacy/nex-legacy-agent-" + hash(bytes) + ".jar");
+        if (!Files.isRegularFile(target) || !Arrays.equals(Files.readAllBytes(target), bytes)) {
+            Files.createDirectories(target.getParent());
+            Files.write(target, bytes);
+        }
+        return target;
+    }
+
+    /**
+     * Writes one patch and records the expected original class hash.
+     *
+     * @param out archive
+     * @param originals expected class hashes
      * @param name class entry name
-     * @param data class bytes
+     * @param original original class bytes
+     * @param data changed class bytes
      * @throws IOException if writing fails
      */
-    private static void put(ZipOutputStream out, String name, byte[] data) throws IOException {
+    private static void put(ZipOutputStream out, Properties originals, String name, byte[] original, byte[] data) throws IOException {
         out.putNextEntry(new ZipEntry(name));
         out.write(data);
         out.closeEntry();
+        originals.setProperty(name.substring(0, name.length() - 6), hash(original));
     }
 
-    /** @return the highest-priority classpath entry for these fixes */
+    /**
+     * @param bytes content bytes
+     * @return SHA-256 in hexadecimal
+     */
+    private static String hash(byte[] bytes) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** @return the JVM argument for applying the compatibility patches to verified original classes */
+    String agentArgument() {
+        return "-javaagent:" + agent + "=" + overlay;
+    }
+
+    /** @return the prepared patch archive */
     Path overlay() {
         return overlay;
     }

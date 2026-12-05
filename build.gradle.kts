@@ -139,6 +139,22 @@ tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
 }
 
+val compileLegacyAgent = tasks.register<JavaCompile>("compileLegacyAgent") {
+    source = fileTree("src/legacy/java") { include("**/*.java") }
+    classpath = files()
+    destinationDirectory.set(layout.buildDirectory.dir("classes/legacyAgent"))
+    javaCompiler.set(javaToolchains.compilerFor { languageVersion.set(JavaLanguageVersion.of(25)) })
+    options.release.set(8)
+}
+
+val legacyAgentJar = tasks.register<Jar>("legacyAgentJar") {
+    dependsOn(compileLegacyAgent)
+    archiveFileName.set("nex-legacy-agent.jar")
+    destinationDirectory.set(layout.buildDirectory.dir("generated/legacy"))
+    from(compileLegacyAgent.flatMap { it.destinationDirectory })
+    manifest.attributes("Premain-Class" to "com.zyneonstudios.apex.nexapp.legacy.LegacyPatchAgent")
+}
+
 tasks.jar {
     enabled = false
 }
@@ -150,7 +166,8 @@ tasks.bootJar {
 }
 
 tasks.processResources {
-    dependsOn(buildFrontend)
+    dependsOn(buildFrontend, legacyAgentJar)
+    into("legacy") { from(legacyAgentJar.flatMap { it.archiveFile }) }
     into("static") { from(frontendDir.resolve("dist")) }
     val tokens = mapOf(
         "project.version" to appVersion,

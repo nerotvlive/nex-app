@@ -15,6 +15,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.security.MessageDigest;
 import java.time.Duration;
 import java.util.*;
@@ -57,6 +58,9 @@ final class LegacyGameBridge implements AutoCloseable {
     /** Whether the service has already been stopped. */
     private final AtomicBoolean closed = new AtomicBoolean();
 
+    /** Installed audio assets exposed by the original resource listing protocol. */
+    private final LegacyResourceIndex resources;
+
     /** Cached public textures for this game. */
     private final Map<String, CachedTextures> cache = new ConcurrentHashMap<>();
 
@@ -76,7 +80,19 @@ final class LegacyGameBridge implements AutoCloseable {
      * @throws IOException if the local listener cannot be opened
      */
     LegacyGameBridge(MinecraftSession session) throws IOException {
+        this(session, LegacyResourceIndex.EMPTY);
+    }
+
+    /**
+     * Starts the isolated service with an optional old resource index.
+     *
+     * @param session the actual Minecraft session
+     * @param resources installed official audio assets
+     * @throws IOException if the local listener cannot be opened
+     */
+    LegacyGameBridge(MinecraftSession session, LegacyResourceIndex resources) throws IOException {
         this.session = session;
+        this.resources = resources;
         opaqueSession = "token:" + UUID.randomUUID().toString().replace("-", "") + ":" + session.uuid();
         server = HttpServer.create(new InetSocketAddress(InetAddress.ofLiteral("127.0.0.1"), 0), 8);
         server.setExecutor(executor);
@@ -116,14 +132,32 @@ final class LegacyGameBridge implements AutoCloseable {
                 send(exchange, 200, "text/plain", (joined ? "OK" : "Bad login").getBytes(StandardCharsets.US_ASCII));
                 return;
             }
-            if (!path.matches("(skin|cape)/[A-Za-z0-9_]{1,16}\\.png") || exchange.getRequestURI().getRawQuery() != null) {
+            if (path.startsWith("resources/") && exchange.getRequestURI().getRawQuery() == null) {
+                if ("resources/".equals(path)) {
+                    send(exchange, 200, "text/plain; charset=US-ASCII", resources.listing());
+                } else {
+                    LegacyResourceIndex.Resource resource = resources.resource(path.substring("resources/".length()));
+                    if (resource == null) {
+                        send(exchange, 404, "text/plain", new byte[0]);
+                    } else {
+                        exchange.getResponseHeaders().set("Content-Type", path.endsWith(".ogg") ? "audio/ogg" : "application/octet-stream");
+                        exchange.getResponseHeaders().set("Cache-Control", "no-store");
+                        exchange.sendResponseHeaders(200, resource.size());
+                        Files.copy(resource.file(), exchange.getResponseBody());
+                    }
+                }
+                return;
+            }
+            boolean skin = path.matches("skin/[A-Za-z0-9_]{1,16}\\.png");
+            boolean cape = path.matches("cape/[A-Za-z0-9_]{1,16}(?:\\.png)?");
+            if ((!skin && !cape) || exchange.getRequestURI().getRawQuery() != null) {
                 send(exchange, 404, "text/plain", new byte[0]);
                 return;
             }
-            int slash = path.indexOf('/');
-            String name = path.substring(slash + 1, path.length() - 4);
+            String name = path.substring(path.indexOf('/') + 1);
+            if (name.endsWith(".png")) name = name.substring(0, name.length() - 4);
             CachedTextures textures = textures(name);
-            byte[] png = path.startsWith("skin/") ? textures.skin() : textures.cape();
+            byte[] png = skin ? textures.skin() : textures.cape();
             send(exchange, png == null ? 404 : 200, "image/png", png == null ? new byte[0] : png);
         }
     }

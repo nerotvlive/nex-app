@@ -154,21 +154,31 @@ folder and no global home directory changes.
 ### Legacy compatibility patches
 
 LegacyPatches applies narrowly scoped NEX-owned fixes at launch for vanilla releases up to 1.7.7 and historical
-alpha/beta clients. It creates a temporary classpath overlay containing only changed classes and never modifies the
-original client or library jars. Modern versions and inherited modded profiles are not modified.
+alpha/beta clients. It creates a temporary patch archive and launches the bundled Java 8 LegacyPatchAgent from
+src/legacy/java. The agent applies matching class bytes during normal JVM class definition, preserving the original
+JAR signature checks and class protection domains. Modified classes are not added separately to the classpath,
+which would cause signer conflicts in signed clients such as 1.7.6. Modern and inherited modded profiles are unchanged.
+Gradle compiles and bundles the agent through legacyAgentJar and processResources.
 
 - LegacyGameBridge is a per-game loopback HTTP service with a random capability path, no CORS and no external
   proxy. It resolves public skins and capes through official Mojang HTTPS endpoints. LegacySkinPng crops ordinary
   non-interlaced 64x64 PNG skins to 64x32 without AWT; classic skins remain unchanged. Modern body overlays and slim
-  model conversion are not yet implemented.
-- The known obsolete client joinserver.jsp URL is replaced with a local request using an opaque per-game session
+  model conversion are not yet implemented. The original www.minecraft.net skin and cape endpoints used before
+  Beta 1.2_02 are also supported.
+- LegacyResourceIndex exposes the already installed, content-addressed audio assets using the line-based
+  name,size,timestamp resource listing expected by clients before Alpha 1.1.2_01. It serves only allowlisted
+  OGG and MUS files from the selected official asset index; no arbitrary filesystem paths or external resource
+  proxy are used. Clients without historical audio support are not given new features.
+- The known obsolete client joinserver.jsp URLs are replaced with a local request using an opaque per-game session
   placeholder instead of the real access token. The bridge verifies the local request and submits the actual account
   session to the official Mojang HTTPS join endpoint; only HTTP 204 counts as success. It never fakes a successful
   login or alters server-side online-mode verification. Legacy servers must independently support modern session
   verification; authenticated gameplay on those servers still needs runtime testing.
 - For vanilla 1.7.6 and 1.7.7, the original AuthLib's deprecated one-argument profile lookup requests signed
-  properties instead of unsigned ones. All original signature and identity checks remain enabled.
-- The bridge and temporary overlay are released when the game exits. Legacy games use the exact supplied instance
+  properties instead of unsigned ones. The client skin worker also fills missing signed profile properties before its
+  first secure texture lookup (1.7.7 throws before reaching its old fallback otherwise). All original signature and
+  identity checks remain enabled.
+- The bridge and temporary patch archive are released when the game exits. Legacy games use the exact supplied instance
   directory. The app must remain running for the local compatibility service to work.
 
 ### Temporary Minecraft test tool
