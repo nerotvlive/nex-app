@@ -2,6 +2,7 @@ com.zyneonstudios.apex.nexapp
 com.zyneonstudios.apex.nexapp.app
 com.zyneonstudios.apex.nexapp.app.instance
 com.zyneonstudios.apex.nexapp.auth
+com.zyneonstudios.apex.nexapp.connect
 com.zyneonstudios.apex.nexapp.data
 com.zyneonstudios.apex.nexapp.events
 com.zyneonstudios.apex.nexapp.events.module

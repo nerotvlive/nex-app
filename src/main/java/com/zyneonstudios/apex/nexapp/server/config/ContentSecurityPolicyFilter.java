@@ -21,8 +21,10 @@ import java.util.concurrent.CopyOnWriteArraySet;
 /**
  * Sends a strict Content Security Policy with every response of the local server: scripts only from the bundled app,
  * no inline scripts and no {@code eval}, images only from the app, {@code data:} and {@code blob:} URLs and the hosts
- * added with {@link #addImageSource(String)}, network requests only to the app and {@link #CONNECT_SOURCES}. Inline
- * styles stay allowed, the frontend sets styles on elements and the loading spinner in {@code index.html} is inline.
+ * added with {@link #addImageSource(String)}, network requests only to the app and {@link #CONNECT_SOURCES}. Styles
+ * only come from the bundled stylesheets: no {@code <style>} elements and no {@code style} attributes in HTML. Styles
+ * that Vue sets through {@code :style} use the CSSOM and are not affected. Pages may not be framed
+ * ({@code frame-ancestors 'none'}) and have no base URL ({@code base-uri 'none'}).
  */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 1)
@@ -57,7 +59,7 @@ public class ContentSecurityPolicyFilter extends OncePerRequestFilter {
         images.addAll(extraImageSources);
         return "default-src 'self'; "
                 + "script-src 'self'; "
-                + "style-src 'self' 'unsafe-inline'; "
+                + "style-src 'self'; "
                 + "img-src " + String.join(" ", images) + "; "
                 + "font-src 'self' data:; "
                 + "connect-src " + String.join(" ", CONNECT_SOURCES) + "; "

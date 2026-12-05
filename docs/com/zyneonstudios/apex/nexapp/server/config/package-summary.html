@@ -64,8 +64,8 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="package-signature">package <span class="element-name">com.zyneonstudios.apex.nexapp.server.config</span></div>
 <section class="package-description" id="package-description">
-<div class="block">Configuration of the local server: frontend delivery, the local only filter and the CORS access of the official
-web version.</div>
+<div class="block">Configuration of the local server: frontend delivery, the local only filter with the secret of this launch and the
+Content Security Policy.</div>
 </section>
 </div>
 <section class="summary">
@@ -76,19 +76,23 @@ web version.</div>
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Class</div>
 <div class="table-header col-last">Description</div>
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="ApiSecret.html" title="class in com.zyneonstudios.apex.nexapp.server.config">ApiSecret</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">The secret of this launch for the local API.</div>
+</div>
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="ContentSecurityPolicyFilter.html" title="class in com.zyneonstudios.apex.nexapp.server.config">ContentSecurityPolicyFilter</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="block">Sends a strict Content Security Policy with every response of the local server: scripts only from the bundled app,
+no inline scripts and no <code>eval</code>, images only from the app, <code>data:</code> and <code>blob:</code> URLs and the hosts
+added with <a href="ContentSecurityPolicyFilter.html#addImageSource(java.lang.String)"><code>ContentSecurityPolicyFilter.addImageSource(String)</code></a>, network requests only to the app and <a href="ContentSecurityPolicyFilter.html#CONNECT_SOURCES"><code>ContentSecurityPolicyFilter.CONNECT_SOURCES</code></a>.</div>
+</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="LocalOnlyFilter.html" title="class in com.zyneonstudios.apex.nexapp.server.config">LocalOnlyFilter</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">Answers every request with 403 that doesn't come from this computer or doesn't address it by
-<code>localhost</code>, <code>127.0.0.1</code> or <code>[::1]</code>.</div>
+<div class="block">Guards the local server, which only binds to <code>127.0.0.1</code>.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="SpaWebMvcConfig.html" title="class in com.zyneonstudios.apex.nexapp.server.config">SpaWebMvcConfig</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">Serves the bundled frontend.</div>
-</div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="WebOriginFilter.html" title="class in com.zyneonstudios.apex.nexapp.server.config">WebOriginFilter</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">Lets the official web version of NEX App use the local API (CORS), and the frontend the app was started with
-(<code>-u</code>).</div>
 </div>
 </div>
 </div>

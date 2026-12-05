@@ -67,6 +67,14 @@ without them the app still builds, the features are just disabled:
 | `nexapp.discord.appid`      | Discord Rich Presence                         |
 | `nexapp.discord.appdevid`   | Discord Rich Presence in development mode     |
 | `curseforge.token`          | CurseForge API                                |
+| `nexapp.apexconnect.domain` | Apex Connect server (`https://<domain>`), off without it |
+
+Apex Connect is optional for building. The real client (`src/apexconnect/java`) is only compiled when the protocol
+package `com.zyneonstudios.apex:apex-connect-protocol` is reachable: either put `ApexConnectUsername` (your GitHub
+name) and `ApexConnectPassword` (a token with `read:packages`, GitHub Packages needs one even for public packages) into
+`~/.gradle/gradle.properties`, or set `nexapp.apexconnect.mavenLocal=true` after
+`./gradlew :protocol:publishToMavenLocal` in the Apex Connect repository. Otherwise the no-op client in
+`src/apexstub/java` is used and Apex Connect is simply off.
 
 ### Command line options
 
@@ -78,6 +86,7 @@ without them the app still builds, the features are just disabled:
 | `-nF`, `--nativeFrame`    | Use the window frame of the operating system instead of the own title bar          |
 | `-se`, `--skineditor`     | Open the skin editor instead of the main window                                    |
 | `-uM`, `--updateMeta <url>` | Use another update metadata URL                                                  |
+| `--apex-url <url>`        | Use another Apex Connect server for development (`http` only for `localhost`)      |
 | skin files (`.png`, `.nexskin`) | Open them in the skin editor                                                 |
 
 ## Backend
@@ -90,6 +99,7 @@ All code lives in `com.zyneonstudios.apex.nexapp`:
 | `app`                    | `NEXApp`, the running application: setup, data, accounts, notifications                   |
 | `auth`                   | Microsoft sign in, accounts and the secret stores of the operating systems (FFM)          |
 | `window`                 | Windows (`WebviewWindow`), their bindings and the skin editor bridge                      |
+| `connect`                | Apex Connect client (`src/apexconnect/java`, no-op stub in `src/apexstub/java`)           |
 | `server.controller`      | REST endpoints under `/api`                                                               |
 | `server.config`          | Frontend delivery, the local only filter, the API secret and the Content Security Policy   |
 | `logging`                | The own `Logger`, also used for frontend logs                                              |
@@ -118,9 +128,11 @@ The local server binds to `127.0.0.1` only and `LocalOnlyFilter` guards every re
 - An `Origin` header, if sent, has to be the app's own origin (or the Vite dev server with `-v`).
 - The server sends no CORS headers at all. Endpoints that change something are `POST` requests, never `GET`.
 
-`ContentSecurityPolicyFilter` sends a strict Content Security Policy: scripts only from the bundled app (no inline
-scripts, no `eval`), images only from the app, `data:` and `blob:` (more hosts only through `addImageSource`), and
-network requests only to the app and the hosts in `CONNECT_SOURCES`. A new external host has to be added there.
+`ContentSecurityPolicyFilter` sends a strict Content Security Policy: scripts and styles only from the bundled app (no
+inline scripts or `<style>` elements, no `style` attributes in HTML strings, no `eval`; `:style` bindings are fine),
+images only from the app, `data:` and `blob:` (more hosts only through `addImageSource`, for example the Apex
+Connect server), and network requests only to the app and the hosts in `CONNECT_SOURCES`. A new external host has to
+be added there.
 Never render content from other users or websites with `v-html`.
 
 Bindings can be called by any script in the window, so they never trust paths or links from the frontend:
@@ -199,6 +211,17 @@ To add a window function:
 
 1. Add the method to `WindowPeer` and implement it in `NativeWindowPeer`.
 2. If the frontend calls it, register a binding in `WebviewWindow`.
+
+### Apex Connect
+
+The friends and chat system runs on its own server (repository `zyneonapex/connect`, see its
+`docs/NEX_INTEGRATION.md`). The backend is the only client: `connect.ApexConnectService` signs the active Minecraft
+account in (challenge, Mojang join, verify), keeps the WebSocket open, reconnects with backoff and follows account
+switches. Access tokens only live in memory, refresh tokens in the system secret store under `apex-connect-<uuid>`
+(only in memory if there is no real secret store); refreshes are serialized per account. The frontend never sees a
+token, it reads the state with the binding `apexConnectStatus()` and gets changes as
+`window.nexApexConnectChanged(state)` (`useApexConnect()` in `scripts/apexConnect.ts`). Without a configured server
+Apex Connect is off, and a server that can't be reached never blocks the app.
 
 ### Skin library
 

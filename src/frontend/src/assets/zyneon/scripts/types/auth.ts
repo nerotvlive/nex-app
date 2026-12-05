@@ -1,6 +1,6 @@
 import {ref} from "vue";
 import {getLogger} from "../logger.ts";
-import {apiFetch} from "../api.ts";
+import {apiFetch, hasBackend} from "../api.ts";
 
 /** A Microsoft account known to the backend. `loginRequired` is set when its session expired. */
 export interface AccountInfo {
@@ -142,6 +142,7 @@ window.nexAuthChanged = () => {
 
 async function fetchAuthenticationStatus(): Promise<AuthenticationStatus> {
   let authenticationStatus_: AuthenticationStatus = dummyAuthenticationStatus;
+  if (!hasBackend()) return authenticationStatus_;
   try {
     const response = await apiFetch('/api/auth');
     if (!response.ok) throw new Error('Could not get authentication status');

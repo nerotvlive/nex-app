@@ -32,6 +32,11 @@ val curseforgeToken = providers.gradleProperty("curseforge.token").orElse("UNSET
 val discordAppId = providers.gradleProperty("nexapp.discord.appid").orElse("UNSET").get()
 val discordAppDevId = providers.gradleProperty("nexapp.discord.appdevid").orElse("UNSET").get()
 val microsoftClientId = providers.gradleProperty("nexapp.microsoft.clientid").orElse("UNSET").get()
+val apexConnectDomain = providers.gradleProperty("nexapp.apexconnect.domain").orElse("UNSET").get()
+val apexConnectPackages = providers.gradleProperty("ApexConnectUsername").isPresent && providers.gradleProperty("ApexConnectPassword").isPresent
+val apexConnectLocal = providers.gradleProperty("nexapp.apexconnect.mavenLocal").map { it.toBoolean() }.orElse(false).get()
+// Without access to the protocol package the build uses the no-op client in src/apexstub, so nobody needs GitHub credentials
+val apexConnectBuild = apexConnectPackages || apexConnectLocal
 val installerUUID = providers.gradleProperty("nexapp.installer.neo").orElse(UUID.randomUUID().toString()).get()
 val apexName = "Reditus Magnificus"
 val apexType = "alpha"
@@ -102,11 +107,24 @@ repositories {
     mavenCentral()
     maven("https://maven.zyneonstudios.com/snapshots") { name = "zyneonapex-snapshots" }
     maven("https://maven.zyneonstudios.com/releases") { name = "zyneonapex-releases" }
+    if (apexConnectBuild) exclusiveContent {
+        val apexConnectRepositories = mutableListOf<ArtifactRepository>()
+        if (apexConnectLocal) apexConnectRepositories += mavenLocal()
+        if (apexConnectPackages) {
+            apexConnectRepositories += maven("https://maven.pkg.github.com/zyneonapex/connect") {
+                name = "ApexConnect"
+                credentials(PasswordCredentials::class)
+            }
+        }
+        forRepositories(*apexConnectRepositories.toTypedArray())
+        filter { includeModule("com.zyneonstudios.apex", "apex-connect-protocol") }
+    }
 }
 
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("com.zyneonstudios.apex:jauri-webview:0.34")
+    if (apexConnectBuild) implementation("com.zyneonstudios.apex:apex-connect-protocol:0.1.0")
     implementation("org.xerial:sqlite-jdbc:3.53.4.0")
 
     implementation("fr.flowarg:flowupdater:1.9.4")
@@ -114,6 +132,12 @@ dependencies {
     implementation("fr.flowarg:azuljavadownloader:1.0.2")
 
     jsign("net.jsign:jsign:7.5")
+}
+
+sourceSets {
+    main {
+        java.srcDir(if (apexConnectBuild) "src/apexconnect/java" else "src/apexstub/java")
+    }
 }
 
 tasks.withType<JavaCompile>().configureEach {
@@ -141,7 +165,8 @@ tasks.processResources {
         "curseforge.token" to curseforgeToken,
         "discord.app.id" to discordAppId,
         "discord.app.dev.id" to discordAppDevId,
-        "microsoft.client.id" to microsoftClientId
+        "microsoft.client.id" to microsoftClientId,
+        "apexconnect.domain" to apexConnectDomain
     )
     inputs.properties(tokens)
     filesMatching("**/bootstrap.properties") {

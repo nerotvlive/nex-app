@@ -54,14 +54,8 @@ loadScripts(document, 'script');</script>
 <div class="toc-header">Contents&nbsp;<input type="text" class="filter-input" disabled placeholder="Filter contents (type .)" aria-label="Filter table of contents" autocomplete="off" spellcheck="false"><input type="reset" class="reset-filter" disabled tabindex="-1" value="Reset"></div>
 <ol class="toc-list" tabindex="-1">
 <li><a href="#" tabindex="0">Description</a></li>
-<li><a href="#field-summary" tabindex="0">Field Summary</a></li>
 <li><a href="#constructor-summary" tabindex="0">Constructor Summary</a></li>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
-<li><a href="#field-detail" tabindex="0">Field Details</a>
-<ol class="toc-list">
-<li><a href="#CSRF_HEADER" tabindex="0">CSRF_HEADER</a></li>
-</ol>
-</li>
 <li><a href="#constructor-detail" tabindex="0">Constructor Details</a>
 <ol class="toc-list">
 <li><a href="#%3Cinit%3E()" tabindex="0">AuthenticationController()</a></li>
@@ -76,9 +70,9 @@ loadScripts(document, 'script');</script>
 <li><a href="#getByUuidList()" tabindex="0">getByUuidList()</a></li>
 <li><a href="#getByNameList()" tabindex="0">getByNameList()</a></li>
 <li><a href="#getLogin()" tabindex="0">getLogin()</a></li>
-<li><a href="#login(java.lang.String)" tabindex="0">login(String)</a></li>
-<li><a href="#logout(java.lang.String,java.lang.String)" tabindex="0">logout(String, String)</a></li>
-<li><a href="#switchAccount(java.lang.String,java.lang.String)" tabindex="0">switchAccount(String, String)</a></li>
+<li><a href="#login()" tabindex="0">login()</a></li>
+<li><a href="#logout(java.lang.String)" tabindex="0">logout(String)</a></li>
+<li><a href="#switchAccount(java.lang.String)" tabindex="0">switchAccount(String)</a></li>
 </ol>
 </li>
 </ol>
@@ -101,31 +95,12 @@ loadScripts(document, 'script');</script>
 <div class="block">REST access to the <a href="../../auth/AccountManager.html" title="class in com.zyneonstudios.apex.nexapp.auth"><code>AccountManager</code></a>: the signed in accounts, the active account and signing in, out and
 switching.
 <p>
-Requests that change something have to be <code>POST</code> requests with the header <a href="#CSRF_HEADER">"X-NEX-App"</a>. Browsers
-only send that header after a CORS preflight, which this server only allows for the official web version (see
-<a href="../config/WebOriginFilter.html" title="class in com.zyneonstudios.apex.nexapp.server.config"><code>WebOriginFilter</code></a>), so other websites can't sign the user out or
-open the sign in window.</div>
+Requests that change something are <code>POST</code> requests. Like every API request they need the secret of this
+launch, see <a href="../config/LocalOnlyFilter.html" title="class in com.zyneonstudios.apex.nexapp.server.config"><code>LocalOnlyFilter</code></a>.</div>
 </div>
 </section>
 <section class="summary">
 <ul class="summary-list">
-<!-- =========== FIELD SUMMARY =========== -->
-<li>
-<section class="field-summary" id="field-summary">
-<h2>Field Summary</h2>
-<div class="caption"><span>Fields</span></div>
-<div class="summary-table three-column-summary">
-<div class="table-header col-first">Modifier and Type</div>
-<div class="table-header col-second">Field</div>
-<div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color"><code><a href="#CSRF_HEADER" class="member-name-link">CSRF_HEADER</a></code></div>
-<div class="col-last even-row-color">
-<div class="block">Header every changing request has to send.</div>
-</div>
-</div>
-</section>
-</li>
 <!-- ======== CONSTRUCTOR SUMMARY ======== -->
 <li>
 <section class="constructor-summary" id="constructor-summary">
@@ -174,19 +149,17 @@ open the sign in window.</div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getUuidList()" class="member-name-link">getUuidList</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>org.springframework.http.ResponseEntity<wbr>&lt;tools.jackson.databind.node.ObjectNode&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#login(java.lang.String)" class="member-name-link">login</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;csrf)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#login()" class="member-name-link">login</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Opens the Microsoft sign in window.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>org.springframework.http.ResponseEntity<wbr>&lt;tools.jackson.databind.node.ObjectNode&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#logout(java.lang.String,java.lang.String)" class="member-name-link">logout</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;csrf,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;uuid)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#logout(java.lang.String)" class="member-name-link">logout</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;uuid)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Signs an account out.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>org.springframework.http.ResponseEntity<wbr>&lt;tools.jackson.databind.node.ObjectNode&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#switchAccount(java.lang.String,java.lang.String)" class="member-name-link">switchAccount</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;csrf,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;uuid)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#switchAccount(java.lang.String)" class="member-name-link">switchAccount</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;uuid)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Makes another account the active one.</div>
 </div>
@@ -202,31 +175,6 @@ open the sign in window.</div>
 </section>
 <section class="details">
 <ul class="details-list">
-<!-- ============ FIELD DETAIL =========== -->
-<li>
-<section class="field-details" id="field-detail">
-<h2>Field Details</h2>
-<ul class="member-list">
-<li>
-<section class="detail" id="CSRF_HEADER">
-<h3>CSRF_HEADER</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">CSRF_HEADER</span></div>
-<div class="block">Header every changing request has to send.</div>
-<dl class="notes">
-<dt>See Also:</dt>
-<dd>
-<ul class="tag-list">
-<li><a href="../../../../../../constant-values.html#com.zyneonstudios.apex.nexapp.server.controller.AuthenticationController.CSRF_HEADER">Constant Field Values</a></li>
-</ul>
-</dd>
-</dl>
-</div>
-</section>
-</li>
-</ul>
-</section>
-</li>
 <!-- ========= CONSTRUCTOR DETAIL ======== -->
 <li>
 <section class="constructor-details" id="constructor-detail">
@@ -343,16 +291,13 @@ holds the signed in name or the error</dd>
 </section>
 </li>
 <li>
-<section class="detail" id="login(java.lang.String)">
+<section class="detail" id="login()">
 <h3>login</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="annotations">@PostMapping({"/login","/login/"})
-</span><span class="modifiers">public</span>&nbsp;<span class="return-type">org.springframework.http.ResponseEntity&lt;tools.jackson.databind.node.ObjectNode&gt;</span>&nbsp;<span class="element-name">login</span><wbr><span class="parameters">(@RequestHeader(value="X-NEX-App",required=false)
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;csrf)</span></div>
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">org.springframework.http.ResponseEntity&lt;tools.jackson.databind.node.ObjectNode&gt;</span>&nbsp;<span class="element-name">login</span>()</div>
 <div class="block">Opens the Microsoft sign in window. Returns immediately, poll <code>GET /api/auth/login</code> for the result.</div>
 <dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>csrf</code> - the <a href="#CSRF_HEADER">"X-NEX-App"</a> header</dd>
 <dt>Returns:</dt>
 <dd>the sign in state</dd>
 </dl>
@@ -360,18 +305,15 @@ holds the signed in name or the error</dd>
 </section>
 </li>
 <li>
-<section class="detail" id="logout(java.lang.String,java.lang.String)">
+<section class="detail" id="logout(java.lang.String)">
 <h3>logout</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="annotations">@PostMapping({"/logout","/logout/"})
-</span><span class="modifiers">public</span>&nbsp;<span class="return-type">org.springframework.http.ResponseEntity&lt;tools.jackson.databind.node.ObjectNode&gt;</span>&nbsp;<span class="element-name">logout</span><wbr><span class="parameters">(@RequestHeader(value="X-NEX-App",required=false)
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;csrf,
- @RequestParam(required=false)
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">org.springframework.http.ResponseEntity&lt;tools.jackson.databind.node.ObjectNode&gt;</span>&nbsp;<span class="element-name">logout</span><wbr><span class="parameters">(@RequestParam(required=false)
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;uuid)</span></div>
 <div class="block">Signs an account out.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>csrf</code> - the <a href="#CSRF_HEADER">"X-NEX-App"</a> header</dd>
 <dd><code>uuid</code> - the profile id, the active account if omitted</dd>
 <dt>Returns:</dt>
 <dd>the new authentication status</dd>
@@ -380,18 +322,15 @@ holds the signed in name or the error</dd>
 </section>
 </li>
 <li>
-<section class="detail" id="switchAccount(java.lang.String,java.lang.String)">
+<section class="detail" id="switchAccount(java.lang.String)">
 <h3>switchAccount</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="annotations">@PostMapping({"/switch","/switch/"})
-</span><span class="modifiers">public</span>&nbsp;<span class="return-type">org.springframework.http.ResponseEntity&lt;tools.jackson.databind.node.ObjectNode&gt;</span>&nbsp;<span class="element-name">switchAccount</span><wbr><span class="parameters">(@RequestHeader(value="X-NEX-App",required=false)
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;csrf,
- @RequestParam
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">org.springframework.http.ResponseEntity&lt;tools.jackson.databind.node.ObjectNode&gt;</span>&nbsp;<span class="element-name">switchAccount</span><wbr><span class="parameters">(@RequestParam
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;uuid)</span></div>
 <div class="block">Makes another account the active one.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>csrf</code> - the <a href="#CSRF_HEADER">"X-NEX-App"</a> header</dd>
 <dd><code>uuid</code> - the profile id</dd>
 <dt>Returns:</dt>
 <dd>the new authentication status</dd>

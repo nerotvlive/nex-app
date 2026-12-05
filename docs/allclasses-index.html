@@ -68,26 +68,46 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab3">
 <div class="block">State of the last sign in started with <a href="com/zyneonstudios/apex/nexapp/auth/AccountManager.html#login()"><code>AccountManager.login()</code></a>.</div>
 </div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/connect/ApexBindings.html" title="class in com.zyneonstudios.apex.nexapp.connect">ApexBindings</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The Apex Connect bindings of a window: <code>apexConnectStatus()</code> answers with the state of
+<a href="com/zyneonstudios/apex/nexapp/connect/ApexConnectService.html#snapshot()"><code>ApexConnectService.snapshot()</code></a>, and every change is pushed to all windows as
+<code>window.nexApexConnectChanged(state)</code>.</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/connect/ApexConnectService.html" title="class in com.zyneonstudios.apex.nexapp.connect">ApexConnectService</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">No-op replacement of the Apex Connect client for builds without the protocol package.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/server/controller/ApiController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">ApiController</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Root of the local NEX App API.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/modules/AppModule.html" title="class in com.zyneonstudios.apex.nexapp.modules">AppModule</a></div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/server/config/ApiSecret.html" title="class in com.zyneonstudios.apex.nexapp.server.config">ApiSecret</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The secret of this launch for the local API.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/modules/AppModule.html" title="class in com.zyneonstudios.apex.nexapp.modules">AppModule</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">The <code>NexusModule</code> class is an abstract base class for all modules within the NEX App.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/events/AppSetupEvent.html" title="class in com.zyneonstudios.apex.nexapp.events">AppSetupEvent</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/events/AppSetupEvent.html" title="class in com.zyneonstudios.apex.nexapp.events">AppSetupEvent</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Runs once while NEX App starts, in the background parallel to the window, see <a href="com/zyneonstudios/apex/nexapp/app/NEXApp.html#addSetupEvent(com.zyneonstudios.apex.nexapp.events.AppSetupEvent)"><code>NEXApp.addSetupEvent(AppSetupEvent)</code></a>.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/server/controller/AuthenticationController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">AuthenticationController</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/server/controller/AuthenticationController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">AuthenticationController</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">REST access to the <a href="com/zyneonstudios/apex/nexapp/auth/AccountManager.html" title="class in com.zyneonstudios.apex.nexapp.auth"><code>AccountManager</code></a>: the signed in accounts, the active account and signing in, out and
 switching.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab5"><a href="com/zyneonstudios/apex/nexapp/auth/AuthenticationException.html" title="class in com.zyneonstudios.apex.nexapp.auth">AuthenticationException</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab5">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab5"><a href="com/zyneonstudios/apex/nexapp/auth/AuthenticationException.html" title="class in com.zyneonstudios.apex.nexapp.auth">AuthenticationException</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab5">
 <div class="block">Thrown when signing in or refreshing a Microsoft account fails.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/server/config/ContentSecurityPolicyFilter.html" title="class in com.zyneonstudios.apex.nexapp.server.config">ContentSecurityPolicyFilter</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Sends a strict Content Security Policy with every response of the local server: scripts only from the bundled app,
+no inline scripts and no <code>eval</code>, images only from the app, <code>data:</code> and <code>blob:</code> URLs and the hosts
+added with <a href="com/zyneonstudios/apex/nexapp/server/config/ContentSecurityPolicyFilter.html#addImageSource(java.lang.String)"><code>ContentSecurityPolicyFilter.addImageSource(String)</code></a>, network requests only to the app and <a href="com/zyneonstudios/apex/nexapp/server/config/ContentSecurityPolicyFilter.html#CONNECT_SOURCES"><code>ContentSecurityPolicyFilter.CONNECT_SOURCES</code></a>.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/auth/CredentialStore.html" title="class in com.zyneonstudios.apex.nexapp.auth">CredentialStore</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
@@ -171,8 +191,7 @@ switching.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/server/config/LocalOnlyFilter.html" title="class in com.zyneonstudios.apex.nexapp.server.config">LocalOnlyFilter</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Answers every request with 403 that doesn't come from this computer or doesn't address it by
-<code>localhost</code>, <code>127.0.0.1</code> or <code>[::1]</code>.</div>
+<div class="block">Guards the local server, which only binds to <code>127.0.0.1</code>.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/local/LocalZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">LocalZyndex</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
@@ -306,19 +325,9 @@ operating system.</div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab3">
 <div class="block">How the running NEX App was installed.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/server/config/WebOriginFilter.html" title="class in com.zyneonstudios.apex.nexapp.server.config">WebOriginFilter</a></div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html" title="class in com.zyneonstudios.apex.nexapp.window">WebviewWindow</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Lets the official web version of NEX App use the local API (CORS), and the frontend the app was started with
-(<code>-u</code>).</div>
-</div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html" title="class in com.zyneonstudios.apex.nexapp.window">WebviewWindow</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">A NEX App window showing the frontend, either in a native webview or in a browser tab connected to the local server.</div>
-</div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/server/controller/WindowController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">WindowController</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Connects browser tabs to the app as remote windows, so a browser showing the frontend while the app runs (the
-development server or the official web version connected to the app) behaves like a window of the app.</div>
+<div class="block">A NEX App window showing the frontend in a native webview.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab1">&nbsp;</div>
