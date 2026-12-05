@@ -17,7 +17,7 @@ The backend starts a small local HTTP server (default `http://localhost:8274`), 
 opens native webview windows that show the frontend. The frontend talks to the backend through the REST API under
 `/api` and through JavaScript *bindings*, global functions the window provides (for example `window.closeWindow()`).
 
-The same frontend also runs as a website (the web version, the download page) without any backend. The web version
+The same frontend also runs as a website (the web version, including the dashboard, skin library, skin editor, settings and downloads) without any backend. The web version
 never connects to a local app.
 
 ## Getting started
@@ -218,7 +218,7 @@ Conventions:
 | Situation | How to detect it | Backend | Window bindings |
 |-----------|------------------|---------|-----------------|
 | **App window**: a native webview of the app | `getApiStatus().version.build !== 'web-static'` (or `hasBackend()` from `scripts/api.ts`) | yes | native |
-| **Web version**: the download page without app | `getApiStatus().version.build === 'web-static'` | no | none |
+| **Web version**: standalone browser tools without app | `getApiStatus().version.build === 'web-static'` | no | none |
 
 Pages often use `isApp = getApiStatus().version.build !== 'web-static'` for "the backend is available". There are no
 browser tabs connected to the app: the API and the bindings only exist in native windows.

@@ -10,14 +10,17 @@ import java.util.HashMap;
 import java.util.UUID;
 
 /**
- * The {@code NexusModule} class is an abstract base class for all modules within the NEX App.
+ * The {@code AppModule} class is an abstract base class for all modules within the NEX App.
  * It defines the essential properties and lifecycle methods that each module must implement.
  * Modules extend this class to provide their specific functionality and metadata.
  */
 public abstract class AppModule {
 
+    /** Registered module load events. */
     private final HashMap<UUID, ModuleLoadEvent> moduleLoadEvents = new HashMap<>();
+    /** Registered module enable events. */
     private final HashMap<UUID, ModuleEnableEvent> moduleEnableEvents = new HashMap<>();
+    /** Registered module disable events. */
     private final HashMap<UUID, ModuleDisableEvent> moduleDisableEvents = new HashMap<>();
 
     /**

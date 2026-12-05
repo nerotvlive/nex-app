@@ -1,5 +1,6 @@
 package com.zyneonstudios.apex.nexapp.integrations.zyndex.resource;
 
+/** Client and server compatibility of a resource. */
 public enum ZyndexResourceEnvironment {
 
     CLIENT_AND_SERVER,

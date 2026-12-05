@@ -26,28 +26,28 @@ import java.util.jar.JarFile;
  */
 public class ModuleLoader {
 
+    /** Logger for module lifecycle operations. */
     private static final Logger LOGGER = Logger.get("Modules");
 
-    // Map to store loaded modules, keyed by their unique ID.
+    /** Loaded modules keyed by their unique ID. */
     private final HashMap<String, AppModule> modules = new HashMap<>();
 
-    // Map to store the paths of module JAR files, keyed by module ID.
+    /** Module JAR paths keyed by module ID. */
     private final HashMap<String, String> moduleJars = new HashMap<>();
 
     /**
      * Constructor for the ModuleLoader.
      *
-     * @param application The main NexusApplication instance.
+     * @param application The main NEXApp instance.
      */
     public ModuleLoader(NEXApp application) {
-        // Check for modules marked for uninstallation and delete them.
 
     }
 
     /**
      * Gets a collection of all loaded Nexus modules.
      *
-     * @return A collection of NexusModule instances.
+     * @return A collection of AppModule instances.
      */
     public Collection<AppModule> getNexusModules() {
         return modules.values();
@@ -56,7 +56,7 @@ public class ModuleLoader {
     /**
      * Gets a map of all loaded Nexus modules, keyed by their IDs.
      *
-     * @return A map of module IDs to NexusModule instances.
+     * @return A map of module IDs to AppModule instances.
      */
     public HashMap<String, AppModule> getNexusModulesById() {
         return modules;
@@ -75,14 +75,12 @@ public class ModuleLoader {
      * Reads module information from a JAR file.
      *
      * @param moduleJar The JAR file containing the module.
-     * @return The NexusModule instance if successful, null otherwise.
+     * @return The AppModule instance if successful, null otherwise.
      */
     public AppModule readModule(File moduleJar) {
         try {
             String mainPath;
             String id;
-
-            // Read module information from nexapp-module.json within the JAR.
             try (JarFile jarFile = new JarFile(moduleJar)) {
                 JarEntry entry = jarFile.getJarEntry("nexapp-module.json");
 
@@ -98,8 +96,6 @@ public class ModuleLoader {
                     mainPath = firstModule.get("main").asString();
                     id = firstModule.get("id").asString();
                 }
-
-                // Check if a module with the same ID is already loaded.
                 if (moduleJars.containsKey(id)) {
                     LOGGER.warn("Module with ID '" + id + "' is already loaded. Skipping duplicate.");
                     return null;
@@ -108,14 +104,10 @@ public class ModuleLoader {
                 LOGGER.warn("Couldn't read module JSON from " + moduleJar.getPath() + ": " + e.getMessage());
                 return null;
             }
-
-            // Load the module class using a URLClassLoader.
             URLClassLoader classLoader = new URLClassLoader(new URL[]{moduleJar.toURI().toURL()});
             Class<?> moduleClass = classLoader.loadClass(mainPath);
             Constructor<?> constructor = moduleClass.getConstructor();
             AppModule module = (AppModule) constructor.newInstance();
-
-            // Validate the module ID and store the module path.
             if (id.equals(module.getModuleId())) {
                 moduleJars.put(id, moduleJar.getAbsolutePath().replace("\\", "/"));
                 return module;
@@ -131,10 +123,9 @@ public class ModuleLoader {
     /**
      * Loads a module into the application.
      *
-     * @param module The NexusModule instance to load.
+     * @param module The AppModule instance to load.
      */
     public void loadModule(AppModule module) {
-        // Check if a module with the same ID is already loaded.
         if (!modules.containsKey(module.getModuleId())) {
             LOGGER.info("Loading module " + module.getModuleId() + " v" + module.getModuleVersion() + " by " + module.getModuleOwner() + "...");
             modules.put(module.getModuleId(), module);
@@ -186,7 +177,7 @@ public class ModuleLoader {
     /**
      * Unloads a specific module.
      *
-     * @param module The NexusModule instance to unload.
+     * @param module The AppModule instance to unload.
      */
     public void unloadModule(AppModule module) {
         modules.remove(module.getModuleId());

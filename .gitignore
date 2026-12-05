@@ -59,3 +59,7 @@ cert.pfx
 *.pem
 .env*
 local.properties
+
+NEX_APP_HANDOVER.md
+AGENTS.md
+CODEX.md

@@ -23,8 +23,7 @@ The NEX App is a modern, cross-platform Minecraft: Java Edition modding utility,
 It integrates CurseForge, Modrinth and Zyndex, our own self-hostable content distribution system, and comes with a
 skin library and a layer based skin editor.
 
-You can also try the [web version](https://nex-app.zyneonstudios.com) in your browser. It works without installing
-anything and can connect to the app running on the same computer.
+You can also try the [web version](https://nex-app.zyneonstudios.com) in your browser as a preview.
 <br><br>
 
 [![Download Stable](https://img.shields.io/badge/Download_Stable-blue.svg?style=for-the-badge)](https://github.com/nerotvlive/nex-app-legacy/releases/latest)

@@ -88,7 +88,7 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/modules/AppModule.html" title="class in com.zyneonstudios.apex.nexapp.modules">AppModule</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">The <code>NexusModule</code> class is an abstract base class for all modules within the NEX App.</div>
+<div class="block">The <code>AppModule</code> class is an abstract base class for all modules within the NEX App.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/events/AppSetupEvent.html" title="class in com.zyneonstudios.apex.nexapp.events">AppSetupEvent</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
@@ -162,7 +162,9 @@ added with <a href="com/zyneonstudios/apex/nexapp/server/config/ContentSecurityP
 <div class="block">A <a href="com/zyneonstudios/apex/nexapp/data/Storage.html" title="interface in com.zyneonstudios.apex.nexapp.data"><code>Storage</code></a> that can be changed.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
+<div class="block">An index whose metadata, contributors and resources can be modified.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/events/Event.html" title="interface in com.zyneonstudios.apex.nexapp.events">Event</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab1">
 <div class="block">An event that NEX App or a module can register to run at a certain point.</div>
@@ -197,7 +199,9 @@ missing.</div>
 <div class="block">Central access to the Jackson <code>ObjectMapper</code> used by the whole application.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/local/JsonFileZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">JsonFileZyndex</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">An index intended for JSON file persistence, which is not yet implemented.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/data/JsonStorage.html" title="class in com.zyneonstudios.apex.nexapp.data">JsonStorage</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">A <a href="com/zyneonstudios/apex/nexapp/data/EditableStorage.html" title="interface in com.zyneonstudios.apex.nexapp.data"><code>EditableStorage</code></a> backed by a pretty printed JSON file.</div>
@@ -219,7 +223,9 @@ missing.</div>
 <div class="block">Guards the local server, which only binds to <code>127.0.0.1</code>.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/local/LocalZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">LocalZyndex</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">An editable index held in memory, with resources indexed by ID and slug.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/server/controller/LogController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">LogController</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Serves the recent log entries of the <a href="com/zyneonstudios/apex/nexapp/logging/Logger.html" title="class in com.zyneonstudios.apex.nexapp.logging"><code>Logger</code></a>, for example for a log view in the frontend.</div>
@@ -328,7 +334,9 @@ integrations.</div>
 <div class="block">Runs whenever a window loaded a page.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/PersistentZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">PersistentZyndex</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
+<div class="block">An editable index with a persistence lifecycle.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/server/controller/SkinController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">SkinController</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Player skins for the frontend, loaded by the app itself so the frontend doesn't depend on other websites.</div>
@@ -347,7 +355,9 @@ integrations.</div>
 up in the log file, the history and the notifications.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/local/SqlZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">SqlZyndex</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">An index intended for SQL persistence, which is not yet implemented.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/data/Storage.html" title="interface in com.zyneonstudios.apex.nexapp.data">Storage</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
 <div class="block">Read access to a hierarchical key value storage.</div>
@@ -379,23 +389,37 @@ operating system.</div>
 <div class="block">A NEX App window showing the frontend in a native webview.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab1">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
+<div class="block">A read-only view of an index and its resources.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/server/controller/ZyndexController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">ZyndexController</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Serves the registered Zyndexes (indexes of instances and resources).</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/instance/ZyndexInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">ZyndexInstance</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab1">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
+<div class="block">Reserved interface for game instance definitions in Zyndex.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
+<div class="block">Metadata describing a resource in an index.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab3"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/ZyndexResource.ZyndexResourceType.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource.ZyndexResourceType</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab3">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab3">
+<div class="block">Supported resource types.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/ZyndexResourceCategory.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceCategory</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
+<div class="block">A category used to classify resources.</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab3"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/ZyndexResourceCategory.ZyndexResourceCategoryType.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceCategory.ZyndexResourceCategoryType</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab3">&nbsp;</div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab3">
+<div class="block">Supported category types.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab3"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/ZyndexResourceEnvironment.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceEnvironment</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">&nbsp;</div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">
+<div class="block">Client and server compatibility of a resource.</div>
+</div>
 </div>
 </div>
 </div>

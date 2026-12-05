@@ -94,6 +94,7 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">SqlZyndex</span>
 <span class="extends-implements">extends <a href="LocalZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">LocalZyndex</a>
 implements <a href="../PersistentZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">PersistentZyndex</a></span></div>
+<div class="block">An index intended for SQL persistence, which is not yet implemented.</div>
 </div>
 </section>
 <section class="summary">
@@ -107,10 +108,14 @@ implements <a href="../PersistentZyndex.html" title="interface in com.zyneonstud
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.sql.Connection)" class="member-name-link">SqlZyndex</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/Connection.html" title="class or interface in java.sql" class="external-link">Connection</a>&nbsp;sqlConnection)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Creates an index with the default table prefix.</div>
+</div>
 <div class="col-constructor-name odd-row-color"><code><a href="#%3Cinit%3E(java.sql.Connection,java.lang.String)" class="member-name-link">SqlZyndex</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/Connection.html" title="class or interface in java.sql" class="external-link">Connection</a>&nbsp;sqlConnection,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;prefix)</code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-last odd-row-color">
+<div class="block">Creates an index with a custom table prefix.</div>
+</div>
 </div>
 </section>
 </li>
@@ -138,10 +143,10 @@ implements <a href="../PersistentZyndex.html" title="interface in com.zyneonstud
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#reload()" class="member-name-link">reload</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"></div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#save()" class="member-name-link">save</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"></div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setSqlConnection(java.sql.Connection)" class="member-name-link">setSqlConnection</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/Connection.html" title="class or interface in java.sql" class="external-link">Connection</a>&nbsp;sqlConnection)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
@@ -176,6 +181,11 @@ implements <a href="../PersistentZyndex.html" title="interface in com.zyneonstud
 <h3>SqlZyndex</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">SqlZyndex</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/Connection.html" title="class or interface in java.sql" class="external-link">Connection</a>&nbsp;sqlConnection)</span></div>
+<div class="block">Creates an index with the default table prefix.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>sqlConnection</code> - the database connection</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -185,6 +195,12 @@ implements <a href="../PersistentZyndex.html" title="interface in com.zyneonstud
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">SqlZyndex</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/Connection.html" title="class or interface in java.sql" class="external-link">Connection</a>&nbsp;sqlConnection,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;prefix)</span></div>
+<div class="block">Creates an index with a custom table prefix.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>sqlConnection</code> - the database connection</dd>
+<dd><code>prefix</code> - the table prefix</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -201,6 +217,10 @@ implements <a href="../PersistentZyndex.html" title="interface in com.zyneonstud
 <h3>getSqlConnection</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/Connection.html" title="class or interface in java.sql" class="external-link">Connection</a></span>&nbsp;<span class="element-name">getSqlConnection</span>()</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the database connection</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -209,6 +229,10 @@ implements <a href="../PersistentZyndex.html" title="interface in com.zyneonstud
 <h3>setSqlConnection</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setSqlConnection</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/Connection.html" title="class or interface in java.sql" class="external-link">Connection</a>&nbsp;sqlConnection)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>sqlConnection</code> - the replacement connection</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -217,6 +241,10 @@ implements <a href="../PersistentZyndex.html" title="interface in com.zyneonstud
 <h3>getPrefix</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getPrefix</span>()</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the table prefix</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -230,6 +258,8 @@ implements <a href="../PersistentZyndex.html" title="interface in com.zyneonstud
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../PersistentZyndex.html#load()">load</a></code>&nbsp;in interface&nbsp;<code><a href="../PersistentZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">PersistentZyndex</a></code></dd>
+<dt>Returns:</dt>
+<dd>whether loading succeeded</dd>
 </dl>
 </div>
 </section>
@@ -242,6 +272,8 @@ implements <a href="../PersistentZyndex.html" title="interface in com.zyneonstud
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../PersistentZyndex.html#reload()">reload</a></code>&nbsp;in interface&nbsp;<code><a href="../PersistentZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">PersistentZyndex</a></code></dd>
+<dt>Returns:</dt>
+<dd>whether reloading from storage succeeded</dd>
 </dl>
 </div>
 </section>
@@ -254,6 +286,8 @@ implements <a href="../PersistentZyndex.html" title="interface in com.zyneonstud
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../PersistentZyndex.html#save()">save</a></code>&nbsp;in interface&nbsp;<code><a href="../PersistentZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">PersistentZyndex</a></code></dd>
+<dt>Returns:</dt>
+<dd>whether saving to storage succeeded</dd>
 </dl>
 </div>
 </section>
