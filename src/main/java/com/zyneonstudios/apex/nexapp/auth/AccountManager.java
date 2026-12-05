@@ -2,7 +2,7 @@ package com.zyneonstudios.apex.nexapp.auth;
 
 import com.zyneonstudios.apex.nexapp.data.JsonStorage;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
-import fr.theshark34.openlauncherlib.minecraft.AuthInfos;
+import com.zyneonstudios.apex.nexapp.minecraft.MinecraftSession;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -229,11 +229,11 @@ public final class AccountManager {
     }
 
     /**
-     * @return the launch data of the active account, refreshed if needed, or {@code null} if there is none
+     * @return the launch session of the active account, refreshed if needed, or {@code null} if there is none
      */
-    public AuthInfos getAuthInfos() {
+    public MinecraftSession getSession() {
         try {
-            return getActiveAccount().toAuthInfos();
+            return getActiveAccount().toSession();
         } catch (AuthenticationException e) {
             return null;
         }

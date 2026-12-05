@@ -1,0 +1,249 @@
+package com.zyneonstudios.apex.nexapp.minecraft;
+
+import com.zyneonstudios.apex.nexapp.logging.Logger;
+import tools.jackson.databind.JsonNode;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.Enumeration;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
+
+/**
+ * Installs and launches Minecraft versions with or without mod loader.
+ * <pre>{@code
+ * MinecraftLauncher launcher = new MinecraftLauncher(dataDirectory.resolve("minecraft"));
+ * String id = launcher.install(new GameTarget("1.21.1", ModLoader.FABRIC, null), listener);
+ * Process game = launcher.launch(id, LaunchOptions.builder(session, gameDirectory).memory(1024, 4096).build());
+ * }</pre>
+ * Installations are serialized per launcher, launching is thread safe.
+ */
+public final class MinecraftLauncher {
+
+    private static final Logger LOGGER = Logger.get("Minecraft");
+
+    private final MinecraftPaths paths;
+    private final GameInstaller installer;
+    private final ForgeInstaller forge;
+    private final Object installLock = new Object();
+
+    /**
+     * @param root the shared directory for versions, libraries, assets and Java runtimes
+     */
+    public MinecraftLauncher(Path root) {
+        this.paths = new MinecraftPaths(root);
+        this.installer = new GameInstaller(paths);
+        this.forge = new ForgeInstaller(installer);
+    }
+
+    /**
+     * @return the layout of the shared directory
+     */
+    public MinecraftPaths paths() {
+        return paths;
+    }
+
+    /**
+     * Downloads Mojang's version manifest, or uses the cached copy while offline.
+     *
+     * @return every Minecraft version
+     * @throws IOException if the manifest can't be loaded
+     */
+    public VersionManifest versions() throws IOException {
+        return installer.manifest(true);
+    }
+
+    /**
+     * @param loader           the mod loader
+     * @param minecraftVersion the Minecraft version
+     * @return the versions of the loader for this Minecraft version, newest first
+     * @throws IOException if the list can't be loaded
+     */
+    public List<String> loaderVersions(ModLoader loader, String minecraftVersion) throws IOException {
+        return LoaderVersions.list(loader, minecraftVersion);
+    }
+
+    /**
+     * @param loader           the mod loader
+     * @param minecraftVersion the Minecraft version
+     * @return the loader version that is installed if none is given, {@code null} for {@link ModLoader#VANILLA}
+     * @throws IOException if there is no loader version for this Minecraft version
+     */
+    public String recommendedLoaderVersion(ModLoader loader, String minecraftVersion) throws IOException {
+        return LoaderVersions.recommended(loader, minecraftVersion);
+    }
+
+    /**
+     * Installs a game, already downloaded files are checked and kept.
+     *
+     * @param target   the Minecraft version and mod loader
+     * @param listener receives the progress, may be {@code null}
+     * @return the version id to launch
+     * @throws IOException if the installation fails
+     */
+    public String install(GameTarget target, InstallListener listener) throws IOException {
+        InstallListener progress = listener == null ? InstallListener.NONE : listener;
+        synchronized (installLock) {
+            String minecraft = target.minecraftVersion();
+            String loaderVersion = target.loader() == ModLoader.VANILLA || target.loaderVersion() != null
+                    ? target.loaderVersion() : LoaderVersions.recommended(target.loader(), minecraft);
+            String id = switch (target.loader()) {
+                case VANILLA -> minecraft;
+                case FABRIC, QUILT -> FabricInstaller.install(paths, target.loader(), minecraft, loaderVersion);
+                case FORGE -> forge.install(ModLoader.FORGE, minecraft, LoaderVersions.forgeVersion(minecraft, loaderVersion), progress);
+                case NEOFORGE -> forge.install(ModLoader.NEOFORGE, minecraft, loaderVersion, progress);
+            };
+            installer.install(id, progress);
+            progress.onStep("Done");
+            return id;
+        }
+    }
+
+    /**
+     * @param id a version id
+     * @return {@code true} if the version files of the whole chain and the client jar exist
+     */
+    public boolean isInstalled(String id) {
+        try {
+            ResolvedVersion version = ResolvedVersion.load(paths, id);
+            return Files.isRegularFile(paths.versionJar(version.jarId()));
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    /**
+     * @return the ids of all versions with a version file, sorted by name
+     * @throws IOException if the version directory can't be read
+     */
+    public List<String> installedVersions() throws IOException {
+        if (!Files.isDirectory(paths.versions())) return List.of();
+        try (Stream<Path> directories = Files.list(paths.versions())) {
+            return directories.map(directory -> directory.getFileName().toString())
+                    .filter(id -> Files.isRegularFile(paths.versionJson(id)))
+                    .sorted()
+                    .toList();
+        }
+    }
+
+    /**
+     * Starts an installed version. The Java runtime is installed first if it is missing.
+     *
+     * @param id      the version id returned by {@link #install(GameTarget, InstallListener)}
+     * @param options how the game is started
+     * @return the game process
+     * @throws IOException if the version isn't installed or the process can't be started
+     */
+    public Process launch(String id, LaunchOptions options) throws IOException {
+        ResolvedVersion version = ResolvedVersion.load(paths, id);
+        Path java = options.javaExecutable() != null ? options.javaExecutable()
+                : JavaRuntimes.windowless(JavaRuntimes.ensure(paths, version.javaMajor(), version.needsX64Java(), InstallListener.NONE));
+        Files.createDirectories(options.gameDirectory());
+        prepareJar(version);
+        Path natives = paths.nativesDirectory(id);
+        extractNatives(version.libraries(paths), natives);
+        Path gameAssets = prepareAssets(version, options.gameDirectory());
+        Path logging = installer.loggingFile(version);
+        if (logging != null && !Files.isRegularFile(logging)) logging = null;
+        List<String> command = LaunchCommand.build(paths, version, options, java, natives, gameAssets, logging);
+        LOGGER.info("Launching Minecraft " + id + " for " + options.session().username());
+        String token = options.session().accessToken();
+        LOGGER.debug(String.join(" ", command).replace(token, "***"));
+        ProcessBuilder builder = new ProcessBuilder(command).directory(options.gameDirectory().toFile()).redirectErrorStream(true);
+        if (options.output() == null) builder.redirectOutput(ProcessBuilder.Redirect.DISCARD);
+        Process process = builder.start();
+        if (options.output() != null) {
+            Consumer<String> output = options.output();
+            Thread.ofVirtual().name("nex-game-output").start(() -> forward(process.getInputStream(), output));
+        }
+        return process;
+    }
+
+    private static void forward(InputStream stream, Consumer<String> output) {
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                try {
+                    output.accept(line);
+                } catch (RuntimeException e) {
+                    LOGGER.warn("Game output receiver failed: " + e.getMessage());
+                }
+            }
+        } catch (IOException ignored) {
+        }
+    }
+
+    private void prepareJar(ResolvedVersion version) throws IOException {
+        Path source = paths.versionJar(version.jarId());
+        if (!Files.isRegularFile(source)) throw new GameInstallException("Minecraft " + version.jarId() + " is not installed");
+        Path target = paths.versionJar(version.id());
+        if (source.equals(target)) return;
+        if (Files.isRegularFile(target) && Files.size(target) == Files.size(source)) return;
+        Files.createDirectories(target.getParent());
+        Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    private static void extractNatives(List<Library> libraries, Path directory) throws IOException {
+        Files.createDirectories(directory);
+        Path root = directory.toAbsolutePath().normalize();
+        for (Library library : libraries) {
+            if (!library.natives()) continue;
+            if (!Files.isRegularFile(library.path())) throw new GameInstallException("Native library " + library.relative() + " is missing");
+            try (ZipFile zip = new ZipFile(library.path().toFile())) {
+                Enumeration<? extends ZipEntry> entries = zip.entries();
+                while (entries.hasMoreElements()) {
+                    ZipEntry entry = entries.nextElement();
+                    if (entry.isDirectory()) continue;
+                    String name = entry.getName();
+                    if (library.exclude().stream().anyMatch(name::startsWith)) continue;
+                    Path target;
+                    if (library.flatten()) {
+                        if (!isNativeLibrary(name)) continue;
+                        target = root.resolve(name.substring(name.lastIndexOf('/') + 1));
+                    } else {
+                        target = root.resolve(name).normalize();
+                    }
+                    if (!target.startsWith(root)) continue;
+                    if (Files.isRegularFile(target) && Files.size(target) == entry.getSize()) continue;
+                    Files.createDirectories(target.getParent());
+                    try (InputStream in = zip.getInputStream(entry)) {
+                        Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
+                    } catch (IOException e) {
+                        if (!Files.isRegularFile(target)) throw e;
+                        LOGGER.warn("Kept the native library " + target.getFileName() + ", it is in use");
+                    }
+                }
+            }
+        }
+    }
+
+    private static boolean isNativeLibrary(String name) {
+        String lower = name.toLowerCase(Locale.ROOT);
+        return lower.endsWith(".dll") || lower.endsWith(".so") || lower.endsWith(".dylib") || lower.endsWith(".jnilib");
+    }
+
+    private Path prepareAssets(ResolvedVersion version, Path gameDirectory) throws IOException {
+        String id = version.assetsId();
+        Path indexFile = paths.assets().resolve("indexes").resolve(id + ".json");
+        if (!Files.isRegularFile(indexFile)) return paths.assets();
+        JsonNode index = Nodes.read(indexFile);
+        if (Nodes.flag(index, "map_to_resources")) {
+            Path resources = gameDirectory.resolve("resources");
+            installer.copyAssets(index.path("objects"), resources);
+            return resources;
+        }
+        if (Nodes.flag(index, "virtual")) return paths.assets().resolve("virtual").resolve(id);
+        return paths.assets();
+    }
+
+}

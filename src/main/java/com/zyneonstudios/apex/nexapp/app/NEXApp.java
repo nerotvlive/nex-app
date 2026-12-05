@@ -13,21 +13,23 @@ import com.zyneonstudios.apex.nexapp.events.AppSetupEvent;
 import com.zyneonstudios.apex.nexapp.integrations.discord.DiscordActivity;
 import com.zyneonstudios.apex.nexapp.integrations.discord.DiscordRichPresence;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
+import com.zyneonstudios.apex.nexapp.minecraft.MinecraftSession;
 import com.zyneonstudios.apex.nexapp.modules.ModuleLoader;
 import com.zyneonstudios.apex.nexapp.notifications.NotificationService;
 import com.zyneonstudios.apex.nexapp.server.controller.CurseforgeController;
 import com.zyneonstudios.apex.nexapp.updater.Updater;
 import com.zyneonstudios.apex.nexapp.window.SkinEditorBridge;
 import com.zyneonstudios.apex.nexapp.window.WebviewWindow;
-import fr.theshark34.openlauncherlib.minecraft.AuthInfos;
-import org.apache.commons.io.FileUtils;
 import tools.jackson.databind.node.ObjectNode;
 
 import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
 
 /**
  * The running NEX App: its version, settings and data, the main window, the accounts, the updater and the
@@ -82,11 +84,23 @@ public class NEXApp {
         initDiscord();
     }
     
+    /**
+     * Deletes a directory with everything inside.
+     *
+     * @param directory the directory
+     * @throws IOException if a file can't be deleted
+     */
+    private static void deleteDirectory(Path directory) throws IOException {
+        try (Stream<Path> files = Files.walk(directory)) {
+            for (Path file : files.sorted(Comparator.reverseOrder()).toList()) Files.deleteIfExists(file);
+        }
+    }
+
     private void initTempFolder() {
         File tempFolder = Main.getAppDirectory().resolve("temp").toFile();
         if(tempFolder.exists()) {
             try {
-                FileUtils.deleteDirectory(tempFolder);
+                deleteDirectory(tempFolder.toPath());
             } catch (Exception e) {
                 LOGGER.error("Failed to delete temp folder", e);
                 File[] files = tempFolder.listFiles();
@@ -103,7 +117,7 @@ public class NEXApp {
                 }
                 LOGGER.error("Retry temp folder deletion...", e);
                 try {
-                    FileUtils.deleteDirectory(tempFolder);
+                    deleteDirectory(tempFolder.toPath());
                 } catch (Exception e_) {
                     LOGGER.error("Failed to delete temp folder... skipping", e_);
                 }
@@ -426,10 +440,10 @@ public class NEXApp {
     }
 
     /**
-     * @return the launch data of the active account or {@code null} if no account is signed in
+     * @return the launch session of the active account or {@code null} if no account is signed in
      */
-    public AuthInfos getAuthInfos() {
-        return accountManager == null ? null : accountManager.getAuthInfos();
+    public MinecraftSession getSession() {
+        return accountManager == null ? null : accountManager.getSession();
     }
 
     /**

@@ -127,8 +127,6 @@ dependencies {
     if (apexConnectBuild) implementation("com.zyneonstudios.apex:apex-connect-protocol:0.1.0")
     implementation("org.xerial:sqlite-jdbc:3.53.4.0")
 
-    implementation("fr.flowarg:flowupdater:1.9.4")
-    implementation("fr.flowarg:openlauncherlib:3.2.11")
     implementation("fr.flowarg:azuljavadownloader:1.0.2")
 
     jsign("net.jsign:jsign:7.5")

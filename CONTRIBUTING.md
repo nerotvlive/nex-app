@@ -105,6 +105,7 @@ All code lives in `com.zyneonstudios.apex.nexapp`:
 | `logging`                | The own `Logger`, also used for frontend logs                                              |
 | `notifications`          | The notification panel                                                                    |
 | `integrations`           | Discord Rich Presence and Zyndex                                                          |
+| `minecraft`              | Installs and launches Minecraft with Fabric, Quilt, Forge or NeoForge (see below)          |
 | `updater`, `data`, `utils`, `events`, `modules` | Updater, JSON storage, helpers, events, modules                    |
 
 Conventions:
@@ -114,6 +115,29 @@ Conventions:
 - No AWT or Swing. Native features use the Foreign Function & Memory API.
 - JSON is handled with Jackson 3 (`Json.mapper()`).
 - Line endings are CRLF.
+
+### Minecraft launch library
+
+`minecraft.MinecraftLauncher` installs and starts the game without third party launcher libraries. Only the Azul Zulu
+downloader (`fr.flowarg:azuljavadownloader`) is used, for the Java runtimes.
+
+- One shared directory (layout of the official launcher, `MinecraftPaths`): `versions`, `libraries`, `assets`,
+  `runtimes`. Every game has its own game directory, given in `LaunchOptions`.
+- `install(GameTarget, InstallListener)` returns the version id to launch. Vanilla versions come from Mojang's manifest
+  (cached for offline use). Fabric and Quilt write the profile of their meta server. Forge and NeoForge download the
+  installer jar and do its work themselves: libraries from `maven/` inside the installer or from their URL, then the
+  client processors. Old Forge installers (1.5.2 to 1.12.2, `versionInfo`) only copy the universal jar.
+  Short Forge versions are completed to their Maven name (`10.13.4.1614` becomes `1.7.10-10.13.4.1614-1.7.10`).
+- Version files are resolved along `inheritsFrom`. Values of the child win, arguments are combined (parents first),
+  libraries of a child replace libraries of its parents with the same group, artifact and classifier.
+- Downloads run in parallel, are checked against SHA-1 and size and written through unique `.part` files.
+- `launch(id, LaunchOptions)` installs the needed Java (`javaVersion.majorVersion`, 8 if missing) on demand, copies the
+  client jar to inheriting versions (Forge's `ignoreList` expects `<id>.jar`), extracts natives, copies legacy assets
+  and builds the command line. The access token is never logged. Pass `output` to read the game log, otherwise it is
+  discarded.
+- On Windows and macOS on ARM, versions without arm64 LWJGL natives get an x64 Java, which runs emulated.
+- `MinecraftSession` replaces OpenLauncherLib's `AuthInfos`: `MinecraftAccount.toSession()`,
+  `AccountManager.getSession()`, `NEXApp.getSession()`.
 
 ### Security of the local API
 

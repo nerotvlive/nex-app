@@ -1,6 +1,6 @@
 package com.zyneonstudios.apex.nexapp.auth;
 
-import fr.theshark34.openlauncherlib.minecraft.AuthInfos;
+import com.zyneonstudios.apex.nexapp.minecraft.MinecraftSession;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -38,10 +38,10 @@ public record MinecraftAccount(String uuid, String username, String accessToken,
     }
 
     /**
-     * @return the account data in the format OpenLauncherLib needs to launch the game
+     * @return the session to launch the game with
      */
-    public AuthInfos toAuthInfos() {
-        return new AuthInfos(username, accessToken, uuid);
+    public MinecraftSession toSession() {
+        return new MinecraftSession(username, uuid, accessToken);
     }
 
     @Override
