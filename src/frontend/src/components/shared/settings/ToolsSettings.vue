@@ -42,7 +42,6 @@ onMounted(()=>{
             <option class="bg-black text-white" value="/">Error 500</option>
             <option class="bg-black text-white" value="/501">Error 501</option>
             <option class="bg-black text-white" value="/library">{{ t('menu.library') }}</option>
-            <option class="bg-black text-white" value="/downloads">{{ t('menu.downloads') }}</option>
             <option class="bg-black text-white" value="/settings">{{ t('menu.settings') }}</option>
             <option class="bg-black text-white" value="/skins">{{ t('menu.skins') }}</option>
             <option class="bg-black text-white" value="/skineditor">Skin Editor</option>

@@ -227,13 +227,13 @@
                <i class="bi" :class="friends ? 'bi-people-fill text-white' : 'bi-people'"></i>
                <span class="grow">{{ t('menu.friends') }}</span>
              </a>
+             <button disabled v-if="isApp" @click="toggleDownloads()" id="downloads-button" class="disabled zyn-btn compact transparent" :class="{'active-alt': downloads}" @mousedown.stop>
+               <i class="icon-download"></i>
+               <span class="grow">{{ t('menu.downloads') }}</span>
+             </button>
              <a v-if="!isMobileViewport()" @click="toggleNotifications()" class="zyn-btn compact transparent" :class="{'active-alt': notifications && withNavigation}" @mousedown.stop>
                <i class="icon-bell notification-bell" :class="{'unseen': unseenNotifications}" :style="unseenNotifications ? {'--notification-color': unseenColors[unseenNotifications]} : undefined"></i>
                <span class="grow">{{ t('menu.notifications') }}</span>
-             </a>
-             <a v-if="isApp" @click="toggleDownloads()" id="downloads-button" class="zyn-btn compact transparent" :class="{'active-alt': downloads}" @mousedown.stop>
-               <i class="icon-download"></i>
-               <span class="grow">{{ t('menu.downloads') }}</span>
              </a>
              <hr class="opacity-20 mb-2" @mousedown.stop>
              <router-link to="/settings" id="settings-button" class="zyn-btn compact transparent" active-class="active" @mousedown.stop>
