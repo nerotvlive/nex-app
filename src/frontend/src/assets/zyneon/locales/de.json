@@ -277,7 +277,8 @@
             "emerald": "Smaragd",
             "classic": "Klassisch",
             "dark": "Monochrom",
-            "light": "Licht (beta)"
+            "light": "Hell (beta)",
+            "lightClassic": "Klassisch Hell (beta)"
           }
         },
         "reset": "Zurücksetzen",

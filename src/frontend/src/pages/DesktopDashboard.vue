@@ -4,6 +4,7 @@ import {onMounted} from "vue";
 import BackendBrowserConnectCard from "../components/shared/desktopelements/BackendBrowserConnectCard.vue";
 import Card from "../components/shared/desktopelements/Card.vue";
 import titleImage from "../assets/zyneon/img/nex-app-title.png";
+import titleImageInvert from "../assets/zyneon/img/nex-app-title-invert.png";
 import {useI18n} from "vue-i18n";
 
 const { t } = useI18n();
@@ -24,7 +25,7 @@ const conCardBg = "linear-gradient(var(--zyn-accent-trans), var(--zyn-ov-brighte
     <div v-else class="pt-20 w-full flex flex-col gap-4">
       <Card borderOverride="none" backgroundOverride="var(--zyn-ov-brighter-100)" class="p-4 h-14 absolute top-4 left-0 right-0 mx-2">
         <div class="flex justify-between items-center h-full w-full">
-          <img :src="titleImage" class="h-full w-auto" alt="NEX App Logo" />
+          <img :src="ZyneonSettings.appearance.light ? titleImageInvert : titleImage" class="h-full w-auto" alt="NEX App Logo" />
           <div class="flex gap-2 text-xs md:text-sm lg:text-base">
             <button class="zyn-btn compact" @click="$router.push('/skins')">{{ t("menu.skins") }}</button>
             <button class="zyn-btn compact" @click="$router.push('/skins?view=editor')">{{ t("menu.skineditor") }}</button>

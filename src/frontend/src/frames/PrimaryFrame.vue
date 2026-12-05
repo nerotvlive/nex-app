@@ -9,6 +9,8 @@
   import {useI18n} from "vue-i18n";
   import { useRoute } from 'vue-router';
   import CardStructured from "../components/shared/desktopelements/CardStructured.vue";
+  import titleImage from "../assets/zyneon/img/nex-app-title.png";
+  import titleImageInvert from "../assets/zyneon/img/nex-app-title-invert.png";
   import NotificationPanel from "../components/shared/desktopelements/NotificationPanel.vue";
   import UpdateDialog from "../components/shared/desktopelements/UpdateDialog.vue";
 
@@ -145,7 +147,7 @@
       </template>
       <template #start>
         <div class="w-full h-full gap-2 flex justify-start items-center">
-          <img alt="" class="z-n1 h-4 ml-3" src="../assets/zyneon/img/nex-app-title.png">
+          <img alt="" class="z-n1 h-4 ml-3" :src="ZyneonSettings.appearance.light ? titleImageInvert : titleImage">
         </div>
       </template>
       <template #title>
@@ -475,7 +477,17 @@
     .zyneon-desktop {
       .zyneon-desktop-view {
         .zyneon-desktop-content {
-          box-shadow: inset 0.334rem 0.334rem 0.75rem black;
+          box-shadow: none;
+        }
+
+        .zyneon-desktop-content::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          z-index: 3;
+          border-radius: inherit;
+          box-shadow: inset 0.334rem 0.334rem 0.75rem var(--zyn-classic-menu-shadow);
+          pointer-events: none;
         }
       }
     }

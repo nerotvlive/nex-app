@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import Card from "../desktopelements/Card.vue";
 import titleImage from "../../../assets/zyneon/img/nex-app-title.png";
+import titleImageInvert from "../../../assets/zyneon/img/nex-app-title-invert.png";
 import Badge from "../desktopelements/Badge.vue";
-import {getApiStatus, isRemoteWindow, openExternal, reportIssue} from "../../../assets/zyneon/scripts";
+import {getApiStatus, isRemoteWindow, openExternal, reportIssue, ZyneonSettings} from "../../../assets/zyneon/scripts";
 import {useI18n} from "vue-i18n";
 import Collapsable from "../desktopelements/Collapsable.vue";
 const { t } = useI18n();
@@ -15,7 +16,7 @@ const buildDate = new Date(Number(getApiStatus().version.build)).toLocaleString(
   <div class="p-4 flex flex-col gap-4 w-full">
     <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
       <div class="flex flex-col gap-2 justify-center items-center p-4 pb-8 header">
-        <img :src="titleImage" alt="NexApp" class="max-h-12 m-4">
+        <img :src="ZyneonSettings.appearance.light ? titleImageInvert : titleImage" alt="NexApp" class="max-h-12 m-4">
         <p class="mb-1">{{ t("pages.settings.about.description") }}</p>
         <div class="flex gap-2">
           <Badge v-if="versionType !== 'stable'" background="var(--zyn-bg-warning-trans)" class="uppercase font-bold">{{ versionType }}</Badge>

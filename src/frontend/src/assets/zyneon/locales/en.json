@@ -277,7 +277,8 @@
             "emerald": "Emerald",
             "classic": "Classic",
             "dark": "Monochrome",
-            "light": "Light (beta)"
+            "light": "Light (beta)",
+            "lightClassic": "Classic Light (beta)"
           }
         },
         "reset": "Reset",
