@@ -1,8 +1,6 @@
 package com.zyneonstudios.apex.nexapp.minecraft;
 
 import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
-import fr.flowarg.azuljavadownloader.AzulJavaArch;
-import fr.flowarg.azuljavadownloader.AzulJavaOS;
 
 import java.util.Locale;
 
@@ -70,28 +68,34 @@ final class Platform {
     }
 
     /**
-     * @return the system in the naming of the Azul metadata API
+     * @return the operating system name of the Azul metadata API, {@code linux-glibc} on Linux
      */
-    static AzulJavaOS azulOs() {
+    static String javaOs() {
         return switch (OperatingSystem.current()) {
-            case WINDOWS -> AzulJavaOS.WINDOWS;
-            case MACOS -> AzulJavaOS.MACOS;
-            default -> AzulJavaOS.LINUX;
+            case WINDOWS -> "windows";
+            case MACOS -> "macos";
+            default -> "linux-glibc";
         };
     }
 
     /**
-     * @param x64 {@code true} to force x64, which ARM systems can run through emulation
-     * @return the architecture in the naming of the Azul metadata API
+     * @param x64 {@code true} for the x64 build on an ARM system (emulated)
+     * @return the architecture name of the Azul metadata API
      */
-    static AzulJavaArch azulArch(boolean x64) {
-        if (x64) return AzulJavaArch.X64;
-        return isArm64() ? AzulJavaArch.AARCH64 : isX86() ? AzulJavaArch.X86 : AzulJavaArch.X64;
+    static String javaArch(boolean x64) {
+        if (x64) return "x64";
+        return isArm64() ? "aarch64" : isX86() ? "i686" : "x64";
     }
 
     /**
-     * @return {@code true} if x64 programs can run on this ARM system (Windows and macOS emulate them)
+     * @param x64 {@code true} for the x64 build on an ARM system (emulated)
+     * @return the architecture part of the runtime directory name, the same as in older versions
      */
+    static String javaArchDirectory(boolean x64) {
+        if (x64) return "x64";
+        return isArm64() ? "aarch64" : isX86() ? "x86" : "x64";
+    }
+
     static boolean canEmulateX64() {
         return isArm64() && (OperatingSystem.isWindows() || OperatingSystem.isMacOS());
     }

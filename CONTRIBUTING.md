@@ -118,8 +118,13 @@ Conventions:
 
 ### Minecraft launch library
 
-`minecraft.MinecraftLauncher` installs and starts the game without third party launcher libraries. Only the Azul Zulu
-downloader (`fr.flowarg:azuljavadownloader`) is used, for the Java runtimes.
+`minecraft.MinecraftLauncher` installs and starts the game without third party launcher libraries.
+
+- Java runtimes (`JavaRuntimes`): Azul Zulu builds from the Azul metadata API for the detected operating system and
+  architecture (`Platform.javaOs()`/`javaArch()`, JRE preferred), downloaded with `Downloader`, checked by SHA-256,
+  extracted by `Archives` (zip and tar.gz, safe against paths leaving the target) and made executable, into
+  `runtimes/zulu-<major>-<arch>`. The steps are separate methods (`findPackage`, download, `install`) so a download
+  manager can take over the download later.
 
 - One shared directory (layout of the official launcher, `MinecraftPaths`): `versions`, `libraries`, `assets`,
   `runtimes`. Every game has its own game directory, given in `LaunchOptions`.

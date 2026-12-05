@@ -13,7 +13,7 @@ plugins {
 }
 
 group = "com.zyneonstudios.apex"
-version = "4.0.14"
+version = "4.0.15"
 
 java {
     toolchain {
@@ -125,9 +125,6 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("com.zyneonstudios.apex:jauri-webview:0.34")
     if (apexConnectBuild) implementation("com.zyneonstudios.apex:apex-connect-protocol:0.1.0")
-    implementation("org.xerial:sqlite-jdbc:3.53.4.0")
-
-    implementation("fr.flowarg:azuljavadownloader:1.0.2")
 
     jsign("net.jsign:jsign:7.5")
 }
