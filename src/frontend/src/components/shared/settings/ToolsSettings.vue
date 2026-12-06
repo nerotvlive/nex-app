@@ -3,7 +3,6 @@ import {onMounted, ref} from "vue";
 import {WindowControls, ZyneonSettings} from "../../../assets/zyneon/scripts";
 import {useI18n} from "vue-i18n";
 import Card from "../desktopelements/Card.vue";
-import MinecraftTestCard from "./MinecraftTestCard.vue";
 const { t } = useI18n();
 
 const secondarySelect = ref<HTMLSelectElement | null>(null);
@@ -30,7 +29,6 @@ onMounted(()=>{
 
 <template>
   <div class="p-4 flex flex-col gap-4 w-full">
-    <MinecraftTestCard/>
     <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
       <div class="flex flex-col gap-2 p-4">
         <div class="flex gap-4 items-center">

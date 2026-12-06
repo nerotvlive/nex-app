@@ -21,13 +21,17 @@ final class GameInstaller {
     private static final String RESOURCES = "https://resources.download.minecraft.net/";
 
     private final MinecraftPaths paths;
+    /** Java runtimes shared by the installer and launcher. */
+    final JavaRuntimes runtimes;
     private VersionManifest manifest;
 
     /**
      * @param paths the shared Minecraft directory
+     * @param runtimes the runtime resolver used for installs and launches
      */
-    GameInstaller(MinecraftPaths paths) {
+    GameInstaller(MinecraftPaths paths, JavaRuntimes runtimes) {
         this.paths = paths;
+        this.runtimes = runtimes;
     }
 
     /**
@@ -67,7 +71,7 @@ final class GameInstaller {
         installLibraries(version, listener);
         installAssets(version, listener);
         installLogging(version);
-        JavaRuntimes.ensure(paths, version.javaMajor(), version.needsX64Java(), listener);
+        runtimes.ensure(version.javaMajor(), version.needsX64Java(), listener);
         LOGGER.info("Installed Minecraft version " + id);
         return version;
     }

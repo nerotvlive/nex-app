@@ -13,6 +13,7 @@ import com.zyneonstudios.apex.nexapp.events.AppSetupEvent;
 import com.zyneonstudios.apex.nexapp.integrations.discord.DiscordActivity;
 import com.zyneonstudios.apex.nexapp.integrations.discord.DiscordRichPresence;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
+import com.zyneonstudios.apex.nexapp.minecraft.MinecraftLauncher;
 import com.zyneonstudios.apex.nexapp.minecraft.MinecraftSession;
 import com.zyneonstudios.apex.nexapp.modules.ModuleLoader;
 import com.zyneonstudios.apex.nexapp.notifications.NotificationService;
@@ -54,6 +55,9 @@ public class NEXApp {
     public static final String REMEMBER_ACCOUNTS_SETTING = "settings.privacy.rememberAccounts";
 
     private final JsonStorage settings = new JsonStorage(Main.getAppDirectory().resolve("data").resolve("settings.json").toFile());
+    /** Shared game files and runtime preferences for the desktop launcher. */
+    private final MinecraftLauncher minecraft = new MinecraftLauncher(Main.getAppDirectory().resolve("minecraft"),
+            slot -> settings.getString(slot.setting()));
     private final Map<UUID, AppSetupEvent> appSetupEvents = Collections.synchronizedMap(new LinkedHashMap<>());
     private final Set<UUID> executedSetupEvents = Collections.synchronizedSet(new HashSet<>());
     private final CompletableFuture<Void> setup = new CompletableFuture<>();
@@ -84,6 +88,13 @@ public class NEXApp {
      * Reads the build information and the settings and prepares the main window. Doesn't touch the network.
      */
     public NEXApp() {
+        var paths = minecraft.paths();
+        try {
+            for (Path path : List.of(paths.versions(), paths.assets(), paths.libraries(), paths.runtimes()))
+                Files.createDirectories(path);
+        } catch (IOException e) {
+            LOGGER.error("Could not prepare the shared Minecraft directories", e);
+        }
         initTempFolder();
         initResourceData();
         initSettings();
@@ -135,6 +146,11 @@ public class NEXApp {
         if(!tempFolder.exists()) {
             LOGGER.debug("Tempfolder created: "+tempFolder.mkdirs());
         }
+    }
+
+    /** {@return the launcher for the application-wide Minecraft directory} */
+    public MinecraftLauncher getMinecraftLauncher() {
+        return minecraft;
     }
 
     private void initSettings() {

@@ -139,7 +139,7 @@ onMounted(()=>{
         <SearchSettings v-if="isApp"/>
       </div>
       <div class="java-settings grow" :class="view === 'java' ? 'active' : 'hidden'">
-        <JavaSettings v-if="isApp"/>
+        <JavaSettings v-if="isApp && view === 'java'"/>
       </div>
       <div class="account-settings grow" :class="view === 'account' ? 'active' : 'hidden'">
         <AccountSettings v-if="isApp"/>

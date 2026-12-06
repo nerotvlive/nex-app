@@ -18,6 +18,7 @@
     }
   },
   "titlebar": {
+    "downloads": "Ouvrir les téléchargements ({total} au total)",
     "back": "Retour"
   },
   "buttons": {
@@ -79,7 +80,7 @@
     },
     "download": {
       "title": "Installer",
-      "text": "Clique sur le bouton ci-dessous pour télécharger et installer l'application NEX!",
+      "text": "Clique sur le bouton ci-dessous pour télécharger et installer NEX App!",
       "button": "Télécharger",
       "more": "Plus de téléchargements"
     },
@@ -89,13 +90,21 @@
         "network": "Réseau",
         "peak": "Débit réseau maximal",
         "disk": "Écriture sur disque",
+        "diskPeak": "Débit d’écriture maximal",
         "chart": "Activité réseau et disque pendant les 60 dernières secondes de téléchargement"
       },
       "queue": "File d’attente",
       "completed": "Téléchargements terminés",
       "empty": "Aucun téléchargement en attente",
       "progress": "Progression du téléchargement",
+      "size": {
+        "known": "{received} sur {total}",
+        "planned": "{received} sur au moins {total}",
+        "unknown": "Taille du téléchargement inconnue",
+        "unknownTotal": "{received} téléchargés · taille totale inconnue"
+      },
       "kinds": {
+        "java": "Java {version}",
         "minecraft": "Minecraft {version}",
         "update": "Mise à jour de NEX App {version}"
       },
@@ -225,46 +234,6 @@
       }
     },
     "tools": {
-      "minecraft": {
-        "snapshots": "Afficher les snapshots",
-        "historical": "Afficher les versions historiques (alpha, bêta et antérieures)",
-        "noVersions": "Aucune version compatible ne correspond aux filtres.",
-        "title": "Lanceur de test Minecraft",
-        "description": "Installez et lancez un jeu de test avec les fichiers Minecraft partagés.",
-        "version": "Version de Minecraft",
-        "loader": "Chargeur de mods",
-        "loaderVersion": "Version du chargeur",
-        "recommended": "Recommandée",
-        "retry": "Réessayer",
-        "loading": "Chargement des versions…",
-        "noLoaders": "Aucune version compatible trouvée.",
-        "advanced": "Paramètres avancés",
-        "defaults": "Utilisez 0 pour la mémoire ou la résolution par défaut.",
-        "minMemory": "RAM minimale (Mo)",
-        "maxMemory": "RAM maximale (Mo)",
-        "width": "Largeur (px)",
-        "height": "Hauteur (px)",
-        "server": "Serveur (facultatif)",
-        "argumentsHint": "Saisissez un argument complet par ligne, sans guillemets de shell.",
-        "jvmArguments": "Arguments JVM",
-        "gameArguments": "Arguments du jeu",
-        "account": "Compte : {name}",
-        "signIn": "Connexion au lancement",
-        "install": "Installer",
-        "launch": "Installer et lancer",
-        "loadError": "Impossible de charger les versions.",
-        "requestError": "La requête a échoué. Consultez le journal.",
-        "invalidSettings": "Paramètres de lancement invalides.",
-        "states": {
-          "WORKING": "En cours",
-          "CANCELLED": "Annulé",
-          "INSTALLED": "Installé",
-          "AUTH_REQUIRED": "Connexion requise",
-          "RUNNING": "Jeu en cours",
-          "EXITED": "Jeu terminé",
-          "FAILED": "Échec"
-        }
-      },
       "title": "Outils & Expériences",
       "tools": "Outils",
       "experiments": "Expériences",
@@ -312,6 +281,85 @@
         "setup": "Relancer la configuration",
         "update": "Update disponible"
       },
+      "instance": {
+        "path": {
+          "title": "Dossier des instances",
+          "description": "Chaque instance de Minecraft possède son propre dossier pour les mondes, les mods et les paramètres.",
+          "placeholder": "Aucun dossier sélectionné",
+          "select": {
+            "title": "Emplacement de stockage",
+            "description": "Choisissez où NEX App crée les dossiers de vos instances.",
+            "button": "Choisir un dossier"
+          }
+        },
+        "window": {
+          "title": "Fenêtre de jeu",
+          "description": "Choisissez comment la fenêtre de Minecraft s’ouvre au lancement du jeu.",
+          "fullscreen": {
+            "title": "Plein écran",
+            "description": "Lancez Minecraft en plein écran."
+          },
+          "width": {
+            "title": "Largeur de la fenêtre",
+            "description": "Largeur initiale de la fenêtre de jeu en pixels."
+          },
+          "height": {
+            "title": "Hauteur de la fenêtre",
+            "description": "Hauteur initiale de la fenêtre de jeu en pixels."
+          }
+        },
+        "startStopBehavior": {
+          "title": "Fenêtre du lanceur",
+          "description": "Choisissez le comportement du lanceur lorsque vous démarrez ou quittez Minecraft.",
+          "minimize": {
+            "title": "Réduire au lancement du jeu",
+            "description": "Réduisez la fenêtre de NEX App au démarrage de Minecraft."
+          },
+          "restore": {
+            "title": "Restaurer à la fermeture du jeu",
+            "description": "Affichez à nouveau la fenêtre réduite du lanceur lorsque vous quittez Minecraft."
+          }
+        }
+      },
+      "java": {
+        "arguments": {
+          "title": "Options de lancement de Java",
+          "description": "Réglez la mémoire et les paramètres de démarrage de Minecraft.",
+          "memory": {
+            "title": "Mémoire maximale",
+            "description": "Quantité maximale de mémoire que Java peut allouer à Minecraft.",
+            "unit": "Mo"
+          },
+          "jvmArgs": {
+            "title": "Arguments JVM",
+            "description": "Options supplémentaires transmises à la machine virtuelle Java au démarrage de Minecraft."
+          },
+          "envArgs": {
+            "title": "Variables d’environnement",
+            "description": "Ces variables sont accessibles au processus Minecraft."
+          }
+        },
+        "title": "Environnements Java",
+        "description": "Minecraft utilise automatiquement la version de Java requise. Vous pouvez la télécharger à l’avance ou choisir l’exécutable Java d’une installation existante.",
+        "version": "Java {major}",
+        "installed": "Installé par NEX App",
+        "custom": "Installation Java personnalisée",
+        "missing": "Aucune installation",
+        "openFolder": "Ouvrir le dossier contenant le fichier",
+        "folderError": "Impossible d’ouvrir le dossier de l’exécutable Java.",
+        "fallback": "Le chemin Java sélectionné est indisponible. Minecraft utilisera l’environnement NEX et le téléchargera si nécessaire.",
+        "inUse": "L’environnement NEX est en cours d’utilisation.",
+        "installing": "En attente ou en cours d’installation…",
+        "install": "Télécharger l’environnement NEX",
+        "reinstall": "Réinstaller l’environnement NEX",
+        "remove": "Supprimer l’environnement NEX",
+        "choose": "Choisir",
+        "reset": "Utiliser l’environnement NEX",
+        "invalid": "Choisissez l’exécutable d’une installation Java {major} pour {arch}.",
+        "failed": "Échec de l’installation. Relancez le téléchargement.",
+        "error": "Impossible de mettre à jour les paramètres Java.",
+        "retry": "Réessayer"
+      },
       "downloads": {
         "title": "Téléchargements",
         "description": "Choisissez comment afficher les débits et quelle bande passante réserver aux téléchargements.",
@@ -333,6 +381,10 @@
             "title": "Page d'accueil",
             "description": "Modifiez la page d'accueil de l'application."
           }
+        },
+        "install": {
+          "title": "Prêt pour en voir plus ?",
+          "description": "Installez la nouvelle NEX App sur votre système et débloquez de nouvelles façons de modder, gérer, enrichir, partager et jouer à Minecraft."
         },
         "privacy": {
           "title": "Confidentialité",
@@ -392,8 +444,12 @@
             "emerald": "Émeraude",
             "legacy": "NEX Legacy",
             "monochrome": "Monochrome",
-            "light": "Clair (bêta)",
-            "lightClassic": "Classique clair (bêta)"
+            "light": "Clair",
+            "lightClassic": "Legacy Clair",
+            "sandyDune": "Dune sablonneuse",
+            "pinkCloud": "Nuage rose",
+            "anvilLight": "Enclume Clair",
+            "emeraldLight": "Émeraude Clair"
           }
         },
         "reset": "Réinitialiser",
@@ -1041,7 +1097,7 @@
   "overlay": {
     "updater": {
       "title": "Mise à jour disponible!",
-      "text": "Une nouvelle version de l'application NEX est disponible. Veuillez effectuer la mise à jour vers la dernière version pour profiter des dernières fonctionnalités et améliorations.",
+      "text": "Une nouvelle version de NEX App est disponible. Veuillez effectuer la mise à jour vers la dernière version pour profiter des dernières fonctionnalités et améliorations.",
       "close": "Fermer",
       "update": "Mettre à jour",
       "wait": "Téléchargement en cours... Cela peut prendre un certain temps",

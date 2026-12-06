@@ -1,5 +1,6 @@
 package com.zyneonstudios.apex.nexapp.minecraft;
 
+import com.zyneonstudios.apex.nexapp.downloads.DownloadManager;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
 import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 import tools.jackson.databind.JsonNode;
@@ -9,18 +10,25 @@ import java.io.InputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.PosixFilePermission;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import java.util.Set;
+import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -30,11 +38,9 @@ import java.util.stream.Stream;
  * <p>
  * The build is looked up in the Azul metadata API for the operating system and architecture of this computer
  * ({@link Platform#javaOs()}, {@link Platform#javaArch(boolean)}), preferring a JRE over a JDK. The installation is split
- * into three steps that a download manager can take over later: {@link #findPackage(int, String)} (what to get),
- * the download through {@link Downloader} with a SHA-256 check, and {@link #install(Path, Path)} (extract, make
- * executable, move into place).
+ * into package lookup, a download through {@link Downloader} with a SHA-256 check, and publication of the extracted runtime.
  */
-final class JavaRuntimes {
+public final class JavaRuntimes {
 
     /** The logger. */
     private static final Logger LOGGER = Logger.get("Minecraft");
@@ -48,61 +54,212 @@ final class JavaRuntimes {
      *
      * @param name   the file name of the archive
      * @param url    the download URL
-     * @param sha256 the SHA-256 checksum or {@code null} if unknown
+     * @param sha256 the required SHA-256 checksum
      * @param size   the size in bytes as the API reports it, only informational (it can be off by a few bytes), the
      *               SHA-256 checksum is what counts
      */
     record JavaPackage(String name, String url, String sha256, long size) {
     }
 
-    /** Not instantiable. */
-    private JavaRuntimes() {
+    /** Shared Minecraft layout. */
+    private final MinecraftPaths paths;
+    /** User-selected executable for each major version and architecture. */
+    private final Function<Slot, String> customPath;
+
+    /** Cached managed binaries, checked again before each use. Guarded by this manager. */
+    private final Map<Slot, Path> executables = new HashMap<>();
+    /** Executables of active games and loader processors. Guarded by this manager. */
+    private final Map<Process, Path> processes = new HashMap<>();
+
+    /** A runtime target. Older Minecraft versions can require x64 on ARM.
+     * @param major Java feature version
+     * @param x64 whether to use the emulated x64 build
+     */
+    public record Slot(int major, boolean x64) {
+        /** {@return the architecture identifier used in settings and directory names} */
+        public String arch() { return Platform.javaArchDirectory(x64); }
+
+        /** {@return the settings key for this executable} */
+        public String setting() { return "settings.java.paths." + major + "." + arch(); }
+    }
+
+    /** Runtime targets available for manual management on this machine. */
+    public static final List<Slot> SUPPORTED = Stream.of(8, 11, 17, 21, 25)
+            .flatMap(major -> Platform.canEmulateX64() ? Stream.of(new Slot(major, false), new Slot(major, true))
+                    : Stream.of(new Slot(major, false))).toList();
+
+    /** Uses the same layout and path preferences for installers and game launches. */
+    JavaRuntimes(MinecraftPaths paths, Function<Slot, String> customPath) {
+        this.paths = paths;
+        this.customPath = customPath;
+    }
+
+    /** Returns the directory owned by NEX for this slot. */
+    private Path directory(Slot slot) {
+        return paths.runtimes().resolve("zulu-" + slot.major() + "-" + slot.arch());
+    }
+
+    /** {@return the installed executable, or null if the managed runtime is missing} */
+    public synchronized Path managed(Slot slot) throws IOException {
+        Path cached = executables.get(slot);
+        if (cached != null && isUsable(cached)) return cached;
+        Path java = find(directory(slot));
+        if (java == null) executables.remove(slot);
+        else executables.put(slot, java);
+        return java;
+    }
+
+    /** Starts a Java process and protects its managed runtime until it exits. */
+    synchronized Process start(ProcessBuilder builder, Path java) throws IOException {
+        Process process = builder.start();
+        Path executable = java.toAbsolutePath().normalize();
+        if (executable.startsWith(paths.runtimes())) {
+            processes.put(process, executable);
+            process.onExit().thenRun(() -> {
+                synchronized (this) { processes.remove(process); }
+            });
+        }
+        return process;
+    }
+
+    /** {@return whether a running game or installer uses this managed runtime} */
+    public synchronized boolean inUse(Slot slot) {
+        Path directory = directory(slot);
+        return processes.entrySet().stream().anyMatch(entry -> entry.getKey().isAlive() && entry.getValue().startsWith(directory));
+    }
+
+    /** Requires a regular managed directory and leaves a running JVM's files intact. */
+    private void checkWritable(Slot slot) throws IOException {
+        if (inUse(slot)) throw new IOException("Java runtime is in use");
+        Path runtimes = paths.runtimes();
+        if (!runtimes.toRealPath().equals(paths.root().toRealPath().resolve(runtimes.getFileName())))
+            throw new IOException("The managed runtime directory is a link");
+        Path directory = directory(slot);
+        if (Files.exists(directory, LinkOption.NOFOLLOW_LINKS)
+                && !directory.toRealPath().equals(runtimes.toRealPath().resolve(directory.getFileName())))
+            throw new IOException("The managed Java installation is a link");
+    }
+
+    /** Returns the configured executable, even when its installation has moved. */
+    public String configured(Slot slot) {
+        return customPath.apply(slot);
     }
 
     /**
-     * Returns the Java executable for a major version and installs it first if needed.
-     *
-     * @param paths    the shared Minecraft directory
-     * @param major    the Java major version
-     * @param x64      {@code true} to install the x64 build on an ARM system
-     * @param listener receives the steps
-     * @return the {@code java} executable
-     * @throws IOException if no build exists or the installation fails
+     * Verifies the selected Java executable against its installation's release metadata.
+     * @param slot required version and architecture
+     * @param selected file chosen by the user
+     * @return the canonical console executable, also suitable for installer processors
+     * @throws IOException if the runtime is missing, incompatible or unreadable
      */
-    static synchronized Path ensure(MinecraftPaths paths, int major, boolean x64, InstallListener listener) throws IOException {
-        String arch = Platform.javaArch(x64);
-        Path directory = paths.runtimes().resolve("zulu-" + major + "-" + Platform.javaArchDirectory(x64));
-        Path java = find(directory);
+    public static Path validate(Slot slot, Path selected) throws IOException {
+        Path java = selected.toRealPath();
+        if (OperatingSystem.isWindows() && java.getFileName().toString().equalsIgnoreCase("javaw.exe"))
+            java = java.resolveSibling("java.exe").toRealPath();
+        String name = OperatingSystem.isWindows() ? "java.exe" : "java";
+        Path bin = java.getParent();
+        if (!java.getFileName().toString().equalsIgnoreCase(name) || !isUsable(java)
+                || bin == null || !bin.endsWith("bin") || bin.getParent() == null)
+            throw new IOException("Select the Java executable in the runtime's bin directory");
+        Path release = bin.getParent().resolve("release");
+        if (!Files.isRegularFile(release) && bin.getParent().endsWith("jre"))
+            release = bin.getParent().resolveSibling("release");
+        Properties info = new Properties();
+        try (var reader = Files.newBufferedReader(release)) {
+            info.load(reader);
+        }
+        String version = info.getProperty("JAVA_VERSION", "").replace("\"", "").replaceFirst("^1\\.", "");
+        String arch = switch (info.getProperty("OS_ARCH", "").replace("\"", "")) {
+            case "amd64", "x86_64", "x64" -> "x64";
+            case "arm64", "aarch64" -> "aarch64";
+            case "i386", "i486", "i586", "i686", "x86" -> "x86";
+            default -> "";
+        };
+        if (!version.split("[._+\\-]", 2)[0].equals(Integer.toString(slot.major())) || !arch.equals(slot.arch()))
+            throw new IOException("Java version or architecture does not match");
+        return java;
+    }
+
+    /** Returns a still usable custom executable, or null to use the managed installation. */
+    public Path custom(Slot slot) {
+        String path = configured(slot);
+        if (path == null) return null;
+        try {
+            return validate(slot, Path.of(path));
+        } catch (IOException | IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    /** Resolves the preferred executable and automatically installs the required managed runtime if missing. */
+    Path ensure(int major, boolean x64, InstallListener listener) throws IOException {
+        Slot slot = new Slot(major, x64);
+        Path java = custom(slot);
         if (java != null) return java;
-        listener.onStep("Installing Java " + major);
-        JavaPackage build = findPackage(major, arch);
+        return download(slot, false, listener);
+    }
+
+    /**
+     * Installs a verified Azul distribution into the managed runtime directory.
+     * @param slot required version and architecture
+     * @param replace whether to replace an existing managed distribution
+     * @param listener receives the installation step and archive size
+     * @return the installed Java executable
+     * @throws IOException if the download, archive verification or installation fails
+     */
+    public Path download(Slot slot, boolean replace, InstallListener listener) throws IOException {
+        Path directory = directory(slot);
+        if (!replace) {
+            Path existing = managed(slot);
+            if (existing != null) return existing;
+        }
+        listener.onStep("Installing Java " + slot.major());
+        JavaPackage build = findPackage(slot.major(), Platform.javaArch(slot.x64()));
         LOGGER.info("Installing " + build.name());
         Files.createDirectories(paths.runtimes());
-        Path temp = Files.createTempDirectory(paths.runtimes(), directory.getFileName() + "-");
+        checkWritable(slot);
+        Path temp = Files.createTempDirectory(paths.runtimes(), ".install-");
         try {
             Path archive = temp.resolve(build.name());
-            Downloader.download(new Downloader.Download(build.url(), archive, null, -1), false);
-            if (build.sha256() != null && !build.sha256().equalsIgnoreCase(sha256(archive))) {
-                throw new GameInstallException("The Java " + major + " download is damaged (checksum mismatch)");
-            }
+            listener.onProgress(0, Math.max(0, build.size()));
+            Downloader.downloadMissing(new Downloader.Download(build.url(), archive, null, -1), Downloader.planFile(build.size()));
+            if (!build.sha256().equalsIgnoreCase(sha256(archive)))
+                throw new GameInstallException("Incorrect SHA-256 for Java " + slot.major());
             Path content = temp.resolve("content");
             Archives.extract(archive, content);
-            Files.deleteIfExists(archive);
-            Path existing = find(directory);
-            if (existing != null) return existing;
-            install(content, directory);
-        } catch (RuntimeException e) {
-            throw new GameInstallException("Failed to install Java " + major + ": " + e.getMessage(), e);
-        } catch (IOException e) {
-            java = find(directory);
-            if (java != null) return java;
-            throw e;
+            makeExecutable(content);
+            Path java = find(content);
+            if (java == null) throw new GameInstallException("The Java download contains no java executable");
+            var job = DownloadManager.current();
+            if (job != null) job.checkpoint();
+            synchronized (this) {
+                Path existing = managed(slot);
+                if (!replace && existing != null) return existing;
+                checkWritable(slot);
+                install(content, directory);
+                Path installed = directory.resolve(content.relativize(java));
+                executables.put(slot, installed);
+                listener.onProgress(Math.max(0, build.size()), Math.max(0, build.size()));
+                return installed;
+            }
         } finally {
             deleteRecursively(temp);
         }
-        java = find(directory);
-        if (java == null) throw new GameInstallException("The Java " + major + " installation contains no java executable");
-        return java;
+    }
+
+    /**
+     * Removes the managed copy and keeps any separately configured installation.
+     * @param slot version and architecture to remove
+     * @throws IOException if the runtime is in use or its directory cannot be removed
+     */
+    public synchronized void remove(Slot slot) throws IOException {
+        Path directory = directory(slot);
+        if (!Files.exists(directory, LinkOption.NOFOLLOW_LINKS)) return;
+        checkWritable(slot);
+        Path removed = directory.resolveSibling(".removed-" + UUID.randomUUID());
+        Files.move(directory, removed, StandardCopyOption.ATOMIC_MOVE);
+        executables.remove(slot);
+        deleteTree(removed);
     }
 
     /**
@@ -138,6 +295,7 @@ final class JavaRuntimes {
                 String sha256 = details != null && details.hasNonNull("sha256_hash") ? details.get("sha256_hash").asString() : null;
                 long size = details != null && details.hasNonNull("size") ? details.get("size").asLong() : -1;
                 String name = first.hasNonNull("name") ? first.get("name").asString() : "java-" + major + (OperatingSystem.isWindows() ? ".zip" : ".tar.gz");
+                if (sha256 == null || !sha256.matches("[0-9A-Fa-f]{64}")) throw new IOException("Missing Azul package checksum");
                 if (!name.matches("[A-Za-z0-9._-]+")) name = "java-" + major + (OperatingSystem.isWindows() ? ".zip" : ".tar.gz");
                 return new JavaPackage(name, first.get("download_url").asString(), sha256, size);
             } catch (IOException e) {
@@ -149,18 +307,21 @@ final class JavaRuntimes {
         throw new GameInstallException("No Azul Zulu build of Java " + major + " for " + Platform.javaOs() + " " + arch, failure);
     }
 
-    /**
-     * Makes an extracted runtime executable and moves it into its final directory.
-     *
-     * @param content   the extracted archive
-     * @param directory the final runtime directory
-     * @throws IOException if the content has no {@code java} executable or can't be moved
-     */
-    static void install(Path content, Path directory) throws IOException {
-        makeExecutable(content);
-        if (find(content) == null) throw new GameInstallException("The Java download contains no java executable");
-        deleteRecursively(directory);
-        Files.move(content, directory, StandardCopyOption.ATOMIC_MOVE);
+    /** Publishes a verified runtime, restoring the previous tree if the rename fails. */
+    private static void install(Path content, Path directory) throws IOException {
+        if (!Files.exists(directory, LinkOption.NOFOLLOW_LINKS)) {
+            Files.move(content, directory, StandardCopyOption.ATOMIC_MOVE);
+            return;
+        }
+        Path previous = directory.resolveSibling(".previous-" + UUID.randomUUID());
+        Files.move(directory, previous, StandardCopyOption.ATOMIC_MOVE);
+        try {
+            Files.move(content, directory, StandardCopyOption.ATOMIC_MOVE);
+        } catch (IOException e) {
+            Files.move(previous, directory, StandardCopyOption.ATOMIC_MOVE);
+            throw e;
+        }
+        deleteRecursively(previous);
     }
 
     /**
@@ -206,12 +367,23 @@ final class JavaRuntimes {
      * @param directory the directory
      */
     private static void deleteRecursively(Path directory) {
-        if (!Files.exists(directory)) return;
-        try (Stream<Path> files = Files.walk(directory)) {
-            for (Path file : files.sorted(Comparator.reverseOrder()).toList()) Files.deleteIfExists(file);
+        try {
+            deleteTree(directory);
         } catch (IOException e) {
             LOGGER.warn("Failed to delete " + directory + ": " + e.getMessage());
         }
+    }
+
+    /** Deletes a private installation tree without descending into symbolic links or directory junctions. */
+    private static void deleteTree(Path path) throws IOException {
+        var attributes = Files.readAttributes(path, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        if (attributes.isDirectory() && !attributes.isOther()
+                && path.toRealPath().equals(path.getParent().toRealPath().resolve(path.getFileName()))) {
+            try (var children = Files.newDirectoryStream(path)) {
+                for (Path child : children) deleteTree(child);
+            }
+        }
+        Files.delete(path);
     }
 
     /**

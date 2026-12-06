@@ -15,6 +15,7 @@ import java.util.Enumeration;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -41,8 +42,17 @@ public final class MinecraftLauncher {
      * @param root the shared directory for versions, libraries, assets and Java runtimes
      */
     public MinecraftLauncher(Path root) {
+        this(root, slot -> null);
+    }
+
+    /**
+     * Creates a launcher with per-version Java executable preferences.
+     * @param root shared Minecraft directory
+     * @param customJava supplies the selected executable path, or null to use a managed runtime
+     */
+    public MinecraftLauncher(Path root, Function<JavaRuntimes.Slot, String> customJava) {
         this.paths = new MinecraftPaths(root);
-        this.installer = new GameInstaller(paths);
+        this.installer = new GameInstaller(paths, new JavaRuntimes(paths, customJava));
         this.forge = new ForgeInstaller(installer);
     }
 
@@ -51,6 +61,11 @@ public final class MinecraftLauncher {
      */
     public MinecraftPaths paths() {
         return paths;
+    }
+
+    /** {@return the runtime manager shared by settings, installers and launches} */
+    public JavaRuntimes runtimes() {
+        return installer.runtimes;
     }
 
     /**
@@ -156,7 +171,7 @@ public final class MinecraftLauncher {
     public Process launch(String id, LaunchOptions options) throws IOException {
         ResolvedVersion version = ResolvedVersion.load(paths, id);
         Path java = options.javaExecutable() != null ? options.javaExecutable()
-                : JavaRuntimes.windowless(JavaRuntimes.ensure(paths, version.javaMajor(), version.needsX64Java(), InstallListener.NONE));
+                : JavaRuntimes.windowless(runtimes().ensure(version.javaMajor(), version.needsX64Java(), InstallListener.NONE));
         Files.createDirectories(options.gameDirectory());
         prepareJar(version);
         Path natives = paths.nativesDirectory(id);
@@ -174,7 +189,7 @@ public final class MinecraftLauncher {
             LOGGER.debug(patches == null ? debug : patches.redact(debug));
             ProcessBuilder builder = new ProcessBuilder(command).directory(options.gameDirectory().toFile()).redirectErrorStream(true);
             if (options.output() == null) builder.redirectOutput(ProcessBuilder.Redirect.DISCARD);
-            Process process = builder.start();
+            Process process = runtimes().start(builder, java);
             if (patches != null) process.onExit().thenRun(patches::close);
             if (options.output() != null) {
                 Consumer<String> output = options.output();

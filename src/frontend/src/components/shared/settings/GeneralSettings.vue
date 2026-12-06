@@ -6,6 +6,7 @@ import {getApiStatus} from "../../../assets/zyneon/scripts";
 import AccountPrivacySettings from "./AccountPrivacySettings.vue";
 import {onMounted, ref} from "vue";
 import DownloadSettingsCard from "../desktopelements/DownloadSettingsCard.vue";
+import AppOnInstanceSettings from "./AppOnInstanceSettings.vue";
 const { t } = useI18n();
 
 const bridge = window as unknown as {
@@ -50,7 +51,7 @@ const setLandingPage = (page:string) => {
         </div>
         <p class="px-2 pt-2">{{ t('pages.settings.general.basics.description') }}</p>
         <div class="flex flex-col px-2 text-sm">
-          <div class="flex justify-between border-b py-2">
+          <div class="flex justify-between py-2">
             <p>
               <span class="text-base">{{ t('pages.start.setup.language.title') }}</span><br>
               <span class="opacity-50">{{ t('pages.start.setup.language.description') }}</span>
@@ -59,7 +60,7 @@ const setLandingPage = (page:string) => {
               <LanguageSwitcher/>
             </div>
           </div>
-          <div class="flex justify-between py-2">
+          <div v-if="isApp" class="flex justify-between border-t py-2">
             <p>
               <span class="text-base">{{ t('pages.settings.general.basics.landingPage.title') }}</span><br>
               <span class="opacity-50">{{ t('pages.settings.general.basics.landingPage.description') }}</span>
@@ -77,6 +78,26 @@ const setLandingPage = (page:string) => {
         </div>
       </div>
     </Card>
+    <Card v-if="!isApp">
+      <div class="flex flex-col gap-2 p-4">
+        <div class="flex gap-4 items-center">
+          <i class="bi bi-rocket-takeoff flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+          <span class="font-bold grow">{{ t('pages.settings.general.install.title') }}</span>
+        </div>
+        <p class="px-2 pt-2">{{ t('pages.settings.general.install.description') }}</p>
+        <div class="flex flex-col px-2 text-sm">
+          <div class="flex justify-end py-2">
+            <div class="flex items-center justify-center">
+              <router-link to="/download" class="zyn-btn compact accent">
+                <i class="bi bi-download"></i>
+                {{ t('menu.download') }}
+              </router-link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Card>
+    <AppOnInstanceSettings v-if="isApp"/>
     <Card v-if="isApp" border-override="none" background-override="var(--zyn-ov-brighter-100)">
       <div class="flex flex-col gap-2 p-4">
         <div class="flex gap-4 items-center">
@@ -98,6 +119,6 @@ const setLandingPage = (page:string) => {
         </div>
       </div>
     </Card>
-    <DownloadSettingsCard/>
+    <DownloadSettingsCard v-if="isApp"/>
   </div>
 </template>

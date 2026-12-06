@@ -55,6 +55,7 @@ loadScripts(document, 'script');</script>
 <div class="toc-header">Contents&nbsp;<input type="text" class="filter-input" disabled placeholder="Filter contents (type .)" aria-label="Filter table of contents" autocomplete="off" spellcheck="false"><input type="reset" class="reset-filter" disabled tabindex="-1" value="Reset"></div>
 <ol class="toc-list" tabindex="-1">
 <li><a href="#" tabindex="0">Description</a></li>
+<li><a href="#nested-class-summary" tabindex="0">Nested Class Summary</a></li>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
@@ -62,6 +63,8 @@ loadScripts(document, 'script');</script>
 <li><a href="#execute(com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Work)" tabindex="0">execute(DownloadManager.Work)</a></li>
 <li><a href="#worker(com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Work)" tabindex="0">worker(DownloadManager.Work)</a></li>
 <li><a href="#checkpoint()" tabindex="0">checkpoint()</a></li>
+<li><a href="#planFile(long)" tabindex="0">planFile(long)</a></li>
+<li><a href="#recordWritten(int)" tabindex="0">recordWritten(int)</a></li>
 <li><a href="#copy(java.io.InputStream,java.io.OutputStream,boolean)" tabindex="0">copy(InputStream, OutputStream, boolean)</a></li>
 </ol>
 </li>
@@ -89,6 +92,23 @@ loadScripts(document, 'script');</script>
 </section>
 <section class="summary">
 <ul class="summary-list">
+<!-- ======== NESTED CLASS SUMMARY ======== -->
+<li>
+<section class="nested-class-summary" id="nested-class-summary">
+<h2>Nested Class Summary</h2>
+<div class="caption"><span>Nested Classes</span></div>
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier and Type</div>
+<div class="table-header col-second">Class</div>
+<div class="table-header col-last">Description</div>
+<div class="col-first even-row-color"><code>final class&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="DownloadManager.Job.FileTransfer.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job.FileTransfer</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">One logical file in the group.</div>
+</div>
+</div>
+</section>
+</li>
 <!-- ========== METHOD SUMMARY =========== -->
 <li>
 <section class="method-summary" id="method-summary">
@@ -117,11 +137,21 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Executes the producer once and releases its slot before returning the result.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#progress(long,long)" class="member-name-link">progress</a><wbr>(long&nbsp;completed,
- long&nbsp;expected)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="DownloadManager.Job.FileTransfer.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job.FileTransfer</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#planFile(long)" class="member-name-link">planFile</a><wbr>(long&nbsp;expectedBytes)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Registers one required payload file before its first download attempt.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#progress(long,long)" class="member-name-link">progress</a><wbr>(long&nbsp;completed,
+ long&nbsp;expected)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Updates progress for the current stage.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#recordWritten(int)" class="member-name-link">recordWritten</a><wbr>(int&nbsp;bytes)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Counts successful destination writes, including local archive extraction, independently of network traffic.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>&lt;T&gt;&nbsp;T</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#worker(com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Work)" class="member-name-link">worker</a><wbr>(<a href="DownloadManager.Work.html" title="interface in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Work</a>&lt;T&gt;&nbsp;work)</code></div>
@@ -194,6 +224,30 @@ loadScripts(document, 'script');</script>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/InterruptedIOException.html" title="class or interface in java.io" class="external-link">InterruptedIOException</a></code></dd>
 </dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="planFile(long)">
+<h3>planFile</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="DownloadManager.Job.FileTransfer.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job.FileTransfer</a></span>&nbsp;<span class="element-name">planFile</span><wbr><span class="parameters">(long&nbsp;expectedBytes)</span></div>
+<div class="block">Registers one required payload file before its first download attempt.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>expectedBytes</code> - archive or manifest size, or -1 when unknown</dd>
+<dt>Returns:</dt>
+<dd>the file to reuse for all attempts</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="recordWritten(int)">
+<h3>recordWritten</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">recordWritten</span><wbr><span class="parameters">(int&nbsp;bytes)</span></div>
+<div class="block">Counts successful destination writes, including local archive extraction, independently of network traffic.</div>
 </div>
 </section>
 </li>

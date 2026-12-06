@@ -143,7 +143,7 @@ final class ForgeInstaller {
             }
         }
         Downloader.downloadAll(downloads, listener, false);
-        Path java = JavaRuntimes.ensure(paths, vanilla.javaMajor(), vanilla.needsX64Java(), listener);
+        Path java = installer.runtimes.ensure(vanilla.javaMajor(), vanilla.needsX64Java(), listener);
         runProcessors(zip, profile, installerJar, minecraft, java, listener);
         return id;
     }
@@ -205,7 +205,8 @@ final class ForgeInstaller {
             if (arg.isString()) command.add(resolve(arg.stringValue(), data));
         }
         LOGGER.info("Running installer processor " + mainClass);
-        Process process = new ProcessBuilder(command).directory(paths.root().toFile()).redirectErrorStream(true).start();
+        ProcessBuilder builder = new ProcessBuilder(command).directory(paths.root().toFile()).redirectErrorStream(true);
+        Process process = installer.runtimes.start(builder, java);
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))) {
             String line;
             while ((line = reader.readLine()) != null) LOGGER.debug("[" + mainClass + "] " + line);

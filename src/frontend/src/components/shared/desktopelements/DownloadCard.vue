@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed} from "vue";
 import {useI18n} from "vue-i18n";
-import type {DownloadEntry} from "../../../assets/zyneon/scripts/downloads";
+import {downloadProgress, type DownloadEntry} from "../../../assets/zyneon/scripts/downloads";
 import Card from "./Card.vue";
 
 const props = defineProps<{
@@ -23,21 +23,43 @@ const status = computed(() => {
   if (props.job.paused) return "paused";
   return props.active ? "active" : "waiting";
 });
-const completed = computed(() => props.job.kind === "update" ? props.job.received : props.job.done);
-const percent = computed(() => Math.min(100, Math.round(100 * completed.value / props.job.total)));
+const progress = computed(() => downloadProgress(props.job));
+
+function formatSize(bytes: number) {
+  const units = ["byte", "kilobyte", "megabyte", "gigabyte", "terabyte"] as const;
+  let unit = 0;
+  while (bytes >= 1000 && unit < units.length - 1) {
+    bytes /= 1000;
+    unit++;
+  }
+  return n(bytes, {style: "unit", unit: units[unit], maximumFractionDigits: 2});
+}
+
+const sizeLabel = computed(() => {
+  const {size, downloaded, kind} = props.job;
+  if (props.finished) return formatSize(downloaded);
+  if (size < 0) return downloaded > 0
+      ? t("pages.downloads.size.unknownTotal", {received: formatSize(downloaded)})
+      : t("pages.downloads.size.unknown");
+  const planned = kind === "minecraft";
+  return t(planned ? "pages.downloads.size.planned" : "pages.downloads.size.known", {
+    received: formatSize(downloaded),
+    total: formatSize(Math.max(size, downloaded))
+  });
+});
 </script>
 
 <template>
   <Card class="download-card">
     <div class="card-content">
       <i v-if="!active && !finished" aria-hidden="true" class="bi bi-grip-vertical grip"/>
-      <i class="kind-icon zyn-bg-accent-trans zyn-br-md" :class="job.kind === 'minecraft' ? 'bi bi-box' : 'bi bi-arrow-down-circle'"/>
+      <i class="kind-icon zyn-bg-accent-trans zyn-br-md" :class="{'bi bi-box': job.kind === 'minecraft', 'bi bi-cup-hot': job.kind === 'java', 'bi bi-arrow-down-circle': job.kind === 'update'}"/>
       <div class="details">
         <strong>{{ t('pages.downloads.kinds.' + job.kind, {version: job.version}) }}</strong>
-        <small>{{ t('pages.downloads.states.' + status) }} · {{ n(job.received / 1e6, {maximumFractionDigits: 2}) }} MB</small>
+        <small>{{ t('pages.downloads.states.' + status) }} · {{ sizeLabel }}</small>
         <small v-if="active && job.kind === 'update'">{{ t('overlay.updater.hint') }}</small>
-        <progress v-if="!finished && job.total > 0" class="zyn-progress" :value="completed" :max="job.total" :aria-label="t('pages.downloads.progress')"/>
-        <small v-if="!finished && job.total > 0">{{ n(percent) }} %</small>
+        <progress v-if="!finished && progress !== undefined" class="zyn-progress" :value="progress" :aria-label="t('pages.downloads.progress')"/>
+        <small v-if="!finished && progress !== undefined">{{ n(Math.round(progress * 100)) }} %</small>
       </div>
       <div v-if="finished" class="actions">
         <button class="zyn-btn compact" :aria-label="t('pages.downloads.actions.dismiss')" :title="t('pages.downloads.actions.dismiss')" @click="emit('dismiss')"><i class="bi bi-x-lg"/></button>

@@ -112,7 +112,7 @@ public final class Http {
                 long size = response.headers().firstValueAsLong("Content-Length").orElse(-1);
                 var job = DownloadManager.current();
                 if (job != null) job.progress(0, Math.max(0, size));
-                long copied = job == null ? body.transferTo(output) : job.copy(body, output, true);
+                long copied = job == null ? body.transferTo(output) : job.planFile(size).copy(body, output, size);
                 if (size >= 0 && copied != size) throw new IOException("Incomplete update download");
             }
             return Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
