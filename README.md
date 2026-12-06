@@ -53,7 +53,7 @@ include their own Java runtime.<br>
 | Windows 10 and 11                            |  ✔️  |   ✓   | Installer (`.exe`), portable `.zip`            |
 | macOS                                        |  ✓  |   ✔️   | `.dmg`, `.pkg`                                 |
 | Debian, Ubuntu, Linux Mint, Zorin OS & co.   |  ✔️  |   ✓   | `.deb`                                         |
-| Fedora, openSUSE, RHEL & co.                 |  ✔️  |   ✓   | `.rpm`                                         |
+| Fedora, openSUSE, RHEL & co.                 |  ✓  |   ✓   | `.rpm`                                         |
 | Any Linux distribution                       |  ✔️  |   ✓   | Flatpak, AppImage, `.tar.gz` archive           |
 | Any system with Java 25                      |  ✔️  |   ✓   | `.jar`                                         |
 
