@@ -83,6 +83,40 @@
       "button": "Herunterladen",
       "more": "Weitere Downloads"
     },
+    "downloads": {
+      "title": "Downloads",
+      "metrics": {
+        "network": "Netzwerk",
+        "peak": "Netzwerkspitze",
+        "disk": "Laufwerk",
+        "chart": "Netzwerk- und Schreibgeschwindigkeit während der letzten 60 Sekunden Downloadaktivität"
+      },
+      "queue": "Warteschlange",
+      "completed": "Abgeschlossene Downloads",
+      "empty": "Keine ausstehenden Downloads",
+      "progress": "Downloadfortschritt",
+      "kinds": {
+        "minecraft": "Minecraft {version}",
+        "update": "NEX App-Update {version}"
+      },
+      "states": {
+        "completed": "Abgeschlossen",
+        "active": "Läuft",
+        "paused": "Pausiert",
+        "waiting": "Eingereiht"
+      },
+      "actions": {
+        "dismiss": "Aus dem Verlauf entfernen",
+        "promote": "Jetzt herunterladen",
+        "up": "Nach oben",
+        "down": "Nach unten",
+        "pause": "Pausieren",
+        "resume": "Fortsetzen",
+        "cancel": "Download abbrechen",
+        "end": "Ans Ende der Warteschlange schieben"
+      },
+      "error": "Downloads konnten nicht aktualisiert werden. Bitte erneut versuchen."
+    },
     "error": {
       "title": "Fehler",
       "unknown": "Es ist ein unerwarteter Fehler aufgetreten.",
@@ -223,6 +257,7 @@
         "invalidSettings": "Ungültige Starteinstellungen.",
         "states": {
           "WORKING": "In Arbeit",
+          "CANCELLED": "Abgebrochen",
           "INSTALLED": "Installiert",
           "AUTH_REQUIRED": "Anmeldung erforderlich",
           "RUNNING": "Spiel läuft",
@@ -268,6 +303,7 @@
         "general": "Allgemein",
         "appearance": "Erscheinungsbild",
         "search": "Suchoptionen",
+        "downloads": "Download-Einstellungen",
         "java": "Java",
         "account": "Konten",
         "instance": "Instanzen",
@@ -276,6 +312,19 @@
         "about": "Über NEX App",
         "setup": "Setup wiederholen",
         "update": "Update verfügbar"
+      },
+      "downloads": {
+        "title": "Download-Einstellungen",
+        "description": "Lege fest, wie Downloadgeschwindigkeiten angezeigt werden und wie viel Bandbreite Downloads verwenden dürfen.",
+        "unit": {
+          "title": "Anzeigeeinheit",
+          "description": "Wähle zwischen Megabyte und Megabit pro Sekunde."
+        },
+        "limit": {
+          "title": "Downloadlimit ({unit})",
+          "description": "Mit 0 ist die Bandbreite unbegrenzt. Das Limit gilt für alle Dateien zusammen."
+        },
+        "error": "Die Download-Einstellungen konnten nicht aktualisiert werden."
       },
       "general": {
         "basics": {

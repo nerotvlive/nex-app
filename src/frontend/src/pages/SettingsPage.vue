@@ -6,6 +6,7 @@ import {useI18n} from "vue-i18n";
 import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
 import ToolsSettings from "../components/shared/settings/ToolsSettings.vue";
 import StartPage from "./StartPage.vue";
+import DownloadSettings from "../components/shared/settings/DownloadSettings.vue";
 import GeneralSettings from "../components/shared/settings/GeneralSettings.vue";
 import AppearanceSettings from "../components/shared/settings/AppearanceSettings.vue";
 import JavaSettings from "../components/shared/settings/JavaSettings.vue";
@@ -78,6 +79,10 @@ onMounted(()=>{
             <i class="bi bi-search"></i>
             <span class="grow">{{ t("pages.settings.menu.search") }}</span>
           </button>
+          <button v-if="isApp" class="zyn-btn darker compact" :class="{'active-darker': view === 'downloads'}" @click="setView('downloads')">
+            <i class="bi bi-download"></i>
+            <span class="grow">{{ t('pages.settings.menu.downloads') }}</span>
+          </button>
           <p>{{ t("pages.settings.menu.game") }}</p>
           <button :disabled="!isApp" class="zyn-btn darker compact" :class="view === 'account' ? 'active-darker' : ' '" @click="setView('account')">
             <i class="bi bi-person-circle"></i>
@@ -138,6 +143,7 @@ onMounted(()=>{
       <div class="search-settings grow" :class="view === 'search' ? 'active' : 'hidden'">
         <SearchSettings v-if="isApp"/>
       </div>
+      <DownloadSettings v-if="isApp && view === 'downloads'"/>
       <div class="java-settings grow" :class="view === 'java' ? 'active' : 'hidden'">
         <JavaSettings v-if="isApp"/>
       </div>

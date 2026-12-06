@@ -1,0 +1,91 @@
+package com.zyneonstudios.apex.nexapp.downloads;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+
+/** Counts bytes received and written in monotonic one-second intervals. Access under the queue lock. */
+final class DownloadRates {
+
+    /** Speed when an interval contains no transfer data. */
+    private static final DownloadManager.Sample IDLE = new DownloadManager.Sample(0, 0);
+    /** Number of transfer intervals shown in the chart. */
+    private static final int WINDOW = 60;
+    /** Monotonic second associated with each slot. */
+    private final long[] seconds = new long[WINDOW + 1];
+    /** Bytes received from response bodies in each interval. */
+    private final long[] network = new long[WINDOW + 1];
+    /** Bytes written to files in each interval. */
+    private final long[] disk = new long[WINDOW + 1];
+    /** First chart interval after the last idle period. */
+    private long firstSecond;
+    /** Time at which the current active period started. */
+    private long startedAt;
+    /** Most recent interval containing transfer data. */
+    private long lastSample = -1;
+    /** Immutable chart retained while idle, or null while the clock is running. */
+    private List<DownloadManager.Sample> frozen = List.of();
+    /** Highest network throughput in one interval this session. */
+    private long peak;
+
+    /** Starts the chart clock or freezes the window at the last transfer, including a partial second. */
+    void setRunning(boolean running) {
+        if (running == (frozen == null)) return;
+        if (running) {
+            startedAt = System.nanoTime();
+            frozen = null;
+        } else {
+            firstSecond = lastSample + 1;
+            frozen = samplesBefore(firstSecond);
+        }
+    }
+
+    /** Returns the current chart interval, excluding time between downloads. */
+    private long currentSecond() {
+        return firstSecond + TimeUnit.NANOSECONDS.toSeconds(System.nanoTime() - startedAt);
+    }
+
+    /** Counts bytes at the read or write boundary. In-flight I/O finishing during a pause belongs to the next interval. */
+    void record(int received, int written) {
+        long now = frozen == null ? currentSecond() : firstSecond;
+        lastSample = now;
+        int slot = Math.floorMod(now, seconds.length);
+        if (seconds[slot] != now) {
+            seconds[slot] = now;
+            network[slot] = disk[slot] = 0;
+        }
+        network[slot] += received;
+        disk[slot] += written;
+        peak = Math.max(peak, network[slot]);
+    }
+
+    /** Returns the live window while downloading and the retained window while idle. */
+    List<DownloadManager.Sample> history() {
+        return frozen == null ? samplesBefore(currentSecond()) : frozen;
+    }
+
+    /** Returns the latest full interval of the current run, or zero when paused or idle. */
+    DownloadManager.Sample current() {
+        if (frozen != null) return IDLE;
+        long second = currentSecond() - 1;
+        return second < firstSecond ? IDLE : sample(second);
+    }
+
+    /** Returns a sample or zero if its interval had no transfers. */
+    private DownloadManager.Sample sample(long second) {
+        int slot = Math.floorMod(second, seconds.length);
+        return seconds[slot] == second ? new DownloadManager.Sample(network[slot], disk[slot]) : IDLE;
+    }
+
+    /** Builds a detached window ending immediately before the given chart interval. */
+    private List<DownloadManager.Sample> samplesBefore(long end) {
+        var result = new ArrayList<DownloadManager.Sample>(WINDOW);
+        for (long second = end - WINDOW; second < end; second++) result.add(sample(second));
+        return List.copyOf(result);
+    }
+
+    /** {@return the session peak in bytes per second} */
+    long peak() {
+        return peak;
+    }
+}

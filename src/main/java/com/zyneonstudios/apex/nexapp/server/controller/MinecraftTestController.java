@@ -1,5 +1,6 @@
 package com.zyneonstudios.apex.nexapp.server.controller;
 
+import com.zyneonstudios.apex.nexapp.downloads.DownloadManager;
 import com.zyneonstudios.apex.nexapp.Main;
 import com.zyneonstudios.apex.nexapp.minecraft.*;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
@@ -110,26 +111,32 @@ public class MinecraftTestController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid launch settings");
         }
         status = new Status("WORKING", "", 0, 0);
-        Thread.ofVirtual().name("minecraft-test").start(() -> run(request, launch));
+        var job = DownloadManager.INSTANCE.enqueue("minecraft", request.minecraftVersion());
+        Thread.ofVirtual().name("minecraft-test").start(() -> run(request, launch, job));
         return status;
     }
 
     /** Installs the selected version and optionally starts an authenticated game. */
-    private void run(Request request, boolean launch) {
+    private void run(Request request, boolean launch, DownloadManager.Job job) {
         try {
-            String id = launcher.install(new GameTarget(request.minecraftVersion(), request.loader(), request.loaderVersion()), new InstallListener() {
+            InstallListener progress = new InstallListener() {
                 /** Updates the current installation step. */
                 @Override
                 public synchronized void onStep(String step) {
+                    job.progress(0, 0);
                     status = new Status("WORKING", step, 0, 0);
                 }
 
                 /** Updates the current step's progress. */
                 @Override
                 public synchronized void onProgress(long done, long total) {
-                    status = new Status("WORKING", status.step(), Math.max(status.done(), done), total);
+                    long completed = Math.max(status.done(), done);
+                    job.progress(completed, total);
+                    status = new Status("WORKING", status.step(), completed, total);
                 }
-            });
+            };
+            String id = job.execute(() -> launcher.install(
+                    new GameTarget(request.minecraftVersion(), request.loader(), request.loaderVersion()), progress));
             if (!launch) {
                 status = new Status("INSTALLED", id, 0, 0);
                 return;
@@ -155,6 +162,8 @@ public class MinecraftTestController {
             status = new Status("RUNNING", id, 0, 0);
             int exitCode = game.waitFor();
             status = new Status(exitCode == 0 ? "EXITED" : "FAILED", Integer.toString(exitCode), 0, 0);
+        } catch (DownloadManager.Cancelled e) {
+            status = new Status("CANCELLED", "", 0, 0);
         } catch (Exception e) {
             LOGGER.warn("Minecraft test failed: " + e.getClass().getSimpleName());
             status = new Status("FAILED", e.getClass().getSimpleName(), 0, 0);

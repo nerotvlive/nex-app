@@ -1,5 +1,6 @@
 package com.zyneonstudios.apex.nexapp.utils;
 
+import com.zyneonstudios.apex.nexapp.downloads.DownloadManager;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
 import com.zyneonstudios.apex.nexapp.utils.Json;
 import tools.jackson.databind.JsonNode;
@@ -103,12 +104,20 @@ public final class Http {
      */
     public static Path download(String url, Path target) throws IOException, InterruptedException {
         Files.createDirectories(target.toAbsolutePath().getParent());
-        Path temp = target.resolveSibling(target.getFileName() + ".download");
-        HttpResponse<Path> response = CLIENT.send(request(url).timeout(Duration.ofMinutes(10)).GET().build(), HttpResponse.BodyHandlers.ofFile(temp));
-        if (response.statusCode() < 200 || response.statusCode() >= 300) {
+        Path temp = Files.createTempFile(target.toAbsolutePath().getParent(), "nex-update-", ".download");
+        try {
+            var response = CLIENT.send(request(url).timeout(Duration.ofMinutes(10)).GET().build(), HttpResponse.BodyHandlers.ofInputStream());
+            try (InputStream body = response.body(); var output = Files.newOutputStream(temp)) {
+                if (response.statusCode() / 100 != 2) throw new IOException("HTTP " + response.statusCode());
+                long size = response.headers().firstValueAsLong("Content-Length").orElse(-1);
+                var job = DownloadManager.current();
+                if (job != null) job.progress(0, Math.max(0, size));
+                long copied = job == null ? body.transferTo(output) : job.copy(body, output, true);
+                if (size >= 0 && copied != size) throw new IOException("Incomplete update download");
+            }
+            return Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
+        } finally {
             Files.deleteIfExists(temp);
-            throw new IOException("HTTP " + response.statusCode() + " from " + url);
         }
-        return Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
     }
 }

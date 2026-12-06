@@ -83,6 +83,40 @@
       "button": "Download",
       "more": "More downloads"
     },
+    "downloads": {
+      "title": "Downloads",
+      "metrics": {
+        "network": "Network",
+        "peak": "Network peak",
+        "disk": "Disk writes",
+        "chart": "Network and disk activity over the last 60 seconds of downloading"
+      },
+      "queue": "Queue",
+      "completed": "Completed downloads",
+      "empty": "No downloads pending",
+      "progress": "Download progress",
+      "kinds": {
+        "minecraft": "Minecraft {version}",
+        "update": "NEX App update {version}"
+      },
+      "states": {
+        "completed": "Completed",
+        "active": "In progress",
+        "paused": "Paused",
+        "waiting": "Queued"
+      },
+      "actions": {
+        "dismiss": "Dismiss from history",
+        "promote": "Download now",
+        "up": "Move up",
+        "down": "Move down",
+        "pause": "Pause",
+        "resume": "Resume",
+        "cancel": "Cancel download",
+        "end": "Move to end of queue"
+      },
+      "error": "Could not update downloads. Please try again."
+    },
     "error": {
       "title": "Error",
       "unknown": "An unexpected error occurred.",
@@ -223,6 +257,7 @@
         "invalidSettings": "Invalid launch settings.",
         "states": {
           "WORKING": "Working",
+          "CANCELLED": "Cancelled",
           "INSTALLED": "Installed",
           "AUTH_REQUIRED": "Sign-in required",
           "RUNNING": "Running",
@@ -268,6 +303,7 @@
         "general": "General settings",
         "appearance": "Appearance settings",
         "search": "Search settings",
+        "downloads": "Download settings",
         "java": "Java settings",
         "account": "Account settings",
         "instance": "Instance settings",
@@ -276,6 +312,19 @@
         "about": "About NEX App",
         "setup": "Rerun setup",
         "update": "Update available"
+      },
+      "downloads": {
+        "title": "Download settings",
+        "description": "Choose how download speeds are displayed and how much bandwidth downloads can use.",
+        "unit": {
+          "title": "Display unit",
+          "description": "Choose between megabytes and megabits per second."
+        },
+        "limit": {
+          "title": "Download limit ({unit})",
+          "description": "Enter 0 for unlimited bandwidth. The limit applies across all files."
+        },
+        "error": "Could not update download settings."
       },
       "general": {
         "basics": {
