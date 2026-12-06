@@ -7,6 +7,9 @@ import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
 import ModalDialog from "../components/shared/desktopelements/ModalDialog.vue";
 import AccountManagerCard from "../components/shared/desktopelements/AccountManagerCard.vue";
 import SkinFace from "../components/shared/desktopelements/SkinFace.vue";
+import LibraryHome from "../components/shared/library/LibraryHome.vue";
+import LibraryOverview from "../components/shared/library/LibraryOverview.vue";
+import LibraryInstanceView from "../components/shared/library/LibraryInstanceView.vue";
 
 const authStatus = useAuthenticationStatus();
 const loggedIn = computed(() => authStatus.value.authenticated);
@@ -16,6 +19,18 @@ const showAccountCard = ref(!loggedIn.value);
 watch(loggedIn, (now) => {
   if (!now) showAccountCard.value = true;
 });
+
+const instanceCreator = ref(false);
+
+const viewKEY = "nexapp.neo.library.lastView";
+const view = ref(new URLSearchParams(location.search).get("view") || localStorage.getItem(viewKEY) || "home");
+localStorage.setItem(viewKEY, view.value);
+const setView = (id: string) => localStorage.setItem(viewKEY, (view.value = id));
+
+const instanceKEY = "nexapp.neo.library.lastInstance";
+const instance = ref(new URLSearchParams(location.search).get("instance") || localStorage.getItem(instanceKEY) || "");
+localStorage.setItem(instanceKEY, instance.value);
+//const setInstance = (id: string) => localStorage.setItem(instanceKEY, (instance.value = id));
 
 onMounted(()=>{
   ZyneonSettings.setMenuExpanded(localStorage.getItem("nexapp.neo.settings.view.menu") === "true");
@@ -31,27 +46,27 @@ onMounted(()=>{
   <div class="flex w-full h-full relative">
     <DesktopSideMenu class="h-full library-menu small zyn-ov-brighter" style="border-right: 1px solid var(--zyn-ov-brighter-200);">
       <template #top>
-        <div class="flex items-center" @mousedown.stop>
+        <div class="flex items-center justify-between" @mousedown.stop>
           <strong class="zyn-foreground-alt" style="padding: 0.475rem 1rem;">
             {{ t("pages.library.title") }}
           </strong>
-          <div class="flex items-center justify-end w-full">
-            <button class="zyn-ov-brighter-200 zyn-foreground-alt cursor-pointer px-2 rounded-tl-lg rounded-bl-lg">
+          <div class="zyn-segmented mr-1">
+            <button :class="{'active': view === 'home'}" @click="setView('home')">
               <i class="bi bi-house"></i>
             </button>
-            <button class="zyn-ov-brighter-100 zyn-foreground cursor-pointer px-2 mr-2 rounded-tr-lg rounded-br-lg">
+            <button :class="{'active': view === 'overview'}" @click="setView('overview')">
               <i class="bi bi-grid"></i>
             </button>
           </div>
         </div>
       </template>
       <template #center>
-        <div class="flex gap-2 pt-2" @mousedown.stop>
-          <a class="zyn-btn darker compact flex-1" style="margin-right: 0;">
+        <div class="flex pt-2" @mousedown.stop>
+          <button @click="instanceCreator = true" class="zyn-btn darker compact flex-1" :class="instanceCreator ? 'active-darker' : ' '">
             <i class="bi bi-plus-lg"></i>
             <span class="grow">{{ t("pages.library.menu.add") }}</span>
-          </a>
-          <a class="zyn-btn darker compact" style="width: fit-content; margin-left: 0; padding: 0 0.667rem" @click="WindowControls.reload">
+          </button>
+          <a class="zyn-btn darker compact" style="width: fit-content; margin-left: 0;" @click="WindowControls.reload">
             <i class="bi bi-arrow-clockwise"></i>
           </a>
         </div>
@@ -74,7 +89,12 @@ onMounted(()=>{
       </template>
     </DesktopSideMenu>
     <div class="library-content w-full overflow-hidden overflow-y-auto">
+      <ModalDialog v-if="instanceCreator" floating at-pointer @close="instanceCreator = false" :title="t('pages.library.menu.add')">
 
+      </ModalDialog>
+      <LibraryHome v-if="view === 'home'"/>
+      <LibraryOverview v-if="view === 'overview'"/>
+      <LibraryInstanceView v-if="view === 'instance'" :instance="instance"/>
     </div>
   </div>
   <ModalDialog :draggable="false" @close="showAccountCard = !loggedIn" v-if="showAccountCard" close-on-backdrop :title="t('pages.library.menu.accounts')" :closable="loggedIn">

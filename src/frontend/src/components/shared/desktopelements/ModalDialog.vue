@@ -26,6 +26,8 @@ const props = withDefaults(defineProps<{
   y?: number
   /** Opens the dialog next to the last pointer position, `x` and `y` take precedence per axis. */
   atPointer?: boolean
+  /** Opens the dialog in the middle of the window, placed like `atPointer` (so it can be dragged from there), `x` and `y` take precedence per axis. */
+  center?: boolean
 }>(), {
   wide: false,
   floating: false,
@@ -35,7 +37,8 @@ const props = withDefaults(defineProps<{
   closeOnBackdrop: false,
   x: undefined,
   y: undefined,
-  atPointer: false
+  atPointer: false,
+  center: false
 });
 
 const emit = defineEmits<{ (event: 'close'): void }>();
@@ -46,7 +49,7 @@ const POINTER_GAP = 4;
 const backdrop = ref<HTMLElement | null>(null);
 const card = ref<ComponentPublicInstance | null>(null);
 const position = ref<{ left: number, top: number } | null>(null);
-const positioned = computed(() => props.x !== undefined || props.y !== undefined || props.atPointer);
+const positioned = computed(() => props.x !== undefined || props.y !== undefined || props.atPointer || props.center);
 
 const cardStyle = computed(() => {
   if (!positioned.value) return undefined;
@@ -68,7 +71,7 @@ function place() {
   if (!element || !backdrop.value) return;
   const bounds = backdrop.value.getBoundingClientRect();
   const rect = element.getBoundingClientRect();
-  const pointer = props.atPointer ? lastPointerPosition() : null;
+  const pointer = props.atPointer && !props.center ? lastPointerPosition() : null;
   const anchorX = props.x ?? pointer?.x;
   const anchorY = props.y ?? pointer?.y;
   position.value = {
