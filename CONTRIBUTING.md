@@ -34,6 +34,7 @@ browser storage. In the desktop app, skins are saved as files.
 | The look of the app or a translation | [Styles and themes](src/frontend/src/assets/zyneon/css) and [English, German and French text](src/frontend/src/assets/zyneon/locales) |
 | The skin editor | [Editor controls](src/frontend/src/components/skineditor) and [drawing, layers and file formats](src/frontend/src/assets/zyneon/scripts/skineditor) |
 | Installing or launching Minecraft | [MinecraftLauncher](src/main/java/com/zyneonstudios/apex/nexapp/minecraft/MinecraftLauncher.java) |
+| Content indexes, mods and packs | Use [MemoryZyndex](src/main/java/com/zyneonstudios/apex/nexapp/integrations/zyndex/local/MemoryZyndex.java) for a temporary index. [LocalZyndex](src/main/java/com/zyneonstudios/apex/nexapp/integrations/zyndex/local/LocalZyndex.java) saves edits to a JSON file. |
 | Accounts, desktop windows or the local API | [Sign-in and accounts](src/main/java/com/zyneonstudios/apex/nexapp/auth), [window integration](src/main/java/com/zyneonstudios/apex/nexapp/window) and [API controllers](src/main/java/com/zyneonstudios/apex/nexapp/server/controller) |
 
 To try a launcher change, open **Settings → Tools & Experiments**, pick a loader and Minecraft version, then

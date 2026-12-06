@@ -2,7 +2,7 @@ package com.zyneonstudios.apex.nexapp.server.controller;
 
 import com.zyneonstudios.apex.nexapp.Main;
 import com.zyneonstudios.apex.nexapp.integrations.zyndex.Zyndex;
-import com.zyneonstudios.apex.nexapp.integrations.zyndex.local.LocalZyndex;
+import com.zyneonstudios.apex.nexapp.integrations.zyndex.local.MemoryZyndex;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
 import com.zyneonstudios.apex.nexapp.utils.Http;
 import com.zyneonstudios.apex.nexapp.utils.Json;
@@ -14,81 +14,68 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
+import java.util.regex.Pattern;
 
 /** Serves the registered Zyndexes (indexes of instances and resources). Work in progress. */
 @RestController
 @RequestMapping({"/api/zyndex", "/api/index", "/api/zyndexes", "/api/indexes"})
 public class ZyndexController {
 
+    /** Registry diagnostics. */
     private static final Logger LOGGER = Logger.get("Zyndex");
 
+    /** Matches a single ID or slug under any supported API prefix. */
+    private static final Pattern INDEX_PATH = Pattern.compile("/api/(?:zyndex(?:es)?|index(?:es)?)/([^/]+)/*");
+
+    /** Registered indexes keyed by both ID and slug. */
     private static final HashMap<String, Zyndex> indexes = new HashMap<>();
 
     /** Registers the main Zyndex of NEX App. */
     public ZyndexController() {
-        LocalZyndex main = new LocalZyndex();
+        MemoryZyndex main = new MemoryZyndex();
         main.slug("main");
         main.id("0");
-        main.title("NEX App "+main.slug()+" Zyndex ("+main.id()+")");
+        main.title("NEX App " + main.slug() + " Zyndex (" + main.id() + ")");
         main.version(Main.getNEXApp().getVersionBuild());
-        main.owner("NEX App "+Main.getNEXApp().getVersion());
+        main.owner("NEX App " + Main.getNEXApp().getVersion());
         addIndex(main);
     }
 
-    /**
-     * @return all registered Zyndexes
-     */
-    @GetMapping({"","/"})
+    /** {@return all registered Zyndexes} */
+    @GetMapping({"", "/"})
     public ObjectNode getZyndex() {
-        ObjectNode zyndexes = Json.mapper().createObjectNode();
-        ArrayNode zyndexArray = Json.mapper().createArrayNode();
-        for(Zyndex zyndex : new LinkedHashSet<>(indexes.values())) {
-            zyndexArray.add(zyndex.json());
+        Collection<Zyndex> registered;
+        synchronized (indexes) {
+            registered = new LinkedHashSet<>(indexes.values());
         }
-        zyndexes.set("indexes", zyndexArray);
-
-        return zyndexes;
+        ObjectNode response = Json.object();
+        ArrayNode entries = response.putArray("indexes");
+        for (Zyndex index : registered) entries.add(index.json());
+        return response;
     }
 
     /**
+     * Resolves a registered index by ID or slug.
      * @param request the request, the path after the API prefix is the Zyndex id or slug
      * @return the Zyndex or a 404 error
      */
     @GetMapping("**")
     public JsonNode getZyndexById(HttpServletRequest request) {
-        String[] path_ = getPath(request.getServletPath()).split("/");
-        String id = path_[1];
-
-        StringBuilder path = null;
-        if(path_.length>2) {
-            path = new StringBuilder();
-            for(int i = 2; i < path_.length; i++) {
-                path.append("/").append(path_[i]);
-            }
-        }
-
-        if(path == null) {
-            if (!id.isBlank() && !id.equals("/") && indexes.containsKey(id.replaceFirst("/", ""))) {
-                Zyndex zyndex = indexes.get(id.replaceFirst("/", ""));
-                return zyndex.json();
-            } else {
-                ObjectNode error = ApiController.error("404", "Zyndex with identifier " + id + " not found...", request);
-                error.put("relativePath", id);
-                return error;
-            }
-        } else {
-            return Json.mapper().createArrayNode();
-        }
-    }
-
-    private String getPath(String servletPathOrRequestURI) {
-        return servletPathOrRequestURI.replace("/api/zyndexes","").replace("/api/zyndex","").replace("/api/indexes","").replace("/api/index","");
+        var match = INDEX_PATH.matcher(request.getServletPath());
+        if (!match.matches()) return Json.array();
+        String identifier = match.group(1);
+        Zyndex index = getIndex(identifier);
+        if (!identifier.isBlank() && index != null) return index.json();
+        return ApiController.error("404", "Zyndex with identifier " + identifier + " not found...", request)
+                .put("relativePath", identifier);
     }
 
     /**
+     * Fetches a remote index definition.
      * @param url the URL of a JSON object
      * @return the object or {@code null} if it couldn't be loaded
      */
@@ -97,100 +84,110 @@ public class ZyndexController {
     }
 
     /**
-     * @return the registered Zyndexes by id and by slug
+     * Direct access to the live registry requires synchronization on the returned map.
+     * @return the registered indexes by ID and slug
      */
     public static HashMap<String, Zyndex> getIndexes() {
         return indexes;
     }
 
     /**
-     * Replaces all Zyndexes.
+     * Replaces all indexes.
      *
-     * @param indexes the new Zyndexes
+     * @param indexes the new indexes
      * @return {@code true} if all were added
      */
     public static boolean setIndexes(HashMap<String, Zyndex> indexes) {
-        return setIndexes(indexes.values());
+        synchronized (ZyndexController.indexes) {
+            return setIndexes(new LinkedHashSet<>(indexes.values()));
+        }
     }
 
     /**
-     * Replaces all Zyndexes.
+     * Replaces all indexes.
      *
-     * @param indexes the new Zyndexes
+     * @param indexes the new indexes
      * @return {@code true} if all were added
      */
     public static boolean setIndexes(Zyndex... indexes) {
-        ZyndexController.indexes.clear();
-        boolean failed = false;
-        try {
-            for (Zyndex index : indexes) {
-                if (!addIndex(index)) {
-                    failed = true;
-                }
-            }
-        } catch (Exception e) {
-            LOGGER.warn("Failed to set indexes: "+e.getMessage());
-            failed = true;
-        }
-        return !failed;
+        return indexes != null && setIndexes(Arrays.asList(indexes));
     }
 
     /**
-     * Replaces all Zyndexes.
+     * Replaces all indexes.
      *
-     * @param indexes the new Zyndexes
+     * @param indexes the new indexes
      * @return {@code true} if all were added
      */
     public static boolean setIndexes(Collection<Zyndex> indexes) {
-        return setIndexes(indexes.toArray(new Zyndex[0]));
+        synchronized (ZyndexController.indexes) {
+            var replacement = new HashMap<String, Zyndex>();
+            boolean success = true;
+            for (Zyndex index : indexes) {
+                if (!register(replacement, index)) success = false;
+            }
+            ZyndexController.indexes.clear();
+            ZyndexController.indexes.putAll(replacement);
+            return success;
+        }
     }
 
     /**
-     * @param identifier the id or slug
+     * Finds a registered index by either lookup key.
+     * @param identifier the ID or slug
      * @return the Zyndex or {@code null}
      */
     public static Zyndex getIndex(String identifier) {
-        return indexes.get(identifier);
+        synchronized (indexes) {
+            return indexes.get(identifier);
+        }
     }
 
     /**
+     * Registers an index under both its ID and its slug.
      * @param index the Zyndex
      * @return {@code false} if its id or slug is already taken
      */
     public static boolean addIndex(Zyndex index) {
-        String slug = index.slug();
+        synchronized (indexes) {
+            return register(indexes, index);
+        }
+    }
+
+    /** Registers both aliases together if neither belongs to another index. */
+    private static boolean register(HashMap<String, Zyndex> registry, Zyndex index) {
+        if (index == null) return false;
         String id = index.id();
-        if(indexes.containsKey(slug)||indexes.containsKey(id)) {
-            LOGGER.warn("Index with identifiers \"%s\"&&\"%s\" already exists!".formatted(slug, id));
+        String slug = index.slug();
+        if (registry.containsKey(id) || registry.containsKey(slug)) {
+            LOGGER.warn("Index ID or slug already registered: {} ({})", id, slug);
             return false;
         }
-        indexes.put(slug, index);
-        indexes.put(id, index);
+        registry.put(id, index);
+        registry.put(slug, index);
         return true;
     }
 
     /**
-     * @param identifier the id or slug
+     * Removes the index and all its registered aliases.
+     * @param identifier the ID or slug
      * @return {@code true} if a Zyndex was removed
      */
     public static boolean removeIndex(String identifier) {
-        if(indexes.containsKey(identifier)) {
-            return removeIndex(getIndex(identifier));
+        synchronized (indexes) {
+            return removeIndex(indexes.get(identifier));
         }
-        return false;
     }
 
     /**
+     * Removes every alias that refers to the given index.
      * @param index the Zyndex
      * @return {@code true} if it was removed
      */
     public static boolean removeIndex(Zyndex index) {
-        if(indexes.containsValue(index)) {
-            indexes.remove(index.id(), index);
-            indexes.remove(index.slug(), index);
-            return true;
+        if (index == null) return false;
+        synchronized (indexes) {
+            return indexes.values().removeIf(index::equals);
         }
-        return false;
     }
-
 }

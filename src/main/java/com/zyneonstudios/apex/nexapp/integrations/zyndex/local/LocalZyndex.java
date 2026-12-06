@@ -1,411 +1,401 @@
 package com.zyneonstudios.apex.nexapp.integrations.zyndex.local;
 
-import com.zyneonstudios.apex.nexapp.integrations.zyndex.EditableZyndex;
+import com.zyneonstudios.apex.nexapp.data.JsonStorage;
+import com.zyneonstudios.apex.nexapp.integrations.zyndex.PersistentZyndex;
 import com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource;
-import com.zyneonstudios.apex.nexapp.logging.Logger;
-import tools.jackson.databind.ObjectMapper;
+import com.zyneonstudios.apex.nexapp.utils.Json;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
+import java.io.File;
+import java.nio.file.Path;
 import java.util.*;
 
-/** An editable index held in memory, with resources indexed by ID and slug. */
-public class LocalZyndex implements EditableZyndex {
+/** An editable index whose changes are immediately persisted through JsonStorage. */
+public class LocalZyndex extends MemoryZyndex implements PersistentZyndex {
 
-    private static final Logger LOGGER = Logger.get("Zyndex");
+    /** The storage containing the index metadata and resource definitions. */
+    private final JsonStorage storage;
 
-    private String title = "New Zyndex";
-    private String version = "0.0.1";
+    /** Lookup table for the last observed storage generation. */
+    private volatile ResourceIndex resourceIndex;
 
-    private String id = UUID.randomUUID().toString();
-    private String slug = "unknown-zyndex";
+    /**
+     * A detached snapshot of resources in file order with both lookup keys.
+     *
+     * @param revision the storage generation
+     * @param ordered the resources in file order
+     * @param byIdentifier the first matching resource for each ID or slug
+     */
+    private record ResourceIndex(long revision, List<ZyndexResource> ordered, Map<String, ZyndexResource> byIdentifier) {
+    }
 
-    private String owner = "Unknown";
-    private ArrayList<String> contributors = new ArrayList<>();
-    private HashMap<String, ZyndexResource> resources = new HashMap<>();
+    /**
+     * Opens the index and supplies defaults for missing fields.
+     * @param path the path to the index JSON file
+     */
+    public LocalZyndex(String path) {
+        this(new JsonStorage(path));
+    }
+
+    /**
+     * Opens the index and supplies defaults for missing fields.
+     * @param path the path to the index JSON file
+     */
+    public LocalZyndex(Path path) {
+        this(path.toFile());
+    }
+
+    /**
+     * Opens the index and supplies defaults for missing fields.
+     * @param jsonFile the index JSON file
+     */
+    public LocalZyndex(File jsonFile) {
+        this(new JsonStorage(jsonFile));
+    }
+
+    /**
+     * Opens the index and supplies defaults for missing fields.
+     * @param storage the storage containing the index
+     */
+    public LocalZyndex(JsonStorage storage) {
+        this.storage = Objects.requireNonNull(storage);
+        if (!load()) {
+            throw new IllegalStateException("Could not load Zyndex " + storage.getJsonFile());
+        }
+    }
+
+    /** {@return the index JSON file} */
+    public File getFile() {
+        return storage.getJsonFile();
+    }
+
+    /** {@return the index storage} */
+    public JsonStorage getStorage() {
+        return storage;
+    }
 
     /** {@inheritDoc} */
     @Override
     public String title() {
-        return title;
+        return storage.getString("title");
     }
 
     /** {@inheritDoc} */
     @Override
     public boolean title(String title) {
-        if (Objects.equals(title, this.title)) {
-            return false;
-        }
-        this.title = title;
-        return true;
+        return setText("title", title, null);
     }
 
     /** {@inheritDoc} */
     @Override
     public String id() {
-        return id;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public boolean id(String id) {
-        return id(id,false);
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public boolean id(UUID id) {
-        return id(id,false);
+        return storage.getString("id");
     }
 
     /** {@inheritDoc} */
     @Override
     public boolean id(String id, boolean overrideSlug) {
-        if (Objects.equals(id, this.id)) {
-            return false;
-        }
-        this.id = id;
-        if(overrideSlug) {
-            slug(id);
-        }
-        return true;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public boolean id(UUID id, boolean overrideSlug) {
-        return id(id.toString(),overrideSlug);
+        return setText("id", id, overrideSlug ? "slug" : null);
     }
 
     /** {@inheritDoc} */
     @Override
     public String slug() {
-        return slug;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public boolean slug(String slug) {
-        return slug(slug,false);
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public boolean slug(UUID slug) {
-        return slug(slug.toString(),false);
+        return storage.getString("slug");
     }
 
     /** {@inheritDoc} */
     @Override
     public boolean slug(String slug, boolean overrideId) {
-        if (Objects.equals(slug, this.slug)) {
-            return false;
-        }
-        this.slug = slug;
-        if(overrideId) {
-            id(slug);
-        }
-        return true;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public boolean slug(UUID slug, boolean overrideId) {
-        return slug(slug.toString(),overrideId);
+        return setText("slug", slug, overrideId ? "id" : null);
     }
 
     /** {@inheritDoc} */
     @Override
     public String version() {
-        return version;
+        return storage.getString("version");
     }
 
     /** {@inheritDoc} */
     @Override
     public boolean version(String version) {
-        if (Objects.equals(version, this.version)) {
-            return false;
-        }
-        this.version = version;
-        return true;
+        return setText("version", version, null);
     }
 
     /** {@inheritDoc} */
     @Override
     public String owner() {
-        return owner;
+        return storage.getString("owner");
     }
 
     /** {@inheritDoc} */
     @Override
     public boolean owner(String owner) {
-        if (Objects.equals(owner, this.owner)) {
-            return false;
-        }
-        this.owner = owner;
-        return true;
+        return setText("owner", owner, null);
     }
 
-    /** {@inheritDoc} */
-    @Override
-    public boolean owner(UUID owner) {
-        return owner(owner.toString());
+    /** Updates a text field and optionally its paired identifier in one write. */
+    private boolean setText(String key, String value, String otherKey) {
+        ObjectNode fields = Json.object().put(key, value);
+        if (otherKey != null) fields.put(otherKey, value);
+        return storage.updateFields(fields);
     }
 
     /** {@inheritDoc} */
     @Override
     public String[] contributors() {
-        return contributors.toArray(new String[0]);
+        return readContributors(storage.getNode("contributors"));
     }
 
     /** {@inheritDoc} */
     @Override
     public Collection<String> contributorList() {
-        return contributors;
+        return new ArrayList<>(Arrays.asList(contributors()));
     }
 
-    /** {@inheritDoc} */
-    @Override
-    public boolean contributors(String... contributors) {
-        return contributors(new ArrayList<>(Arrays.asList(contributors)));
+    /** Reads a detached list of contributors. */
+    private static String[] readContributors(JsonNode node) {
+        return node == null || node.isNull() ? new String[0] : Json.mapper().treeToValue(node, String[].class);
     }
 
     /** {@inheritDoc} */
     @Override
     public boolean contributors(Collection<String> contributors) {
-        try {
-            this.contributors = new ArrayList<>(contributors);
-            return true;
-        } catch (Exception e) {
-            LOGGER.warn("Failed to set contributors for Zyndex "+title+" ("+slug+"/"+id+"): " + e.getMessage());
-            return false;
-        }
+        return contributors != null && storage.set("contributors", new ArrayList<>(contributors));
     }
 
     /** {@inheritDoc} */
     @Override
     public boolean addContributor(String contributor) {
-        if(!contributors.contains(contributor)) {
-            contributors.add(contributor);
-            return true;
-        } else {
-            LOGGER.warn("Failed to add contributor "+contributor+" for Zyndex "+title+" ("+slug+"/"+id+"): Contributor already exists");
-        }
-        return false;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public boolean addContributors(String... contributors) {
-        return addContributors(new ArrayList<>(Arrays.asList(contributors)));
+        return addContributors(Collections.singletonList(contributor));
     }
 
     /** {@inheritDoc} */
     @Override
     public boolean addContributors(Collection<String> contributors) {
-        boolean failed = false;
-        try {
-            for (String contributor : contributors) {
-                if (!addContributor(contributor)) {
-                    failed = true;
-                }
-            }
-        } catch (Exception e) {
-            LOGGER.warn("Failed to add contributors for Zyndex "+title+" ("+slug+"/"+id+"): " + e.getMessage());
-            failed = true;
-        }
-        return !failed;
+        if (contributors == null) return false;
+        return storage.editRoot(root -> {
+            List<String> result = new ArrayList<>(Arrays.asList(readContributors(root.get("contributors"))));
+            boolean success = appendContributors(result, contributors);
+            root.set("contributors", Json.mapper().valueToTree(result));
+            return success;
+        });
     }
 
     /** {@inheritDoc} */
     @Override
     public boolean removeContributor(String contributor) {
-        if(contributors.contains(contributor)) {
-            contributors.remove(contributor);
-            return true;
-        } else {
-            LOGGER.warn("Failed to remove contributor "+contributor+" for Zyndex "+title+" ("+slug+"/"+id+"): Contributor does not exist");
-        }
-        return false;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public boolean removeContributors(String... contributors) {
-        return removeContributors(Arrays.asList(contributors));
+        return removeContributors(Collections.singletonList(contributor));
     }
 
     /** {@inheritDoc} */
     @Override
     public boolean removeContributors(Collection<String> contributors) {
-        boolean failed = false;
-        try {
-            for (String contributor : contributors) {
-                if (!removeContributor(contributor)) {
-                    failed = true;
-                }
-            }
-        } catch (Exception e) {
-            LOGGER.warn("Failed to remove contributors for Zyndex "+title+" ("+slug+"/"+id+"): "+e.getMessage());
-            failed = true;
-        }
-        return !failed;
+        if (contributors == null) return false;
+        return storage.editRoot(root -> {
+            List<String> result = new ArrayList<>(Arrays.asList(readContributors(root.get("contributors"))));
+            boolean success = deleteContributors(result, contributors);
+            root.set("contributors", Json.mapper().valueToTree(result));
+            return success;
+        });
     }
 
     /** {@inheritDoc} */
     @Override
     public ZyndexResource resource(String identifier) {
-        return resources.get(identifier);
+        return identifier == null ? null : currentResources().byIdentifier().get(identifier);
     }
 
     /** {@inheritDoc} */
     @Override
     public Collection<ZyndexResource> resourceList() {
-        return new HashSet<>(resources.values());
+        return new ArrayList<>(currentResources().ordered());
     }
 
     /** {@inheritDoc} */
     @Override
     public ZyndexResource[] resources() {
-        return new HashSet<>(resources.values()).toArray(new ZyndexResource[0]);
+        return currentResources().ordered().toArray(ZyndexResource[]::new);
     }
 
-    /** {@inheritDoc} */
-    @Override
-    public boolean resources(ZyndexResource... resources) {
-        return resources(Arrays.asList(resources));
+    /** Returns the cached lookup table for the current storage generation. */
+    private ResourceIndex currentResources() {
+        long revision = storage.revision();
+        ResourceIndex snapshot = resourceIndex;
+        if (snapshot != null && snapshot.revision() == revision) return snapshot;
+        JsonNode node = storage.getNode("resources");
+        if (node != null && !node.isNull() && !node.isArray()) {
+            throw new IllegalArgumentException("Zyndex resources must be an array");
+        }
+        List<ZyndexResource> ordered = new ArrayList<>(node == null ? 0 : node.size());
+        Map<String, ZyndexResource> byIdentifier = new HashMap<>();
+        if (node != null) {
+            for (JsonNode entry : node) {
+                ZyndexResource resource = ZyndexResourceJson.read(entry);
+                ordered.add(resource);
+                byIdentifier.putIfAbsent(resource.id(), resource);
+                byIdentifier.putIfAbsent(resource.slug(), resource);
+            }
+        }
+        snapshot = new ResourceIndex(revision, ordered, byIdentifier);
+        resourceIndex = snapshot;
+        return snapshot;
+    }
+
+    /** Returns the resource array, creating it when absent. */
+    private static ArrayNode resourceArray(ObjectNode root) {
+        JsonNode resources = root.get("resources");
+        if (resources == null || resources.isNull()) {
+            ArrayNode array = Json.array();
+            root.set("resources", array);
+            return array;
+        }
+        if (resources instanceof ArrayNode array) return array;
+        throw new IllegalArgumentException("Zyndex resources must be an array");
     }
 
     /** {@inheritDoc} */
     @Override
     public boolean resources(Collection<ZyndexResource> resources) {
-        this.resources = new HashMap<>();
-        boolean failed = false;
-        try {
-            for(ZyndexResource resource : resources) {
-                if(!addResource(resource)) {
-                    failed = true;
-                }
-            }
-        } catch (Exception e) {
-            LOGGER.warn("Failed to set resources for Zyndex "+title+" ("+slug+"/"+id+"): " + e.getMessage());
-            failed = true;
-        }
-        return !failed;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public boolean resources(HashMap<String, ZyndexResource> resources) {
-        return resources(new HashSet<>(resources.values()));
+        if (resources == null) return false;
+        return storage.editRoot(root -> {
+            ArrayNode array = Json.array();
+            boolean success = appendResources(array, resources);
+            root.set("resources", array);
+            return success;
+        });
     }
 
     /** {@inheritDoc} */
     @Override
     public boolean addResource(ZyndexResource resource) {
-        if (resource == null) return false;
-        String id = resource.id();
-        String slug = resource.slug();
-        if(resources.containsKey(id)) {
-            LOGGER.warn("Could not add resource " + resource.title() + "(" + slug + "/" + id + "). The ID \"" + id + "\" does already exist in Zyndex " + title + " (" + this.slug + "/" + this.id + ")");
-            return false;
-        }
-        if(resources.containsKey(slug)) {
-            LOGGER.warn("Could not add resource " + resource.title() + "(" + slug + "/" + id + "). The Slug \"" + slug + "\" does already exist in Zyndex " + title + " (" + this.slug + "/" + this.id + ")");
-            return false;
-        }
-        resources.put(id, resource);
-        resources.put(slug, resource);
-        return true;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public boolean addResources(ZyndexResource... resources) {
-        return addResources(Arrays.asList(resources));
+        return addResources(Collections.singletonList(resource));
     }
 
     /** {@inheritDoc} */
     @Override
     public boolean addResources(Collection<ZyndexResource> resources) {
-        boolean failed = false;
-        for(ZyndexResource resource : resources) {
-            if(!addResource(resource)) {
-                failed = true;
+        return resources != null && storage.editRoot(root -> appendResources(resourceArray(root), resources));
+    }
+
+    /** Adds all valid, distinct resources, preserving successful additions when another entry is rejected. */
+    private static boolean appendResources(ArrayNode array, Collection<ZyndexResource> resources) {
+        Set<String> identifiers = new HashSet<>();
+        for (JsonNode existing : array) {
+            identifiers.add(existing.path("id").asString());
+            identifiers.add(existing.path("slug").asString());
+        }
+        boolean success = true;
+        for (ZyndexResource resource : resources) {
+            String id = resource == null ? null : resource.id();
+            String slug = resource == null ? null : resource.slug();
+            if (id == null || slug == null || identifiers.contains(id) || identifiers.contains(slug)) {
+                success = false;
+                continue;
             }
+            array.add(ZyndexResourceJson.write(resource));
+            identifiers.add(id);
+            identifiers.add(slug);
         }
-        if(failed) {
-            LOGGER.warn("Failed to add resources for Zyndex "+title+" ("+slug+"/"+id+")");
-        }
-        return !failed;
+        return success;
     }
 
     /** {@inheritDoc} */
     @Override
     public boolean removeResource(String identifier) {
-        if(resources.containsKey(identifier)) {
-            return removeResource(resources.get(identifier));
-        }
-        LOGGER.warn("Could not remove resource resource with id "+identifier+". It does not exist in Zyndex "+title+" ("+this.slug+"/"+this.id+")");
-        return false;
-    }
-
-    /** {@inheritDoc} */
-    public boolean removeResource(ZyndexResource resource) {
-        if (resource == null) return false;
-        return removeResource(resource.id(), resource);
-    }
-
-    /** Removes both index keys when the identifier maps to the given resource. */
-    private boolean removeResource(String identifier, ZyndexResource resource) {
-        if(resources.containsKey(identifier) && resources.get(identifier).equals(resource)) {
-            resources.remove(identifier);
-            resources.remove(resource.id());
-            resources.remove(resource.slug());
-            return true;
-        }
-        LOGGER.warn("Could not remove resource with id "+resource.title()+"("+resource.slug()+"/"+identifier+"). It does not exist or matches the given resource in Zyndex "+title+" ("+this.slug+"/"+this.id+")");
-        return false;
+        if (identifier == null) return false;
+        return storage.editRoot(root -> {
+            ArrayNode array = resourceArray(root);
+            for (int i = 0; i < array.size(); i++) {
+                JsonNode entry = array.get(i);
+                if (identifier.equals(entry.path("id").asString()) || identifier.equals(entry.path("slug").asString())) {
+                    array.remove(i);
+                    return true;
+                }
+            }
+            return false;
+        });
     }
 
     /** {@inheritDoc} */
     @Override
-    public boolean removeResources(ZyndexResource... resources) {
-        return removeResources(Arrays.asList(resources));
+    public boolean removeResource(ZyndexResource resource) {
+        return removeResources(Collections.singletonList(resource));
+    }
+
+    /** Identifies a stored resource for removal by object. */
+    private record ResourceKey(String id, String slug) {
     }
 
     /** {@inheritDoc} */
     @Override
     public boolean removeResources(Collection<ZyndexResource> resources) {
-        boolean failed = false;
-        for(ZyndexResource resource : resources) {
-            if(!removeResource(resource)) {
-                failed = true;
+        if (resources == null) return false;
+        return storage.editRoot(root -> {
+            Map<ResourceKey, Integer> requested = new HashMap<>();
+            for (ZyndexResource resource : resources) {
+                if (resource == null) continue;
+                String id = resource.id();
+                String slug = resource.slug();
+                if (id != null && slug != null) requested.merge(new ResourceKey(id, slug), 1, Integer::sum);
             }
-        }
-        if(failed) {
-            LOGGER.warn("Failed to remove resources for Zyndex "+title+" ("+slug+"/"+id+")");
-        }
-        return !failed;
+            ArrayNode array = resourceArray(root);
+            int before = array.size();
+            array.removeIf(entry -> {
+                ResourceKey key = new ResourceKey(entry.path("id").asString(), entry.path("slug").asString());
+                Integer count = requested.remove(key);
+                if (count == null) return false;
+                if (count > 1) requested.put(key, count - 1);
+                return true;
+            });
+            return before - array.size() == resources.size();
+        });
     }
 
     /** {@inheritDoc} */
     @Override
     public ObjectNode json() {
-        ObjectMapper objectMapper = new ObjectMapper();
-        ObjectNode json = objectMapper.createObjectNode();
-        json.put("title", title);
-        json.put("version",version);
-        json.put("slug", slug);
-        json.put("id", id);
-        json.put("owner",owner);
+        return storage.getRoot().asObject();
+    }
 
-        ArrayNode contributors = objectMapper.valueToTree(this.contributors);
-        json.set("contributors", contributors);
+    /** Loads the index and persists defaults for fields missing from a new or existing file. */
+    @Override
+    public boolean load() {
+        if (!storage.reload()) return false;
+        return storage.editRoot(root -> {
+            if (!root.has("title")) root.put("title", super.title());
+            if (!root.has("id")) root.put("id", super.id());
+            if (!root.has("slug")) root.put("slug", super.slug());
+            if (!root.has("version")) root.put("version", super.version());
+            if (!root.has("owner")) root.put("owner", super.owner());
+            if (!root.has("contributors")) root.set("contributors", Json.array());
+            resourceArray(root);
+            return true;
+        });
+    }
 
-        ArrayNode resources = objectMapper.valueToTree(resourceList());
-        json.set("resources", resources);
+    /** {@inheritDoc} */
+    @Override
+    public boolean reload() {
+        return load();
+    }
 
-        return json;
+    /**
+     * Changes are persisted immediately by the storage.
+     *
+     * @return whether the index file exists
+     */
+    @Override
+    @Deprecated
+    public boolean save() {
+        return getFile().isFile();
+    }
+
+    /** {@return the JSON representation of the index} */
+    @Override
+    public String toString() {
+        return json().toString();
     }
 }
