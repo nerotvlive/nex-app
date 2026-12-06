@@ -234,46 +234,6 @@
       }
     },
     "tools": {
-      "minecraft": {
-        "snapshots": "Snapshots anzeigen",
-        "historical": "Historische Versionen anzeigen (Alpha, Beta und älter)",
-        "noVersions": "Keine kompatiblen Minecraft-Versionen für diese Filter gefunden.",
-        "title": "Minecraft-Testlauncher",
-        "description": "Installiere und starte ein Testspiel mit den gemeinsam genutzten Minecraft-Dateien.",
-        "version": "Minecraft-Version",
-        "loader": "Modloader",
-        "loaderVersion": "Loader-Version",
-        "recommended": "Empfohlen",
-        "retry": "Erneut versuchen",
-        "loading": "Versionen werden geladen…",
-        "noLoaders": "Keine kompatiblen Loader-Versionen gefunden.",
-        "advanced": "Erweiterte Einstellungen",
-        "defaults": "Mit 0 wird der Standardwert für RAM oder Auflösung verwendet.",
-        "minMemory": "Minimaler RAM (MB)",
-        "maxMemory": "Maximaler RAM (MB)",
-        "width": "Breite (px)",
-        "height": "Höhe (px)",
-        "server": "Server (optional)",
-        "argumentsHint": "Ein vollständiges Argument pro Zeile, ohne Shell-Anführungszeichen.",
-        "jvmArguments": "JVM-Argumente",
-        "gameArguments": "Spielargumente",
-        "account": "Konto: {name}",
-        "signIn": "Anmeldung beim Start",
-        "install": "Installieren",
-        "launch": "Installieren und starten",
-        "loadError": "Versionen konnten nicht geladen werden.",
-        "requestError": "Anfrage fehlgeschlagen. Prüfe das App-Protokoll.",
-        "invalidSettings": "Ungültige Starteinstellungen.",
-        "states": {
-          "WORKING": "In Arbeit",
-          "CANCELLED": "Abgebrochen",
-          "INSTALLED": "Installiert",
-          "AUTH_REQUIRED": "Anmeldung erforderlich",
-          "RUNNING": "Spiel läuft",
-          "EXITED": "Spiel beendet",
-          "FAILED": "Fehlgeschlagen"
-        }
-      },
       "title": "Tools & Experimente",
       "tools": "Tools",
       "experiments": "Experimente",
@@ -321,22 +281,80 @@
         "setup": "Setup wiederholen",
         "update": "Update verfügbar"
       },
+      "instance": {
+        "path": {
+          "title": "Instanzordner",
+          "description": "Jede Minecraft-Instanz hat einen eigenen Ordner für Spielstände, Mods und Einstellungen.",
+          "placeholder": "Kein Ordner ausgewählt",
+          "select": {
+            "title": "Speicherort",
+            "description": "Wähle den Ordner, in dem NEX App deine Instanzen anlegt.",
+            "button": "Ordner auswählen"
+          }
+        },
+        "window": {
+          "title": "Spielfenster",
+          "description": "Lege fest, wie sich das Minecraft-Fenster beim Start öffnet.",
+          "fullscreen": {
+            "title": "Vollbild",
+            "description": "Starte Minecraft im Vollbildmodus."
+          },
+          "width": {
+            "title": "Fensterbreite",
+            "description": "So breit ist das Fenster beim Start, gemessen in Pixeln."
+          },
+          "height": {
+            "title": "Fensterhöhe",
+            "description": "So hoch ist das Fenster beim Start, gemessen in Pixeln."
+          }
+        },
+        "startStopBehavior": {
+          "title": "Launcher-Fenster",
+          "description": "Lege fest, was mit dem Launcher-Fenster passiert, wenn du Minecraft startest oder beendest.",
+          "minimize": {
+            "title": "Beim Spielstart minimieren",
+            "description": "Minimiere NEX App, sobald Minecraft startet."
+          },
+          "restore": {
+            "title": "Nach Spielende wiederherstellen",
+            "description": "Zeige das minimierte Launcher-Fenster wieder an, wenn du Minecraft beendest."
+          }
+        }
+      },
       "java": {
+        "arguments": {
+          "title": "Java-Startoptionen",
+          "description": "Passe den Arbeitsspeicher und die Startparameter für Minecraft an.",
+          "memory": {
+            "title": "Maximaler Arbeitsspeicher",
+            "description": "So viel Arbeitsspeicher darf Java für Minecraft reservieren.",
+            "unit": "MB"
+          },
+          "jvmArgs": {
+            "title": "JVM-Argumente",
+            "description": "Zusätzliche Optionen für die Java Virtual Machine beim Start von Minecraft."
+          },
+          "envArgs": {
+            "title": "Umgebungsvariablen",
+            "description": "Diese Variablen stehen dem Minecraft-Prozess zur Verfügung."
+          }
+        },
         "title": "Java-Laufzeiten",
         "description": "Minecraft verwendet automatisch die benötigte Java-Version. Hier kannst du sie vorab herunterladen oder die Java-Datei einer vorhandenen Installation auswählen.",
         "version": "Java {major}",
         "installed": "Von NEX App installiert",
+        "custom": "Eigene Java-Installation",
         "missing": "Keine Installation",
         "openFolder": "Enthaltenden Ordner öffnen",
         "folderError": "Der Ordner der Java-Datei konnte nicht geöffnet werden.",
-        "fallback": "Die gewählte Laufzeit ist nicht verfügbar. Minecraft verwendet die Laufzeit.",
-        "inUse": "Diese Laufzeit wird gerade verwendet.",
+        "fallback": "Der gewählte Java-Pfad ist nicht verfügbar. Minecraft verwendet die Runtime und lädt sie bei Bedarf herunter.",
+        "inUse": "Die Runtime wird gerade verwendet.",
         "installing": "In der Warteschlange oder bei der Installation …",
-        "install": "Herunterladen",
-        "reinstall": "Neu installieren",
-        "remove": "Laufzeit löschen",
-        "choose": "Auswählen",
-        "reset": "Laufzeit verwenden",
+        "install": "Runtime herunterladen",
+        "reinstall": "App Runtime neu installieren",
+        "remove": "App Runtime löschen",
+        "choose": "Eigene Auswählen",
+        "reset": "App Runtime verwenden",
         "invalid": "Wähle die ausführbare Datei einer Java-{major}-Installation für {arch}.",
         "failed": "Installation fehlgeschlagen. Versuche den Download erneut.",
         "error": "Die Java-Einstellungen konnten nicht aktualisiert werden.",
@@ -363,6 +381,10 @@
             "title": "Startseite",
             "description": "Ändere die Startseite der App."
           }
+        },
+        "install": {
+          "title": "Bereit für mehr?",
+          "description": "Installiere dir die neue NEX App für dein System und entfessele so neue Möglichkeiten zum Modden, Verwalten, Ergänzen, Teilen und Spielen von Minecraft."
         },
         "privacy": {
           "title": "Privatsphäre",

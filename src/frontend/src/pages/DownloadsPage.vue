@@ -113,7 +113,7 @@ const showSettings = ref(false);
           <div><small><i class="bi bi-arrow-down network"/> {{ t('pages.downloads.metrics.network') }}</small><strong>{{ rate(state?.current?.network) }}</strong></div>
           <div><small><i class="bi bi-graph-up"/> {{ t('pages.downloads.metrics.peak') }}</small><strong>{{ rate(state?.peak) }}</strong></div>
           <div><small><i class="bi bi-hdd disk"/> {{ t('pages.downloads.metrics.disk') }}</small><strong>{{ rate(state?.current?.disk) }}</strong></div>
-          <div><small><i class="bi bi-graph-up disk"/> {{ t('pages.downloads.metrics.diskPeak') }}</small><strong>{{ rate(state?.diskPeak) }}</strong></div>
+          <div><small><i class="bi bi-graph-up"/> {{ t('pages.downloads.metrics.diskPeak') }}</small><strong>{{ rate(state?.diskPeak) }}</strong></div>
         </div>
         <svg v-if="hasChart" class="chart" viewBox="0 0 100 40" preserveAspectRatio="none" role="img" :aria-label="t('pages.downloads.metrics.chart')">
           <polygon :points="'0,40 ' + networkPoints + ' 100,40'" fill="var(--zyn-accent-trans)"/>

@@ -234,46 +234,6 @@
       }
     },
     "tools": {
-      "minecraft": {
-        "snapshots": "Afficher les snapshots",
-        "historical": "Afficher les versions historiques (alpha, bêta et antérieures)",
-        "noVersions": "Aucune version compatible ne correspond aux filtres.",
-        "title": "Lanceur de test Minecraft",
-        "description": "Installez et lancez un jeu de test avec les fichiers Minecraft partagés.",
-        "version": "Version de Minecraft",
-        "loader": "Chargeur de mods",
-        "loaderVersion": "Version du chargeur",
-        "recommended": "Recommandée",
-        "retry": "Réessayer",
-        "loading": "Chargement des versions…",
-        "noLoaders": "Aucune version compatible trouvée.",
-        "advanced": "Paramètres avancés",
-        "defaults": "Utilisez 0 pour la mémoire ou la résolution par défaut.",
-        "minMemory": "RAM minimale (Mo)",
-        "maxMemory": "RAM maximale (Mo)",
-        "width": "Largeur (px)",
-        "height": "Hauteur (px)",
-        "server": "Serveur (facultatif)",
-        "argumentsHint": "Saisissez un argument complet par ligne, sans guillemets de shell.",
-        "jvmArguments": "Arguments JVM",
-        "gameArguments": "Arguments du jeu",
-        "account": "Compte : {name}",
-        "signIn": "Connexion au lancement",
-        "install": "Installer",
-        "launch": "Installer et lancer",
-        "loadError": "Impossible de charger les versions.",
-        "requestError": "La requête a échoué. Consultez le journal.",
-        "invalidSettings": "Paramètres de lancement invalides.",
-        "states": {
-          "WORKING": "En cours",
-          "CANCELLED": "Annulé",
-          "INSTALLED": "Installé",
-          "AUTH_REQUIRED": "Connexion requise",
-          "RUNNING": "Jeu en cours",
-          "EXITED": "Jeu terminé",
-          "FAILED": "Échec"
-        }
-      },
       "title": "Outils & Expériences",
       "tools": "Outils",
       "experiments": "Expériences",
@@ -321,22 +281,80 @@
         "setup": "Relancer la configuration",
         "update": "Update disponible"
       },
+      "instance": {
+        "path": {
+          "title": "Dossier des instances",
+          "description": "Chaque instance de Minecraft possède son propre dossier pour les mondes, les mods et les paramètres.",
+          "placeholder": "Aucun dossier sélectionné",
+          "select": {
+            "title": "Emplacement de stockage",
+            "description": "Choisissez où NEX App crée les dossiers de vos instances.",
+            "button": "Choisir un dossier"
+          }
+        },
+        "window": {
+          "title": "Fenêtre de jeu",
+          "description": "Choisissez comment la fenêtre de Minecraft s’ouvre au lancement du jeu.",
+          "fullscreen": {
+            "title": "Plein écran",
+            "description": "Lancez Minecraft en plein écran."
+          },
+          "width": {
+            "title": "Largeur de la fenêtre",
+            "description": "Largeur initiale de la fenêtre de jeu en pixels."
+          },
+          "height": {
+            "title": "Hauteur de la fenêtre",
+            "description": "Hauteur initiale de la fenêtre de jeu en pixels."
+          }
+        },
+        "startStopBehavior": {
+          "title": "Fenêtre du lanceur",
+          "description": "Choisissez le comportement du lanceur lorsque vous démarrez ou quittez Minecraft.",
+          "minimize": {
+            "title": "Réduire au lancement du jeu",
+            "description": "Réduisez la fenêtre de NEX App au démarrage de Minecraft."
+          },
+          "restore": {
+            "title": "Restaurer à la fermeture du jeu",
+            "description": "Affichez à nouveau la fenêtre réduite du lanceur lorsque vous quittez Minecraft."
+          }
+        }
+      },
       "java": {
+        "arguments": {
+          "title": "Options de lancement de Java",
+          "description": "Réglez la mémoire et les paramètres de démarrage de Minecraft.",
+          "memory": {
+            "title": "Mémoire maximale",
+            "description": "Quantité maximale de mémoire que Java peut allouer à Minecraft.",
+            "unit": "Mo"
+          },
+          "jvmArgs": {
+            "title": "Arguments JVM",
+            "description": "Options supplémentaires transmises à la machine virtuelle Java au démarrage de Minecraft."
+          },
+          "envArgs": {
+            "title": "Variables d’environnement",
+            "description": "Ces variables sont accessibles au processus Minecraft."
+          }
+        },
         "title": "Environnements Java",
         "description": "Minecraft utilise automatiquement la version de Java requise. Vous pouvez la télécharger à l’avance ou choisir l’exécutable Java d’une installation existante.",
         "version": "Java {major}",
         "installed": "Installé par NEX App",
+        "custom": "Installation Java personnalisée",
         "missing": "Aucune installation",
         "openFolder": "Ouvrir le dossier contenant le fichier",
         "folderError": "Impossible d’ouvrir le dossier de l’exécutable Java.",
-        "fallback": "Cet exécutable est indisponible. Minecraft utilisera le runtime par défaut.",
-        "inUse": "Cet environnement est en cours d’utilisation.",
+        "fallback": "Le chemin Java sélectionné est indisponible. Minecraft utilisera l’environnement NEX et le téléchargera si nécessaire.",
+        "inUse": "L’environnement NEX est en cours d’utilisation.",
         "installing": "En attente ou en cours d’installation…",
-        "install": "Télécharger",
-        "reinstall": "Réinstaller",
-        "remove": "Supprimer le runtime",
+        "install": "Télécharger l’environnement NEX",
+        "reinstall": "Réinstaller l’environnement NEX",
+        "remove": "Supprimer l’environnement NEX",
         "choose": "Choisir",
-        "reset": "Utiliser le runtime",
+        "reset": "Utiliser l’environnement NEX",
         "invalid": "Choisissez l’exécutable d’une installation Java {major} pour {arch}.",
         "failed": "Échec de l’installation. Relancez le téléchargement.",
         "error": "Impossible de mettre à jour les paramètres Java.",
@@ -363,6 +381,10 @@
             "title": "Page d'accueil",
             "description": "Modifiez la page d'accueil de l'application."
           }
+        },
+        "install": {
+          "title": "Prêt pour en voir plus ?",
+          "description": "Installez la nouvelle NEX App sur votre système et débloquez de nouvelles façons de modder, gérer, enrichir, partager et jouer à Minecraft."
         },
         "privacy": {
           "title": "Confidentialité",

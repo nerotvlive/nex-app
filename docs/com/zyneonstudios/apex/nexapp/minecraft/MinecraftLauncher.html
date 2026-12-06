@@ -59,11 +59,13 @@ loadScripts(document, 'script');</script>
 <li><a href="#constructor-detail" tabindex="0">Constructor Details</a>
 <ol class="toc-list">
 <li><a href="#%3Cinit%3E(java.nio.file.Path)" tabindex="0">MinecraftLauncher(Path)</a></li>
+<li><a href="#%3Cinit%3E(java.nio.file.Path,java.util.function.Function)" tabindex="0">MinecraftLauncher(Path, Function)</a></li>
 </ol>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
 <li><a href="#paths()" tabindex="0">paths()</a></li>
+<li><a href="#runtimes()" tabindex="0">runtimes()</a></li>
 <li><a href="#versions()" tabindex="0">versions()</a></li>
 <li><a href="#compatibleVersions(com.zyneonstudios.apex.nexapp.minecraft.ModLoader)" tabindex="0">compatibleVersions(ModLoader)</a></li>
 <li><a href="#loaderVersions(com.zyneonstudios.apex.nexapp.minecraft.ModLoader,java.lang.String)" tabindex="0">loaderVersions(ModLoader, String)</a></li>
@@ -109,6 +111,11 @@ Installations are serialized per launcher, launching is thread safe.</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.nio.file.Path)" class="member-name-link">MinecraftLauncher</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;root)</code></div>
 <div class="col-last even-row-color">&nbsp;</div>
+<div class="col-constructor-name odd-row-color"><code><a href="#%3Cinit%3E(java.nio.file.Path,java.util.function.Function)" class="member-name-link">MinecraftLauncher</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;root,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;<a href="JavaRuntimes.Slot.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">JavaRuntimes.Slot</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;customJava)</code></div>
+<div class="col-last odd-row-color">
+<div class="block">Creates a launcher with per-version Java executable preferences.</div>
+</div>
 </div>
 </section>
 </li>
@@ -155,9 +162,14 @@ Installations are serialized per launcher, launching is thread safe.</div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#recommendedLoaderVersion(com.zyneonstudios.apex.nexapp.minecraft.ModLoader,java.lang.String)" class="member-name-link">recommendedLoaderVersion</a><wbr>(<a href="ModLoader.html" title="enum class in com.zyneonstudios.apex.nexapp.minecraft">ModLoader</a>&nbsp;loader,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;minecraftVersion)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="VersionManifest.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">VersionManifest</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#versions()" class="member-name-link">versions</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="JavaRuntimes.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">JavaRuntimes</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#runtimes()" class="member-name-link">runtimes</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the runtime manager shared by settings, installers and launches.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="VersionManifest.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">VersionManifest</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#versions()" class="member-name-link">versions</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Downloads Mojang's version manifest, or uses the cached copy while offline.</div>
 </div>
 </div>
@@ -189,6 +201,21 @@ Installations are serialized per launcher, launching is thread safe.</div>
 </div>
 </section>
 </li>
+<li>
+<section class="detail" id="&lt;init&gt;(java.nio.file.Path,java.util.function.Function)">
+<h3>MinecraftLauncher</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">MinecraftLauncher</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;root,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;<a href="JavaRuntimes.Slot.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">JavaRuntimes.Slot</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;customJava)</span></div>
+<div class="block">Creates a launcher with per-version Java executable preferences.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>root</code> - shared Minecraft directory</dd>
+<dd><code>customJava</code> - supplies the selected executable path, or null to use a managed runtime</dd>
+</dl>
+</div>
+</section>
+</li>
 </ul>
 </section>
 </li>
@@ -205,6 +232,19 @@ Installations are serialized per launcher, launching is thread safe.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the layout of the shared directory</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="runtimes()">
+<h3>runtimes</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="JavaRuntimes.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">JavaRuntimes</a></span>&nbsp;<span class="element-name">runtimes</span>()</div>
+<div class="block">Returns the runtime manager shared by settings, installers and launches.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the runtime manager shared by settings, installers and launches</dd>
 </dl>
 </div>
 </section>

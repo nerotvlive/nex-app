@@ -234,46 +234,6 @@
       }
     },
     "tools": {
-      "minecraft": {
-        "snapshots": "Show snapshots",
-        "historical": "Show historical versions (alpha, beta and older)",
-        "noVersions": "No compatible Minecraft versions match the filters.",
-        "title": "Minecraft test launcher",
-        "description": "Install and launch a temporary test game using the shared Minecraft files.",
-        "version": "Minecraft version",
-        "loader": "Mod loader",
-        "loaderVersion": "Loader version",
-        "recommended": "Recommended",
-        "retry": "Retry",
-        "loading": "Loading versions…",
-        "noLoaders": "No compatible loader versions found.",
-        "advanced": "Advanced settings",
-        "defaults": "Use 0 for the default memory or resolution.",
-        "minMemory": "Minimum RAM (MB)",
-        "maxMemory": "Maximum RAM (MB)",
-        "width": "Width (px)",
-        "height": "Height (px)",
-        "server": "Server (optional)",
-        "argumentsHint": "Enter one complete argument per line, without shell quoting.",
-        "jvmArguments": "JVM arguments",
-        "gameArguments": "Game arguments",
-        "account": "Account: {name}",
-        "signIn": "Sign in on launch",
-        "install": "Install",
-        "launch": "Install and launch",
-        "loadError": "Could not load versions.",
-        "requestError": "The request failed. Check the app log.",
-        "invalidSettings": "Invalid launch settings.",
-        "states": {
-          "WORKING": "Working",
-          "CANCELLED": "Cancelled",
-          "INSTALLED": "Installed",
-          "AUTH_REQUIRED": "Sign-in required",
-          "RUNNING": "Running",
-          "EXITED": "Game exited",
-          "FAILED": "Failed"
-        }
-      },
       "title": "Tools & Experiments",
       "tools": "Tools",
       "experiments": "Experiments",
@@ -321,22 +281,80 @@
         "setup": "Rerun setup",
         "update": "Update available"
       },
+      "instance": {
+        "path": {
+          "title": "Instance folder",
+          "description": "Each Minecraft instance has its own folder for worlds, mods and settings.",
+          "placeholder": "No folder selected",
+          "select": {
+            "title": "Storage location",
+            "description": "Choose where NEX App creates your instance folders.",
+            "button": "Choose folder"
+          }
+        },
+        "window": {
+          "title": "Game window",
+          "description": "Choose how the Minecraft window opens when you launch the game.",
+          "fullscreen": {
+            "title": "Fullscreen",
+            "description": "Start Minecraft in fullscreen mode."
+          },
+          "width": {
+            "title": "Window width",
+            "description": "Initial width of the game window in pixels."
+          },
+          "height": {
+            "title": "Window height",
+            "description": "Initial height of the game window in pixels."
+          }
+        },
+        "startStopBehavior": {
+          "title": "Launcher window",
+          "description": "Choose what happens to the launcher window when you start or quit Minecraft.",
+          "minimize": {
+            "title": "Minimize when the game starts",
+            "description": "Minimize NEX App when Minecraft launches."
+          },
+          "restore": {
+            "title": "Restore when the game closes",
+            "description": "Show the minimized launcher window again when you quit Minecraft."
+          }
+        }
+      },
       "java": {
+        "arguments": {
+          "title": "Java launch options",
+          "description": "Adjust the memory and startup options for Minecraft.",
+          "memory": {
+            "title": "Maximum memory",
+            "description": "The maximum amount of memory Java can allocate for Minecraft.",
+            "unit": "MB"
+          },
+          "jvmArgs": {
+            "title": "JVM arguments",
+            "description": "Additional options passed to the Java Virtual Machine when Minecraft starts."
+          },
+          "envArgs": {
+            "title": "Environment variables",
+            "description": "These variables are available to the Minecraft process."
+          }
+        },
         "title": "Java runtimes",
         "description": "Minecraft uses the required Java version automatically. Download it here in advance or select the Java executable from an existing installation.",
         "version": "Java {major}",
         "installed": "Installed by NEX App",
+        "custom": "Custom Java installation",
         "missing": "No installation",
         "openFolder": "Open containing folder",
         "folderError": "Could not open the folder containing the Java executable.",
-        "fallback": "The selected runtime is unavailable. Minecraft will use the runtime.",
-        "inUse": "This runtime is currently in use.",
+        "fallback": "The selected Java path is unavailable. Minecraft will use the NEX runtime and download it if needed.",
+        "inUse": "The NEX runtime is currently in use.",
         "installing": "Queued or installing…",
-        "install": "Download",
-        "reinstall": "Reinstall",
-        "remove": "Delete runtime",
+        "install": "Download NEX runtime",
+        "reinstall": "Reinstall NEX runtime",
+        "remove": "Delete NEX runtime",
         "choose": "Choose",
-        "reset": "Use runtime",
+        "reset": "Use NEX runtime",
         "invalid": "Select the executable from a Java {major} installation for {arch}.",
         "failed": "Installation failed. Try the download again.",
         "error": "Could not update Java settings.",
@@ -363,6 +381,10 @@
             "title": "Start Page",
             "description": "Change the app's start page."
           }
+        },
+        "install": {
+          "title": "Ready for more?",
+          "description": "Install the new NEX App for your system and unlock new ways to mod, manage, customize, share, and play Minecraft."
         },
         "privacy": {
           "title": "Privacy",

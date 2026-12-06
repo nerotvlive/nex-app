@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import {onMounted, onUnmounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
-import {apiFetch, hasBackend} from "../../../assets/zyneon/scripts/api";
+import {apiFetch, hasBackend} from "../../../assets/zyneon/scripts";
 import Card from "../desktopelements/Card.vue";
+import JavaArgsSettings from "./JavaArgsSettings.vue";
 
 interface RuntimeInfo {
   major: number;
@@ -80,6 +81,7 @@ onUnmounted(() => {
 
 <template>
   <div class="p-4 flex flex-col gap-4 w-full">
+    <JavaArgsSettings/>
     <Card>
       <div class="settings flex flex-col gap-2 p-4">
         <h2 class="flex gap-4 items-center font-bold">
@@ -94,10 +96,9 @@ onUnmounted(() => {
         <section v-for="row in runtimes" :key="key(row)" class="runtime mx-2 py-3 flex flex-wrap items-center gap-3">
           <div class="grow min-w-0">
             <h3 class="font-bold">{{ t('pages.settings.java.version', {major: row.major}) }} <small class="opacity-60">{{ row.arch }}</small></h3>
-            <p class="text-sm">{{ t(row.managedPath ? 'pages.settings.java.installed' : 'pages.settings.java.missing') }}</p>
-            <button v-if="row.managedPath" type="button" class="runtime-path" :disabled="pending.has(key(row))" :title="t('pages.settings.java.openFolder')" @click="change(row, 'folder')">{{ row.managedPath }}</button>
-            <button v-if="row.customPath" type="button" class="runtime-path" :disabled="!row.customValid || pending.has(key(row))" :title="row.customValid ? t('pages.settings.java.openFolder') : undefined" @click="change(row, 'folder', true)">
-              {{ row.customPath }}
+            <p class="text-sm">{{ t(row.customValid ? 'pages.settings.java.custom' : row.managedPath ? 'pages.settings.java.installed' : 'pages.settings.java.missing') }}</p>
+            <button v-if="row.customValid || row.managedPath" type="button" class="runtime-path" :disabled="pending.has(key(row))" :title="t('pages.settings.java.openFolder')" @click="change(row, 'folder', row.customValid)">
+              {{ row.customValid ? row.customPath : row.managedPath }}
             </button>
             <p v-if="row.customPath && !row.customValid" class="text-sm zyn-text-warning-alt">{{ t('pages.settings.java.fallback') }}</p>
             <p v-if="row.inUse" class="text-sm">{{ t('pages.settings.java.inUse') }}</p>
