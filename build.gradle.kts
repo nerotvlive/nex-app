@@ -13,7 +13,7 @@ plugins {
 }
 
 group = "com.zyneonstudios.apex"
-version = "4.0.16"
+version = "4.0.17"
 
 java {
     toolchain {
