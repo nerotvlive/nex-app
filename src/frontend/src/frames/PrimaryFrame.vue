@@ -7,6 +7,7 @@
   import {openExternal, showUpdateDialog, WindowControls, ZyneonSettings} from "../assets/zyneon/scripts";
   import {clearFreshNotifications, getApiStatus, getNotifications, markNotificationsSeen, unseenNotificationCategory} from "../assets/zyneon/scripts";
   import {useI18n} from "vue-i18n";
+  import {useDownloads} from "../assets/zyneon/scripts/downloads";
   import { useRoute } from 'vue-router';
   import titleImage from "../assets/zyneon/img/nex-app-title.png";
   import titleImageInvert from "../assets/zyneon/img/nex-app-title-invert.png";
@@ -19,6 +20,7 @@
   const route = useRoute();
   const { t } = useI18n();
   const isApp = getApiStatus().version.build !== "web-static";
+  const {state: downloads} = useDownloads(isApp);
   const urlParams = new URLSearchParams(window.location.search);
 
   let forceTitlebar = false;
@@ -211,7 +213,7 @@
              </a>
              <hr class="opacity-20 mb-2" @mousedown.stop>
              <router-link to="/downloads" v-if="isApp" id="downloads-button" class="zyn-btn compact transparent" active-class="active" @mousedown.stop>
-               <i class="icon-download"></i>
+               <i class="icon-download download-icon" :class="{transferring: downloads?.jobs[0] && !downloads.jobs[0].paused}"></i>
                <span class="grow">{{ t('menu.downloads') }}</span>
              </router-link>
              <router-link to="/settings" id="settings-button" class="zyn-btn compact transparent" active-class="active" @mousedown.stop>
@@ -398,6 +400,8 @@
     }
   }
 
+  .download-icon { position: relative; display: inline-block; --notification-color: var(--zyn-accent); }
+
   .notification-bell {
     position: relative;
     display: inline-block;
@@ -409,6 +413,7 @@
     animation: notification-wiggle 2s ease-in-out infinite;
   }
 
+  .download-icon.transferring::after,
   .notification-bell.unseen::after {
     content: "";
     position: absolute;

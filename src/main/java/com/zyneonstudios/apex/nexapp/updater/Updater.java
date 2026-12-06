@@ -1,18 +1,21 @@
 package com.zyneonstudios.apex.nexapp.updater;
 
 import com.zyneonstudios.apex.nexapp.Main;
+import com.zyneonstudios.apex.nexapp.downloads.DownloadManager;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
 import com.zyneonstudios.apex.nexapp.utils.Http;
 import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
+import java.io.InterruptedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Checks for and installs NEX App updates.
@@ -56,6 +59,8 @@ public final class Updater {
     private volatile ObjectNode metadata;
     private volatile String channel;
     private volatile String latestBuild;
+    /** Prevents duplicate installer downloads from different windows. */
+    private final AtomicBoolean installing = new AtomicBoolean();
     private volatile String downloadUrl;
     private volatile CompletableFuture<Void> refresh;
     private long lastFetch;
@@ -212,20 +217,39 @@ public final class Updater {
      * available. Blocks while downloading, so call it from a background thread.
      */
     public void update() {
-        String url = downloadUrl;
-        if (!updateAvailable() || url == null) return;
+        String url;
+        String build;
+        synchronized (lock) {
+            if (!updateAvailable()) return;
+            url = downloadUrl;
+            build = latestBuild;
+        }
         if (installation == Installation.NATIVE && OperatingSystem.isWindows()) {
+            if (!installing.compareAndSet(false, true)) return;
             try {
                 String extension = url.toLowerCase(Locale.ROOT).contains(".msi") ? ".msi" : ".exe";
-                Path installer = Http.download(url, Main.getAppDirectory().resolve("temp").resolve("update-" + latestBuild + extension));
+                Path target = Main.getAppDirectory().resolve("temp").resolve("update-" + build + extension);
+                var job = DownloadManager.INSTANCE.enqueue("update", build);
+                Path installer = job.execute(() -> {
+                    try {
+                        return Http.download(url, target);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        throw new InterruptedIOException("Update interrupted");
+                    }
+                });
                 ProcessBuilder process = extension.equals(".msi")
                         ? new ProcessBuilder("msiexec.exe", "/i", installer.toString(), "/passive", "/norestart")
                         : new ProcessBuilder(installer.toString(), "/passive", "/norestart");
                 process.start();
                 Main.stop(0);
+            } catch (DownloadManager.Cancelled e) {
+                LOGGER.info("Update download cancelled");
             } catch (Exception e) {
                 LOGGER.warn("Failed to install the update, opening the download instead: " + e.getMessage());
                 OperatingSystem.openAsync(url);
+            } finally {
+                installing.set(false);
             }
             return;
         }

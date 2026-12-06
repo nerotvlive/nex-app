@@ -83,6 +83,40 @@
       "button": "Télécharger",
       "more": "Plus de téléchargements"
     },
+    "downloads": {
+      "title": "Téléchargements",
+      "metrics": {
+        "network": "Réseau",
+        "peak": "Débit réseau maximal",
+        "disk": "Écriture sur disque",
+        "chart": "Activité réseau et disque pendant les 60 dernières secondes de téléchargement"
+      },
+      "queue": "File d’attente",
+      "completed": "Téléchargements terminés",
+      "empty": "Aucun téléchargement en attente",
+      "progress": "Progression du téléchargement",
+      "kinds": {
+        "minecraft": "Minecraft {version}",
+        "update": "Mise à jour de NEX App {version}"
+      },
+      "states": {
+        "completed": "Terminé",
+        "active": "En cours",
+        "paused": "En pause",
+        "waiting": "En attente"
+      },
+      "actions": {
+        "dismiss": "Retirer de l’historique",
+        "promote": "Télécharger maintenant",
+        "up": "Monter",
+        "down": "Descendre",
+        "pause": "Mettre en pause",
+        "resume": "Reprendre",
+        "cancel": "Annuler le téléchargement",
+        "end": "Déplacer en fin de file"
+      },
+      "error": "Impossible d’actualiser les téléchargements. Veuillez réessayer."
+    },
     "error": {
       "title": "Erreur",
       "unknown": "Une erreur inattendue s'est produite.",
@@ -223,6 +257,7 @@
         "invalidSettings": "Paramètres de lancement invalides.",
         "states": {
           "WORKING": "En cours",
+          "CANCELLED": "Annulé",
           "INSTALLED": "Installé",
           "AUTH_REQUIRED": "Connexion requise",
           "RUNNING": "Jeu en cours",
@@ -268,6 +303,7 @@
         "general": "Options générales",
         "appearance": "Apparence",
         "search": "Options de recherche",
+        "downloads": "Paramètres des téléchargements",
         "java": "Options Java",
         "account": "Options du compte",
         "instance": "Options d'instance",
@@ -276,6 +312,19 @@
         "about": "À propos de NEX App",
         "setup": "Relancer la configuration",
         "update": "Update disponible"
+      },
+      "downloads": {
+        "title": "Paramètres des téléchargements",
+        "description": "Choisissez comment afficher les débits et quelle bande passante réserver aux téléchargements.",
+        "unit": {
+          "title": "Unité d’affichage",
+          "description": "Choisissez entre mégaoctets et mégabits par seconde."
+        },
+        "limit": {
+          "title": "Limite de téléchargement ({unit})",
+          "description": "Saisissez 0 pour un débit illimité. La limite est partagée entre tous les fichiers."
+        },
+        "error": "Impossible d’actualiser les paramètres de téléchargement."
       },
       "general": {
         "basics": {

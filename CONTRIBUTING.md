@@ -43,6 +43,11 @@ shares assets and Java runtimes across games. Each test game keeps its worlds, m
 `minecraft-test/<version id>` under the app data directory. Older clients use the same directory layout.
 For changes specific to those clients, see the [legacy patches](src/main/java/com/zyneonstudios/apex/nexapp/minecraft/LegacyPatches.java).
 
+The desktop **Downloads** page groups the files for a Minecraft installation into one card. Native Windows
+updates appear in the same queue. Pause keeps the first card in place. Drag another card onto the header
+to run it next, or use its **Download now** button. The chart keeps its last readings while downloads are paused or finished.
+Completed groups appear below the queue and can be dismissed individually during the session. The gear opens the display unit and shared bandwidth limit.
+
 ## Working on a change
 
 For interface changes, look for a similar screen first. Reusing the existing cards, dialogs and `zyn-*` styles

@@ -1,8 +1,10 @@
 package com.zyneonstudios.apex.nexapp.minecraft;
 
+import com.zyneonstudios.apex.nexapp.downloads.DownloadManager;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
 import tools.jackson.databind.JsonNode;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InterruptedIOException;
@@ -10,6 +12,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -56,7 +59,13 @@ final class Downloader {
      * @throws IOException if the request fails or doesn't answer with a 2xx status
      */
     static String text(String url) throws IOException {
-        return send(url, HttpResponse.BodyHandlers.ofString()).body();
+        var job = DownloadManager.current();
+        if (job == null) return send(url, HttpResponse.BodyHandlers.ofString()).body();
+        try (InputStream body = send(url, HttpResponse.BodyHandlers.ofInputStream()).body()) {
+            var bytes = new ByteArrayOutputStream();
+            job.copy(body, bytes, false);
+            return bytes.toString(StandardCharsets.UTF_8);
+        }
     }
 
     /**
@@ -69,6 +78,8 @@ final class Downloader {
     }
 
     private static <T> HttpResponse<T> send(String url, HttpResponse.BodyHandler<T> handler) throws IOException {
+        var job = DownloadManager.current();
+        if (job != null) job.checkpoint();
         HttpRequest request = HttpRequest.newBuilder(URI.create(url))
                 .timeout(Duration.ofSeconds(60))
                 .header("User-Agent", USER_AGENT)
@@ -146,7 +157,11 @@ final class Downloader {
         Path part = Files.createTempFile(target.getParent(), target.getFileName().toString(), ".part");
         try {
             try (InputStream body = send(download.url(), HttpResponse.BodyHandlers.ofInputStream()).body()) {
-                Files.copy(body, part, StandardCopyOption.REPLACE_EXISTING);
+                try (var output = Files.newOutputStream(part)) {
+                    var job = DownloadManager.current();
+                    if (job == null) body.transferTo(output);
+                    else job.copy(body, output, true);
+                }
             }
             if (!isValid(part, download.sha1(), download.size())) {
                 throw new IOException("Checksum mismatch for " + download.url());
@@ -177,11 +192,18 @@ final class Downloader {
         AtomicInteger done = new AtomicInteger();
         List<IOException> failures = Collections.synchronizedList(new ArrayList<>());
         listener.onProgress(0, total);
+        var job = DownloadManager.current();
         try (ExecutorService executor = Executors.newFixedThreadPool(PARALLEL_DOWNLOADS, Thread.ofVirtual().name("nex-download-", 0).factory())) {
             for (Download download : unique.values()) {
                 executor.submit(() -> {
                     try {
-                        download(download, quick);
+                        if (job == null) download(download, quick);
+                        else job.worker(() -> {
+                            download(download, quick);
+                            return null;
+                        });
+                    } catch (DownloadManager.Cancelled e) {
+                        return;
                     } catch (IOException e) {
                         failures.add(e);
                         LOGGER.warn("Failed to download " + download.url() + ": " + e.getMessage());
