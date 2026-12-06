@@ -207,7 +207,7 @@ onUnmounted(() => {
       </div>
       <div v-if="status.state !== 'IDLE'" role="status" class="flex flex-col gap-1">
         <span>{{ t('pages.tools.minecraft.states.' + status.state) }} {{ status.step }}</span>
-        <progress v-if="status.total > 0" class="w-full" :value="status.done" :max="status.total"/>
+        <progress v-if="status.total > 0" class="zyn-progress" :value="status.done" :max="status.total"/>
         <small v-if="status.total > 0">{{ status.done }} / {{ status.total }}</small>
       </div>
       <p v-if="error" role="alert" class="zyn-text-danger-alt">{{ t('pages.tools.minecraft.' + error) }}</p>

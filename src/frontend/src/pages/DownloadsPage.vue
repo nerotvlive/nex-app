@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import {computed, ref} from "vue";
 import {useI18n} from "vue-i18n";
-import {useRoute} from "vue-router";
 import Card from "../components/shared/desktopelements/Card.vue";
 import DownloadCard from "../components/shared/desktopelements/DownloadCard.vue";
 import {controlDownload, unitFactor, useDownloads, type DownloadEntry, type RateSample} from "../assets/zyneon/scripts/downloads";
+import DownloadSettingsCard from "../components/shared/desktopelements/DownloadSettingsCard.vue";
 
 const {t, n} = useI18n();
-const route = useRoute();
 const {state, unavailable} = useDownloads();
 const active = computed(() => state.value?.jobs[0]);
 const waiting = computed(() => state.value?.jobs.slice(1) ?? []);
@@ -85,14 +84,17 @@ function drop(target?: string) {
     void control(id, "MOVE", before);
   }
 }
+
+const showSettings = ref(false);
 </script>
 
 <template>
   <main ref="list" class="downloads w-full h-full overflow-y-auto p-4" @pointermove="moveDrag" @pointerup="finishDrag" @pointercancel="clearDrag" @lostpointercapture="clearDrag">
     <p v-if="unavailable || failed" role="alert">{{ t('pages.downloads.error') }}</p>
     <section class="active-slot zyn-br-md" :class="{target: over === 'header'}" data-download-target="header">
+      <button class="zyn-btn compact absolute right-8 top-8 z-10" :aria-label="t('pages.settings.downloads.title')" :title="t('pages.settings.downloads.title')" @click="showSettings = !showSettings"><i class="bi " :class="showSettings ? 'bi-x-lg' : 'bi-gear'"/></button>
+      <DownloadSettingsCard v-if="showSettings"/>
       <Card>
-        <router-link class="zyn-btn compact absolute right-4 top-4" :aria-label="t('pages.settings.downloads.title')" :title="t('pages.settings.downloads.title')" :to="{path: '/settings', query: {...route.query, view: 'downloads'}}"><i class="bi bi-gear"/></router-link>
         <div class="metrics">
           <div><small><i class="bi bi-arrow-down network"/> {{ t('pages.downloads.metrics.network') }}</small><strong>{{ rate(state?.current?.network) }}</strong></div>
           <div><small><i class="bi bi-graph-up"/> {{ t('pages.downloads.metrics.peak') }}</small><strong>{{ rate(state?.peak) }}</strong></div>

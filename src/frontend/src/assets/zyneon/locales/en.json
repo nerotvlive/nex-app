@@ -303,7 +303,6 @@
         "general": "General settings",
         "appearance": "Appearance settings",
         "search": "Search settings",
-        "downloads": "Download settings",
         "java": "Java settings",
         "account": "Account settings",
         "instance": "Instance settings",
@@ -314,7 +313,7 @@
         "update": "Update available"
       },
       "downloads": {
-        "title": "Download settings",
+        "title": "Downloads",
         "description": "Choose how download speeds are displayed and how much bandwidth downloads can use.",
         "unit": {
           "title": "Display unit",

@@ -267,6 +267,31 @@ body {
     }
   }
 
+  .zyn-progress {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    height: 0.4rem;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--zyn-br-full);
+    background: var(--zyn-ov-brighter-300);
+
+    &::-webkit-progress-bar {
+      background: transparent;
+    }
+
+    &::-webkit-progress-value {
+      border-radius: var(--zyn-br-full);
+      background: var(--zyn-accent-alt);
+    }
+
+    &::-moz-progress-bar {
+      border-radius: var(--zyn-br-full);
+      background: var(--zyn-accent-alt);
+    }
+  }
+
   /*sliders*/
   .zyn-range {
     appearance: none;

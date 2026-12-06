@@ -36,7 +36,7 @@ const percent = computed(() => Math.min(100, Math.round(100 * completed.value / 
         <strong>{{ t('pages.downloads.kinds.' + job.kind, {version: job.version}) }}</strong>
         <small>{{ t('pages.downloads.states.' + status) }} · {{ n(job.received / 1e6, {maximumFractionDigits: 2}) }} MB</small>
         <small v-if="active && job.kind === 'update'">{{ t('overlay.updater.hint') }}</small>
-        <progress v-if="!finished && job.total > 0" :value="completed" :max="job.total" :aria-label="t('pages.downloads.progress')"/>
+        <progress v-if="!finished && job.total > 0" class="zyn-progress" :value="completed" :max="job.total" :aria-label="t('pages.downloads.progress')"/>
         <small v-if="!finished && job.total > 0">{{ n(percent) }} %</small>
       </div>
       <div v-if="finished" class="actions">
@@ -62,6 +62,5 @@ const percent = computed(() => Math.min(100, Math.round(100 * completed.value / 
 .details { display: grid; flex: 1 1 9rem; gap: .25rem; min-width: 0; overflow-wrap: anywhere; }
 .details small, .grip { opacity: .75; }
 .grip { cursor: grab; touch-action: none; }
-progress { width: 100%; height: .4rem; accent-color: var(--zyn-accent); }
 .actions { margin-inline-start: auto; flex-wrap: wrap; }
 </style>

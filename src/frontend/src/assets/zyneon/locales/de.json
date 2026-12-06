@@ -303,7 +303,6 @@
         "general": "Allgemein",
         "appearance": "Erscheinungsbild",
         "search": "Suchoptionen",
-        "downloads": "Download-Einstellungen",
         "java": "Java",
         "account": "Konten",
         "instance": "Instanzen",
@@ -314,7 +313,7 @@
         "update": "Update verfügbar"
       },
       "downloads": {
-        "title": "Download-Einstellungen",
+        "title": "Downloads",
         "description": "Lege fest, wie Downloadgeschwindigkeiten angezeigt werden und wie viel Bandbreite Downloads verwenden dürfen.",
         "unit": {
           "title": "Anzeigeeinheit",

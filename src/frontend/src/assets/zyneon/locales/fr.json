@@ -303,7 +303,6 @@
         "general": "Options générales",
         "appearance": "Apparence",
         "search": "Options de recherche",
-        "downloads": "Paramètres des téléchargements",
         "java": "Options Java",
         "account": "Options du compte",
         "instance": "Options d'instance",
@@ -314,7 +313,7 @@
         "update": "Update disponible"
       },
       "downloads": {
-        "title": "Paramètres des téléchargements",
+        "title": "Téléchargements",
         "description": "Choisissez comment afficher les débits et quelle bande passante réserver aux téléchargements.",
         "unit": {
           "title": "Unité d’affichage",

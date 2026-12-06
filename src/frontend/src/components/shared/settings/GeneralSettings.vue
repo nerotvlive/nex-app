@@ -5,6 +5,7 @@ import {useI18n} from "vue-i18n";
 import {getApiStatus} from "../../../assets/zyneon/scripts";
 import AccountPrivacySettings from "./AccountPrivacySettings.vue";
 import {onMounted, ref} from "vue";
+import DownloadSettingsCard from "../desktopelements/DownloadSettingsCard.vue";
 const { t } = useI18n();
 
 const bridge = window as unknown as {
@@ -97,5 +98,6 @@ const setLandingPage = (page:string) => {
         </div>
       </div>
     </Card>
+    <DownloadSettingsCard/>
   </div>
 </template>
