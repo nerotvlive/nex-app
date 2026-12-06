@@ -8,32 +8,33 @@ import java.util.Collection;
 /** A read-only view of an index and its resources. */
 public interface Zyndex {
 
-    /** @return the display title */
-    String getTitle();
-    /** @return the identifier */
-    String getId();
-    /** @return the slug */
-    String getSlug();
-    /** @return the version */
-    String getVersion();
+    /** {@return the display title} */
+    String title();
+    /** {@return the identifier} */
+    String id();
+    /** {@return the slug} */
+    String slug();
+    /** {@return the version} */
+    String version();
 
-    /** @return the owner */
-    String getOwner();
-    /** @return the contributors as an array */
-    String[] getContributors();
-    /** @return the contributor collection */
-    Collection<String> getContributorList();
+    /** {@return the owner} */
+    String owner();
+    /** {@return the contributors as an array} */
+    String[] contributors();
+    /** {@return the contributor collection} */
+    Collection<String> contributorList();
 
-    /** @return the distinct resources as an array */
-    ZyndexResource[] getResources();
-    /** @return the distinct resource collection */
-    Collection<ZyndexResource> getResourceList();
+    /** {@return the distinct resources as an array} */
+    ZyndexResource[] resources();
+    /** {@return the distinct resource collection} */
+    Collection<ZyndexResource> resourceList();
     /**
+     * Finds a resource by either lookup key.
      * @param identifier the resource ID or slug
      * @return the matching resource or null if absent
      */
-    ZyndexResource getResource(String identifier);
+    ZyndexResource resource(String identifier);
 
-    /** @return the JSON representation of the index */
-    ObjectNode getJson();
+    /** {@return the JSON representation of the index} */
+    ObjectNode json();
 }

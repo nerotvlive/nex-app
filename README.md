@@ -44,16 +44,18 @@ You can also try the [web version](https://nex-app.zyneonstudios.com) in your br
 ### Downloads
 
 Every [release](https://github.com/nerotvlive/nex-app/releases) contains these packages. All of them except the jar
-include their own Java runtime.
+include their own Java runtime.<br>
+✔️ = Verified/tested by the developers<br>
+✓ = Builds, should work - but not tested/verified by the developers
 
 | System                                       | x64 | ARM64 | Packages                                       |
 |----------------------------------------------|:---:|:-----:|------------------------------------------------|
-| Windows 10 and 11                            |  ✓  |   ✓   | Installer (`.exe`), portable `.zip`            |
-| macOS                                        |  ✓  |   ✓   | `.dmg`, `.pkg`                                 |
-| Debian, Ubuntu, Linux Mint, Zorin OS & co.   |  ✓  |   ✓   | `.deb`                                         |
-| Fedora, openSUSE, RHEL & co.                 |  ✓  |   ✓   | `.rpm`                                         |
-| Any Linux distribution                       |  ✓  |   ✓   | Flatpak, AppImage, `.tar.gz` archive           |
-| Any system with Java 25                      |  ✓  |   ✓   | `.jar`                                         |
+| Windows 10 and 11                            |  ✔️  |   ✓   | Installer (`.exe`), portable `.zip`            |
+| macOS                                        |  ✓  |   ✔️   | `.dmg`, `.pkg`                                 |
+| Debian, Ubuntu, Linux Mint, Zorin OS & co.   |  ✔️  |   ✓   | `.deb`                                         |
+| Fedora, openSUSE, RHEL & co.                 |  ✔️  |   ✓   | `.rpm`                                         |
+| Any Linux distribution                       |  ✔️  |   ✓   | Flatpak, AppImage, `.tar.gz` archive           |
+| Any system with Java 25                      |  ✔️  |   ✓   | `.jar`                                         |
 
 The release also contains `SHA256SUMS.txt` with the checksums of all files.
 

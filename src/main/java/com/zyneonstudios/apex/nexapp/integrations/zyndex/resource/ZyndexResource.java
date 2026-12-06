@@ -3,35 +3,44 @@ package com.zyneonstudios.apex.nexapp.integrations.zyndex.resource;
 /** Metadata describing a resource in an index. */
 public interface ZyndexResource {
 
-    /** @return the display title */
-    String getTitle();
-    /** @return the identifier */
-    String getId();
-    /** @return the slug */
-    String getSlug();
-    /** @return the version */
-    String getVersion();
+    /** {@return the display title} */
+    String title();
+    /** {@return the identifier} */
+    String id();
+    /** {@return the slug} */
+    String slug();
+    /** {@return the latest version} */
+    ZyndexResourceVersion latestVersion();
+    /** {@return the origin of the resource} */
+    String origin();
+    /** {@return the owner} */
+    String owner();
+    /** {@return the contributors} */
+    String[] contributors();
+    /** {@return whether the resource is hidden} */
+    boolean hidden();
 
-    /** @return the short summary */
-    String getSummary();
-    /** @return the full description */
-    String getDescription();
+    /** {@return the release versions} */
+    ZyndexResourceVersion[] versions();
+    /** {@return the beta versions} */
+    ZyndexResourceVersion[] betaVersions();
+    /** {@return the alpha versions} */
+    ZyndexResourceVersion[] alphaVersions();
 
-    /** @return the resource categories */
-    ZyndexResourceCategory[] getCategories();
-    /** @return the supported environment */
-    ZyndexResourceEnvironment getEnvironment();
+    /** {@return the short summary} */
+    String summary();
+    /** {@return the full description} */
+    String description();
 
-    /** Supported resource types. */
-    enum ZyndexResourceType {
-        CUSTOM,
-        DATAPACK,
-        FILE,
-        MOD,
-        MOD_PACK,
-        RESOURCE_PACK,
-        SHADER_PACK,
-        WORLD
-    }
+    /** {@return the resource categories} */
+    ZyndexResourceCategory[] categories();
+    /** {@return the additional tags of the resource} */
+    String[] additionalTags();
+    /** {@return the supported environment} */
+    ZyndexResourceEnvironment environment();
+    /** {@return the resource type} */
+    ZyndexResourceType type();
+    /** {@return the resource style} */
+    ZyndexResourceStyle style();
 
 }

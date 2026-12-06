@@ -1,58 +1,54 @@
 package com.zyneonstudios.apex.nexapp.integrations.zyndex.resource;
 
+import java.util.Locale;
+
 /** A category used to classify resources. */
 public interface ZyndexResourceCategory {
 
     /**
-     * Creates a category with a title and slug derived from its type.
+     * Returns the standard category for the given type.
      * @param type the category type
      * @return the derived category
      */
-    static ZyndexResourceCategory getFromType(ZyndexResourceCategoryType type) {
-        String slug = type.toString().toLowerCase();
-        String title;
-        if (slug.isBlank()) {
-            title = null;
-        } else {
-            title = slug.substring(0, 1).toUpperCase() + slug.substring(1);
-        }
-
-        return new ZyndexResourceCategory() {
-            @Override
-            public String getTitle() {
-                return title;
-            }
-
-            @Override @Deprecated
-            public String getId() {
-                return slug;
-            }
-
-            @Override
-            public String getSlug() {
-                return slug;
-            }
-
-            @Override
-            public ZyndexResourceCategoryType getType() {
-                return type;
-            }
-        };
+    static ZyndexResourceCategory fromType(ZyndexResourceCategoryType type) {
+        return type.category;
     }
 
-    /** @return the display title */
-    String getTitle();
-    /** @return the identifier */
-    String getId();
-    /** @return the slug */
-    String getSlug();
-    /** @return the category type */
-    ZyndexResourceCategoryType getType();
+    /** {@return the display title} */
+    String title();
+    /** {@return the identifier} */
+    String id();
+    /** {@return the slug} */
+    String slug();
+    /** {@return the category type} */
+    ZyndexResourceCategoryType type();
+
+    /**
+     * Category metadata as stored in an index.
+     * @param title the display title
+     * @param id the identifier
+     * @param slug the human-readable lookup key
+     * @param type the category type
+     */
+    record Definition(String title, String id, String slug, ZyndexResourceCategoryType type)
+            implements ZyndexResourceCategory {
+    }
 
     /** Supported category types. */
     enum ZyndexResourceCategoryType {
 
-        CUSTOM,
-        LIBRARY
+        /** A user-defined category. */
+        CUSTOM("Custom"),
+        /** A library category. */
+        LIBRARY("Library");
+
+        /** Standard metadata for this type. */
+        private final Definition category;
+
+        /** @param title the display title for the standard category */
+        ZyndexResourceCategoryType(String title) {
+            String slug = name().toLowerCase(Locale.ROOT);
+            category = new Definition(title, slug, slug, this);
+        }
     }
 }
