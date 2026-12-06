@@ -54,18 +54,27 @@ loadScripts(document, 'script');</script>
 <div class="toc-header">Contents&nbsp;<input type="text" class="filter-input" disabled placeholder="Filter contents (type .)" aria-label="Filter table of contents" autocomplete="off" spellcheck="false"><input type="reset" class="reset-filter" disabled tabindex="-1" value="Reset"></div>
 <ol class="toc-list" tabindex="-1">
 <li><a href="#" tabindex="0">Description</a></li>
-<li><a href="#nested-class-summary" tabindex="0">Nested Class Summary</a></li>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
-<li><a href="#getTitle()" tabindex="0">getTitle()</a></li>
-<li><a href="#getId()" tabindex="0">getId()</a></li>
-<li><a href="#getSlug()" tabindex="0">getSlug()</a></li>
-<li><a href="#getVersion()" tabindex="0">getVersion()</a></li>
-<li><a href="#getSummary()" tabindex="0">getSummary()</a></li>
-<li><a href="#getDescription()" tabindex="0">getDescription()</a></li>
-<li><a href="#getCategories()" tabindex="0">getCategories()</a></li>
-<li><a href="#getEnvironment()" tabindex="0">getEnvironment()</a></li>
+<li><a href="#title()" tabindex="0">title()</a></li>
+<li><a href="#id()" tabindex="0">id()</a></li>
+<li><a href="#slug()" tabindex="0">slug()</a></li>
+<li><a href="#latestVersion()" tabindex="0">latestVersion()</a></li>
+<li><a href="#origin()" tabindex="0">origin()</a></li>
+<li><a href="#owner()" tabindex="0">owner()</a></li>
+<li><a href="#contributors()" tabindex="0">contributors()</a></li>
+<li><a href="#hidden()" tabindex="0">hidden()</a></li>
+<li><a href="#versions()" tabindex="0">versions()</a></li>
+<li><a href="#betaVersions()" tabindex="0">betaVersions()</a></li>
+<li><a href="#alphaVersions()" tabindex="0">alphaVersions()</a></li>
+<li><a href="#summary()" tabindex="0">summary()</a></li>
+<li><a href="#description()" tabindex="0">description()</a></li>
+<li><a href="#categories()" tabindex="0">categories()</a></li>
+<li><a href="#additionalTags()" tabindex="0">additionalTags()</a></li>
+<li><a href="#environment()" tabindex="0">environment()</a></li>
+<li><a href="#type()" tabindex="0">type()</a></li>
+<li><a href="#style()" tabindex="0">style()</a></li>
 </ol>
 </li>
 </ol>
@@ -84,23 +93,6 @@ loadScripts(document, 'script');</script>
 </section>
 <section class="summary">
 <ul class="summary-list">
-<!-- ======== NESTED CLASS SUMMARY ======== -->
-<li>
-<section class="nested-class-summary" id="nested-class-summary">
-<h2>Nested Class Summary</h2>
-<div class="caption"><span>Nested Classes</span></div>
-<div class="summary-table three-column-summary">
-<div class="table-header col-first">Modifier and Type</div>
-<div class="table-header col-second">Interface</div>
-<div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code>static enum&nbsp;</code></div>
-<div class="col-second even-row-color"><code><a href="ZyndexResource.ZyndexResourceType.html" class="type-name-link" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource.ZyndexResourceType</a></code></div>
-<div class="col-last even-row-color">
-<div class="block">Supported resource types.</div>
-</div>
-</div>
-</section>
-</li>
 <!-- ========== METHOD SUMMARY =========== -->
 <li>
 <section class="method-summary" id="method-summary">
@@ -112,30 +104,96 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="ZyndexResourceCategory.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceCategory</a>[]</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#getCategories()" class="member-name-link">getCategories</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#additionalTags()" class="member-name-link">additionalTags</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Returns the additional tags of the resource.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="ZyndexResourceVersion.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceVersion</a>[]</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#alphaVersions()" class="member-name-link">alphaVersions</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Returns the alpha versions.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="ZyndexResourceVersion.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceVersion</a>[]</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#betaVersions()" class="member-name-link">betaVersions</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Returns the beta versions.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="ZyndexResourceCategory.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceCategory</a>[]</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#categories()" class="member-name-link">categories</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Returns the resource categories.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#contributors()" class="member-name-link">contributors</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Returns the contributors.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#getDescription()" class="member-name-link">getDescription</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#description()" class="member-name-link">description</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Returns the full description.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="ZyndexResourceEnvironment.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceEnvironment</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#getEnvironment()" class="member-name-link">getEnvironment</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#getId()" class="member-name-link">getId</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#environment()" class="member-name-link">environment</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Returns the supported environment.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#hidden()" class="member-name-link">hidden</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Returns whether the resource is hidden.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#getSlug()" class="member-name-link">getSlug</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#getSummary()" class="member-name-link">getSummary</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#id()" class="member-name-link">id</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Returns the identifier.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="ZyndexResourceVersion.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceVersion</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#latestVersion()" class="member-name-link">latestVersion</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Returns the latest version.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#getTitle()" class="member-name-link">getTitle</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#origin()" class="member-name-link">origin</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Returns the origin of the resource.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#getVersion()" class="member-name-link">getVersion</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#owner()" class="member-name-link">owner</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Returns the owner.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#slug()" class="member-name-link">slug</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Returns the slug.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="ZyndexResourceStyle.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceStyle</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#style()" class="member-name-link">style</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Returns the resource style.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#summary()" class="member-name-link">summary</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Returns the short summary.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#title()" class="member-name-link">title</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Returns the display title.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="ZyndexResourceType.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceType</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#type()" class="member-name-link">type</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Returns the resource type.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="ZyndexResourceVersion.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceVersion</a>[]</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#versions()" class="member-name-link">versions</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Returns the release versions.</div>
+</div>
 </div>
 </div>
 </div>
@@ -151,10 +209,11 @@ loadScripts(document, 'script');</script>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="getTitle()">
-<h3>getTitle</h3>
+<section class="detail" id="title()">
+<h3>title</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getTitle</span>()</div>
+<div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">title</span>()</div>
+<div class="block">Returns the display title.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the display title</dd>
@@ -163,10 +222,11 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="getId()">
-<h3>getId</h3>
+<section class="detail" id="id()">
+<h3>id</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getId</span>()</div>
+<div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">id</span>()</div>
+<div class="block">Returns the identifier.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the identifier</dd>
@@ -175,10 +235,11 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="getSlug()">
-<h3>getSlug</h3>
+<section class="detail" id="slug()">
+<h3>slug</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getSlug</span>()</div>
+<div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">slug</span>()</div>
+<div class="block">Returns the slug.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the slug</dd>
@@ -187,22 +248,115 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="getVersion()">
-<h3>getVersion</h3>
+<section class="detail" id="latestVersion()">
+<h3>latestVersion</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getVersion</span>()</div>
+<div class="member-signature"><span class="return-type"><a href="ZyndexResourceVersion.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceVersion</a></span>&nbsp;<span class="element-name">latestVersion</span>()</div>
+<div class="block">Returns the latest version.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the version</dd>
+<dd>the latest version</dd>
 </dl>
 </div>
 </section>
 </li>
 <li>
-<section class="detail" id="getSummary()">
-<h3>getSummary</h3>
+<section class="detail" id="origin()">
+<h3>origin</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getSummary</span>()</div>
+<div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">origin</span>()</div>
+<div class="block">Returns the origin of the resource.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the origin of the resource</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="owner()">
+<h3>owner</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">owner</span>()</div>
+<div class="block">Returns the owner.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the owner</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="contributors()">
+<h3>contributors</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]</span>&nbsp;<span class="element-name">contributors</span>()</div>
+<div class="block">Returns the contributors.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the contributors</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="hidden()">
+<h3>hidden</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">hidden</span>()</div>
+<div class="block">Returns whether the resource is hidden.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>whether the resource is hidden</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="versions()">
+<h3>versions</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="ZyndexResourceVersion.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceVersion</a>[]</span>&nbsp;<span class="element-name">versions</span>()</div>
+<div class="block">Returns the release versions.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the release versions</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="betaVersions()">
+<h3>betaVersions</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="ZyndexResourceVersion.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceVersion</a>[]</span>&nbsp;<span class="element-name">betaVersions</span>()</div>
+<div class="block">Returns the beta versions.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the beta versions</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="alphaVersions()">
+<h3>alphaVersions</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="ZyndexResourceVersion.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceVersion</a>[]</span>&nbsp;<span class="element-name">alphaVersions</span>()</div>
+<div class="block">Returns the alpha versions.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the alpha versions</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="summary()">
+<h3>summary</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">summary</span>()</div>
+<div class="block">Returns the short summary.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the short summary</dd>
@@ -211,10 +365,11 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="getDescription()">
-<h3>getDescription</h3>
+<section class="detail" id="description()">
+<h3>description</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getDescription</span>()</div>
+<div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">description</span>()</div>
+<div class="block">Returns the full description.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the full description</dd>
@@ -223,10 +378,11 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="getCategories()">
-<h3>getCategories</h3>
+<section class="detail" id="categories()">
+<h3>categories</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type"><a href="ZyndexResourceCategory.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceCategory</a>[]</span>&nbsp;<span class="element-name">getCategories</span>()</div>
+<div class="member-signature"><span class="return-type"><a href="ZyndexResourceCategory.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceCategory</a>[]</span>&nbsp;<span class="element-name">categories</span>()</div>
+<div class="block">Returns the resource categories.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the resource categories</dd>
@@ -235,13 +391,53 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="getEnvironment()">
-<h3>getEnvironment</h3>
+<section class="detail" id="additionalTags()">
+<h3>additionalTags</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type"><a href="ZyndexResourceEnvironment.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceEnvironment</a></span>&nbsp;<span class="element-name">getEnvironment</span>()</div>
+<div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]</span>&nbsp;<span class="element-name">additionalTags</span>()</div>
+<div class="block">Returns the additional tags of the resource.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the additional tags of the resource</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="environment()">
+<h3>environment</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="ZyndexResourceEnvironment.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceEnvironment</a></span>&nbsp;<span class="element-name">environment</span>()</div>
+<div class="block">Returns the supported environment.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the supported environment</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="type()">
+<h3>type</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="ZyndexResourceType.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceType</a></span>&nbsp;<span class="element-name">type</span>()</div>
+<div class="block">Returns the resource type.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the resource type</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="style()">
+<h3>style</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="ZyndexResourceStyle.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceStyle</a></span>&nbsp;<span class="element-name">style</span>()</div>
+<div class="block">Returns the resource style.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the resource style</dd>
 </dl>
 </div>
 </section>

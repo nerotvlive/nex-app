@@ -76,7 +76,7 @@ loadScripts(document, 'script');</script>
 </dl>
 <dl class="notes">
 <dt>All Known Implementing Classes:</dt>
-<dd><code><a href="local/JsonFileZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">JsonFileZyndex</a>, <a href="local/SqlZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">SqlZyndex</a></code></dd>
+<dd><code><a href="local/LocalZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">LocalZyndex</a></code></dd>
 </dl>
 <hr>
 <div class="horizontal-scroll">
@@ -100,22 +100,28 @@ extends <a href="EditableZyndex.html" title="interface in com.zyneonstudios.apex
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#load()" class="member-name-link">load</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Returns whether loading succeeded.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#reload()" class="member-name-link">reload</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Returns whether reloading from storage succeeded.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#save()" class="member-name-link">save</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Returns whether saving to storage succeeded.</div>
+</div>
 </div>
 </div>
 </div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-com.zyneonstudios.apex.nexapp.integrations.zyndex.EditableZyndex">Methods inherited from interface&nbsp;<a href="EditableZyndex.html#method-summary" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></h3>
-<code><a href="EditableZyndex.html#addContributor(java.lang.String)" title="addContributor(String)">addContributor</a>, <a href="EditableZyndex.html#addContributors(java.lang.String...)" title="addContributors(String...)">addContributors</a>, <a href="EditableZyndex.html#addContributors(java.util.Collection)" title="addContributors(Collection)">addContributors</a>, <a href="EditableZyndex.html#addResource(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource)" title="addResource(ZyndexResource)">addResource</a>, <a href="EditableZyndex.html#addResources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)" title="addResources(ZyndexResource...)">addResources</a>, <a href="EditableZyndex.html#addResources(java.util.Collection)" title="addResources(Collection)">addResources</a>, <a href="EditableZyndex.html#removeContributor(java.lang.String)" title="removeContributor(String)">removeContributor</a>, <a href="EditableZyndex.html#removeContributors(java.lang.String...)" title="removeContributors(String...)">removeContributors</a>, <a href="EditableZyndex.html#removeContributors(java.util.Collection)" title="removeContributors(Collection)">removeContributors</a>, <a href="EditableZyndex.html#removeResource(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource)" title="removeResource(ZyndexResource)">removeResource</a>, <a href="EditableZyndex.html#removeResource(java.lang.String)" title="removeResource(String)">removeResource</a>, <a href="EditableZyndex.html#removeResources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)" title="removeResources(ZyndexResource...)">removeResources</a>, <a href="EditableZyndex.html#removeResources(java.util.Collection)" title="removeResources(Collection)">removeResources</a>, <a href="EditableZyndex.html#setContributors(java.lang.String...)" title="setContributors(String...)">setContributors</a>, <a href="EditableZyndex.html#setContributors(java.util.Collection)" title="setContributors(Collection)">setContributors</a>, <a href="EditableZyndex.html#setId(java.lang.String)" title="setId(String)">setId</a>, <a href="EditableZyndex.html#setId(java.lang.String,boolean)" title="setId(String, boolean)">setId</a>, <a href="EditableZyndex.html#setId(java.util.UUID)" title="setId(UUID)">setId</a>, <a href="EditableZyndex.html#setId(java.util.UUID,boolean)" title="setId(UUID, boolean)">setId</a>, <a href="EditableZyndex.html#setOwner(java.lang.String)" title="setOwner(String)">setOwner</a>, <a href="EditableZyndex.html#setOwner(java.util.UUID)" title="setOwner(UUID)">setOwner</a>, <a href="EditableZyndex.html#setResources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)" title="setResources(ZyndexResource...)">setResources</a>, <a href="EditableZyndex.html#setResources(java.util.Collection)" title="setResources(Collection)">setResources</a>, <a href="EditableZyndex.html#setResources(java.util.HashMap)" title="setResources(HashMap)">setResources</a>, <a href="EditableZyndex.html#setSlug(java.lang.String)" title="setSlug(String)">setSlug</a>, <a href="EditableZyndex.html#setSlug(java.lang.String,boolean)" title="setSlug(String, boolean)">setSlug</a>, <a href="EditableZyndex.html#setSlug(java.util.UUID)" title="setSlug(UUID)">setSlug</a>, <a href="EditableZyndex.html#setSlug(java.util.UUID,boolean)" title="setSlug(UUID, boolean)">setSlug</a>, <a href="EditableZyndex.html#setTitle(java.lang.String)" title="setTitle(String)">setTitle</a>, <a href="EditableZyndex.html#setVersion(java.lang.String)" title="setVersion(String)">setVersion</a></code></div>
+<code><a href="EditableZyndex.html#addContributor(java.lang.String)" title="addContributor(String)">addContributor</a>, <a href="EditableZyndex.html#addContributors(java.lang.String...)" title="addContributors(String...)">addContributors</a>, <a href="EditableZyndex.html#addContributors(java.util.Collection)" title="addContributors(Collection)">addContributors</a>, <a href="EditableZyndex.html#addResource(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource)" title="addResource(ZyndexResource)">addResource</a>, <a href="EditableZyndex.html#addResources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)" title="addResources(ZyndexResource...)">addResources</a>, <a href="EditableZyndex.html#addResources(java.util.Collection)" title="addResources(Collection)">addResources</a>, <a href="EditableZyndex.html#contributors(java.lang.String...)" title="contributors(String...)">contributors</a>, <a href="EditableZyndex.html#contributors(java.util.Collection)" title="contributors(Collection)">contributors</a>, <a href="EditableZyndex.html#id(java.lang.String)" title="id(String)">id</a>, <a href="EditableZyndex.html#id(java.lang.String,boolean)" title="id(String, boolean)">id</a>, <a href="EditableZyndex.html#id(java.util.UUID)" title="id(UUID)">id</a>, <a href="EditableZyndex.html#id(java.util.UUID,boolean)" title="id(UUID, boolean)">id</a>, <a href="EditableZyndex.html#owner(java.lang.String)" title="owner(String)">owner</a>, <a href="EditableZyndex.html#owner(java.util.UUID)" title="owner(UUID)">owner</a>, <a href="EditableZyndex.html#removeContributor(java.lang.String)" title="removeContributor(String)">removeContributor</a>, <a href="EditableZyndex.html#removeContributors(java.lang.String...)" title="removeContributors(String...)">removeContributors</a>, <a href="EditableZyndex.html#removeContributors(java.util.Collection)" title="removeContributors(Collection)">removeContributors</a>, <a href="EditableZyndex.html#removeResource(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource)" title="removeResource(ZyndexResource)">removeResource</a>, <a href="EditableZyndex.html#removeResource(java.lang.String)" title="removeResource(String)">removeResource</a>, <a href="EditableZyndex.html#removeResources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)" title="removeResources(ZyndexResource...)">removeResources</a>, <a href="EditableZyndex.html#removeResources(java.util.Collection)" title="removeResources(Collection)">removeResources</a>, <a href="EditableZyndex.html#resources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)" title="resources(ZyndexResource...)">resources</a>, <a href="EditableZyndex.html#resources(java.util.Collection)" title="resources(Collection)">resources</a>, <a href="EditableZyndex.html#resources(java.util.HashMap)" title="resources(HashMap)">resources</a>, <a href="EditableZyndex.html#slug(java.lang.String)" title="slug(String)">slug</a>, <a href="EditableZyndex.html#slug(java.lang.String,boolean)" title="slug(String, boolean)">slug</a>, <a href="EditableZyndex.html#slug(java.util.UUID)" title="slug(UUID)">slug</a>, <a href="EditableZyndex.html#slug(java.util.UUID,boolean)" title="slug(UUID, boolean)">slug</a>, <a href="EditableZyndex.html#title(java.lang.String)" title="title(String)">title</a>, <a href="EditableZyndex.html#version(java.lang.String)" title="version(String)">version</a></code></div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-com.zyneonstudios.apex.nexapp.integrations.zyndex.Zyndex">Methods inherited from interface&nbsp;<a href="Zyndex.html#method-summary" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a></h3>
-<code><a href="Zyndex.html#getContributorList()" title="getContributorList()">getContributorList</a>, <a href="Zyndex.html#getContributors()" title="getContributors()">getContributors</a>, <a href="Zyndex.html#getId()" title="getId()">getId</a>, <a href="Zyndex.html#getJson()" title="getJson()">getJson</a>, <a href="Zyndex.html#getOwner()" title="getOwner()">getOwner</a>, <a href="Zyndex.html#getResource(java.lang.String)" title="getResource(String)">getResource</a>, <a href="Zyndex.html#getResourceList()" title="getResourceList()">getResourceList</a>, <a href="Zyndex.html#getResources()" title="getResources()">getResources</a>, <a href="Zyndex.html#getSlug()" title="getSlug()">getSlug</a>, <a href="Zyndex.html#getTitle()" title="getTitle()">getTitle</a>, <a href="Zyndex.html#getVersion()" title="getVersion()">getVersion</a></code></div>
+<code><a href="Zyndex.html#contributorList()" title="contributorList()">contributorList</a>, <a href="Zyndex.html#contributors()" title="contributors()">contributors</a>, <a href="Zyndex.html#id()" title="id()">id</a>, <a href="Zyndex.html#json()" title="json()">json</a>, <a href="Zyndex.html#owner()" title="owner()">owner</a>, <a href="Zyndex.html#resource(java.lang.String)" title="resource(String)">resource</a>, <a href="Zyndex.html#resourceList()" title="resourceList()">resourceList</a>, <a href="Zyndex.html#resources()" title="resources()">resources</a>, <a href="Zyndex.html#slug()" title="slug()">slug</a>, <a href="Zyndex.html#title()" title="title()">title</a>, <a href="Zyndex.html#version()" title="version()">version</a></code></div>
 </section>
 </li>
 </ul>
@@ -132,6 +138,7 @@ extends <a href="EditableZyndex.html" title="interface in com.zyneonstudios.apex
 <h3>load</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">load</span>()</div>
+<div class="block">Returns whether loading succeeded.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>whether loading succeeded</dd>
@@ -144,6 +151,7 @@ extends <a href="EditableZyndex.html" title="interface in com.zyneonstudios.apex
 <h3>reload</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">reload</span>()</div>
+<div class="block">Returns whether reloading from storage succeeded.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>whether reloading from storage succeeded</dd>
@@ -156,6 +164,7 @@ extends <a href="EditableZyndex.html" title="interface in com.zyneonstudios.apex
 <h3>save</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">save</span>()</div>
+<div class="block">Returns whether saving to storage succeeded.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>whether saving to storage succeeded</dd>

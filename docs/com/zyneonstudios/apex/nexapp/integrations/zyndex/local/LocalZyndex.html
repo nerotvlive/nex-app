@@ -58,52 +58,47 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
 <li><a href="#constructor-detail" tabindex="0">Constructor Details</a>
 <ol class="toc-list">
-<li><a href="#%3Cinit%3E()" tabindex="0">LocalZyndex()</a></li>
+<li><a href="#%3Cinit%3E(java.lang.String)" tabindex="0">LocalZyndex(String)</a></li>
+<li><a href="#%3Cinit%3E(java.nio.file.Path)" tabindex="0">LocalZyndex(Path)</a></li>
+<li><a href="#%3Cinit%3E(java.io.File)" tabindex="0">LocalZyndex(File)</a></li>
+<li><a href="#%3Cinit%3E(com.zyneonstudios.apex.nexapp.data.JsonStorage)" tabindex="0">LocalZyndex(JsonStorage)</a></li>
 </ol>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
-<li><a href="#getTitle()" tabindex="0">getTitle()</a></li>
-<li><a href="#setTitle(java.lang.String)" tabindex="0">setTitle(String)</a></li>
-<li><a href="#getId()" tabindex="0">getId()</a></li>
-<li><a href="#setId(java.lang.String)" tabindex="0">setId(String)</a></li>
-<li><a href="#setId(java.util.UUID)" tabindex="0">setId(UUID)</a></li>
-<li><a href="#setId(java.lang.String,boolean)" tabindex="0">setId(String, boolean)</a></li>
-<li><a href="#setId(java.util.UUID,boolean)" tabindex="0">setId(UUID, boolean)</a></li>
-<li><a href="#getSlug()" tabindex="0">getSlug()</a></li>
-<li><a href="#setSlug(java.lang.String)" tabindex="0">setSlug(String)</a></li>
-<li><a href="#setSlug(java.util.UUID)" tabindex="0">setSlug(UUID)</a></li>
-<li><a href="#setSlug(java.lang.String,boolean)" tabindex="0">setSlug(String, boolean)</a></li>
-<li><a href="#setSlug(java.util.UUID,boolean)" tabindex="0">setSlug(UUID, boolean)</a></li>
-<li><a href="#getVersion()" tabindex="0">getVersion()</a></li>
-<li><a href="#setVersion(java.lang.String)" tabindex="0">setVersion(String)</a></li>
-<li><a href="#getOwner()" tabindex="0">getOwner()</a></li>
-<li><a href="#setOwner(java.lang.String)" tabindex="0">setOwner(String)</a></li>
-<li><a href="#setOwner(java.util.UUID)" tabindex="0">setOwner(UUID)</a></li>
-<li><a href="#getContributors()" tabindex="0">getContributors()</a></li>
-<li><a href="#getContributorList()" tabindex="0">getContributorList()</a></li>
-<li><a href="#setContributors(java.lang.String...)" tabindex="0">setContributors(String...)</a></li>
-<li><a href="#setContributors(java.util.Collection)" tabindex="0">setContributors(Collection)</a></li>
+<li><a href="#getFile()" tabindex="0">getFile()</a></li>
+<li><a href="#getStorage()" tabindex="0">getStorage()</a></li>
+<li><a href="#title()" tabindex="0">title()</a></li>
+<li><a href="#title(java.lang.String)" tabindex="0">title(String)</a></li>
+<li><a href="#id()" tabindex="0">id()</a></li>
+<li><a href="#id(java.lang.String,boolean)" tabindex="0">id(String, boolean)</a></li>
+<li><a href="#slug()" tabindex="0">slug()</a></li>
+<li><a href="#slug(java.lang.String,boolean)" tabindex="0">slug(String, boolean)</a></li>
+<li><a href="#version()" tabindex="0">version()</a></li>
+<li><a href="#version(java.lang.String)" tabindex="0">version(String)</a></li>
+<li><a href="#owner()" tabindex="0">owner()</a></li>
+<li><a href="#owner(java.lang.String)" tabindex="0">owner(String)</a></li>
+<li><a href="#contributors()" tabindex="0">contributors()</a></li>
+<li><a href="#contributorList()" tabindex="0">contributorList()</a></li>
+<li><a href="#contributors(java.util.Collection)" tabindex="0">contributors(Collection)</a></li>
 <li><a href="#addContributor(java.lang.String)" tabindex="0">addContributor(String)</a></li>
-<li><a href="#addContributors(java.lang.String...)" tabindex="0">addContributors(String...)</a></li>
 <li><a href="#addContributors(java.util.Collection)" tabindex="0">addContributors(Collection)</a></li>
 <li><a href="#removeContributor(java.lang.String)" tabindex="0">removeContributor(String)</a></li>
-<li><a href="#removeContributors(java.lang.String...)" tabindex="0">removeContributors(String...)</a></li>
 <li><a href="#removeContributors(java.util.Collection)" tabindex="0">removeContributors(Collection)</a></li>
-<li><a href="#getResource(java.lang.String)" tabindex="0">getResource(String)</a></li>
-<li><a href="#getResourceList()" tabindex="0">getResourceList()</a></li>
-<li><a href="#getResources()" tabindex="0">getResources()</a></li>
-<li><a href="#setResources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)" tabindex="0">setResources(ZyndexResource...)</a></li>
-<li><a href="#setResources(java.util.Collection)" tabindex="0">setResources(Collection)</a></li>
-<li><a href="#setResources(java.util.HashMap)" tabindex="0">setResources(HashMap)</a></li>
+<li><a href="#resource(java.lang.String)" tabindex="0">resource(String)</a></li>
+<li><a href="#resourceList()" tabindex="0">resourceList()</a></li>
+<li><a href="#resources()" tabindex="0">resources()</a></li>
+<li><a href="#resources(java.util.Collection)" tabindex="0">resources(Collection)</a></li>
 <li><a href="#addResource(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource)" tabindex="0">addResource(ZyndexResource)</a></li>
-<li><a href="#addResources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)" tabindex="0">addResources(ZyndexResource...)</a></li>
 <li><a href="#addResources(java.util.Collection)" tabindex="0">addResources(Collection)</a></li>
 <li><a href="#removeResource(java.lang.String)" tabindex="0">removeResource(String)</a></li>
 <li><a href="#removeResource(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource)" tabindex="0">removeResource(ZyndexResource)</a></li>
-<li><a href="#removeResources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)" tabindex="0">removeResources(ZyndexResource...)</a></li>
 <li><a href="#removeResources(java.util.Collection)" tabindex="0">removeResources(Collection)</a></li>
-<li><a href="#getJson()" tabindex="0">getJson()</a></li>
+<li><a href="#json()" tabindex="0">json()</a></li>
+<li><a href="#load()" tabindex="0">load()</a></li>
+<li><a href="#reload()" tabindex="0">reload()</a></li>
+<li><a href="#save()" tabindex="0">save()</a></li>
+<li><a href="#toString()" tabindex="0">toString()</a></li>
 </ol>
 </li>
 </ol>
@@ -114,23 +109,21 @@ loadScripts(document, 'script');</script>
 <h1 title="Class LocalZyndex" class="title">Class LocalZyndex</h1>
 </div>
 <div class="inheritance" title="Inheritance Tree"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">java.lang.Object</a>
-<div class="inheritance">com.zyneonstudios.apex.nexapp.integrations.zyndex.local.MemoryZyndex</div>
+<div class="inheritance"><a href="MemoryZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">com.zyneonstudios.apex.nexapp.integrations.zyndex.local.MemoryZyndex</a>
+<div class="inheritance">com.zyneonstudios.apex.nexapp.integrations.zyndex.local.LocalZyndex</div>
+</div>
 </div>
 <section class="class-description" id="class-description">
 <dl class="notes">
 <dt>All Implemented Interfaces:</dt>
-<dd><code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a>, <a href="../Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a></code></dd>
-</dl>
-<dl class="notes">
-<dt>Direct Known Subclasses:</dt>
-<dd><code><a href="JsonFileZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">JsonFileZyndex</a>, <a href="SqlZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">SqlZyndex</a></code></dd>
+<dd><code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a>, <a href="../PersistentZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">PersistentZyndex</a>, <a href="../Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a></code></dd>
 </dl>
 <hr>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">LocalZyndex</span>
-<span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>
-implements <a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></span></div>
-<div class="block">An editable index held in memory, with resources indexed by ID and slug.</div>
+<span class="extends-implements">extends <a href="MemoryZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">MemoryZyndex</a>
+implements <a href="../PersistentZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">PersistentZyndex</a></span></div>
+<div class="block">An editable index whose changes are immediately persisted through JsonStorage.</div>
 </div>
 </section>
 <section class="summary">
@@ -143,8 +136,22 @@ implements <a href="../EditableZyndex.html" title="interface in com.zyneonstudio
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
-<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E()" class="member-name-link">LocalZyndex</a>()</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.zyneonstudios.apex.nexapp.data.JsonStorage)" class="member-name-link">LocalZyndex</a><wbr>(<a href="../../../data/JsonStorage.html" title="class in com.zyneonstudios.apex.nexapp.data">JsonStorage</a>&nbsp;storage)</code></div>
+<div class="col-last even-row-color">
+<div class="block">Opens the index and supplies defaults for missing fields.</div>
+</div>
+<div class="col-constructor-name odd-row-color"><code><a href="#%3Cinit%3E(java.io.File)" class="member-name-link">LocalZyndex</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/File.html" title="class or interface in java.io" class="external-link">File</a>&nbsp;jsonFile)</code></div>
+<div class="col-last odd-row-color">
+<div class="block">Opens the index and supplies defaults for missing fields.</div>
+</div>
+<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.lang.String)" class="member-name-link">LocalZyndex</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;path)</code></div>
+<div class="col-last even-row-color">
+<div class="block">Opens the index and supplies defaults for missing fields.</div>
+</div>
+<div class="col-constructor-name odd-row-color"><code><a href="#%3Cinit%3E(java.nio.file.Path)" class="member-name-link">LocalZyndex</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;path)</code></div>
+<div class="col-last odd-row-color">
+<div class="block">Opens the index and supplies defaults for missing fields.</div>
+</div>
 </div>
 </section>
 </li>
@@ -153,7 +160,7 @@ implements <a href="../EditableZyndex.html" title="interface in com.zyneonstudio
 <section class="method-summary" id="method-summary">
 <h2>Method Summary</h2>
 <div id="method-summary-table">
-<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab4" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab4', 3)" class="table-tab">Concrete Methods</button></div>
+<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab4" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab4', 3)" class="table-tab">Concrete Methods</button><button id="method-summary-table-tab6" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab6', 3)" class="table-tab">Deprecated Methods</button></div>
 <div id="method-summary-table.tabpanel" role="tabpanel" aria-labelledby="method-summary-table-tab0">
 <div class="summary-table three-column-summary">
 <div class="table-header col-first">Modifier and Type</div>
@@ -165,24 +172,14 @@ implements <a href="../EditableZyndex.html" title="interface in com.zyneonstudio
 <div class="block">Adds the contributor.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#addContributors(java.lang.String...)" class="member-name-link">addContributors</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;contributors)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#addContributors(java.util.Collection)" class="member-name-link">addContributors</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;contributors)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Adds the contributors.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#addContributors(java.util.Collection)" class="member-name-link">addContributors</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;contributors)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#addResource(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource)" class="member-name-link">addResource</a><wbr>(<a href="../resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>&nbsp;resource)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Adds the contributors.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#addResource(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource)" class="member-name-link">addResource</a><wbr>(<a href="../resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>&nbsp;resource)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Adds the resource.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#addResources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)" class="member-name-link">addResources</a><wbr>(<a href="../resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>...&nbsp;resources)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Adds the resources.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#addResources(java.util.Collection)" class="member-name-link">addResources</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="../resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>&gt;&nbsp;resources)</code></div>
@@ -190,47 +187,70 @@ implements <a href="../EditableZyndex.html" title="interface in com.zyneonstudio
 <div class="block">Adds the resources.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getContributorList()" class="member-name-link">getContributorList</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#contributorList()" class="member-name-link">contributorList</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the contributor collection.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getContributors()" class="member-name-link">getContributors</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"></div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getId()" class="member-name-link">getId</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"></div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>tools.jackson.databind.node.ObjectNode</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getJson()" class="member-name-link">getJson</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"></div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getOwner()" class="member-name-link">getOwner</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"></div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getResource(java.lang.String)" class="member-name-link">getResource</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;identifier)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"></div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a><wbr>&lt;<a href="../resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getResourceList()" class="member-name-link">getResourceList</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"></div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>[]</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getResources()" class="member-name-link">getResources</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"></div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getSlug()" class="member-name-link">getSlug</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"></div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getTitle()" class="member-name-link">getTitle</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"></div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getVersion()" class="member-name-link">getVersion</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"></div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#removeContributor(java.lang.String)" class="member-name-link">removeContributor</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;contributor)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#contributors()" class="member-name-link">contributors</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Removes the contributor.</div>
+<div class="block">Returns the contributors as an array.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#removeContributors(java.lang.String...)" class="member-name-link">removeContributors</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;contributors)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#contributors(java.util.Collection)" class="member-name-link">contributors</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;contributors)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Removes the contributors.</div>
+<div class="block">Replaces the contributors.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/File.html" title="class or interface in java.io" class="external-link">File</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getFile()" class="member-name-link">getFile</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the index JSON file.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../../data/JsonStorage.html" title="class in com.zyneonstudios.apex.nexapp.data">JsonStorage</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getStorage()" class="member-name-link">getStorage</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the index storage.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#id()" class="member-name-link">id</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the identifier.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#id(java.lang.String,boolean)" class="member-name-link">id</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
+ boolean&nbsp;overrideSlug)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Replaces the ID.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>tools.jackson.databind.node.ObjectNode</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#json()" class="member-name-link">json</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the JSON representation of the index.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#load()" class="member-name-link">load</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Loads the index and persists defaults for fields missing from a new or existing file.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#owner()" class="member-name-link">owner</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the owner.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#owner(java.lang.String)" class="member-name-link">owner</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;owner)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Replaces the owner.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#reload()" class="member-name-link">reload</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns whether reloading from storage succeeded.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#removeContributor(java.lang.String)" class="member-name-link">removeContributor</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;contributor)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Removes the contributor.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#removeContributors(java.util.Collection)" class="member-name-link">removeContributors</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;contributors)</code></div>
@@ -248,101 +268,68 @@ implements <a href="../EditableZyndex.html" title="interface in com.zyneonstudio
 <div class="block">Removes the resource.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#removeResources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)" class="member-name-link">removeResources</a><wbr>(<a href="../resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>...&nbsp;resources)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#removeResources(java.util.Collection)" class="member-name-link">removeResources</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="../resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>&gt;&nbsp;resources)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Removes the resources.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#removeResources(java.util.Collection)" class="member-name-link">removeResources</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="../resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>&gt;&nbsp;resources)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#resource(java.lang.String)" class="member-name-link">resource</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;identifier)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Removes the resources.</div>
+<div class="block">Finds a resource by either lookup key.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setContributors(java.lang.String...)" class="member-name-link">setContributors</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;contributors)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a><wbr>&lt;<a href="../resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#resourceList()" class="member-name-link">resourceList</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Replaces the contributors.</div>
+<div class="block">Returns the distinct resource collection.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setContributors(java.util.Collection)" class="member-name-link">setContributors</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;contributors)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>[]</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#resources()" class="member-name-link">resources</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Replaces the contributors.</div>
+<div class="block">Returns the distinct resources as an array.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setId(java.lang.String)" class="member-name-link">setId</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Replaces the id.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setId(java.lang.String,boolean)" class="member-name-link">setId</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
- boolean&nbsp;overrideSlug)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Replaces the id.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setId(java.util.UUID)" class="member-name-link">setId</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;id)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Replaces the id.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setId(java.util.UUID,boolean)" class="member-name-link">setId</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;id,
- boolean&nbsp;overrideSlug)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Replaces the id.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setOwner(java.lang.String)" class="member-name-link">setOwner</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;owner)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Replaces the owner.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setOwner(java.util.UUID)" class="member-name-link">setOwner</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;owner)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Replaces the owner.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setResources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)" class="member-name-link">setResources</a><wbr>(<a href="../resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>...&nbsp;resources)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#resources(java.util.Collection)" class="member-name-link">resources</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="../resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>&gt;&nbsp;resources)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Replaces the resources.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setResources(java.util.Collection)" class="member-name-link">setResources</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="../resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>&gt;&nbsp;resources)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Replaces the resources.</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4 method-summary-table-tab6"><code>boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4 method-summary-table-tab6"><code><a href="#save()" class="member-name-link">save</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4 method-summary-table-tab6">
+<div class="block"><span class="deprecated-label">Deprecated.</span></div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setResources(java.util.HashMap)" class="member-name-link">setResources</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashMap.html" title="class or interface in java.util" class="external-link">HashMap</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>, <a href="../resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>&gt;&nbsp;resources)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#slug()" class="member-name-link">slug</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Replaces the resources.</div>
+<div class="block">Returns the slug.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setSlug(java.lang.String)" class="member-name-link">setSlug</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;slug)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Replaces the slug.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setSlug(java.lang.String,boolean)" class="member-name-link">setSlug</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;slug,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#slug(java.lang.String,boolean)" class="member-name-link">slug</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;slug,
  boolean&nbsp;overrideId)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Replaces the slug.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setSlug(java.util.UUID)" class="member-name-link">setSlug</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;slug)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Replaces the slug.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setSlug(java.util.UUID,boolean)" class="member-name-link">setSlug</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;slug,
- boolean&nbsp;overrideId)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#title()" class="member-name-link">title</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Replaces the slug.</div>
+<div class="block">Returns the display title.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setTitle(java.lang.String)" class="member-name-link">setTitle</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#title(java.lang.String)" class="member-name-link">title</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Replaces the title.</div>
 </div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the JSON representation of the index.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#version()" class="member-name-link">version</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the version.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setVersion(java.lang.String)" class="member-name-link">setVersion</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;version)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#version(java.lang.String)" class="member-name-link">version</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;version)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Replaces the version.</div>
 </div>
@@ -351,7 +338,10 @@ implements <a href="../EditableZyndex.html" title="interface in com.zyneonstudio
 </div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-java.lang.Object">Methods inherited from class&nbsp;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#method-summary" title="class or interface in java.lang" class="external-link">Object</a></h3>
-<code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" title="class or interface in java.lang" class="external-link">equals</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#getClass()" title="class or interface in java.lang" class="external-link">getClass</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#hashCode()" title="class or interface in java.lang" class="external-link">hashCode</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#notify()" title="class or interface in java.lang" class="external-link">notify</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#notifyAll()" title="class or interface in java.lang" class="external-link">notifyAll</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#toString()" title="class or interface in java.lang" class="external-link">toString</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#wait()" title="class or interface in java.lang" class="external-link">wait</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#wait(long)" title="class or interface in java.lang" class="external-link">wait</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#wait(long,int)" title="class or interface in java.lang" class="external-link">wait</a></code></div>
+<code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" title="class or interface in java.lang" class="external-link">equals</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#getClass()" title="class or interface in java.lang" class="external-link">getClass</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#hashCode()" title="class or interface in java.lang" class="external-link">hashCode</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#notify()" title="class or interface in java.lang" class="external-link">notify</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#notifyAll()" title="class or interface in java.lang" class="external-link">notifyAll</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#wait()" title="class or interface in java.lang" class="external-link">wait</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#wait(long)" title="class or interface in java.lang" class="external-link">wait</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#wait(long,int)" title="class or interface in java.lang" class="external-link">wait</a></code></div>
+<div class="inherited-list">
+<h3 id="methods-inherited-from-class-com.zyneonstudios.apex.nexapp.integrations.zyndex.EditableZyndex">Methods inherited from interface&nbsp;<a href="../EditableZyndex.html#method-summary" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></h3>
+<code><a href="../EditableZyndex.html#addContributors(java.lang.String...)" title="addContributors(String...)">addContributors</a>, <a href="../EditableZyndex.html#addResources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)" title="addResources(ZyndexResource...)">addResources</a>, <a href="../EditableZyndex.html#contributors(java.lang.String...)" title="contributors(String...)">contributors</a>, <a href="../EditableZyndex.html#id(java.lang.String)" title="id(String)">id</a>, <a href="../EditableZyndex.html#id(java.util.UUID)" title="id(UUID)">id</a>, <a href="../EditableZyndex.html#id(java.util.UUID,boolean)" title="id(UUID, boolean)">id</a>, <a href="../EditableZyndex.html#owner(java.util.UUID)" title="owner(UUID)">owner</a>, <a href="../EditableZyndex.html#removeContributors(java.lang.String...)" title="removeContributors(String...)">removeContributors</a>, <a href="../EditableZyndex.html#removeResources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)" title="removeResources(ZyndexResource...)">removeResources</a>, <a href="../EditableZyndex.html#resources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)" title="resources(ZyndexResource...)">resources</a>, <a href="../EditableZyndex.html#resources(java.util.HashMap)" title="resources(HashMap)">resources</a>, <a href="../EditableZyndex.html#slug(java.lang.String)" title="slug(String)">slug</a>, <a href="../EditableZyndex.html#slug(java.util.UUID)" title="slug(UUID)">slug</a>, <a href="../EditableZyndex.html#slug(java.util.UUID,boolean)" title="slug(UUID, boolean)">slug</a></code></div>
 </section>
 </li>
 </ul>
@@ -364,10 +354,54 @@ implements <a href="../EditableZyndex.html" title="interface in com.zyneonstudio
 <h2>Constructor Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="&lt;init&gt;()">
+<section class="detail" id="&lt;init&gt;(java.lang.String)">
 <h3>LocalZyndex</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">LocalZyndex</span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">LocalZyndex</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;path)</span></div>
+<div class="block">Opens the index and supplies defaults for missing fields.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>path</code> - the path to the index JSON file</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="&lt;init&gt;(java.nio.file.Path)">
+<h3>LocalZyndex</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">LocalZyndex</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;path)</span></div>
+<div class="block">Opens the index and supplies defaults for missing fields.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>path</code> - the path to the index JSON file</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="&lt;init&gt;(java.io.File)">
+<h3>LocalZyndex</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">LocalZyndex</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/File.html" title="class or interface in java.io" class="external-link">File</a>&nbsp;jsonFile)</span></div>
+<div class="block">Opens the index and supplies defaults for missing fields.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>jsonFile</code> - the index JSON file</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="&lt;init&gt;(com.zyneonstudios.apex.nexapp.data.JsonStorage)">
+<h3>LocalZyndex</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">LocalZyndex</span><wbr><span class="parameters">(<a href="../../../data/JsonStorage.html" title="class in com.zyneonstudios.apex.nexapp.data">JsonStorage</a>&nbsp;storage)</span></div>
+<div class="block">Opens the index and supplies defaults for missing fields.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>storage</code> - the storage containing the index</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -380,13 +414,42 @@ implements <a href="../EditableZyndex.html" title="interface in com.zyneonstudio
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="getTitle()">
-<h3>getTitle</h3>
+<section class="detail" id="getFile()">
+<h3>getFile</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getTitle</span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/File.html" title="class or interface in java.io" class="external-link">File</a></span>&nbsp;<span class="element-name">getFile</span>()</div>
+<div class="block">Returns the index JSON file.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the index JSON file</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="getStorage()">
+<h3>getStorage</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../../data/JsonStorage.html" title="class in com.zyneonstudios.apex.nexapp.data">JsonStorage</a></span>&nbsp;<span class="element-name">getStorage</span>()</div>
+<div class="block">Returns the index storage.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the index storage</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="title()">
+<h3>title</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">title</span>()</div>
+<div class="block">Returns the display title.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
-<dd><code><a href="../Zyndex.html#getTitle()">getTitle</a></code>&nbsp;in interface&nbsp;<code><a href="../Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a></code></dd>
+<dd><code><a href="../Zyndex.html#title()">title</a></code>&nbsp;in interface&nbsp;<code><a href="../Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a></code></dd>
+<dt>Overrides:</dt>
+<dd><code><a href="MemoryZyndex.html#title()">title</a></code>&nbsp;in class&nbsp;<code><a href="MemoryZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">MemoryZyndex</a></code></dd>
 <dt>Returns:</dt>
 <dd>the display title</dd>
 </dl>
@@ -394,30 +457,35 @@ implements <a href="../EditableZyndex.html" title="interface in com.zyneonstudio
 </section>
 </li>
 <li>
-<section class="detail" id="setTitle(java.lang.String)">
-<h3>setTitle</h3>
+<section class="detail" id="title(java.lang.String)">
+<h3>title</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">setTitle</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">title</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title)</span></div>
 <div class="block">Replaces the title.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
-<dd><code><a href="../EditableZyndex.html#setTitle(java.lang.String)">setTitle</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
+<dd><code><a href="../EditableZyndex.html#title(java.lang.String)">title</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
+<dt>Overrides:</dt>
+<dd><code><a href="MemoryZyndex.html#title(java.lang.String)">title</a></code>&nbsp;in class&nbsp;<code><a href="MemoryZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">MemoryZyndex</a></code></dd>
 <dt>Parameters:</dt>
 <dd><code>title</code> - the title to use</dd>
 <dt>Returns:</dt>
-<dd>whether the operation succeeded</dd>
+<dd>whether the metadata changed</dd>
 </dl>
 </div>
 </section>
 </li>
 <li>
-<section class="detail" id="getId()">
-<h3>getId</h3>
+<section class="detail" id="id()">
+<h3>id</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getId</span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">id</span>()</div>
+<div class="block">Returns the identifier.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
-<dd><code><a href="../Zyndex.html#getId()">getId</a></code>&nbsp;in interface&nbsp;<code><a href="../Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a></code></dd>
+<dd><code><a href="../Zyndex.html#id()">id</a></code>&nbsp;in interface&nbsp;<code><a href="../Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a></code></dd>
+<dt>Overrides:</dt>
+<dd><code><a href="MemoryZyndex.html#id()">id</a></code>&nbsp;in class&nbsp;<code><a href="MemoryZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">MemoryZyndex</a></code></dd>
 <dt>Returns:</dt>
 <dd>the identifier</dd>
 </dl>
@@ -425,85 +493,37 @@ implements <a href="../EditableZyndex.html" title="interface in com.zyneonstudio
 </section>
 </li>
 <li>
-<section class="detail" id="setId(java.lang.String)">
-<h3>setId</h3>
+<section class="detail" id="id(java.lang.String,boolean)">
+<h3>id</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">setId</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id)</span></div>
-<div class="block">Replaces the id.</div>
-<dl class="notes">
-<dt>Specified by:</dt>
-<dd><code><a href="../EditableZyndex.html#setId(java.lang.String)">setId</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
-<dt>Parameters:</dt>
-<dd><code>id</code> - the id to use</dd>
-<dt>Returns:</dt>
-<dd>whether the operation succeeded</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="setId(java.util.UUID)">
-<h3>setId</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">setId</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;id)</span></div>
-<div class="block">Replaces the id.</div>
-<dl class="notes">
-<dt>Specified by:</dt>
-<dd><code><a href="../EditableZyndex.html#setId(java.util.UUID)">setId</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
-<dt>Parameters:</dt>
-<dd><code>id</code> - the id to use</dd>
-<dt>Returns:</dt>
-<dd>whether the operation succeeded</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="setId(java.lang.String,boolean)">
-<h3>setId</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">setId</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">id</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
  boolean&nbsp;overrideSlug)</span></div>
-<div class="block">Replaces the id.</div>
+<div class="block">Replaces the ID.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
-<dd><code><a href="../EditableZyndex.html#setId(java.lang.String,boolean)">setId</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
+<dd><code><a href="../EditableZyndex.html#id(java.lang.String,boolean)">id</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
+<dt>Overrides:</dt>
+<dd><code><a href="MemoryZyndex.html#id(java.lang.String,boolean)">id</a></code>&nbsp;in class&nbsp;<code><a href="MemoryZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">MemoryZyndex</a></code></dd>
 <dt>Parameters:</dt>
-<dd><code>id</code> - the id to use</dd>
+<dd><code>id</code> - the ID to use</dd>
 <dd><code>overrideSlug</code> - whether to also update the slug</dd>
 <dt>Returns:</dt>
-<dd>whether the operation succeeded</dd>
+<dd>whether the metadata changed</dd>
 </dl>
 </div>
 </section>
 </li>
 <li>
-<section class="detail" id="setId(java.util.UUID,boolean)">
-<h3>setId</h3>
+<section class="detail" id="slug()">
+<h3>slug</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">setId</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;id,
- boolean&nbsp;overrideSlug)</span></div>
-<div class="block">Replaces the id.</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">slug</span>()</div>
+<div class="block">Returns the slug.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
-<dd><code><a href="../EditableZyndex.html#setId(java.util.UUID,boolean)">setId</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
-<dt>Parameters:</dt>
-<dd><code>id</code> - the id to use</dd>
-<dd><code>overrideSlug</code> - whether to also update the slug</dd>
-<dt>Returns:</dt>
-<dd>whether the operation succeeded</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="getSlug()">
-<h3>getSlug</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getSlug</span>()</div>
-<dl class="notes">
-<dt>Specified by:</dt>
-<dd><code><a href="../Zyndex.html#getSlug()">getSlug</a></code>&nbsp;in interface&nbsp;<code><a href="../Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a></code></dd>
+<dd><code><a href="../Zyndex.html#slug()">slug</a></code>&nbsp;in interface&nbsp;<code><a href="../Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a></code></dd>
+<dt>Overrides:</dt>
+<dd><code><a href="MemoryZyndex.html#slug()">slug</a></code>&nbsp;in class&nbsp;<code><a href="MemoryZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">MemoryZyndex</a></code></dd>
 <dt>Returns:</dt>
 <dd>the slug</dd>
 </dl>
@@ -511,85 +531,37 @@ implements <a href="../EditableZyndex.html" title="interface in com.zyneonstudio
 </section>
 </li>
 <li>
-<section class="detail" id="setSlug(java.lang.String)">
-<h3>setSlug</h3>
+<section class="detail" id="slug(java.lang.String,boolean)">
+<h3>slug</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">setSlug</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;slug)</span></div>
-<div class="block">Replaces the slug.</div>
-<dl class="notes">
-<dt>Specified by:</dt>
-<dd><code><a href="../EditableZyndex.html#setSlug(java.lang.String)">setSlug</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
-<dt>Parameters:</dt>
-<dd><code>slug</code> - the slug to use</dd>
-<dt>Returns:</dt>
-<dd>whether the operation succeeded</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="setSlug(java.util.UUID)">
-<h3>setSlug</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">setSlug</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;slug)</span></div>
-<div class="block">Replaces the slug.</div>
-<dl class="notes">
-<dt>Specified by:</dt>
-<dd><code><a href="../EditableZyndex.html#setSlug(java.util.UUID)">setSlug</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
-<dt>Parameters:</dt>
-<dd><code>slug</code> - the slug to use</dd>
-<dt>Returns:</dt>
-<dd>whether the operation succeeded</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="setSlug(java.lang.String,boolean)">
-<h3>setSlug</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">setSlug</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;slug,
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">slug</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;slug,
  boolean&nbsp;overrideId)</span></div>
 <div class="block">Replaces the slug.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
-<dd><code><a href="../EditableZyndex.html#setSlug(java.lang.String,boolean)">setSlug</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
+<dd><code><a href="../EditableZyndex.html#slug(java.lang.String,boolean)">slug</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
+<dt>Overrides:</dt>
+<dd><code><a href="MemoryZyndex.html#slug(java.lang.String,boolean)">slug</a></code>&nbsp;in class&nbsp;<code><a href="MemoryZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">MemoryZyndex</a></code></dd>
 <dt>Parameters:</dt>
 <dd><code>slug</code> - the slug to use</dd>
 <dd><code>overrideId</code> - whether to also update the ID</dd>
 <dt>Returns:</dt>
-<dd>whether the operation succeeded</dd>
+<dd>whether the metadata changed</dd>
 </dl>
 </div>
 </section>
 </li>
 <li>
-<section class="detail" id="setSlug(java.util.UUID,boolean)">
-<h3>setSlug</h3>
+<section class="detail" id="version()">
+<h3>version</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">setSlug</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;slug,
- boolean&nbsp;overrideId)</span></div>
-<div class="block">Replaces the slug.</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">version</span>()</div>
+<div class="block">Returns the version.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
-<dd><code><a href="../EditableZyndex.html#setSlug(java.util.UUID,boolean)">setSlug</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
-<dt>Parameters:</dt>
-<dd><code>slug</code> - the slug to use</dd>
-<dd><code>overrideId</code> - whether to also update the ID</dd>
-<dt>Returns:</dt>
-<dd>whether the operation succeeded</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="getVersion()">
-<h3>getVersion</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getVersion</span>()</div>
-<dl class="notes">
-<dt>Specified by:</dt>
-<dd><code><a href="../Zyndex.html#getVersion()">getVersion</a></code>&nbsp;in interface&nbsp;<code><a href="../Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a></code></dd>
+<dd><code><a href="../Zyndex.html#version()">version</a></code>&nbsp;in interface&nbsp;<code><a href="../Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a></code></dd>
+<dt>Overrides:</dt>
+<dd><code><a href="MemoryZyndex.html#version()">version</a></code>&nbsp;in class&nbsp;<code><a href="MemoryZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">MemoryZyndex</a></code></dd>
 <dt>Returns:</dt>
 <dd>the version</dd>
 </dl>
@@ -597,30 +569,35 @@ implements <a href="../EditableZyndex.html" title="interface in com.zyneonstudio
 </section>
 </li>
 <li>
-<section class="detail" id="setVersion(java.lang.String)">
-<h3>setVersion</h3>
+<section class="detail" id="version(java.lang.String)">
+<h3>version</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">setVersion</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;version)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">version</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;version)</span></div>
 <div class="block">Replaces the version.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
-<dd><code><a href="../EditableZyndex.html#setVersion(java.lang.String)">setVersion</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
+<dd><code><a href="../EditableZyndex.html#version(java.lang.String)">version</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
+<dt>Overrides:</dt>
+<dd><code><a href="MemoryZyndex.html#version(java.lang.String)">version</a></code>&nbsp;in class&nbsp;<code><a href="MemoryZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">MemoryZyndex</a></code></dd>
 <dt>Parameters:</dt>
 <dd><code>version</code> - the version to use</dd>
 <dt>Returns:</dt>
-<dd>whether the operation succeeded</dd>
+<dd>whether the metadata changed</dd>
 </dl>
 </div>
 </section>
 </li>
 <li>
-<section class="detail" id="getOwner()">
-<h3>getOwner</h3>
+<section class="detail" id="owner()">
+<h3>owner</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getOwner</span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">owner</span>()</div>
+<div class="block">Returns the owner.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
-<dd><code><a href="../Zyndex.html#getOwner()">getOwner</a></code>&nbsp;in interface&nbsp;<code><a href="../Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a></code></dd>
+<dd><code><a href="../Zyndex.html#owner()">owner</a></code>&nbsp;in interface&nbsp;<code><a href="../Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a></code></dd>
+<dt>Overrides:</dt>
+<dd><code><a href="MemoryZyndex.html#owner()">owner</a></code>&nbsp;in class&nbsp;<code><a href="MemoryZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">MemoryZyndex</a></code></dd>
 <dt>Returns:</dt>
 <dd>the owner</dd>
 </dl>
@@ -628,47 +605,35 @@ implements <a href="../EditableZyndex.html" title="interface in com.zyneonstudio
 </section>
 </li>
 <li>
-<section class="detail" id="setOwner(java.lang.String)">
-<h3>setOwner</h3>
+<section class="detail" id="owner(java.lang.String)">
+<h3>owner</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">setOwner</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;owner)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">owner</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;owner)</span></div>
 <div class="block">Replaces the owner.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
-<dd><code><a href="../EditableZyndex.html#setOwner(java.lang.String)">setOwner</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
+<dd><code><a href="../EditableZyndex.html#owner(java.lang.String)">owner</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
+<dt>Overrides:</dt>
+<dd><code><a href="MemoryZyndex.html#owner(java.lang.String)">owner</a></code>&nbsp;in class&nbsp;<code><a href="MemoryZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">MemoryZyndex</a></code></dd>
 <dt>Parameters:</dt>
 <dd><code>owner</code> - the owner to use</dd>
 <dt>Returns:</dt>
-<dd>whether the operation succeeded</dd>
+<dd>whether the metadata changed</dd>
 </dl>
 </div>
 </section>
 </li>
 <li>
-<section class="detail" id="setOwner(java.util.UUID)">
-<h3>setOwner</h3>
+<section class="detail" id="contributors()">
+<h3>contributors</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">setOwner</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;owner)</span></div>
-<div class="block">Replaces the owner.</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]</span>&nbsp;<span class="element-name">contributors</span>()</div>
+<div class="block">Returns the contributors as an array.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
-<dd><code><a href="../EditableZyndex.html#setOwner(java.util.UUID)">setOwner</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
-<dt>Parameters:</dt>
-<dd><code>owner</code> - the owner to use</dd>
-<dt>Returns:</dt>
-<dd>whether the operation succeeded</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="getContributors()">
-<h3>getContributors</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]</span>&nbsp;<span class="element-name">getContributors</span>()</div>
-<dl class="notes">
-<dt>Specified by:</dt>
-<dd><code><a href="../Zyndex.html#getContributors()">getContributors</a></code>&nbsp;in interface&nbsp;<code><a href="../Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a></code></dd>
+<dd><code><a href="../Zyndex.html#contributors()">contributors</a></code>&nbsp;in interface&nbsp;<code><a href="../Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a></code></dd>
+<dt>Overrides:</dt>
+<dd><code><a href="MemoryZyndex.html#contributors()">contributors</a></code>&nbsp;in class&nbsp;<code><a href="MemoryZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">MemoryZyndex</a></code></dd>
 <dt>Returns:</dt>
 <dd>the contributors as an array</dd>
 </dl>
@@ -676,13 +641,16 @@ implements <a href="../EditableZyndex.html" title="interface in com.zyneonstudio
 </section>
 </li>
 <li>
-<section class="detail" id="getContributorList()">
-<h3>getContributorList</h3>
+<section class="detail" id="contributorList()">
+<h3>contributorList</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">getContributorList</span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">contributorList</span>()</div>
+<div class="block">Returns the contributor collection.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
-<dd><code><a href="../Zyndex.html#getContributorList()">getContributorList</a></code>&nbsp;in interface&nbsp;<code><a href="../Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a></code></dd>
+<dd><code><a href="../Zyndex.html#contributorList()">contributorList</a></code>&nbsp;in interface&nbsp;<code><a href="../Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a></code></dd>
+<dt>Overrides:</dt>
+<dd><code><a href="MemoryZyndex.html#contributorList()">contributorList</a></code>&nbsp;in class&nbsp;<code><a href="MemoryZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">MemoryZyndex</a></code></dd>
 <dt>Returns:</dt>
 <dd>the contributor collection</dd>
 </dl>
@@ -690,31 +658,16 @@ implements <a href="../EditableZyndex.html" title="interface in com.zyneonstudio
 </section>
 </li>
 <li>
-<section class="detail" id="setContributors(java.lang.String...)">
-<h3>setContributors</h3>
+<section class="detail" id="contributors(java.util.Collection)">
+<h3>contributors</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">setContributors</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;contributors)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">contributors</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;contributors)</span></div>
 <div class="block">Replaces the contributors.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
-<dd><code><a href="../EditableZyndex.html#setContributors(java.lang.String...)">setContributors</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
-<dt>Parameters:</dt>
-<dd><code>contributors</code> - the contributors to use</dd>
-<dt>Returns:</dt>
-<dd>whether the operation succeeded</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="setContributors(java.util.Collection)">
-<h3>setContributors</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">setContributors</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;contributors)</span></div>
-<div class="block">Replaces the contributors.</div>
-<dl class="notes">
-<dt>Specified by:</dt>
-<dd><code><a href="../EditableZyndex.html#setContributors(java.util.Collection)">setContributors</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
+<dd><code><a href="../EditableZyndex.html#contributors(java.util.Collection)">contributors</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
+<dt>Overrides:</dt>
+<dd><code><a href="MemoryZyndex.html#contributors(java.util.Collection)">contributors</a></code>&nbsp;in class&nbsp;<code><a href="MemoryZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">MemoryZyndex</a></code></dd>
 <dt>Parameters:</dt>
 <dd><code>contributors</code> - the contributors to use</dd>
 <dt>Returns:</dt>
@@ -732,25 +685,10 @@ implements <a href="../EditableZyndex.html" title="interface in com.zyneonstudio
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../EditableZyndex.html#addContributor(java.lang.String)">addContributor</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
+<dt>Overrides:</dt>
+<dd><code><a href="MemoryZyndex.html#addContributor(java.lang.String)">addContributor</a></code>&nbsp;in class&nbsp;<code><a href="MemoryZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">MemoryZyndex</a></code></dd>
 <dt>Parameters:</dt>
 <dd><code>contributor</code> - the contributor to use</dd>
-<dt>Returns:</dt>
-<dd>whether the operation succeeded</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="addContributors(java.lang.String...)">
-<h3>addContributors</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">addContributors</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;contributors)</span></div>
-<div class="block">Adds the contributors.</div>
-<dl class="notes">
-<dt>Specified by:</dt>
-<dd><code><a href="../EditableZyndex.html#addContributors(java.lang.String...)">addContributors</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
-<dt>Parameters:</dt>
-<dd><code>contributors</code> - the contributors to use</dd>
 <dt>Returns:</dt>
 <dd>whether the operation succeeded</dd>
 </dl>
@@ -766,6 +704,8 @@ implements <a href="../EditableZyndex.html" title="interface in com.zyneonstudio
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../EditableZyndex.html#addContributors(java.util.Collection)">addContributors</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
+<dt>Overrides:</dt>
+<dd><code><a href="MemoryZyndex.html#addContributors(java.util.Collection)">addContributors</a></code>&nbsp;in class&nbsp;<code><a href="MemoryZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">MemoryZyndex</a></code></dd>
 <dt>Parameters:</dt>
 <dd><code>contributors</code> - the contributors to use</dd>
 <dt>Returns:</dt>
@@ -783,25 +723,10 @@ implements <a href="../EditableZyndex.html" title="interface in com.zyneonstudio
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../EditableZyndex.html#removeContributor(java.lang.String)">removeContributor</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
+<dt>Overrides:</dt>
+<dd><code><a href="MemoryZyndex.html#removeContributor(java.lang.String)">removeContributor</a></code>&nbsp;in class&nbsp;<code><a href="MemoryZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">MemoryZyndex</a></code></dd>
 <dt>Parameters:</dt>
 <dd><code>contributor</code> - the contributor to use</dd>
-<dt>Returns:</dt>
-<dd>whether the operation succeeded</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="removeContributors(java.lang.String...)">
-<h3>removeContributors</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">removeContributors</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;contributors)</span></div>
-<div class="block">Removes the contributors.</div>
-<dl class="notes">
-<dt>Specified by:</dt>
-<dd><code><a href="../EditableZyndex.html#removeContributors(java.lang.String...)">removeContributors</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
-<dt>Parameters:</dt>
-<dd><code>contributors</code> - the contributors to use</dd>
 <dt>Returns:</dt>
 <dd>whether the operation succeeded</dd>
 </dl>
@@ -817,6 +742,8 @@ implements <a href="../EditableZyndex.html" title="interface in com.zyneonstudio
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../EditableZyndex.html#removeContributors(java.util.Collection)">removeContributors</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
+<dt>Overrides:</dt>
+<dd><code><a href="MemoryZyndex.html#removeContributors(java.util.Collection)">removeContributors</a></code>&nbsp;in class&nbsp;<code><a href="MemoryZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">MemoryZyndex</a></code></dd>
 <dt>Parameters:</dt>
 <dd><code>contributors</code> - the contributors to use</dd>
 <dt>Returns:</dt>
@@ -826,13 +753,16 @@ implements <a href="../EditableZyndex.html" title="interface in com.zyneonstudio
 </section>
 </li>
 <li>
-<section class="detail" id="getResource(java.lang.String)">
-<h3>getResource</h3>
+<section class="detail" id="resource(java.lang.String)">
+<h3>resource</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a></span>&nbsp;<span class="element-name">getResource</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;identifier)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a></span>&nbsp;<span class="element-name">resource</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;identifier)</span></div>
+<div class="block">Finds a resource by either lookup key.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
-<dd><code><a href="../Zyndex.html#getResource(java.lang.String)">getResource</a></code>&nbsp;in interface&nbsp;<code><a href="../Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a></code></dd>
+<dd><code><a href="../Zyndex.html#resource(java.lang.String)">resource</a></code>&nbsp;in interface&nbsp;<code><a href="../Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a></code></dd>
+<dt>Overrides:</dt>
+<dd><code><a href="MemoryZyndex.html#resource(java.lang.String)">resource</a></code>&nbsp;in class&nbsp;<code><a href="MemoryZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">MemoryZyndex</a></code></dd>
 <dt>Parameters:</dt>
 <dd><code>identifier</code> - the resource ID or slug</dd>
 <dt>Returns:</dt>
@@ -842,13 +772,16 @@ implements <a href="../EditableZyndex.html" title="interface in com.zyneonstudio
 </section>
 </li>
 <li>
-<section class="detail" id="getResourceList()">
-<h3>getResourceList</h3>
+<section class="detail" id="resourceList()">
+<h3>resourceList</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="../resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>&gt;</span>&nbsp;<span class="element-name">getResourceList</span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="../resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>&gt;</span>&nbsp;<span class="element-name">resourceList</span>()</div>
+<div class="block">Returns the distinct resource collection.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
-<dd><code><a href="../Zyndex.html#getResourceList()">getResourceList</a></code>&nbsp;in interface&nbsp;<code><a href="../Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a></code></dd>
+<dd><code><a href="../Zyndex.html#resourceList()">resourceList</a></code>&nbsp;in interface&nbsp;<code><a href="../Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a></code></dd>
+<dt>Overrides:</dt>
+<dd><code><a href="MemoryZyndex.html#resourceList()">resourceList</a></code>&nbsp;in class&nbsp;<code><a href="MemoryZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">MemoryZyndex</a></code></dd>
 <dt>Returns:</dt>
 <dd>the distinct resource collection</dd>
 </dl>
@@ -856,13 +789,16 @@ implements <a href="../EditableZyndex.html" title="interface in com.zyneonstudio
 </section>
 </li>
 <li>
-<section class="detail" id="getResources()">
-<h3>getResources</h3>
+<section class="detail" id="resources()">
+<h3>resources</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>[]</span>&nbsp;<span class="element-name">getResources</span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>[]</span>&nbsp;<span class="element-name">resources</span>()</div>
+<div class="block">Returns the distinct resources as an array.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
-<dd><code><a href="../Zyndex.html#getResources()">getResources</a></code>&nbsp;in interface&nbsp;<code><a href="../Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a></code></dd>
+<dd><code><a href="../Zyndex.html#resources()">resources</a></code>&nbsp;in interface&nbsp;<code><a href="../Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a></code></dd>
+<dt>Overrides:</dt>
+<dd><code><a href="MemoryZyndex.html#resources()">resources</a></code>&nbsp;in class&nbsp;<code><a href="MemoryZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">MemoryZyndex</a></code></dd>
 <dt>Returns:</dt>
 <dd>the distinct resources as an array</dd>
 </dl>
@@ -870,48 +806,16 @@ implements <a href="../EditableZyndex.html" title="interface in com.zyneonstudio
 </section>
 </li>
 <li>
-<section class="detail" id="setResources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)">
-<h3>setResources</h3>
+<section class="detail" id="resources(java.util.Collection)">
+<h3>resources</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">setResources</span><wbr><span class="parameters">(<a href="../resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>...&nbsp;resources)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">resources</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="../resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>&gt;&nbsp;resources)</span></div>
 <div class="block">Replaces the resources.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
-<dd><code><a href="../EditableZyndex.html#setResources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)">setResources</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
-<dt>Parameters:</dt>
-<dd><code>resources</code> - the resources to use</dd>
-<dt>Returns:</dt>
-<dd>whether the operation succeeded</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="setResources(java.util.Collection)">
-<h3>setResources</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">setResources</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="../resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>&gt;&nbsp;resources)</span></div>
-<div class="block">Replaces the resources.</div>
-<dl class="notes">
-<dt>Specified by:</dt>
-<dd><code><a href="../EditableZyndex.html#setResources(java.util.Collection)">setResources</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
-<dt>Parameters:</dt>
-<dd><code>resources</code> - the resources to use</dd>
-<dt>Returns:</dt>
-<dd>whether the operation succeeded</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="setResources(java.util.HashMap)">
-<h3>setResources</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">setResources</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashMap.html" title="class or interface in java.util" class="external-link">HashMap</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>, <a href="../resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>&gt;&nbsp;resources)</span></div>
-<div class="block">Replaces the resources.</div>
-<dl class="notes">
-<dt>Specified by:</dt>
-<dd><code><a href="../EditableZyndex.html#setResources(java.util.HashMap)">setResources</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
+<dd><code><a href="../EditableZyndex.html#resources(java.util.Collection)">resources</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
+<dt>Overrides:</dt>
+<dd><code><a href="MemoryZyndex.html#resources(java.util.Collection)">resources</a></code>&nbsp;in class&nbsp;<code><a href="MemoryZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">MemoryZyndex</a></code></dd>
 <dt>Parameters:</dt>
 <dd><code>resources</code> - the resources to use</dd>
 <dt>Returns:</dt>
@@ -929,25 +833,10 @@ implements <a href="../EditableZyndex.html" title="interface in com.zyneonstudio
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../EditableZyndex.html#addResource(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource)">addResource</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
+<dt>Overrides:</dt>
+<dd><code><a href="MemoryZyndex.html#addResource(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource)">addResource</a></code>&nbsp;in class&nbsp;<code><a href="MemoryZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">MemoryZyndex</a></code></dd>
 <dt>Parameters:</dt>
 <dd><code>resource</code> - the resource to use</dd>
-<dt>Returns:</dt>
-<dd>whether the operation succeeded</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="addResources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)">
-<h3>addResources</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">addResources</span><wbr><span class="parameters">(<a href="../resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>...&nbsp;resources)</span></div>
-<div class="block">Adds the resources.</div>
-<dl class="notes">
-<dt>Specified by:</dt>
-<dd><code><a href="../EditableZyndex.html#addResources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)">addResources</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
-<dt>Parameters:</dt>
-<dd><code>resources</code> - the resources to use</dd>
 <dt>Returns:</dt>
 <dd>whether the operation succeeded</dd>
 </dl>
@@ -963,6 +852,8 @@ implements <a href="../EditableZyndex.html" title="interface in com.zyneonstudio
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../EditableZyndex.html#addResources(java.util.Collection)">addResources</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
+<dt>Overrides:</dt>
+<dd><code><a href="MemoryZyndex.html#addResources(java.util.Collection)">addResources</a></code>&nbsp;in class&nbsp;<code><a href="MemoryZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">MemoryZyndex</a></code></dd>
 <dt>Parameters:</dt>
 <dd><code>resources</code> - the resources to use</dd>
 <dt>Returns:</dt>
@@ -980,6 +871,8 @@ implements <a href="../EditableZyndex.html" title="interface in com.zyneonstudio
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../EditableZyndex.html#removeResource(java.lang.String)">removeResource</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
+<dt>Overrides:</dt>
+<dd><code><a href="MemoryZyndex.html#removeResource(java.lang.String)">removeResource</a></code>&nbsp;in class&nbsp;<code><a href="MemoryZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">MemoryZyndex</a></code></dd>
 <dt>Parameters:</dt>
 <dd><code>identifier</code> - the resource ID or slug</dd>
 <dt>Returns:</dt>
@@ -997,25 +890,10 @@ implements <a href="../EditableZyndex.html" title="interface in com.zyneonstudio
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../EditableZyndex.html#removeResource(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource)">removeResource</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
+<dt>Overrides:</dt>
+<dd><code><a href="MemoryZyndex.html#removeResource(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource)">removeResource</a></code>&nbsp;in class&nbsp;<code><a href="MemoryZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">MemoryZyndex</a></code></dd>
 <dt>Parameters:</dt>
 <dd><code>resource</code> - the resource to use</dd>
-<dt>Returns:</dt>
-<dd>whether the operation succeeded</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="removeResources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)">
-<h3>removeResources</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">removeResources</span><wbr><span class="parameters">(<a href="../resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>...&nbsp;resources)</span></div>
-<div class="block">Removes the resources.</div>
-<dl class="notes">
-<dt>Specified by:</dt>
-<dd><code><a href="../EditableZyndex.html#removeResources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)">removeResources</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
-<dt>Parameters:</dt>
-<dd><code>resources</code> - the resources to use</dd>
 <dt>Returns:</dt>
 <dd>whether the operation succeeded</dd>
 </dl>
@@ -1031,6 +909,8 @@ implements <a href="../EditableZyndex.html" title="interface in com.zyneonstudio
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../EditableZyndex.html#removeResources(java.util.Collection)">removeResources</a></code>&nbsp;in interface&nbsp;<code><a href="../EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></code></dd>
+<dt>Overrides:</dt>
+<dd><code><a href="MemoryZyndex.html#removeResources(java.util.Collection)">removeResources</a></code>&nbsp;in class&nbsp;<code><a href="MemoryZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">MemoryZyndex</a></code></dd>
 <dt>Parameters:</dt>
 <dd><code>resources</code> - the resources to use</dd>
 <dt>Returns:</dt>
@@ -1040,13 +920,78 @@ implements <a href="../EditableZyndex.html" title="interface in com.zyneonstudio
 </section>
 </li>
 <li>
-<section class="detail" id="getJson()">
-<h3>getJson</h3>
+<section class="detail" id="json()">
+<h3>json</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">tools.jackson.databind.node.ObjectNode</span>&nbsp;<span class="element-name">getJson</span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">tools.jackson.databind.node.ObjectNode</span>&nbsp;<span class="element-name">json</span>()</div>
+<div class="block">Returns the JSON representation of the index.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
-<dd><code><a href="../Zyndex.html#getJson()">getJson</a></code>&nbsp;in interface&nbsp;<code><a href="../Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a></code></dd>
+<dd><code><a href="../Zyndex.html#json()">json</a></code>&nbsp;in interface&nbsp;<code><a href="../Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a></code></dd>
+<dt>Overrides:</dt>
+<dd><code><a href="MemoryZyndex.html#json()">json</a></code>&nbsp;in class&nbsp;<code><a href="MemoryZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">MemoryZyndex</a></code></dd>
+<dt>Returns:</dt>
+<dd>the JSON representation of the index</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="load()">
+<h3>load</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">load</span>()</div>
+<div class="block">Loads the index and persists defaults for fields missing from a new or existing file.</div>
+<dl class="notes">
+<dt>Specified by:</dt>
+<dd><code><a href="../PersistentZyndex.html#load()">load</a></code>&nbsp;in interface&nbsp;<code><a href="../PersistentZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">PersistentZyndex</a></code></dd>
+<dt>Returns:</dt>
+<dd>whether loading succeeded</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="reload()">
+<h3>reload</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">reload</span>()</div>
+<div class="block">Returns whether reloading from storage succeeded.</div>
+<dl class="notes">
+<dt>Specified by:</dt>
+<dd><code><a href="../PersistentZyndex.html#reload()">reload</a></code>&nbsp;in interface&nbsp;<code><a href="../PersistentZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">PersistentZyndex</a></code></dd>
+<dt>Returns:</dt>
+<dd>whether reloading from storage succeeded</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="save()">
+<h3>save</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Deprecated.html" title="class or interface in java.lang" class="external-link">@Deprecated</a>
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">save</span>()</div>
+<div class="deprecation-block"><span class="deprecated-label">Deprecated.</span></div>
+<div class="block">Changes are persisted immediately by the storage.</div>
+<dl class="notes">
+<dt>Specified by:</dt>
+<dd><code><a href="../PersistentZyndex.html#save()">save</a></code>&nbsp;in interface&nbsp;<code><a href="../PersistentZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">PersistentZyndex</a></code></dd>
+<dt>Returns:</dt>
+<dd>whether the index file exists</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="toString()">
+<h3>toString</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">toString</span>()</div>
+<div class="block">Returns the JSON representation of the index.</div>
+<dl class="notes">
+<dt>Overrides:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#toString()" title="class or interface in java.lang" class="external-link">toString</a></code>&nbsp;in class&nbsp;<code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></code></dd>
 <dt>Returns:</dt>
 <dd>the JSON representation of the index</dd>
 </dl>

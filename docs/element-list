@@ -11,6 +11,7 @@ com.zyneonstudios.apex.nexapp.integrations.zyndex
 com.zyneonstudios.apex.nexapp.integrations.zyndex.instance
 com.zyneonstudios.apex.nexapp.integrations.zyndex.local
 com.zyneonstudios.apex.nexapp.integrations.zyndex.resource
+com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.types
 com.zyneonstudios.apex.nexapp.logging
 com.zyneonstudios.apex.nexapp.minecraft
 com.zyneonstudios.apex.nexapp.modules

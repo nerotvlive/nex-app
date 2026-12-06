@@ -57,29 +57,29 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
-<li><a href="#setTitle(java.lang.String)" tabindex="0">setTitle(String)</a></li>
-<li><a href="#setId(java.lang.String)" tabindex="0">setId(String)</a></li>
-<li><a href="#setId(java.util.UUID)" tabindex="0">setId(UUID)</a></li>
-<li><a href="#setId(java.lang.String,boolean)" tabindex="0">setId(String, boolean)</a></li>
-<li><a href="#setId(java.util.UUID,boolean)" tabindex="0">setId(UUID, boolean)</a></li>
-<li><a href="#setSlug(java.lang.String)" tabindex="0">setSlug(String)</a></li>
-<li><a href="#setSlug(java.util.UUID)" tabindex="0">setSlug(UUID)</a></li>
-<li><a href="#setSlug(java.lang.String,boolean)" tabindex="0">setSlug(String, boolean)</a></li>
-<li><a href="#setSlug(java.util.UUID,boolean)" tabindex="0">setSlug(UUID, boolean)</a></li>
-<li><a href="#setVersion(java.lang.String)" tabindex="0">setVersion(String)</a></li>
-<li><a href="#setOwner(java.lang.String)" tabindex="0">setOwner(String)</a></li>
-<li><a href="#setOwner(java.util.UUID)" tabindex="0">setOwner(UUID)</a></li>
-<li><a href="#setContributors(java.lang.String...)" tabindex="0">setContributors(String...)</a></li>
-<li><a href="#setContributors(java.util.Collection)" tabindex="0">setContributors(Collection)</a></li>
+<li><a href="#title(java.lang.String)" tabindex="0">title(String)</a></li>
+<li><a href="#id(java.lang.String)" tabindex="0">id(String)</a></li>
+<li><a href="#id(java.util.UUID)" tabindex="0">id(UUID)</a></li>
+<li><a href="#id(java.lang.String,boolean)" tabindex="0">id(String, boolean)</a></li>
+<li><a href="#id(java.util.UUID,boolean)" tabindex="0">id(UUID, boolean)</a></li>
+<li><a href="#slug(java.lang.String)" tabindex="0">slug(String)</a></li>
+<li><a href="#slug(java.util.UUID)" tabindex="0">slug(UUID)</a></li>
+<li><a href="#slug(java.lang.String,boolean)" tabindex="0">slug(String, boolean)</a></li>
+<li><a href="#slug(java.util.UUID,boolean)" tabindex="0">slug(UUID, boolean)</a></li>
+<li><a href="#version(java.lang.String)" tabindex="0">version(String)</a></li>
+<li><a href="#owner(java.lang.String)" tabindex="0">owner(String)</a></li>
+<li><a href="#owner(java.util.UUID)" tabindex="0">owner(UUID)</a></li>
+<li><a href="#contributors(java.lang.String...)" tabindex="0">contributors(String...)</a></li>
+<li><a href="#contributors(java.util.Collection)" tabindex="0">contributors(Collection)</a></li>
 <li><a href="#addContributor(java.lang.String)" tabindex="0">addContributor(String)</a></li>
 <li><a href="#addContributors(java.lang.String...)" tabindex="0">addContributors(String...)</a></li>
 <li><a href="#addContributors(java.util.Collection)" tabindex="0">addContributors(Collection)</a></li>
 <li><a href="#removeContributor(java.lang.String)" tabindex="0">removeContributor(String)</a></li>
 <li><a href="#removeContributors(java.lang.String...)" tabindex="0">removeContributors(String...)</a></li>
 <li><a href="#removeContributors(java.util.Collection)" tabindex="0">removeContributors(Collection)</a></li>
-<li><a href="#setResources(java.util.HashMap)" tabindex="0">setResources(HashMap)</a></li>
-<li><a href="#setResources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)" tabindex="0">setResources(ZyndexResource...)</a></li>
-<li><a href="#setResources(java.util.Collection)" tabindex="0">setResources(Collection)</a></li>
+<li><a href="#resources(java.util.HashMap)" tabindex="0">resources(HashMap)</a></li>
+<li><a href="#resources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)" tabindex="0">resources(ZyndexResource...)</a></li>
+<li><a href="#resources(java.util.Collection)" tabindex="0">resources(Collection)</a></li>
 <li><a href="#addResource(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource)" tabindex="0">addResource(ZyndexResource)</a></li>
 <li><a href="#addResources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)" tabindex="0">addResources(ZyndexResource...)</a></li>
 <li><a href="#addResources(java.util.Collection)" tabindex="0">addResources(Collection)</a></li>
@@ -107,13 +107,14 @@ loadScripts(document, 'script');</script>
 </dl>
 <dl class="notes">
 <dt>All Known Implementing Classes:</dt>
-<dd><code><a href="local/JsonFileZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">JsonFileZyndex</a>, <a href="local/LocalZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">LocalZyndex</a>, <a href="local/SqlZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">SqlZyndex</a></code></dd>
+<dd><code><a href="local/LocalZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">LocalZyndex</a>, <a href="local/MemoryZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">MemoryZyndex</a></code></dd>
 </dl>
 <hr>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public interface </span><span class="element-name type-name-label">EditableZyndex</span><span class="extends-implements">
 extends <a href="Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a></span></div>
-<div class="block">An index whose metadata, contributors and resources can be modified.</div>
+<div class="block">An index whose metadata, contributors and resources can be modified. A bulk addition or removal
+returns false if any entry is rejected. Successful edits in the same batch are retained.</div>
 </div>
 </section>
 <section class="summary">
@@ -123,7 +124,7 @@ extends <a href="Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.
 <section class="method-summary" id="method-summary">
 <h2>Method Summary</h2>
 <div id="method-summary-table">
-<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab3" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab3', 3)" class="table-tab">Abstract Methods</button></div>
+<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab3" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab3', 3)" class="table-tab">Abstract Methods</button><button id="method-summary-table-tab5" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab5', 3)" class="table-tab">Default Methods</button></div>
 <div id="method-summary-table.tabpanel" role="tabpanel" aria-labelledby="method-summary-table-tab0">
 <div class="summary-table three-column-summary">
 <div class="table-header col-first">Modifier and Type</div>
@@ -134,9 +135,9 @@ extends <a href="Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Adds the contributor.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#addContributors(java.lang.String...)" class="member-name-link">addContributors</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;contributors)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#addContributors(java.lang.String...)" class="member-name-link">addContributors</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;contributors)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Adds the contributors.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
@@ -149,9 +150,9 @@ extends <a href="Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Adds the resource.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#addResources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)" class="member-name-link">addResources</a><wbr>(<a href="resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>...&nbsp;resources)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#addResources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)" class="member-name-link">addResources</a><wbr>(<a href="resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>...&nbsp;resources)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Adds the resources.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
@@ -159,14 +160,56 @@ extends <a href="Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Adds the resources.</div>
 </div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#contributors(java.lang.String...)" class="member-name-link">contributors</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;contributors)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Replaces the contributors.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#contributors(java.util.Collection)" class="member-name-link">contributors</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;contributors)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Replaces the contributors.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#id(java.lang.String)" class="member-name-link">id</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Replaces the ID.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#id(java.lang.String,boolean)" class="member-name-link">id</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
+ boolean&nbsp;overrideSlug)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Replaces the ID.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#id(java.util.UUID)" class="member-name-link">id</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;id)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Replaces the ID.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#id(java.util.UUID,boolean)" class="member-name-link">id</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;id,
+ boolean&nbsp;overrideSlug)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Replaces the ID.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#owner(java.lang.String)" class="member-name-link">owner</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;owner)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Replaces the owner.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#owner(java.util.UUID)" class="member-name-link">owner</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;owner)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Replaces the owner.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#removeContributor(java.lang.String)" class="member-name-link">removeContributor</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;contributor)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Removes the contributor.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#removeContributors(java.lang.String...)" class="member-name-link">removeContributors</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;contributors)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#removeContributors(java.lang.String...)" class="member-name-link">removeContributors</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;contributors)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Removes the contributors.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
@@ -184,9 +227,9 @@ extends <a href="Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Removes the resource.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#removeResources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)" class="member-name-link">removeResources</a><wbr>(<a href="resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>...&nbsp;resources)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#removeResources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)" class="member-name-link">removeResources</a><wbr>(<a href="resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>...&nbsp;resources)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Removes the resources.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
@@ -194,92 +237,50 @@ extends <a href="Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Removes the resources.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#setContributors(java.lang.String...)" class="member-name-link">setContributors</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;contributors)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
-<div class="block">Replaces the contributors.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#setContributors(java.util.Collection)" class="member-name-link">setContributors</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;contributors)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
-<div class="block">Replaces the contributors.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#setId(java.lang.String)" class="member-name-link">setId</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
-<div class="block">Replaces the id.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#setId(java.lang.String,boolean)" class="member-name-link">setId</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
- boolean&nbsp;overrideSlug)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
-<div class="block">Replaces the id.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#setId(java.util.UUID)" class="member-name-link">setId</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;id)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
-<div class="block">Replaces the id.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#setId(java.util.UUID,boolean)" class="member-name-link">setId</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;id,
- boolean&nbsp;overrideSlug)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
-<div class="block">Replaces the id.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#setOwner(java.lang.String)" class="member-name-link">setOwner</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;owner)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
-<div class="block">Replaces the owner.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#setOwner(java.util.UUID)" class="member-name-link">setOwner</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;owner)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
-<div class="block">Replaces the owner.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#setResources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)" class="member-name-link">setResources</a><wbr>(<a href="resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>...&nbsp;resources)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#resources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)" class="member-name-link">resources</a><wbr>(<a href="resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>...&nbsp;resources)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Replaces the resources.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#setResources(java.util.Collection)" class="member-name-link">setResources</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>&gt;&nbsp;resources)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#resources(java.util.Collection)" class="member-name-link">resources</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>&gt;&nbsp;resources)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Replaces the resources.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#setResources(java.util.HashMap)" class="member-name-link">setResources</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashMap.html" title="class or interface in java.util" class="external-link">HashMap</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>, <a href="resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>&gt;&nbsp;resources)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#resources(java.util.HashMap)" class="member-name-link">resources</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashMap.html" title="class or interface in java.util" class="external-link">HashMap</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>, <a href="resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>&gt;&nbsp;resources)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Replaces the resources.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#setSlug(java.lang.String)" class="member-name-link">setSlug</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;slug)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#slug(java.lang.String)" class="member-name-link">slug</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;slug)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Replaces the slug.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#setSlug(java.lang.String,boolean)" class="member-name-link">setSlug</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;slug,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#slug(java.lang.String,boolean)" class="member-name-link">slug</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;slug,
  boolean&nbsp;overrideId)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Replaces the slug.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#setSlug(java.util.UUID)" class="member-name-link">setSlug</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;slug)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#slug(java.util.UUID)" class="member-name-link">slug</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;slug)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Replaces the slug.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#setSlug(java.util.UUID,boolean)" class="member-name-link">setSlug</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;slug,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#slug(java.util.UUID,boolean)" class="member-name-link">slug</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;slug,
  boolean&nbsp;overrideId)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Replaces the slug.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#setTitle(java.lang.String)" class="member-name-link">setTitle</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#title(java.lang.String)" class="member-name-link">title</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Replaces the title.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#setVersion(java.lang.String)" class="member-name-link">setVersion</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;version)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#version(java.lang.String)" class="member-name-link">version</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;version)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Replaces the version.</div>
 </div>
@@ -288,7 +289,7 @@ extends <a href="Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.
 </div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-com.zyneonstudios.apex.nexapp.integrations.zyndex.Zyndex">Methods inherited from interface&nbsp;<a href="Zyndex.html#method-summary" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a></h3>
-<code><a href="Zyndex.html#getContributorList()" title="getContributorList()">getContributorList</a>, <a href="Zyndex.html#getContributors()" title="getContributors()">getContributors</a>, <a href="Zyndex.html#getId()" title="getId()">getId</a>, <a href="Zyndex.html#getJson()" title="getJson()">getJson</a>, <a href="Zyndex.html#getOwner()" title="getOwner()">getOwner</a>, <a href="Zyndex.html#getResource(java.lang.String)" title="getResource(String)">getResource</a>, <a href="Zyndex.html#getResourceList()" title="getResourceList()">getResourceList</a>, <a href="Zyndex.html#getResources()" title="getResources()">getResources</a>, <a href="Zyndex.html#getSlug()" title="getSlug()">getSlug</a>, <a href="Zyndex.html#getTitle()" title="getTitle()">getTitle</a>, <a href="Zyndex.html#getVersion()" title="getVersion()">getVersion</a></code></div>
+<code><a href="Zyndex.html#contributorList()" title="contributorList()">contributorList</a>, <a href="Zyndex.html#contributors()" title="contributors()">contributors</a>, <a href="Zyndex.html#id()" title="id()">id</a>, <a href="Zyndex.html#json()" title="json()">json</a>, <a href="Zyndex.html#owner()" title="owner()">owner</a>, <a href="Zyndex.html#resource(java.lang.String)" title="resource(String)">resource</a>, <a href="Zyndex.html#resourceList()" title="resourceList()">resourceList</a>, <a href="Zyndex.html#resources()" title="resources()">resources</a>, <a href="Zyndex.html#slug()" title="slug()">slug</a>, <a href="Zyndex.html#title()" title="title()">title</a>, <a href="Zyndex.html#version()" title="version()">version</a></code></div>
 </section>
 </li>
 </ul>
@@ -301,119 +302,119 @@ extends <a href="Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="setTitle(java.lang.String)">
-<h3>setTitle</h3>
+<section class="detail" id="title(java.lang.String)">
+<h3>title</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">setTitle</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title)</span></div>
+<div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">title</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title)</span></div>
 <div class="block">Replaces the title.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>title</code> - the title to use</dd>
 <dt>Returns:</dt>
-<dd>whether the operation succeeded</dd>
+<dd>whether the metadata changed</dd>
 </dl>
 </div>
 </section>
 </li>
 <li>
-<section class="detail" id="setId(java.lang.String)">
-<h3>setId</h3>
+<section class="detail" id="id(java.lang.String)">
+<h3>id</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">setId</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id)</span></div>
-<div class="block">Replaces the id.</div>
+<div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">id</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id)</span></div>
+<div class="block">Replaces the ID.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>id</code> - the id to use</dd>
+<dd><code>id</code> - the ID to use</dd>
 <dt>Returns:</dt>
-<dd>whether the operation succeeded</dd>
+<dd>whether the metadata changed</dd>
 </dl>
 </div>
 </section>
 </li>
 <li>
-<section class="detail" id="setId(java.util.UUID)">
-<h3>setId</h3>
+<section class="detail" id="id(java.util.UUID)">
+<h3>id</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">setId</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;id)</span></div>
-<div class="block">Replaces the id.</div>
+<div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">id</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;id)</span></div>
+<div class="block">Replaces the ID.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>id</code> - the id to use</dd>
+<dd><code>id</code> - the ID to use</dd>
 <dt>Returns:</dt>
-<dd>whether the operation succeeded</dd>
+<dd>whether the metadata changed</dd>
 </dl>
 </div>
 </section>
 </li>
 <li>
-<section class="detail" id="setId(java.lang.String,boolean)">
-<h3>setId</h3>
+<section class="detail" id="id(java.lang.String,boolean)">
+<h3>id</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">setId</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
+<div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">id</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
  boolean&nbsp;overrideSlug)</span></div>
-<div class="block">Replaces the id.</div>
+<div class="block">Replaces the ID.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>id</code> - the id to use</dd>
+<dd><code>id</code> - the ID to use</dd>
 <dd><code>overrideSlug</code> - whether to also update the slug</dd>
 <dt>Returns:</dt>
-<dd>whether the operation succeeded</dd>
+<dd>whether the metadata changed</dd>
 </dl>
 </div>
 </section>
 </li>
 <li>
-<section class="detail" id="setId(java.util.UUID,boolean)">
-<h3>setId</h3>
+<section class="detail" id="id(java.util.UUID,boolean)">
+<h3>id</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">setId</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;id,
+<div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">id</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;id,
  boolean&nbsp;overrideSlug)</span></div>
-<div class="block">Replaces the id.</div>
+<div class="block">Replaces the ID.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>id</code> - the id to use</dd>
+<dd><code>id</code> - the ID to use</dd>
 <dd><code>overrideSlug</code> - whether to also update the slug</dd>
 <dt>Returns:</dt>
-<dd>whether the operation succeeded</dd>
+<dd>whether the metadata changed</dd>
 </dl>
 </div>
 </section>
 </li>
 <li>
-<section class="detail" id="setSlug(java.lang.String)">
-<h3>setSlug</h3>
+<section class="detail" id="slug(java.lang.String)">
+<h3>slug</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">setSlug</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;slug)</span></div>
+<div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">slug</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;slug)</span></div>
 <div class="block">Replaces the slug.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>slug</code> - the slug to use</dd>
 <dt>Returns:</dt>
-<dd>whether the operation succeeded</dd>
+<dd>whether the metadata changed</dd>
 </dl>
 </div>
 </section>
 </li>
 <li>
-<section class="detail" id="setSlug(java.util.UUID)">
-<h3>setSlug</h3>
+<section class="detail" id="slug(java.util.UUID)">
+<h3>slug</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">setSlug</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;slug)</span></div>
+<div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">slug</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;slug)</span></div>
 <div class="block">Replaces the slug.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>slug</code> - the slug to use</dd>
 <dt>Returns:</dt>
-<dd>whether the operation succeeded</dd>
+<dd>whether the metadata changed</dd>
 </dl>
 </div>
 </section>
 </li>
 <li>
-<section class="detail" id="setSlug(java.lang.String,boolean)">
-<h3>setSlug</h3>
+<section class="detail" id="slug(java.lang.String,boolean)">
+<h3>slug</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">setSlug</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;slug,
+<div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">slug</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;slug,
  boolean&nbsp;overrideId)</span></div>
 <div class="block">Replaces the slug.</div>
 <dl class="notes">
@@ -421,16 +422,16 @@ extends <a href="Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.
 <dd><code>slug</code> - the slug to use</dd>
 <dd><code>overrideId</code> - whether to also update the ID</dd>
 <dt>Returns:</dt>
-<dd>whether the operation succeeded</dd>
+<dd>whether the metadata changed</dd>
 </dl>
 </div>
 </section>
 </li>
 <li>
-<section class="detail" id="setSlug(java.util.UUID,boolean)">
-<h3>setSlug</h3>
+<section class="detail" id="slug(java.util.UUID,boolean)">
+<h3>slug</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">setSlug</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;slug,
+<div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">slug</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;slug,
  boolean&nbsp;overrideId)</span></div>
 <div class="block">Replaces the slug.</div>
 <dl class="notes">
@@ -438,61 +439,61 @@ extends <a href="Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.
 <dd><code>slug</code> - the slug to use</dd>
 <dd><code>overrideId</code> - whether to also update the ID</dd>
 <dt>Returns:</dt>
-<dd>whether the operation succeeded</dd>
+<dd>whether the metadata changed</dd>
 </dl>
 </div>
 </section>
 </li>
 <li>
-<section class="detail" id="setVersion(java.lang.String)">
-<h3>setVersion</h3>
+<section class="detail" id="version(java.lang.String)">
+<h3>version</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">setVersion</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;version)</span></div>
+<div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">version</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;version)</span></div>
 <div class="block">Replaces the version.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>version</code> - the version to use</dd>
 <dt>Returns:</dt>
-<dd>whether the operation succeeded</dd>
+<dd>whether the metadata changed</dd>
 </dl>
 </div>
 </section>
 </li>
 <li>
-<section class="detail" id="setOwner(java.lang.String)">
-<h3>setOwner</h3>
+<section class="detail" id="owner(java.lang.String)">
+<h3>owner</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">setOwner</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;owner)</span></div>
+<div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">owner</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;owner)</span></div>
 <div class="block">Replaces the owner.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>owner</code> - the owner to use</dd>
 <dt>Returns:</dt>
-<dd>whether the operation succeeded</dd>
+<dd>whether the metadata changed</dd>
 </dl>
 </div>
 </section>
 </li>
 <li>
-<section class="detail" id="setOwner(java.util.UUID)">
-<h3>setOwner</h3>
+<section class="detail" id="owner(java.util.UUID)">
+<h3>owner</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">setOwner</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;owner)</span></div>
+<div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">owner</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;owner)</span></div>
 <div class="block">Replaces the owner.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>owner</code> - the owner to use</dd>
 <dt>Returns:</dt>
-<dd>whether the operation succeeded</dd>
+<dd>whether the metadata changed</dd>
 </dl>
 </div>
 </section>
 </li>
 <li>
-<section class="detail" id="setContributors(java.lang.String...)">
-<h3>setContributors</h3>
+<section class="detail" id="contributors(java.lang.String...)">
+<h3>contributors</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">setContributors</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;contributors)</span></div>
+<div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">contributors</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;contributors)</span></div>
 <div class="block">Replaces the contributors.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
@@ -504,10 +505,10 @@ extends <a href="Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.
 </section>
 </li>
 <li>
-<section class="detail" id="setContributors(java.util.Collection)">
-<h3>setContributors</h3>
+<section class="detail" id="contributors(java.util.Collection)">
+<h3>contributors</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">setContributors</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;contributors)</span></div>
+<div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">contributors</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;contributors)</span></div>
 <div class="block">Replaces the contributors.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
@@ -537,7 +538,7 @@ extends <a href="Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.
 <section class="detail" id="addContributors(java.lang.String...)">
 <h3>addContributors</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">addContributors</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;contributors)</span></div>
+<div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">addContributors</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;contributors)</span></div>
 <div class="block">Adds the contributors.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
@@ -582,7 +583,7 @@ extends <a href="Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.
 <section class="detail" id="removeContributors(java.lang.String...)">
 <h3>removeContributors</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">removeContributors</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;contributors)</span></div>
+<div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">removeContributors</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;contributors)</span></div>
 <div class="block">Removes the contributors.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
@@ -609,10 +610,25 @@ extends <a href="Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.
 </section>
 </li>
 <li>
-<section class="detail" id="setResources(java.util.HashMap)">
-<h3>setResources</h3>
+<section class="detail" id="resources(java.util.HashMap)">
+<h3>resources</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">setResources</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashMap.html" title="class or interface in java.util" class="external-link">HashMap</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>, <a href="resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>&gt;&nbsp;resources)</span></div>
+<div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">resources</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashMap.html" title="class or interface in java.util" class="external-link">HashMap</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>, <a href="resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>&gt;&nbsp;resources)</span></div>
+<div class="block">Replaces the resources. Multiple keys may refer to the same resource.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>resources</code> - the resources keyed by identifier</dd>
+<dt>Returns:</dt>
+<dd>whether every distinct resource was accepted</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="resources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)">
+<h3>resources</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">resources</span><wbr><span class="parameters">(<a href="resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>...&nbsp;resources)</span></div>
 <div class="block">Replaces the resources.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
@@ -624,25 +640,10 @@ extends <a href="Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.
 </section>
 </li>
 <li>
-<section class="detail" id="setResources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)">
-<h3>setResources</h3>
+<section class="detail" id="resources(java.util.Collection)">
+<h3>resources</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">setResources</span><wbr><span class="parameters">(<a href="resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>...&nbsp;resources)</span></div>
-<div class="block">Replaces the resources.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>resources</code> - the resources to use</dd>
-<dt>Returns:</dt>
-<dd>whether the operation succeeded</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="setResources(java.util.Collection)">
-<h3>setResources</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">setResources</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>&gt;&nbsp;resources)</span></div>
+<div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">resources</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>&gt;&nbsp;resources)</span></div>
 <div class="block">Replaces the resources.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
@@ -672,7 +673,7 @@ extends <a href="Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.
 <section class="detail" id="addResources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)">
 <h3>addResources</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">addResources</span><wbr><span class="parameters">(<a href="resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>...&nbsp;resources)</span></div>
+<div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">addResources</span><wbr><span class="parameters">(<a href="resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>...&nbsp;resources)</span></div>
 <div class="block">Adds the resources.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
@@ -732,7 +733,7 @@ extends <a href="Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.
 <section class="detail" id="removeResources(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource...)">
 <h3>removeResources</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">removeResources</span><wbr><span class="parameters">(<a href="resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>...&nbsp;resources)</span></div>
+<div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">removeResources</span><wbr><span class="parameters">(<a href="resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a>...&nbsp;resources)</span></div>
 <div class="block">Removes the resources.</div>
 <dl class="notes">
 <dt>Parameters:</dt>

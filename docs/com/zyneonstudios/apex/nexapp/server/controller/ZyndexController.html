@@ -126,42 +126,58 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#addIndex(com.zyneonstudios.apex.nexapp.integrations.zyndex.Zyndex)" class="member-name-link">addIndex</a><wbr>(<a href="../../integrations/zyndex/Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a>&nbsp;index)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Registers an index under both its ID and its slug.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static tools.jackson.databind.node.ObjectNode</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#fetchJsonObject(java.lang.String)" class="member-name-link">fetchJsonObject</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;url)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Fetches a remote index definition.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="../../integrations/zyndex/Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getIndex(java.lang.String)" class="member-name-link">getIndex</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;identifier)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Finds a registered index by either lookup key.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashMap.html" title="class or interface in java.util" class="external-link">HashMap</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="../../integrations/zyndex/Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getIndexes()" class="member-name-link">getIndexes</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Direct access to the live registry requires synchronization on the returned map.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>tools.jackson.databind.node.ObjectNode</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getZyndex()" class="member-name-link">getZyndex</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns all registered Zyndexes.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>tools.jackson.databind.JsonNode</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getZyndexById(jakarta.servlet.http.HttpServletRequest)" class="member-name-link">getZyndexById</a><wbr>(jakarta.servlet.http.HttpServletRequest&nbsp;request)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Resolves a registered index by ID or slug.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#removeIndex(com.zyneonstudios.apex.nexapp.integrations.zyndex.Zyndex)" class="member-name-link">removeIndex</a><wbr>(<a href="../../integrations/zyndex/Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a>&nbsp;index)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Removes every alias that refers to the given index.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#removeIndex(java.lang.String)" class="member-name-link">removeIndex</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;identifier)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Removes the index and all its registered aliases.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setIndexes(com.zyneonstudios.apex.nexapp.integrations.zyndex.Zyndex...)" class="member-name-link">setIndexes</a><wbr>(<a href="../../integrations/zyndex/Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a>...&nbsp;indexes)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Replaces all Zyndexes.</div>
+<div class="block">Replaces all indexes.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setIndexes(java.util.Collection)" class="member-name-link">setIndexes</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="../../integrations/zyndex/Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a>&gt;&nbsp;indexes)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Replaces all Zyndexes.</div>
+<div class="block">Replaces all indexes.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setIndexes(java.util.HashMap)" class="member-name-link">setIndexes</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashMap.html" title="class or interface in java.util" class="external-link">HashMap</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="../../integrations/zyndex/Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a>&gt;&nbsp;indexes)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Replaces all Zyndexes.</div>
+<div class="block">Replaces all indexes.</div>
 </div>
 </div>
 </div>
@@ -203,6 +219,7 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="annotations">@GetMapping({"","/"})
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">tools.jackson.databind.node.ObjectNode</span>&nbsp;<span class="element-name">getZyndex</span>()</div>
+<div class="block">Returns all registered Zyndexes.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>all registered Zyndexes</dd>
@@ -216,6 +233,7 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="annotations">@GetMapping("**")
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">tools.jackson.databind.JsonNode</span>&nbsp;<span class="element-name">getZyndexById</span><wbr><span class="parameters">(jakarta.servlet.http.HttpServletRequest&nbsp;request)</span></div>
+<div class="block">Resolves a registered index by ID or slug.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>request</code> - the request, the path after the API prefix is the Zyndex id or slug</dd>
@@ -230,6 +248,7 @@ loadScripts(document, 'script');</script>
 <h3>fetchJsonObject</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">tools.jackson.databind.node.ObjectNode</span>&nbsp;<span class="element-name">fetchJsonObject</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;url)</span></div>
+<div class="block">Fetches a remote index definition.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>url</code> - the URL of a JSON object</dd>
@@ -244,9 +263,10 @@ loadScripts(document, 'script');</script>
 <h3>getIndexes</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashMap.html" title="class or interface in java.util" class="external-link">HashMap</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="../../integrations/zyndex/Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a>&gt;</span>&nbsp;<span class="element-name">getIndexes</span>()</div>
+<div class="block">Direct access to the live registry requires synchronization on the returned map.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the registered Zyndexes by id and by slug</dd>
+<dd>the registered indexes by ID and slug</dd>
 </dl>
 </div>
 </section>
@@ -256,10 +276,10 @@ loadScripts(document, 'script');</script>
 <h3>setIndexes</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">setIndexes</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashMap.html" title="class or interface in java.util" class="external-link">HashMap</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="../../integrations/zyndex/Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a>&gt;&nbsp;indexes)</span></div>
-<div class="block">Replaces all Zyndexes.</div>
+<div class="block">Replaces all indexes.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>indexes</code> - the new Zyndexes</dd>
+<dd><code>indexes</code> - the new indexes</dd>
 <dt>Returns:</dt>
 <dd><code>true</code> if all were added</dd>
 </dl>
@@ -271,10 +291,10 @@ loadScripts(document, 'script');</script>
 <h3>setIndexes</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">setIndexes</span><wbr><span class="parameters">(<a href="../../integrations/zyndex/Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a>...&nbsp;indexes)</span></div>
-<div class="block">Replaces all Zyndexes.</div>
+<div class="block">Replaces all indexes.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>indexes</code> - the new Zyndexes</dd>
+<dd><code>indexes</code> - the new indexes</dd>
 <dt>Returns:</dt>
 <dd><code>true</code> if all were added</dd>
 </dl>
@@ -286,10 +306,10 @@ loadScripts(document, 'script');</script>
 <h3>setIndexes</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">setIndexes</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="../../integrations/zyndex/Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a>&gt;&nbsp;indexes)</span></div>
-<div class="block">Replaces all Zyndexes.</div>
+<div class="block">Replaces all indexes.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>indexes</code> - the new Zyndexes</dd>
+<dd><code>indexes</code> - the new indexes</dd>
 <dt>Returns:</dt>
 <dd><code>true</code> if all were added</dd>
 </dl>
@@ -301,9 +321,10 @@ loadScripts(document, 'script');</script>
 <h3>getIndex</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="../../integrations/zyndex/Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a></span>&nbsp;<span class="element-name">getIndex</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;identifier)</span></div>
+<div class="block">Finds a registered index by either lookup key.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>identifier</code> - the id or slug</dd>
+<dd><code>identifier</code> - the ID or slug</dd>
 <dt>Returns:</dt>
 <dd>the Zyndex or <code>null</code></dd>
 </dl>
@@ -315,6 +336,7 @@ loadScripts(document, 'script');</script>
 <h3>addIndex</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">addIndex</span><wbr><span class="parameters">(<a href="../../integrations/zyndex/Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a>&nbsp;index)</span></div>
+<div class="block">Registers an index under both its ID and its slug.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>index</code> - the Zyndex</dd>
@@ -329,9 +351,10 @@ loadScripts(document, 'script');</script>
 <h3>removeIndex</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">removeIndex</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;identifier)</span></div>
+<div class="block">Removes the index and all its registered aliases.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>identifier</code> - the id or slug</dd>
+<dd><code>identifier</code> - the ID or slug</dd>
 <dt>Returns:</dt>
 <dd><code>true</code> if a Zyndex was removed</dd>
 </dl>
@@ -343,6 +366,7 @@ loadScripts(document, 'script');</script>
 <h3>removeIndex</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">removeIndex</span><wbr><span class="parameters">(<a href="../../integrations/zyndex/Zyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">Zyndex</a>&nbsp;index)</span></div>
+<div class="block">Removes every alias that refers to the given index.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>index</code> - the Zyndex</dd>

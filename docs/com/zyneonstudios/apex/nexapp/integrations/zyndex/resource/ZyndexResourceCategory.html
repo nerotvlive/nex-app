@@ -58,11 +58,11 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
-<li><a href="#getFromType(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResourceCategory.ZyndexResourceCategoryType)" tabindex="0">getFromType(ZyndexResourceCategory.ZyndexResourceCategoryType)</a></li>
-<li><a href="#getTitle()" tabindex="0">getTitle()</a></li>
-<li><a href="#getId()" tabindex="0">getId()</a></li>
-<li><a href="#getSlug()" tabindex="0">getSlug()</a></li>
-<li><a href="#getType()" tabindex="0">getType()</a></li>
+<li><a href="#fromType(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResourceCategory.ZyndexResourceCategoryType)" tabindex="0">fromType(ZyndexResourceCategory.ZyndexResourceCategoryType)</a></li>
+<li><a href="#title()" tabindex="0">title()</a></li>
+<li><a href="#id()" tabindex="0">id()</a></li>
+<li><a href="#slug()" tabindex="0">slug()</a></li>
+<li><a href="#type()" tabindex="0">type()</a></li>
 </ol>
 </li>
 </ol>
@@ -73,6 +73,10 @@ loadScripts(document, 'script');</script>
 <h1 title="Interface ZyndexResourceCategory" class="title">Interface ZyndexResourceCategory</h1>
 </div>
 <section class="class-description" id="class-description">
+<dl class="notes">
+<dt>All Known Implementing Classes:</dt>
+<dd><code><a href="ZyndexResourceCategory.Definition.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceCategory.Definition</a></code></dd>
+</dl>
 <hr>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public interface </span><span class="element-name type-name-label">ZyndexResourceCategory</span></div>
@@ -90,9 +94,14 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Interface</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code>static enum&nbsp;</code></div>
-<div class="col-second even-row-color"><code><a href="ZyndexResourceCategory.ZyndexResourceCategoryType.html" class="type-name-link" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceCategory.ZyndexResourceCategoryType</a></code></div>
+<div class="col-first even-row-color"><code>static final record&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="ZyndexResourceCategory.Definition.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceCategory.Definition</a></code></div>
 <div class="col-last even-row-color">
+<div class="block">Category metadata as stored in an index.</div>
+</div>
+<div class="col-first odd-row-color"><code>static enum&nbsp;</code></div>
+<div class="col-second odd-row-color"><code><a href="ZyndexResourceCategory.ZyndexResourceCategoryType.html" class="type-name-link" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceCategory.ZyndexResourceCategoryType</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Supported category types.</div>
 </div>
 </div>
@@ -110,22 +119,30 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1"><code>static <a href="ZyndexResourceCategory.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceCategory</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1"><code><a href="#getFromType(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResourceCategory.ZyndexResourceCategoryType)" class="member-name-link">getFromType</a><wbr>(<a href="ZyndexResourceCategory.ZyndexResourceCategoryType.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceCategory.ZyndexResourceCategoryType</a>&nbsp;type)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1"><code><a href="#fromType(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResourceCategory.ZyndexResourceCategoryType)" class="member-name-link">fromType</a><wbr>(<a href="ZyndexResourceCategory.ZyndexResourceCategoryType.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceCategory.ZyndexResourceCategoryType</a>&nbsp;type)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1">
-<div class="block">Creates a category with a title and slug derived from its type.</div>
+<div class="block">Returns the standard category for the given type.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#getId()" class="member-name-link">getId</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#id()" class="member-name-link">id</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Returns the identifier.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#getSlug()" class="member-name-link">getSlug</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#slug()" class="member-name-link">slug</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Returns the slug.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#getTitle()" class="member-name-link">getTitle</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#title()" class="member-name-link">title</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Returns the display title.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="ZyndexResourceCategory.ZyndexResourceCategoryType.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceCategory.ZyndexResourceCategoryType</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#getType()" class="member-name-link">getType</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#type()" class="member-name-link">type</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Returns the category type.</div>
+</div>
 </div>
 </div>
 </div>
@@ -141,11 +158,11 @@ loadScripts(document, 'script');</script>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="getFromType(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResourceCategory.ZyndexResourceCategoryType)">
-<h3>getFromType</h3>
+<section class="detail" id="fromType(com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResourceCategory.ZyndexResourceCategoryType)">
+<h3>fromType</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">static</span>&nbsp;<span class="return-type"><a href="ZyndexResourceCategory.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceCategory</a></span>&nbsp;<span class="element-name">getFromType</span><wbr><span class="parameters">(<a href="ZyndexResourceCategory.ZyndexResourceCategoryType.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceCategory.ZyndexResourceCategoryType</a>&nbsp;type)</span></div>
-<div class="block">Creates a category with a title and slug derived from its type.</div>
+<div class="member-signature"><span class="modifiers">static</span>&nbsp;<span class="return-type"><a href="ZyndexResourceCategory.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceCategory</a></span>&nbsp;<span class="element-name">fromType</span><wbr><span class="parameters">(<a href="ZyndexResourceCategory.ZyndexResourceCategoryType.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceCategory.ZyndexResourceCategoryType</a>&nbsp;type)</span></div>
+<div class="block">Returns the standard category for the given type.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>type</code> - the category type</dd>
@@ -156,10 +173,11 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="getTitle()">
-<h3>getTitle</h3>
+<section class="detail" id="title()">
+<h3>title</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getTitle</span>()</div>
+<div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">title</span>()</div>
+<div class="block">Returns the display title.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the display title</dd>
@@ -168,10 +186,11 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="getId()">
-<h3>getId</h3>
+<section class="detail" id="id()">
+<h3>id</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getId</span>()</div>
+<div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">id</span>()</div>
+<div class="block">Returns the identifier.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the identifier</dd>
@@ -180,10 +199,11 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="getSlug()">
-<h3>getSlug</h3>
+<section class="detail" id="slug()">
+<h3>slug</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getSlug</span>()</div>
+<div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">slug</span>()</div>
+<div class="block">Returns the slug.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the slug</dd>
@@ -192,10 +212,11 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="getType()">
-<h3>getType</h3>
+<section class="detail" id="type()">
+<h3>type</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type"><a href="ZyndexResourceCategory.ZyndexResourceCategoryType.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceCategory.ZyndexResourceCategoryType</a></span>&nbsp;<span class="element-name">getType</span>()</div>
+<div class="member-signature"><span class="return-type"><a href="ZyndexResourceCategory.ZyndexResourceCategoryType.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceCategory.ZyndexResourceCategoryType</a></span>&nbsp;<span class="element-name">type</span>()</div>
+<div class="block">Returns the category type.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the category type</dd>
