@@ -123,8 +123,7 @@ Conventions:
 - Java runtimes (`JavaRuntimes`): Azul Zulu builds from the Azul metadata API for the detected operating system and
   architecture (`Platform.javaOs()`/`javaArch()`, JRE preferred), downloaded with `Downloader`, checked by SHA-256,
   extracted by `Archives` (zip and tar.gz, safe against paths leaving the target) and made executable, into
-  `runtimes/zulu-<major>-<arch>`. The steps are separate methods (`findPackage`, download, `install`) so a download
-  manager can take over the download later.
+  `runtimes/zulu-<major>-<arch>`.
 
 - One shared directory (layout of the official launcher, `MinecraftPaths`): `versions`, `libraries`, `assets`,
   `runtimes`. Every game has its own game directory, given in `LaunchOptions`.
@@ -191,7 +190,7 @@ test game can run at a time; the card polls status and displays progress. Launch
 version first, then obtains a session through AccountManager.getSessionOrReauthenticate(). Advanced options apply
 to that launch only (RAM, resolution, server, JVM and game arguments, one argument per line). Shared files live
 in <app directory>/minecraft and test game directories in <app directory>/minecraft-test/<version id>.
-This is a temporary test integration, not the permanent instance or download manager.
+Persistent game instance management is still pending.
 
 ### Security of the local API
 

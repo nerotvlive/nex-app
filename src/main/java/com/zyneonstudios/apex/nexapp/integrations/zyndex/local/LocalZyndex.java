@@ -25,14 +25,14 @@ public class LocalZyndex implements EditableZyndex {
     private HashMap<String, ZyndexResource> resources = new HashMap<>();
 
     /** {@inheritDoc} */
-@Override
-    public String getTitle() {
+    @Override
+    public String title() {
         return title;
     }
 
     /** {@inheritDoc} */
-@Override
-    public boolean setTitle(String title) {
+    @Override
+    public boolean title(String title) {
         if (Objects.equals(title, this.title)) {
             return false;
         }
@@ -41,88 +41,88 @@ public class LocalZyndex implements EditableZyndex {
     }
 
     /** {@inheritDoc} */
-@Override
-    public String getId() {
+    @Override
+    public String id() {
         return id;
     }
 
     /** {@inheritDoc} */
-@Override
-    public boolean setId(String id) {
-        return setId(id,false);
+    @Override
+    public boolean id(String id) {
+        return id(id,false);
     }
 
     /** {@inheritDoc} */
-@Override
-    public boolean setId(UUID id) {
-        return setId(id,false);
+    @Override
+    public boolean id(UUID id) {
+        return id(id,false);
     }
 
     /** {@inheritDoc} */
-@Override
-    public boolean setId(String id, boolean overrideSlug) {
+    @Override
+    public boolean id(String id, boolean overrideSlug) {
         if (Objects.equals(id, this.id)) {
             return false;
         }
         this.id = id;
         if(overrideSlug) {
-            setSlug(id);
+            slug(id);
         }
         return true;
     }
 
     /** {@inheritDoc} */
-@Override
-    public boolean setId(UUID id, boolean overrideSlug) {
-        return setId(id.toString(),overrideSlug);
+    @Override
+    public boolean id(UUID id, boolean overrideSlug) {
+        return id(id.toString(),overrideSlug);
     }
 
     /** {@inheritDoc} */
-@Override
-    public String getSlug() {
+    @Override
+    public String slug() {
         return slug;
     }
 
     /** {@inheritDoc} */
-@Override
-    public boolean setSlug(String slug) {
-        return setSlug(slug,false);
+    @Override
+    public boolean slug(String slug) {
+        return slug(slug,false);
     }
 
     /** {@inheritDoc} */
-@Override
-    public boolean setSlug(UUID slug) {
-        return setSlug(slug.toString(),false);
+    @Override
+    public boolean slug(UUID slug) {
+        return slug(slug.toString(),false);
     }
 
     /** {@inheritDoc} */
-@Override
-    public boolean setSlug(String slug, boolean overrideId) {
+    @Override
+    public boolean slug(String slug, boolean overrideId) {
         if (Objects.equals(slug, this.slug)) {
             return false;
         }
         this.slug = slug;
         if(overrideId) {
-            setId(slug);
+            id(slug);
         }
         return true;
     }
 
     /** {@inheritDoc} */
-@Override
-    public boolean setSlug(UUID slug, boolean overrideId) {
-        return setSlug(slug.toString(),overrideId);
+    @Override
+    public boolean slug(UUID slug, boolean overrideId) {
+        return slug(slug.toString(),overrideId);
     }
 
     /** {@inheritDoc} */
-@Override
-    public String getVersion() {
+    @Override
+    public String version() {
         return version;
     }
 
     /** {@inheritDoc} */
-@Override
-    public boolean setVersion(String version) {
+    @Override
+    public boolean version(String version) {
         if (Objects.equals(version, this.version)) {
             return false;
         }
@@ -131,14 +131,14 @@ public class LocalZyndex implements EditableZyndex {
     }
 
     /** {@inheritDoc} */
-@Override
-    public String getOwner() {
+    @Override
+    public String owner() {
         return owner;
     }
 
     /** {@inheritDoc} */
-@Override
-    public boolean setOwner(String owner) {
+    @Override
+    public boolean owner(String owner) {
         if (Objects.equals(owner, this.owner)) {
             return false;
         }
@@ -147,32 +147,32 @@ public class LocalZyndex implements EditableZyndex {
     }
 
     /** {@inheritDoc} */
-@Override
-    public boolean setOwner(UUID owner) {
-        return setOwner(owner.toString());
+    @Override
+    public boolean owner(UUID owner) {
+        return owner(owner.toString());
     }
 
     /** {@inheritDoc} */
-@Override
-    public String[] getContributors() {
+    @Override
+    public String[] contributors() {
         return contributors.toArray(new String[0]);
     }
 
     /** {@inheritDoc} */
-@Override
-    public Collection<String> getContributorList() {
+    @Override
+    public Collection<String> contributorList() {
         return contributors;
     }
 
     /** {@inheritDoc} */
-@Override
-    public boolean setContributors(String... contributors) {
-        return setContributors(new ArrayList<>(Arrays.asList(contributors)));
+    @Override
+    public boolean contributors(String... contributors) {
+        return contributors(new ArrayList<>(Arrays.asList(contributors)));
     }
 
     /** {@inheritDoc} */
-@Override
-    public boolean setContributors(Collection<String> contributors) {
+    @Override
+    public boolean contributors(Collection<String> contributors) {
         try {
             this.contributors = new ArrayList<>(contributors);
             return true;
@@ -183,7 +183,7 @@ public class LocalZyndex implements EditableZyndex {
     }
 
     /** {@inheritDoc} */
-@Override
+    @Override
     public boolean addContributor(String contributor) {
         if(!contributors.contains(contributor)) {
             contributors.add(contributor);
@@ -195,13 +195,13 @@ public class LocalZyndex implements EditableZyndex {
     }
 
     /** {@inheritDoc} */
-@Override
+    @Override
     public boolean addContributors(String... contributors) {
         return addContributors(new ArrayList<>(Arrays.asList(contributors)));
     }
 
     /** {@inheritDoc} */
-@Override
+    @Override
     public boolean addContributors(Collection<String> contributors) {
         boolean failed = false;
         try {
@@ -218,7 +218,7 @@ public class LocalZyndex implements EditableZyndex {
     }
 
     /** {@inheritDoc} */
-@Override
+    @Override
     public boolean removeContributor(String contributor) {
         if(contributors.contains(contributor)) {
             contributors.remove(contributor);
@@ -230,13 +230,13 @@ public class LocalZyndex implements EditableZyndex {
     }
 
     /** {@inheritDoc} */
-@Override
+    @Override
     public boolean removeContributors(String... contributors) {
         return removeContributors(Arrays.asList(contributors));
     }
 
     /** {@inheritDoc} */
-@Override
+    @Override
     public boolean removeContributors(Collection<String> contributors) {
         boolean failed = false;
         try {
@@ -253,32 +253,32 @@ public class LocalZyndex implements EditableZyndex {
     }
 
     /** {@inheritDoc} */
-@Override
-    public ZyndexResource getResource(String identifier) {
+    @Override
+    public ZyndexResource resource(String identifier) {
         return resources.get(identifier);
     }
 
     /** {@inheritDoc} */
-@Override
-    public Collection<ZyndexResource> getResourceList() {
+    @Override
+    public Collection<ZyndexResource> resourceList() {
         return new HashSet<>(resources.values());
     }
 
     /** {@inheritDoc} */
-@Override
-    public ZyndexResource[] getResources() {
+    @Override
+    public ZyndexResource[] resources() {
         return new HashSet<>(resources.values()).toArray(new ZyndexResource[0]);
     }
 
     /** {@inheritDoc} */
-@Override
-    public boolean setResources(ZyndexResource... resources) {
-        return setResources(Arrays.asList(resources));
+    @Override
+    public boolean resources(ZyndexResource... resources) {
+        return resources(Arrays.asList(resources));
     }
 
     /** {@inheritDoc} */
-@Override
-    public boolean setResources(Collection<ZyndexResource> resources) {
+    @Override
+    public boolean resources(Collection<ZyndexResource> resources) {
         this.resources = new HashMap<>();
         boolean failed = false;
         try {
@@ -295,23 +295,23 @@ public class LocalZyndex implements EditableZyndex {
     }
 
     /** {@inheritDoc} */
-@Override
-    public boolean setResources(HashMap<String, ZyndexResource> resources) {
-        return setResources(new HashSet<>(resources.values()));
+    @Override
+    public boolean resources(HashMap<String, ZyndexResource> resources) {
+        return resources(new HashSet<>(resources.values()));
     }
 
     /** {@inheritDoc} */
-@Override
+    @Override
     public boolean addResource(ZyndexResource resource) {
         if (resource == null) return false;
-        String id = resource.getId();
-        String slug = resource.getSlug();
+        String id = resource.id();
+        String slug = resource.slug();
         if(resources.containsKey(id)) {
-            LOGGER.warn("Could not add resource " + resource.getTitle() + "(" + slug + "/" + id + "). The ID \"" + id + "\" does already exist in Zyndex " + title + " (" + this.slug + "/" + this.id + ")");
+            LOGGER.warn("Could not add resource " + resource.title() + "(" + slug + "/" + id + "). The ID \"" + id + "\" does already exist in Zyndex " + title + " (" + this.slug + "/" + this.id + ")");
             return false;
         }
         if(resources.containsKey(slug)) {
-            LOGGER.warn("Could not add resource " + resource.getTitle() + "(" + slug + "/" + id + "). The Slug \"" + slug + "\" does already exist in Zyndex " + title + " (" + this.slug + "/" + this.id + ")");
+            LOGGER.warn("Could not add resource " + resource.title() + "(" + slug + "/" + id + "). The Slug \"" + slug + "\" does already exist in Zyndex " + title + " (" + this.slug + "/" + this.id + ")");
             return false;
         }
         resources.put(id, resource);
@@ -320,13 +320,13 @@ public class LocalZyndex implements EditableZyndex {
     }
 
     /** {@inheritDoc} */
-@Override
+    @Override
     public boolean addResources(ZyndexResource... resources) {
         return addResources(Arrays.asList(resources));
     }
 
     /** {@inheritDoc} */
-@Override
+    @Override
     public boolean addResources(Collection<ZyndexResource> resources) {
         boolean failed = false;
         for(ZyndexResource resource : resources) {
@@ -341,7 +341,7 @@ public class LocalZyndex implements EditableZyndex {
     }
 
     /** {@inheritDoc} */
-@Override
+    @Override
     public boolean removeResource(String identifier) {
         if(resources.containsKey(identifier)) {
             return removeResource(resources.get(identifier));
@@ -353,29 +353,29 @@ public class LocalZyndex implements EditableZyndex {
     /** {@inheritDoc} */
     public boolean removeResource(ZyndexResource resource) {
         if (resource == null) return false;
-        return removeResource(resource.getId(), resource);
+        return removeResource(resource.id(), resource);
     }
 
     /** Removes both index keys when the identifier maps to the given resource. */
     private boolean removeResource(String identifier, ZyndexResource resource) {
         if(resources.containsKey(identifier) && resources.get(identifier).equals(resource)) {
             resources.remove(identifier);
-            resources.remove(resource.getId());
-            resources.remove(resource.getSlug());
+            resources.remove(resource.id());
+            resources.remove(resource.slug());
             return true;
         }
-        LOGGER.warn("Could not remove resource with id "+resource.getTitle()+"("+resource.getSlug()+"/"+identifier+"). It does not exist or matches the given resource in Zyndex "+title+" ("+this.slug+"/"+this.id+")");
+        LOGGER.warn("Could not remove resource with id "+resource.title()+"("+resource.slug()+"/"+identifier+"). It does not exist or matches the given resource in Zyndex "+title+" ("+this.slug+"/"+this.id+")");
         return false;
     }
 
     /** {@inheritDoc} */
-@Override
+    @Override
     public boolean removeResources(ZyndexResource... resources) {
         return removeResources(Arrays.asList(resources));
     }
 
     /** {@inheritDoc} */
-@Override
+    @Override
     public boolean removeResources(Collection<ZyndexResource> resources) {
         boolean failed = false;
         for(ZyndexResource resource : resources) {
@@ -390,8 +390,8 @@ public class LocalZyndex implements EditableZyndex {
     }
 
     /** {@inheritDoc} */
-@Override
-    public ObjectNode getJson() {
+    @Override
+    public ObjectNode json() {
         ObjectMapper objectMapper = new ObjectMapper();
         ObjectNode json = objectMapper.createObjectNode();
         json.put("title", title);
@@ -403,7 +403,7 @@ public class LocalZyndex implements EditableZyndex {
         ArrayNode contributors = objectMapper.valueToTree(this.contributors);
         json.set("contributors", contributors);
 
-        ArrayNode resources = objectMapper.valueToTree(getResourceList());
+        ArrayNode resources = objectMapper.valueToTree(resourceList());
         json.set("resources", resources);
 
         return json;

@@ -9,31 +9,31 @@ import java.util.Collection;
 public interface Zyndex {
 
     /** @return the display title */
-    String getTitle();
+    String title();
     /** @return the identifier */
-    String getId();
+    String id();
     /** @return the slug */
-    String getSlug();
+    String slug();
     /** @return the version */
-    String getVersion();
+    String version();
 
     /** @return the owner */
-    String getOwner();
+    String owner();
     /** @return the contributors as an array */
-    String[] getContributors();
+    String[] contributors();
     /** @return the contributor collection */
-    Collection<String> getContributorList();
+    Collection<String> contributorList();
 
     /** @return the distinct resources as an array */
-    ZyndexResource[] getResources();
+    ZyndexResource[] resources();
     /** @return the distinct resource collection */
-    Collection<ZyndexResource> getResourceList();
+    Collection<ZyndexResource> resourceList();
     /**
      * @param identifier the resource ID or slug
      * @return the matching resource or null if absent
      */
-    ZyndexResource getResource(String identifier);
+    ZyndexResource resource(String identifier);
 
     /** @return the JSON representation of the index */
-    ObjectNode getJson();
+    ObjectNode json();
 }

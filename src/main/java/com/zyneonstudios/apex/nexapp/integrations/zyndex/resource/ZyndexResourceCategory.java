@@ -8,7 +8,7 @@ public interface ZyndexResourceCategory {
      * @param type the category type
      * @return the derived category
      */
-    static ZyndexResourceCategory getFromType(ZyndexResourceCategoryType type) {
+    static ZyndexResourceCategory fromType(ZyndexResourceCategoryType type) {
         String slug = type.toString().toLowerCase();
         String title;
         if (slug.isBlank()) {
@@ -19,35 +19,35 @@ public interface ZyndexResourceCategory {
 
         return new ZyndexResourceCategory() {
             @Override
-            public String getTitle() {
+            public String title() {
                 return title;
             }
 
             @Override @Deprecated
-            public String getId() {
+            public String id() {
                 return slug;
             }
 
             @Override
-            public String getSlug() {
+            public String slug() {
                 return slug;
             }
 
             @Override
-            public ZyndexResourceCategoryType getType() {
+            public ZyndexResourceCategoryType type() {
                 return type;
             }
         };
     }
 
     /** @return the display title */
-    String getTitle();
+    String title();
     /** @return the identifier */
-    String getId();
+    String id();
     /** @return the slug */
-    String getSlug();
+    String slug();
     /** @return the category type */
-    ZyndexResourceCategoryType getType();
+    ZyndexResourceCategoryType type();
 
     /** Supported category types. */
     enum ZyndexResourceCategoryType {

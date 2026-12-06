@@ -6,19 +6,19 @@ import com.zyneonstudios.apex.nexapp.integrations.zyndex.PersistentZyndex;
 public class JsonFileZyndex extends LocalZyndex implements PersistentZyndex {
 
     /** {@inheritDoc} */
-@Override @Deprecated
+    @Override @Deprecated
     public boolean load() {
         return reload();
     }
 
     /** {@inheritDoc} */
-@Override
+    @Override
     public boolean reload() {
         return false;
     }
 
     /** {@inheritDoc} */
-@Override
+    @Override
     public boolean save() {
         return false;
     }

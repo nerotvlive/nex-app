@@ -30,11 +30,11 @@ public class ZyndexController {
     /** Registers the main Zyndex of NEX App. */
     public ZyndexController() {
         LocalZyndex main = new LocalZyndex();
-        main.setSlug("main");
-        main.setId("0");
-        main.setTitle("NEX App "+main.getSlug()+" Zyndex ("+main.getId()+")");
-        main.setVersion(Main.getNEXApp().getVersionBuild());
-        main.setOwner("NEX App "+Main.getNEXApp().getVersion());
+        main.slug("main");
+        main.id("0");
+        main.title("NEX App "+main.slug()+" Zyndex ("+main.id()+")");
+        main.version(Main.getNEXApp().getVersionBuild());
+        main.owner("NEX App "+Main.getNEXApp().getVersion());
         addIndex(main);
     }
 
@@ -46,7 +46,7 @@ public class ZyndexController {
         ObjectNode zyndexes = Json.mapper().createObjectNode();
         ArrayNode zyndexArray = Json.mapper().createArrayNode();
         for(Zyndex zyndex : new LinkedHashSet<>(indexes.values())) {
-            zyndexArray.add(zyndex.getJson());
+            zyndexArray.add(zyndex.json());
         }
         zyndexes.set("indexes", zyndexArray);
 
@@ -73,7 +73,7 @@ public class ZyndexController {
         if(path == null) {
             if (!id.isBlank() && !id.equals("/") && indexes.containsKey(id.replaceFirst("/", ""))) {
                 Zyndex zyndex = indexes.get(id.replaceFirst("/", ""));
-                return zyndex.getJson();
+                return zyndex.json();
             } else {
                 ObjectNode error = ApiController.error("404", "Zyndex with identifier " + id + " not found...", request);
                 error.put("relativePath", id);
@@ -158,8 +158,8 @@ public class ZyndexController {
      * @return {@code false} if its id or slug is already taken
      */
     public static boolean addIndex(Zyndex index) {
-        String slug = index.getSlug();
-        String id = index.getId();
+        String slug = index.slug();
+        String id = index.id();
         if(indexes.containsKey(slug)||indexes.containsKey(id)) {
             LOGGER.warn("Index with identifiers \"%s\"&&\"%s\" already exists!".formatted(slug, id));
             return false;
@@ -186,8 +186,8 @@ public class ZyndexController {
      */
     public static boolean removeIndex(Zyndex index) {
         if(indexes.containsValue(index)) {
-            indexes.remove(index.getId(), index);
-            indexes.remove(index.getSlug(), index);
+            indexes.remove(index.id(), index);
+            indexes.remove(index.slug(), index);
             return true;
         }
         return false;

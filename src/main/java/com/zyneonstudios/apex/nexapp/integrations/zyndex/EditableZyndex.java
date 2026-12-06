@@ -14,29 +14,21 @@ public interface EditableZyndex extends Zyndex {
      * @param title the title to use
      * @return whether the operation succeeded
      */
-    boolean setTitle(String title);
+    boolean title(String title);
 
     /**
      * Replaces the id.
      * @param id the id to use
      * @return whether the operation succeeded
      */
-    boolean setId(String id);
+    boolean id(String id);
 
     /**
      * Replaces the id.
      * @param id the id to use
      * @return whether the operation succeeded
      */
-    boolean setId(UUID id);
-
-    /**
-     * Replaces the id.
-     * @param id the id to use
-     * @param overrideSlug whether to also update the slug
-     * @return whether the operation succeeded
-     */
-    boolean setId(String id, boolean overrideSlug);
+    boolean id(UUID id);
 
     /**
      * Replaces the id.
@@ -44,21 +36,29 @@ public interface EditableZyndex extends Zyndex {
      * @param overrideSlug whether to also update the slug
      * @return whether the operation succeeded
      */
-    boolean setId(UUID id, boolean overrideSlug);
+    boolean id(String id, boolean overrideSlug);
+
+    /**
+     * Replaces the id.
+     * @param id the id to use
+     * @param overrideSlug whether to also update the slug
+     * @return whether the operation succeeded
+     */
+    boolean id(UUID id, boolean overrideSlug);
 
     /**
      * Replaces the slug.
      * @param slug the slug to use
      * @return whether the operation succeeded
      */
-    boolean setSlug(String slug);
+    boolean slug(String slug);
 
     /**
      * Replaces the slug.
      * @param slug the slug to use
      * @return whether the operation succeeded
      */
-    boolean setSlug(UUID slug);
+    boolean slug(UUID slug);
 
     /**
      * Replaces the slug.
@@ -66,7 +66,7 @@ public interface EditableZyndex extends Zyndex {
      * @param overrideId whether to also update the ID
      * @return whether the operation succeeded
      */
-    boolean setSlug(String slug, boolean overrideId);
+    boolean slug(String slug, boolean overrideId);
 
     /**
      * Replaces the slug.
@@ -74,42 +74,42 @@ public interface EditableZyndex extends Zyndex {
      * @param overrideId whether to also update the ID
      * @return whether the operation succeeded
      */
-    boolean setSlug(UUID slug, boolean overrideId);
+    boolean slug(UUID slug, boolean overrideId);
 
     /**
      * Replaces the version.
      * @param version the version to use
      * @return whether the operation succeeded
      */
-    boolean setVersion(String version);
+    boolean version(String version);
 
     /**
      * Replaces the owner.
      * @param owner the owner to use
      * @return whether the operation succeeded
      */
-    boolean setOwner(String owner);
+    boolean owner(String owner);
 
     /**
      * Replaces the owner.
      * @param owner the owner to use
      * @return whether the operation succeeded
      */
-    boolean setOwner(UUID owner);
+    boolean owner(UUID owner);
 
     /**
      * Replaces the contributors.
      * @param contributors the contributors to use
      * @return whether the operation succeeded
      */
-    boolean setContributors(String... contributors);
+    boolean contributors(String... contributors);
 
     /**
      * Replaces the contributors.
      * @param contributors the contributors to use
      * @return whether the operation succeeded
      */
-    boolean setContributors(Collection<String> contributors);
+    boolean contributors(Collection<String> contributors);
 
     /**
      * Adds the contributor.
@@ -158,21 +158,21 @@ public interface EditableZyndex extends Zyndex {
      * @param resources the resources to use
      * @return whether the operation succeeded
      */
-    boolean setResources(HashMap<String, ZyndexResource> resources);
+    boolean resources(HashMap<String, ZyndexResource> resources);
 
     /**
      * Replaces the resources.
      * @param resources the resources to use
      * @return whether the operation succeeded
      */
-    boolean setResources(ZyndexResource... resources);
+    boolean resources(ZyndexResource... resources);
 
     /**
      * Replaces the resources.
      * @param resources the resources to use
      * @return whether the operation succeeded
      */
-    boolean setResources(Collection<ZyndexResource> resources);
+    boolean resources(Collection<ZyndexResource> resources);
 
     /**
      * Adds the resource.

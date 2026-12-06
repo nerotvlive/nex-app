@@ -4,34 +4,43 @@ package com.zyneonstudios.apex.nexapp.integrations.zyndex.resource;
 public interface ZyndexResource {
 
     /** @return the display title */
-    String getTitle();
+    String title();
     /** @return the identifier */
-    String getId();
+    String id();
     /** @return the slug */
-    String getSlug();
-    /** @return the version */
-    String getVersion();
+    String slug();
+    /** @return the latest version */
+    ZyndexResourceVersion latestVersion();
+    /** @return the origin of the resource */
+    String origin();
+    /** @return the owner */
+    String owner();
+    /** @return the contributors */
+    String[] contributors();
+    /** @return if the resource is hidden */
+    boolean hidden();
+
+    /** @return Array of release versions */
+    ZyndexResourceVersion[] versions();
+    /** @return Array of beta versions */
+    ZyndexResourceVersion[] betaVersions();
+    /** @return Array of alpha versions */
+    ZyndexResourceVersion[] alphaVersions();
 
     /** @return the short summary */
-    String getSummary();
+    String summary();
     /** @return the full description */
-    String getDescription();
+    String description();
 
     /** @return the resource categories */
-    ZyndexResourceCategory[] getCategories();
+    ZyndexResourceCategory[] categories();
+    /** @return the additional tags of the resource */
+    String[] additionalTags();
     /** @return the supported environment */
-    ZyndexResourceEnvironment getEnvironment();
-
-    /** Supported resource types. */
-    enum ZyndexResourceType {
-        CUSTOM,
-        DATAPACK,
-        FILE,
-        MOD,
-        MOD_PACK,
-        RESOURCE_PACK,
-        SHADER_PACK,
-        WORLD
-    }
+    ZyndexResourceEnvironment environment();
+    /** @return the resource type */
+    ZyndexResourceType type();
+    /** @return the resource style */
+    ZyndexResourceStyle style();
 
 }
