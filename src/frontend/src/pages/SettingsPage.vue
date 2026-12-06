@@ -37,6 +37,12 @@ const loggedIn = computed(() => authStatus.value.authenticated);
 const username = computed(() => authStatus.value.active?.username ?? "");
 const uuid = computed(() => authStatus.value.active?.uuid ?? "");
 
+const urlParams = new URLSearchParams(window.location.search);
+const paramsView = urlParams.get("view");
+if(paramsView) {
+  view.value = paramsView;
+}
+
 onMounted(()=>{
   ZyneonSettings.setMenuExpanded(localStorage.getItem("nexapp.neo.settings.view.menu") === "true");
   const header = document.querySelector('.settings-menu');
