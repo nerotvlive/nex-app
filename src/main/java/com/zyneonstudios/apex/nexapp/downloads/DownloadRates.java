@@ -27,6 +27,8 @@ final class DownloadRates {
     private List<DownloadManager.Sample> frozen = List.of();
     /** Highest network throughput in one interval this session. */
     private long peak;
+    /** Highest write throughput in one interval this session. */
+    private long diskPeak;
 
     /** Starts the chart clock or freezes the window at the last transfer, including a partial second. */
     void setRunning(boolean running) {
@@ -57,6 +59,7 @@ final class DownloadRates {
         network[slot] += received;
         disk[slot] += written;
         peak = Math.max(peak, network[slot]);
+        diskPeak = Math.max(diskPeak, disk[slot]);
     }
 
     /** Returns the live window while downloading and the retained window while idle. */
@@ -84,8 +87,13 @@ final class DownloadRates {
         return List.copyOf(result);
     }
 
-    /** {@return the session peak in bytes per second} */
+    /** {@return the session network peak in bytes per second} */
     long peak() {
         return peak;
+    }
+
+    /** {@return the session disk write peak in bytes per second} */
+    long diskPeak() {
+        return diskPeak;
     }
 }

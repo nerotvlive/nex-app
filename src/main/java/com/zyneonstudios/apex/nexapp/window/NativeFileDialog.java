@@ -34,7 +34,7 @@ public final class NativeFileDialog {
      *
      * @param title      the dialog title
      * @param filterName the name of the file filter
-     * @param extensions the allowed extensions without dot
+     * @param extensions the allowed extensions without dot, or an empty list for all files
      * @param directory  the start directory, may be {@code null}
      * @param fileName   the suggested file name for save dialogs, may be {@code null}
      */
@@ -143,6 +143,7 @@ public final class NativeFileDialog {
                         if (!pattern.isEmpty()) pattern.append(';');
                         pattern.append("*.").append(extension);
                     }
+                    if (pattern.isEmpty()) pattern.append("*");
                     String filter = options.filterName() + " (" + pattern.toString().replace(";", ", ") + ")\0" + pattern + "\0";
 
                     MemorySegment ofn = arena.allocate(OFN_SIZE, 8);
@@ -200,7 +201,7 @@ public final class NativeFileDialog {
                 types.append('"').append(escapeAppleScript(extension)).append('"');
                 if (extension.equals("png")) types.append(", \"public.png\"");
             }
-            script = "POSIX path of (choose file" + prompt + " of type {" + types + "}" + location + ")";
+            script = "POSIX path of (choose file" + prompt + (types.isEmpty() ? "" : " of type {" + types + "}") + location + ")";
         }
         return run(List.of("osascript", "-e", "tell current application to activate", "-e", script));
     }
@@ -215,7 +216,7 @@ public final class NativeFileDialog {
             if (!out.isEmpty()) out.append(' ');
             out.append("*.").append(extension);
         }
-        return out.toString();
+        return out.isEmpty() ? "*" : out.toString();
     }
 
     private static Result zenity(boolean save, Options options) {

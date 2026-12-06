@@ -18,6 +18,7 @@
     }
   },
   "titlebar": {
+    "downloads": "Ouvrir les téléchargements ({total} au total)",
     "back": "Retour"
   },
   "buttons": {
@@ -79,7 +80,7 @@
     },
     "download": {
       "title": "Installer",
-      "text": "Clique sur le bouton ci-dessous pour télécharger et installer l'application NEX!",
+      "text": "Clique sur le bouton ci-dessous pour télécharger et installer NEX App!",
       "button": "Télécharger",
       "more": "Plus de téléchargements"
     },
@@ -89,13 +90,21 @@
         "network": "Réseau",
         "peak": "Débit réseau maximal",
         "disk": "Écriture sur disque",
+        "diskPeak": "Débit d’écriture maximal",
         "chart": "Activité réseau et disque pendant les 60 dernières secondes de téléchargement"
       },
       "queue": "File d’attente",
       "completed": "Téléchargements terminés",
       "empty": "Aucun téléchargement en attente",
       "progress": "Progression du téléchargement",
+      "size": {
+        "known": "{received} sur {total}",
+        "planned": "{received} sur au moins {total}",
+        "unknown": "Taille du téléchargement inconnue",
+        "unknownTotal": "{received} téléchargés · taille totale inconnue"
+      },
       "kinds": {
+        "java": "Java {version}",
         "minecraft": "Minecraft {version}",
         "update": "Mise à jour de NEX App {version}"
       },
@@ -311,6 +320,27 @@
         "about": "À propos de NEX App",
         "setup": "Relancer la configuration",
         "update": "Update disponible"
+      },
+      "java": {
+        "title": "Environnements Java",
+        "description": "Minecraft utilise automatiquement la version de Java requise. Vous pouvez la télécharger à l’avance ou choisir l’exécutable Java d’une installation existante.",
+        "version": "Java {major}",
+        "installed": "Installé par NEX App",
+        "missing": "Aucune installation",
+        "openFolder": "Ouvrir le dossier contenant le fichier",
+        "folderError": "Impossible d’ouvrir le dossier de l’exécutable Java.",
+        "fallback": "Cet exécutable est indisponible. Minecraft utilisera le runtime par défaut.",
+        "inUse": "Cet environnement est en cours d’utilisation.",
+        "installing": "En attente ou en cours d’installation…",
+        "install": "Télécharger",
+        "reinstall": "Réinstaller",
+        "remove": "Supprimer le runtime",
+        "choose": "Choisir",
+        "reset": "Utiliser le runtime",
+        "invalid": "Choisissez l’exécutable d’une installation Java {major} pour {arch}.",
+        "failed": "Échec de l’installation. Relancez le téléchargement.",
+        "error": "Impossible de mettre à jour les paramètres Java.",
+        "retry": "Réessayer"
       },
       "downloads": {
         "title": "Téléchargements",
@@ -1041,7 +1071,7 @@
   "overlay": {
     "updater": {
       "title": "Mise à jour disponible!",
-      "text": "Une nouvelle version de l'application NEX est disponible. Veuillez effectuer la mise à jour vers la dernière version pour profiter des dernières fonctionnalités et améliorations.",
+      "text": "Une nouvelle version de NEX App est disponible. Veuillez effectuer la mise à jour vers la dernière version pour profiter des dernières fonctionnalités et améliorations.",
       "close": "Fermer",
       "update": "Mettre à jour",
       "wait": "Téléchargement en cours... Cela peut prendre un certain temps",

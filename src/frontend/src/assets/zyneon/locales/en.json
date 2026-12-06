@@ -18,6 +18,7 @@
     }
   },
   "titlebar": {
+    "downloads": "Open downloads ({total} total)",
     "back": "Back"
   },
   "buttons": {
@@ -89,13 +90,21 @@
         "network": "Network",
         "peak": "Network peak",
         "disk": "Disk writes",
+        "diskPeak": "Peak disk writes",
         "chart": "Network and disk activity over the last 60 seconds of downloading"
       },
       "queue": "Queue",
       "completed": "Completed downloads",
       "empty": "No downloads pending",
       "progress": "Download progress",
+      "size": {
+        "known": "{received} of {total}",
+        "planned": "{received} of at least {total}",
+        "unknown": "Download size unknown",
+        "unknownTotal": "{received} downloaded · total size unknown"
+      },
       "kinds": {
+        "java": "Java {version}",
         "minecraft": "Minecraft {version}",
         "update": "NEX App update {version}"
       },
@@ -311,6 +320,27 @@
         "about": "About NEX App",
         "setup": "Rerun setup",
         "update": "Update available"
+      },
+      "java": {
+        "title": "Java runtimes",
+        "description": "Minecraft uses the required Java version automatically. Download it here in advance or select the Java executable from an existing installation.",
+        "version": "Java {major}",
+        "installed": "Installed by NEX App",
+        "missing": "No installation",
+        "openFolder": "Open containing folder",
+        "folderError": "Could not open the folder containing the Java executable.",
+        "fallback": "The selected runtime is unavailable. Minecraft will use the runtime.",
+        "inUse": "This runtime is currently in use.",
+        "installing": "Queued or installing…",
+        "install": "Download",
+        "reinstall": "Reinstall",
+        "remove": "Delete runtime",
+        "choose": "Choose",
+        "reset": "Use runtime",
+        "invalid": "Select the executable from a Java {major} installation for {arch}.",
+        "failed": "Installation failed. Try the download again.",
+        "error": "Could not update Java settings.",
+        "retry": "Retry"
       },
       "downloads": {
         "title": "Downloads",

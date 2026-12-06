@@ -18,6 +18,7 @@
     }
   },
   "titlebar": {
+    "downloads": "Downloads öffnen ({total} insgesamt)",
     "back": "Zurück"
   },
   "buttons": {
@@ -89,13 +90,21 @@
         "network": "Netzwerk",
         "peak": "Netzwerkspitze",
         "disk": "Laufwerk",
+        "diskPeak": "Max. Schreibrate",
         "chart": "Netzwerk- und Schreibgeschwindigkeit während der letzten 60 Sekunden Downloadaktivität"
       },
       "queue": "Warteschlange",
       "completed": "Abgeschlossene Downloads",
       "empty": "Keine ausstehenden Downloads",
       "progress": "Downloadfortschritt",
+      "size": {
+        "known": "{received} von {total}",
+        "planned": "{received} von mindestens {total}",
+        "unknown": "Downloadgröße noch unbekannt",
+        "unknownTotal": "{received} geladen · Gesamtgröße noch unbekannt"
+      },
       "kinds": {
+        "java": "Java {version}",
         "minecraft": "Minecraft {version}",
         "update": "NEX App-Update {version}"
       },
@@ -311,6 +320,27 @@
         "about": "Über NEX App",
         "setup": "Setup wiederholen",
         "update": "Update verfügbar"
+      },
+      "java": {
+        "title": "Java-Laufzeiten",
+        "description": "Minecraft verwendet automatisch die benötigte Java-Version. Hier kannst du sie vorab herunterladen oder die Java-Datei einer vorhandenen Installation auswählen.",
+        "version": "Java {major}",
+        "installed": "Von NEX App installiert",
+        "missing": "Keine Installation",
+        "openFolder": "Enthaltenden Ordner öffnen",
+        "folderError": "Der Ordner der Java-Datei konnte nicht geöffnet werden.",
+        "fallback": "Die gewählte Laufzeit ist nicht verfügbar. Minecraft verwendet die Laufzeit.",
+        "inUse": "Diese Laufzeit wird gerade verwendet.",
+        "installing": "In der Warteschlange oder bei der Installation …",
+        "install": "Herunterladen",
+        "reinstall": "Neu installieren",
+        "remove": "Laufzeit löschen",
+        "choose": "Auswählen",
+        "reset": "Laufzeit verwenden",
+        "invalid": "Wähle die ausführbare Datei einer Java-{major}-Installation für {arch}.",
+        "failed": "Installation fehlgeschlagen. Versuche den Download erneut.",
+        "error": "Die Java-Einstellungen konnten nicht aktualisiert werden.",
+        "retry": "Erneut versuchen"
       },
       "downloads": {
         "title": "Downloads",

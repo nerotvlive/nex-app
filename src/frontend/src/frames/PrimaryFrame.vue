@@ -7,7 +7,7 @@
   import {openExternal, showUpdateDialog, WindowControls, ZyneonSettings} from "../assets/zyneon/scripts";
   import {clearFreshNotifications, getApiStatus, getNotifications, markNotificationsSeen, unseenNotificationCategory} from "../assets/zyneon/scripts";
   import {useI18n} from "vue-i18n";
-  import {useDownloads} from "../assets/zyneon/scripts/downloads";
+  import {downloadProgress, useDownloads} from "../assets/zyneon/scripts/downloads";
   import { useRoute } from 'vue-router';
   import titleImage from "../assets/zyneon/img/nex-app-title.png";
   import titleImageInvert from "../assets/zyneon/img/nex-app-title-invert.png";
@@ -18,9 +18,15 @@
   const notifications = ref(false);
   const friends = ref(false);
   const route = useRoute();
-  const { t } = useI18n();
+  const { t, n } = useI18n();
   const isApp = getApiStatus().version.build !== "web-static";
-  const {state: downloads} = useDownloads(isApp);
+  const {state: downloads, unavailable} = useDownloads(isApp);
+  const downloadCount = computed(() => downloads.value?.jobs.length ?? 0);
+  const runningDownload = computed(() => {
+    const first = downloads.value?.jobs[0];
+    return unavailable.value || first?.paused ? undefined : first;
+  });
+  const downloadsLabel = computed(() => t("titlebar.downloads", {total: n(downloadCount.value)}));
   const urlParams = new URLSearchParams(window.location.search);
 
   let forceTitlebar = false;
@@ -157,6 +163,12 @@
       <template #end>
         <div class="w-full h-full flex justify-end items-center gap-2 pr-3">
           <button @mousedown.stop v-if="getApiStatus().version.update" @click="showUpdateDialog(true);" class="zyn-btn compact scale-75"><span class="px-2 flex gap-3"><i class="bi bi-download zyn-text-accent-alt"/>{{t("pages.settings.menu.update")}}</span></button>
+          <router-link v-if="runningDownload" to="/downloads" class="titlebar-downloads zyn-btn compact transparent text-sm"
+                       :aria-label="downloadsLabel" :title="downloadsLabel" @mousedown.stop>
+            <i aria-hidden="true" class="icon-download"/>
+            <progress class="zyn-progress" :value="downloadProgress(runningDownload)" :aria-label="t('pages.downloads.progress')"/>
+            <span class="tabular-nums">{{ n(downloadCount) }}</span>
+          </router-link>
           <Badge v-if="(getApiStatus().version.type !== 'stable' && getApiStatus().version.type !== 'no-backend') || getApiStatus().dev" :background="getApiStatus().dev ? 'var(--color-blue-500)' : 'var(--zyn-warning)'">
             <strong>{{getApiStatus().dev ? 'dev' : getApiStatus().version.type}}</strong>
           </Badge>
@@ -213,7 +225,7 @@
              </a>
              <hr class="opacity-20 mb-2" @mousedown.stop>
              <router-link to="/downloads" v-if="isApp" id="downloads-button" class="zyn-btn compact transparent" active-class="active" @mousedown.stop>
-               <i class="icon-download download-icon" :class="{transferring: downloads?.jobs[0] && !downloads.jobs[0].paused}"></i>
+               <i class="icon-download download-icon" :class="{transferring: runningDownload}"></i>
                <span class="grow">{{ t('menu.downloads') }}</span>
              </router-link>
              <router-link to="/settings" id="settings-button" class="zyn-btn compact transparent" active-class="active" @mousedown.stop>
@@ -398,6 +410,11 @@
         }
       }
     }
+  }
+
+  .titlebar-downloads .zyn-progress { width: 3.5rem; }
+  .titlebar-downloads .zyn-progress:indeterminate {
+    background: repeating-linear-gradient(120deg, var(--zyn-accent-trans) 0 .25rem, var(--zyn-accent-alt) .25rem .4rem);
   }
 
   .download-icon { position: relative; display: inline-block; --notification-color: var(--zyn-accent); }

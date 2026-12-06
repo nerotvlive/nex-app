@@ -65,10 +65,13 @@ public final class DownloadManager {
      * @param version display version or build
      * @param paused whether the user paused this group
      * @param received bytes received, including retries
+     * @param downloaded payload bytes in the current attempts, excluding metadata requests and discarded retries
+     * @param size known payload bytes planned so far, or -1 before any file size is known
      * @param done completed units of the current stage
      * @param total known units in the current stage, or zero
      */
-    public record Entry(UUID id, String kind, String version, boolean paused, long received, long done, long total) {}
+    public record Entry(UUID id, String kind, String version, boolean paused, long received, long downloaded, long size,
+                        long done, long total) {}
 
     /** Consistent queue and telemetry snapshot.
      * @param jobs active group followed by the waiting groups
@@ -76,9 +79,11 @@ public final class DownloadManager {
      * @param samples recent transfer intervals, including the final partial interval when idle
      * @param current live speeds, zero while idle or paused
      * @param peak session network peak in bytes per second
+     * @param diskPeak session disk write peak in bytes per second
      * @param preferences current display unit and throttle
      */
-    public record Snapshot(List<Entry> jobs, List<Entry> completed, List<Sample> samples, Sample current, long peak, Preferences preferences) {}
+    public record Snapshot(List<Entry> jobs, List<Entry> completed, List<Sample> samples, Sample current,
+                           long peak, long diskPeak, Preferences preferences) {}
 
     /** Work performed inside a managed transfer group.
      * @param <T> result type
@@ -112,7 +117,7 @@ public final class DownloadManager {
     /** {@return a detached snapshot for the download page} */
     public synchronized Snapshot snapshot() {
         return new Snapshot(queue.stream().map(Job::entry).toList(), List.copyOf(completed.values()),
-                rates.history(), rates.current(), rates.peak(), preferences);
+                rates.history(), rates.current(), rates.peak(), rates.diskPeak(), preferences);
     }
 
     /** Applies saved preferences immediately to active streams. */
@@ -191,6 +196,10 @@ public final class DownloadManager {
         private volatile boolean cancelled;
         /** Received bytes across member files. */
         private long received;
+        /** Payload bytes for the current attempt at each required file. */
+        private long downloaded;
+        /** Sum of known required file sizes, excluding files already in the local cache. */
+        private long size = -1;
         /** Completed units in the current stage. */
         private long done;
         /** Expected units in the current stage. */
@@ -203,7 +212,7 @@ public final class DownloadManager {
         }
 
         /** Builds a snapshot under the queue lock. */
-        private Entry entry() { return new Entry(id, kind, version, paused, received, done, total); }
+        private Entry entry() { return new Entry(id, kind, version, paused, received, downloaded, size, done, total); }
 
         /** Updates progress for the current stage. */
         public void progress(long completed, long expected) {
@@ -219,6 +228,7 @@ public final class DownloadManager {
                 T result = worker(work);
                 synchronized (DownloadManager.this) {
                     awaitTurn();
+                    size = downloaded;
                     completed.putFirst(id, entry());
                     queue.remove(this);
                     queueChanged();
@@ -294,6 +304,59 @@ public final class DownloadManager {
             }
         }
 
+        /**
+         * Registers one required payload file before its first download attempt.
+         * @param expectedBytes archive or manifest size, or -1 when unknown
+         * @return the file to reuse for all attempts
+         */
+        public FileTransfer planFile(long expectedBytes) {
+            synchronized (DownloadManager.this) {
+                return new FileTransfer(expectedBytes);
+            }
+        }
+
+        /** One logical file in the group. Retries replace its previous byte counts. */
+        public final class FileTransfer {
+            /** This file's contribution to the known payload size. */
+            private long expected;
+            /** Bytes received in this file's latest attempt. */
+            private long copied;
+
+            /** Registers the initial size estimate under the queue lock. */
+            private FileTransfer(long expectedBytes) { updateSize(expectedBytes); }
+
+            /** Replaces a file size estimate under the queue lock. */
+            private void updateSize(long bytes) {
+                if (bytes < 0) return;
+                size = Math.max(0, size) - expected + bytes;
+                expected = bytes;
+            }
+
+            /**
+             * Copies one HTTP response to the file, using its content length when available.
+             * @param input response body
+             * @param output destination file stream
+             * @param length HTTP content length, or -1 when unknown
+             * @return actual payload size on success
+             * @throws IOException if the transfer fails or is cancelled
+             */
+            public long copy(InputStream input, OutputStream output, long length) throws IOException {
+                synchronized (DownloadManager.this) {
+                    downloaded -= copied;
+                    copied = 0;
+                    updateSize(length);
+                }
+                long bytes = transfer(input, output, this);
+                synchronized (DownloadManager.this) { updateSize(bytes); }
+                return bytes;
+            }
+        }
+
+        /** Counts successful destination writes, including local archive extraction, independently of network traffic. */
+        public void recordWritten(int bytes) {
+            synchronized (DownloadManager.this) { rates.record(0, bytes); }
+        }
+
         /** Copies one response with shared throttling and separate network and file-write counters.
          * @param source response body
          * @param target destination stream
@@ -302,6 +365,11 @@ public final class DownloadManager {
          * @throws IOException on cancellation or transfer failure
          */
         public long copy(InputStream source, OutputStream target, boolean file) throws IOException {
+            return file ? planFile(-1).copy(source, target, -1) : transfer(source, target, null);
+        }
+
+        /** Reads a managed HTTP response, optionally accounting for its logical file. */
+        private long transfer(InputStream source, OutputStream target, FileTransfer file) throws IOException {
             byte[] buffer = new byte[32 * 1024];
             long copied = 0;
             while (true) {
@@ -310,15 +378,17 @@ public final class DownloadManager {
                 synchronized (DownloadManager.this) {
                     if (preferences.limitBytesPerSecond() > 0) credit += allowance - Math.max(count, 0);
                     if (count < 0) return copied;
+                    if (file != null) {
+                        file.copied += count;
+                        downloaded += count;
+                    }
                     received += count;
                     rates.record(count, 0);
                     awaitTurn();
                 }
                 target.write(buffer, 0, count);
                 copied += count;
-                if (file) synchronized (DownloadManager.this) {
-                    rates.record(0, count);
-                }
+                if (file != null) recordWritten(count);
             }
         }
     }

@@ -7,12 +7,25 @@ export type SpeedUnit = "MB" | "Mbit";
 /** A queue card representing one user operation. */
 export interface DownloadEntry {
     id: string;
-    kind: "minecraft" | "update";
+    kind: "minecraft" | "update" | "java";
     version: string;
     paused: boolean;
     received: number;
+    downloaded: number;
+    size: number;
     done: number;
     total: number;
+}
+
+/**
+ * Returns the fraction completed in the current download stage, or undefined until its total is known.
+ * Minecraft reports completed work units. Java runtimes and app updates report received bytes.
+ */
+export function downloadProgress(job: DownloadEntry): number | undefined {
+    const total = job.kind === "minecraft" ? job.total : job.size;
+    if (total <= 0) return undefined;
+    const completed = job.kind === "minecraft" ? job.done : job.downloaded;
+    return Math.max(0, Math.min(1, completed / total));
 }
 
 /** Network reads and destination-file writes in bytes for up to one second of transfer time. */
@@ -28,6 +41,7 @@ interface Snapshot {
     samples: RateSample[];
     current: RateSample;
     peak: number;
+    diskPeak: number;
     preferences: {unit: SpeedUnit; limitBytesPerSecond: number};
 }
 

@@ -1,5 +1,6 @@
 package com.zyneonstudios.apex.nexapp.minecraft;
 
+import com.zyneonstudios.apex.nexapp.downloads.DownloadManager;
 import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 
 import java.io.BufferedInputStream;
@@ -10,7 +11,6 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.PosixFilePermission;
 import java.util.EnumSet;
 import java.util.Locale;
@@ -126,9 +126,12 @@ final class Archives {
                     case '1' -> {
                         skip(in, size);
                         Path source = resolve(root, link);
-                        if (Files.isRegularFile(source)) {
+                        if (Files.isRegularFile(source) && (!Files.exists(path) || !Files.isSameFile(source, path))) {
                             Files.createDirectories(path.getParent());
-                            Files.copy(source, path, StandardCopyOption.REPLACE_EXISTING);
+                            Files.deleteIfExists(path);
+                            try (InputStream linked = Files.newInputStream(source)) {
+                                total += copy(linked, path, Files.size(source), MAX_TOTAL_BYTES - total);
+                            }
                         }
                     }
                     case '0', '\0', '7' -> {
@@ -191,8 +194,10 @@ final class Archives {
     private static long copy(InputStream in, Path file, long size, long limit) throws IOException {
         byte[] buffer = new byte[65536];
         long written = 0;
+        var job = DownloadManager.current();
         try (OutputStream out = Files.newOutputStream(file)) {
             while (written < size) {
+                if (job != null) job.checkpoint();
                 int read = in.read(buffer, 0, (int) Math.min(buffer.length, size - written));
                 if (read < 0) {
                     if (size == Long.MAX_VALUE) break;
@@ -201,6 +206,7 @@ final class Archives {
                 written += read;
                 if (written > limit) throw new IOException("The archive is too large");
                 out.write(buffer, 0, read);
+                if (job != null) job.recordWritten(read);
             }
         }
         return written;

@@ -20,7 +20,7 @@ public class MinecraftTestController {
     private static final Logger LOGGER = Logger.get("MinecraftTest");
 
     /** Shared installation directory for every test target. */
-    private final MinecraftLauncher launcher = new MinecraftLauncher(Main.getAppDirectory().resolve("minecraft"));
+    private final MinecraftLauncher launcher = Main.getNEXApp().getMinecraftLauncher();
 
     /** Current operation, shared by all app windows. */
     private volatile Status status = new Status("IDLE", "", 0, 0);

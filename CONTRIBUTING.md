@@ -39,13 +39,22 @@ browser storage. In the desktop app, skins are saved as files.
 
 To try a launcher change, open **Settings → Tools & Experiments**, pick a loader and Minecraft version, then
 install or launch the game. You can use this tool while the game library is under development. The launcher
-shares assets and Java runtimes across games. Each test game keeps its worlds, mods and settings directly in
+keeps versions, assets, libraries and Java runtimes together under `minecraft/` in the app data directory. Each test game keeps its worlds, mods and settings directly in
 `minecraft-test/<version id>` under the app data directory. Older clients use the same directory layout.
 For changes specific to those clients, see the [legacy patches](src/main/java/com/zyneonstudios/apex/nexapp/minecraft/LegacyPatches.java).
 
-The desktop **Downloads** page groups the files for a Minecraft installation into one card. Native Windows
-updates appear in the same queue. Pause keeps the first card in place. Drag another card onto the header
+In **Settings → Java**, install, reinstall or remove a NEX-managed runtime for Java 8, 11, 17, 21 or 25.
+Click an executable path to open its folder in your file manager.
+You can also select the Java executable from an existing installation. The launcher checks its major version
+and architecture. It uses the managed runtime if the custom executable is unavailable and downloads a missing
+runtime when a game needs it. On ARM systems that support x64 emulation, older games can use a separate x64 runtime.
+
+The desktop **Downloads** page groups the files for a Minecraft installation into one card. Manual Java downloads and
+native Windows updates appear in the same queue. Pause keeps the first card in place. Drag another card onto the header
 to run it next, or use its **Download now** button. The chart keeps its last readings while downloads are paused or finished.
+While a download runs, the title bar shows its progress and the number of active and waiting groups.
+Cards show the downloaded payload and its size. Minecraft adds missing files as it resolves each installation stage.
+The header shows the current and peak network and disk write rates for the session. Disk writes include both the downloaded archive and the files extracted from it.
 Completed groups appear below the queue and can be dismissed individually during the session. The gear opens the display unit and shared bandwidth limit.
 
 ## Working on a change
