@@ -444,8 +444,12 @@
             "emerald": "Emerald",
             "legacy": "NEX Legacy",
             "monochrome": "Monochrome",
-            "light": "Light (beta)",
-            "lightClassic": "Classic Light (beta)"
+            "light": "Light",
+            "lightClassic": "Legacy Light",
+            "sandyDune": "Sandy Dune",
+            "pinkCloud": "Pink Cloud",
+            "anvilLight": "Anvil Light",
+            "emeraldLight": "Emerald Light"
           }
         },
         "reset": "Reset",

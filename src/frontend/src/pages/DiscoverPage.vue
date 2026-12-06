@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, onMounted, ref, watch} from "vue";
+import {computed, onMounted, ref} from "vue";
 import {useAuthenticationStatus, ZyneonSettings} from "../assets/zyneon/scripts";
 import AccountManagerCard from "../components/shared/desktopelements/AccountManagerCard.vue";
 import ModalDialog from "../components/shared/desktopelements/ModalDialog.vue";
@@ -13,11 +13,7 @@ const authStatus = useAuthenticationStatus();
 const loggedIn = computed(() => authStatus.value.authenticated);
 const username = computed(() => authStatus.value.active?.username ?? "");
 const uuid = computed(() => authStatus.value.active?.uuid ?? "");
-const showAccountCard = ref(!loggedIn.value);
-
-watch(loggedIn, (now) => {
-  if (!now) showAccountCard.value = true;
-});
+const showAccountCard = ref(false);
 
 onMounted(() => {
   ZyneonSettings.setMenuExpanded(localStorage.getItem("nexapp.neo.settings.view.menu") === "true");
@@ -52,8 +48,7 @@ onMounted(() => {
 
     </div>
   </div>
-  <ModalDialog :draggable="false" @close="showAccountCard = !loggedIn" v-if="showAccountCard" close-on-backdrop :title="t('pages.library.menu.accounts')" :closable="loggedIn">
-    <p class="text-xs px-1 zyn-text-danger-alt" v-if="!loggedIn">{{ t("pages.library.menu.loginRequired") }}</p>
+  <ModalDialog :draggable="false" @close="showAccountCard = !loggedIn" v-if="showAccountCard" close-on-backdrop :title="t('pages.library.menu.accounts')">
     <AccountManagerCard compact/>
   </ModalDialog>
 </template>

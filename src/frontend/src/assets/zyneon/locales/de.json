@@ -444,8 +444,12 @@
             "emerald": "Smaragd",
             "legacy": "NEX Legacy",
             "monochrome": "Monochrom",
-            "light": "Hell (Beta)",
-            "lightClassic": "Klassisch Hell (Beta)"
+            "light": "Amethyst Hell",
+            "lightClassic": "Legacy Hell",
+            "sandyDune": "Sandige Düne",
+            "pinkCloud": "Pink Wolke",
+            "anvilLight": "Amboss Hell",
+            "emeraldLight": "Smaragd Hell"
           }
         },
         "reset": "Zurücksetzen",

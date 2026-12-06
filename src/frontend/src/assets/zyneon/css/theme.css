@@ -257,7 +257,7 @@ timings from here.
   --zyn-surface-border: var(--zyn-ov-brighter-200);
   --zyn-surface-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
   --zyn-backdrop: #0008;
-  --zyn-classic-menu-shadow: #000000;
+  --zyn-classic-menu-shadow: #00000070;
   --zyn-backdrop-blur: 3px;
   --zyn-glass-blur: 16px;
 

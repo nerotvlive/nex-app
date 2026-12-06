@@ -396,7 +396,3 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
     </Card>
   </div>
 </template>
-
-<style scoped>
-
-</style>

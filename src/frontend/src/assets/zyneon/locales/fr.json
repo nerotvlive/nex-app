@@ -444,8 +444,12 @@
             "emerald": "Émeraude",
             "legacy": "NEX Legacy",
             "monochrome": "Monochrome",
-            "light": "Clair (bêta)",
-            "lightClassic": "Classique clair (bêta)"
+            "light": "Clair",
+            "lightClassic": "Legacy Clair",
+            "sandyDune": "Dune sablonneuse",
+            "pinkCloud": "Nuage rose",
+            "anvilLight": "Enclume Clair",
+            "emeraldLight": "Émeraude Clair"
           }
         },
         "reset": "Réinitialiser",

@@ -103,7 +103,11 @@ export const BUILT_IN_THEMES: readonly Theme[] = Object.freeze([
     theme("anvil", {accent: "#EB622B", background: "#0B0B0D", foreground: "#FFF7ED", glow: "#000000", glowStrength: 0.6, rounding: 0}),
     theme("emerald", {accent: "#1BBB5E", background: "#27292E", foreground: "#FFFFFF", glow: "#16181C", glowStrength: 1, rounding: 1.25}),
     theme("light", {accent: "#a94dff", background: "#c3c3d0", foreground: "#18181b", glowStrength: 0.3, light: true}),
-    theme("lightClassic", {accent: "#8400ff", background: "#f5f5f5", foreground: "#18181b", glow: "#adadad", glowStrength: 1, light: true, classicMenu: true, rounding: 0.8})
+    theme("lightClassic", {accent: "#8400ff", background: "#f5f5f5", foreground: "#18181b", glow: "#adadad", glowStrength: 1, light: true, classicMenu: true, rounding: 0.8}),
+    theme("sandyDune", {accent: "#879bba", background: "#e3decc", foreground: "#101012", glowStrength: 0.40, rounding: 2, light: true}),
+    theme("pinkCloud", {accent: "#ae6697", background: "#f4e3ee", foreground: "#101012", glow: "#ffabe3", glowStrength: 0.5, rounding: 0.5, light: true}),
+    theme("anvilLight", {accent: "#EB622B", background: "#d6d6d6", foreground: "#000000", glow: "#454545", glowStrength: 0.6, rounding: 0, light: true}),
+    theme("emeraldLight", {accent: "#1BBB5E", background: "#FFFFFF", foreground: "#000000", glow: "#b0b0b0", glowStrength: 1, rounding: 1.25, light: true, classicMenu: true}),
 ]);
 
 /** The ids of the main themes, always shown in the theme settings. The other themes are folded away there. */
