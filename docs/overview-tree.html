@@ -58,6 +58,7 @@ loadScripts(document, 'script');</script>
 <li><a href="com/zyneonstudios/apex/nexapp/auth/package-tree.html">com.zyneonstudios.apex.nexapp.auth</a>, </li>
 <li><a href="com/zyneonstudios/apex/nexapp/connect/package-tree.html">com.zyneonstudios.apex.nexapp.connect</a>, </li>
 <li><a href="com/zyneonstudios/apex/nexapp/data/package-tree.html">com.zyneonstudios.apex.nexapp.data</a>, </li>
+<li><a href="com/zyneonstudios/apex/nexapp/downloads/package-tree.html">com.zyneonstudios.apex.nexapp.downloads</a>, </li>
 <li><a href="com/zyneonstudios/apex/nexapp/events/package-tree.html">com.zyneonstudios.apex.nexapp.events</a>, </li>
 <li><a href="com/zyneonstudios/apex/nexapp/events/module/package-tree.html">com.zyneonstudios.apex.nexapp.events.module</a>, </li>
 <li><a href="com/zyneonstudios/apex/nexapp/integrations/discord/package-tree.html">com.zyneonstudios.apex.nexapp.integrations.discord</a>, </li>
@@ -103,6 +104,9 @@ loadScripts(document, 'script');</script>
 <li class="circle">com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.Builder.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordActivity.Builder</a></li>
 <li class="circle">com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordIpcClient.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordIpcClient</a> (implements java.io.<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/Closeable.html" title="class or interface in java.io" class="external-link">Closeable</a>)</li>
 <li class="circle">com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordRichPresence.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordRichPresence</a></li>
+<li class="circle">com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/DownloadController.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.server.controller">DownloadController</a></li>
+<li class="circle">com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager</a></li>
+<li class="circle">com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job</a></li>
 <li class="circle">org.springframework.web.filter.GenericFilterBean (implements org.springframework.beans.factory.BeanNameAware, org.springframework.beans.factory.DisposableBean, org.springframework.context.EnvironmentAware, org.springframework.core.env.EnvironmentCapable, jakarta.servlet.Filter, org.springframework.beans.factory.InitializingBean, org.springframework.web.context.ServletContextAware)
 <ul>
 <li class="circle">org.springframework.web.filter.OncePerRequestFilter
@@ -151,6 +155,11 @@ loadScripts(document, 'script');</script>
 <li class="circle">java.io.<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" class="type-name-link external-link" title="class or interface in java.io">IOException</a>
 <ul>
 <li class="circle">com.zyneonstudios.apex.nexapp.minecraft.<a href="com/zyneonstudios/apex/nexapp/minecraft/GameInstallException.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.minecraft">GameInstallException</a></li>
+<li class="circle">java.io.<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/InterruptedIOException.html" class="type-name-link external-link" title="class or interface in java.io">InterruptedIOException</a>
+<ul>
+<li class="circle">com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Cancelled.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Cancelled</a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
@@ -176,6 +185,7 @@ loadScripts(document, 'script');</script>
 </li>
 </ul>
 </li>
+<li class="circle">com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Work.html" class="type-name-link" title="interface in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Work</a>&lt;T&gt;</li>
 <li class="circle">com.zyneonstudios.apex.nexapp.events.<a href="com/zyneonstudios/apex/nexapp/events/Event.html" class="type-name-link" title="interface in com.zyneonstudios.apex.nexapp.events">Event</a>
 <ul>
 <li class="circle">com.zyneonstudios.apex.nexapp.events.module.<a href="com/zyneonstudios/apex/nexapp/events/module/ModuleEvent.html" class="type-name-link" title="interface in com.zyneonstudios.apex.nexapp.events.module">ModuleEvent</a></li>
@@ -235,6 +245,8 @@ loadScripts(document, 'script');</script>
 <li class="circle">com.zyneonstudios.apex.nexapp.auth.<a href="com/zyneonstudios/apex/nexapp/auth/AccountManager.LoginState.html" class="type-name-link" title="enum class in com.zyneonstudios.apex.nexapp.auth">AccountManager.LoginState</a></li>
 <li class="circle">com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.Type.html" class="type-name-link" title="enum class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordActivity.Type</a></li>
 <li class="circle">com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordOpcode.html" class="type-name-link" title="enum class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordOpcode</a></li>
+<li class="circle">com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Action.html" class="type-name-link" title="enum class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Action</a></li>
+<li class="circle">com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Unit.html" class="type-name-link" title="enum class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Unit</a></li>
 <li class="circle">com.zyneonstudios.apex.nexapp.logging.<a href="com/zyneonstudios/apex/nexapp/logging/LogLevel.html" class="type-name-link" title="enum class in com.zyneonstudios.apex.nexapp.logging">LogLevel</a></li>
 <li class="circle">com.zyneonstudios.apex.nexapp.minecraft.<a href="com/zyneonstudios/apex/nexapp/minecraft/ModLoader.html" class="type-name-link" title="enum class in com.zyneonstudios.apex.nexapp.minecraft">ModLoader</a></li>
 <li class="circle">com.zyneonstudios.apex.nexapp.utils.<a href="com/zyneonstudios/apex/nexapp/utils/OperatingSystem.html" class="type-name-link" title="enum class in com.zyneonstudios.apex.nexapp.utils">OperatingSystem</a></li>
@@ -262,6 +274,11 @@ loadScripts(document, 'script');</script>
 <li class="circle">com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.Button.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordActivity.Button</a></li>
 <li class="circle">com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordFrame.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordFrame</a></li>
 <li class="circle">com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordUser.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordUser</a></li>
+<li class="circle">com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/DownloadController.Change.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.server.controller">DownloadController.Change</a></li>
+<li class="circle">com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Entry.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Entry</a></li>
+<li class="circle">com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Preferences.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Preferences</a></li>
+<li class="circle">com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Sample.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Sample</a></li>
+<li class="circle">com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Snapshot.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Snapshot</a></li>
 <li class="circle">com.zyneonstudios.apex.nexapp.minecraft.<a href="com/zyneonstudios/apex/nexapp/minecraft/GameTarget.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.minecraft">GameTarget</a></li>
 <li class="circle">com.zyneonstudios.apex.nexapp.minecraft.<a href="com/zyneonstudios/apex/nexapp/minecraft/GameVersion.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.minecraft">GameVersion</a></li>
 <li class="circle">com.zyneonstudios.apex.nexapp.minecraft.<a href="com/zyneonstudios/apex/nexapp/minecraft/LaunchOptions.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.minecraft">LaunchOptions</a></li>

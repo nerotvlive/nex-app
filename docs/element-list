@@ -4,6 +4,7 @@ com.zyneonstudios.apex.nexapp.app.instance
 com.zyneonstudios.apex.nexapp.auth
 com.zyneonstudios.apex.nexapp.connect
 com.zyneonstudios.apex.nexapp.data
+com.zyneonstudios.apex.nexapp.downloads
 com.zyneonstudios.apex.nexapp.events
 com.zyneonstudios.apex.nexapp.events.module
 com.zyneonstudios.apex.nexapp.integrations.discord
