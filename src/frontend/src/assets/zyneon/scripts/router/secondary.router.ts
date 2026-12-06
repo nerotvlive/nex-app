@@ -1,15 +1,16 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
 import ErrorPage from "../../../../pages/errors/ErrorPage.vue";
-import DesktopSettings from "../../../../pages/DesktopSettings.vue";
-import DesktopLibrary from "../../../../pages/DesktopLibrary.vue";
+import SettingsPage from "../../../../pages/SettingsPage.vue";
+import InstanceLibraryPage from "../../../../pages/InstanceLibraryPage.vue";
 import ToolsSettings from "../../../../components/shared/settings/ToolsSettings.vue";
 import {WindowControls} from "../windowControls.ts";
 import ErrorGame from "../../../../pages/errors/ErrorGame.vue";
 import Error404 from "../../../../pages/errors/Error404.vue";
 import Error501 from "../../../../pages/errors/Error501.vue";
-import DesktopSkins from "../../../../pages/DesktopSkins.vue";
+import SkinLibraryPage from "../../../../pages/SkinLibraryPage.vue";
 import SkinEditor from "../../../../components/skineditor/SkinEditor.vue";
+import DownloadsPage from "../../../../pages/DownloadsPage.vue";
 
 const routes: Array<RouteRecordRaw> = [
     {
@@ -22,7 +23,7 @@ const routes: Array<RouteRecordRaw> = [
         path: '/library',
         name: 'Library',
         meta: { title: 'Library' },
-        component: DesktopLibrary
+        component: InstanceLibraryPage
     },
     {
         path: '/tools',
@@ -34,7 +35,7 @@ const routes: Array<RouteRecordRaw> = [
         path: '/skins',
         name: 'Skins',
         meta: { title: 'Skins' },
-        component: DesktopSkins
+        component: SkinLibraryPage
     },
     {
         path: '/skineditor',
@@ -43,10 +44,17 @@ const routes: Array<RouteRecordRaw> = [
         component: SkinEditor
     },
     {
+        path: '/downloads',
+        alias: '/download',
+        name: 'Downloads',
+        meta: { title: 'Downloads' },
+        component: DownloadsPage
+    },
+    {
         path: '/settings',
         name: 'Settings',
         meta: { title: 'Settings' },
-        component: DesktopSettings
+        component: SettingsPage
     },
     {
         path: '/error',

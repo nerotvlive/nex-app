@@ -1,19 +1,20 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
-import DesktopDashboard from "../../../../pages/DesktopDashboard.vue";
-import DesktopDiscover from "../../../../pages/DesktopDiscover.vue";
-import DesktopSkins from "../../../../pages/DesktopSkins.vue";
-import DesktopLibrary from "../../../../pages/DesktopLibrary.vue";
-import DesktopSettings from "../../../../pages/DesktopSettings.vue";
+import DashboardPage from "../../../../pages/DashboardPage.vue";
+import DiscoverPage from "../../../../pages/DiscoverPage.vue";
+import SkinLibraryPage from "../../../../pages/SkinLibraryPage.vue";
+import InstanceLibraryPage from "../../../../pages/InstanceLibraryPage.vue";
+import SettingsPage from "../../../../pages/SettingsPage.vue";
 import ToolsSettings from "../../../../components/shared/settings/ToolsSettings.vue";
 import Error404 from "../../../../pages/errors/Error404.vue";
 import ErrorPage from "../../../../pages/errors/ErrorPage.vue";
 import {WindowControls} from "../windowControls.ts";
 import ErrorGame from "../../../../pages/errors/ErrorGame.vue";
-import DesktopIndex from "../../../../pages/DesktopIndex.vue";
+import StartPage from "../../../../pages/StartPage.vue";
 import DesktopIntro from "../../../../components/shared/DesktopIntro.vue";
 import {ZyneonSettings} from "../settings.ts";
 import SkinEditor from "../../../../components/skineditor/SkinEditor.vue";
+import DownloadsPage from "../../../../pages/DownloadsPage.vue";
 
 const routes: Array<RouteRecordRaw> = [
     {
@@ -21,7 +22,7 @@ const routes: Array<RouteRecordRaw> = [
         alias: '/start',
         name: 'index',
         meta: { title: 'Start' },
-        component: DesktopIndex
+        component: StartPage
     },
     {
         path: '/intro',
@@ -33,20 +34,20 @@ const routes: Array<RouteRecordRaw> = [
         path: '/dashboard',
         name: 'Dashboard',
         meta: { title: 'Dashboard' },
-        component: DesktopDashboard
+        component: DashboardPage
     },
     {
         path: '/discover',
         alias: '/search',
         name: 'Discover',
         meta: { title: 'Discover' },
-        component: DesktopDiscover
+        component: DiscoverPage
     },
     {
         path: '/library',
         name: 'Library',
         meta: { title: 'Library' },
-        component: DesktopLibrary
+        component: InstanceLibraryPage
     },
     {
         path: '/tools',
@@ -58,7 +59,7 @@ const routes: Array<RouteRecordRaw> = [
         path: '/skins',
         name: 'Skins',
         meta: { title: 'Skins' },
-        component: DesktopSkins
+        component: SkinLibraryPage
     },
     {
         path: '/skineditor',
@@ -67,10 +68,17 @@ const routes: Array<RouteRecordRaw> = [
         component: SkinEditor
     },
     {
+        path: '/downloads',
+        alias: '/download',
+        name: 'Downloads',
+        meta: { title: 'Downloads' },
+        component: DownloadsPage
+    },
+    {
         path: '/settings',
         name: 'Settings',
         meta: { title: 'Settings' },
-        component: DesktopSettings
+        component: SettingsPage
     },
     {
         path: '/error',

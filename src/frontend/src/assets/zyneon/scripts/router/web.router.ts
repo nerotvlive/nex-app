@@ -1,12 +1,12 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
-import DesktopDashboard from "../../../../pages/DesktopDashboard.vue";
-import DesktopSettings from "../../../../pages/DesktopSettings.vue";
+import DashboardPage from "../../../../pages/DashboardPage.vue";
+import SettingsPage from "../../../../pages/SettingsPage.vue";
 import Error404 from "../../../../pages/errors/Error404.vue";
-import DesktopIndex from "../../../../pages/DesktopIndex.vue";
+import StartPage from "../../../../pages/StartPage.vue";
 import {ZyneonSettings} from "../settings.ts";
 import InstallSettings from "../../../../components/shared/settings/InstallSettings.vue";
-import DesktopSkins from "../../../../pages/DesktopSkins.vue";
+import SkinLibraryPage from "../../../../pages/SkinLibraryPage.vue";
 
 const routes: Array<RouteRecordRaw> = [
     {
@@ -20,27 +20,27 @@ const routes: Array<RouteRecordRaw> = [
         path: '/',
         name: 'index',
         meta: { title: 'Start' },
-        component: DesktopIndex
+        component: StartPage
     },
     {
         path: '/dashboard',
         alias: '/start',
         name: 'Dashboard',
         meta: { title: 'Dashboard' },
-        component: DesktopDashboard
+        component: DashboardPage
     },
     {
         path: '/skins',
         alias: '/skineditor',
         name: 'Skin Library',
         meta: { title: 'Skin Library' },
-        component: DesktopSkins
+        component: SkinLibraryPage
     },
     {
         path: '/settings',
         name: 'Settings',
         meta: { title: 'Settings' },
-        component: DesktopSettings
+        component: SettingsPage
     },
     {
         path: '/:pathMatch(.*)*',

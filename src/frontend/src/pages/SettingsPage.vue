@@ -5,7 +5,7 @@ import {computed, onMounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
 import ToolsSettings from "../components/shared/settings/ToolsSettings.vue";
-import DesktopIndex from "./DesktopIndex.vue";
+import StartPage from "./StartPage.vue";
 import GeneralSettings from "../components/shared/settings/GeneralSettings.vue";
 import AppearanceSettings from "../components/shared/settings/AppearanceSettings.vue";
 import JavaSettings from "../components/shared/settings/JavaSettings.vue";
@@ -148,7 +148,7 @@ onMounted(()=>{
         <ToolsSettings v-if="isApp"></ToolsSettings>
       </div>
       <div class="setup-settings grow" :class="view === 'setup' ? 'active' : 'hidden'">
-        <DesktopIndex v-if="isApp && view === 'setup'"></DesktopIndex>
+        <StartPage v-if="isApp && view === 'setup'"></StartPage>
       </div>
       <div class="install-settings grow" :class="view === 'install' ? 'active' : 'hidden'">
         <InstallSettings v-if="view === 'install'"></InstallSettings>
