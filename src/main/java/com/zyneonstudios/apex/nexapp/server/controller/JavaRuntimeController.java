@@ -32,7 +32,7 @@ public class JavaRuntimeController {
     /** Persisted executable preferences. */
     private final JsonStorage settings = Main.getNEXApp().getSettings();
     /** Manual installations currently queued, running or failed. Guarded by this controller. */
-    private final Map<Slot, State> operations = new HashMap<>();
+    private final Map<Slot, DownloadManager.Job> operations = new HashMap<>();
 
     /** Manual download status. */
     public enum State {
@@ -61,7 +61,7 @@ public class JavaRuntimeController {
         for (Slot slot : JavaRuntimes.SUPPORTED) {
             Path managed = runtimes.managed(slot);
             result.add(new RuntimeInfo(slot.major(), slot.arch(), slot.x64(), managed == null ? null : managed.toString(),
-                    runtimes.configured(slot), runtimes.custom(slot) != null, runtimes.inUse(slot), operations.getOrDefault(slot, State.IDLE)));
+                    runtimes.configured(slot), runtimes.custom(slot) != null, runtimes.inUse(slot), state(slot)));
         }
         return result;
     }
@@ -72,23 +72,48 @@ public class JavaRuntimeController {
     public synchronized void install(@PathVariable int major, @RequestParam(defaultValue = "false") boolean x64,
                                     @RequestParam(defaultValue = "false") boolean replace) {
         Slot slot = slot(major, x64);
+        if (state(slot) == State.FAILED && DownloadManager.INSTANCE.change(operations.get(slot).saved().id(),
+                DownloadManager.Action.RETRY, null)) return;
         checkIdle(slot);
-        operations.put(slot, State.INSTALLING);
-        var job = DownloadManager.INSTANCE.enqueue("java", major + " (" + slot.arch() + ")");
-        Thread.ofVirtual().name("java-install-" + major).start(() -> {
-            State result = State.IDLE;
+        start(slot, DownloadManager.INSTANCE.enqueue("java", label(slot), replace));
+    }
+
+    /** Reattaches a persisted install to a runtime supported on this machine. */
+    synchronized boolean restore(DownloadManager.Job job) {
+        for (Slot slot : JavaRuntimes.SUPPORTED) {
+            if (label(slot).equals(job.saved().version()) && !operations.containsKey(slot)) {
+                start(slot, job);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Identifies a managed Java version and architecture. */
+    private static String label(Slot slot) { return slot.major() + " (" + slot.arch() + ")"; }
+
+    /** Returns the same failure state displayed on the download card. */
+    private State state(Slot slot) {
+        var job = operations.get(slot);
+        if (job == null) return State.IDLE;
+        return job.failed() ? State.FAILED : State.INSTALLING;
+    }
+
+    /** Starts the worker for both new and restored requests. */
+    private void start(Slot slot, DownloadManager.Job job) {
+        operations.put(slot, job);
+        Thread.ofVirtual().name("java-install-" + slot.major()).start(() -> {
             try {
-                job.execute(() -> runtimes.download(slot, replace, new InstallListener() {
+                job.execute(() -> runtimes.download(slot, job.saved().replace(), new InstallListener() {
                     /** Reports the expected archive size to the download card. */
                     @Override
                     public void onProgress(long done, long total) { job.progress(done, total); }
                 }));
             } catch (DownloadManager.Cancelled ignored) {
             } catch (Exception e) {
-                result = State.FAILED;
-                LOGGER.warn("Could not install Java " + major + ": " + e.getMessage());
+                LOGGER.warn("Could not install Java " + slot.major() + ": " + e.getMessage());
             } finally {
-                synchronized (this) { operations.put(slot, result); }
+                synchronized (this) { operations.remove(slot, job); }
             }
         });
     }
@@ -98,6 +123,11 @@ public class JavaRuntimeController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public synchronized void remove(@PathVariable int major, @RequestParam(defaultValue = "false") boolean x64) throws IOException {
         Slot slot = slot(major, x64);
+        synchronized (DownloadManager.INSTANCE) {
+            var job = operations.get(slot);
+            if (job != null && job.failed() && DownloadManager.INSTANCE.change(job.saved().id(), DownloadManager.Action.CANCEL, null))
+                operations.remove(slot, job);
+        }
         checkIdle(slot);
         runtimes.remove(slot);
         operations.remove(slot);
@@ -160,6 +190,6 @@ public class JavaRuntimeController {
     /** Prevents competing manual changes to a queued or running installation. */
     private void checkIdle(Slot slot) {
         if (runtimes.inUse(slot)) throw new ResponseStatusException(HttpStatus.CONFLICT, "Java runtime in use");
-        if (operations.get(slot) == State.INSTALLING) throw new ResponseStatusException(HttpStatus.CONFLICT, "Installation pending");
+        if (operations.containsKey(slot)) throw new ResponseStatusException(HttpStatus.CONFLICT, "Installation pending");
     }
 }

@@ -40,7 +40,7 @@ async function refresh() {
     if (request !== revision) return;
     runtimes.value = rows;
     unavailable.value = false;
-    if (rows.some(row => row.inUse || row.state === "INSTALLING")) timer = setTimeout(refresh, 1000);
+    if (rows.some(row => row.inUse || row.state !== "IDLE")) timer = setTimeout(refresh, 1000);
   } catch {
     if (request === revision) unavailable.value = true;
   }

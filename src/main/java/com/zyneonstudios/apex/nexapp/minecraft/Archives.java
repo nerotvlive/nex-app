@@ -38,17 +38,18 @@ final class Archives {
     /**
      * Extracts an archive, the format is taken from the file name.
      *
-     * @param archive the {@code .zip}, {@code .tar.gz} or {@code .tgz} file
+     * @param archive verified archive on disk
+     * @param name original archive name including its format extension
      * @param target  the directory to extract into
      * @throws IOException if the archive is broken, unsupported or unsafe
      */
-    static void extract(Path archive, Path target) throws IOException {
-        String name = archive.getFileName().toString().toLowerCase(Locale.ROOT);
+    static void extract(Path archive, String name, Path target) throws IOException {
+        name = name.toLowerCase(Locale.ROOT);
         Files.createDirectories(target);
         Path root = target.toAbsolutePath().normalize();
         if (name.endsWith(".zip")) extractZip(archive, root);
         else if (name.endsWith(".tar.gz") || name.endsWith(".tgz")) extractTarGz(archive, root);
-        else throw new IOException("Unsupported archive " + archive.getFileName());
+        else throw new IOException("Unsupported archive " + name);
     }
 
     /**

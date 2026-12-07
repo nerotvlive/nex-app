@@ -133,6 +133,10 @@ const showSettings = ref(false);
         <span v-if="dragging">{{ t('pages.downloads.actions.end') }}</span>
       </div>
     </section>
+    <section v-if="state?.failed?.length" class="queue">
+      <h2 class="font-bold">{{ t('pages.downloads.failed') }} · {{ n(state.failed.length) }}</h2>
+      <DownloadCard v-for="job in state.failed" :key="job.id" :job="job" failed @retry="control(job.id, 'RETRY')" @cancel="control(job.id, 'CANCEL')"/>
+    </section>
     <section v-if="completed.length" class="queue">
       <h2 class="font-bold">{{ t('pages.downloads.completed') }} · {{ n(completed.length) }}</h2>
       <DownloadCard v-for="job in completed" :key="job.id" :job="job" finished @dismiss="control(job.id, 'DISMISS')"/>

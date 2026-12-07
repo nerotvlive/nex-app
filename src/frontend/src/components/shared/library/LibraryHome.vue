@@ -1,6 +1,6 @@
 <script setup lang="ts">
-
 import Card from "../desktopelements/Card.vue";
+
 </script>
 
 <template>

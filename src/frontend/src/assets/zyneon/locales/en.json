@@ -93,6 +93,7 @@
         "diskPeak": "Peak disk writes",
         "chart": "Network and disk activity over the last 60 seconds of downloading"
       },
+      "failed": "Failed downloads",
       "queue": "Queue",
       "completed": "Completed downloads",
       "empty": "No downloads pending",
@@ -109,12 +110,16 @@
         "update": "NEX App update {version}"
       },
       "states": {
+        "failed": "Download failed",
+        "httpError": "Download failed (HTTP {code})",
+        "retrying": "Retrying in {seconds} s",
         "completed": "Completed",
         "active": "In progress",
         "paused": "Paused",
         "waiting": "Queued"
       },
       "actions": {
+        "retry": "Retry",
         "dismiss": "Dismiss from history",
         "promote": "Download now",
         "up": "Move up",
@@ -161,6 +166,25 @@
         "accounts": "Accounts",
         "login": "Not logged in",
         "loginRequired": "You need to sign in with a Microsoft account that owns Minecraft: Java Edition to use this feature."
+      },
+      "instance": {
+        "creator": {
+          "create": "Create",
+          "import": "Import",
+          "name": "Instance name",
+          "version": "Instance version",
+          "defaultName": "My new instance",
+          "versions": {
+            "all": "All",
+            "stable": "Stable",
+            "experimental": "Experimental"
+          }
+        },
+        "noInstance": {
+          "title": "You have not selected an instance!",
+          "description": "Create, download, import or select the instance you wish to play.",
+          "list": "View instances"
+        }
       }
     },
     "skins": {

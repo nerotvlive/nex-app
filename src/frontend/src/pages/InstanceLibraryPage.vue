@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, onMounted, ref, watch} from "vue";
+import {computed, nextTick, onMounted, ref, watch} from "vue";
 import {useAuthenticationStatus, WindowControls, ZyneonSettings} from "../assets/zyneon/scripts";
 import {useI18n} from "vue-i18n";
 const { t } = useI18n();
@@ -10,6 +10,7 @@ import SkinFace from "../components/shared/desktopelements/SkinFace.vue";
 import LibraryHome from "../components/shared/library/LibraryHome.vue";
 import LibraryOverview from "../components/shared/library/LibraryOverview.vue";
 import LibraryInstanceView from "../components/shared/library/LibraryInstanceView.vue";
+import LibraryInstanceCreator from "../components/shared/library/LibraryInstanceCreator.vue";
 
 const authStatus = useAuthenticationStatus();
 const loggedIn = computed(() => authStatus.value.authenticated);
@@ -32,6 +33,15 @@ const instance = ref(new URLSearchParams(location.search).get("instance") || loc
 localStorage.setItem(instanceKEY, instance.value);
 //const setInstance = (id: string) => localStorage.setItem(instanceKEY, (instance.value = id));
 
+const showInstanceCreator = async () => {
+  if (instanceCreator.value) {
+    instanceCreator.value = false
+    await nextTick()
+  }
+  instanceCreator.value = true
+}
+
+setView('instance');
 onMounted(()=>{
   ZyneonSettings.setMenuExpanded(localStorage.getItem("nexapp.neo.settings.view.menu") === "true");
   const header = document.querySelector('.library-menu');
@@ -62,7 +72,7 @@ onMounted(()=>{
       </template>
       <template #center>
         <div class="flex pt-2" @mousedown.stop>
-          <button @click="instanceCreator = true" class="zyn-btn darker compact flex-1" :class="instanceCreator ? 'active-darker' : ' '">
+          <button @click="showInstanceCreator()" class="zyn-btn darker compact flex-1">
             <i class="bi bi-plus-lg"></i>
             <span class="grow">{{ t("pages.library.menu.add") }}</span>
           </button>
@@ -89,12 +99,12 @@ onMounted(()=>{
       </template>
     </DesktopSideMenu>
     <div class="library-content w-full overflow-hidden overflow-y-auto">
-      <ModalDialog v-if="instanceCreator" floating at-pointer @close="instanceCreator = false" :title="t('pages.library.menu.add')">
-
+      <ModalDialog v-if="instanceCreator" @close="instanceCreator = false" :title="t('pages.library.menu.add')" width="fit-content" :draggable="false">
+        <LibraryInstanceCreator/>
       </ModalDialog>
       <LibraryHome v-if="view === 'home'"/>
       <LibraryOverview v-if="view === 'overview'"/>
-      <LibraryInstanceView v-if="view === 'instance'" :instance="instance"/>
+      <LibraryInstanceView v-if="view === 'instance'" :instance="instance" @newInstance="showInstanceCreator()" @seeInstances="view = 'overview'"/>
     </div>
   </div>
   <ModalDialog :draggable="false" @close="showAccountCard = !loggedIn" v-if="showAccountCard" close-on-backdrop :title="t('pages.library.menu.accounts')" :closable="loggedIn">

@@ -11,17 +11,26 @@ const props = defineProps<{
   active?: boolean;
   /** Whether this group has finished successfully. */
   finished?: boolean;
+  /** Whether the group is waiting for manual retry after an error. */
+  failed?: boolean;
   /** Whether the group can move up within the waiting list. */
   canMoveUp?: boolean;
   /** Whether the group can move down within the waiting list. */
   canMoveDown?: boolean;
 }>();
-const emit = defineEmits<{pause: []; cancel: []; dismiss: []; promote: []; up: []; down: []}>();
+const emit = defineEmits<{pause: []; cancel: []; dismiss: []; retry: []; promote: []; up: []; down: []}>();
 const {t, n} = useI18n();
 const status = computed(() => {
+  if (props.failed) return "failed";
   if (props.finished) return "completed";
   if (props.job.paused) return "paused";
   return props.active ? "active" : "waiting";
+});
+const statusLabel = computed(() => {
+  if (props.failed && props.job.httpStatus) return t("pages.downloads.states.httpError", {code: props.job.httpStatus});
+  if (status.value === "active" && props.job.retryInSeconds)
+    return t("pages.downloads.states.retrying", {seconds: n(props.job.retryInSeconds)});
+  return t("pages.downloads.states." + status.value);
 });
 const progress = computed(() => downloadProgress(props.job));
 
@@ -52,11 +61,11 @@ const sizeLabel = computed(() => {
 <template>
   <Card class="download-card">
     <div class="card-content">
-      <i v-if="!active && !finished" aria-hidden="true" class="bi bi-grip-vertical grip"/>
+      <i v-if="!active && !finished && !failed" aria-hidden="true" class="bi bi-grip-vertical grip"/>
       <i class="kind-icon zyn-bg-accent-trans zyn-br-md" :class="{'bi bi-box': job.kind === 'minecraft', 'bi bi-cup-hot': job.kind === 'java', 'bi bi-arrow-down-circle': job.kind === 'update'}"/>
       <div class="details">
         <strong>{{ t('pages.downloads.kinds.' + job.kind, {version: job.version}) }}</strong>
-        <small>{{ t('pages.downloads.states.' + status) }} · {{ sizeLabel }}</small>
+        <small :class="{'zyn-text-danger-alt': failed}">{{ statusLabel }} · {{ sizeLabel }}</small>
         <small v-if="active && job.kind === 'update'">{{ t('overlay.updater.hint') }}</small>
         <progress v-if="!finished && progress !== undefined" class="zyn-progress" :value="progress" :aria-label="t('pages.downloads.progress')"/>
         <small v-if="!finished && progress !== undefined">{{ n(Math.round(progress * 100)) }} %</small>
@@ -65,10 +74,13 @@ const sizeLabel = computed(() => {
         <button class="zyn-btn compact" :aria-label="t('pages.downloads.actions.dismiss')" :title="t('pages.downloads.actions.dismiss')" @click="emit('dismiss')"><i class="bi bi-x-lg"/></button>
       </div>
       <div v-else class="actions">
-        <button v-if="!active" class="zyn-btn compact" :title="t('pages.downloads.actions.promote')" :aria-label="t('pages.downloads.actions.promote')" @click="emit('promote')"><i class="bi bi-chevron-bar-up"/></button>
+        <button v-if="!active && !failed" class="zyn-btn compact" :title="t('pages.downloads.actions.promote')" :aria-label="t('pages.downloads.actions.promote')" @click="emit('promote')"><i class="bi bi-chevron-bar-up"/></button>
         <button v-if="canMoveUp" class="zyn-btn compact" :aria-label="t('pages.downloads.actions.up')" :title="t('pages.downloads.actions.up')" @click="emit('up')"><i class="bi bi-chevron-up"/></button>
         <button v-if="canMoveDown" class="zyn-btn compact" :aria-label="t('pages.downloads.actions.down')" :title="t('pages.downloads.actions.down')" @click="emit('down')"><i class="bi bi-chevron-down"/></button>
-        <button class="zyn-btn compact" :aria-label="t(job.paused ? 'pages.downloads.actions.resume' : 'pages.downloads.actions.pause')" :title="t(job.paused ? 'pages.downloads.actions.resume' : 'pages.downloads.actions.pause')" @click="emit('pause')">
+        <button v-if="failed" class="zyn-btn compact" @click="emit('retry')">
+          <i class="bi bi-arrow-clockwise"/> {{ t('pages.downloads.actions.retry') }}
+        </button>
+        <button v-else class="zyn-btn compact" :aria-label="t(job.paused ? 'pages.downloads.actions.resume' : 'pages.downloads.actions.pause')" :title="t(job.paused ? 'pages.downloads.actions.resume' : 'pages.downloads.actions.pause')" @click="emit('pause')">
           <i :class="job.paused ? 'bi bi-play-fill' : 'bi bi-pause-fill'"/>
         </button>
         <button class="zyn-btn compact" :aria-label="t('pages.downloads.actions.cancel')" :title="t('pages.downloads.actions.cancel')" @click="emit('cancel')"><i class="bi bi-x-lg"/></button>

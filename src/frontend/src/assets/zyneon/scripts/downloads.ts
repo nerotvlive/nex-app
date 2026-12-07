@@ -10,6 +10,8 @@ export interface DownloadEntry {
     kind: "minecraft" | "update" | "java";
     version: string;
     paused: boolean;
+    httpStatus?: number | null;
+    retryInSeconds?: number;
     received: number;
     downloaded: number;
     size: number;
@@ -38,6 +40,7 @@ export interface RateSample {
 interface Snapshot {
     jobs: DownloadEntry[];
     completed: DownloadEntry[];
+    failed: DownloadEntry[];
     samples: RateSample[];
     current: RateSample;
     peak: number;
@@ -100,7 +103,7 @@ async function post(path: string, body: unknown) {
 }
 
 /** Applies a queue operation to a stable card ID. MOVE uses a destination card or the end of the queue. */
-export function controlDownload(id: string, action: "PAUSE" | "RESUME" | "CANCEL" | "PROMOTE" | "MOVE" | "DISMISS", before?: string) {
+export function controlDownload(id: string, action: "PAUSE" | "RESUME" | "CANCEL" | "PROMOTE" | "MOVE" | "DISMISS" | "RETRY", before?: string) {
     return post(id + "/control", {action, before});
 }
 
