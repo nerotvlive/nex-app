@@ -15,7 +15,8 @@ Once `pnpm --version` works in your terminal, run the following command from the
 ```
 
 In Windows PowerShell, use `.\gradlew.bat dev`. This starts the desktop app and the Vite development server.
-With the app open, edits to Vue components appear as you save them.
+With the app open, edits to Vue components appear as you save them. Launching the desktop app with
+`--dev` enables browser shortcuts such as F5 to reload and Ctrl/Cmd + Plus or Minus to zoom.
 
 You can work on the interface or skin editor without service credentials. To try Microsoft sign-in, set
 `nexapp.microsoft.clientid` in your user-level `~/.gradle/gradle.properties`. CurseForge search uses

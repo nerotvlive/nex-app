@@ -76,6 +76,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#downloadKeys()" tabindex="0">downloadKeys()</a></li>
 <li><a href="#updateAvailable()" tabindex="0">updateAvailable()</a></li>
 <li><a href="#update()" tabindex="0">update()</a></li>
+<li><a href="#restore(com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Job)" tabindex="0">restore(DownloadManager.Job)</a></li>
 <li><a href="#getInstallation()" tabindex="0">getInstallation()</a></li>
 <li><a href="#getExecutablePath()" tabindex="0">getExecutablePath()</a></li>
 <li><a href="#getUpdateChannel()" tabindex="0">getUpdateChannel()</a></li>
@@ -215,14 +216,19 @@ the update state never blocks the caller on the network.</div>
 <div class="block">Loads the update metadata in the background, unless it was loaded within the last <a href="#CACHE_TIME"><code>CACHE_TIME</code></a>
 milliseconds.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#update()" class="member-name-link">update</a>()</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#restore(com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Job)" class="member-name-link">restore</a><wbr>(<a href="../downloads/DownloadManager.Job.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job</a>&nbsp;job)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Resumes only a newer native Windows build, resolving the installer from official metadata again.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#update()" class="member-name-link">update</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Installs the latest update.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#updateAvailable()" class="member-name-link">updateAvailable</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#updateAvailable()" class="member-name-link">updateAvailable</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -364,6 +370,15 @@ Windows and macOS.</div>
 quits. The installer installs into the folder of the current installation and starts NEX App again when it is
 done. On every other installation the download is opened in the browser. Does nothing if no update is
 available. Blocks while downloading, so call it from a background thread.</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="restore(com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Job)">
+<h3>restore</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">restore</span><wbr><span class="parameters">(<a href="../downloads/DownloadManager.Job.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job</a>&nbsp;job)</span></div>
+<div class="block">Resumes only a newer native Windows build, resolving the installer from official metadata again.</div>
 </div>
 </section>
 </li>

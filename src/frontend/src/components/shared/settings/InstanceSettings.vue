@@ -69,7 +69,7 @@ const {t} = useI18n();
               <span class="opacity-50">{{ t('pages.settings.instance.window.width.description') }}</span>
             </p>
             <div class="flex items-center justify-center">
-              <input class="zyn-btn compact shadowless w-18" placeholder="854" type="number" min="0" step="1"/>
+              <input class="zyn-input compact shadowless w-18" placeholder="854" type="number" min="0" step="1"/>
             </div>
           </div>
           <div class="flex flex-col lg:justify-between lg:flex-row py-2">
@@ -78,7 +78,7 @@ const {t} = useI18n();
               <span class="opacity-50">{{ t('pages.settings.instance.window.height.description') }}</span>
             </p>
             <div class="flex items-center justify-center">
-              <input class="zyn-btn compact shadowless w-18" placeholder="480" type="number" min="0" step="1"/>
+              <input class="zyn-input compact shadowless w-18" placeholder="480" type="number" min="0" step="1"/>
             </div>
           </div>
         </div>
