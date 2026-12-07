@@ -97,7 +97,7 @@ export const BUILT_IN_THEMES: readonly Theme[] = Object.freeze([
     theme("legacy", {accent: "#8400FF", background: "#18181B", foreground: "#E4E4E7", glow: "#18181B", glowStrength: 1, classicMenu: true, rounding: 0.8}),
     theme("monochrome", {accent: "#383838", background: "#000000", foreground: "#FFFFFF", glow: "#000000", glowStrength: 1}),
     theme("amethyst", {background: "#1a1625"}),
-    theme("teal", {accent: "#007194", background: "#101820", foreground: "#FFF7ED", glowStrength: 0.15}),
+    theme("teal", {accent: "#007194", background: "#0f292f", foreground: "#FFF7ED", glowStrength: 0.15}),
     theme("ocean", {accent: "#117CFF", background: "#001B35", foreground: "#FFFFFF", glowStrength: 0.4}),
     theme("mint", {accent: "#3FAD76", background: "#002324", foreground: "#ECFDF5", glowStrength: 0.2}),
     theme("anvil", {accent: "#EB622B", background: "#0B0B0D", foreground: "#FFF7ED", glow: "#000000", glowStrength: 0.6, rounding: 0}),
