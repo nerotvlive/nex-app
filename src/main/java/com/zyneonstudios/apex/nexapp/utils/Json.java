@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * Central access to the Jackson {@link ObjectMapper} used by the whole application.
  * <p>
- * The same mapper instance is shared by the REST controllers, the storages, the webview bridges and the
+ * The same mapper instance is shared by the IPC commands, the storages, the webview bridges and the
  * integrations, so every part of NEX App serializes JSON the same way.
  */
 public final class Json {

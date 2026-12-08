@@ -25,8 +25,8 @@ and signing files out of the repository.
 
 ## Find your way around
 
-The desktop window displays a Vue interface. Java runs a local Spring Boot server for tasks such as signing in
-and starting Minecraft. The same Vue code also powers the standalone website, where the skin library uses
+The desktop window displays a Vue interface. It calls Java for tasks such as signing in and starting Minecraft
+through an IPC bridge of the native webview, without a web server in between. The same Vue code also powers the standalone website, where the skin library uses
 browser storage. In the desktop app, skins are saved as files.
 
 | If you're working on… | Start here |
@@ -36,7 +36,7 @@ browser storage. In the desktop app, skins are saved as files.
 | The skin editor | [Editor controls](src/frontend/src/components/skineditor) and [drawing, layers and file formats](src/frontend/src/assets/zyneon/scripts/skineditor) |
 | Installing or launching Minecraft | [MinecraftLauncher](src/main/java/com/zyneonstudios/apex/nexapp/minecraft/MinecraftLauncher.java) |
 | Content indexes, mods and packs | Use [MemoryZyndex](src/main/java/com/zyneonstudios/apex/nexapp/integrations/zyndex/local/MemoryZyndex.java) for a temporary index. [LocalZyndex](src/main/java/com/zyneonstudios/apex/nexapp/integrations/zyndex/local/LocalZyndex.java) saves edits to a JSON file. |
-| Accounts, desktop windows or the local API | [Sign-in and accounts](src/main/java/com/zyneonstudios/apex/nexapp/auth), [window integration](src/main/java/com/zyneonstudios/apex/nexapp/window) and [API controllers](src/main/java/com/zyneonstudios/apex/nexapp/server/controller) |
+| Accounts, desktop windows or the local API | [Sign-in and accounts](src/main/java/com/zyneonstudios/apex/nexapp/auth), [window integration](src/main/java/com/zyneonstudios/apex/nexapp/window) and [IPC commands](src/main/java/com/zyneonstudios/apex/nexapp/ipc/commands) |
 
 The Minecraft library keeps versions, assets, libraries and Java runtimes under `minecraft/` in the app data directory.
 Pass the instance's game directory to the launcher so worlds, mods and settings stay together across all supported versions.
@@ -54,10 +54,11 @@ keeps controls consistent across themes. Put new labels in all three locale file
 rounding. Scale, transparency, shadows, animations and the native window frame are personal choices.
 
 If a button needs a Minecraft account or access to local files, use `hasBackend()` to check whether the page
-is running inside the app. For local API calls, `apiFetch()` supplies the secret that identifies the current
-app session. The Java server only accepts requests from this computer and checks where they came from. When
-adding an endpoint that changes data, use POST. For file exports, use the existing save dialog so the user
-chooses where the file goes. [Frontend API helpers](src/frontend/src/assets/zyneon/scripts/api.ts) · [Local API filters](src/main/java/com/zyneonstudios/apex/nexapp/server/config)
+is running inside the app. Call the backend with `ipcInvoke(command, payload)`; it only works in the app's own
+windows, so no website or other program can reach the commands. New commands are registered in Java with
+`IpcRouter.register()`; a failed command rejects with an `IpcError` that carries an HTTP-like status. For file
+exports, use the existing save dialog so the user chooses where the file goes.
+[Frontend IPC helper](src/frontend/src/assets/zyneon/scripts/api.ts) · [IPC router](src/main/java/com/zyneonstudios/apex/nexapp/ipc/IpcRouter.java)
 
 We write code and documentation in English. In Java, use Javadoc, the project logger and Jackson 3 for JSON.
 Native platform code uses Java's Foreign Function & Memory API. In TypeScript, document exports in
@@ -76,7 +77,7 @@ the problem. For a game launch issue, include the Minecraft version and loader a
 
 ## Building packages
 
-Use `./gradlew bootJar` for a runnable JAR or `./gradlew buildDistribution` for native packages on your
+Use `./gradlew fatJar` for a runnable JAR or `./gradlew buildDistribution` for native packages on your
 operating system. Windows installers require WiX. On Linux, Gradle builds the formats for which tools such as
 `rpmbuild`, `appimagetool` or `flatpak-builder` are installed. The [release workflow](.github/workflows/release.yml)
 shows how the project builds packages for each platform.

@@ -1,5 +1,5 @@
 import {getLogger} from "../logger.ts";
-import {apiFetch, hasBackend} from "../api.ts";
+import {hasBackend, ipcInvoke} from "../api.ts";
 /** Image URLs of an instance. */
 export interface InstanceResource {
     background?: string;
@@ -58,9 +58,7 @@ export interface InstanceWrapper {
 export async function fetchInstances(): Promise<InstanceWrapper[]> {
     if (!hasBackend()) return [];
     try {
-        const response = await apiFetch('/api/zyndex/main/instances');
-        if (!response.ok) throw new Error('Loading failed');
-        return await response.json();
+        return await ipcInvoke<InstanceWrapper[]>('zyndex.instances', {id: 'main'});
     } catch (error) {
         getLogger('Instances').warn('Could not load instances:', error);
         return [];

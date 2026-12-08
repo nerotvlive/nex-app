@@ -114,7 +114,7 @@ You need a Java 25 JDK; Gradle downloads Node.js and pnpm itself.
 
 ```bash
 ./gradlew dev                 # runs the app in development mode with the Vite dev server
-./gradlew bootJar             # builds the jar
+./gradlew fatJar              # builds the jar
 ./gradlew buildDistribution   # builds the native packages for your system
 ```
 

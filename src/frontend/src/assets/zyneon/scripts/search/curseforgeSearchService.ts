@@ -1,6 +1,6 @@
 import type { SearchService } from "./searchService";
 import type { SearchResultItem, GameVersion, LoaderTag, CategoryTag } from "./searchResult";
-import {apiFetch} from "../api.ts";
+import {ipcInvoke} from "../api.ts";
 
 interface CurseforgeAuthor {
     id: number;
@@ -64,14 +64,14 @@ export class CurseForgeSearchService implements SearchService {
 
     async loadFilterOptions(): Promise<void> {
         try {
-            const [loaderRes, versionRes, categoryRes] = await Promise.all([
+            const [loaderRes, versionRes, categories] = await Promise.all([
                 fetch('https://api.modrinth.com/v2/tag/loader'),
                 fetch('https://api.modrinth.com/v2/tag/game_version'),
-                apiFetch('/api/curseforge/categories'),
+                ipcInvoke<CategoryTag[]>('curseforge.categories'),
             ]);
 
             this.loaders = await loaderRes.json();
-            this.categories = await categoryRes.json();
+            this.categories = categories;
             const versions: GameVersion[] = await versionRes.json();
             this.gameVersions = versions.sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
         } catch (err: any) {
@@ -149,13 +149,7 @@ export class CurseForgeSearchService implements SearchService {
                 facets: JSON.stringify(facets)
             });
 
-            const response = await apiFetch(`/api/curseforge/search?${params}`);
-
-            if (!response.ok) {
-                throw new Error(`Curseforge API error: ${response.statusText}`);
-            }
-
-            const data: CurseforgeSearchResponse = await response.json();
+            const data = await ipcInvoke<CurseforgeSearchResponse>('curseforge.search', Object.fromEntries(params));
             const mappedResults = (data.data || []).map(mod => this.mapCurseforgeToSearchResult(mod));
 
             this.results.push(...mappedResults);

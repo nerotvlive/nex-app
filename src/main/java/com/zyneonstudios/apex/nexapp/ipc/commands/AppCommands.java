@@ -1,0 +1,54 @@
+package com.zyneonstudios.apex.nexapp.ipc.commands;
+
+import com.zyneonstudios.apex.nexapp.Main;
+import com.zyneonstudios.apex.nexapp.app.NEXApp;
+import com.zyneonstudios.apex.nexapp.ipc.IpcRouter;
+
+import java.util.Map;
+
+/**
+ * The command {@code app.status}: version, system and development mode of the app.
+ */
+public final class AppCommands {
+
+    /** Not instantiable. */
+    private AppCommands() {
+    }
+
+    /**
+     * Registers the commands.
+     *
+     * @param router the router
+     */
+    static void register(IpcRouter router) {
+        router.register("app.status", _ -> status());
+    }
+
+    /**
+     * @return the status of the app, the same structure the former {@code GET /api/status} returned
+     */
+    public static Map<String, Object> status() {
+        NEXApp app = Main.getNEXApp();
+        Map<String, Object> os = Map.of(
+                "name", System.getProperty("os.name"),
+                "version", System.getProperty("os.version"),
+                "arch", System.getProperty("os.arch")
+        );
+        Map<String, Object> version = Map.of(
+                "number", app.getVersion(),
+                "build", app.getVersionBuild(),
+                "latest", app.getVersionLatest(),
+                "name", app.getVersionName(),
+                "type", app.getVersionType(),
+                "update", app.isUpdateAvailable()
+        );
+        return Map.of(
+                "service", "NEX App API by Zyneon Apex, a Zyneon Studios Division",
+                "status", "online",
+                "dev", Main.isDev(),
+                "system", Map.of("os", os),
+                "version", version,
+                "scheme", "2026.12"
+        );
+    }
+}

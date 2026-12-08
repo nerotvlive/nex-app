@@ -3,7 +3,7 @@ import { getApplicationStatus } from "../status.ts";
 import { ZyneonSettings } from "../../settings.ts";
 import {i18n} from "../../lang";
 import {getLogger} from "../../logger.ts";
-import {apiFetch, hasBackend} from "../../api.ts";
+import {hasBackend, ipcInvoke} from "../../api.ts";
 
 const t = i18n.global.t;
 
@@ -189,9 +189,7 @@ async function fetchNotificationData(fromServer: boolean): Promise<NotificationD
     let notificationData_: NotificationData = dummyNotificationData;
     if (!hasBackend()) return notificationData_;
     try {
-        const response = await (fromServer ? apiFetch("/api/notifications/fetch", {method: "POST"}) : apiFetch("/api/notifications"));
-        if (!response.ok) throw new Error("Could not establish connection to the metadata server");
-        notificationData_ = await response.json();
+        notificationData_ = await ipcInvoke<NotificationData>(fromServer ? "notifications.fetch" : "notifications.get");
     } catch (error) {
         getLogger('Notifications').warn("Could not load notification data:", error);
     }

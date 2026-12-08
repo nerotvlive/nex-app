@@ -7,9 +7,6 @@ import java.util.UUID
 plugins {
     java
     id("com.github.node-gradle.node") version "7.1.0"
-    id("org.springframework.boot") version "4.1.1"
-    id("org.springframework.boot.aot") version "4.1.1"
-    id("io.spring.dependency-management") version "1.1.7"
 }
 
 group = "com.zyneonstudios.apex"
@@ -42,7 +39,7 @@ val buildNumber: String = providers.gradleProperty("nexapp.build").orNull?.takeI
 val appName = "NEX App"
 val appId = "com.zyneonstudios.apex.NEXApp"
 val appPackage = "nex-app"
-val appDescription = "Minecraft launcher by Zyneon Apex"
+val appDescription = "NEX App by Zyneon Apex"
 val appMainClass = "com.zyneonstudios.apex.nexapp.Main"
 val appVersion = project.version.toString()
 
@@ -105,10 +102,11 @@ repositories {
 }
 
 dependencies {
-    implementation("org.springframework.boot:spring-boot-starter-web")
-    implementation("com.zyneonstudios.apex:jauri-webview:0.34")
+    implementation("tools.jackson.core:jackson-databind:3.1.5")
+    implementation("com.zyneonstudios.apex:jauri-webview:0.36")
 
-    testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation(platform("org.junit:junit-bom:6.1.3"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
     jsign("net.jsign:jsign:7.5")
@@ -138,14 +136,50 @@ val legacyAgentJar = tasks.register<Jar>("legacyAgentJar") {
     manifest.attributes("Premain-Class" to "com.zyneonstudios.apex.nexapp.legacy.LegacyPatchAgent")
 }
 
+// The thin jar for the native packages: the dependencies sit next to it in lib/ (see prepareJpackageInput). It isn't
+// runnable on its own, so it stays out of build/libs, where only the runnable fatJar lies.
 tasks.jar {
-    enabled = false
+    archiveFileName.set("nexapp.jar")
+    destinationDirectory.set(layout.buildDirectory.dir("thin"))
+    val runtimeClasspath = configurations.runtimeClasspath
+    inputs.files(runtimeClasspath)
+    manifest {
+        attributes(
+            "Main-Class" to appMainClass,
+            "Enable-Native-Access" to "ALL-UNNAMED",
+            "Implementation-Version" to appVersion
+        )
+    }
+    doFirst {
+        manifest.attributes("Class-Path" to runtimeClasspath.get().joinToString(" ") { "lib/" + it.name })
+    }
 }
 
-tasks.bootJar {
-    manifest {
-        attributes("Enable-Native-Access" to "ALL-UNNAMED")
+// The platform independent jar of the release, started with java -jar: app and dependencies in one file
+val fatJar = tasks.register<Jar>("fatJar") {
+    description = "Builds the runnable jar with all dependencies"
+    group = "build"
+    archiveFileName.set("nex-app-$appVersion.jar")
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from(sourceSets.main.map { it.output })
+    val runtimeClasspath = configurations.runtimeClasspath
+    dependsOn(runtimeClasspath)
+    from(runtimeClasspath.map { files -> files.map { if (it.isDirectory) it else zipTree(it) } }) {
+        exclude("module-info.class", "META-INF/versions/*/module-info.class", "META-INF/*.SF", "META-INF/*.DSA",
+            "META-INF/*.RSA", "META-INF/*.EC", "META-INF/MANIFEST.MF", "META-INF/INDEX.LIST")
     }
+    manifest {
+        attributes(
+            "Main-Class" to appMainClass,
+            "Enable-Native-Access" to "ALL-UNNAMED",
+            "Multi-Release" to "true",
+            "Implementation-Version" to appVersion
+        )
+    }
+}
+
+tasks.assemble {
+    dependsOn(fatJar)
 }
 
 tasks.processResources {
@@ -168,9 +202,12 @@ tasks.processResources {
     }
 }
 
-tasks.bootRun {
-    args("-v")
-    args("-d")
+val runApp = tasks.register<JavaExec>("runApp") {
+    group = "application"
+    description = "Starts the application with the vite dev server as frontend and in development mode"
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set(appMainClass)
+    args("-v", "-d")
     jvmArgs("--enable-native-access=ALL-UNNAMED")
     if (isMacOS) {
         jvmArgs("-XstartOnFirstThread")
@@ -181,7 +218,7 @@ tasks.register("dev") {
     group = "application"
     description = "Starts the application in development mode and the vite server in the background"
     dependsOn(installFrontend)
-    finalizedBy("bootRun")
+    finalizedBy(runApp)
     doLast {
         val pnpmCmd = if (isWindows) "pnpm.cmd" else "pnpm"
         val process = ProcessBuilder(pnpmCmd, "run", "dev")
@@ -250,33 +287,28 @@ fun commandAvailable(command: String): Boolean = providers.gradleProperty("nexap
 fun commandPath(command: String): String = providers.gradleProperty("nexapp.tool.$command").orElse(command).get()
 
 val jpackagePath = jdkTool("jpackage")
-val javaPath = jdkTool("java")
 val jpackageInput = layout.buildDirectory.dir("jpackage-input")
 val windowsDir = layout.buildDirectory.dir("windows")
 val macosDir = layout.buildDirectory.dir("macos")
 val linuxDir = layout.buildDirectory.dir("linux")
+// Desktop limits: the game runs in its own process, the launcher itself needs little heap. The periodic GC returns
+// unused heap to the system while the app idles in the background.
 val commonJavaOptions = listOf(
     "--java-options", "--enable-native-access=ALL-UNNAMED",
-    "--java-options", "-Dspring.aot.enabled=true"
+    "--java-options", "-Xms32m",
+    "--java-options", "-Xmx128m",
+    "--java-options", "-Xss256k",
+    "--java-options", "-XX:+UseG1GC",
+    "--java-options", "-XX:G1PeriodicGCInterval=5000"
 )
 val jlinkOptions = listOf("--jlink-options", "--strip-debug --no-man-pages --no-header-files --generate-cds-archive")
 
-val prepareJpackageInput = tasks.register<Exec>("prepareJpackageInput") {
-    description = "Extracts the boot jar into a plain jar and a lib folder, which starts faster than the nested boot jar"
+val prepareJpackageInput = tasks.register<Sync>("prepareJpackageInput") {
+    description = "Puts the thin app jar and its dependencies (lib/) together as input of jpackage"
     group = "distribution"
-    dependsOn(tasks.bootJar)
-    val bootJarFile = tasks.bootJar.flatMap { it.archiveFile }
-    inputs.file(bootJarFile)
-    outputs.dir(jpackageInput)
-    doFirst { jpackageInput.get().asFile.deleteRecursively() }
-    executable = javaPath.get()
-    argumentProviders.add(CommandLineArgumentProvider {
-        listOf(
-            "-Djarmode=tools", "-jar", bootJarFile.get().asFile.absolutePath,
-            "extract", "--destination", jpackageInput.get().asFile.absolutePath,
-            "--application-filename", "nexapp.jar", "--force"
-        )
-    })
+    from(tasks.jar)
+    into("lib") { from(configurations.runtimeClasspath) }
+    into(jpackageInput)
 }
 
 fun Exec.jpackageAppImage(destination: Provider<Directory>, vararg extra: String) {
@@ -886,9 +918,9 @@ tasks.register("collectRelease") {
 tasks.register("collectReleaseJar") {
     group = "distribution"
     description = "Copies the platform independent jar into build/release with its release name and writes a manifest"
-    dependsOn(tasks.bootJar)
+    dependsOn(fatJar)
     mustRunAfter("collectRelease")
-    val bootJarFile = tasks.bootJar.flatMap { it.archiveFile }
+    val bootJarFile = fatJar.flatMap { it.archiveFile }
     doLast {
         val target = releaseDir.get().asFile.apply { mkdirs() }
         val name = "NEX-App-$appVersion.jar"

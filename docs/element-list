@@ -12,12 +12,13 @@ com.zyneonstudios.apex.nexapp.integrations.zyndex.instance
 com.zyneonstudios.apex.nexapp.integrations.zyndex.local
 com.zyneonstudios.apex.nexapp.integrations.zyndex.resource
 com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.types
+com.zyneonstudios.apex.nexapp.ipc
+com.zyneonstudios.apex.nexapp.ipc.commands
 com.zyneonstudios.apex.nexapp.logging
 com.zyneonstudios.apex.nexapp.minecraft
 com.zyneonstudios.apex.nexapp.modules
 com.zyneonstudios.apex.nexapp.notifications
-com.zyneonstudios.apex.nexapp.server.config
-com.zyneonstudios.apex.nexapp.server.controller
+com.zyneonstudios.apex.nexapp.server
 com.zyneonstudios.apex.nexapp.updater
 com.zyneonstudios.apex.nexapp.utils
 com.zyneonstudios.apex.nexapp.window

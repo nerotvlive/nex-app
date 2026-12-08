@@ -1,5 +1,5 @@
 import {ref} from "vue";
-import {apiFetch} from "../api.ts";
+import {ipcInvoke} from "../api.ts";
 import {getApiStatus} from "../shared.ts";
 import {loadSkinPreview} from "./preview.ts";
 
@@ -57,9 +57,9 @@ function playerKey(player: PlayerRef): string | null {
 }
 
 async function loadPlayerTexture(key: string): Promise<HTMLCanvasElement> {
-    const response = await apiFetch('/api/skins/texture?' + key, {cache: 'no-store'});
-    if (!response.ok) throw new Error(`No skin (${response.status})`);
-    return textureCanvas(new Uint8Array(await response.arrayBuffer()));
+    const result = await ipcInvoke<{ png: string }>('skins.texture', Object.fromEntries(new URLSearchParams(key)));
+    const bytes = Uint8Array.from(atob(result.png), character => character.charCodeAt(0));
+    return textureCanvas(bytes);
 }
 
 /**

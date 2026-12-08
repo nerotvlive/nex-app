@@ -1,5 +1,5 @@
 import {onMounted, onUnmounted, ref, shallowRef} from "vue";
-import {apiFetch, hasBackend} from "./api";
+import {hasBackend, ipcInvoke} from "./api";
 
 /** Decimal units supported by the transfer monitor and bandwidth limit. */
 export type SpeedUnit = "MB" | "Mbit";
@@ -74,9 +74,7 @@ async function refresh(force = false) {
     const generation = ++revision;
     pending = true;
     try {
-        const response = await apiFetch("/api/downloads");
-        if (!response.ok) throw new Error(String(response.status));
-        const snapshot: Snapshot = await response.json();
+        const snapshot = await ipcInvoke<Snapshot>("downloads.snapshot");
         if (generation === revision) {
             state.value = snapshot;
             unavailable.value = false;
@@ -105,23 +103,21 @@ export function unitFactor(unit: SpeedUnit): number {
     return unit === "MB" ? 1_000_000 : 125_000;
 }
 
-async function post(path: string, body: unknown) {
-    const response = await apiFetch("/api/downloads/" + path, {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify(body)
-    });
-    await refresh(true);
-    schedule();
-    if (!response.ok) throw new Error(String(response.status));
+async function post(command: string, payload: unknown) {
+    try {
+        await ipcInvoke(command, payload);
+    } finally {
+        await refresh(true);
+        schedule();
+    }
 }
 
 /** Applies a queue operation to a stable card ID. MOVE uses a destination card or the end of the queue. */
 export function controlDownload(id: string, action: "PAUSE" | "RESUME" | "CANCEL" | "PROMOTE" | "MOVE" | "DISMISS" | "RETRY", before?: string) {
-    return post(id + "/control", {action, before});
+    return post("downloads.control", {id, action, before});
 }
 
 /** Saves the unit and canonical limit together so switching display units preserves the physical speed. */
 export function saveDownloadSettings(unit: SpeedUnit, limitBytesPerSecond: number) {
-    return post("settings", {unit, limitBytesPerSecond});
+    return post("downloads.settings", {unit, limitBytesPerSecond});
 }
