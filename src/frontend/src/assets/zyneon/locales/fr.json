@@ -35,7 +35,6 @@
     "library": "Bibliothèque",
     "skins": "Skins",
     "skineditor": "Éditeur de skins",
-    "friends": "Amis et Chat",
     "notifications": "Notifications",
     "download": "Installer NEX App",
     "downloads": "Téléchargements",
@@ -1050,29 +1049,6 @@
     }
   },
   "panels": {
-    "apexConnect": {
-      "status": {
-        "disabled": "Apex Connect n'est pas disponible dans cette version.",
-        "no_account": "Connectez-vous avec un compte Minecraft pour utiliser Apex Connect.",
-        "connecting": "Connexion…",
-        "connected": "Connecté",
-        "offline": "Apex Connect est injoignable pour le moment. NEX App réessaie en arrière-plan.",
-        "not_on_allowlist": "Apex Connect est actuellement accessible sur invitation uniquement.",
-        "banned": "Votre compte est banni d'Apex Connect.",
-        "signed_out": "Votre session Apex Connect a été fermée. Redémarrez NEX App ou changez de compte pour vous reconnecter.",
-        "minecraft_login_required": "Reconnectez-vous à votre compte Minecraft pour utiliser Apex Connect."
-      },
-      "signedInAs": "Connecté en tant que {name}",
-      "banReason": "Raison : {reason}",
-      "bannedUntil": "Jusqu'au {date}",
-      "bannedPermanent": "Ce bannissement est définitif.",
-      "retryAt": "Prochaine tentative : {time}",
-      "unavailable": {
-        "title": "En développement",
-        "text": "Apex Connect, le système d'amis et de discussion de NEX App, est encore en développement et n'est disponible qu'en bêta fermée. Il n'y a pas encore de date de sortie."
-      },
-      "comingSoon": "Les amis et le chat arrivent bientôt."
-    },
     "notifications": {
       "errors": "Erreurs",
       "warnings": "Avertissements",

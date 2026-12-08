@@ -66,9 +66,6 @@ export function createWebRouter() {
             if (window.hideNotifications) {
                 window.hideNotifications();
             }
-            if (window.hideFriends) {
-                window.hideFriends();
-            }
         }
     })
 

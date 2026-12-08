@@ -195,7 +195,7 @@ final class Archives {
     private static long copy(InputStream in, Path file, long size, long limit) throws IOException {
         byte[] buffer = new byte[65536];
         long written = 0;
-        var job = DownloadManager.current();
+        DownloadManager.Job job = DownloadManager.current();
         try (OutputStream out = Files.newOutputStream(file)) {
             while (written < size) {
                 if (job != null) job.checkpoint();

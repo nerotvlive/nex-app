@@ -12,6 +12,8 @@ import java.util.List;
 import java.util.zip.ZipFile;
 
 import static java.lang.constant.ConstantDescs.*;
+import java.util.zip.ZipEntry;
+import java.io.InputStream;
 
 /**
  * Generates a tiny Java 8 compatible VanillaTweaker subclass for early game directory initialization.
@@ -67,9 +69,9 @@ final class LegacyTweaker {
     static Path prepare(MinecraftPaths paths, ResolvedVersion version) throws IOException {
         String field;
         try (ZipFile zip = new ZipFile(paths.versionJar(version.jarId()).toFile())) {
-            var entry = zip.getEntry(CLIENT.replace('.', '/') + ".class");
+            ZipEntry entry = zip.getEntry(CLIENT.replace('.', '/') + ".class");
             if (entry == null) throw new GameInstallException("Legacy Minecraft client class is missing");
-            try (var input = zip.getInputStream(entry)) {
+            try (InputStream input = zip.getInputStream(entry)) {
                 List<String> candidates = ClassFile.of().parse(input.readAllBytes()).fields().stream()
                         .filter(model -> model.flags().has(AccessFlag.STATIC) && model.fieldTypeSymbol().equals(FILE))
                         .map(model -> model.fieldName().stringValue()).toList();

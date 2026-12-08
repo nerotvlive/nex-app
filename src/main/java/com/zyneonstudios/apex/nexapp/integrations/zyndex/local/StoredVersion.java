@@ -11,6 +11,7 @@ import java.util.Map;
 
 import static com.zyneonstudios.apex.nexapp.integrations.zyndex.local.ZyndexResourceJson.stringMap;
 import static com.zyneonstudios.apex.nexapp.integrations.zyndex.local.ZyndexResourceJson.value;
+import com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResourceVersionType;
 
 /** Shared metadata for a stored version. */
 class StoredVersion implements ZyndexResourceVersion {
@@ -78,7 +79,7 @@ class StoredVersion implements ZyndexResourceVersion {
             throw new IllegalArgumentException("A Zyndex resource version must be a JSON object");
         }
         ZyndexResourceType resourceType = value(object, "type", ZyndexResourceType.class, type);
-        var versionType = value(object, "versionType", ZyndexResourceVersionType.class, channel);
+        ZyndexResourceVersionType versionType = value(object, "versionType", ZyndexResourceVersionType.class, channel);
         ObjectNode data = object;
         if (!resourceType.name().equals(object.path("type").asString(null))
                 || !versionType.name().equals(object.path("versionType").asString(null))) {

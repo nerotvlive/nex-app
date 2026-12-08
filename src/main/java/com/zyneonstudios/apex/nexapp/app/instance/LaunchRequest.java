@@ -30,7 +30,7 @@ public record LaunchRequest(boolean skinEditor, List<Path> files) {
             if (arg == null || arg.isBlank()) continue;
             switch (arg) {
                 case "-se", "--skineditor" -> skinEditor = true;
-                case "-p", "--port", "-uM", "--updateMeta", "--apex-url" -> i++;
+                case "-p", "--port", "-uM", "--updateMeta" -> i++;
                 default -> {
                     if (arg.startsWith("-")) continue;
                     Path file = resolveSkinFile(arg, workingDirectory);

@@ -24,9 +24,6 @@ declare global {
         showNotifications?: () => void;
         hideNotifications?: () => void;
         toggleNotifications?: () => void;
-        showFriends?: () => void;
-        hideFriends?: () => void;
-        toggleFriends?: () => void;
         update?: () => void;
     }
 }

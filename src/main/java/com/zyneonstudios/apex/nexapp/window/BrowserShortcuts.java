@@ -14,6 +14,7 @@ import java.util.HexFormat;
 
 import static java.lang.foreign.ValueLayout.ADDRESS;
 import static java.lang.foreign.ValueLayout.JAVA_INT;
+import java.lang.reflect.Field;
 
 /** Configures the embedded browser's default shortcuts before the first app page loads. */
 final class BrowserShortcuts {
@@ -49,17 +50,17 @@ final class BrowserShortcuts {
     static void disable(Webview view) {
         view.setInitScript(DOCUMENT_SCRIPT);
         if (!OperatingSystem.isWindows()) return;
-        try (var arena = Arena.ofConfined()) {
-            var core = corePointer(view);
-            var result = arena.allocate(ADDRESS);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment core = corePointer(view);
+            MemorySegment result = arena.allocate(ADDRESS);
             check((int) method(core, 3, ADDRESS).invokeExact(core, result), "get_Settings");
-            var settings = result.get(ADDRESS, 0);
+            MemorySegment settings = result.get(ADDRESS, 0);
             try {
                 check((int) method(settings, 18, JAVA_INT).invokeExact(settings, 0), "put_IsZoomControlEnabled");
-                var iid = arena.allocate(SETTINGS3_IID.length, 4);
+                MemorySegment iid = arena.allocate(SETTINGS3_IID.length, 4);
                 iid.copyFrom(MemorySegment.ofArray(SETTINGS3_IID));
                 check((int) method(settings, 0, ADDRESS, ADDRESS).invokeExact(settings, iid, result), "QueryInterface(Settings3)");
-                var settings3 = result.get(ADDRESS, 0);
+                MemorySegment settings3 = result.get(ADDRESS, 0);
                 try {
                     check((int) method(settings3, 24, JAVA_INT).invokeExact(settings3, 0), "put_AreBrowserAcceleratorKeysEnabled");
                 } finally {
@@ -76,18 +77,18 @@ final class BrowserShortcuts {
 
     /** Borrows the ICoreWebView2 pointer from jauri-webview 0.34, which exposes only the HWND publicly. */
     private static MemorySegment corePointer(Webview view) throws ReflectiveOperationException {
-        var wrapper = view.getClass().getDeclaredField("webView2");
+        Field wrapper = view.getClass().getDeclaredField("webView2");
         wrapper.setAccessible(true);
-        var pointer = wrapper.getType().getDeclaredField("ptr");
+        Field pointer = wrapper.getType().getDeclaredField("ptr");
         pointer.setAccessible(true);
         return (MemorySegment) pointer.get(wrapper.get(view));
     }
 
     /** Resolves a WebView2 COM method with the interface pointer as its first argument. */
     private static MethodHandle method(MemorySegment object, int slot, MemoryLayout... arguments) {
-        var table = object.reinterpret(ADDRESS.byteSize()).get(ADDRESS, 0);
-        var entry = table.reinterpret((slot + 1) * ADDRESS.byteSize()).getAtIndex(ADDRESS, slot);
-        var signature = FunctionDescriptor.of(JAVA_INT, ADDRESS).appendArgumentLayouts(arguments);
+        MemorySegment table = object.reinterpret(ADDRESS.byteSize()).get(ADDRESS, 0);
+        MemorySegment entry = table.reinterpret((slot + 1) * ADDRESS.byteSize()).getAtIndex(ADDRESS, slot);
+        FunctionDescriptor signature = FunctionDescriptor.of(JAVA_INT, ADDRESS).appendArgumentLayouts(arguments);
         return Linker.nativeLinker().downcallHandle(entry, signature);
     }
 

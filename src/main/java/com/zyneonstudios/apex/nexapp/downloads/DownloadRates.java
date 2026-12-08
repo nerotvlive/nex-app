@@ -32,7 +32,8 @@ final class DownloadRates {
 
     /** Starts the chart clock or freezes the window at the last transfer, including a partial second. */
     void setRunning(boolean running) {
-        if (running == (frozen == null)) return;
+        boolean alreadyRunning = frozen == null;
+        if (running == alreadyRunning) return;
         if (running) {
             startedAt = System.nanoTime();
             frozen = null;
@@ -54,7 +55,8 @@ final class DownloadRates {
         int slot = Math.floorMod(now, seconds.length);
         if (seconds[slot] != now) {
             seconds[slot] = now;
-            network[slot] = disk[slot] = 0;
+            network[slot] = 0;
+            disk[slot] = 0;
         }
         network[slot] += received;
         disk[slot] += written;
@@ -64,26 +66,31 @@ final class DownloadRates {
 
     /** Returns the live window while downloading and the retained window while idle. */
     List<DownloadManager.Sample> history() {
-        return frozen == null ? samplesBefore(currentSecond()) : frozen;
+        if (frozen != null) return frozen;
+        return samplesBefore(currentSecond());
     }
 
     /** Returns the latest full interval of the current run, or zero when paused or idle. */
     DownloadManager.Sample current() {
         if (frozen != null) return IDLE;
         long second = currentSecond() - 1;
-        return second < firstSecond ? IDLE : sample(second);
+        if (second < firstSecond) return IDLE;
+        return sample(second);
     }
 
     /** Returns a sample or zero if its interval had no transfers. */
     private DownloadManager.Sample sample(long second) {
         int slot = Math.floorMod(second, seconds.length);
-        return seconds[slot] == second ? new DownloadManager.Sample(network[slot], disk[slot]) : IDLE;
+        if (seconds[slot] != second) return IDLE;
+        return new DownloadManager.Sample(network[slot], disk[slot]);
     }
 
     /** Builds a detached window ending immediately before the given chart interval. */
     private List<DownloadManager.Sample> samplesBefore(long end) {
-        var result = new ArrayList<DownloadManager.Sample>(WINDOW);
-        for (long second = end - WINDOW; second < end; second++) result.add(sample(second));
+        List<DownloadManager.Sample> result = new ArrayList<>(WINDOW);
+        for (long second = end - WINDOW; second < end; second++) {
+            result.add(sample(second));
+        }
         return List.copyOf(result);
     }
 

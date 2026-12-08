@@ -16,6 +16,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Duration;
+import java.io.OutputStream;
 
 /**
  * Small HTTP helper around a single shared {@link HttpClient}.
@@ -106,11 +107,11 @@ public final class Http {
         Files.createDirectories(target.toAbsolutePath().getParent());
         Path temp = Files.createTempFile(target.toAbsolutePath().getParent(), "nex-update-", ".download");
         try {
-            var response = CLIENT.send(request(url).timeout(Duration.ofMinutes(10)).GET().build(), HttpResponse.BodyHandlers.ofInputStream());
-            try (InputStream body = response.body(); var output = Files.newOutputStream(temp)) {
+            HttpResponse<InputStream> response = CLIENT.send(request(url).timeout(Duration.ofMinutes(10)).GET().build(), HttpResponse.BodyHandlers.ofInputStream());
+            try (InputStream body = response.body(); OutputStream output = Files.newOutputStream(temp)) {
                 if (response.statusCode() / 100 != 2) throw new IOException("HTTP " + response.statusCode());
                 long size = response.headers().firstValueAsLong("Content-Length").orElse(-1);
-                var job = DownloadManager.current();
+                DownloadManager.Job job = DownloadManager.current();
                 if (job != null) job.progress(0, Math.max(0, size));
                 long copied = job == null ? body.transferTo(output) : job.planFile(size).copy(body, output, size);
                 if (size >= 0 && copied != size) throw new IOException("Incomplete update download");

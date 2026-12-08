@@ -13,10 +13,8 @@
   import titleImageInvert from "../assets/zyneon/img/nex-app-title-invert.png";
   import NotificationPanel from "../components/shared/desktopelements/NotificationPanel.vue";
   import UpdateDialog from "../components/shared/desktopelements/UpdateDialog.vue";
-  import ApexConnectPanel from "../components/shared/desktopelements/ApexConnectPanel.vue";
 
   const notifications = ref(false);
-  const friends = ref(false);
   const route = useRoute();
   const { t, n } = useI18n();
   const isApp = getApiStatus().version.build !== "web-static";
@@ -71,30 +69,15 @@
   const showNotifications = () => {
     localStorage.setItem("nexapp.neo.settings.view.notifications", "true");
     ZyneonSettings.setMenuExpanded(false);
-    hideFriends();
     notifications.value = true;
     if(isMobileViewport()) {
       hideNotifications();
     }
   }
 
-  const showFriends = () => {
-    localStorage.setItem("nexapp.neo.settings.view.friends", "true");
-    ZyneonSettings.setMenuExpanded(false);
-    hideNotifications();
-    friends.value = true;
-    if(isMobileViewport()) {
-      hideFriends();
-    }
-  }
   const hideNotifications = () => {
     localStorage.setItem("nexapp.neo.settings.view.notifications", "false");
     notifications.value = false;
-  }
-
-  const hideFriends = () => {
-    localStorage.setItem("nexapp.neo.settings.view.friends", "false");
-    friends.value = false;
   }
 
   const toggleNotifications = () => {
@@ -102,14 +85,6 @@
       hideNotifications();
     } else {
       showNotifications();
-    }
-  }
-
-  const toggleFriends = () => {
-    if(friends.value) {
-      hideFriends();
-    } else {
-      showFriends();
     }
   }
 
@@ -121,11 +96,8 @@
   const isMobile = ref(isMobileViewport());
 
   window.showNotifications = showNotifications;
-  window.showFriends = showFriends;
   window.hideNotifications = hideNotifications;
-  window.hideFriends = hideFriends;
   window.toggleNotifications = toggleNotifications;
-  window.toggleFriends = toggleFriends;
 
   onMounted(() => {
     ZyneonSettings.setSecondaryFrame(false);
@@ -133,10 +105,6 @@
 
     if (localStorage.getItem("nexapp.neo.settings.view.notifications") === "true") {
       showNotifications();
-    }
-    
-    if (localStorage.getItem("nexapp.neo.settings.view.friends") === "true") {
-      showFriends();
     }
 
     if(getApiStatus().version.update) {
@@ -149,9 +117,6 @@
 <template>
   <div class="zyneon-desktop zyn-background-body" id="main" v-if="!isMobile">
     <DesktopTitlebar class="zyneon-desktop-titlebar" id="titlebar" :class="withTitlebar ? '' : 'hidden'">
-      <template #additional-buttons>
-        <button v-if="isApp" @click="toggleFriends()" :disabled="!friends" type="button" class="disabled:opacity-50 disabled:cursor-not-allowed" style="padding: 0 1rem; width: 2.5rem;"><i class="bi" :class="friends && withNavigation ? 'bi-people-fill text-white' : 'bi-people'"/></button>
-      </template>
       <template #start>
         <div class="w-full h-full gap-2 flex justify-start items-center">
           <img alt="" class="z-n1 h-4 ml-3" :src="ZyneonSettings.appearance.light ? titleImageInvert : titleImage">
@@ -215,10 +180,6 @@
          </template>
          <template #bottom>
            <div class="w-full pt-2">
-             <a v-if="isApp" @click="hideFriends();" class="disabled zyn-btn compact transparent" :class="{'active-alt': friends && withNavigation, 'hidden': withTitlebar || !withNavigation}" @mousedown.stop>
-               <i class="bi" :class="friends ? 'bi-people-fill text-white' : 'bi-people'"></i>
-               <span class="grow">{{ t('menu.friends') }}</span>
-             </a>
              <a v-if="!isMobileViewport()" @click="toggleNotifications()" class="zyn-btn compact transparent" :class="{'active-alt': notifications && withNavigation}" @mousedown.stop>
                <i class="icon-bell notification-bell" :class="{'unseen': unseenNotifications}" :style="unseenNotifications ? {'--notification-color': unseenColors[unseenNotifications]} : undefined"></i>
                <span class="grow">{{ t('menu.notifications') }}</span>
@@ -242,16 +203,11 @@
         </div>
       </template>
       <template #center>
-        <div class="zyneon-desktop-content" :class="{'rounded-border': withTitlebar,'border-none': !withNavigation,'friends': friends}">
+        <div class="zyneon-desktop-content" :class="{'rounded-border': withTitlebar,'border-none': !withNavigation}">
           <div class="zyneon-desktop-content-background" />
           <div class="zyneon-desktop-content-pages" data-gamepad-zone="content">
             <router-view />
           </div>
-        </div>
-      </template>
-      <template #right>
-        <div class="h-full flex flex-col" :class="{'active': friends && withNavigation, 'full': !withTitlebar}" id="friends">
-          <ApexConnectPanel/>
         </div>
       </template>
     </DesktopRootView>
@@ -279,7 +235,7 @@
       color: var(--zyn-foreground-alt);
     }
 
-    #notifications, #friends {
+    #notifications {
       min-width: 0;
       max-width: 0;
       width: 0;
@@ -288,28 +244,21 @@
       opacity: 0;
       height: 100%;
 
-      .notifications-card, .friends-card {
+      .notifications-card {
         border-radius: var(--zyn-br-lg);
-      }
-
-      .friends-card {
-        margin: 0;
-        border-radius: 0;
-        border: none !important;
-        border-top: 1px solid var(--zyn-ov-brighter-200) !important;
       }
     }
 
-    #notifications.full, #friends.full {
+    #notifications.full {
       height: 100vh;
 
-      .notifications-card, .friends-card {
+      .notifications-card {
         margin-top: 0.5rem;
       }
     }
 
-    #friends.full, #notifications.full {
-      .friends-card, .notifications-card {
+    #notifications.full {
+      .notifications-card {
         margin: 0;
         border-radius: 0;
         border: none !important;
@@ -320,16 +269,12 @@
       }
     }
 
-    #notifications.active, #friends.active {
+    #notifications.active {
       min-width: 16rem;
       max-width: 16rem;
       width: 16rem;
       overflow: hidden;
       opacity: 1;
-    }
-
-    #friends.active.full {
-      margin: 0;
     }
 
     .hidden {
@@ -403,10 +348,6 @@
           border-top-left-radius: var(--zyn-br-lg);
           border-top: 1px solid var(--zyn-ov-brighter-200);
           height: 100%;
-        }
-
-        .zyneon-desktop-content.friends {
-          border-right: 1px solid var(--zyn-ov-brighter-200);
         }
       }
     }

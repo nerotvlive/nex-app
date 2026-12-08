@@ -41,7 +41,9 @@ async function applySettings(nextUnit: SpeedUnit, limit: number) {
 
 function switchUnit(event: Event) {
   const preferences = state.value?.preferences;
-  if (preferences) void applySettings((event.target as HTMLSelectElement).value as SpeedUnit, preferences.limitBytesPerSecond);
+  if (!preferences) return;
+  const nextUnit = (event.target as HTMLSelectElement).value as SpeedUnit;
+  void applySettings(nextUnit, preferences.limitBytesPerSecond);
 }
 
 function changeLimit(event: Event) {
@@ -51,7 +53,10 @@ function changeLimit(event: Event) {
     return;
   }
   const value = input.valueAsNumber;
-  const bytes = value === 0 ? 0 : Math.max(1, Math.round(value * unitFactor(unit.value)));
+  let bytes = 0;
+  if (value !== 0) {
+    bytes = Math.max(1, Math.round(value * unitFactor(unit.value)));
+  }
   void applySettings(unit.value, bytes);
 }
 </script>
@@ -71,7 +76,11 @@ function changeLimit(event: Event) {
             <span id="download-unit-help" class="opacity-50">{{ t('pages.settings.downloads.unit.description') }}</span>
           </p>
           <div class="flex items-center justify-center">
-            <select class="zyn-select" aria-labelledby="download-unit-label" aria-describedby="download-unit-help" :value="unit" @change="switchUnit" :disabled="saving || !state"><option value="MB">MB/s</option><option value="Mbit">Mbit/s</option></select>
+            <select class="zyn-select" :value="unit" :disabled="saving || !state" @change="switchUnit"
+                    aria-labelledby="download-unit-label" aria-describedby="download-unit-help">
+              <option value="MB">MB/s</option>
+              <option value="Mbit">Mbit/s</option>
+            </select>
           </div>
         </div>
         <div class="flex justify-between py-2">
@@ -80,7 +89,9 @@ function changeLimit(event: Event) {
             <span id="download-limit-help" class="opacity-50">{{ t('pages.settings.downloads.limit.description') }}</span>
           </p>
           <div class="flex items-center justify-center">
-            <input class="zyn-input compact shadowless w-18" type="number" min="0" step="any" :max="1e12 / unitFactor(unit)" required v-model="speed" @change="changeLimit" aria-labelledby="download-limit-label" :disabled="saving || !state" aria-describedby="download-limit-help"/>
+            <input class="zyn-input compact shadowless w-18" type="number" min="0" step="any" required
+                   :max="1e12 / unitFactor(unit)" :disabled="saving || !state" v-model="speed" @change="changeLimit"
+                   aria-labelledby="download-limit-label" aria-describedby="download-limit-help"/>
           </div>
         </div>
       </div>

@@ -29,8 +29,8 @@ class DownloadRecoveryTest {
     /** A rate-limited catalog retries after the server's delay and returns its complete response. */
     @Test
     void retriesRateLimitedMetadata() throws Exception {
-        var attempts = new AtomicInteger();
-        var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        AtomicInteger attempts = new AtomicInteger();
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/", request -> {
             try (request) {
                 if (attempts.incrementAndGet() == 1) {
@@ -44,7 +44,7 @@ class DownloadRecoveryTest {
         });
         server.start();
         try {
-            var job = new DownloadManager().enqueue("java", "21");
+            DownloadManager.Job job = new DownloadManager().enqueue("java", "21");
             long start = System.nanoTime();
             assertEquals("ok", ResumableDownload.text("http://127.0.0.1:" + server.getAddress().getPort(), job));
             assertEquals(2, attempts.get());
@@ -57,7 +57,7 @@ class DownloadRecoveryTest {
     /** New installations create a hidden cache and reapply the Windows attribute on the next launch. */
     @Test
     void hidesDownloadDirectoryOnStartup() throws IOException {
-        var manager = new DownloadManager();
+        DownloadManager manager = new DownloadManager();
         manager.openForApp(directory);
         Path cache = directory.resolve(".downloads");
         assertEquals(cache, manager.enqueue("java", "21").partial().getParent());
@@ -74,9 +74,9 @@ class DownloadRecoveryTest {
     /** A paused group resumes from its saved partial file and validator after restart. */
     @Test
     void restoresPausedPartialFile() throws Exception {
-        var manager = new DownloadManager();
+        DownloadManager manager = new DownloadManager();
         manager.openForApp(directory);
-        var original = manager.enqueue("java", "21");
+        DownloadManager.Job original = manager.enqueue("java", "21");
         byte[] content = "original archive".getBytes(StandardCharsets.UTF_8);
         Path reference = Files.write(directory.resolve("reference"), content);
         String checksum = ResumableDownload.sha256(reference);
@@ -84,14 +84,14 @@ class DownloadRecoveryTest {
         Files.writeString(original.partial().resolveSibling(original.saved().id() + ".part.meta"), checksum + "\n-\n");
         assertTrue(manager.change(original.saved().id(), DownloadManager.Action.PAUSE, null));
 
-        var reopened = new DownloadManager();
-        var restored = reopened.openForApp(directory).getFirst();
+        DownloadManager reopened = new DownloadManager();
+        DownloadManager.Job restored = reopened.openForApp(directory).getFirst();
         assertEquals(directory.resolve(".downloads"), restored.partial().getParent());
         assertTrue(restored.saved().paused());
         assertEquals(5, reopened.snapshot().jobs().getFirst().downloaded());
 
-        var range = new AtomicReference<String>();
-        var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        AtomicReference<String> range = new AtomicReference<>();
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/", request -> {
             try (request) {
                 range.set(request.getRequestHeaders().getFirst("Range"));
@@ -115,11 +115,11 @@ class DownloadRecoveryTest {
     /** A permanent error releases the slot, persists, and retries the original group once requested. */
     @Test
     void failedGroupAllowsTheNextDownloadToFinish() throws Exception {
-        var manager = new DownloadManager();
+        DownloadManager manager = new DownloadManager();
         manager.open(directory);
-        var failed = manager.enqueue("java", "17");
-        var next = manager.enqueue("java", "21");
-        var firstAttempt = new CountDownLatch(1);
+        DownloadManager.Job failed = manager.enqueue("java", "17");
+        DownloadManager.Job next = manager.enqueue("java", "21");
+        CountDownLatch firstAttempt = new CountDownLatch(1);
         var result = new FutureTask<>(() -> failed.execute(() -> {
             if (firstAttempt.getCount() > 0) {
                 firstAttempt.countDown();

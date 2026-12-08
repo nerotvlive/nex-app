@@ -23,6 +23,8 @@ import java.util.*;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.io.OutputStream;
+import java.util.Map;
 
 /**
  * Downloads files in parallel and checks them against their size and SHA-1 checksum.
@@ -58,7 +60,7 @@ final class Downloader {
      * @throws IOException if the request fails or doesn't answer with a 2xx status
      */
     static String text(String url) throws IOException {
-        var job = DownloadManager.current();
+        DownloadManager.Job job = DownloadManager.current();
         if (job == null) return send(url, HttpResponse.BodyHandlers.ofString()).body();
         return ResumableDownload.text(url, job);
     }
@@ -73,7 +75,7 @@ final class Downloader {
     }
 
     private static <T> HttpResponse<T> send(String url, HttpResponse.BodyHandler<T> handler) throws IOException {
-        var job = DownloadManager.current();
+        DownloadManager.Job job = DownloadManager.current();
         if (job != null) job.checkpoint();
         HttpRequest request = HttpRequest.newBuilder(URI.create(url))
                 .timeout(Duration.ofSeconds(60))
@@ -137,7 +139,7 @@ final class Downloader {
 
     /** Registers an uncached payload once, independently of the number of HTTP attempts. */
     static DownloadManager.Job.FileTransfer planFile(long bytes) {
-        var job = DownloadManager.current();
+        DownloadManager.Job job = DownloadManager.current();
         return job == null ? null : job.planFile(bytes);
     }
 
@@ -163,8 +165,8 @@ final class Downloader {
         Files.createDirectories(target.getParent());
         Path part = Files.createTempFile(target.getParent(), target.getFileName().toString(), ".part");
         try {
-            var response = send(download.url(), HttpResponse.BodyHandlers.ofInputStream());
-            try (InputStream body = response.body(); var output = Files.newOutputStream(part)) {
+            HttpResponse<InputStream> response = send(download.url(), HttpResponse.BodyHandlers.ofInputStream());
+            try (InputStream body = response.body(); OutputStream output = Files.newOutputStream(part)) {
                 if (file == null) body.transferTo(output);
                 else file.copy(body, output, response.headers().firstValueAsLong("Content-Length").orElse(-1));
             }
@@ -196,13 +198,14 @@ final class Downloader {
         if (total == 0) return;
         List<IOException> failures = Collections.synchronizedList(new ArrayList<>());
         listener.onProgress(0, total);
-        var job = DownloadManager.current();
+        DownloadManager.Job job = DownloadManager.current();
         Map<Download, DownloadManager.Job.FileTransfer> missing = new LinkedHashMap<>();
         for (Download download : unique.values()) {
             if (job != null) job.checkpoint();
             try {
-                if (!isValid(download.target(), quick ? null : download.sha1(), download.size()))
+                if (!isValid(download.target(), quick ? null : download.sha1(), download.size())) {
                     missing.put(download, planFile(download.size()));
+                }
             } catch (IOException e) {
                 failures.add(e);
                 LOGGER.warn("Failed to check " + download.target() + ": " + e.getMessage());
@@ -211,9 +214,9 @@ final class Downloader {
         AtomicInteger done = new AtomicInteger(total - missing.size());
         if (done.get() > 0) listener.onProgress(done.get(), total);
         try (ExecutorService executor = Executors.newFixedThreadPool(PARALLEL_DOWNLOADS, Thread.ofVirtual().name("nex-download-", 0).factory())) {
-            for (var entry : missing.entrySet()) {
+            for (Map.Entry<Download, DownloadManager.Job.FileTransfer> entry : missing.entrySet()) {
                 Download download = entry.getKey();
-                var file = entry.getValue();
+                DownloadManager.Job.FileTransfer file = entry.getValue();
                 executor.submit(() -> {
                     try {
                         if (job == null) downloadMissing(download, file);

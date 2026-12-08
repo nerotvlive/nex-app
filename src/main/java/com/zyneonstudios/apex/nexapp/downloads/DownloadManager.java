@@ -22,115 +22,229 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
-/** Application download queue. Its first group owns the transfer slot, including while paused. */
+/**
+ * The download queue of the app. Every user operation (a Java runtime, an app update, a Minecraft installation) is one
+ * group ({@link Job}). Only the first group of the queue transfers, also while it is paused; the others wait.
+ * <p>
+ * All state is guarded by the monitor of this manager. Producers wait on it for their turn, and every change of the
+ * queue wakes them with {@code notifyAll()}. Java and update groups are written to {@code .downloads/queue.json}, so
+ * they continue after a restart.
+ */
 public final class DownloadManager {
 
-    /** Queue shared by the desktop windows and transfer producers. */
+    /** The queue shared by all windows and producers. */
     public static final DownloadManager INSTANCE = new DownloadManager();
-    /** Group bound only to the producer and its file workers. */
-    private static final ScopedValue<Job> CURRENT = ScopedValue.newInstance();
-    /** Jobs in user-selected order. */
-    private final List<Job> queue = new ArrayList<>();
-    /** Failed groups outside the active queue, awaiting retry or cancellation. */
-    private final List<Job> failures = new ArrayList<>();
-    /** Application-owned directory for restartable downloads. */
-    private Path storage;
-    /** Reports persistence and transfer errors. */
+
+    /** The logger. */
     private static final Logger LOGGER = Logger.get("Downloads");
-    /** Successful groups retained in reverse completion order until dismissed in this session. */
+
+    /** The group of the current producer thread and its file workers. */
+    private static final ScopedValue<Job> CURRENT = ScopedValue.newInstance();
+
+    /** The highest allowed bandwidth limit in bytes per second. */
+    private static final long MAX_LIMIT = 1_000_000_000_000L;
+
+    /** The size of one transfer chunk. */
+    private static final int CHUNK = 32 * 1024;
+
+    /** The groups in the order the user chose, the first one owns the transfer slot. */
+    private final List<Job> queue = new ArrayList<>();
+
+    /** Failed groups, waiting until the user retries or cancels them. */
+    private final List<Job> failures = new ArrayList<>();
+
+    /** Successful groups of this session, newest first, until the user dismisses them. */
     private final LinkedHashMap<UUID, Entry> completed = new LinkedHashMap<>();
-    /** Network and destination-file activity for this session. */
+
+    /** The measured network and disk speeds of this session. */
     private final DownloadRates rates = new DownloadRates();
-    /** User preferences, in decimal bytes per second internally. */
+
+    /** The directory with the queue journal and the partial files, {@code null} until {@link #open(Path)}. */
+    private Path storage;
+
+    /** The display unit and the bandwidth limit. */
     private Preferences preferences = new Preferences(Unit.MB, 0);
-    /** Shared token budget across all parallel streams. */
+
+    /** The bytes all streams together may still read before they have to wait (token bucket). */
     private double credit;
-    /** Last monotonic token refill. */
+
+    /** The time of the last refill of {@link #credit}, from {@link System#nanoTime()}. */
     private long refilled;
 
-    /** Creates the application queue. */
-    DownloadManager() {}
-
-    /** Display units for decimal bytes or bits per second. */
-    public enum Unit {
-        /** Megabytes per second. */ MB,
-        /** Megabits per second. */ Mbit
+    /** Creates a queue. The app uses {@link #INSTANCE}, tests create their own. */
+    DownloadManager() {
     }
 
-    /** Speed display unit and aggregate bytes per second, with zero meaning unlimited.
-     * @param unit display unit
-     * @param limitBytesPerSecond bandwidth limit
+    /** The unit the speeds and the limit are shown in. */
+    public enum Unit {
+
+        /** Megabytes per second. */
+        MB,
+
+        /** Megabits per second. */
+        Mbit
+    }
+
+    /** What the user can do with a group. */
+    public enum Action {
+
+        /** Removes a successful group from the list. */
+        DISMISS,
+
+        /** Puts a failed group back into the queue. */
+        RETRY,
+
+        /** Holds the group where it is. */
+        PAUSE,
+
+        /** Lets a paused group continue. */
+        RESUME,
+
+        /** Removes the group and stops its transfer. */
+        CANCEL,
+
+        /** Moves the group to the top, it gets the transfer slot. */
+        PROMOTE,
+
+        /** Moves a waiting group before another waiting group or to the end. */
+        MOVE
+    }
+
+    /**
+     * The download settings of the user.
+     *
+     * @param unit                the display unit
+     * @param limitBytesPerSecond the bandwidth limit of all downloads together, 0 for no limit
      */
     public record Preferences(Unit unit, long limitBytesPerSecond) {
-        /** Rejects invalid or unrepresentable desktop settings. */
+
+        /**
+         * Checks the values.
+         *
+         * @throws IllegalArgumentException if the unit is missing or the limit is negative or too high
+         */
         public Preferences {
-            if (unit == null || limitBytesPerSecond < 0 || limitBytesPerSecond > 1_000_000_000_000L)
+            if (unit == null || limitBytesPerSecond < 0 || limitBytesPerSecond > MAX_LIMIT) {
                 throw new IllegalArgumentException("Invalid download settings");
+            }
         }
     }
 
-    /** Measured bytes per second across all managed streams.
-     * @param network bytes received
-     * @param disk bytes written to destination files
+    /**
+     * The speed during one second.
+     *
+     * @param network the bytes received from the network
+     * @param disk    the bytes written to target files
      */
-    public record Sample(long network, long disk) {}
+    public record Sample(long network, long disk) {
+    }
 
-    /** One visible download group.
-     * @param id stable queue identifier
-     * @param kind translation key identifying the producer
-     * @param version display version or build
-     * @param paused whether the user paused this group
-     * @param httpStatus last HTTP error status, when supplied by the server
-     * @param retryInSeconds time remaining before the next automatic attempt
-     * @param received bytes received, including retries
-     * @param downloaded payload bytes in the current attempts, excluding metadata requests and discarded retries
-     * @param size known payload bytes planned so far, or -1 before any file size is known
-     * @param done completed units of the current stage
-     * @param total known units in the current stage, or zero
+    /**
+     * One group as the download page shows it.
+     *
+     * @param id             the id of the group
+     * @param kind           what is downloaded: {@code java}, {@code update} or {@code minecraft}
+     * @param version        the version or build that is downloaded
+     * @param paused         {@code true} if the user paused the group
+     * @param httpStatus     the HTTP status of the last error, {@code null} if there was none
+     * @param retryInSeconds the seconds until the next automatic attempt, 0 if none is waiting
+     * @param received       all received bytes, also of failed attempts and metadata
+     * @param downloaded     the received bytes of the files of the current attempt
+     * @param size           the known size of all files, -1 while no size is known
+     * @param done           the finished work units of the current step
+     * @param total          all work units of the current step, 0 if unknown
      */
-    public record Entry(UUID id, String kind, String version, boolean paused, Integer httpStatus, long retryInSeconds, long received, long downloaded, long size,
-                        long done, long total) {}
+    public record Entry(UUID id, String kind, String version, boolean paused, Integer httpStatus, long retryInSeconds,
+                        long received, long downloaded, long size, long done, long total) {
+    }
 
-    /** Consistent queue and telemetry snapshot.
-     * @param jobs active group followed by the waiting groups
-     * @param failed failed groups available for retry or cancellation
-     * @param completed successful groups, newest first
-     * @param samples recent transfer intervals, including the final partial interval when idle
-     * @param current live speeds, zero while idle or paused
-     * @param peak session network peak in bytes per second
-     * @param diskPeak session disk write peak in bytes per second
-     * @param preferences current display unit and throttle
+    /**
+     * The whole state for the download page.
+     *
+     * @param jobs        the active group followed by the waiting groups
+     * @param failed      the failed groups
+     * @param completed   the successful groups, newest first
+     * @param samples     the speeds of the last seconds
+     * @param current     the speed right now
+     * @param peak        the highest network speed of this session in bytes per second
+     * @param diskPeak    the highest disk speed of this session in bytes per second
+     * @param preferences the current settings
      */
-    public record Snapshot(List<Entry> jobs, List<Entry> failed, List<Entry> completed, List<Sample> samples, Sample current,
-                           long peak, long diskPeak, Preferences preferences) {}
+    public record Snapshot(List<Entry> jobs, List<Entry> failed, List<Entry> completed, List<Sample> samples,
+                           Sample current, long peak, long diskPeak, Preferences preferences) {
+    }
 
-    /** Work performed inside a managed transfer group.
-     * @param <T> result type
+    /**
+     * A group as it is stored in the journal.
+     *
+     * @param id         the id of the group
+     * @param kind       what is downloaded
+     * @param version    the version or build
+     * @param replace    {@code true} if a Java installation replaces an existing runtime
+     * @param paused     {@code true} if the group is paused
+     * @param failed     {@code true} if the group failed
+     * @param httpStatus the HTTP status of the last error or {@code null}
+     * @param size       the known size or -1
+     */
+    public record Saved(UUID id, String kind, String version, boolean replace, boolean paused, boolean failed,
+                        Integer httpStatus, long size) {
+    }
+
+    /**
+     * Work that runs inside a group.
+     *
+     * @param <T> the type of the result
      */
     @FunctionalInterface
     public interface Work<T> {
-        /** Runs the operation.
-         * @return operation result
-         * @throws IOException if the operation fails
+
+        /**
+         * Runs the work.
+         *
+         * @return the result
+         * @throws IOException if the work fails
          */
         T run() throws IOException;
     }
 
-    /** Signals a user cancellation to the originating feature. */
+    /** Thrown in the producer when the user cancelled its group. */
     public static final class Cancelled extends InterruptedIOException {
-        /** Creates the cancellation signal. */
-        private Cancelled() { super("Download cancelled"); }
+
+        /** Creates the signal. */
+        private Cancelled() {
+            super("Download cancelled");
+        }
     }
 
-    /** {@return the calling worker's group, or null for independent library use} */
-    public static Job current() { return CURRENT.isBound() ? CURRENT.get() : null; }
+    /**
+     * @return the group of the calling thread, {@code null} if the code runs outside of a group
+     */
+    public static Job current() {
+        if (CURRENT.isBound()) {
+            return CURRENT.get();
+        }
+        return null;
+    }
 
-    /** Enqueues a producer-owned group. */
+    /**
+     * Adds a group to the end of the queue.
+     *
+     * @param kind    what is downloaded
+     * @param version the version or build
+     * @return the new group
+     */
     public synchronized Job enqueue(String kind, String version) {
         return enqueue(kind, version, false);
     }
 
-    /** Enqueues a group, recording whether a Java install should replace an existing runtime. */
+    /**
+     * Adds a group to the end of the queue.
+     *
+     * @param kind    what is downloaded
+     * @param version the version or build
+     * @param replace {@code true} if a Java installation replaces an existing runtime
+     * @return the new group
+     */
     public synchronized Job enqueue(String kind, String version, boolean replace) {
         Job job = new Job(new Saved(UUID.randomUUID(), kind, version, replace, false, false, null, -1));
         queue.add(job);
@@ -138,36 +252,32 @@ public final class DownloadManager {
         return job;
     }
 
-    /** Durable producer intent. Paths, URLs and commands are resolved by the producer on this machine.
-     * @param id group identifier
-     * @param kind producer
-     * @param version runtime label or numeric update build
-     * @param replace whether to replace an installed runtime
-     * @param paused user pause state
-     * @param failed whether manual retry is required
-     * @param httpStatus last HTTP error status, if known
-     * @param size last known payload size
-     */
-    public record Saved(UUID id, String kind, String version, boolean replace, boolean paused, boolean failed,
-                        Integer httpStatus, long size) {}
-
     /**
-     * Opens the hidden download directory in the application root.
-     * @param appDirectory application root
-     * @return groups to restore in their saved order
+     * Opens the journal in {@code <app>/.downloads}, hidden on Windows. Refuses the directory if it is a link that
+     * points somewhere else.
+     *
+     * @param appDirectory the app directory
+     * @return the restored groups, their producers have to be started again
      */
     public synchronized List<Job> openForApp(Path appDirectory) {
-        if (storage != null) return List.of();
+        if (storage != null) {
+            return List.of();
+        }
         Path directory = appDirectory.resolve(".downloads");
         try {
-            if (Files.exists(directory, LinkOption.NOFOLLOW_LINKS)
-                    && !directory.toRealPath().equals(appDirectory.toRealPath().resolve(".downloads")))
-                throw new IOException("Download directory points outside its configured location");
+            if (Files.exists(directory, LinkOption.NOFOLLOW_LINKS)) {
+                Path real = directory.toRealPath();
+                Path expected = appDirectory.toRealPath().resolve(".downloads");
+                if (!real.equals(expected)) {
+                    throw new IOException("Download directory points outside its configured location");
+                }
+            }
         } catch (IOException | SecurityException e) {
             LOGGER.warn("Could not prepare the download directory: " + e.getMessage());
             return List.of();
         }
-        var restored = open(directory);
+
+        List<Job> restored = open(directory);
         if (storage != null && OperatingSystem.isWindows()) {
             try {
                 Files.setAttribute(directory, "dos:hidden", true, LinkOption.NOFOLLOW_LINKS);
@@ -178,45 +288,78 @@ public final class DownloadManager {
         return restored;
     }
 
-    /** Loads the queue before any restored producer is started, preserving order and pause state. */
+    /**
+     * Opens a journal directory and restores the groups saved in it.
+     *
+     * @param directory the directory
+     * @return the restored groups, their producers have to be started again
+     */
     public synchronized List<Job> open(Path directory) {
-        if (storage != null) return List.of();
-        var restored = new ArrayList<Job>();
+        if (storage != null) {
+            return List.of();
+        }
+        List<Job> restored = new ArrayList<>();
         try {
             storage = Files.createDirectories(directory);
             Path journal = directory.resolve("queue.json");
             if (Files.exists(journal)) {
-                for (Saved item : Json.mapper().readValue(journal.toFile(), Saved[].class)) {
-                    if (item == null || item.id == null || item.kind == null || item.version == null || find(item.id) != null) continue;
+                Saved[] items = Json.mapper().readValue(journal.toFile(), Saved[].class);
+                for (Saved item : items) {
+                    if (!isRestorable(item)) {
+                        continue;
+                    }
                     Job job = new Job(item);
                     Path partial = job.partial();
                     if (Files.isRegularFile(partial, LinkOption.NOFOLLOW_LINKS)) {
                         job.restoredBytes = Files.size(partial);
-                        job.size = item.size;
+                        job.size = item.size();
                     }
-                    (job.failed ? failures : queue).add(job);
+                    if (job.failed) {
+                        failures.add(job);
+                    } else {
+                        queue.add(job);
+                    }
                     restored.add(job);
                 }
             }
         } catch (IOException | RuntimeException e) {
             LOGGER.warn("Could not load download queue: " + e.getMessage());
         }
-        rates.setRunning(!queue.isEmpty() && !queue.getFirst().paused);
+        updateRunning();
         notifyAll();
         return restored;
     }
 
-    /** Saves queue transitions atomically. Byte offsets come from the actual partial files. */
+    /**
+     * @param item a group of the journal
+     * @return {@code true} if it is complete and not already in the queue
+     */
+    private boolean isRestorable(Saved item) {
+        if (item == null || item.id() == null || item.kind() == null || item.version() == null) {
+            return false;
+        }
+        return find(item.id()) == null;
+    }
+
+    /**
+     * Writes all queued and failed groups to the journal. Errors are only logged.
+     */
     private void save() {
-        if (storage == null) return;
+        if (storage == null) {
+            return;
+        }
         try {
-            var entries = new ArrayList<Saved>();
-            queue.forEach(job -> entries.add(job.saved()));
-            failures.forEach(job -> entries.add(job.saved()));
+            List<Saved> entries = new ArrayList<>();
+            for (Job job : queue) {
+                entries.add(job.saved());
+            }
+            for (Job job : failures) {
+                entries.add(job.saved());
+            }
             Path temp = storage.resolve("queue.tmp");
+            Path journal = storage.resolve("queue.json");
             Files.write(temp, Json.mapper().writeValueAsBytes(entries), StandardOpenOption.CREATE,
                     StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS);
-            Path journal = storage.resolve("queue.json");
             try {
                 Files.move(temp, journal, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
             } catch (AtomicMoveNotSupportedException e) {
@@ -227,13 +370,27 @@ public final class DownloadManager {
         }
     }
 
-    /** {@return a detached snapshot for the download page} */
+    /**
+     * @return the current state for the download page
+     */
     public synchronized Snapshot snapshot() {
-        return new Snapshot(queue.stream().map(Job::entry).toList(), failures.stream().map(Job::entry).toList(), List.copyOf(completed.values()),
-                rates.history(), rates.current(), rates.peak(), rates.diskPeak(), preferences);
+        List<Entry> jobs = new ArrayList<>();
+        for (Job job : queue) {
+            jobs.add(job.entry());
+        }
+        List<Entry> failed = new ArrayList<>();
+        for (Job job : failures) {
+            failed.add(job.entry());
+        }
+        return new Snapshot(jobs, failed, List.copyOf(completed.values()), rates.history(), rates.current(),
+                rates.peak(), rates.diskPeak(), preferences);
     }
 
-    /** Applies saved preferences immediately to active streams. */
+    /**
+     * Applies new settings to all running transfers.
+     *
+     * @param value the new settings
+     */
     public synchronized void configure(Preferences value) {
         preferences = value;
         credit = 0;
@@ -241,26 +398,31 @@ public final class DownloadManager {
         notifyAll();
     }
 
-    /** Supported queue operations. */
-    public enum Action {
-        /** Remove a successful group from the session history. */ DISMISS,
-        /** Requeue a failed group. */ RETRY,
-        /** Hold the group in place. */ PAUSE,
-        /** Allow it to run when it owns the slot. */ RESUME,
-        /** Remove and interrupt the group. */ CANCEL,
-        /** Give the group the active slot. */ PROMOTE,
-        /** Place a waiting group before another, or at the end. */ MOVE
-    }
-
-    /** Applies an action using stable IDs so stale cards cannot move or cancel a replacement job. */
+    /**
+     * Applies an action of the user. Groups are addressed by id, so an outdated page can't change a different group.
+     *
+     * @param id     the group
+     * @param action the action
+     * @param before for {@link Action#MOVE}: the waiting group to move in front of, {@code null} for the end
+     * @return {@code false} if the group is unknown or the action is not possible right now
+     */
     public synchronized boolean change(UUID id, Action action, UUID before) {
-        if (action == Action.DISMISS) return completed.remove(id) != null;
+        if (action == Action.DISMISS) {
+            return completed.remove(id) != null;
+        }
         Job job = find(id);
-        if (job == null || action == null) return false;
-        if (job.failed && action != Action.CANCEL && action != Action.RETRY) return false;
+        if (job == null || action == null) {
+            return false;
+        }
+        if (job.failed && action != Action.CANCEL && action != Action.RETRY) {
+            return false;
+        }
+
         switch (action) {
             case RETRY -> {
-                if (!failures.remove(job)) return false;
+                if (!failures.remove(job)) {
+                    return false;
+                }
                 job.failed = false;
                 job.httpStatus = null;
                 job.paused = false;
@@ -275,114 +437,222 @@ public final class DownloadManager {
                 queue.remove(job);
                 failures.remove(job);
                 job.cancelled = true;
-                job.workers.forEach(Thread::interrupt);
+                for (Thread worker : job.workers) {
+                    worker.interrupt();
+                }
             }
             case PROMOTE -> {
-                if (queue.getFirst() != job) queue.getFirst().connectionGeneration++;
+                Job first = queue.getFirst();
+                if (first != job) {
+                    first.connectionGeneration++;
+                }
                 queue.remove(job);
                 queue.addFirst(job);
                 job.paused = false;
             }
             case MOVE -> {
-                Job target = find(before);
-                if (job == queue.getFirst() || target == job || target == queue.getFirst()
-                        || before != null && !queue.contains(target)) return false;
-                queue.remove(job);
-                queue.add(target == null ? queue.size() : queue.indexOf(target), job);
+                if (!move(job, before)) {
+                    return false;
+                }
+            }
+            default -> {
+                return false;
             }
         }
         queueChanged();
         return true;
     }
 
-    /** Synchronizes the chart clock and wakes workers after a queue change. */
+    /**
+     * Moves a waiting group. The active group can't be moved and nothing can be moved in front of it.
+     *
+     * @param job    the group to move
+     * @param before the waiting group to move in front of, {@code null} for the end
+     * @return {@code false} if the move is not possible
+     */
+    private boolean move(Job job, UUID before) {
+        Job first = queue.getFirst();
+        Job target = find(before);
+        if (job == first || target == job || target == first) {
+            return false;
+        }
+        if (before != null && !queue.contains(target)) {
+            return false;
+        }
+        queue.remove(job);
+        if (target == null) {
+            queue.add(job);
+        } else {
+            queue.add(queue.indexOf(target), job);
+        }
+        return true;
+    }
+
+    /**
+     * Saves the journal and wakes all producers after the queue changed.
+     */
     private void queueChanged() {
         save();
-        rates.setRunning(!queue.isEmpty() && !queue.getFirst().paused);
+        updateRunning();
         notifyAll();
     }
 
-    /** Looks up a live group under the queue lock. */
+    /**
+     * Tells the speed measurement whether a transfer runs right now.
+     */
+    private void updateRunning() {
+        boolean running = !queue.isEmpty() && !queue.getFirst().paused;
+        rates.setRunning(running);
+    }
+
+    /**
+     * @param id a group id, may be {@code null}
+     * @return the queued or failed group with this id, {@code null} if there is none
+     */
     private Job find(UUID id) {
-        for (Job job : queue) if (job.id.equals(id)) return job;
-        for (Job job : failures) if (job.id.equals(id)) return job;
+        if (id == null) {
+            return null;
+        }
+        for (Job job : queue) {
+            if (job.id.equals(id)) {
+                return job;
+            }
+        }
+        for (Job job : failures) {
+            if (job.id.equals(id)) {
+                return job;
+            }
+        }
         return null;
     }
 
-    /** A group of transfers with one queue position and one cancellation lifetime. */
+    /**
+     * One group of the queue. The producer runs its work with {@link #execute(Work)}; file downloads inside report
+     * their bytes through {@link #planFile(long)} and {@link #copy(InputStream, OutputStream, boolean)}.
+     */
     public final class Job {
-        /** Unique identity for controls. */
+
+        /** The id of the group. */
         private final UUID id;
-        /** Producer option retained across restarts. */
-        private final boolean replace;
-        /** Whether the group is waiting for manual retry. */
-        private volatile boolean failed;
-        /** Changes when the open connection yields its slot. */
-        private volatile long connectionGeneration;
-        /** Last HTTP failure exposed on the card. */
-        private Integer httpStatus;
-        /** Monotonic deadline for the next automatic request, or zero. */
-        private volatile long retryDeadline;
-        /** On-disk progress displayed until the producer plans its payload again. */
-        private long restoredBytes;
-        /** Producer name used for localization. */
+
+        /** What is downloaded. */
         private final String kind;
-        /** Display version. */
+
+        /** The version or build. */
         private final String version;
-        /** Threads that may be blocked in a network read. */
+
+        /** {@code true} if a Java installation replaces an existing runtime. */
+        private final boolean replace;
+
+        /** The threads that transfer for this group right now, interrupted on cancel. */
         private final Set<Thread> workers = new HashSet<>();
-        /** User pause state. */
-        private boolean paused;
-        /** Terminal cancellation state. */
+
+        /** {@code true} while the group waits for the user to retry it. */
+        private volatile boolean failed;
+
+        /** {@code true} once the user cancelled the group. */
         private volatile boolean cancelled;
-        /** Received bytes across member files. */
+
+        /** Changes whenever open connections have to be dropped, for example on pause. */
+        private volatile long connectionGeneration;
+
+        /** When the next automatic attempt starts, from {@link System#nanoTime()}, 0 if none waits. */
+        private volatile long retryDeadline;
+
+        /** {@code true} if the user paused the group. */
+        private boolean paused;
+
+        /** The HTTP status of the last error or {@code null}. */
+        private Integer httpStatus;
+
+        /** The bytes of a partial file that survived a restart. */
+        private long restoredBytes;
+
+        /** All received bytes. */
         private long received;
-        /** Payload bytes for the current attempt at each required file. */
+
+        /** The received bytes of the files of the current attempt. */
         private long downloaded;
-        /** Sum of known required file sizes, excluding files already in the local cache. */
+
+        /** The known size of all files or -1. */
         private long size = -1;
-        /** Completed units in the current stage. */
+
+        /** The finished work units of the current step. */
         private long done;
-        /** Expected units in the current stage. */
+
+        /** All work units of the current step. */
         private long total;
 
-        /** Creates a producer group. */
+        /**
+         * Creates a group.
+         *
+         * @param item the stored state
+         */
         private Job(Saved item) {
-            id = item.id;
-            kind = item.kind;
-            version = item.version;
-            paused = item.paused;
-            failed = item.failed;
-            replace = item.replace;
-            httpStatus = item.httpStatus;
+            id = item.id();
+            kind = item.kind();
+            version = item.version();
+            replace = item.replace();
+            paused = item.paused();
+            failed = item.failed();
+            httpStatus = item.httpStatus();
         }
 
-        /** {@return the durable producer intent and current control state} */
+        /**
+         * @return the state of the group as it is stored in the journal
+         */
         public Saved saved() {
-            synchronized (DownloadManager.this) { return new Saved(id, kind, version, replace, paused, failed, httpStatus, size); }
+            synchronized (DownloadManager.this) {
+                return new Saved(id, kind, version, replace, paused, failed, httpStatus, size);
+            }
         }
 
-        /** {@return whether the download needs manual retry} */
-        public boolean failed() { return failed; }
+        /**
+         * @return {@code true} while the group waits for the user to retry it
+         */
+        public boolean failed() {
+            return failed;
+        }
 
-        /** {@return the private partial file for a single-payload producer, if persistence is enabled} */
-        public Path partial() { return storage == null ? null : storage.resolve(id + ".part"); }
+        /**
+         * @return the partial file of a restartable download, {@code null} if the queue has no journal directory
+         */
+        public Path partial() {
+            if (storage == null) {
+                return null;
+            }
+            return storage.resolve(id + ".part");
+        }
 
-        /** Discards this group's staged HTTP bytes once the producer has stopped. */
+        /**
+         * Deletes the partial file and its metadata.
+         */
         public void discardPartial() {
             Path part = partial();
-            if (part != null) ResumableDownload.discard(part);
+            if (part != null) {
+                ResumableDownload.discard(part);
+            }
         }
 
-        /** Builds a snapshot under the queue lock. */
+        /**
+         * @return the group as the download page shows it
+         */
         private Entry entry() {
             long deadline = retryDeadline;
-            long seconds = deadline == 0 ? 0 : Math.max(0, Math.ceilDiv(deadline - System.nanoTime(), 1_000_000_000L));
-            return new Entry(id, kind, version, paused, httpStatus, seconds, received, Math.max(restoredBytes, downloaded),
-                    size, done, total);
+            long seconds = 0;
+            if (deadline != 0) {
+                seconds = Math.max(0, Math.ceilDiv(deadline - System.nanoTime(), 1_000_000_000L));
+            }
+            long shownBytes = Math.max(restoredBytes, downloaded);
+            return new Entry(id, kind, version, paused, httpStatus, seconds, received, shownBytes, size, done, total);
         }
 
-        /** Keeps the retry visible on the card while allowing cancellation to interrupt the delay. */
+        /**
+         * Waits before the next automatic attempt. The page shows the remaining time meanwhile.
+         *
+         * @param millis how long to wait
+         * @throws InterruptedIOException if the thread was interrupted, for example by a cancel
+         */
         void backoff(long millis) throws InterruptedIOException {
             retryDeadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(millis);
             try {
@@ -395,10 +665,19 @@ public final class DownloadManager {
             }
         }
 
-        /** {@return the connection generation before or after a request} */
-        long generation() { return connectionGeneration; }
+        /**
+         * @return the current connection generation, see {@link #connectionGeneration}
+         */
+        long generation() {
+            return connectionGeneration;
+        }
 
-        /** Updates progress for the current stage. */
+        /**
+         * Reports the progress of the current step.
+         *
+         * @param completed the finished work units
+         * @param expected  all work units
+         */
         public void progress(long completed, long expected) {
             synchronized (DownloadManager.this) {
                 done = completed;
@@ -406,32 +685,19 @@ public final class DownloadManager {
             }
         }
 
-        /** Runs the producer, releasing its slot on failure until the user retries or cancels. */
+        /**
+         * Runs the work of the producer. If it fails, the group moves to the failed list and this call waits until the
+         * user retries (the work runs again) or cancels. On success the group moves to the completed list.
+         *
+         * @param work the work
+         * @param <T>  the type of the result
+         * @return the result of the work
+         * @throws Cancelled   if the user cancelled the group
+         * @throws IOException if waiting was interrupted
+         */
         public <T> T execute(Work<T> work) throws IOException {
             try {
-                T result;
-                while (true) {
-                    try {
-                        result = worker(work);
-                        break;
-                    } catch (Cancelled e) {
-                        throw e;
-                    } catch (IOException | RuntimeException e) {
-                        synchronized (DownloadManager.this) {
-                            if (cancelled) throw new Cancelled();
-                            LOGGER.warn("Failed " + kind + " download: " + e.getMessage());
-                            queue.remove(this);
-                            failures.add(this);
-                            httpStatus = e instanceof ResumableDownload.ResponseError http ? http.status() : null;
-                            failed = true;
-                            queueChanged();
-                            while (failed && !cancelled) waitFor(0);
-                            if (cancelled) throw new Cancelled();
-                            size = -1;
-                            downloaded = done = total = 0;
-                        }
-                    }
-                }
+                T result = runUntilSuccess(work);
                 synchronized (DownloadManager.this) {
                     awaitTurn();
                     size = downloaded;
@@ -443,13 +709,79 @@ public final class DownloadManager {
                 }
             } finally {
                 synchronized (DownloadManager.this) {
-                    if (queue.remove(this) || failures.remove(this)) queueChanged();
+                    boolean removed = queue.remove(this) || failures.remove(this);
+                    if (removed) {
+                        queueChanged();
+                    }
                 }
                 discardPartial();
             }
         }
 
-        /** Binds a parallel worker to this group and participates in cancellation. */
+        /**
+         * Runs the work again after every failure the user retries.
+         *
+         * @param work the work
+         * @param <T>  the type of the result
+         * @return the result of the first successful run
+         * @throws IOException if the group was cancelled or waiting was interrupted
+         */
+        private <T> T runUntilSuccess(Work<T> work) throws IOException {
+            while (true) {
+                try {
+                    return worker(work);
+                } catch (Cancelled e) {
+                    throw e;
+                } catch (IOException | RuntimeException e) {
+                    waitForRetry(e);
+                }
+            }
+        }
+
+        /**
+         * Moves the group to the failed list and waits until the user retries or cancels it.
+         *
+         * @param error the error of the failed run
+         * @throws IOException if the group was cancelled or waiting was interrupted
+         */
+        private void waitForRetry(Exception error) throws IOException {
+            synchronized (DownloadManager.this) {
+                if (cancelled) {
+                    throw new Cancelled();
+                }
+                LOGGER.warn("Failed " + kind + " download: " + error.getMessage());
+                queue.remove(this);
+                failures.add(this);
+                if (error instanceof ResumableDownload.ResponseError http) {
+                    httpStatus = http.status();
+                } else {
+                    httpStatus = null;
+                }
+                failed = true;
+                queueChanged();
+
+                while (failed && !cancelled) {
+                    waitFor(0);
+                }
+                if (cancelled) {
+                    throw new Cancelled();
+                }
+                size = -1;
+                downloaded = 0;
+                done = 0;
+                total = 0;
+            }
+        }
+
+        /**
+         * Runs work as a worker of this group: waits for the turn of the group, registers the thread so a cancel can
+         * interrupt it and makes the group available through {@link DownloadManager#current()}.
+         *
+         * @param work the work
+         * @param <T>  the type of the result
+         * @return the result of the work
+         * @throws IOException if the work failed or the group was cancelled
+         */
         public <T> T worker(Work<T> work) throws IOException {
             Thread thread = Thread.currentThread();
             synchronized (DownloadManager.this) {
@@ -461,160 +793,269 @@ public final class DownloadManager {
             } finally {
                 synchronized (DownloadManager.this) {
                     workers.remove(thread);
-                    if (cancelled) throw new Cancelled();
+                    if (cancelled) {
+                        throw new Cancelled();
+                    }
                 }
             }
         }
 
-        /** Waits before starting a new HTTP request for this group. */
+        /**
+         * Waits until the group may continue (it owns the slot and is not paused).
+         *
+         * @throws InterruptedIOException if the group was cancelled or waiting was interrupted
+         */
         public void checkpoint() throws InterruptedIOException {
             synchronized (DownloadManager.this) {
                 awaitTurn();
             }
         }
 
-        /** Waits for the group's slot under the queue lock. */
+        /**
+         * Waits until the group is first in the queue, not paused and not failed. Must hold the monitor.
+         *
+         * @throws InterruptedIOException if the group was cancelled or waiting was interrupted
+         */
         private void awaitTurn() throws InterruptedIOException {
-            while (!cancelled && (failed || paused || queue.getFirst() != this)) waitFor(0);
-            if (cancelled) throw new Cancelled();
+            while (!cancelled && (failed || paused || queue.getFirst() != this)) {
+                waitFor(0);
+            }
+            if (cancelled) {
+                throw new Cancelled();
+            }
         }
 
-        /** Waits for a control change or the next bandwidth grant. */
+        /**
+         * Waits on the monitor of the manager. Must hold the monitor.
+         *
+         * @param nanos the longest wait, 0 to wait until a notification
+         * @throws InterruptedIOException if the thread was interrupted
+         */
         private void waitFor(long nanos) throws InterruptedIOException {
             try {
-                if (nanos == 0) DownloadManager.this.wait();
-                else TimeUnit.NANOSECONDS.timedWait(DownloadManager.this, nanos);
+                if (nanos == 0) {
+                    DownloadManager.this.wait();
+                } else {
+                    TimeUnit.NANOSECONDS.timedWait(DownloadManager.this, nanos);
+                }
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
-                if (cancelled) throw new Cancelled();
+                if (cancelled) {
+                    throw new Cancelled();
+                }
                 throw new InterruptedIOException("Transfer interrupted");
             }
         }
 
-        /** Reserves bandwidth before reading. All streams draw from one short token bucket. */
+        /**
+         * Returns how many bytes the stream may read next. Without a limit that is the whole buffer, with a limit the
+         * bytes come from a token bucket shared by all streams, refilled with the limit per second.
+         *
+         * @param maximum    the size of the buffer
+         * @param generation the connection generation the stream was opened in
+         * @return how many bytes may be read
+         * @throws IOException if the group was cancelled, paused or lost its slot (the connection has to be reopened)
+         */
         private int grant(int maximum, long generation) throws IOException {
             synchronized (DownloadManager.this) {
                 while (true) {
-                    if (cancelled) throw new Cancelled();
-                    if (connectionGeneration != generation || paused || queue.getFirst() != this)
+                    if (cancelled) {
+                        throw new Cancelled();
+                    }
+                    if (connectionGeneration != generation || paused || queue.getFirst() != this) {
                         throw new ResumableDownload.Reconnect();
+                    }
                     long limit = preferences.limitBytesPerSecond();
-                    if (limit == 0) return maximum;
+                    if (limit == 0) {
+                        return maximum;
+                    }
+
                     long now = System.nanoTime();
-                    credit = Math.min(Math.max(1, limit / 10.0), credit + (now - refilled) * (limit / 1e9));
+                    double refill = (now - refilled) * (limit / 1e9);
+                    double capacity = Math.max(1, limit / 10.0);
+                    credit = Math.min(capacity, credit + refill);
                     refilled = now;
+
                     int wanted = (int) Math.clamp(limit / 25, 1, maximum);
                     if (credit >= wanted) {
                         int count = (int) Math.min(maximum, credit);
                         credit -= count;
                         return count;
                     }
-                    waitFor(Math.max(1L, (long) Math.ceil((wanted - credit) * 1e9 / limit)));
+                    long missingNanos = (long) Math.ceil((wanted - credit) * 1e9 / limit);
+                    waitFor(Math.max(1L, missingNanos));
                 }
             }
         }
 
         /**
-         * Registers one required payload file before its first download attempt.
-         * @param expectedBytes archive or manifest size, or -1 when unknown
-         * @return the file to reuse for all attempts
+         * Announces a file that is about to be downloaded, so its size counts into the size of the group.
+         *
+         * @param expectedBytes the size of the file, negative if unknown
+         * @return the transfer to copy the file with
          */
         public FileTransfer planFile(long expectedBytes) {
             synchronized (DownloadManager.this) {
-                if (restoredBytes > 0) size = -1;
+                if (restoredBytes > 0) {
+                    size = -1;
+                }
                 restoredBytes = 0;
                 return new FileTransfer(expectedBytes);
             }
         }
 
-        /** One logical file in the group. Retries replace its previous byte counts. */
-        public final class FileTransfer {
-            /** This file's contribution to the known payload size. */
-            private long expected;
-            /** Bytes received in this file's latest attempt. */
-            private long copied;
-
-            /** Registers the initial size estimate under the queue lock. */
-            private FileTransfer(long expectedBytes) { updateSize(expectedBytes); }
-
-            /** Replaces a file size estimate under the queue lock. */
-            private void updateSize(long bytes) {
-                if (bytes < 0) return;
-                size = Math.max(0, size) - expected + bytes;
-                expected = bytes;
-            }
-
-            /**
-             * Copies one HTTP response to the file, using its content length when available.
-             * @param input response body
-             * @param output destination file stream
-             * @param length HTTP content length, or -1 when unknown
-             * @return actual payload size on success
-             * @throws IOException if the transfer fails or is cancelled
-             */
-            public long copy(InputStream input, OutputStream output, long length) throws IOException {
-                return copy(input, output, length, 0);
-            }
-
-            /** Records a verified prefix or complete archive, including progress restored after app startup. */
-            void staged(long offset, long length) {
-                synchronized (DownloadManager.this) {
-                    downloaded += offset - copied;
-                    copied = offset;
-                    updateSize(length);
-                    if (partial() != null && ("java".equals(kind) || "update".equals(kind))) save();
-                }
-            }
-
-            /** Copies a validated response suffix and counts already staged bytes toward completion. */
-            long copy(InputStream input, OutputStream output, long length, long offset) throws IOException {
-                staged(offset, length);
-                long bytes = offset + transfer(input, output, this);
-                if (length < 0) {
-                    synchronized (DownloadManager.this) { updateSize(bytes); }
-                }
-                return bytes;
-            }
-        }
-
-        /** Counts successful destination writes, including local archive extraction, independently of network traffic. */
+        /**
+         * Counts bytes that were written to a target file without being downloaded, for example while extracting.
+         *
+         * @param bytes the written bytes
+         */
         public void recordWritten(int bytes) {
-            synchronized (DownloadManager.this) { rates.record(0, bytes); }
+            synchronized (DownloadManager.this) {
+                rates.record(0, bytes);
+            }
         }
 
-        /** Copies one response with shared throttling and separate network and file-write counters.
-         * @param source response body
-         * @param target destination stream
-         * @param file whether the destination is a file
-         * @return bytes copied
-         * @throws IOException on cancellation or transfer failure
+        /**
+         * Copies a stream with the bandwidth limit of the queue.
+         *
+         * @param source the source
+         * @param target the target
+         * @param file   {@code true} if the bytes belong to a file of the group, {@code false} for metadata
+         * @return the copied bytes
+         * @throws IOException if copying failed or the group was cancelled
          */
         public long copy(InputStream source, OutputStream target, boolean file) throws IOException {
-            return file ? planFile(-1).copy(source, target, -1) : transfer(source, target, null);
+            if (file) {
+                return planFile(-1).copy(source, target, -1);
+            }
+            return transfer(source, target, null);
         }
 
-        /** Reads a managed HTTP response, optionally accounting for its logical file. */
+        /**
+         * Copies a stream chunk by chunk and counts the bytes.
+         *
+         * @param source the source
+         * @param target the target
+         * @param file   the file the bytes belong to, {@code null} for metadata
+         * @return the copied bytes
+         * @throws IOException if copying failed, the group was cancelled or the connection has to be reopened
+         */
         private long transfer(InputStream source, OutputStream target, FileTransfer file) throws IOException {
-            byte[] buffer = new byte[32 * 1024];
+            byte[] buffer = new byte[CHUNK];
             long generation = connectionGeneration;
             long copied = 0;
             while (true) {
                 int allowance = grant(buffer.length, generation);
                 int count = source.read(buffer, 0, allowance);
                 synchronized (DownloadManager.this) {
-                    if (preferences.limitBytesPerSecond() > 0) credit += allowance - Math.max(count, 0);
-                    if (count < 0) return copied;
+                    if (preferences.limitBytesPerSecond() > 0) {
+                        credit += allowance - Math.max(count, 0);
+                    }
+                    if (count < 0) {
+                        return copied;
+                    }
                     if (file != null) {
                         file.copied += count;
                         downloaded += count;
                     }
                     received += count;
                     rates.record(count, 0);
-                    if (cancelled) throw new Cancelled();
+                    if (cancelled) {
+                        throw new Cancelled();
+                    }
                 }
                 target.write(buffer, 0, count);
                 copied += count;
-                if (file != null) recordWritten(count);
+                if (file != null) {
+                    recordWritten(count);
+                }
+            }
+        }
+
+        /**
+         * One file of a group. It keeps the size of the group up to date and takes back the bytes of a failed attempt
+         * when the file starts again.
+         */
+        public final class FileTransfer {
+
+            /** The size of the file as it is counted in the size of the group, 0 while unknown. */
+            private long expected;
+
+            /** The bytes of this file counted in {@link Job#downloaded}. */
+            private long copied;
+
+            /**
+             * Creates the transfer.
+             *
+             * @param expectedBytes the size of the file, negative if unknown
+             */
+            private FileTransfer(long expectedBytes) {
+                updateSize(expectedBytes);
+            }
+
+            /**
+             * Replaces the size of this file in the size of the group. Must hold the monitor of the manager.
+             *
+             * @param bytes the size, negative values are ignored
+             */
+            private void updateSize(long bytes) {
+                if (bytes < 0) {
+                    return;
+                }
+                size = Math.max(0, size) - expected + bytes;
+                expected = bytes;
+            }
+
+            /**
+             * Copies the whole file.
+             *
+             * @param input  the source
+             * @param output the target
+             * @param length the size of the file, negative if unknown
+             * @return the size of the file
+             * @throws IOException if copying failed or the group was cancelled
+             */
+            public long copy(InputStream input, OutputStream output, long length) throws IOException {
+                return copy(input, output, length, 0);
+            }
+
+            /**
+             * Sets how much of the file is already on disk, for example after a resume or when an attempt starts over.
+             *
+             * @param offset the bytes already on disk
+             * @param length the size of the file, negative if unknown
+             */
+            void staged(long offset, long length) {
+                synchronized (DownloadManager.this) {
+                    downloaded += offset - copied;
+                    copied = offset;
+                    updateSize(length);
+                    boolean restartable = "java".equals(kind) || "update".equals(kind);
+                    if (partial() != null && restartable) {
+                        save();
+                    }
+                }
+            }
+
+            /**
+             * Copies the rest of a file.
+             *
+             * @param input  the source
+             * @param output the target
+             * @param length the size of the file, negative if unknown
+             * @param offset the bytes already on disk
+             * @return the size of the file
+             * @throws IOException if copying failed or the group was cancelled
+             */
+            long copy(InputStream input, OutputStream output, long length, long offset) throws IOException {
+                staged(offset, length);
+                long bytes = offset + transfer(input, output, this);
+                if (length < 0) {
+                    synchronized (DownloadManager.this) {
+                        updateSize(bytes);
+                    }
+                }
+                return bytes;
             }
         }
     }

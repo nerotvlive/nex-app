@@ -152,9 +152,6 @@ export function createPrimaryRouter() {
             if (window.hideNotifications) {
                 window.hideNotifications();
             }
-            if (window.hideFriends) {
-                window.hideFriends();
-            }
         }
 
         WindowControls.pageLoadEvent();

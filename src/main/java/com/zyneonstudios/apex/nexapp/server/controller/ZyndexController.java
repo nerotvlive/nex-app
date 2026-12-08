@@ -19,6 +19,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.regex.Pattern;
+import java.util.regex.Matcher;
 
 /** Serves the registered Zyndexes (indexes of instances and resources). Work in progress. */
 @RestController
@@ -65,7 +66,7 @@ public class ZyndexController {
      */
     @GetMapping("**")
     public JsonNode getZyndexById(HttpServletRequest request) {
-        var match = INDEX_PATH.matcher(request.getServletPath());
+        Matcher match = INDEX_PATH.matcher(request.getServletPath());
         if (!match.matches()) return Json.array();
         String identifier = match.group(1);
         Zyndex index = getIndex(identifier);
@@ -121,7 +122,7 @@ public class ZyndexController {
      */
     public static boolean setIndexes(Collection<Zyndex> indexes) {
         synchronized (ZyndexController.indexes) {
-            var replacement = new HashMap<String, Zyndex>();
+            HashMap<String, Zyndex> replacement = new HashMap<>();
             boolean success = true;
             for (Zyndex index : indexes) {
                 if (!register(replacement, index)) success = false;

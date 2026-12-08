@@ -125,7 +125,7 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/server/config/ContentSecurityPolicyFilter.html#addImageSource(java.lang.String)" class="member-name-link">addImageSource(String)</a> - Static method in class com.zyneonstudios.apex.nexapp.server.config.<a href="com/zyneonstudios/apex/nexapp/server/config/ContentSecurityPolicyFilter.html" title="class in com.zyneonstudios.apex.nexapp.server.config">ContentSecurityPolicyFilter</a></dt>
 <dd>
-<div class="block">Allows images from another HTTPS origin, for example the configured Apex Connect server.</div>
+<div class="block">Allows images from another HTTPS origin.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/server/controller/ZyndexController.html#addIndex(com.zyneonstudios.apex.nexapp.integrations.zyndex.Zyndex)" class="member-name-link">addIndex(Zyndex)</a> - Static method in class com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/ZyndexController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">ZyndexController</a></dt>
 <dd>
@@ -142,8 +142,6 @@ loadScripts(document, 'script');</script>
 <div class="block">Registers a listener that is called whenever the accounts, the active account or the sign in state change.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/notifications/NotificationService.html#addListener(java.lang.Runnable)" class="member-name-link">addListener(Runnable)</a> - Method in class com.zyneonstudios.apex.nexapp.notifications.<a href="com/zyneonstudios/apex/nexapp/notifications/NotificationService.html" title="class in com.zyneonstudios.apex.nexapp.notifications">NotificationService</a></dt>
-<dd>&nbsp;</dd>
-<dt><a href="com/zyneonstudios/apex/nexapp/connect/ApexConnectService.html#addListener(java.util.function.Consumer)" class="member-name-link">addListener(Consumer)</a> - Method in class com.zyneonstudios.apex.nexapp.connect.<a href="com/zyneonstudios/apex/nexapp/connect/ApexConnectService.html" title="class in com.zyneonstudios.apex.nexapp.connect">ApexConnectService</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/modules/AppModule.html#addLoadEvent(com.zyneonstudios.apex.nexapp.events.module.ModuleLoadEvent)" class="member-name-link">addLoadEvent(ModuleLoadEvent)</a> - Method in class com.zyneonstudios.apex.nexapp.modules.<a href="com/zyneonstudios/apex/nexapp/modules/AppModule.html" title="class in com.zyneonstudios.apex.nexapp.modules">AppModule</a></dt>
 <dd>&nbsp;</dd>
@@ -188,16 +186,6 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/ZyndexResource.html#alphaVersions()" class="member-name-link">alphaVersions()</a> - Method in interface com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.<a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a></dt>
 <dd>
 <div class="block">Returns the alpha versions.</div>
-</dd>
-<dt><a href="com/zyneonstudios/apex/nexapp/connect/ApexBindings.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.connect">ApexBindings</a> - Class in <a href="com/zyneonstudios/apex/nexapp/connect/package-summary.html">com.zyneonstudios.apex.nexapp.connect</a></dt>
-<dd>
-<div class="block">The Apex Connect bindings of a window: <code>apexConnectStatus()</code> answers with the state of
-<a href="com/zyneonstudios/apex/nexapp/connect/ApexConnectService.html#snapshot()"><code>ApexConnectService.snapshot()</code></a>, and every change is pushed to all windows as
-<code>window.nexApexConnectChanged(state)</code>.</div>
-</dd>
-<dt><a href="com/zyneonstudios/apex/nexapp/connect/ApexConnectService.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.connect">ApexConnectService</a> - Class in <a href="com/zyneonstudios/apex/nexapp/connect/package-summary.html">com.zyneonstudios.apex.nexapp.connect</a></dt>
-<dd>
-<div class="block">No-op replacement of the Apex Connect client for builds without the protocol package.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/server/controller/ApiController.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.server.controller">ApiController</a> - Class in <a href="com/zyneonstudios/apex/nexapp/server/controller/package-summary.html">com.zyneonstudios.apex.nexapp.server.controller</a></dt>
 <dd>
@@ -465,11 +453,6 @@ services.</div>
 <dd>
 <div class="block">Microsoft sign in and the account manager.</div>
 </dd>
-<dt><a href="com/zyneonstudios/apex/nexapp/connect/package-summary.html">com.zyneonstudios.apex.nexapp.connect</a> - package com.zyneonstudios.apex.nexapp.connect</dt>
-<dd>
-<div class="block">No-op Apex Connect client, compiled when the build has no access to the Apex Connect protocol package (no GitHub
-Packages credentials and no <code>nexapp.apexconnect.mavenLocal=true</code>).</div>
-</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/data/package-summary.html">com.zyneonstudios.apex.nexapp.data</a> - package com.zyneonstudios.apex.nexapp.data</dt>
 <dd>
 <div class="block">Key value storages for settings and application data.</div>
@@ -631,8 +614,6 @@ added with <a href="com/zyneonstudios/apex/nexapp/server/config/ContentSecurityP
 <dd>
 <div class="block">Copies one HTTP response to the file, using its content length when available.</div>
 </dd>
-<dt><a href="com/zyneonstudios/apex/nexapp/connect/ApexConnectService.html#create(java.lang.String,java.lang.String,com.zyneonstudios.apex.nexapp.auth.AccountManager,com.zyneonstudios.apex.nexapp.auth.CredentialStore,java.lang.String)" class="member-name-link">create(String, String, AccountManager, CredentialStore, String)</a> - Static method in class com.zyneonstudios.apex.nexapp.connect.<a href="com/zyneonstudios/apex/nexapp/connect/ApexConnectService.html" title="class in com.zyneonstudios.apex.nexapp.connect">ApexConnectService</a></dt>
-<dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html#createCharacter(java.lang.String)" class="member-name-link">createCharacter(String)</a> - Static method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html" title="class in com.zyneonstudios.apex.nexapp.window">SkinEditorBridge</a></dt>
 <dd>
 <div class="block">Creates a character folder with a free name.</div>
@@ -1233,10 +1214,6 @@ added with <a href="com/zyneonstudios/apex/nexapp/server/config/ContentSecurityP
 <div class="block">Tells the open windows whenever the accounts, the active account or the sign in state change, so they can reload
 the authentication status.</div>
 </dd>
-<dt><a href="com/zyneonstudios/apex/nexapp/connect/ApexBindings.html#forwardToWindows(com.zyneonstudios.apex.nexapp.connect.ApexConnectService)" class="member-name-link">forwardToWindows(ApexConnectService)</a> - Static method in class com.zyneonstudios.apex.nexapp.connect.<a href="com/zyneonstudios/apex/nexapp/connect/ApexBindings.html" title="class in com.zyneonstudios.apex.nexapp.connect">ApexBindings</a></dt>
-<dd>
-<div class="block">Pushes every state change of the service to all windows.</div>
-</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html#forwardToWindows(com.zyneonstudios.apex.nexapp.notifications.NotificationService)" class="member-name-link">forwardToWindows(NotificationService)</a> - Static method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html" title="class in com.zyneonstudios.apex.nexapp.window">WebviewWindow</a></dt>
 <dd>
 <div class="block">Pushes new warnings and errors of the <a href="com/zyneonstudios/apex/nexapp/logging/Logger.html" title="class in com.zyneonstudios.apex.nexapp.logging"><code>Logger</code></a> and changes of the notifications to the open windows.</div>
@@ -1319,10 +1296,6 @@ missing.</div>
 <div class="block">Returns the active account with a valid access token and refreshes it if needed.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordRichPresence.html#getActivity()" class="member-name-link">getActivity()</a> - Method in class com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordRichPresence.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordRichPresence</a></dt>
-<dd>&nbsp;</dd>
-<dt><a href="com/zyneonstudios/apex/nexapp/app/NEXApp.html#getApexConnect()" class="member-name-link">getApexConnect()</a> - Method in class com.zyneonstudios.apex.nexapp.app.<a href="com/zyneonstudios/apex/nexapp/app/NEXApp.html" title="class in com.zyneonstudios.apex.nexapp.app">NEXApp</a></dt>
-<dd>&nbsp;</dd>
-<dt><a href="com/zyneonstudios/apex/nexapp/Main.html#getApexUrlOverride()" class="member-name-link">getApexUrlOverride()</a> - Static method in class com.zyneonstudios.apex.nexapp.<a href="com/zyneonstudios/apex/nexapp/Main.html" title="class in com.zyneonstudios.apex.nexapp">Main</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/Main.html#getAppDirectory()" class="member-name-link">getAppDirectory()</a> - Static method in class com.zyneonstudios.apex.nexapp.<a href="com/zyneonstudios/apex/nexapp/Main.html" title="class in com.zyneonstudios.apex.nexapp">Main</a></dt>
 <dd>&nbsp;</dd>
@@ -1488,8 +1461,6 @@ missing.</div>
 <dd>
 <div class="block">Describes all accounts.</div>
 </dd>
-<dt><a href="com/zyneonstudios/apex/nexapp/connect/ApexConnectService.html#getServer()" class="member-name-link">getServer()</a> - Method in class com.zyneonstudios.apex.nexapp.connect.<a href="com/zyneonstudios/apex/nexapp/connect/ApexConnectService.html" title="class in com.zyneonstudios.apex.nexapp.connect">ApexConnectService</a></dt>
-<dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/app/NEXApp.html#getSession()" class="member-name-link">getSession()</a> - Method in class com.zyneonstudios.apex.nexapp.app.<a href="com/zyneonstudios/apex/nexapp/app/NEXApp.html" title="class in com.zyneonstudios.apex.nexapp.app">NEXApp</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/auth/AccountManager.html#getSession()" class="member-name-link">getSession()</a> - Method in class com.zyneonstudios.apex.nexapp.auth.<a href="com/zyneonstudios/apex/nexapp/auth/AccountManager.html" title="class in com.zyneonstudios.apex.nexapp.auth">AccountManager</a></dt>
@@ -1892,8 +1863,6 @@ expired, see <a href="com/zyneonstudios/apex/nexapp/auth/AccountManager.html#get
 <dt><a href="com/zyneonstudios/apex/nexapp/app/NEXApp.html#isDiscordRichPresenceAvailable()" class="member-name-link">isDiscordRichPresenceAvailable()</a> - Method in class com.zyneonstudios.apex.nexapp.app.<a href="com/zyneonstudios/apex/nexapp/app/NEXApp.html" title="class in com.zyneonstudios.apex.nexapp.app">NEXApp</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/app/NEXApp.html#isDiscordRichPresenceEnabled()" class="member-name-link">isDiscordRichPresenceEnabled()</a> - Method in class com.zyneonstudios.apex.nexapp.app.<a href="com/zyneonstudios/apex/nexapp/app/NEXApp.html" title="class in com.zyneonstudios.apex.nexapp.app">NEXApp</a></dt>
-<dd>&nbsp;</dd>
-<dt><a href="com/zyneonstudios/apex/nexapp/connect/ApexConnectService.html#isEnabled()" class="member-name-link">isEnabled()</a> - Method in class com.zyneonstudios.apex.nexapp.connect.<a href="com/zyneonstudios/apex/nexapp/connect/ApexConnectService.html" title="class in com.zyneonstudios.apex.nexapp.connect">ApexConnectService</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html#isHidden()" class="member-name-link">isHidden()</a> - Method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html" title="class in com.zyneonstudios.apex.nexapp.window">WebviewWindow</a></dt>
 <dd>&nbsp;</dd>
@@ -2889,10 +2858,6 @@ milliseconds.</div>
 <dd>
 <div class="block">Registers <code>themeList</code>, <code>themeWrite</code> and <code>themeDelete</code>.</div>
 </dd>
-<dt><a href="com/zyneonstudios/apex/nexapp/connect/ApexBindings.html#register(com.zyneonstudios.apex.nexapp.window.WebviewWindow,java.util.function.Supplier)" class="member-name-link">register(WebviewWindow, Supplier)</a> - Static method in class com.zyneonstudios.apex.nexapp.connect.<a href="com/zyneonstudios/apex/nexapp/connect/ApexBindings.html" title="class in com.zyneonstudios.apex.nexapp.connect">ApexBindings</a></dt>
-<dd>
-<div class="block">Registers the bindings in a window.</div>
-</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/app/NEXApp.html#registerMainWindow(com.zyneonstudios.apex.nexapp.window.WebviewWindow)" class="member-name-link">registerMainWindow(WebviewWindow)</a> - Method in class com.zyneonstudios.apex.nexapp.app.<a href="com/zyneonstudios/apex/nexapp/app/NEXApp.html" title="class in com.zyneonstudios.apex.nexapp.app">NEXApp</a></dt>
 <dd>
 <div class="block">Sets the window that counts as main window.</div>
@@ -3438,8 +3403,6 @@ milliseconds.</div>
 <dd>
 <div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.html#param-smallText"><code>smallText</code></a> record component.</div>
 </dd>
-<dt><a href="com/zyneonstudios/apex/nexapp/connect/ApexConnectService.html#snapshot()" class="member-name-link">snapshot()</a> - Method in class com.zyneonstudios.apex.nexapp.connect.<a href="com/zyneonstudios/apex/nexapp/connect/ApexConnectService.html" title="class in com.zyneonstudios.apex.nexapp.connect">ApexConnectService</a></dt>
-<dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.html#snapshot()" class="member-name-link">snapshot()</a> - Method in class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager</a></dt>
 <dd>
 <div class="block">Returns a detached snapshot for the download page.</div>
@@ -3477,10 +3440,6 @@ up in the log file, the history and the notifications.</div>
 <dd>
 <div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/logging/LogEntry.html#param-stackTrace"><code>stackTrace</code></a> record component.</div>
 </dd>
-<dt><a href="com/zyneonstudios/apex/nexapp/connect/ApexConnectService.html#start()" class="member-name-link">start()</a> - Method in class com.zyneonstudios.apex.nexapp.connect.<a href="com/zyneonstudios/apex/nexapp/connect/ApexConnectService.html" title="class in com.zyneonstudios.apex.nexapp.connect">ApexConnectService</a></dt>
-<dd>
-<div class="block">Does nothing.</div>
-</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.html#start()" class="member-name-link">start()</a> - Method in record class com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordActivity</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.html#param-start"><code>start</code></a> record component.</div>
@@ -3510,10 +3469,6 @@ up in the log file, the history and the notifications.</div>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/ResumableDownload.ResponseError.html#status()" class="member-name-link">status()</a> - Method in exception class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/ResumableDownload.ResponseError.html" title="class in com.zyneonstudios.apex.nexapp.downloads">ResumableDownload.ResponseError</a></dt>
 <dd>
 <div class="block">Returns the response code from the download server.</div>
-</dd>
-<dt><a href="com/zyneonstudios/apex/nexapp/connect/ApexConnectService.html#stop()" class="member-name-link">stop()</a> - Method in class com.zyneonstudios.apex.nexapp.connect.<a href="com/zyneonstudios/apex/nexapp/connect/ApexConnectService.html" title="class in com.zyneonstudios.apex.nexapp.connect">ApexConnectService</a></dt>
-<dd>
-<div class="block">Does nothing.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordRichPresence.html#stop()" class="member-name-link">stop()</a> - Method in class com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordRichPresence.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordRichPresence</a></dt>
 <dd>

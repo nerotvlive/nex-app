@@ -3,112 +3,239 @@ import {computed, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import Card from "../components/shared/desktopelements/Card.vue";
 import DownloadCard from "../components/shared/desktopelements/DownloadCard.vue";
-import {controlDownload, unitFactor, useDownloads, type DownloadEntry, type RateSample} from "../assets/zyneon/scripts/downloads";
 import DownloadSettingsCard from "../components/shared/desktopelements/DownloadSettingsCard.vue";
+import {controlDownload, unitFactor, useDownloads, type DownloadEntry, type RateSample} from "../assets/zyneon/scripts/downloads";
+
+/** A pointer that pressed on a queued card and may start dragging it. */
+interface PendingDrag {
+  id: number;
+  job: string;
+  x: number;
+  y: number;
+  bounds: DOMRect;
+}
 
 const {t, n} = useI18n();
 const {state, unavailable} = useDownloads();
-const active = computed(() => state.value?.jobs[0]);
-const waiting = computed(() => state.value?.jobs.slice(1) ?? []);
-const unit = computed(() => state.value?.preferences.unit ?? "MB");
-const completed = computed(() => state.value?.completed ?? []);
-const samples = computed<RateSample[]>(previous => {
-  const next = state.value?.samples ?? [];
-  if (previous && previous.length === next.length && next.every((s, i) =>
-      s.network === previous[i]!.network && s.disk === previous[i]!.disk)) return previous;
-  return next;
-});
-const hasChart = computed(() => samples.value.some(s => s.network || s.disk));
-const scale = computed(() => Math.max(1, ...samples.value.map(s => Math.max(s.network, s.disk))));
-const networkPoints = computed(() => points("network"));
-const diskPoints = computed(() => points("disk"));
-const list = ref<HTMLElement>();
-let pointer: {id: number; job: string; x: number; y: number; bounds: DOMRect} | undefined;
-const dragging = ref("");
-const draggedIndex = computed(() => dragging.value ? waiting.value.findIndex(job => job.id === dragging.value) : -1);
-const draggedJob = computed(() => waiting.value[draggedIndex.value]);
-const previewStyle = ref<{width: string; transform: string}>();
-const over = ref("");
+
+const showSettings = ref(false);
 const failed = ref(false);
 
-function rate(bytes = 0) {
-  return n(bytes / unitFactor(unit.value), {maximumFractionDigits: 2}) + " " + unit.value + "/s";
+const active = computed(() => state.value?.jobs[0]);
+const waiting = computed(() => state.value?.jobs.slice(1) ?? []);
+const completed = computed(() => state.value?.completed ?? []);
+const unit = computed(() => state.value?.preferences.unit ?? "MB");
+
+// Chart
+
+/** Keeps the previous array when nothing changed, so the chart does not redraw every poll. */
+const samples = computed<RateSample[]>(previous => {
+  const next = state.value?.samples ?? [];
+  if (previous && sameSamples(previous, next)) {
+    return previous;
+  }
+  return next;
+});
+
+const hasChart = computed(() => samples.value.some(sample => sample.network || sample.disk));
+
+const scale = computed(() => {
+  const highest = samples.value.map(sample => Math.max(sample.network, sample.disk));
+  return Math.max(1, ...highest);
+});
+
+const networkPoints = computed(() => points("network"));
+const diskPoints = computed(() => points("disk"));
+
+function sameSamples(previous: RateSample[], next: RateSample[]) {
+  if (previous.length !== next.length) {
+    return false;
+  }
+  for (let i = 0; i < next.length; i++) {
+    if (next[i]!.network !== previous[i]!.network || next[i]!.disk !== previous[i]!.disk) {
+      return false;
+    }
+  }
+  return true;
 }
+
+/** Builds the SVG points of one chart line in a 100 x 40 view box. */
 function points(key: keyof RateSample) {
-  return samples.value.map((s, i) => (100 * i / Math.max(1, samples.value.length - 1)) + "," + (38 - 36 * s[key] / scale.value)).join(" ");
+  const steps = Math.max(1, samples.value.length - 1);
+  const result: string[] = [];
+  samples.value.forEach((sample, index) => {
+    const x = 100 * index / steps;
+    const y = 38 - 36 * sample[key] / scale.value;
+    result.push(x + "," + y);
+  });
+  return result.join(" ");
 }
+
+function rate(bytes = 0) {
+  const value = n(bytes / unitFactor(unit.value), {maximumFractionDigits: 2});
+  return value + " " + unit.value + "/s";
+}
+
+// Actions
+
 async function control(...args: Parameters<typeof controlDownload>) {
   failed.value = false;
-  try { await controlDownload(...args); } catch { failed.value = true; }
+  try {
+    await controlDownload(...args);
+  } catch {
+    failed.value = true;
+  }
 }
+
 function toggle(job: DownloadEntry) {
-  void control(job.id, job.paused ? "RESUME" : "PAUSE");
+  if (job.paused) {
+    void control(job.id, "RESUME");
+  } else {
+    void control(job.id, "PAUSE");
+  }
 }
+
+// Drag and drop for the queue
+
+const list = ref<HTMLElement>();
+const dragging = ref("");
+const over = ref("");
+const previewStyle = ref<{width: string; transform: string}>();
+let pointer: PendingDrag | undefined;
+
+const draggedIndex = computed(() => {
+  if (!dragging.value) {
+    return -1;
+  }
+  return waiting.value.findIndex(job => job.id === dragging.value);
+});
+
+const draggedJob = computed(() => waiting.value[draggedIndex.value]);
+
+watch(waiting, jobs => {
+  if (pointer && !jobs.some(job => job.id === pointer?.job)) {
+    clearDrag();
+  }
+});
+
 function startDrag(event: PointerEvent, job: string) {
-  if (pointer || event.button !== 0 || !event.isPrimary || (event.target as Element).closest("button")) return;
+  if (pointer || event.button !== 0 || !event.isPrimary) return;
+  if ((event.target as Element).closest("button")) return;
+
   const card = event.currentTarget as HTMLElement;
-  pointer = {id: event.pointerId, job, x: event.clientX, y: event.clientY, bounds: card.getBoundingClientRect()};
+  pointer = {
+    id: event.pointerId,
+    job: job,
+    x: event.clientX,
+    y: event.clientY,
+    bounds: card.getBoundingClientRect()
+  };
   card.setPointerCapture(event.pointerId);
 }
+
+/** Returns the drop target under the pointer: a job id, "header", "end" or an empty string. */
 function targetAt(event: PointerEvent) {
-  return document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>("[data-download-target]")?.dataset.downloadTarget ?? "";
+  const element = document.elementFromPoint(event.clientX, event.clientY);
+  const target = element?.closest<HTMLElement>("[data-download-target]");
+  return target?.dataset.downloadTarget ?? "";
 }
+
 function moveDrag(event: PointerEvent) {
   if (!pointer || pointer.id !== event.pointerId) return;
-  if (event.buttons === 0) return clearDrag();
+  if (event.buttons === 0) {
+    clearDrag();
+    return;
+  }
+
   const dx = event.clientX - pointer.x;
   const dy = event.clientY - pointer.y;
+  // Small movements are still clicks
   if (!dragging.value && Math.hypot(dx, dy) < 5) return;
+
   dragging.value = pointer.job;
   const {left, top, width} = pointer.bounds;
-  previewStyle.value = {width: `${width}px`, transform: `translate3d(${left + dx}px, ${top + dy}px, 0)`};
+  previewStyle.value = {
+    width: width + "px",
+    transform: "translate3d(" + (left + dx) + "px, " + (top + dy) + "px, 0)"
+  };
+
+  // Scrolls the page when the pointer is close to its top or bottom edge
   const bounds = list.value?.getBoundingClientRect();
-  if (bounds && event.clientY < bounds.top + 32) list.value?.scrollBy(0, -20);
-  if (bounds && event.clientY > bounds.bottom - 32) list.value?.scrollBy(0, 20);
+  if (bounds && event.clientY < bounds.top + 32) {
+    list.value?.scrollBy(0, -20);
+  }
+  if (bounds && event.clientY > bounds.bottom - 32) {
+    list.value?.scrollBy(0, 20);
+  }
   over.value = targetAt(event);
 }
+
 function clearDrag() {
   pointer = undefined;
   dragging.value = "";
   over.value = "";
 }
-watch(waiting, jobs => {
-  if (pointer && !jobs.some(job => job.id === pointer?.job)) clearDrag();
-});
+
 function cancelDrag(event: PointerEvent) {
-  if (pointer?.id === event.pointerId) clearDrag();
+  if (pointer?.id === event.pointerId) {
+    clearDrag();
+  }
 }
+
 function finishDrag(event: PointerEvent) {
   if (pointer?.id !== event.pointerId) return;
   const target = targetAt(event);
-  if (dragging.value && target) drop(target === "end" ? undefined : target);
-  else clearDrag();
+  if (!dragging.value || !target) {
+    clearDrag();
+  } else if (target === "end") {
+    drop(undefined);
+  } else {
+    drop(target);
+  }
 }
+
+/** Drops the dragged job before the target job, at the front ("header") or at the end (undefined). */
 function drop(target?: string) {
   const id = dragging.value;
   clearDrag();
   if (!id || id === target) return;
-  if (target === "header") void control(id, "PROMOTE");
-  else {
-    const cards = waiting.value;
-    const source = cards.findIndex(card => card.id === id);
-    const destination = cards.findIndex(card => card.id === target);
-    if (source < 0 || (target && destination < 0)) return;
-    const before = target && source < destination ? cards[destination + 1]?.id : target;
-    void control(id, "MOVE", before);
-  }
-}
 
-const showSettings = ref(false);
+  if (target === "header") {
+    void control(id, "PROMOTE");
+    return;
+  }
+
+  const cards = waiting.value;
+  const source = cards.findIndex(card => card.id === id);
+  const destination = cards.findIndex(card => card.id === target);
+  if (source < 0) return;
+  if (target && destination < 0) return;
+
+  // The backend inserts before a job, so moving down has to point at the job after the target
+  let before = target;
+  if (target && source < destination) {
+    before = cards[destination + 1]?.id;
+  }
+  void control(id, "MOVE", before);
+}
 </script>
 
 <template>
-  <main ref="list" class="downloads w-full h-full overflow-y-auto p-4" @pointermove="moveDrag" @pointerup="finishDrag" @pointercancel="cancelDrag" @lostpointercapture="cancelDrag">
+  <main ref="list" class="downloads w-full h-full overflow-y-auto p-4"
+        @pointermove="moveDrag"
+        @pointerup="finishDrag"
+        @pointercancel="cancelDrag"
+        @lostpointercapture="cancelDrag">
     <p v-if="unavailable || failed" role="alert">{{ t('pages.downloads.error') }}</p>
     <section class="active-slot zyn-br-md relative" :class="{target: over === 'header'}" data-download-target="header">
-      <button class="zyn-btn compact absolute right-4 top-4 z-10" :aria-label="t('pages.settings.downloads.title')" :title="t('pages.settings.downloads.title')" @click="showSettings = !showSettings"><i class="bi " :class="showSettings ? 'bi-x-lg' : 'bi-gear'"/></button>
+      <button class="zyn-btn compact transparent absolute right-4 top-4 z-10"
+              :aria-label="t('pages.settings.downloads.title')"
+              :title="t('pages.settings.downloads.title')"
+              @click="showSettings = !showSettings">
+        <i class="bi" :class="showSettings ? 'bi-x-lg' : 'bi-gear'"/>
+      </button>
       <DownloadSettingsCard v-if="showSettings"/>
-      <Card>
+      <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
         <div class="metrics">
           <div><small><i class="bi bi-arrow-down network"/> {{ t('pages.downloads.metrics.network') }}</small><strong>{{ rate(state?.current?.network) }}</strong></div>
           <div><small><i class="bi bi-graph-up"/> {{ t('pages.downloads.metrics.peak') }}</small><strong>{{ rate(state?.peak) }}</strong></div>
@@ -126,8 +253,18 @@ const showSettings = ref(false);
     </section>
     <section v-if="waiting.length" class="queue">
       <h2 class="font-bold">{{ t('pages.downloads.queue') }} · {{ n(waiting.length) }}</h2>
-      <div v-for="(job, index) in waiting" :key="job.id" class="queue-card zyn-br-md" :data-download-target="job.id" :class="{target: over === job.id && dragging !== job.id, dragging: dragging === job.id}" @pointerdown="startDrag($event, job.id)">
-        <DownloadCard :job="job" :can-move-up="index > 0" :can-move-down="index + 1 < waiting.length" @pause="toggle(job)" @cancel="control(job.id, 'CANCEL')" @promote="control(job.id, 'PROMOTE')" @up="control(job.id, 'MOVE', waiting[index - 1]?.id)" @down="control(job.id, 'MOVE', waiting[index + 2]?.id)"/>
+      <div v-for="(job, index) in waiting" :key="job.id" class="queue-card zyn-br-md"
+           :data-download-target="job.id"
+           :class="{target: over === job.id && dragging !== job.id, dragging: dragging === job.id}"
+           @pointerdown="startDrag($event, job.id)">
+        <DownloadCard :job="job"
+                      :can-move-up="index > 0"
+                      :can-move-down="index + 1 < waiting.length"
+                      @pause="toggle(job)"
+                      @cancel="control(job.id, 'CANCEL')"
+                      @promote="control(job.id, 'PROMOTE')"
+                      @up="control(job.id, 'MOVE', waiting[index - 1]?.id)"
+                      @down="control(job.id, 'MOVE', waiting[index + 2]?.id)"/>
       </div>
       <div class="end-zone" :class="{target: over === 'end'}" data-download-target="end">
         <span v-if="dragging">{{ t('pages.downloads.actions.end') }}</span>
@@ -150,22 +287,101 @@ const showSettings = ref(false);
 </template>
 
 <style scoped>
-.downloads { display: flex; flex-direction: column; gap: 1rem; }
-.page-heading, .metrics { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.active-slot, .queue { display: grid; gap: .6rem; }
-.metrics { padding: 1rem; padding-inline-end: 4rem; flex-wrap: wrap; justify-content: flex-start; column-gap: 3rem; }
-.metrics div { display: grid; gap: .3rem; }
-.metrics small { opacity: .85; }
-.metrics strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
-.network { color: var(--zyn-accent-alt); }
-.disk { color: var(--zyn-text-success-alt); }
-.chart { width: 100%; height: 7rem; display: block; }
-.chart polyline { fill: none; stroke: currentColor; stroke-width: 2; vector-effect: non-scaling-stroke; }
-.empty { padding: 1.25rem .25rem; opacity: .75; }
-.queue-card { cursor: grab; }
-.queue-card.dragging { cursor: grabbing; background: var(--zyn-ov-brighter-100); outline: 1px dashed var(--zyn-accent-alt); outline-offset: -1px; }
-.queue-card.dragging > .download-card { visibility: hidden; }
-.drag-preview { position: fixed; top: 0; left: 0; z-index: 60; pointer-events: none; border-radius: var(--zyn-br-lg); background: var(--zyn-background-color); }
-.target { outline: 2px dashed var(--zyn-accent-alt); outline-offset: 2px; }
-.end-zone { min-height: 2rem; text-align: center; opacity: .75; }
+.downloads {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.active-slot,
+.queue {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 3rem;
+  row-gap: 1rem;
+  padding: 1rem;
+  padding-inline-end: 4rem;
+}
+
+.metrics div {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.metrics small {
+  opacity: 0.5;
+}
+
+.metrics strong {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.network {
+  color: var(--zyn-accent-alt);
+}
+
+.disk {
+  color: var(--zyn-text-success-alt);
+}
+
+.chart {
+  display: block;
+  width: 100%;
+  height: 7rem;
+}
+
+.chart polyline {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.empty {
+  padding: 1.25rem 0.25rem;
+  opacity: 0.5;
+}
+
+.queue-card {
+  cursor: grab;
+}
+
+.queue-card.dragging {
+  cursor: grabbing;
+  background: var(--zyn-ov-brighter-100);
+  outline: 1px dashed var(--zyn-accent-alt);
+  outline-offset: -1px;
+}
+
+.queue-card.dragging > .download-card {
+  visibility: hidden;
+}
+
+.drag-preview {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  pointer-events: none;
+  border-radius: var(--zyn-br-lg);
+  background: var(--zyn-background-color);
+}
+
+.target {
+  outline: 2px dashed var(--zyn-accent-alt);
+  outline-offset: 2px;
+}
+
+.end-zone {
+  min-height: 2rem;
+  text-align: center;
+  opacity: 0.5;
+}
 </style>

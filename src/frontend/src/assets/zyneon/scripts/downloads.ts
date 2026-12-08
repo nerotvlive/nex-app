@@ -51,7 +51,21 @@ interface Snapshot {
 const state = shallowRef<Snapshot>();
 const unavailable = ref(false);
 let users = 0;
-let timer: ReturnType<typeof setInterval> | undefined;
+let timer: ReturnType<typeof setTimeout> | undefined;
+
+// poll fast while something transfers, slowly while the queue is idle or the window is hidden
+const ACTIVE_POLL = 1000;
+const IDLE_POLL = 5000;
+
+function schedule() {
+    clearTimeout(timer);
+    if (users === 0) return;
+    const busy = (state.value?.jobs.length ?? 0) > 0 && document.visibilityState === "visible";
+    timer = setTimeout(async () => {
+        await refresh();
+        schedule();
+    }, busy ? ACTIVE_POLL : IDLE_POLL);
+}
 let revision = 0;
 let pending = false;
 
@@ -78,11 +92,10 @@ async function refresh(force = false) {
 export function useDownloads(enabled = true) {
     onMounted(() => {
         if (!enabled || ++users !== 1) return;
-        void refresh();
-        timer = setInterval(() => void refresh(), 1000);
+        void refresh().then(schedule);
     });
     onUnmounted(() => {
-        if (enabled && --users === 0) clearInterval(timer);
+        if (enabled && --users === 0) clearTimeout(timer);
     });
     return {state, unavailable};
 }
@@ -99,6 +112,7 @@ async function post(path: string, body: unknown) {
         body: JSON.stringify(body)
     });
     await refresh(true);
+    schedule();
     if (!response.ok) throw new Error(String(response.status));
 }
 

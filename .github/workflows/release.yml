@@ -89,9 +89,6 @@ jobs:
           DISCORD_APPID: ${{ secrets.NEXAPP_DISCORD_APPID }}
           INSTALLER_UUID: ${{ secrets.NEXAPP_INSTALLER_UUID }}
           MICROSOFT_CLIENTID: ${{ vars.NEXAPP_MICROSOFT_CLIENTID }}
-          APEXCONNECT_DOMAIN: ${{ vars.NEXAPP_APEXCONNECT_DOMAIN }}
-          APEXCONNECT_PACKAGES_USER: ${{ vars.NEXAPP_APEXCONNECT_PACKAGES_USER }}
-          APEXCONNECT_PACKAGES_TOKEN: ${{ secrets.NEXAPP_APEXCONNECT_PACKAGES_TOKEN }}
         run: |
           gradle_home="${GRADLE_USER_HOME:-$HOME/.gradle}"
           mkdir -p "$gradle_home"
@@ -100,9 +97,6 @@ jobs:
             echo "nexapp.discord.appid=$DISCORD_APPID"
             echo "nexapp.installer.neo=$INSTALLER_UUID"
             echo "nexapp.microsoft.clientid=$MICROSOFT_CLIENTID"
-            echo "nexapp.apexconnect.domain=$APEXCONNECT_DOMAIN"
-            echo "ApexConnectUsername=$APEXCONNECT_PACKAGES_USER"
-            echo "ApexConnectPassword=$APEXCONNECT_PACKAGES_TOKEN"
           } >> "$gradle_home/gradle.properties"
           echo "Gradle properties written to $gradle_home/gradle.properties"
           chmod +x gradlew
@@ -183,9 +177,6 @@ jobs:
           DISCORD_APPID: ${{ secrets.NEXAPP_DISCORD_APPID }}
           INSTALLER_UUID: ${{ secrets.NEXAPP_INSTALLER_UUID }}
           MICROSOFT_CLIENTID: ${{ vars.NEXAPP_MICROSOFT_CLIENTID }}
-          APEXCONNECT_DOMAIN: ${{ vars.NEXAPP_APEXCONNECT_DOMAIN }}
-          APEXCONNECT_PACKAGES_USER: ${{ vars.NEXAPP_APEXCONNECT_PACKAGES_USER }}
-          APEXCONNECT_PACKAGES_TOKEN: ${{ secrets.NEXAPP_APEXCONNECT_PACKAGES_TOKEN }}
           CERT_PFX: ${{ secrets.WINDOWS_CERT_PFX }}
           CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
         run: |
@@ -195,10 +186,7 @@ jobs:
             "curseforge.token=$env:CURSEFORGE_TOKEN",
             "nexapp.discord.appid=$env:DISCORD_APPID",
             "nexapp.installer.neo=$env:INSTALLER_UUID",
-            "nexapp.microsoft.clientid=$env:MICROSOFT_CLIENTID",
-            "nexapp.apexconnect.domain=$env:APEXCONNECT_DOMAIN",
-            "ApexConnectUsername=$env:APEXCONNECT_PACKAGES_USER",
-            "ApexConnectPassword=$env:APEXCONNECT_PACKAGES_TOKEN"
+            "nexapp.microsoft.clientid=$env:MICROSOFT_CLIENTID"
           )
           if ($env:CERT_PFX -and $env:CERT_PASSWORD) {
             $certBytes = [Convert]::FromBase64String($env:CERT_PFX)

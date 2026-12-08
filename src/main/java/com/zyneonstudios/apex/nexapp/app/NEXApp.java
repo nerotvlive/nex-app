@@ -3,9 +3,6 @@ package com.zyneonstudios.apex.nexapp.app;
 import com.zyneonstudios.apex.nexapp.Main;
 import com.zyneonstudios.apex.nexapp.app.instance.LaunchRequest;
 import com.zyneonstudios.apex.nexapp.auth.AccountManager;
-import com.zyneonstudios.apex.nexapp.connect.ApexBindings;
-import com.zyneonstudios.apex.nexapp.connect.ApexConnectService;
-import com.zyneonstudios.apex.nexapp.server.config.ContentSecurityPolicyFilter;
 import com.zyneonstudios.apex.nexapp.auth.CredentialStore;
 import com.zyneonstudios.apex.nexapp.auth.MicrosoftAuthenticator;
 import com.zyneonstudios.apex.nexapp.data.JsonStorage;
@@ -31,6 +28,7 @@ import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
+import com.zyneonstudios.apex.nexapp.minecraft.MinecraftPaths;
 
 /**
  * The running NEX App: its version, settings and data, the main window, the accounts, the updater and the
@@ -73,13 +71,11 @@ public class NEXApp {
     private String curseforgeToken = "";
     private String discordAppId = null;
     private String microsoftClientId = null;
-    private String apexConnectDomain = null;
     private String mode = "";
 
     private DiscordRichPresence discordRichPresence;
     private ModuleLoader moduleLoader;
     private JsonStorage data;
-    private volatile ApexConnectService apexConnect;
     private AccountManager accountManager;
     private CompletableFuture<ObjectNode> notificationsLoaded = CompletableFuture.completedFuture(null);
     private NotificationService notifications;
@@ -88,10 +84,11 @@ public class NEXApp {
      * Reads the build information and the settings and prepares the main window. Doesn't touch the network.
      */
     public NEXApp() {
-        var paths = minecraft.paths();
+        MinecraftPaths paths = minecraft.paths();
         try {
-            for (Path path : List.of(paths.versions(), paths.assets(), paths.libraries(), paths.runtimes()))
+            for (Path path : List.of(paths.versions(), paths.assets(), paths.libraries(), paths.runtimes())) {
                 Files.createDirectories(path);
+            }
         } catch (IOException e) {
             LOGGER.error("Could not prepare the shared Minecraft directories", e);
         }
@@ -231,7 +228,6 @@ public class NEXApp {
                 loadProperty(properties, "discordAppId").ifPresent(val -> this.discordAppId = val);
             }
             loadProperty(properties, "microsoftClientId").ifPresent(val -> this.microsoftClientId = val);
-            loadProperty(properties, "apexConnectDomain").ifPresent(val -> this.apexConnectDomain = val);
         } catch (Exception e) {
             LOGGER.error("Failed to read bootstrap.properties: " + e.getMessage());
         }
@@ -267,16 +263,12 @@ public class NEXApp {
         CredentialStore credentials = new CredentialStore(CredentialStore.prepareDirectory(dataDirectory));
         credentials.setRemember(settings.getBool(REMEMBER_ACCOUNTS_SETTING));
         accountManager = new AccountManager(data, credentials, createAuthenticator());
-        apexConnect = ApexConnectService.create(apexConnectDomain, Main.getApexUrlOverride(), accountManager, credentials, "NEX-App/" + version);
-        if (apexConnect.getServer() != null) ContentSecurityPolicyFilter.addImageSource(apexConnect.getServer().toString());
-        ApexBindings.forwardToWindows(apexConnect);
         SkinEditorBridge.setAccessTokenProvider(accountManager::getAccessToken);
         SkinEditorBridge.setInteractiveAccessTokenProvider(accountManager::getAccessTokenOrReauthenticate);
         WebviewWindow.forwardToWindows(accountManager);
         Thread.ofPlatform().daemon().name("nex-accounts").start(() -> {
             accountManager.load();
             accountManager.prepareActiveAccount();
-            apexConnect.start();
         });
         updater.refresh();
         notificationsLoaded = CompletableFuture.supplyAsync(notifications::refresh, runnable -> Thread.ofPlatform().daemon().name("nex-notifications").start(runnable));
@@ -494,13 +486,6 @@ public class NEXApp {
     }
 
     /**
-     * @return the Apex Connect client, {@code null} until {@link #launch()} was called
-     */
-    public ApexConnectService getApexConnect() {
-        return apexConnect;
-    }
-
-    /**
      * @return the account manager, {@code null} until {@link #launch()} was called
      */
     public AccountManager getAccountManager() {
@@ -525,7 +510,6 @@ public class NEXApp {
      * Stops the background services. Called by {@link Main#stop(int)}.
      */
     public void shutdown() {
-        if (apexConnect != null) apexConnect.stop();
         if (discordRichPresence != null) discordRichPresence.stop();
     }
 

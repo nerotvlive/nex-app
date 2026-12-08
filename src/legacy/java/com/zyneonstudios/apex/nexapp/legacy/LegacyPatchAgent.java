@@ -131,7 +131,9 @@ public final class LegacyPatchAgent implements ClassFileTransformer {
                 Method id = profileType.getMethod("getId");
                 Method name = profileType.getMethod("getName");
                 if (resolved != null && Objects.equals(id.invoke(profile), id.invoke(resolved))
-                        && Objects.equals(name.invoke(profile), name.invoke(resolved))) selected = resolved;
+                        && Objects.equals(name.invoke(profile), name.invoke(resolved))) {
+                    selected = resolved;
+                }
             }
             return (Map<?, ?>) serviceType.getMethod("getTextures", profileType, boolean.class).invoke(service, selected, secure);
         } catch (InvocationTargetException e) {

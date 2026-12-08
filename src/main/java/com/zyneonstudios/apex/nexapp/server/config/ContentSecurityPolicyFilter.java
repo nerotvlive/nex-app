@@ -36,11 +36,11 @@ public class ContentSecurityPolicyFilter extends OncePerRequestFilter {
     /** The hosts the frontend calls directly, besides the app itself. */
     public static final List<String> CONNECT_SOURCES = List.of("'self'", "data:", "blob:", "https://api.modrinth.com", "https://zyneonapex.github.io");
 
-    /** Image hosts added at runtime, for example the host of the signed Apex Connect preview links. */
+    /** Image hosts added at runtime. */
     private static final Set<String> extraImageSources = new CopyOnWriteArraySet<>();
 
     /**
-     * Allows images from another HTTPS origin, for example the configured Apex Connect server. Only plain
+     * Allows images from another HTTPS origin. Only plain
      * {@code https://host[:port]} origins are accepted, everything else is ignored.
      *
      * @param origin the origin

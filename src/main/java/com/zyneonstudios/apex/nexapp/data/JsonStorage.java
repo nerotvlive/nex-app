@@ -62,7 +62,7 @@ public class JsonStorage implements EditableStorage {
 
     /** Returns the shared document for an absolute file path. */
     private static synchronized Document documentFor(File file) {
-        var reference = DOCUMENTS.get(file);
+        WeakReference<Document> reference = DOCUMENTS.get(file);
         Document document = reference == null ? null : reference.get();
         if (document == null) {
             DOCUMENTS.remove(file);
@@ -324,7 +324,7 @@ public class JsonStorage implements EditableStorage {
                 ObjectNode root = load();
                 ObjectNode updated = mapper.createObjectNode().setAll(root);
                 boolean changed = false;
-                for (var field : fields.properties()) {
+                for (Map.Entry<String, JsonNode> field : fields.properties()) {
                     if (!field.getValue().equals(root.get(field.getKey()))) {
                         updated.set(field.getKey(), field.getValue().deepCopy());
                         changed = true;

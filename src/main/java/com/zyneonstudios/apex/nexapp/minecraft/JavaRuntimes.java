@@ -28,6 +28,8 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import java.io.BufferedReader;
+import java.nio.file.DirectoryStream;
 
 /**
  * Installs Azul Zulu Java runtimes into the shared Minecraft directory, one per Java major version and architecture
@@ -74,10 +76,14 @@ public final class JavaRuntimes {
      */
     public record Slot(int major, boolean x64) {
         /** {@return the architecture identifier used in settings and directory names} */
-        public String arch() { return Platform.javaArchDirectory(x64); }
+        public String arch() {
+            return Platform.javaArchDirectory(x64);
+        }
 
         /** {@return the settings key for this executable} */
-        public String setting() { return "settings.java.paths." + major + "." + arch(); }
+        public String setting() {
+            return "settings.java.paths." + major + "." + arch();
+        }
     }
 
     /** Runtime targets available for manual management on this machine. */
@@ -113,7 +119,9 @@ public final class JavaRuntimes {
         if (executable.startsWith(paths.runtimes())) {
             processes.put(process, executable);
             process.onExit().thenRun(() -> {
-                synchronized (this) { processes.remove(process); }
+                synchronized (this) {
+                    processes.remove(process);
+                }
             });
         }
         return process;
@@ -129,12 +137,14 @@ public final class JavaRuntimes {
     private void checkWritable(Slot slot) throws IOException {
         if (inUse(slot)) throw new IOException("Java runtime is in use");
         Path runtimes = paths.runtimes();
-        if (!runtimes.toRealPath().equals(paths.root().toRealPath().resolve(runtimes.getFileName())))
+        if (!runtimes.toRealPath().equals(paths.root().toRealPath().resolve(runtimes.getFileName()))) {
             throw new IOException("The managed runtime directory is a link");
+        }
         Path directory = directory(slot);
         if (Files.exists(directory, LinkOption.NOFOLLOW_LINKS)
-                && !directory.toRealPath().equals(runtimes.toRealPath().resolve(directory.getFileName())))
+                && !directory.toRealPath().equals(runtimes.toRealPath().resolve(directory.getFileName()))) {
             throw new IOException("The managed Java installation is a link");
+        }
     }
 
     /** Returns the configured executable, even when its installation has moved. */
@@ -151,18 +161,21 @@ public final class JavaRuntimes {
      */
     public static Path validate(Slot slot, Path selected) throws IOException {
         Path java = selected.toRealPath();
-        if (OperatingSystem.isWindows() && java.getFileName().toString().equalsIgnoreCase("javaw.exe"))
+        if (OperatingSystem.isWindows() && java.getFileName().toString().equalsIgnoreCase("javaw.exe")) {
             java = java.resolveSibling("java.exe").toRealPath();
+        }
         String name = OperatingSystem.isWindows() ? "java.exe" : "java";
         Path bin = java.getParent();
         if (!java.getFileName().toString().equalsIgnoreCase(name) || !isUsable(java)
-                || bin == null || !bin.endsWith("bin") || bin.getParent() == null)
+                || bin == null || !bin.endsWith("bin") || bin.getParent() == null) {
             throw new IOException("Select the Java executable in the runtime's bin directory");
+        }
         Path release = bin.getParent().resolve("release");
-        if (!Files.isRegularFile(release) && bin.getParent().endsWith("jre"))
+        if (!Files.isRegularFile(release) && bin.getParent().endsWith("jre")) {
             release = bin.getParent().resolveSibling("release");
+        }
         Properties info = new Properties();
-        try (var reader = Files.newBufferedReader(release)) {
+        try (BufferedReader reader = Files.newBufferedReader(release)) {
             info.load(reader);
         }
         String version = info.getProperty("JAVA_VERSION", "").replace("\"", "").replaceFirst("^1\\.", "");
@@ -172,8 +185,9 @@ public final class JavaRuntimes {
             case "i386", "i486", "i586", "i686", "x86" -> "x86";
             default -> "";
         };
-        if (!version.split("[._+\\-]", 2)[0].equals(Integer.toString(slot.major())) || !arch.equals(slot.arch()))
+        if (!version.split("[._+\\-]", 2)[0].equals(Integer.toString(slot.major())) || !arch.equals(slot.arch())) {
             throw new IOException("Java version or architecture does not match");
+        }
         return java;
     }
 
@@ -216,7 +230,7 @@ public final class JavaRuntimes {
         Files.createDirectories(paths.runtimes());
         checkWritable(slot);
         listener.onProgress(0, Math.max(0, build.size()));
-        var job = DownloadManager.current();
+        DownloadManager.Job job = DownloadManager.current();
         boolean manual = job != null && "java".equals(job.saved().kind());
         Path staged = manual ? job.partial() : null;
         Path temp = staged == null ? Files.createTempDirectory(paths.runtimes(), ".install-")
@@ -227,8 +241,9 @@ public final class JavaRuntimes {
                 ResumableDownload.download(build.url(), archive, build.sha256(), build.size(), job);
             } else {
                 Downloader.downloadMissing(new Downloader.Download(build.url(), archive, null, -1), Downloader.planFile(build.size()));
-                if (!build.sha256().equalsIgnoreCase(ResumableDownload.sha256(archive)))
+                if (!build.sha256().equalsIgnoreCase(ResumableDownload.sha256(archive))) {
                     throw new GameInstallException("Incorrect SHA-256 for Java " + slot.major());
+                }
             }
             if (staged != null) {
                 if (Files.exists(temp, LinkOption.NOFOLLOW_LINKS)) deleteTree(temp);
@@ -368,10 +383,10 @@ public final class JavaRuntimes {
 
     /** Deletes a private installation tree without descending into symbolic links or directory junctions. */
     private static void deleteTree(Path path) throws IOException {
-        var attributes = Files.readAttributes(path, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        BasicFileAttributes attributes = Files.readAttributes(path, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
         if (attributes.isDirectory() && !attributes.isOther()
                 && path.toRealPath().equals(path.getParent().toRealPath().resolve(path.getFileName()))) {
-            try (var children = Files.newDirectoryStream(path)) {
+            try (DirectoryStream<Path> children = Files.newDirectoryStream(path)) {
                 for (Path child : children) deleteTree(child);
             }
         }

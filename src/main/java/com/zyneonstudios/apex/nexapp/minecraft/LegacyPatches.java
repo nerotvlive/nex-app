@@ -94,7 +94,9 @@ final class LegacyPatches implements AutoCloseable {
         String id = version.id();
         if (!id.equals(version.rootId()) || !id.equals(version.jarId())
                 || !(id.matches("1\\.[0-6](?:\\.\\d+)?") || id.matches("1\\.7(?:\\.[0-7])?")
-                || "old_alpha".equals(version.type()) || "old_beta".equals(version.type()))) return null;
+                || "old_alpha".equals(version.type()) || "old_beta".equals(version.type()))) {
+            return null;
+        }
 
         LegacyGameBridge bridge = new LegacyGameBridge(session, LegacyResourceIndex.load(paths, version));
         Path overlay = null;

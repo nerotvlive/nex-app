@@ -493,9 +493,6 @@ export class settings {
                 if (window.hideNotifications) {
                     window.hideNotifications();
                 }
-                if (window.hideFriends) {
-                    window.hideFriends();
-                }
             } else {
                 menu.classList.remove("active");
             }

@@ -44,7 +44,6 @@ public class Main {
     private static String url = null;
     private static String updateMetaUrl = "https://zyneonapex.github.io/nex-repository/data/application/updater.json";
     private static boolean dev = false;
-    private static String apexUrl = null;
     private static boolean nativeFrame = false;
     private static volatile boolean shutdown = false;
     private static String mode = "";
@@ -193,7 +192,7 @@ public class Main {
     }
 
     /**
-     * Reads {@code -v/--vite}, {@code -d/--dev}, {@code -se/--skineditor}, {@code -p/--port}, {@code -nF/--nativeFrame}, {@code -uM/--updateMeta} and {@code --apex-url}.
+     * Reads {@code -v/--vite}, {@code -d/--dev}, {@code -se/--skineditor}, {@code -p/--port}, {@code -nF/--nativeFrame} and {@code -uM/--updateMeta}.
      */
     private static void resolveArgs() {
         for(int i=0;i<args.length;i++) {
@@ -209,13 +208,6 @@ public class Main {
                     }
                 }
                 case "-nF", "--nativeFrame" -> nativeFrame = true;
-                case "--apex-url" -> {
-                    if (args.length > i + 1) {
-                        apexUrl = args[i + 1];
-                        args[i] = "";
-                        args[i + 1] = "";
-                    }
-                }
                 case "-uM", "--updateMeta" -> {
                     if (args.length > i + 1) {
                         updateMetaUrl = args[i + 1];
@@ -340,13 +332,6 @@ public class Main {
     private static String linuxApplicationId() {
         String flatpakId = System.getenv("FLATPAK_ID");
         return flatpakId != null && !flatpakId.isBlank() ? flatpakId : "nex-app";
-    }
-
-    /**
-     * @return the Apex Connect server URL given with {@code --apex-url} for development, {@code null} if none
-     */
-    public static String getApexUrlOverride() {
-        return apexUrl;
     }
 
     /**

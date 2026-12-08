@@ -23,6 +23,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
+import tools.jackson.databind.node.ObjectNode;
 
 /** Per-game loopback service for legacy public textures and authenticated client joins. */
 final class LegacyGameBridge implements AutoCloseable {
@@ -214,7 +215,9 @@ final class LegacyGameBridge implements AutoCloseable {
         if (!"textures.minecraft.net".equalsIgnoreCase(uri.getHost())
                 || !("http".equalsIgnoreCase(uri.getScheme()) || "https".equalsIgnoreCase(uri.getScheme()))
                 || uri.getUserInfo() != null || uri.getPort() != -1 || uri.getQuery() != null || uri.getFragment() != null
-                || !uri.getPath().matches("/texture/[0-9a-fA-F]{32,128}")) return null;
+                || !uri.getPath().matches("/texture/[0-9a-fA-F]{32,128}")) {
+            return null;
+        }
         HttpResponse<InputStream> response = HTTP.send(HttpRequest.newBuilder(URI.create("https://textures.minecraft.net" + uri.getPath()))
                 .timeout(Duration.ofSeconds(15)).GET().build(), HttpResponse.BodyHandlers.ofInputStream());
         try (InputStream body = response.body()) {
@@ -233,7 +236,9 @@ final class LegacyGameBridge implements AutoCloseable {
      */
     private boolean join(String query) {
         if (query == null || query.length() > 2048 || session.accessToken().isBlank() || "0".equals(session.accessToken())
-                || !session.uuid().matches("[0-9a-fA-F]{32}")) return false;
+                || !session.uuid().matches("[0-9a-fA-F]{32}")) {
+            return false;
+        }
         try {
             Map<String, String> values = new HashMap<>();
             for (String pair : query.split("&")) {
@@ -247,8 +252,10 @@ final class LegacyGameBridge implements AutoCloseable {
             String serverId = values.get("serverId");
             if (values.size() != 3 || !session.username().equals(values.get("user")) || supplied == null
                     || !MessageDigest.isEqual(opaqueSession.getBytes(StandardCharsets.UTF_8), supplied.getBytes(StandardCharsets.UTF_8))
-                    || serverId == null || !serverId.matches("[\\x21-\\x7e]{1,128}")) return false;
-            var body = Json.object();
+                    || serverId == null || !serverId.matches("[\\x21-\\x7e]{1,128}")) {
+                return false;
+            }
+            ObjectNode body = Json.object();
             body.put("accessToken", session.accessToken());
             body.put("selectedProfile", session.uuid());
             body.put("serverId", serverId);

@@ -3,7 +3,6 @@ package com.zyneonstudios.apex.nexapp.window;
 import com.zyneonstudios.apex.nexapp.Main;
 import com.zyneonstudios.apex.nexapp.app.NEXApp;
 import com.zyneonstudios.apex.nexapp.server.config.ApiSecret;
-import com.zyneonstudios.apex.nexapp.connect.ApexBindings;
 import com.zyneonstudios.apex.nexapp.auth.AccountManager;
 import com.zyneonstudios.apex.nexapp.events.PageLoadEvent;
 import com.zyneonstudios.apex.nexapp.logging.LogEntry;
@@ -416,7 +415,6 @@ public class WebviewWindow {
         SkinEditorBridge.register(this);
         TextFileBridge.register(this);
         ThemeBridge.register(this);
-        ApexBindings.register(this, () -> Main.getNEXApp() == null ? null : Main.getNEXApp().getApexConnect());
     }
 
     /**
