@@ -59,7 +59,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
 <li><a href="#constructor-detail" tabindex="0">Constructor Details</a>
 <ol class="toc-list">
-<li><a href="#%3Cinit%3E(java.util.List,java.util.List,java.util.List,com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Sample,long,long,com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Preferences)" tabindex="0">Snapshot(List, List, List, DownloadManager.Sample, long, long, DownloadManager.Preferences)</a></li>
+<li><a href="#%3Cinit%3E(java.util.List,java.util.List,java.util.List,java.util.List,com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Sample,long,long,com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Preferences)" tabindex="0">Snapshot(List, List, List, List, DownloadManager.Sample, long, long, DownloadManager.Preferences)</a></li>
 </ol>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
@@ -68,6 +68,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#hashCode()" tabindex="0">hashCode()</a></li>
 <li><a href="#equals(java.lang.Object)" tabindex="0">equals(Object)</a></li>
 <li><a href="#jobs()" tabindex="0">jobs()</a></li>
+<li><a href="#failed()" tabindex="0">failed()</a></li>
 <li><a href="#completed()" tabindex="0">completed()</a></li>
 <li><a href="#samples()" tabindex="0">samples()</a></li>
 <li><a href="#current()" tabindex="0">current()</a></li>
@@ -92,6 +93,7 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Record Components:</dt>
 <dd><code><span id="param-jobs">jobs</span></code> - active group followed by the waiting groups</dd>
+<dd><code><span id="param-failed">failed</span></code> - failed groups available for retry or cancellation</dd>
 <dd><code><span id="param-completed">completed</span></code> - successful groups, newest first</dd>
 <dd><code><span id="param-samples">samples</span></code> - recent transfer intervals, including the final partial interval when idle</dd>
 <dd><code><span id="param-current">current</span></code> - live speeds, zero while idle or paused</dd>
@@ -105,7 +107,7 @@ loadScripts(document, 'script');</script>
 </dl>
 <hr>
 <div class="horizontal-scroll">
-<div class="type-signature"><span class="modifiers">public static record </span><span class="element-name type-name-label">DownloadManager.Snapshot</span>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="DownloadManager.Entry.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Entry</a>&gt;&nbsp;jobs, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="DownloadManager.Entry.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Entry</a>&gt;&nbsp;completed, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="DownloadManager.Sample.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Sample</a>&gt;&nbsp;samples, <a href="DownloadManager.Sample.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Sample</a>&nbsp;current, long&nbsp;peak, long&nbsp;diskPeak, <a href="DownloadManager.Preferences.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Preferences</a>&nbsp;preferences)
+<div class="type-signature"><span class="modifiers">public static record </span><span class="element-name type-name-label">DownloadManager.Snapshot</span>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="DownloadManager.Entry.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Entry</a>&gt;&nbsp;jobs, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="DownloadManager.Entry.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Entry</a>&gt;&nbsp;failed, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="DownloadManager.Entry.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Entry</a>&gt;&nbsp;completed, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="DownloadManager.Sample.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Sample</a>&gt;&nbsp;samples, <a href="DownloadManager.Sample.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Sample</a>&nbsp;current, long&nbsp;peak, long&nbsp;diskPeak, <a href="DownloadManager.Preferences.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Preferences</a>&nbsp;preferences)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
 <div class="block">Consistent queue and telemetry snapshot.</div>
 </div>
@@ -120,7 +122,8 @@ loadScripts(document, 'script');</script>
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
-<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.util.List,java.util.List,java.util.List,com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Sample,long,long,com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Preferences)" class="member-name-link">Snapshot</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="DownloadManager.Entry.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Entry</a>&gt;&nbsp;jobs,
+<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.util.List,java.util.List,java.util.List,java.util.List,com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Sample,long,long,com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Preferences)" class="member-name-link">Snapshot</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="DownloadManager.Entry.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Entry</a>&gt;&nbsp;jobs,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="DownloadManager.Entry.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Entry</a>&gt;&nbsp;failed,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="DownloadManager.Entry.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Entry</a>&gt;&nbsp;completed,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="DownloadManager.Sample.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Sample</a>&gt;&nbsp;samples,
  <a href="DownloadManager.Sample.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Sample</a>&nbsp;current,
@@ -164,34 +167,39 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Indicates whether some other object is "equal to" this one.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hashCode()" class="member-name-link">hashCode</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="DownloadManager.Entry.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Entry</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#failed()" class="member-name-link">failed</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-failed"><code>failed</code></a> record component.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hashCode()" class="member-name-link">hashCode</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns a hash code value for this object.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="DownloadManager.Entry.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Entry</a>&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#jobs()" class="member-name-link">jobs</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="DownloadManager.Entry.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Entry</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#jobs()" class="member-name-link">jobs</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the value of the <a href="#param-jobs"><code>jobs</code></a> record component.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>long</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#peak()" class="member-name-link">peak</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>long</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#peak()" class="member-name-link">peak</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the value of the <a href="#param-peak"><code>peak</code></a> record component.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="DownloadManager.Preferences.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Preferences</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#preferences()" class="member-name-link">preferences</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="DownloadManager.Preferences.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Preferences</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#preferences()" class="member-name-link">preferences</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the value of the <a href="#param-preferences"><code>preferences</code></a> record component.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="DownloadManager.Sample.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Sample</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#samples()" class="member-name-link">samples</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="DownloadManager.Sample.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Sample</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#samples()" class="member-name-link">samples</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the value of the <a href="#param-samples"><code>samples</code></a> record component.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns a string representation of this record class.</div>
 </div>
 </div>
@@ -212,10 +220,11 @@ loadScripts(document, 'script');</script>
 <h2>Constructor Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="&lt;init&gt;(java.util.List,java.util.List,java.util.List,com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Sample,long,long,com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Preferences)">
+<section class="detail" id="&lt;init&gt;(java.util.List,java.util.List,java.util.List,java.util.List,com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Sample,long,long,com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Preferences)">
 <h3>Snapshot</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">Snapshot</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="DownloadManager.Entry.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Entry</a>&gt;&nbsp;jobs,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="DownloadManager.Entry.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Entry</a>&gt;&nbsp;failed,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="DownloadManager.Entry.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Entry</a>&gt;&nbsp;completed,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="DownloadManager.Sample.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Sample</a>&gt;&nbsp;samples,
  <a href="DownloadManager.Sample.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Sample</a>&nbsp;current,
@@ -226,6 +235,7 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>jobs</code> - the value for the <a href="#param-jobs"><code>jobs</code></a> record component</dd>
+<dd><code>failed</code> - the value for the <a href="#param-failed"><code>failed</code></a> record component</dd>
 <dd><code>completed</code> - the value for the <a href="#param-completed"><code>completed</code></a> record component</dd>
 <dd><code>samples</code> - the value for the <a href="#param-samples"><code>samples</code></a> record component</dd>
 <dd><code>current</code> - the value for the <a href="#param-current"><code>current</code></a> record component</dd>
@@ -300,6 +310,19 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the value of the <a href="#param-jobs"><code>jobs</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="failed()">
+<h3>failed</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="DownloadManager.Entry.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Entry</a>&gt;</span>&nbsp;<span class="element-name">failed</span>()</div>
+<div class="block">Returns the value of the <a href="#param-failed"><code>failed</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-failed"><code>failed</code></a> record component</dd>
 </dl>
 </div>
 </section>

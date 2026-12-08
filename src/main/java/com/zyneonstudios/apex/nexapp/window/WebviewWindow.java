@@ -151,15 +151,18 @@ public class WebviewWindow {
     private void runWindow() {
         try {
             boolean earlyStart = !Main.isServerReady();
-            Webview.Builder builder = Webview.builder()
+            this.webview = Webview.builder()
                     .title("NEX App")
                     .minSize(1024, 576)
                     .width(width)
                     .height(height)
                     .enableDeveloperTools(Main.isDev())
                     .borderless(isBorderless, isBorderless)
-                    .transparent(true);
-            this.webview = earlyStart ? builder.html(LOADING_PAGE).build() : builder.navigate(buildUrl()).build();
+                    .transparent(true)
+                    .build();
+            if (!Main.isDev()) BrowserShortcuts.disable(webview);
+            if (earlyStart) webview.setHTML(LOADING_PAGE);
+            else webview.navigate(buildUrl());
             this.peer = new NativeWindowPeer(this.webview);
 
             initWindowControls();

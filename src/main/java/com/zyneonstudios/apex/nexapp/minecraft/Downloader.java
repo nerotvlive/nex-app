@@ -1,10 +1,10 @@
 package com.zyneonstudios.apex.nexapp.minecraft;
 
 import com.zyneonstudios.apex.nexapp.downloads.DownloadManager;
+import com.zyneonstudios.apex.nexapp.downloads.ResumableDownload;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
 import tools.jackson.databind.JsonNode;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InterruptedIOException;
@@ -12,7 +12,6 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -61,11 +60,7 @@ final class Downloader {
     static String text(String url) throws IOException {
         var job = DownloadManager.current();
         if (job == null) return send(url, HttpResponse.BodyHandlers.ofString()).body();
-        try (InputStream body = send(url, HttpResponse.BodyHandlers.ofInputStream()).body()) {
-            var bytes = new ByteArrayOutputStream();
-            job.copy(body, bytes, false);
-            return bytes.toString(StandardCharsets.UTF_8);
-        }
+        return ResumableDownload.text(url, job);
     }
 
     /**

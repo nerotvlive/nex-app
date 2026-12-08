@@ -93,6 +93,7 @@
         "diskPeak": "Max. Schreibrate",
         "chart": "Netzwerk- und Schreibgeschwindigkeit während der letzten 60 Sekunden Downloadaktivität"
       },
+      "failed": "Fehlgeschlagene Downloads",
       "queue": "Warteschlange",
       "completed": "Abgeschlossene Downloads",
       "empty": "Keine ausstehenden Downloads",
@@ -109,12 +110,16 @@
         "update": "NEX App-Update {version}"
       },
       "states": {
+        "failed": "Download fehlgeschlagen",
+        "httpError": "Download fehlgeschlagen (HTTP {code})",
+        "retrying": "Neuer Versuch in {seconds} s",
         "completed": "Abgeschlossen",
         "active": "Läuft",
         "paused": "Pausiert",
         "waiting": "Eingereiht"
       },
       "actions": {
+        "retry": "Erneut versuchen",
         "dismiss": "Aus dem Verlauf entfernen",
         "promote": "Jetzt herunterladen",
         "up": "Nach oben",

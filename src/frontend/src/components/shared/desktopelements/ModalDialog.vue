@@ -28,6 +28,18 @@ const props = withDefaults(defineProps<{
   atPointer?: boolean
   /** Opens the dialog in the middle of the window, placed like `atPointer` (so it can be dragged from there), `x` and `y` take precedence per axis. */
   center?: boolean
+  /** Width of the dialog as CSS value, for example `fit-content` or `30rem`, replaces a `w-*` class. */
+  width?: string
+  /** Height of the dialog as CSS value, replaces an `h-*` class. */
+  height?: string
+  /** Minimum width as CSS value. */
+  minWidth?: string
+  /** Maximum width as CSS value. */
+  maxWidth?: string
+  /** Minimum height as CSS value. */
+  minHeight?: string
+  /** Maximum height as CSS value. */
+  maxHeight?: string
 }>(), {
   wide: false,
   floating: false,
@@ -38,7 +50,13 @@ const props = withDefaults(defineProps<{
   x: undefined,
   y: undefined,
   atPointer: false,
-  center: false
+  center: false,
+  width: undefined,
+  height: undefined,
+  minWidth: undefined,
+  maxWidth: undefined,
+  minHeight: undefined,
+  maxHeight: undefined
 });
 
 const emit = defineEmits<{ (event: 'close'): void }>();
@@ -51,10 +69,21 @@ const card = ref<ComponentPublicInstance | null>(null);
 const position = ref<{ left: number, top: number } | null>(null);
 const positioned = computed(() => props.x !== undefined || props.y !== undefined || props.atPointer || props.center);
 
+const sizeStyle = computed(() => {
+  const size: Record<string, string> = {};
+  if (props.width) size.width = props.width;
+  if (props.height) size.height = props.height;
+  if (props.minWidth) size.minWidth = props.minWidth;
+  if (props.maxWidth) size.maxWidth = props.maxWidth;
+  if (props.minHeight) size.minHeight = props.minHeight;
+  if (props.maxHeight) size.maxHeight = props.maxHeight;
+  return size;
+});
+
 const cardStyle = computed(() => {
-  if (!positioned.value) return undefined;
-  if (!position.value) return {position: 'absolute', visibility: 'hidden'};
-  return {position: 'absolute', left: `${position.value.left}px`, top: `${position.value.top}px`, margin: '0'};
+  if (!positioned.value) return sizeStyle.value;
+  if (!position.value) return {...sizeStyle.value, position: 'absolute', visibility: 'hidden'};
+  return {...sizeStyle.value, position: 'absolute', left: `${position.value.left}px`, top: `${position.value.top}px`, margin: '0'};
 });
 
 function axis(anchor: number | undefined, size: number, start: number, end: number, fromPointer: boolean) {

@@ -80,7 +80,7 @@ function changeLimit(event: Event) {
             <span id="download-limit-help" class="opacity-50">{{ t('pages.settings.downloads.limit.description') }}</span>
           </p>
           <div class="flex items-center justify-center">
-            <input class="zyn-btn compact shadowless w-18" type="number" min="0" step="any" :max="1e12 / unitFactor(unit)" required v-model="speed" @change="changeLimit" aria-labelledby="download-limit-label" :disabled="saving || !state" aria-describedby="download-limit-help"/>
+            <input class="zyn-input compact shadowless w-18" type="number" min="0" step="any" :max="1e12 / unitFactor(unit)" required v-model="speed" @change="changeLimit" aria-labelledby="download-limit-label" :disabled="saving || !state" aria-describedby="download-limit-help"/>
           </div>
         </div>
       </div>

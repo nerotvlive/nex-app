@@ -15,7 +15,8 @@ Once `pnpm --version` works in your terminal, run the following command from the
 ```
 
 In Windows PowerShell, use `.\gradlew.bat dev`. This starts the desktop app and the Vite development server.
-With the app open, edits to Vue components appear as you save them.
+With the app open, edits to Vue components appear as you save them. Launching the desktop app with
+`--dev` enables browser shortcuts such as F5 to reload and Ctrl/Cmd + Plus or Minus to zoom.
 
 You can work on the interface or skin editor without service credentials. To try Microsoft sign-in, set
 `nexapp.microsoft.clientid` in your user-level `~/.gradle/gradle.properties`. CurseForge search uses
@@ -40,6 +41,11 @@ browser storage. In the desktop app, skins are saved as files.
 The Minecraft library keeps versions, assets, libraries and Java runtimes under `minecraft/` in the app data directory.
 Pass the instance's game directory to the launcher so worlds, mods and settings stay together across all supported versions.
 For changes specific to those clients, see the [legacy patches](src/main/java/com/zyneonstudios/apex/nexapp/minecraft/LegacyPatches.java).
+
+To test the download queue, start a Java install from Settings, pause it and reopen the app. The card should
+keep its place and resume from the saved bytes when the server supports ranges. Java installs and native Windows
+updates keep pending jobs and partial files in the hidden `.downloads/` folder next to `data/`. A failed card lets you retry or cancel while
+the next queued download runs. [Download manager](src/main/java/com/zyneonstudios/apex/nexapp/downloads)
 
 ## Working on a change
 

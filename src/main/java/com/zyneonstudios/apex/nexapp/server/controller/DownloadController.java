@@ -22,11 +22,23 @@ public class DownloadController {
     private final JsonStorage storage = Main.getNEXApp().getSettings();
 
     /** Loads persisted preferences when the local API starts. */
-    public DownloadController() {
+    public DownloadController(JavaRuntimeController javaRuntimes) {
         Object limit = storage.get("settings.downloads.limitBytesPerSecond");
         long bytes = limit instanceof Number n ? Math.clamp(n.longValue(), 0, 1_000_000_000_000L) : 0;
         Unit unit = "Mbit".equals(storage.getString("settings.downloads.unit")) ? Unit.Mbit : Unit.MB;
         manager.configure(new Preferences(unit, bytes));
+        for (var job : manager.openForApp(Main.getAppDirectory())) {
+            var intent = job.saved();
+            boolean supported = switch (intent.kind()) {
+                case "java" -> javaRuntimes.restore(job);
+                case "update" -> Main.getNEXApp().getUpdater().restore(job);
+                default -> false;
+            };
+            if (!supported) {
+                manager.change(intent.id(), Action.CANCEL, null);
+                job.discardPartial();
+            }
+        }
     }
 
     /** {@return pending groups, completed downloads and measured transfer rates} */

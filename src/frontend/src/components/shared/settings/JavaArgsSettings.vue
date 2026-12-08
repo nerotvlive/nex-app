@@ -43,7 +43,7 @@ import Card from "../desktopelements/Card.vue";
             <span class="opacity-50">{{ t('pages.settings.java.arguments.jvmArgs.description') }}</span>
           </p>
           <div class="flex items-center justify-center">
-            <input class="zyn-btn w-full mt-2 mb-1 compact shadowless w-18" type="text"/>
+            <input class="zyn-input w-full mt-2 mb-1 compact shadowless w-18" type="text"/>
           </div>
         </div>
         <div class="flex flex-col lg:justify-between py-2">
@@ -52,7 +52,7 @@ import Card from "../desktopelements/Card.vue";
             <span class="opacity-50">{{ t('pages.settings.java.arguments.envArgs.description') }}</span>
           </p>
           <div class="flex items-center justify-center">
-            <input class="zyn-btn w-full mt-2 compact shadowless w-18" type="text"/>
+            <input class="zyn-input w-full mt-2 compact shadowless w-18" type="text"/>
           </div>
         </div>
       </div>

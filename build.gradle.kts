@@ -126,6 +126,9 @@ dependencies {
     implementation("com.zyneonstudios.apex:jauri-webview:0.34")
     if (apexConnectBuild) implementation("com.zyneonstudios.apex:apex-connect-protocol:0.1.0")
 
+    testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
     jsign("net.jsign:jsign:7.5")
 }
 
@@ -133,6 +136,10 @@ sourceSets {
     main {
         java.srcDir(if (apexConnectBuild) "src/apexconnect/java" else "src/apexstub/java")
     }
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 tasks.withType<JavaCompile>().configureEach {

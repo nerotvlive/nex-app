@@ -1,12 +1,12 @@
 package com.zyneonstudios.apex.nexapp.minecraft;
 
 import com.zyneonstudios.apex.nexapp.downloads.DownloadManager;
+import com.zyneonstudios.apex.nexapp.downloads.ResumableDownload;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
 import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 import tools.jackson.databind.JsonNode;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -15,13 +15,10 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.PosixFilePermission;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,7 +40,7 @@ import java.util.stream.Stream;
 public final class JavaRuntimes {
 
     /** The logger. */
-    private static final Logger LOGGER = Logger.get("Minecraft");
+    private static final Logger LOGGER = Logger.get("Java");
     /** How deep the {@code java} executable is searched inside a runtime. */
     private static final int SEARCH_DEPTH = 6;
     /** The Azul metadata API. */
@@ -218,19 +215,30 @@ public final class JavaRuntimes {
         LOGGER.info("Installing " + build.name());
         Files.createDirectories(paths.runtimes());
         checkWritable(slot);
-        Path temp = Files.createTempDirectory(paths.runtimes(), ".install-");
+        listener.onProgress(0, Math.max(0, build.size()));
+        var job = DownloadManager.current();
+        boolean manual = job != null && "java".equals(job.saved().kind());
+        Path staged = manual ? job.partial() : null;
+        Path temp = staged == null ? Files.createTempDirectory(paths.runtimes(), ".install-")
+                : paths.runtimes().resolve(".install-" + job.saved().id());
         try {
-            Path archive = temp.resolve(build.name());
-            listener.onProgress(0, Math.max(0, build.size()));
-            Downloader.downloadMissing(new Downloader.Download(build.url(), archive, null, -1), Downloader.planFile(build.size()));
-            if (!build.sha256().equalsIgnoreCase(sha256(archive)))
-                throw new GameInstallException("Incorrect SHA-256 for Java " + slot.major());
+            Path archive = staged == null ? temp.resolve(build.name()) : staged;
+            if (manual) {
+                ResumableDownload.download(build.url(), archive, build.sha256(), build.size(), job);
+            } else {
+                Downloader.downloadMissing(new Downloader.Download(build.url(), archive, null, -1), Downloader.planFile(build.size()));
+                if (!build.sha256().equalsIgnoreCase(ResumableDownload.sha256(archive)))
+                    throw new GameInstallException("Incorrect SHA-256 for Java " + slot.major());
+            }
+            if (staged != null) {
+                if (Files.exists(temp, LinkOption.NOFOLLOW_LINKS)) deleteTree(temp);
+                Files.createDirectory(temp);
+            }
             Path content = temp.resolve("content");
-            Archives.extract(archive, content);
+            Archives.extract(archive, build.name(), content);
             makeExecutable(content);
             Path java = find(content);
             if (java == null) throw new GameInstallException("The Java download contains no java executable");
-            var job = DownloadManager.current();
             if (job != null) job.checkpoint();
             synchronized (this) {
                 Path existing = managed(slot);
@@ -243,7 +251,7 @@ public final class JavaRuntimes {
                 return installed;
             }
         } finally {
-            deleteRecursively(temp);
+            if (Files.exists(temp, LinkOption.NOFOLLOW_LINKS)) deleteRecursively(temp);
         }
     }
 
@@ -299,6 +307,7 @@ public final class JavaRuntimes {
                 if (!name.matches("[A-Za-z0-9._-]+")) name = "java-" + major + (OperatingSystem.isWindows() ? ".zip" : ".tar.gz");
                 return new JavaPackage(name, first.get("download_url").asString(), sha256, size);
             } catch (IOException e) {
+                if (DownloadManager.current() != null) throw e;
                 failure = e;
             } catch (RuntimeException e) {
                 failure = new IOException(e.getMessage(), e);
@@ -342,23 +351,6 @@ public final class JavaRuntimes {
         return query.entrySet().stream()
                 .map(entry -> entry.getKey() + "=" + URLEncoder.encode(entry.getValue(), StandardCharsets.UTF_8))
                 .collect(Collectors.joining("&"));
-    }
-
-    /**
-     * @param file a file
-     * @return its SHA-256 checksum as lower case hex text
-     * @throws IOException if the file can't be read
-     */
-    private static String sha256(Path file) throws IOException {
-        try (InputStream in = Files.newInputStream(file)) {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            byte[] buffer = new byte[65536];
-            int read;
-            while ((read = in.read(buffer)) > 0) digest.update(buffer, 0, read);
-            return HexFormat.of().formatHex(digest.digest());
-        } catch (NoSuchAlgorithmException e) {
-            throw new IOException(e);
-        }
     }
 
     /**

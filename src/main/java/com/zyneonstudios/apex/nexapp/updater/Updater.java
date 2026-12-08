@@ -2,13 +2,16 @@ package com.zyneonstudios.apex.nexapp.updater;
 
 import com.zyneonstudios.apex.nexapp.Main;
 import com.zyneonstudios.apex.nexapp.downloads.DownloadManager;
+import com.zyneonstudios.apex.nexapp.downloads.ResumableDownload;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
 import com.zyneonstudios.apex.nexapp.utils.Http;
+import com.zyneonstudios.apex.nexapp.utils.Json;
 import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
-import java.io.InterruptedIOException;
+import java.io.IOException;
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -226,34 +229,71 @@ public final class Updater {
         }
         if (installation == Installation.NATIVE && OperatingSystem.isWindows()) {
             if (!installing.compareAndSet(false, true)) return;
-            try {
-                String extension = url.toLowerCase(Locale.ROOT).contains(".msi") ? ".msi" : ".exe";
-                Path target = Main.getAppDirectory().resolve("temp").resolve("update-" + build + extension);
-                var job = DownloadManager.INSTANCE.enqueue("update", build);
-                Path installer = job.execute(() -> {
-                    try {
-                        return Http.download(url, target);
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
-                        throw new InterruptedIOException("Update interrupted");
-                    }
-                });
-                ProcessBuilder process = extension.equals(".msi")
-                        ? new ProcessBuilder("msiexec.exe", "/i", installer.toString(), "/passive", "/norestart")
-                        : new ProcessBuilder(installer.toString(), "/passive", "/norestart");
-                process.start();
-                Main.stop(0);
-            } catch (DownloadManager.Cancelled e) {
-                LOGGER.info("Update download cancelled");
-            } catch (Exception e) {
-                LOGGER.warn("Failed to install the update, opening the download instead: " + e.getMessage());
-                OperatingSystem.openAsync(url);
-            } finally {
-                installing.set(false);
-            }
+            install(DownloadManager.INSTANCE.enqueue("update", build), url);
             return;
         }
         OperatingSystem.openAsync(url);
+    }
+
+    /** Resumes only a newer native Windows build, resolving the installer from official metadata again. */
+    public boolean restore(DownloadManager.Job job) {
+        String build = job.saved().version();
+        if (installation != Installation.NATIVE || !OperatingSystem.isWindows() || !build.matches("[0-9]+")
+                || !isNewer(build, currentBuild) || !installing.compareAndSet(false, true)) return false;
+        Thread.ofVirtual().name("nex-update").start(() -> install(job, null));
+        return true;
+    }
+
+    /** Reads the release workflow's checksum for this installer. Older releases may omit the manifest. */
+    private static String installerChecksum(URI installer, DownloadManager.Job job) throws IOException {
+        if (!"https".equalsIgnoreCase(installer.getScheme()) || !"github.com".equalsIgnoreCase(installer.getHost())
+                || !installer.getPath().contains("/releases/download/")) return null;
+        String name = installer.getPath().substring(installer.getPath().lastIndexOf('/') + 1);
+        String manifest;
+        try {
+            manifest = ResumableDownload.text(installer.resolve("SHA256SUMS.txt").toString(), job);
+        } catch (ResumableDownload.ResponseError e) {
+            if (e.status() == 404) return null;
+            throw e;
+        }
+        for (String line : manifest.lines().toList()) {
+            if (line.length() == 66 + name.length() && line.substring(64).equals("  " + name)
+                    && line.substring(0, 64).matches("[a-fA-F0-9]{64}")) return line.substring(0, 64);
+        }
+        throw new IOException("Missing installer checksum in release manifest");
+    }
+
+    /** Finishes the requested update through the standard passive installer after a complete transfer. */
+    private void install(DownloadManager.Job job, String initialUrl) {
+        String build = job.saved().version();
+        try {
+            Path installer = job.execute(() -> {
+                String url = initialUrl;
+                if (url == null) {
+                    var index = Json.mapper().readTree(ResumableDownload.text(METADATA_URL, job));
+                    if (index instanceof ObjectNode object) url = findDownload(object, build);
+                    if (url == null) throw new IOException("No installer available for build " + build);
+                }
+                URI source = URI.create(url);
+                String checksum = installerChecksum(source, job);
+                if (initialUrl == null && checksum == null) job.discardPartial();
+                String extension = source.getPath().toLowerCase(Locale.ROOT).endsWith(".msi") ? ".msi" : ".exe";
+                Path target = Main.getAppDirectory().resolve("temp").resolve("update-" + build + extension);
+                return ResumableDownload.download(url, target, checksum, -1, job);
+            });
+            ProcessBuilder process = installer.toString().endsWith(".msi")
+                    ? new ProcessBuilder("msiexec.exe", "/i", installer.toString(), "/passive", "/norestart")
+                    : new ProcessBuilder(installer.toString(), "/passive", "/norestart");
+            process.start();
+            Main.stop(0);
+        } catch (DownloadManager.Cancelled e) {
+            LOGGER.info("Update download cancelled");
+        } catch (Exception e) {
+            LOGGER.warn("Failed to install the update: " + e.getMessage());
+            if (initialUrl != null) OperatingSystem.openAsync(initialUrl);
+        } finally {
+            installing.set(false);
+        }
     }
 
     /**

@@ -93,6 +93,7 @@
         "diskPeak": "Débit d’écriture maximal",
         "chart": "Activité réseau et disque pendant les 60 dernières secondes de téléchargement"
       },
+      "failed": "Téléchargements en échec",
       "queue": "File d’attente",
       "completed": "Téléchargements terminés",
       "empty": "Aucun téléchargement en attente",
@@ -109,12 +110,16 @@
         "update": "Mise à jour de NEX App {version}"
       },
       "states": {
+        "failed": "Échec du téléchargement",
+        "httpError": "Échec du téléchargement (HTTP {code})",
+        "retrying": "Nouvelle tentative dans {seconds} s",
         "completed": "Terminé",
         "active": "En cours",
         "paused": "En pause",
         "waiting": "En attente"
       },
       "actions": {
+        "retry": "Réessayer",
         "dismiss": "Retirer de l’historique",
         "promote": "Télécharger maintenant",
         "up": "Monter",
