@@ -81,7 +81,8 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">DownloadManager.Job.FileTransfer</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">One logical file in the group. Retries replace its previous byte counts.</div>
+<div class="block">One file of a group. It keeps the size of the group up to date and takes back the bytes of a failed attempt
+when the file starts again.</div>
 </div>
 </section>
 <section class="summary">
@@ -102,7 +103,7 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/OutputStream.html" title="class or interface in java.io" class="external-link">OutputStream</a>&nbsp;output,
  long&nbsp;length)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Copies one HTTP response to the file, using its content length when available.</div>
+<div class="block">Copies the whole file.</div>
 </div>
 </div>
 </div>
@@ -129,16 +130,16 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/OutputStream.html" title="class or interface in java.io" class="external-link">OutputStream</a>&nbsp;output,
  long&nbsp;length)</span>
           throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
-<div class="block">Copies one HTTP response to the file, using its content length when available.</div>
+<div class="block">Copies the whole file.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>input</code> - response body</dd>
-<dd><code>output</code> - destination file stream</dd>
-<dd><code>length</code> - HTTP content length, or -1 when unknown</dd>
+<dd><code>input</code> - the source</dd>
+<dd><code>output</code> - the target</dd>
+<dd><code>length</code> - the size of the file, negative if unknown</dd>
 <dt>Returns:</dt>
-<dd>actual payload size on success</dd>
+<dd>the size of the file</dd>
 <dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if the transfer fails or is cancelled</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if copying failed or the group was cancelled</dd>
 </dl>
 </div>
 </section>

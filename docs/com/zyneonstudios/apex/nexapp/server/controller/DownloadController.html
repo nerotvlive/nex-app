@@ -86,7 +86,8 @@ loadScripts(document, 'script');</script>
 @RequestMapping("/api/downloads")
 </span><span class="modifiers">public class </span><span class="element-name type-name-label">DownloadController</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Controls existing application downloads and their bandwidth preferences.</div>
+<div class="block">REST access to the <a href="../../downloads/DownloadManager.html" title="class in com.zyneonstudios.apex.nexapp.downloads"><code>DownloadManager</code></a>: the state of the queue, the actions on its groups and the download
+settings. On start it loads the settings and restarts the groups that were saved in the journal.</div>
 </div>
 </section>
 <section class="summary">
@@ -103,7 +104,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color"><code>static final record&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="DownloadController.Change.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.server.controller">DownloadController.Change</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">A queue operation addressed by stable group identifiers.</div>
+<div class="block">An action on a group.</div>
 </div>
 </div>
 </section>
@@ -118,7 +119,7 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.zyneonstudios.apex.nexapp.server.controller.JavaRuntimeController)" class="member-name-link">DownloadController</a><wbr>(<a href="JavaRuntimeController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">JavaRuntimeController</a>&nbsp;javaRuntimes)</code></div>
 <div class="col-last even-row-color">
-<div class="block">Loads persisted preferences when the local API starts.</div>
+<div class="block">Loads the settings and restarts the saved groups.</div>
 </div>
 </div>
 </section>
@@ -138,18 +139,16 @@ loadScripts(document, 'script');</script>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#control(java.util.UUID,com.zyneonstudios.apex.nexapp.server.controller.DownloadController.Change)" class="member-name-link">control</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;id,
  <a href="DownloadController.Change.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">DownloadController.Change</a>&nbsp;change)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Applies a control to a live group.</div>
+<div class="block">Applies an action to a group.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#settings(com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Preferences)" class="member-name-link">settings</a><wbr>(<a href="../../downloads/DownloadManager.Preferences.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Preferences</a>&nbsp;preferences)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Persists a unit and a canonical bandwidth limit together.</div>
+<div class="block">Saves new download settings and applies them right away.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../downloads/DownloadManager.Snapshot.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Snapshot</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#snapshot()" class="member-name-link">snapshot</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns pending groups, completed downloads and measured transfer rates.</div>
-</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -172,7 +171,11 @@ loadScripts(document, 'script');</script>
 <h3>DownloadController</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">DownloadController</span><wbr><span class="parameters">(<a href="JavaRuntimeController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">JavaRuntimeController</a>&nbsp;javaRuntimes)</span></div>
-<div class="block">Loads persisted preferences when the local API starts.</div>
+<div class="block">Loads the settings and restarts the saved groups. Groups of an unknown kind are cancelled.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>javaRuntimes</code> - restarts Java installations</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -190,10 +193,9 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="annotations">@GetMapping
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../downloads/DownloadManager.Snapshot.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Snapshot</a></span>&nbsp;<span class="element-name">snapshot</span>()</div>
-<div class="block">Returns pending groups, completed downloads and measured transfer rates.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>pending groups, completed downloads and measured transfer rates</dd>
+<dd>the state of the queue</dd>
 </dl>
 </div>
 </section>
@@ -208,7 +210,12 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;id,
  @RequestBody
  <a href="DownloadController.Change.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">DownloadController.Change</a>&nbsp;change)</span></div>
-<div class="block">Applies a control to a live group.</div>
+<div class="block">Applies an action to a group.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>id</code> - the group</dd>
+<dd><code>change</code> - the action</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -220,7 +227,11 @@ loadScripts(document, 'script');</script>
 @ResponseStatus(NO_CONTENT)
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">settings</span><wbr><span class="parameters">(@RequestBody
  <a href="../../downloads/DownloadManager.Preferences.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Preferences</a>&nbsp;preferences)</span></div>
-<div class="block">Persists a unit and a canonical bandwidth limit together.</div>
+<div class="block">Saves new download settings and applies them right away.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>preferences</code> - the new settings</dd>
+</dl>
 </div>
 </section>
 </li>

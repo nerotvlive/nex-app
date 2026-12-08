@@ -149,51 +149,52 @@ added with <a href="com/zyneonstudios/apex/nexapp/server/config/ContentSecurityP
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/server/controller/DownloadController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">DownloadController</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Controls existing application downloads and their bandwidth preferences.</div>
+<div class="block">REST access to the <a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.html" title="class in com.zyneonstudios.apex.nexapp.downloads"><code>DownloadManager</code></a>: the state of the queue, the actions on its groups and the download
+settings.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/server/controller/DownloadController.Change.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">DownloadController.Change</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
-<div class="block">A queue operation addressed by stable group identifiers.</div>
+<div class="block">An action on a group.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Application download queue.</div>
+<div class="block">The download queue of the app.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab3"><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Action.html" title="enum class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Action</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab3">
-<div class="block">Supported queue operations.</div>
+<div class="block">What the user can do with a group.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab5"><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Cancelled.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Cancelled</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab5">
-<div class="block">Signals a user cancellation to the originating feature.</div>
+<div class="block">Thrown in the producer when the user cancelled its group.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Entry.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Entry</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
-<div class="block">One visible download group.</div>
+<div class="block">One group as the download page shows it.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Preferences.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Preferences</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab4">
-<div class="block">Speed display unit and aggregate bytes per second, with zero meaning unlimited.</div>
+<div class="block">The download settings of the user.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Sample.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Sample</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
-<div class="block">Measured bytes per second across all managed streams.</div>
+<div class="block">The speed during one second.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Saved.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Saved</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab4">
-<div class="block">Durable producer intent.</div>
+<div class="block">A group as it is stored in the journal.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Snapshot.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Snapshot</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
-<div class="block">Consistent queue and telemetry snapshot.</div>
+<div class="block">The whole state for the download page.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab3"><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Unit.html" title="enum class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Unit</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab3">
-<div class="block">Display units for decimal bytes or bits per second.</div>
+<div class="block">The unit the speeds and the limit are shown in.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Work.html" title="interface in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Work&lt;T&gt;</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
-<div class="block">Work performed inside a managed transfer group.</div>
+<div class="block">Work that runs inside a group.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/data/EditableStorage.html" title="interface in com.zyneonstudios.apex.nexapp.data">EditableStorage</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab1">
@@ -234,15 +235,16 @@ missing.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/server/controller/JavaRuntimeController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">JavaRuntimeController</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Manages shared Java installations and user-selected executables for the desktop launcher.</div>
+<div class="block">REST access to the Java runtimes of the launcher: installs and removes the managed Azul runtimes (through the
+download queue) and lets the user choose an own Java executable per version and architecture.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/server/controller/JavaRuntimeController.RuntimeInfo.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">JavaRuntimeController.RuntimeInfo</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab4">
-<div class="block">Settings row for a major version and architecture.</div>
+<div class="block">One runtime as the Java settings show it.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab3"><a href="com/zyneonstudios/apex/nexapp/server/controller/JavaRuntimeController.State.html" title="enum class in com.zyneonstudios.apex.nexapp.server.controller">JavaRuntimeController.State</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab3">
-<div class="block">Manual download status.</div>
+<div class="block">The state of the managed installation of a runtime.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/minecraft/JavaRuntimes.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">JavaRuntimes</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
@@ -400,11 +402,11 @@ integrations.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/downloads/ResumableDownload.html" title="class in com.zyneonstudios.apex.nexapp.downloads">ResumableDownload</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Restartable, bounded HTTP reads for managed downloads and their metadata.</div>
+<div class="block">HTTP downloads of a <a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.html" title="class in com.zyneonstudios.apex.nexapp.downloads"><code>DownloadManager.Job</code></a> that continue where they stopped.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab5"><a href="com/zyneonstudios/apex/nexapp/downloads/ResumableDownload.ResponseError.html" title="class in com.zyneonstudios.apex.nexapp.downloads">ResumableDownload.ResponseError</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab5">
-<div class="block">HTTP failure carrying the server's backoff and retry policy.</div>
+<div class="block">An HTTP answer with an error status.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/server/controller/SkinController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">SkinController</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">

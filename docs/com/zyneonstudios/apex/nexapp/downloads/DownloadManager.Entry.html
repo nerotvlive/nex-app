@@ -95,17 +95,17 @@ loadScripts(document, 'script');</script>
 <section class="class-description" id="class-description">
 <dl class="notes">
 <dt>Record Components:</dt>
-<dd><code><span id="param-id">id</span></code> - stable queue identifier</dd>
-<dd><code><span id="param-kind">kind</span></code> - translation key identifying the producer</dd>
-<dd><code><span id="param-version">version</span></code> - display version or build</dd>
-<dd><code><span id="param-paused">paused</span></code> - whether the user paused this group</dd>
-<dd><code><span id="param-httpStatus">httpStatus</span></code> - last HTTP error status, when supplied by the server</dd>
-<dd><code><span id="param-retryInSeconds">retryInSeconds</span></code> - time remaining before the next automatic attempt</dd>
-<dd><code><span id="param-received">received</span></code> - bytes received, including retries</dd>
-<dd><code><span id="param-downloaded">downloaded</span></code> - payload bytes in the current attempts, excluding metadata requests and discarded retries</dd>
-<dd><code><span id="param-size">size</span></code> - known payload bytes planned so far, or -1 before any file size is known</dd>
-<dd><code><span id="param-done">done</span></code> - completed units of the current stage</dd>
-<dd><code><span id="param-total">total</span></code> - known units in the current stage, or zero</dd>
+<dd><code><span id="param-id">id</span></code> - the id of the group</dd>
+<dd><code><span id="param-kind">kind</span></code> - what is downloaded: <code>java</code>, <code>update</code> or <code>minecraft</code></dd>
+<dd><code><span id="param-version">version</span></code> - the version or build that is downloaded</dd>
+<dd><code><span id="param-paused">paused</span></code> - <code>true</code> if the user paused the group</dd>
+<dd><code><span id="param-httpStatus">httpStatus</span></code> - the HTTP status of the last error, <code>null</code> if there was none</dd>
+<dd><code><span id="param-retryInSeconds">retryInSeconds</span></code> - the seconds until the next automatic attempt, 0 if none is waiting</dd>
+<dd><code><span id="param-received">received</span></code> - all received bytes, also of failed attempts and metadata</dd>
+<dd><code><span id="param-downloaded">downloaded</span></code> - the received bytes of the files of the current attempt</dd>
+<dd><code><span id="param-size">size</span></code> - the known size of all files, -1 while no size is known</dd>
+<dd><code><span id="param-done">done</span></code> - the finished work units of the current step</dd>
+<dd><code><span id="param-total">total</span></code> - all work units of the current step, 0 if unknown</dd>
 </dl>
 <dl class="notes">
 <dt>Enclosing class:</dt>
@@ -115,7 +115,7 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public static record </span><span class="element-name type-name-label">DownloadManager.Entry</span>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;id, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;kind, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;version, boolean&nbsp;paused, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html" title="class or interface in java.lang" class="external-link">Integer</a>&nbsp;httpStatus, long&nbsp;retryInSeconds, long&nbsp;received, long&nbsp;downloaded, long&nbsp;size, long&nbsp;done, long&nbsp;total)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
-<div class="block">One visible download group.</div>
+<div class="block">One group as the download page shows it.</div>
 </div>
 </section>
 <section class="summary">

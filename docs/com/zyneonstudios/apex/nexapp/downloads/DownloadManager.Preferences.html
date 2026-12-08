@@ -86,8 +86,8 @@ loadScripts(document, 'script');</script>
 <section class="class-description" id="class-description">
 <dl class="notes">
 <dt>Record Components:</dt>
-<dd><code><span id="param-unit">unit</span></code> - display unit</dd>
-<dd><code><span id="param-limitBytesPerSecond">limitBytesPerSecond</span></code> - bandwidth limit</dd>
+<dd><code><span id="param-unit">unit</span></code> - the display unit</dd>
+<dd><code><span id="param-limitBytesPerSecond">limitBytesPerSecond</span></code> - the bandwidth limit of all downloads together, 0 for no limit</dd>
 </dl>
 <dl class="notes">
 <dt>Enclosing class:</dt>
@@ -97,7 +97,7 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public static record </span><span class="element-name type-name-label">DownloadManager.Preferences</span>(<a href="DownloadManager.Unit.html" title="enum class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Unit</a>&nbsp;unit, long&nbsp;limitBytesPerSecond)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
-<div class="block">Speed display unit and aggregate bytes per second, with zero meaning unlimited.</div>
+<div class="block">The download settings of the user.</div>
 </div>
 </section>
 <section class="summary">
@@ -113,7 +113,7 @@ loadScripts(document, 'script');</script>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Unit,long)" class="member-name-link">Preferences</a><wbr>(<a href="DownloadManager.Unit.html" title="enum class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Unit</a>&nbsp;unit,
  long&nbsp;limitBytesPerSecond)</code></div>
 <div class="col-last even-row-color">
-<div class="block">Rejects invalid or unrepresentable desktop settings.</div>
+<div class="block">Checks the values.</div>
 </div>
 </div>
 </section>
@@ -177,7 +177,11 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">Preferences</span><wbr><span class="parameters">(<a href="DownloadManager.Unit.html" title="enum class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Unit</a>&nbsp;unit,
  long&nbsp;limitBytesPerSecond)</span></div>
-<div class="block">Rejects invalid or unrepresentable desktop settings.</div>
+<div class="block">Checks the values.</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the unit is missing or the limit is negative or too high</dd>
+</dl>
 </div>
 </section>
 </li>

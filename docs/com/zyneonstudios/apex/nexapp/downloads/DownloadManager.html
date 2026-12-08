@@ -89,7 +89,12 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">DownloadManager</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Application download queue. Its first group owns the transfer slot, including while paused.</div>
+<div class="block">The download queue of the app. Every user operation (a Java runtime, an app update, a Minecraft installation) is one
+group (<a href="DownloadManager.Job.html" title="class in com.zyneonstudios.apex.nexapp.downloads"><code>DownloadManager.Job</code></a>). Only the first group of the queue transfers, also while it is paused; the others wait.
+<p>
+All state is guarded by the monitor of this manager. Producers wait on it for their turn, and every change of the
+queue wakes them with <code>notifyAll()</code>. Java and update groups are written to <code>.downloads/queue.json</code>, so
+they continue after a restart.</div>
 </div>
 </section>
 <section class="summary">
@@ -106,52 +111,52 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color"><code>static enum&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="DownloadManager.Action.html" class="type-name-link" title="enum class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Action</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Supported queue operations.</div>
+<div class="block">What the user can do with a group.</div>
 </div>
 <div class="col-first odd-row-color"><code>static final class&nbsp;</code></div>
 <div class="col-second odd-row-color"><code><a href="DownloadManager.Cancelled.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Cancelled</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">Signals a user cancellation to the originating feature.</div>
+<div class="block">Thrown in the producer when the user cancelled its group.</div>
 </div>
 <div class="col-first even-row-color"><code>static final record&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="DownloadManager.Entry.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Entry</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">One visible download group.</div>
+<div class="block">One group as the download page shows it.</div>
 </div>
 <div class="col-first odd-row-color"><code>final class&nbsp;</code></div>
 <div class="col-second odd-row-color"><code><a href="DownloadManager.Job.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">A group of transfers with one queue position and one cancellation lifetime.</div>
+<div class="block">One group of the queue.</div>
 </div>
 <div class="col-first even-row-color"><code>static final record&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="DownloadManager.Preferences.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Preferences</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Speed display unit and aggregate bytes per second, with zero meaning unlimited.</div>
+<div class="block">The download settings of the user.</div>
 </div>
 <div class="col-first odd-row-color"><code>static final record&nbsp;</code></div>
 <div class="col-second odd-row-color"><code><a href="DownloadManager.Sample.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Sample</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">Measured bytes per second across all managed streams.</div>
+<div class="block">The speed during one second.</div>
 </div>
 <div class="col-first even-row-color"><code>static final record&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="DownloadManager.Saved.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Saved</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Durable producer intent.</div>
+<div class="block">A group as it is stored in the journal.</div>
 </div>
 <div class="col-first odd-row-color"><code>static final record&nbsp;</code></div>
 <div class="col-second odd-row-color"><code><a href="DownloadManager.Snapshot.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Snapshot</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">Consistent queue and telemetry snapshot.</div>
+<div class="block">The whole state for the download page.</div>
 </div>
 <div class="col-first even-row-color"><code>static enum&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="DownloadManager.Unit.html" class="type-name-link" title="enum class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Unit</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Display units for decimal bytes or bits per second.</div>
+<div class="block">The unit the speeds and the limit are shown in.</div>
 </div>
 <div class="col-first odd-row-color"><code>static interface&nbsp;</code></div>
 <div class="col-second odd-row-color"><code><a href="DownloadManager.Work.html" class="type-name-link" title="interface in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Work</a>&lt;<a href="DownloadManager.Work.html#type-param-T" title="type parameter in DownloadManager.Work">T</a>&gt;</code></div>
 <div class="col-last odd-row-color">
-<div class="block">Work performed inside a managed transfer group.</div>
+<div class="block">Work that runs inside a group.</div>
 </div>
 </div>
 </section>
@@ -168,7 +173,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color"><code>static final <a href="DownloadManager.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager</a></code></div>
 <div class="col-second even-row-color"><code><a href="#INSTANCE" class="member-name-link">INSTANCE</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Queue shared by the desktop windows and transfer producers.</div>
+<div class="block">The queue shared by all windows and producers.</div>
 </div>
 </div>
 </section>
@@ -189,46 +194,42 @@ loadScripts(document, 'script');</script>
  <a href="DownloadManager.Action.html" title="enum class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Action</a>&nbsp;action,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;before)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Applies an action using stable IDs so stale cards cannot move or cancel a replacement job.</div>
+<div class="block">Applies an action of the user.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#configure(com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Preferences)" class="member-name-link">configure</a><wbr>(<a href="DownloadManager.Preferences.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Preferences</a>&nbsp;value)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Applies saved preferences immediately to active streams.</div>
+<div class="block">Applies new settings to all running transfers.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="DownloadManager.Job.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#current()" class="member-name-link">current</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Returns the calling worker's group, or null for independent library use.</div>
-</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="DownloadManager.Job.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#enqueue(java.lang.String,java.lang.String)" class="member-name-link">enqueue</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;kind,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;version)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Enqueues a producer-owned group.</div>
+<div class="block">Adds a group to the end of the queue.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="DownloadManager.Job.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#enqueue(java.lang.String,java.lang.String,boolean)" class="member-name-link">enqueue</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;kind,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;version,
  boolean&nbsp;replace)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Enqueues a group, recording whether a Java install should replace an existing runtime.</div>
+<div class="block">Adds a group to the end of the queue.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="DownloadManager.Job.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#open(java.nio.file.Path)" class="member-name-link">open</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;directory)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Loads the queue before any restored producer is started, preserving order and pause state.</div>
+<div class="block">Opens a journal directory and restores the groups saved in it.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="DownloadManager.Job.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#openForApp(java.nio.file.Path)" class="member-name-link">openForApp</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;appDirectory)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Opens the hidden download directory in the application root.</div>
+<div class="block">Opens the journal in <code>&lt;app&gt;/.downloads</code>, hidden on Windows.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="DownloadManager.Snapshot.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Snapshot</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#snapshot()" class="member-name-link">snapshot</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns a detached snapshot for the download page.</div>
-</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -251,7 +252,7 @@ loadScripts(document, 'script');</script>
 <h3>INSTANCE</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="DownloadManager.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager</a></span>&nbsp;<span class="element-name">INSTANCE</span></div>
-<div class="block">Queue shared by the desktop windows and transfer producers.</div>
+<div class="block">The queue shared by all windows and producers.</div>
 </div>
 </section>
 </li>
@@ -268,10 +269,9 @@ loadScripts(document, 'script');</script>
 <h3>current</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="DownloadManager.Job.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job</a></span>&nbsp;<span class="element-name">current</span>()</div>
-<div class="block">Returns the calling worker's group, or null for independent library use.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the calling worker's group, or null for independent library use</dd>
+<dd>the group of the calling thread, <code>null</code> if the code runs outside of a group</dd>
 </dl>
 </div>
 </section>
@@ -282,7 +282,14 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="DownloadManager.Job.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job</a></span>&nbsp;<span class="element-name">enqueue</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;kind,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;version)</span></div>
-<div class="block">Enqueues a producer-owned group.</div>
+<div class="block">Adds a group to the end of the queue.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>kind</code> - what is downloaded</dd>
+<dd><code>version</code> - the version or build</dd>
+<dt>Returns:</dt>
+<dd>the new group</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -293,7 +300,15 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="DownloadManager.Job.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job</a></span>&nbsp;<span class="element-name">enqueue</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;kind,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;version,
  boolean&nbsp;replace)</span></div>
-<div class="block">Enqueues a group, recording whether a Java install should replace an existing runtime.</div>
+<div class="block">Adds a group to the end of the queue.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>kind</code> - what is downloaded</dd>
+<dd><code>version</code> - the version or build</dd>
+<dd><code>replace</code> - <code>true</code> if a Java installation replaces an existing runtime</dd>
+<dt>Returns:</dt>
+<dd>the new group</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -302,12 +317,13 @@ loadScripts(document, 'script');</script>
 <h3>openForApp</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="DownloadManager.Job.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job</a>&gt;</span>&nbsp;<span class="element-name">openForApp</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;appDirectory)</span></div>
-<div class="block">Opens the hidden download directory in the application root.</div>
+<div class="block">Opens the journal in <code>&lt;app&gt;/.downloads</code>, hidden on Windows. Refuses the directory if it is a link that
+points somewhere else.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>appDirectory</code> - application root</dd>
+<dd><code>appDirectory</code> - the app directory</dd>
 <dt>Returns:</dt>
-<dd>groups to restore in their saved order</dd>
+<dd>the restored groups, their producers have to be started again</dd>
 </dl>
 </div>
 </section>
@@ -317,7 +333,13 @@ loadScripts(document, 'script');</script>
 <h3>open</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="DownloadManager.Job.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job</a>&gt;</span>&nbsp;<span class="element-name">open</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;directory)</span></div>
-<div class="block">Loads the queue before any restored producer is started, preserving order and pause state.</div>
+<div class="block">Opens a journal directory and restores the groups saved in it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>directory</code> - the directory</dd>
+<dt>Returns:</dt>
+<dd>the restored groups, their producers have to be started again</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -326,10 +348,9 @@ loadScripts(document, 'script');</script>
 <h3>snapshot</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="DownloadManager.Snapshot.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Snapshot</a></span>&nbsp;<span class="element-name">snapshot</span>()</div>
-<div class="block">Returns a detached snapshot for the download page.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>a detached snapshot for the download page</dd>
+<dd>the current state for the download page</dd>
 </dl>
 </div>
 </section>
@@ -339,7 +360,11 @@ loadScripts(document, 'script');</script>
 <h3>configure</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">configure</span><wbr><span class="parameters">(<a href="DownloadManager.Preferences.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Preferences</a>&nbsp;value)</span></div>
-<div class="block">Applies saved preferences immediately to active streams.</div>
+<div class="block">Applies new settings to all running transfers.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>value</code> - the new settings</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -350,7 +375,15 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">change</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;id,
  <a href="DownloadManager.Action.html" title="enum class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Action</a>&nbsp;action,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;before)</span></div>
-<div class="block">Applies an action using stable IDs so stale cards cannot move or cancel a replacement job.</div>
+<div class="block">Applies an action of the user. Groups are addressed by id, so an outdated page can't change a different group.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>id</code> - the group</dd>
+<dd><code>action</code> - the action</dd>
+<dd><code>before</code> - for <a href="DownloadManager.Action.html#MOVE"><code>DownloadManager.Action.MOVE</code></a>: the waiting group to move in front of, <code>null</code> for the end</dd>
+<dt>Returns:</dt>
+<dd><code>false</code> if the group is unknown or the action is not possible right now</dd>
+</dl>
 </div>
 </section>
 </li>

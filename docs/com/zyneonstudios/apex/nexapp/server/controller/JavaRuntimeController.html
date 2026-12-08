@@ -89,7 +89,8 @@ loadScripts(document, 'script');</script>
 @RequestMapping("/api/java")
 </span><span class="modifiers">public class </span><span class="element-name type-name-label">JavaRuntimeController</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Manages shared Java installations and user-selected executables for the desktop launcher.</div>
+<div class="block">REST access to the Java runtimes of the launcher: installs and removes the managed Azul runtimes (through the
+download queue) and lets the user choose an own Java executable per version and architecture.</div>
 </div>
 </section>
 <section class="summary">
@@ -106,12 +107,12 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color"><code>static final record&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="JavaRuntimeController.RuntimeInfo.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.server.controller">JavaRuntimeController.RuntimeInfo</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Settings row for a major version and architecture.</div>
+<div class="block">One runtime as the Java settings show it.</div>
 </div>
 <div class="col-first odd-row-color"><code>static enum&nbsp;</code></div>
 <div class="col-second odd-row-color"><code><a href="JavaRuntimeController.State.html" class="type-name-link" title="enum class in com.zyneonstudios.apex.nexapp.server.controller">JavaRuntimeController.State</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">Manual download status.</div>
+<div class="block">The state of the managed installation of a runtime.</div>
 </div>
 </div>
 </section>
@@ -144,38 +145,36 @@ loadScripts(document, 'script');</script>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#choose(int,boolean)" class="member-name-link">choose</a><wbr>(int&nbsp;major,
  boolean&nbsp;x64)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Opens the native file chooser and saves only the executable selected there.</div>
+<div class="block">Lets the user choose an own Java executable in the native file dialog and saves it if it fits the runtime.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#install(int,boolean,boolean)" class="member-name-link">install</a><wbr>(int&nbsp;major,
  boolean&nbsp;x64,
  boolean&nbsp;replace)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Queues one managed install or replacement, even when a custom executable is selected.</div>
+<div class="block">Queues the installation of a managed runtime.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="JavaRuntimeController.RuntimeInfo.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">JavaRuntimeController.RuntimeInfo</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#list()" class="member-name-link">list</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Lists current choices and installations across all app windows.</div>
-</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#openFolder(int,boolean,boolean)" class="member-name-link">openFolder</a><wbr>(int&nbsp;major,
  boolean&nbsp;x64,
  boolean&nbsp;custom)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Opens the folder containing the selected Java executable in the system file manager.</div>
+<div class="block">Opens the folder of a runtime in the file manager.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#remove(int,boolean)" class="member-name-link">remove</a><wbr>(int&nbsp;major,
  boolean&nbsp;x64)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Deletes the managed copy and keeps any separately configured executable.</div>
+<div class="block">Removes the managed runtime.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#reset(int,boolean)" class="member-name-link">reset</a><wbr>(int&nbsp;major,
  boolean&nbsp;x64)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Clears a preference so the launcher resolves the managed installation on its next use.</div>
+<div class="block">Forgets the chosen executable, the managed runtime is used again.</div>
 </div>
 </div>
 </div>
@@ -217,10 +216,11 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="annotations">@GetMapping
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="JavaRuntimeController.RuntimeInfo.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">JavaRuntimeController.RuntimeInfo</a>&gt;</span>&nbsp;<span class="element-name">list</span>()
                                              throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
-<div class="block">Lists current choices and installations across all app windows.</div>
 <dl class="notes">
+<dt>Returns:</dt>
+<dd>all supported runtimes of this computer</dd>
 <dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if a runtime directory can't be read</dd>
 </dl>
 </div>
 </section>
@@ -237,7 +237,13 @@ loadScripts(document, 'script');</script>
  boolean&nbsp;x64,
  @RequestParam(defaultValue="false")
  boolean&nbsp;replace)</span></div>
-<div class="block">Queues one managed install or replacement, even when a custom executable is selected.</div>
+<div class="block">Queues the installation of a managed runtime. A failed installation is retried instead.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>major</code> - the Java version</dd>
+<dd><code>x64</code> - <code>true</code> for the x64 runtime on an ARM computer</dd>
+<dd><code>replace</code> - <code>true</code> to replace an installed runtime</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -252,10 +258,13 @@ loadScripts(document, 'script');</script>
  @RequestParam(defaultValue="false")
  boolean&nbsp;x64)</span>
             throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
-<div class="block">Deletes the managed copy and keeps any separately configured executable.</div>
+<div class="block">Removes the managed runtime. A chosen executable stays. A failed installation of it is cancelled first.</div>
 <dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>major</code> - the Java version</dd>
+<dd><code>x64</code> - <code>true</code> for the x64 runtime on an ARM computer</dd>
 <dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if the runtime can't be deleted</dd>
 </dl>
 </div>
 </section>
@@ -270,7 +279,12 @@ loadScripts(document, 'script');</script>
  int&nbsp;major,
  @RequestParam(defaultValue="false")
  boolean&nbsp;x64)</span></div>
-<div class="block">Opens the native file chooser and saves only the executable selected there.</div>
+<div class="block">Lets the user choose an own Java executable in the native file dialog and saves it if it fits the runtime.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>major</code> - the Java version</dd>
+<dd><code>x64</code> - <code>true</code> for the x64 runtime on an ARM computer</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -287,14 +301,14 @@ loadScripts(document, 'script');</script>
  @RequestParam(defaultValue="false")
  boolean&nbsp;custom)</span>
                 throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
-<div class="block">Opens the folder containing the selected Java executable in the system file manager.</div>
+<div class="block">Opens the folder of a runtime in the file manager.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>major</code> - Java feature version</dd>
-<dd><code>x64</code> - whether to use the emulated x64 build</dd>
-<dd><code>custom</code> - whether to show the custom executable instead of the managed copy</dd>
+<dd><code>major</code> - the Java version</dd>
+<dd><code>x64</code> - <code>true</code> for the x64 runtime on an ARM computer</dd>
+<dd><code>custom</code> - <code>true</code> for the chosen executable, <code>false</code> for the managed runtime</dd>
 <dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if the runtime cannot be located or the file manager cannot be started</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if the file manager can't be started</dd>
 </dl>
 </div>
 </section>
@@ -309,7 +323,12 @@ loadScripts(document, 'script');</script>
  int&nbsp;major,
  @RequestParam(defaultValue="false")
  boolean&nbsp;x64)</span></div>
-<div class="block">Clears a preference so the launcher resolves the managed installation on its next use.</div>
+<div class="block">Forgets the chosen executable, the managed runtime is used again.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>major</code> - the Java version</dd>
+<dd><code>x64</code> - <code>true</code> for the x64 runtime on an ARM computer</dd>
+</dl>
 </div>
 </section>
 </li>

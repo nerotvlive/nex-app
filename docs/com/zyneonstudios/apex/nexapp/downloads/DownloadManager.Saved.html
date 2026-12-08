@@ -92,14 +92,14 @@ loadScripts(document, 'script');</script>
 <section class="class-description" id="class-description">
 <dl class="notes">
 <dt>Record Components:</dt>
-<dd><code><span id="param-id">id</span></code> - group identifier</dd>
-<dd><code><span id="param-kind">kind</span></code> - producer</dd>
-<dd><code><span id="param-version">version</span></code> - runtime label or numeric update build</dd>
-<dd><code><span id="param-replace">replace</span></code> - whether to replace an installed runtime</dd>
-<dd><code><span id="param-paused">paused</span></code> - user pause state</dd>
-<dd><code><span id="param-failed">failed</span></code> - whether manual retry is required</dd>
-<dd><code><span id="param-httpStatus">httpStatus</span></code> - last HTTP error status, if known</dd>
-<dd><code><span id="param-size">size</span></code> - last known payload size</dd>
+<dd><code><span id="param-id">id</span></code> - the id of the group</dd>
+<dd><code><span id="param-kind">kind</span></code> - what is downloaded</dd>
+<dd><code><span id="param-version">version</span></code> - the version or build</dd>
+<dd><code><span id="param-replace">replace</span></code> - <code>true</code> if a Java installation replaces an existing runtime</dd>
+<dd><code><span id="param-paused">paused</span></code> - <code>true</code> if the group is paused</dd>
+<dd><code><span id="param-failed">failed</span></code> - <code>true</code> if the group failed</dd>
+<dd><code><span id="param-httpStatus">httpStatus</span></code> - the HTTP status of the last error or <code>null</code></dd>
+<dd><code><span id="param-size">size</span></code> - the known size or -1</dd>
 </dl>
 <dl class="notes">
 <dt>Enclosing class:</dt>
@@ -109,7 +109,7 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public static record </span><span class="element-name type-name-label">DownloadManager.Saved</span>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;id, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;kind, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;version, boolean&nbsp;replace, boolean&nbsp;paused, boolean&nbsp;failed, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html" title="class or interface in java.lang" class="external-link">Integer</a>&nbsp;httpStatus, long&nbsp;size)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
-<div class="block">Durable producer intent. Paths, URLs and commands are resolved by the producer on this machine.</div>
+<div class="block">A group as it is stored in the journal.</div>
 </div>
 </section>
 <section class="summary">

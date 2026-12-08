@@ -86,8 +86,8 @@ loadScripts(document, 'script');</script>
 <section class="class-description" id="class-description">
 <dl class="notes">
 <dt>Record Components:</dt>
-<dd><code><span id="param-action">action</span></code> - requested operation</dd>
-<dd><code><span id="param-before">before</span></code> - optional insertion target for MOVE</dd>
+<dd><code><span id="param-action">action</span></code> - the action</dd>
+<dd><code><span id="param-before">before</span></code> - for <a href="../../downloads/DownloadManager.Action.html#MOVE"><code>DownloadManager.Action.MOVE</code></a>: the group to move in front of, <code>null</code> for the end</dd>
 </dl>
 <dl class="notes">
 <dt>Enclosing class:</dt>
@@ -97,7 +97,7 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public static record </span><span class="element-name type-name-label">DownloadController.Change</span>(<a href="../../downloads/DownloadManager.Action.html" title="enum class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Action</a>&nbsp;action, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;before)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
-<div class="block">A queue operation addressed by stable group identifiers.</div>
+<div class="block">An action on a group.</div>
 </div>
 </section>
 <section class="summary">

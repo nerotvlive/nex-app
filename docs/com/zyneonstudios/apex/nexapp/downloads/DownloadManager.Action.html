@@ -100,7 +100,7 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public static enum </span><span class="element-name type-name-label">DownloadManager.Action</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Enum.html" title="class or interface in java.lang" class="external-link">Enum</a>&lt;<a href="DownloadManager.Action.html" title="enum class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Action</a>&gt;</span></div>
-<div class="block">Supported queue operations.</div>
+<div class="block">What the user can do with a group.</div>
 </div>
 </section>
 <section class="summary">
@@ -124,31 +124,31 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code><a href="#CANCEL" class="member-name-link">CANCEL</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Remove and interrupt the group.</div>
+<div class="block">Removes the group and stops its transfer.</div>
 </div>
 <div class="col-first odd-row-color"><code><a href="#DISMISS" class="member-name-link">DISMISS</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">Remove a successful group from the session history.</div>
+<div class="block">Removes a successful group from the list.</div>
 </div>
 <div class="col-first even-row-color"><code><a href="#MOVE" class="member-name-link">MOVE</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Place a waiting group before another, or at the end.</div>
+<div class="block">Moves a waiting group before another waiting group or to the end.</div>
 </div>
 <div class="col-first odd-row-color"><code><a href="#PAUSE" class="member-name-link">PAUSE</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">Hold the group in place.</div>
+<div class="block">Holds the group where it is.</div>
 </div>
 <div class="col-first even-row-color"><code><a href="#PROMOTE" class="member-name-link">PROMOTE</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Give the group the active slot.</div>
+<div class="block">Moves the group to the top, it gets the transfer slot.</div>
 </div>
 <div class="col-first odd-row-color"><code><a href="#RESUME" class="member-name-link">RESUME</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">Allow it to run when it owns the slot.</div>
+<div class="block">Lets a paused group continue.</div>
 </div>
 <div class="col-first even-row-color"><code><a href="#RETRY" class="member-name-link">RETRY</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Requeue a failed group.</div>
+<div class="block">Puts a failed group back into the queue.</div>
 </div>
 </div>
 </section>
@@ -200,7 +200,7 @@ the order they are declared.</div>
 <h3>DISMISS</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="DownloadManager.Action.html" title="enum class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Action</a></span>&nbsp;<span class="element-name">DISMISS</span></div>
-<div class="block">Remove a successful group from the session history.</div>
+<div class="block">Removes a successful group from the list.</div>
 </div>
 </section>
 </li>
@@ -209,7 +209,7 @@ the order they are declared.</div>
 <h3>RETRY</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="DownloadManager.Action.html" title="enum class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Action</a></span>&nbsp;<span class="element-name">RETRY</span></div>
-<div class="block">Requeue a failed group.</div>
+<div class="block">Puts a failed group back into the queue.</div>
 </div>
 </section>
 </li>
@@ -218,7 +218,7 @@ the order they are declared.</div>
 <h3>PAUSE</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="DownloadManager.Action.html" title="enum class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Action</a></span>&nbsp;<span class="element-name">PAUSE</span></div>
-<div class="block">Hold the group in place.</div>
+<div class="block">Holds the group where it is.</div>
 </div>
 </section>
 </li>
@@ -227,7 +227,7 @@ the order they are declared.</div>
 <h3>RESUME</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="DownloadManager.Action.html" title="enum class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Action</a></span>&nbsp;<span class="element-name">RESUME</span></div>
-<div class="block">Allow it to run when it owns the slot.</div>
+<div class="block">Lets a paused group continue.</div>
 </div>
 </section>
 </li>
@@ -236,7 +236,7 @@ the order they are declared.</div>
 <h3>CANCEL</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="DownloadManager.Action.html" title="enum class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Action</a></span>&nbsp;<span class="element-name">CANCEL</span></div>
-<div class="block">Remove and interrupt the group.</div>
+<div class="block">Removes the group and stops its transfer.</div>
 </div>
 </section>
 </li>
@@ -245,7 +245,7 @@ the order they are declared.</div>
 <h3>PROMOTE</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="DownloadManager.Action.html" title="enum class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Action</a></span>&nbsp;<span class="element-name">PROMOTE</span></div>
-<div class="block">Give the group the active slot.</div>
+<div class="block">Moves the group to the top, it gets the transfer slot.</div>
 </div>
 </section>
 </li>
@@ -254,7 +254,7 @@ the order they are declared.</div>
 <h3>MOVE</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="DownloadManager.Action.html" title="enum class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Action</a></span>&nbsp;<span class="element-name">MOVE</span></div>
-<div class="block">Place a waiting group before another, or at the end.</div>
+<div class="block">Moves a waiting group before another waiting group or to the end.</div>
 </div>
 </section>
 </li>

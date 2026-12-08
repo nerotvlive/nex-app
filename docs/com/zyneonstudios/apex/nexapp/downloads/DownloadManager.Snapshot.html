@@ -92,14 +92,14 @@ loadScripts(document, 'script');</script>
 <section class="class-description" id="class-description">
 <dl class="notes">
 <dt>Record Components:</dt>
-<dd><code><span id="param-jobs">jobs</span></code> - active group followed by the waiting groups</dd>
-<dd><code><span id="param-failed">failed</span></code> - failed groups available for retry or cancellation</dd>
-<dd><code><span id="param-completed">completed</span></code> - successful groups, newest first</dd>
-<dd><code><span id="param-samples">samples</span></code> - recent transfer intervals, including the final partial interval when idle</dd>
-<dd><code><span id="param-current">current</span></code> - live speeds, zero while idle or paused</dd>
-<dd><code><span id="param-peak">peak</span></code> - session network peak in bytes per second</dd>
-<dd><code><span id="param-diskPeak">diskPeak</span></code> - session disk write peak in bytes per second</dd>
-<dd><code><span id="param-preferences">preferences</span></code> - current display unit and throttle</dd>
+<dd><code><span id="param-jobs">jobs</span></code> - the active group followed by the waiting groups</dd>
+<dd><code><span id="param-failed">failed</span></code> - the failed groups</dd>
+<dd><code><span id="param-completed">completed</span></code> - the successful groups, newest first</dd>
+<dd><code><span id="param-samples">samples</span></code> - the speeds of the last seconds</dd>
+<dd><code><span id="param-current">current</span></code> - the speed right now</dd>
+<dd><code><span id="param-peak">peak</span></code> - the highest network speed of this session in bytes per second</dd>
+<dd><code><span id="param-diskPeak">diskPeak</span></code> - the highest disk speed of this session in bytes per second</dd>
+<dd><code><span id="param-preferences">preferences</span></code> - the current settings</dd>
 </dl>
 <dl class="notes">
 <dt>Enclosing class:</dt>
@@ -109,7 +109,7 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public static record </span><span class="element-name type-name-label">DownloadManager.Snapshot</span>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="DownloadManager.Entry.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Entry</a>&gt;&nbsp;jobs, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="DownloadManager.Entry.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Entry</a>&gt;&nbsp;failed, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="DownloadManager.Entry.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Entry</a>&gt;&nbsp;completed, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="DownloadManager.Sample.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Sample</a>&gt;&nbsp;samples, <a href="DownloadManager.Sample.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Sample</a>&nbsp;current, long&nbsp;peak, long&nbsp;diskPeak, <a href="DownloadManager.Preferences.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Preferences</a>&nbsp;preferences)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
-<div class="block">Consistent queue and telemetry snapshot.</div>
+<div class="block">The whole state for the download page.</div>
 </div>
 </section>
 <section class="summary">

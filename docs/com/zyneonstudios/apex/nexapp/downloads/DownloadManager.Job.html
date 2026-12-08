@@ -91,7 +91,8 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">DownloadManager.Job</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">A group of transfers with one queue position and one cancellation lifetime.</div>
+<div class="block">One group of the queue. The producer runs its work with <a href="#execute(com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Work)"><code>execute(Work)</code></a>; file downloads inside report
+their bytes through <a href="#planFile(long)"><code>planFile(long)</code></a> and <a href="#copy(java.io.InputStream,java.io.OutputStream,boolean)"><code>copy(InputStream, OutputStream, boolean)</code></a>.</div>
 </div>
 </section>
 <section class="summary">
@@ -108,7 +109,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color"><code>final class&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="DownloadManager.Job.FileTransfer.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job.FileTransfer</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">One logical file in the group.</div>
+<div class="block">One file of a group.</div>
 </div>
 </div>
 </section>
@@ -127,60 +128,55 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#checkpoint()" class="member-name-link">checkpoint</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Waits before starting a new HTTP request for this group.</div>
+<div class="block">Waits until the group may continue (it owns the slot and is not paused).</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>long</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#copy(java.io.InputStream,java.io.OutputStream,boolean)" class="member-name-link">copy</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/InputStream.html" title="class or interface in java.io" class="external-link">InputStream</a>&nbsp;source,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/OutputStream.html" title="class or interface in java.io" class="external-link">OutputStream</a>&nbsp;target,
  boolean&nbsp;file)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Copies one response with shared throttling and separate network and file-write counters.</div>
+<div class="block">Copies a stream with the bandwidth limit of the queue.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#discardPartial()" class="member-name-link">discardPartial</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Discards this group's staged HTTP bytes once the producer has stopped.</div>
+<div class="block">Deletes the partial file and its metadata.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>&lt;T&gt;&nbsp;T</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#execute(com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Work)" class="member-name-link">execute</a><wbr>(<a href="DownloadManager.Work.html" title="interface in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Work</a>&lt;T&gt;&nbsp;work)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Runs the producer, releasing its slot on failure until the user retries or cancels.</div>
+<div class="block">Runs the work of the producer.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#failed()" class="member-name-link">failed</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns whether the download needs manual retry.</div>
-</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#partial()" class="member-name-link">partial</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the private partial file for a single-payload producer, if persistence is enabled.</div>
-</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="DownloadManager.Job.FileTransfer.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job.FileTransfer</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#planFile(long)" class="member-name-link">planFile</a><wbr>(long&nbsp;expectedBytes)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Registers one required payload file before its first download attempt.</div>
+<div class="block">Announces a file that is about to be downloaded, so its size counts into the size of the group.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#progress(long,long)" class="member-name-link">progress</a><wbr>(long&nbsp;completed,
  long&nbsp;expected)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Updates progress for the current stage.</div>
+<div class="block">Reports the progress of the current step.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#recordWritten(int)" class="member-name-link">recordWritten</a><wbr>(int&nbsp;bytes)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Counts successful destination writes, including local archive extraction, independently of network traffic.</div>
+<div class="block">Counts bytes that were written to a target file without being downloaded, for example while extracting.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="DownloadManager.Saved.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Saved</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#saved()" class="member-name-link">saved</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the durable producer intent and current control state.</div>
-</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>&lt;T&gt;&nbsp;T</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#worker(com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Work)" class="member-name-link">worker</a><wbr>(<a href="DownloadManager.Work.html" title="interface in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Work</a>&lt;T&gt;&nbsp;work)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Binds a parallel worker to this group and participates in cancellation.</div>
+<div class="block">Runs work as a worker of this group: waits for the turn of the group, registers the thread so a cancel can
+interrupt it and makes the group available through <a href="DownloadManager.html#current()"><code>DownloadManager.current()</code></a>.</div>
 </div>
 </div>
 </div>
@@ -204,10 +200,9 @@ loadScripts(document, 'script');</script>
 <h3>saved</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="DownloadManager.Saved.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Saved</a></span>&nbsp;<span class="element-name">saved</span>()</div>
-<div class="block">Returns the durable producer intent and current control state.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the durable producer intent and current control state</dd>
+<dd>the state of the group as it is stored in the journal</dd>
 </dl>
 </div>
 </section>
@@ -217,10 +212,9 @@ loadScripts(document, 'script');</script>
 <h3>failed</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">failed</span>()</div>
-<div class="block">Returns whether the download needs manual retry.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>whether the download needs manual retry</dd>
+<dd><code>true</code> while the group waits for the user to retry it</dd>
 </dl>
 </div>
 </section>
@@ -230,10 +224,9 @@ loadScripts(document, 'script');</script>
 <h3>partial</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name">partial</span>()</div>
-<div class="block">Returns the private partial file for a single-payload producer, if persistence is enabled.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the private partial file for a single-payload producer, if persistence is enabled</dd>
+<dd>the partial file of a restartable download, <code>null</code> if the queue has no journal directory</dd>
 </dl>
 </div>
 </section>
@@ -243,7 +236,7 @@ loadScripts(document, 'script');</script>
 <h3>discardPartial</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">discardPartial</span>()</div>
-<div class="block">Discards this group's staged HTTP bytes once the producer has stopped.</div>
+<div class="block">Deletes the partial file and its metadata.</div>
 </div>
 </section>
 </li>
@@ -253,7 +246,12 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">progress</span><wbr><span class="parameters">(long&nbsp;completed,
  long&nbsp;expected)</span></div>
-<div class="block">Updates progress for the current stage.</div>
+<div class="block">Reports the progress of the current step.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>completed</code> - the finished work units</dd>
+<dd><code>expected</code> - all work units</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -263,10 +261,18 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type">T</span>&nbsp;<span class="element-name">execute</span><wbr><span class="parameters">(<a href="DownloadManager.Work.html" title="interface in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Work</a>&lt;T&gt;&nbsp;work)</span>
               throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
-<div class="block">Runs the producer, releasing its slot on failure until the user retries or cancels.</div>
+<div class="block">Runs the work of the producer. If it fails, the group moves to the failed list and this call waits until the
+user retries (the work runs again) or cancels. On success the group moves to the completed list.</div>
 <dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="execute(com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Work)-type-param-T"><code>T</code> - the type of the result</span></dd>
+<dt>Parameters:</dt>
+<dd><code>work</code> - the work</dd>
+<dt>Returns:</dt>
+<dd>the result of the work</dd>
 <dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code></dd>
+<dd><code><a href="DownloadManager.Cancelled.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Cancelled</a></code> - if the user cancelled the group</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if waiting was interrupted</dd>
 </dl>
 </div>
 </section>
@@ -277,10 +283,17 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type">T</span>&nbsp;<span class="element-name">worker</span><wbr><span class="parameters">(<a href="DownloadManager.Work.html" title="interface in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Work</a>&lt;T&gt;&nbsp;work)</span>
              throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
-<div class="block">Binds a parallel worker to this group and participates in cancellation.</div>
+<div class="block">Runs work as a worker of this group: waits for the turn of the group, registers the thread so a cancel can
+interrupt it and makes the group available through <a href="DownloadManager.html#current()"><code>DownloadManager.current()</code></a>.</div>
 <dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><span id="worker(com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Work)-type-param-T"><code>T</code> - the type of the result</span></dd>
+<dt>Parameters:</dt>
+<dd><code>work</code> - the work</dd>
+<dt>Returns:</dt>
+<dd>the result of the work</dd>
 <dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if the work failed or the group was cancelled</dd>
 </dl>
 </div>
 </section>
@@ -291,10 +304,10 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">checkpoint</span>()
                 throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/InterruptedIOException.html" title="class or interface in java.io" class="external-link">InterruptedIOException</a></span></div>
-<div class="block">Waits before starting a new HTTP request for this group.</div>
+<div class="block">Waits until the group may continue (it owns the slot and is not paused).</div>
 <dl class="notes">
 <dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/InterruptedIOException.html" title="class or interface in java.io" class="external-link">InterruptedIOException</a></code></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/InterruptedIOException.html" title="class or interface in java.io" class="external-link">InterruptedIOException</a></code> - if the group was cancelled or waiting was interrupted</dd>
 </dl>
 </div>
 </section>
@@ -304,12 +317,12 @@ loadScripts(document, 'script');</script>
 <h3>planFile</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="DownloadManager.Job.FileTransfer.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job.FileTransfer</a></span>&nbsp;<span class="element-name">planFile</span><wbr><span class="parameters">(long&nbsp;expectedBytes)</span></div>
-<div class="block">Registers one required payload file before its first download attempt.</div>
+<div class="block">Announces a file that is about to be downloaded, so its size counts into the size of the group.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>expectedBytes</code> - archive or manifest size, or -1 when unknown</dd>
+<dd><code>expectedBytes</code> - the size of the file, negative if unknown</dd>
 <dt>Returns:</dt>
-<dd>the file to reuse for all attempts</dd>
+<dd>the transfer to copy the file with</dd>
 </dl>
 </div>
 </section>
@@ -319,7 +332,11 @@ loadScripts(document, 'script');</script>
 <h3>recordWritten</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">recordWritten</span><wbr><span class="parameters">(int&nbsp;bytes)</span></div>
-<div class="block">Counts successful destination writes, including local archive extraction, independently of network traffic.</div>
+<div class="block">Counts bytes that were written to a target file without being downloaded, for example while extracting.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>bytes</code> - the written bytes</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -331,16 +348,16 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/OutputStream.html" title="class or interface in java.io" class="external-link">OutputStream</a>&nbsp;target,
  boolean&nbsp;file)</span>
           throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
-<div class="block">Copies one response with shared throttling and separate network and file-write counters.</div>
+<div class="block">Copies a stream with the bandwidth limit of the queue.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>source</code> - response body</dd>
-<dd><code>target</code> - destination stream</dd>
-<dd><code>file</code> - whether the destination is a file</dd>
+<dd><code>source</code> - the source</dd>
+<dd><code>target</code> - the target</dd>
+<dd><code>file</code> - <code>true</code> if the bytes belong to a file of the group, <code>false</code> for metadata</dd>
 <dt>Returns:</dt>
-<dd>bytes copied</dd>
+<dd>the copied bytes</dd>
 <dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - on cancellation or transfer failure</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if copying failed or the group was cancelled</dd>
 </dl>
 </div>
 </section>

@@ -340,7 +340,7 @@ switching.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Action.html#CANCEL" class="member-name-link">CANCEL</a> - Enum constant in enum class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Action.html" title="enum class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Action</a></dt>
 <dd>
-<div class="block">Remove and interrupt the group.</div>
+<div class="block">Removes the group and stops its transfer.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/window/NativeFileDialog.Result.html#cancelled()" class="member-name-link">cancelled()</a> - Method in record class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/NativeFileDialog.Result.html" title="class in com.zyneonstudios.apex.nexapp.window">NativeFileDialog.Result</a></dt>
 <dd>&nbsp;</dd>
@@ -356,7 +356,7 @@ switching.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.html#change(java.util.UUID,com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Action,java.util.UUID)" class="member-name-link">change(UUID, DownloadManager.Action, UUID)</a> - Method in class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager</a></dt>
 <dd>
-<div class="block">Applies an action using stable IDs so stale cards cannot move or cancel a replacement job.</div>
+<div class="block">Applies an action of the user.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/server/controller/DownloadController.Change.html#%3Cinit%3E(com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Action,java.util.UUID)" class="member-name-link">Change(DownloadManager.Action, UUID)</a> - Constructor for record class com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/DownloadController.Change.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">DownloadController.Change</a></dt>
 <dd>
@@ -364,11 +364,11 @@ switching.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.html#checkpoint()" class="member-name-link">checkpoint()</a> - Method in class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job</a></dt>
 <dd>
-<div class="block">Waits before starting a new HTTP request for this group.</div>
+<div class="block">Waits until the group may continue (it owns the slot and is not paused).</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/server/controller/JavaRuntimeController.html#choose(int,boolean)" class="member-name-link">choose(int, boolean)</a> - Method in class com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/JavaRuntimeController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">JavaRuntimeController</a></dt>
 <dd>
-<div class="block">Opens the native file chooser and saves only the executable selected there.</div>
+<div class="block">Lets the user choose an own Java executable in the native file dialog and saves it if it fits the runtime.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/app/instance/InstanceManager.html#claim(int,java.lang.String%5B%5D)" class="member-name-link">claim(int, String[])</a> - Static method in class com.zyneonstudios.apex.nexapp.app.instance.<a href="com/zyneonstudios/apex/nexapp/app/instance/InstanceManager.html" title="class in com.zyneonstudios.apex.nexapp.app.instance">InstanceManager</a></dt>
 <dd>
@@ -532,7 +532,7 @@ Content Security Policy.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.html#configure(com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Preferences)" class="member-name-link">configure(DownloadManager.Preferences)</a> - Method in class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager</a></dt>
 <dd>
-<div class="block">Applies saved preferences immediately to active streams.</div>
+<div class="block">Applies new settings to all running transfers.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/minecraft/JavaRuntimes.html#configured(com.zyneonstudios.apex.nexapp.minecraft.JavaRuntimes.Slot)" class="member-name-link">configured(JavaRuntimes.Slot)</a> - Method in class com.zyneonstudios.apex.nexapp.minecraft.<a href="com/zyneonstudios/apex/nexapp/minecraft/JavaRuntimes.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">JavaRuntimes</a></dt>
 <dd>
@@ -604,15 +604,15 @@ added with <a href="com/zyneonstudios/apex/nexapp/server/config/ContentSecurityP
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/server/controller/DownloadController.html#control(java.util.UUID,com.zyneonstudios.apex.nexapp.server.controller.DownloadController.Change)" class="member-name-link">control(UUID, DownloadController.Change)</a> - Method in class com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/DownloadController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">DownloadController</a></dt>
 <dd>
-<div class="block">Applies a control to a live group.</div>
+<div class="block">Applies an action to a group.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.html#copy(java.io.InputStream,java.io.OutputStream,boolean)" class="member-name-link">copy(InputStream, OutputStream, boolean)</a> - Method in class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job</a></dt>
 <dd>
-<div class="block">Copies one response with shared throttling and separate network and file-write counters.</div>
+<div class="block">Copies a stream with the bandwidth limit of the queue.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.FileTransfer.html#copy(java.io.InputStream,java.io.OutputStream,long)" class="member-name-link">copy(InputStream, OutputStream, long)</a> - Method in class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.FileTransfer.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job.FileTransfer</a></dt>
 <dd>
-<div class="block">Copies one HTTP response to the file, using its content length when available.</div>
+<div class="block">Copies the whole file.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html#createCharacter(java.lang.String)" class="member-name-link">createCharacter(String)</a> - Static method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html" title="class in com.zyneonstudios.apex.nexapp.window">SkinEditorBridge</a></dt>
 <dd>
@@ -627,9 +627,7 @@ added with <a href="com/zyneonstudios/apex/nexapp/server/config/ContentSecurityP
 <div class="block">Opens the secret store of the operating system.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.html#current()" class="member-name-link">current()</a> - Static method in class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager</a></dt>
-<dd>
-<div class="block">Returns the calling worker's group, or null for independent library use.</div>
-</dd>
+<dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Snapshot.html#current()" class="member-name-link">current()</a> - Method in record class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Snapshot.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Snapshot</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Snapshot.html#param-current"><code>current</code></a> record component.</div>
@@ -739,7 +737,7 @@ added with <a href="com/zyneonstudios/apex/nexapp/server/config/ContentSecurityP
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.html#discardPartial()" class="member-name-link">discardPartial()</a> - Method in class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job</a></dt>
 <dd>
-<div class="block">Discards this group's staged HTTP bytes once the producer has stopped.</div>
+<div class="block">Deletes the partial file and its metadata.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/app/NEXApp.html#DISCORD_SETTING" class="member-name-link">DISCORD_SETTING</a> - Static variable in class com.zyneonstudios.apex.nexapp.app.<a href="com/zyneonstudios/apex/nexapp/app/NEXApp.html" title="class in com.zyneonstudios.apex.nexapp.app">NEXApp</a></dt>
 <dd>
@@ -809,7 +807,7 @@ added with <a href="com/zyneonstudios/apex/nexapp/server/config/ContentSecurityP
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Action.html#DISMISS" class="member-name-link">DISMISS</a> - Enum constant in enum class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Action.html" title="enum class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Action</a></dt>
 <dd>
-<div class="block">Remove a successful group from the session history.</div>
+<div class="block">Removes a successful group from the list.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/logging/Logger.html#dispatch(com.zyneonstudios.apex.nexapp.logging.LogEntry,boolean)" class="member-name-link">dispatch(LogEntry, boolean)</a> - Static method in class com.zyneonstudios.apex.nexapp.logging.<a href="com/zyneonstudios/apex/nexapp/logging/Logger.html" title="class in com.zyneonstudios.apex.nexapp.logging">Logger</a></dt>
 <dd>
@@ -831,19 +829,20 @@ added with <a href="com/zyneonstudios/apex/nexapp/server/config/ContentSecurityP
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/ResumableDownload.html#download(java.lang.String,java.nio.file.Path,java.lang.String,long,com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Job)" class="member-name-link">download(String, Path, String, long, DownloadManager.Job)</a> - Static method in class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/ResumableDownload.html" title="class in com.zyneonstudios.apex.nexapp.downloads">ResumableDownload</a></dt>
 <dd>
-<div class="block">Downloads a single managed payload, verifying the supplied SHA-256 before publication.</div>
+<div class="block">Downloads a file.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/server/controller/DownloadController.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.server.controller">DownloadController</a> - Class in <a href="com/zyneonstudios/apex/nexapp/server/controller/package-summary.html">com.zyneonstudios.apex.nexapp.server.controller</a></dt>
 <dd>
-<div class="block">Controls existing application downloads and their bandwidth preferences.</div>
+<div class="block">REST access to the <a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.html" title="class in com.zyneonstudios.apex.nexapp.downloads"><code>DownloadManager</code></a>: the state of the queue, the actions on its groups and the download
+settings.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/server/controller/DownloadController.html#%3Cinit%3E(com.zyneonstudios.apex.nexapp.server.controller.JavaRuntimeController)" class="member-name-link">DownloadController(JavaRuntimeController)</a> - Constructor for class com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/DownloadController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">DownloadController</a></dt>
 <dd>
-<div class="block">Loads persisted preferences when the local API starts.</div>
+<div class="block">Loads the settings and restarts the saved groups.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/server/controller/DownloadController.Change.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.server.controller">DownloadController.Change</a> - Record Class in <a href="com/zyneonstudios/apex/nexapp/server/controller/package-summary.html">com.zyneonstudios.apex.nexapp.server.controller</a></dt>
 <dd>
-<div class="block">A queue operation addressed by stable group identifiers.</div>
+<div class="block">An action on a group.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Entry.html#downloaded()" class="member-name-link">downloaded()</a> - Method in record class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Entry.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Entry</a></dt>
 <dd>
@@ -855,51 +854,51 @@ added with <a href="com/zyneonstudios/apex/nexapp/server/config/ContentSecurityP
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager</a> - Class in <a href="com/zyneonstudios/apex/nexapp/downloads/package-summary.html">com.zyneonstudios.apex.nexapp.downloads</a></dt>
 <dd>
-<div class="block">Application download queue.</div>
+<div class="block">The download queue of the app.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Action.html" class="type-name-link" title="enum class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Action</a> - Enum Class in <a href="com/zyneonstudios/apex/nexapp/downloads/package-summary.html">com.zyneonstudios.apex.nexapp.downloads</a></dt>
 <dd>
-<div class="block">Supported queue operations.</div>
+<div class="block">What the user can do with a group.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Cancelled.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Cancelled</a> - Exception Class in <a href="com/zyneonstudios/apex/nexapp/downloads/package-summary.html">com.zyneonstudios.apex.nexapp.downloads</a></dt>
 <dd>
-<div class="block">Signals a user cancellation to the originating feature.</div>
+<div class="block">Thrown in the producer when the user cancelled its group.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Entry.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Entry</a> - Record Class in <a href="com/zyneonstudios/apex/nexapp/downloads/package-summary.html">com.zyneonstudios.apex.nexapp.downloads</a></dt>
 <dd>
-<div class="block">One visible download group.</div>
+<div class="block">One group as the download page shows it.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job</a> - Class in <a href="com/zyneonstudios/apex/nexapp/downloads/package-summary.html">com.zyneonstudios.apex.nexapp.downloads</a></dt>
 <dd>
-<div class="block">A group of transfers with one queue position and one cancellation lifetime.</div>
+<div class="block">One group of the queue.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.FileTransfer.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job.FileTransfer</a> - Class in <a href="com/zyneonstudios/apex/nexapp/downloads/package-summary.html">com.zyneonstudios.apex.nexapp.downloads</a></dt>
 <dd>
-<div class="block">One logical file in the group.</div>
+<div class="block">One file of a group.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Preferences.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Preferences</a> - Record Class in <a href="com/zyneonstudios/apex/nexapp/downloads/package-summary.html">com.zyneonstudios.apex.nexapp.downloads</a></dt>
 <dd>
-<div class="block">Speed display unit and aggregate bytes per second, with zero meaning unlimited.</div>
+<div class="block">The download settings of the user.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Sample.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Sample</a> - Record Class in <a href="com/zyneonstudios/apex/nexapp/downloads/package-summary.html">com.zyneonstudios.apex.nexapp.downloads</a></dt>
 <dd>
-<div class="block">Measured bytes per second across all managed streams.</div>
+<div class="block">The speed during one second.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Saved.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Saved</a> - Record Class in <a href="com/zyneonstudios/apex/nexapp/downloads/package-summary.html">com.zyneonstudios.apex.nexapp.downloads</a></dt>
 <dd>
-<div class="block">Durable producer intent.</div>
+<div class="block">A group as it is stored in the journal.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Snapshot.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Snapshot</a> - Record Class in <a href="com/zyneonstudios/apex/nexapp/downloads/package-summary.html">com.zyneonstudios.apex.nexapp.downloads</a></dt>
 <dd>
-<div class="block">Consistent queue and telemetry snapshot.</div>
+<div class="block">The whole state for the download page.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Unit.html" class="type-name-link" title="enum class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Unit</a> - Enum Class in <a href="com/zyneonstudios/apex/nexapp/downloads/package-summary.html">com.zyneonstudios.apex.nexapp.downloads</a></dt>
 <dd>
-<div class="block">Display units for decimal bytes or bits per second.</div>
+<div class="block">The unit the speeds and the limit are shown in.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Work.html" class="type-name-link" title="interface in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Work&lt;T&gt;</a> - Interface in <a href="com/zyneonstudios/apex/nexapp/downloads/package-summary.html">com.zyneonstudios.apex.nexapp.downloads</a></dt>
 <dd>
-<div class="block">Work performed inside a managed transfer group.</div>
+<div class="block">Work that runs inside a group.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/ZyndexResourceVersion.html#downloadUrl()" class="member-name-link">downloadUrl()</a> - Method in interface com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.<a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/ZyndexResourceVersion.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceVersion</a></dt>
 <dd>
@@ -942,11 +941,11 @@ added with <a href="com/zyneonstudios/apex/nexapp/server/config/ContentSecurityP
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.html#enqueue(java.lang.String,java.lang.String)" class="member-name-link">enqueue(String, String)</a> - Method in class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager</a></dt>
 <dd>
-<div class="block">Enqueues a producer-owned group.</div>
+<div class="block">Adds a group to the end of the queue.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.html#enqueue(java.lang.String,java.lang.String,boolean)" class="member-name-link">enqueue(String, String, boolean)</a> - Method in class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager</a></dt>
 <dd>
-<div class="block">Enqueues a group, recording whether a Java install should replace an existing runtime.</div>
+<div class="block">Adds a group to the end of the queue.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/data/EditableStorage.html#ensure(java.lang.String,java.lang.Object)" class="member-name-link">ensure(String, Object)</a> - Method in interface com.zyneonstudios.apex.nexapp.data.<a href="com/zyneonstudios/apex/nexapp/data/EditableStorage.html" title="interface in com.zyneonstudios.apex.nexapp.data">EditableStorage</a></dt>
 <dd>
@@ -1114,7 +1113,7 @@ added with <a href="com/zyneonstudios/apex/nexapp/server/config/ContentSecurityP
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.html#execute(com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Work)" class="member-name-link">execute(DownloadManager.Work)</a> - Method in class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job</a></dt>
 <dd>
-<div class="block">Runs the producer, releasing its slot on failure until the user retries or cancels.</div>
+<div class="block">Runs the work of the producer.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/auth/MinecraftAccount.html#expiresAt()" class="member-name-link">expiresAt()</a> - Method in record class com.zyneonstudios.apex.nexapp.auth.<a href="com/zyneonstudios/apex/nexapp/auth/MinecraftAccount.html" title="class in com.zyneonstudios.apex.nexapp.auth">MinecraftAccount</a></dt>
 <dd>
@@ -1136,9 +1135,7 @@ added with <a href="com/zyneonstudios/apex/nexapp/server/config/ContentSecurityP
 <div class="block">Fabric, installed from the Fabric meta server.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.html#failed()" class="member-name-link">failed()</a> - Method in class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job</a></dt>
-<dd>
-<div class="block">Returns whether the download needs manual retry.</div>
-</dd>
+<dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Saved.html#failed()" class="member-name-link">failed()</a> - Method in record class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Saved.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Saved</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Saved.html#param-failed"><code>failed</code></a> record component.</div>
@@ -1149,7 +1146,7 @@ added with <a href="com/zyneonstudios/apex/nexapp/server/config/ContentSecurityP
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/server/controller/JavaRuntimeController.State.html#FAILED" class="member-name-link">FAILED</a> - Enum constant in enum class com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/JavaRuntimeController.State.html" title="enum class in com.zyneonstudios.apex.nexapp.server.controller">JavaRuntimeController.State</a></dt>
 <dd>
-<div class="block">Last download failed.</div>
+<div class="block">The last installation failed.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/server/controller/ZyndexController.html#fetchJsonObject(java.lang.String)" class="member-name-link">fetchJsonObject(String)</a> - Static method in class com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/ZyndexController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">ZyndexController</a></dt>
 <dd>
@@ -1788,7 +1785,7 @@ expired, see <a href="com/zyneonstudios/apex/nexapp/auth/AccountManager.html#get
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/server/controller/JavaRuntimeController.State.html#IDLE" class="member-name-link">IDLE</a> - Enum constant in enum class com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/JavaRuntimeController.State.html" title="enum class in com.zyneonstudios.apex.nexapp.server.controller">JavaRuntimeController.State</a></dt>
 <dd>
-<div class="block">No pending operation.</div>
+<div class="block">Nothing is going on.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/ZyndexResourceDependency.Type.html#INCOMPATIBLE" class="member-name-link">INCOMPATIBLE</a> - Enum constant in enum class com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.<a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/ZyndexResourceDependency.Type.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceDependency.Type</a></dt>
 <dd>
@@ -1812,7 +1809,7 @@ expired, see <a href="com/zyneonstudios/apex/nexapp/auth/AccountManager.html#get
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/server/controller/JavaRuntimeController.html#install(int,boolean,boolean)" class="member-name-link">install(int, boolean, boolean)</a> - Method in class com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/JavaRuntimeController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">JavaRuntimeController</a></dt>
 <dd>
-<div class="block">Queues one managed install or replacement, even when a custom executable is selected.</div>
+<div class="block">Queues the installation of a managed runtime.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/minecraft/MinecraftLauncher.html#install(com.zyneonstudios.apex.nexapp.minecraft.GameTarget,com.zyneonstudios.apex.nexapp.minecraft.InstallListener)" class="member-name-link">install(GameTarget, InstallListener)</a> - Method in class com.zyneonstudios.apex.nexapp.minecraft.<a href="com/zyneonstudios/apex/nexapp/minecraft/MinecraftLauncher.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">MinecraftLauncher</a></dt>
 <dd>
@@ -1830,7 +1827,7 @@ expired, see <a href="com/zyneonstudios/apex/nexapp/auth/AccountManager.html#get
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.html#INSTANCE" class="member-name-link">INSTANCE</a> - Static variable in class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager</a></dt>
 <dd>
-<div class="block">Queue shared by the desktop windows and transfer producers.</div>
+<div class="block">The queue shared by all windows and producers.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/app/instance/InstanceManager.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.app.instance">InstanceManager</a> - Class in <a href="com/zyneonstudios/apex/nexapp/app/instance/package-summary.html">com.zyneonstudios.apex.nexapp.app.instance</a></dt>
 <dd>
@@ -1922,17 +1919,18 @@ links pass.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/server/controller/JavaRuntimeController.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.server.controller">JavaRuntimeController</a> - Class in <a href="com/zyneonstudios/apex/nexapp/server/controller/package-summary.html">com.zyneonstudios.apex.nexapp.server.controller</a></dt>
 <dd>
-<div class="block">Manages shared Java installations and user-selected executables for the desktop launcher.</div>
+<div class="block">REST access to the Java runtimes of the launcher: installs and removes the managed Azul runtimes (through the
+download queue) and lets the user choose an own Java executable per version and architecture.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/server/controller/JavaRuntimeController.html#%3Cinit%3E()" class="member-name-link">JavaRuntimeController()</a> - Constructor for class com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/JavaRuntimeController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">JavaRuntimeController</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/server/controller/JavaRuntimeController.RuntimeInfo.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.server.controller">JavaRuntimeController.RuntimeInfo</a> - Record Class in <a href="com/zyneonstudios/apex/nexapp/server/controller/package-summary.html">com.zyneonstudios.apex.nexapp.server.controller</a></dt>
 <dd>
-<div class="block">Settings row for a major version and architecture.</div>
+<div class="block">One runtime as the Java settings show it.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/server/controller/JavaRuntimeController.State.html" class="type-name-link" title="enum class in com.zyneonstudios.apex.nexapp.server.controller">JavaRuntimeController.State</a> - Enum Class in <a href="com/zyneonstudios/apex/nexapp/server/controller/package-summary.html">com.zyneonstudios.apex.nexapp.server.controller</a></dt>
 <dd>
-<div class="block">Manual download status.</div>
+<div class="block">The state of the managed installation of a runtime.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/minecraft/JavaRuntimes.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.minecraft">JavaRuntimes</a> - Class in <a href="com/zyneonstudios/apex/nexapp/minecraft/package-summary.html">com.zyneonstudios.apex.nexapp.minecraft</a></dt>
 <dd>
@@ -2085,9 +2083,7 @@ events) and opens the main window.</div>
 <dt><a href="com/zyneonstudios/apex/nexapp/utils/OperatingSystem.html#LINUX" class="member-name-link">LINUX</a> - Enum constant in enum class com.zyneonstudios.apex.nexapp.utils.<a href="com/zyneonstudios/apex/nexapp/utils/OperatingSystem.html" title="enum class in com.zyneonstudios.apex.nexapp.utils">OperatingSystem</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/server/controller/JavaRuntimeController.html#list()" class="member-name-link">list()</a> - Method in class com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/JavaRuntimeController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">JavaRuntimeController</a></dt>
-<dd>
-<div class="block">Lists current choices and installations across all app windows.</div>
-</dd>
+<dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.Type.html#LISTENING" class="member-name-link">LISTENING</a> - Enum constant in enum class com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.Type.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordActivity.Type</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html#listLibrary()" class="member-name-link">listLibrary()</a> - Static method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html" title="class in com.zyneonstudios.apex.nexapp.window">SkinEditorBridge</a></dt>
@@ -2460,7 +2456,7 @@ when the pack accepts any minor version of the given major version.</div>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Action.html#MOVE" class="member-name-link">MOVE</a> - Enum constant in enum class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Action.html" title="enum class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Action</a></dt>
 <dd>
-<div class="block">Place a waiting group before another, or at the end.</div>
+<div class="block">Moves a waiting group before another waiting group or to the end.</div>
 </dd>
 </dl>
 <h2 class="title" id="I:N">N</h2>
@@ -2571,7 +2567,7 @@ integrations.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.html#open(java.nio.file.Path)" class="member-name-link">open(Path)</a> - Method in class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager</a></dt>
 <dd>
-<div class="block">Loads the queue before any restored producer is started, preserving order and pause state.</div>
+<div class="block">Opens a journal directory and restores the groups saved in it.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/utils/OperatingSystem.html#openAsync(java.lang.String)" class="member-name-link">openAsync(String)</a> - Static method in enum class com.zyneonstudios.apex.nexapp.utils.<a href="com/zyneonstudios/apex/nexapp/utils/OperatingSystem.html" title="enum class in com.zyneonstudios.apex.nexapp.utils">OperatingSystem</a></dt>
 <dd>
@@ -2583,7 +2579,7 @@ integrations.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/server/controller/JavaRuntimeController.html#openFolder(int,boolean,boolean)" class="member-name-link">openFolder(int, boolean, boolean)</a> - Method in class com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/JavaRuntimeController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">JavaRuntimeController</a></dt>
 <dd>
-<div class="block">Opens the folder containing the selected Java executable in the system file manager.</div>
+<div class="block">Opens the folder of a runtime in the file manager.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html#openFolder(java.lang.String)" class="member-name-link">openFolder(String)</a> - Static method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html" title="class in com.zyneonstudios.apex.nexapp.window">SkinEditorBridge</a></dt>
 <dd>
@@ -2591,7 +2587,7 @@ integrations.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.html#openForApp(java.nio.file.Path)" class="member-name-link">openForApp(Path)</a> - Method in class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager</a></dt>
 <dd>
-<div class="block">Opens the hidden download directory in the application root.</div>
+<div class="block">Opens the journal in <code>&lt;app&gt;/.downloads</code>, hidden on Windows.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html#openInEditor(java.util.List)" class="member-name-link">openInEditor(List)</a> - Static method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html" title="class in com.zyneonstudios.apex.nexapp.window">SkinEditorBridge</a></dt>
 <dd>
@@ -2691,9 +2687,7 @@ integrations.</div>
 <div class="block">Reads a level name, case is ignored.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.html#partial()" class="member-name-link">partial()</a> - Method in class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job</a></dt>
-<dd>
-<div class="block">Returns the private partial file for a single-payload producer, if persistence is enabled.</div>
-</dd>
+<dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.Builder.html#party(java.lang.String,int,int)" class="member-name-link">party(String, int, int)</a> - Method in class com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.Builder.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordActivity.Builder</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.html#partyId()" class="member-name-link">partyId()</a> - Method in record class com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordActivity</a></dt>
@@ -2718,7 +2712,7 @@ integrations.</div>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Action.html#PAUSE" class="member-name-link">PAUSE</a> - Enum constant in enum class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Action.html" title="enum class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Action</a></dt>
 <dd>
-<div class="block">Hold the group in place.</div>
+<div class="block">Holds the group where it is.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Entry.html#paused()" class="member-name-link">paused()</a> - Method in record class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Entry.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Entry</a></dt>
 <dd>
@@ -2744,7 +2738,7 @@ integrations.</div>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.html#planFile(long)" class="member-name-link">planFile(long)</a> - Method in class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job</a></dt>
 <dd>
-<div class="block">Registers one required payload file before its first download attempt.</div>
+<div class="block">Announces a file that is about to be downloaded, so its size counts into the size of the group.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html#playerCapes(java.lang.String)" class="member-name-link">playerCapes(String)</a> - Static method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html" title="class in com.zyneonstudios.apex.nexapp.window">SkinEditorBridge</a></dt>
 <dd>
@@ -2766,7 +2760,7 @@ integrations.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Preferences.html#%3Cinit%3E(com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Unit,long)" class="member-name-link">Preferences(DownloadManager.Unit, long)</a> - Constructor for record class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Preferences.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Preferences</a></dt>
 <dd>
-<div class="block">Rejects invalid or unrepresentable desktop settings.</div>
+<div class="block">Checks the values.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/auth/AccountManager.html#prepareActiveAccount()" class="member-name-link">prepareActiveAccount()</a> - Method in class com.zyneonstudios.apex.nexapp.auth.<a href="com/zyneonstudios/apex/nexapp/auth/AccountManager.html" title="class in com.zyneonstudios.apex.nexapp.auth">AccountManager</a></dt>
 <dd>
@@ -2778,11 +2772,11 @@ integrations.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.html#progress(long,long)" class="member-name-link">progress(long, long)</a> - Method in class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job</a></dt>
 <dd>
-<div class="block">Updates progress for the current stage.</div>
+<div class="block">Reports the progress of the current step.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Action.html#PROMOTE" class="member-name-link">PROMOTE</a> - Enum constant in enum class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Action.html" title="enum class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Action</a></dt>
 <dd>
-<div class="block">Give the group the active slot.</div>
+<div class="block">Moves the group to the top, it gets the transfer slot.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/ZyndexResourceVersion.html#publisher()" class="member-name-link">publisher()</a> - Method in interface com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.<a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/ZyndexResourceVersion.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceVersion</a></dt>
 <dd>
@@ -2816,7 +2810,7 @@ integrations.</div>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.html#recordWritten(int)" class="member-name-link">recordWritten(int)</a> - Method in class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job</a></dt>
 <dd>
-<div class="block">Counts successful destination writes, including local archive extraction, independently of network traffic.</div>
+<div class="block">Counts bytes that were written to a target file without being downloaded, for example while extracting.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/server/controller/CurseforgeController.html#redirect(jakarta.servlet.http.HttpServletRequest)" class="member-name-link">redirect(HttpServletRequest)</a> - Method in class com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/CurseforgeController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">CurseforgeController</a></dt>
 <dd>
@@ -2896,7 +2890,7 @@ milliseconds.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/server/controller/JavaRuntimeController.html#remove(int,boolean)" class="member-name-link">remove(int, boolean)</a> - Method in class com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/JavaRuntimeController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">JavaRuntimeController</a></dt>
 <dd>
-<div class="block">Deletes the managed copy and keeps any separately configured executable.</div>
+<div class="block">Removes the managed runtime.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/minecraft/JavaRuntimes.html#remove(com.zyneonstudios.apex.nexapp.minecraft.JavaRuntimes.Slot)" class="member-name-link">remove(JavaRuntimes.Slot)</a> - Method in class com.zyneonstudios.apex.nexapp.minecraft.<a href="com/zyneonstudios/apex/nexapp/minecraft/JavaRuntimes.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">JavaRuntimes</a></dt>
 <dd>
@@ -3004,7 +2998,7 @@ milliseconds.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/server/controller/JavaRuntimeController.html#reset(int,boolean)" class="member-name-link">reset(int, boolean)</a> - Method in class com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/JavaRuntimeController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">JavaRuntimeController</a></dt>
 <dd>
-<div class="block">Clears a preference so the launcher resolves the managed installation on its next use.</div>
+<div class="block">Forgets the chosen executable, the managed runtime is used again.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/minecraft/LaunchOptions.Builder.html#resolution(int,int)" class="member-name-link">resolution(int, int)</a> - Method in class com.zyneonstudios.apex.nexapp.minecraft.<a href="com/zyneonstudios/apex/nexapp/minecraft/LaunchOptions.Builder.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">LaunchOptions.Builder</a></dt>
 <dd>&nbsp;</dd>
@@ -3086,15 +3080,15 @@ milliseconds.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/ResumableDownload.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.downloads">ResumableDownload</a> - Class in <a href="com/zyneonstudios/apex/nexapp/downloads/package-summary.html">com.zyneonstudios.apex.nexapp.downloads</a></dt>
 <dd>
-<div class="block">Restartable, bounded HTTP reads for managed downloads and their metadata.</div>
+<div class="block">HTTP downloads of a <a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.html" title="class in com.zyneonstudios.apex.nexapp.downloads"><code>DownloadManager.Job</code></a> that continue where they stopped.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/ResumableDownload.ResponseError.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.downloads">ResumableDownload.ResponseError</a> - Exception Class in <a href="com/zyneonstudios/apex/nexapp/downloads/package-summary.html">com.zyneonstudios.apex.nexapp.downloads</a></dt>
 <dd>
-<div class="block">HTTP failure carrying the server's backoff and retry policy.</div>
+<div class="block">An HTTP answer with an error status.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Action.html#RESUME" class="member-name-link">RESUME</a> - Enum constant in enum class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Action.html" title="enum class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Action</a></dt>
 <dd>
-<div class="block">Allow it to run when it owns the slot.</div>
+<div class="block">Lets a paused group continue.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/notifications/NotificationService.html#RETENTION" class="member-name-link">RETENTION</a> - Static variable in class com.zyneonstudios.apex.nexapp.notifications.<a href="com/zyneonstudios/apex/nexapp/notifications/NotificationService.html" title="class in com.zyneonstudios.apex.nexapp.notifications">NotificationService</a></dt>
 <dd>
@@ -3102,7 +3096,7 @@ milliseconds.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Action.html#RETRY" class="member-name-link">RETRY</a> - Enum constant in enum class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Action.html" title="enum class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Action</a></dt>
 <dd>
-<div class="block">Requeue a failed group.</div>
+<div class="block">Puts a failed group back into the queue.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Entry.html#retryInSeconds()" class="member-name-link">retryInSeconds()</a> - Method in record class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Entry.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Entry</a></dt>
 <dd>
@@ -3118,7 +3112,7 @@ milliseconds.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Work.html#run()" class="member-name-link">run()</a> - Method in interface com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Work.html" title="interface in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Work</a></dt>
 <dd>
-<div class="block">Runs the operation.</div>
+<div class="block">Runs the work.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/auth/AccountManager.LoginState.html#RUNNING" class="member-name-link">RUNNING</a> - Enum constant in enum class com.zyneonstudios.apex.nexapp.auth.<a href="com/zyneonstudios/apex/nexapp/auth/AccountManager.LoginState.html" title="enum class in com.zyneonstudios.apex.nexapp.auth">AccountManager.LoginState</a></dt>
 <dd>
@@ -3166,9 +3160,7 @@ milliseconds.</div>
 <div class="block">Saves a token, replacing an existing one.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.html#saved()" class="member-name-link">saved()</a> - Method in class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job</a></dt>
-<dd>
-<div class="block">Returns the durable producer intent and current control state.</div>
-</dd>
+<dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Saved.html#%3Cinit%3E(java.util.UUID,java.lang.String,java.lang.String,boolean,boolean,boolean,java.lang.Integer,long)" class="member-name-link">Saved(UUID, String, String, boolean, boolean, boolean, Integer, long)</a> - Constructor for record class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Saved.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Saved</a></dt>
 <dd>
 <div class="block">Creates an instance of a <code>Saved</code> record class.</div>
@@ -3283,7 +3275,7 @@ milliseconds.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/server/controller/DownloadController.html#settings(com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Preferences)" class="member-name-link">settings(DownloadManager.Preferences)</a> - Method in class com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/DownloadController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">DownloadController</a></dt>
 <dd>
-<div class="block">Persists a unit and a canonical bandwidth limit together.</div>
+<div class="block">Saves new download settings and applies them right away.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordRichPresence.html#setType(com.zyneonstudios.apex.nexapp.integrations.discord.DiscordActivity.Type)" class="member-name-link">setType(DiscordActivity.Type)</a> - Method in class com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordRichPresence.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordRichPresence</a></dt>
 <dd>&nbsp;</dd>
@@ -3296,9 +3288,7 @@ milliseconds.</div>
 <div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/minecraft/GameVersion.html#param-sha1"><code>sha1</code></a> record component.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/ResumableDownload.html#sha256(java.nio.file.Path)" class="member-name-link">sha256(Path)</a> - Static method in class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/ResumableDownload.html" title="class in com.zyneonstudios.apex.nexapp.downloads">ResumableDownload</a></dt>
-<dd>
-<div class="block">Computes the SHA-256 of a complete payload before installation.</div>
-</dd>
+<dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/ZyndexResourceType.html#SHADER_PACK" class="member-name-link">SHADER_PACK</a> - Enum constant in enum class com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.<a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/ZyndexResourceType.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceType</a></dt>
 <dd>
 <div class="block">A shader pack.</div>
@@ -3404,15 +3394,11 @@ milliseconds.</div>
 <div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.html#param-smallText"><code>smallText</code></a> record component.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.html#snapshot()" class="member-name-link">snapshot()</a> - Method in class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager</a></dt>
-<dd>
-<div class="block">Returns a detached snapshot for the download page.</div>
-</dd>
+<dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/notifications/NotificationService.html#snapshot()" class="member-name-link">snapshot()</a> - Method in class com.zyneonstudios.apex.nexapp.notifications.<a href="com/zyneonstudios/apex/nexapp/notifications/NotificationService.html" title="class in com.zyneonstudios.apex.nexapp.notifications">NotificationService</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/server/controller/DownloadController.html#snapshot()" class="member-name-link">snapshot()</a> - Method in class com.zyneonstudios.apex.nexapp.server.controller.<a href="com/zyneonstudios/apex/nexapp/server/controller/DownloadController.html" title="class in com.zyneonstudios.apex.nexapp.server.controller">DownloadController</a></dt>
-<dd>
-<div class="block">Returns pending groups, completed downloads and measured transfer rates.</div>
-</dd>
+<dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Snapshot.html#%3Cinit%3E(java.util.List,java.util.List,java.util.List,java.util.List,com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Sample,long,long,com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Preferences)" class="member-name-link">Snapshot(List, List, List, List, DownloadManager.Sample, long, long, DownloadManager.Preferences)</a> - Constructor for record class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Snapshot.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Snapshot</a></dt>
 <dd>
 <div class="block">Creates an instance of a <code>Snapshot</code> record class.</div>
@@ -3467,9 +3453,7 @@ up in the log file, the history and the notifications.</div>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.Builder.html#state(java.lang.String)" class="member-name-link">state(String)</a> - Method in class com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.Builder.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordActivity.Builder</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/ResumableDownload.ResponseError.html#status()" class="member-name-link">status()</a> - Method in exception class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/ResumableDownload.ResponseError.html" title="class in com.zyneonstudios.apex.nexapp.downloads">ResumableDownload.ResponseError</a></dt>
-<dd>
-<div class="block">Returns the response code from the download server.</div>
-</dd>
+<dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordRichPresence.html#stop()" class="member-name-link">stop()</a> - Method in class com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordRichPresence.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordRichPresence</a></dt>
 <dd>
 <div class="block">Disconnects from Discord, which removes the presence.</div>
@@ -3515,7 +3499,7 @@ up in the log file, the history and the notifications.</div>
 <dl class="index">
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/ResumableDownload.html#text(java.lang.String,com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Job)" class="member-name-link">text(String, DownloadManager.Job)</a> - Static method in class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/ResumableDownload.html" title="class in com.zyneonstudios.apex.nexapp.downloads">ResumableDownload</a></dt>
 <dd>
-<div class="block">Loads small UTF-8 catalog responses with the same retry policy as archive downloads.</div>
+<div class="block">Downloads a small text file, for example metadata or a checksum list.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/window/TextFileBridge.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.window">TextFileBridge</a> - Class in <a href="com/zyneonstudios/apex/nexapp/window/package-summary.html">com.zyneonstudios.apex.nexapp.window</a></dt>
 <dd>
@@ -4153,7 +4137,8 @@ the order they are declared.</div>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.html#worker(com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Work)" class="member-name-link">worker(DownloadManager.Work)</a> - Method in class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job</a></dt>
 <dd>
-<div class="block">Binds a parallel worker to this group and participates in cancellation.</div>
+<div class="block">Runs work as a worker of this group: waits for the turn of the group, registers the thread so a cancel can
+interrupt it and makes the group available through <a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.html#current()"><code>DownloadManager.current()</code></a>.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/ZyndexResourceType.html#WORLD" class="member-name-link">WORLD</a> - Enum constant in enum class com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.<a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/ZyndexResourceType.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceType</a></dt>
 <dd>

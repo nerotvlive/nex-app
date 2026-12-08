@@ -92,14 +92,14 @@ loadScripts(document, 'script');</script>
 <section class="class-description" id="class-description">
 <dl class="notes">
 <dt>Record Components:</dt>
-<dd><code><span id="param-major">major</span></code> - Java feature version</dd>
-<dd><code><span id="param-arch">arch</span></code> - target architecture</dd>
-<dd><code><span id="param-x64">x64</span></code> - whether to request emulated x64</dd>
-<dd><code><span id="param-managedPath">managedPath</span></code> - managed executable, if installed</dd>
-<dd><code><span id="param-customPath">customPath</span></code> - saved custom executable, if selected</dd>
-<dd><code><span id="param-customValid">customValid</span></code> - whether the saved executable is currently usable</dd>
-<dd><code><span id="param-inUse">inUse</span></code> - whether a game or installer is using the managed runtime</dd>
-<dd><code><span id="param-state">state</span></code> - manual download status</dd>
+<dd><code><span id="param-major">major</span></code> - the Java version</dd>
+<dd><code><span id="param-arch">arch</span></code> - the architecture</dd>
+<dd><code><span id="param-x64">x64</span></code> - <code>true</code> for the x64 runtime on an ARM computer</dd>
+<dd><code><span id="param-managedPath">managedPath</span></code> - the managed <code>java</code> executable, <code>null</code> if it is not installed</dd>
+<dd><code><span id="param-customPath">customPath</span></code> - the chosen executable, <code>null</code> if none is chosen</dd>
+<dd><code><span id="param-customValid">customValid</span></code> - <code>true</code> if the chosen executable still works</dd>
+<dd><code><span id="param-inUse">inUse</span></code> - <code>true</code> while a running game uses the runtime</dd>
+<dd><code><span id="param-state">state</span></code> - the state of the managed installation</dd>
 </dl>
 <dl class="notes">
 <dt>Enclosing class:</dt>
@@ -109,7 +109,7 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public static record </span><span class="element-name type-name-label">JavaRuntimeController.RuntimeInfo</span>(int&nbsp;major, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;arch, boolean&nbsp;x64, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;managedPath, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;customPath, boolean&nbsp;customValid, boolean&nbsp;inUse, <a href="JavaRuntimeController.State.html" title="enum class in com.zyneonstudios.apex.nexapp.server.controller">JavaRuntimeController.State</a>&nbsp;state)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
-<div class="block">Settings row for a major version and architecture.</div>
+<div class="block">One runtime as the Java settings show it.</div>
 </div>
 </section>
 <section class="summary">
