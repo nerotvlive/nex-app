@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {onMounted, onUnmounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
-import {apiFetch, hasBackend} from "../../../assets/zyneon/scripts";
+import {hasBackend, IpcError, ipcInvoke} from "../../../assets/zyneon/scripts";
 import Card from "../desktopelements/Card.vue";
 import JavaArgsSettings from "./JavaArgsSettings.vue";
 
@@ -40,9 +40,7 @@ async function refresh() {
   const request = ++revision;
   clearTimeout(timer);
   try {
-    const response = await apiFetch("/api/java");
-    if (!response.ok) throw new Error();
-    const rows: RuntimeInfo[] = await response.json();
+    const rows = await ipcInvoke<RuntimeInfo[]>("java.list");
     // A newer refresh started in the meantime
     if (request !== revision) return;
     runtimes.value = rows;
@@ -67,21 +65,18 @@ async function change(row: RuntimeInfo, action: "install" | "remove" | "choose" 
     error = "folderError";
   }
   try {
-    const params = new URLSearchParams({x64: String(row.x64)});
-    if (custom) {
-      params.set("custom", "true");
-    }
-    if (action === "install" && row.managedPath) {
-      params.set("replace", "true");
-    }
-    const response = await apiFetch("/api/java/" + row.major + "/" + action + "?" + params, {method: "POST"});
-    if (response.status === 422) {
+    await ipcInvoke("java." + action, {
+      major: row.major,
+      x64: row.x64,
+      custom,
+      replace: action === "install" && !!row.managedPath
+    });
+  } catch (failure) {
+    if (failure instanceof IpcError && failure.status === 422) {
       errors.value[id] = "invalid";
-    } else if (!response.ok) {
+    } else {
       errors.value[id] = error;
     }
-  } catch {
-    errors.value[id] = error;
   } finally {
     await refresh();
     pending.value.delete(id);

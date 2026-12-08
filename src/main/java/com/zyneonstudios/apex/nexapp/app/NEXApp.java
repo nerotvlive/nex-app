@@ -14,7 +14,7 @@ import com.zyneonstudios.apex.nexapp.minecraft.MinecraftLauncher;
 import com.zyneonstudios.apex.nexapp.minecraft.MinecraftSession;
 import com.zyneonstudios.apex.nexapp.modules.ModuleLoader;
 import com.zyneonstudios.apex.nexapp.notifications.NotificationService;
-import com.zyneonstudios.apex.nexapp.server.controller.CurseforgeController;
+import com.zyneonstudios.apex.nexapp.ipc.commands.CurseforgeCommands;
 import com.zyneonstudios.apex.nexapp.updater.Updater;
 import com.zyneonstudios.apex.nexapp.window.SkinEditorBridge;
 import com.zyneonstudios.apex.nexapp.window.WebviewWindow;
@@ -96,7 +96,7 @@ public class NEXApp {
         initResourceData();
         initSettings();
         updater = new Updater(versionChannel, versionBuild);
-        CurseforgeController.setApiKey(curseforgeToken);
+        CurseforgeCommands.setApiKey(curseforgeToken);
         registerMainWindow(new WebviewWindow());
         initDiscord();
     }

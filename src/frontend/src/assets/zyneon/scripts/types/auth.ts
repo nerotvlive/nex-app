@@ -1,6 +1,6 @@
 import {ref} from "vue";
 import {getLogger} from "../logger.ts";
-import {apiFetch, hasBackend} from "../api.ts";
+import {hasBackend, ipcInvoke} from "../api.ts";
 
 /** A Microsoft account known to the backend. `loginRequired` is set when its session expired. */
 export interface AccountInfo {
@@ -20,7 +20,7 @@ export interface LoginStatus {
 }
 
 /**
- * The accounts of the backend and which one is active, as `GET /api/auth` returns them. `byuuid` and `byname` map
+ * The accounts of the backend and which one is active, as the IPC command `auth.status` returns them. `byuuid` and `byname` map
  * profile ids and names onto each other.
  */
 export interface AuthenticationStatus {
@@ -63,19 +63,12 @@ export async function getAuthenticationStatus(force: boolean = false): Promise<A
 }
 
 
-async function postAuth(path: string, params: Record<string, string> = {}): Promise<Response> {
-  const query = new URLSearchParams(params).toString();
-  return apiFetch('/api/auth/' + path + (query ? '?' + query : ''), {method: 'POST'});
-}
-
 /**
  * @returns the state of the running login
  * @throws Error if the backend can't be reached
  */
 export async function getLoginStatus(): Promise<LoginStatus> {
-  const response = await apiFetch('/api/auth/login');
-  if (!response.ok) throw new Error('Could not get login status');
-  return await response.json();
+  return await ipcInvoke<LoginStatus>('auth.loginState');
 }
 
 /**
@@ -86,9 +79,7 @@ export async function getLoginStatus(): Promise<LoginStatus> {
  * @throws Error if the login couldn't be started
  */
 export async function login(pollInterval: number = 1000): Promise<LoginStatus> {
-  const response = await postAuth('login');
-  if (!response.ok) throw new Error('Could not start login');
-  let status: LoginStatus = await response.json();
+  let status = await ipcInvoke<LoginStatus>('auth.login');
   while (status.state === 'RUNNING') {
     await new Promise(resolve => setTimeout(resolve, pollInterval));
     status = await getLoginStatus();
@@ -104,9 +95,7 @@ export async function login(pollInterval: number = 1000): Promise<LoginStatus> {
  * @returns the new authentication status
  */
 export async function logout(uuid?: string): Promise<AuthenticationStatus> {
-  const response = await postAuth('logout', uuid ? {uuid} : {});
-  if (!response.ok) throw new Error('Could not log out');
-  authenticationStatus.value = await response.json();
+  authenticationStatus.value = await ipcInvoke<AuthenticationStatus>('auth.logout', uuid ? {uuid} : {});
   return authenticationStatus.value;
 }
 
@@ -116,9 +105,7 @@ export async function logout(uuid?: string): Promise<AuthenticationStatus> {
  * @returns the new authentication status
  */
 export async function logoutAll(): Promise<AuthenticationStatus> {
-  const response = await postAuth('logout/all');
-  if (!response.ok) throw new Error('Could not log out');
-  authenticationStatus.value = await response.json();
+  authenticationStatus.value = await ipcInvoke<AuthenticationStatus>('auth.logoutAll');
   return authenticationStatus.value;
 }
 
@@ -128,9 +115,7 @@ export async function logoutAll(): Promise<AuthenticationStatus> {
  * @returns the new authentication status
  */
 export async function switchAccount(uuid: string): Promise<AuthenticationStatus> {
-  const response = await postAuth('switch', {uuid});
-  if (!response.ok) throw new Error('Could not switch account');
-  authenticationStatus.value = await response.json();
+  authenticationStatus.value = await ipcInvoke<AuthenticationStatus>('auth.switch', {uuid});
   return authenticationStatus.value;
 }
 
@@ -156,9 +141,7 @@ async function fetchAuthenticationStatus(): Promise<AuthenticationStatus> {
   let authenticationStatus_: AuthenticationStatus = dummyAuthenticationStatus;
   if (!hasBackend()) return authenticationStatus_;
   try {
-    const response = await apiFetch('/api/auth');
-    if (!response.ok) throw new Error('Could not get authentication status');
-    authenticationStatus_ = await response.json();
+    authenticationStatus_ = await ipcInvoke<AuthenticationStatus>('auth.status');
   } catch (error) {
     getLogger('Auth').warn('Could not load authentication status:', error);
   }

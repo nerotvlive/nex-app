@@ -3,47 +3,49 @@ package com.zyneonstudios.apex.nexapp;
 import com.zyneonstudios.apex.nexapp.app.NEXApp;
 import com.zyneonstudios.apex.nexapp.app.instance.InstanceManager;
 import com.zyneonstudios.apex.nexapp.app.instance.LaunchRequest;
+import com.zyneonstudios.apex.nexapp.ipc.IpcRouter;
+import com.zyneonstudios.apex.nexapp.ipc.commands.IpcCommands;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
-import com.zyneonstudios.apex.nexapp.logging.SpringLogBridge;
+import com.zyneonstudios.apex.nexapp.server.FrontendAssets;
 import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 import com.zyneonstudios.apex.nexapp.window.SkinEditorBridge;
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
+import io.avaje.webview.Webview;
 
 import java.lang.foreign.*;
 import java.lang.invoke.MethodHandle;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 /**
  * Entry point of NEX App.
  * <p>
- * Starts the single instance lock, the local Spring server and the {@link NEXApp}. The main window and the server
+ * Starts the single instance lock, the {@link NEXApp} and the IPC bridge ({@link IpcRouter}). There is no web
+ * framework and no server: the windows load the bundled frontend through the app scheme of the webview
+ * ({@link FrontendAssets}: {@code nex://localhost} on Linux and macOS, {@code https://nex.localhost} on Windows) and
+ * call the backend only through the IPC bridge. The main window and the backend
  * start at the same time: the window shows a small loading page right away and loads the frontend as soon as the
- * server is ready.
+ * backend is ready.
  * <p>
  * On macOS the first window has to be created on the first thread of the process, which also runs the Cocoa event
  * loop. The JVM therefore needs {@code -XstartOnFirstThread} there, everything else starts on a background thread and
  * hands the first window over with {@link #runOnFirstThread(Runnable)}.
  */
-@SpringBootApplication
 public class Main {
 
     private static final Logger LOGGER = Logger.get("NEX App");
 
-    private static final String AOT_PROCESSING = "spring.aot.processing";
     private static final CompletableFuture<Void> serverReady = new CompletableFuture<>();
     private static final CompletableFuture<Runnable> firstThreadTask = new CompletableFuture<>();
 
     private static int port = 8274;
     private static String[] args;
     private static NEXApp nexApp;
-    private static SpringApplication springApp;
     private static String url = null;
     private static String updateMetaUrl = "https://zyneonapex.github.io/nex-repository/data/application/updater.json";
     private static boolean dev = false;
+    private static boolean vite = false;
+    private static boolean appScheme = false;
     private static boolean nativeFrame = false;
     private static volatile boolean shutdown = false;
     private static String mode = "";
@@ -58,12 +60,9 @@ public class Main {
         String[] launchArgs = args.clone();
         resolveArgs();
         Logger.setDebug(dev);
-        if(Boolean.getBoolean(AOT_PROCESSING)) {
-            createSpringApplication().run(Main.args);
-            return;
-        }
         if(url == null) {
-            url = "http://localhost:" + port;
+            appScheme = true;
+            url = Webview.assetOrigin(FrontendAssets.SCHEME);
         }
         initLinuxRendering();
         if(!InstanceManager.claim(port, launchArgs)) {
@@ -94,7 +93,7 @@ public class Main {
     }
 
     /**
-     * Starts the application, the main window and the local server.
+     * Starts the application, the main window, the IPC commands and the asset server.
      */
     private static void start() {
         try {
@@ -102,32 +101,15 @@ public class Main {
             InstanceManager.setHandler(nexApp::handleLaunchRequest);
             nexApp.setStartMode(mode);
             nexApp.launch();
-            springApp = createSpringApplication();
-            springApp.run(args);
-            SpringLogBridge.install();
+            IpcRouter router = IpcRouter.get();
+            IpcCommands.registerAll(router);
+            router.setReady(true);
             serverReady.complete(null);
         } catch (Throwable e) {
             serverReady.completeExceptionally(e);
             LOGGER.error("Failed to start NEX App: {}", e.getMessage(), e);
             stop(1);
         }
-    }
-
-    /**
-     * Creates the Spring application of the local server. The build uses the same configuration for the
-     * ahead-of-time processing, so the generated code matches the runtime.
-     *
-     * @return the Spring application
-     */
-    private static SpringApplication createSpringApplication() {
-        SpringApplication application = new SpringApplication(Main.class);
-        application.setMainApplicationClass(Main.class);
-        application.setDefaultProperties(Map.of(
-                "server.port", String.valueOf(port),
-                "server.address", "127.0.0.1",
-                "spring.main.banner-mode", "off"
-        ));
-        return application;
     }
 
     /**
@@ -143,14 +125,14 @@ public class Main {
     }
 
     /**
-     * @return {@code true} once the local server accepts requests
+     * @return {@code true} once the IPC commands and the asset server are ready
      */
     public static boolean isServerReady() {
         return serverReady.isDone() && !serverReady.isCompletedExceptionally();
     }
 
     /**
-     * Blocks until the local server accepts requests or failed to start.
+     * Blocks until the IPC commands and the asset server are ready or failed to start.
      */
     public static void awaitServer() {
         try {
@@ -160,7 +142,7 @@ public class Main {
     }
 
     /**
-     * Runs an action as soon as the local server accepts requests, immediately if it already does.
+     * Runs an action as soon as the IPC commands and the asset server are ready, immediately if they already are.
      *
      * @param action the action
      */
@@ -176,6 +158,7 @@ public class Main {
     public static synchronized void stop(int exitCode) {
         if(shutdown) return;
         shutdown = true;
+        IpcRouter.get().setReady(false);
         if(nexApp!=null) {
             nexApp.shutdown();
             if(nexApp.getModuleLoader()!=null) {
@@ -197,7 +180,10 @@ public class Main {
     private static void resolveArgs() {
         for(int i=0;i<args.length;i++) {
             switch (args[i]) {
-                case "-v", "--vite" -> url = "http://localhost:5278";
+                case "-v", "--vite" -> {
+                    url = "http://localhost:5278";
+                    vite = true;
+                }
                 case "-d", "--dev" -> dev = true;
                 case "-se", "--skineditor" -> mode = "se";
                 case "-p", "--port" -> {
@@ -234,14 +220,14 @@ public class Main {
     }
 
     /**
-     * @return the Spring application of the local server
+     * @return {@code true} if the windows load the frontend through the app scheme instead of a server
      */
-    public static SpringApplication getSpringApp() {
-        return springApp;
+    public static boolean usesAppScheme() {
+        return appScheme;
     }
 
     /**
-     * @return the base URL of the frontend, the local server or the vite dev server
+     * @return the base URL of the frontend: the app scheme, the asset server or the vite dev server
      */
     public static String getBaseUrl() {
         return url;
@@ -255,7 +241,7 @@ public class Main {
     }
 
     /**
-     * @return the port of the local server
+     * @return the port of the asset server, also used to tell app instances apart
      */
     public static int getPort() {
         return port;
@@ -329,6 +315,9 @@ public class Main {
         }
     }
 
+    /**
+     * @return the application id on Linux: the Flatpak id inside a Flatpak, otherwise {@code nex-app}
+     */
     private static String linuxApplicationId() {
         String flatpakId = System.getenv("FLATPAK_ID");
         return flatpakId != null && !flatpakId.isBlank() ? flatpakId : "nex-app";

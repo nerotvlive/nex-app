@@ -70,7 +70,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#stop(int)" tabindex="0">stop(int)</a></li>
 <li><a href="#getArgs()" tabindex="0">getArgs()</a></li>
 <li><a href="#getNEXApp()" tabindex="0">getNEXApp()</a></li>
-<li><a href="#getSpringApp()" tabindex="0">getSpringApp()</a></li>
+<li><a href="#usesAppScheme()" tabindex="0">usesAppScheme()</a></li>
 <li><a href="#getBaseUrl()" tabindex="0">getBaseUrl()</a></li>
 <li><a href="#setBaseUrl(java.lang.String)" tabindex="0">setBaseUrl(String)</a></li>
 <li><a href="#getPort()" tabindex="0">getPort()</a></li>
@@ -94,14 +94,17 @@ loadScripts(document, 'script');</script>
 <section class="class-description" id="class-description">
 <hr>
 <div class="horizontal-scroll">
-<div class="type-signature"><span class="annotations">@SpringBootApplication
-</span><span class="modifiers">public class </span><span class="element-name type-name-label">Main</span>
+<div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">Main</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
 <div class="block">Entry point of NEX App.
 <p>
-Starts the single instance lock, the local Spring server and the <a href="app/NEXApp.html" title="class in com.zyneonstudios.apex.nexapp.app"><code>NEXApp</code></a>. The main window and the server
+Starts the single instance lock, the <a href="app/NEXApp.html" title="class in com.zyneonstudios.apex.nexapp.app"><code>NEXApp</code></a> and the IPC bridge (<a href="ipc/IpcRouter.html" title="class in com.zyneonstudios.apex.nexapp.ipc"><code>IpcRouter</code></a>). There is no web
+framework and no server: the windows load the bundled frontend through the app scheme of the webview
+(<a href="server/FrontendAssets.html" title="class in com.zyneonstudios.apex.nexapp.server"><code>FrontendAssets</code></a>: <code>nex://localhost</code> on Linux and macOS, <code>https://nex.localhost</code> on Windows) and
+call the backend only through the IPC bridge. The <a href="server/AssetServer.html" title="class in com.zyneonstudios.apex.nexapp.server"><code>AssetServer</code></a> on <code>http://localhost:&lt;port&gt;</code> only runs
+where the webview has no app scheme and once for the <a href="server/StorageMigration.html" title="class in com.zyneonstudios.apex.nexapp.server"><code>StorageMigration</code></a>. The main window and the backend
 start at the same time: the window shows a small loading page right away and loads the frontend as soon as the
-server is ready.
+backend is ready.
 <p>
 On macOS the first window has to be created on the first thread of the process, which also runs the Cocoa event
 loop. The JVM therefore needs <code>-XstartOnFirstThread</code> there, everything else starts on a background thread and
@@ -137,7 +140,7 @@ hands the first window over with <a href="#runOnFirstThread(java.lang.Runnable)"
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#awaitServer()" class="member-name-link">awaitServer</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Blocks until the local server accepts requests or failed to start.</div>
+<div class="block">Blocks until the IPC commands and the asset server are ready or failed to start.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getAppDirectory()" class="member-name-link">getAppDirectory</a>()</code></div>
@@ -154,41 +157,41 @@ hands the first window over with <a href="#runOnFirstThread(java.lang.Runnable)"
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getPort()" class="member-name-link">getPort</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static org.springframework.boot.SpringApplication</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getSpringApp()" class="member-name-link">getSpringApp</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getUpdateMetaUrl()" class="member-name-link">getUpdateMetaUrl</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getUpdateMetaUrl()" class="member-name-link">getUpdateMetaUrl</a>()</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isDev()" class="member-name-link">isDev</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isDev()" class="member-name-link">isDev</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isServerReady()" class="member-name-link">isServerReady</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onServerReady(java.lang.Runnable)" class="member-name-link">onServerReady</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;action)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Runs an action as soon as the local server accepts requests, immediately if it already does.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#runOnFirstThread(java.lang.Runnable)" class="member-name-link">runOnFirstThread</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;task)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Runs a task on the first thread of the process.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setBaseUrl(java.lang.String)" class="member-name-link">setBaseUrl</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;url)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isServerReady()" class="member-name-link">isServerReady</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setUseNativeFrame(boolean)" class="member-name-link">setUseNativeFrame</a><wbr>(boolean&nbsp;useNativeFrame)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onServerReady(java.lang.Runnable)" class="member-name-link">onServerReady</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;action)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Runs an action as soon as the IPC commands and the asset server are ready, immediately if they already are.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#runOnFirstThread(java.lang.Runnable)" class="member-name-link">runOnFirstThread</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;task)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Runs a task on the first thread of the process.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setBaseUrl(java.lang.String)" class="member-name-link">setBaseUrl</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;url)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#stop(int)" class="member-name-link">stop</a><wbr>(int&nbsp;exitCode)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setUseNativeFrame(boolean)" class="member-name-link">setUseNativeFrame</a><wbr>(boolean&nbsp;useNativeFrame)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#stop(int)" class="member-name-link">stop</a><wbr>(int&nbsp;exitCode)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Stops the background services and the modules and exits the process.</div>
 </div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#useNativeFrame()" class="member-name-link">useNativeFrame</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#useNativeFrame()" class="member-name-link">useNativeFrame</a>()</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#usesAppScheme()" class="member-name-link">usesAppScheme</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
@@ -247,7 +250,7 @@ already has a task, then the caller has to run it itself</dd>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isServerReady</span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd><code>true</code> once the local server accepts requests</dd>
+<dd><code>true</code> once the IPC commands and the asset server are ready</dd>
 </dl>
 </div>
 </section>
@@ -257,7 +260,7 @@ already has a task, then the caller has to run it itself</dd>
 <h3>awaitServer</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">awaitServer</span>()</div>
-<div class="block">Blocks until the local server accepts requests or failed to start.</div>
+<div class="block">Blocks until the IPC commands and the asset server are ready or failed to start.</div>
 </div>
 </section>
 </li>
@@ -266,7 +269,7 @@ already has a task, then the caller has to run it itself</dd>
 <h3>onServerReady</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onServerReady</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;action)</span></div>
-<div class="block">Runs an action as soon as the local server accepts requests, immediately if it already does.</div>
+<div class="block">Runs an action as soon as the IPC commands and the asset server are ready, immediately if they already are.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>action</code> - the action</dd>
@@ -312,13 +315,13 @@ already has a task, then the caller has to run it itself</dd>
 </section>
 </li>
 <li>
-<section class="detail" id="getSpringApp()">
-<h3>getSpringApp</h3>
+<section class="detail" id="usesAppScheme()">
+<h3>usesAppScheme</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">org.springframework.boot.SpringApplication</span>&nbsp;<span class="element-name">getSpringApp</span>()</div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">usesAppScheme</span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the Spring application of the local server</dd>
+<dd><code>true</code> if the windows load the frontend through the app scheme instead of a server</dd>
 </dl>
 </div>
 </section>
@@ -330,7 +333,7 @@ already has a task, then the caller has to run it itself</dd>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getBaseUrl</span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the base URL of the frontend, the local server or the vite dev server</dd>
+<dd>the base URL of the frontend: the app scheme, the asset server or the vite dev server</dd>
 </dl>
 </div>
 </section>
@@ -354,7 +357,7 @@ already has a task, then the caller has to run it itself</dd>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">getPort</span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the port of the local server</dd>
+<dd>the port of the asset server, also used to tell app instances apart</dd>
 </dl>
 </div>
 </section>

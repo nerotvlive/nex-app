@@ -1,7 +1,7 @@
 import {ref} from "vue";
 import {ZyneonSettings} from "../settings.ts";
 import {getLogger} from "../logger.ts";
-import {apiFetch, hasBackend} from "../api.ts";
+import {hasBackend, ipcInvoke} from "../api.ts";
 
 /**
  * The status of the backend: system, version and whether an update is available. Without backend `version.build` is
@@ -69,9 +69,7 @@ async function fetchApplicationStatus(): Promise<ApplicationStatus> {
   let applicationStatus_: ApplicationStatus = dummyApplicationStatus;
   try {
     if (!hasBackend()) return dummyApplicationStatus;
-    const response = await apiFetch('/api/status');
-    if (!response.ok) throw new Error('Could not get application status');
-    applicationStatus_ = await response.json();
+    applicationStatus_ = await ipcInvoke<ApplicationStatus>('app.status');
   } catch (error) {
     getLogger('Status').warn('Could not load application status:', error);
   }

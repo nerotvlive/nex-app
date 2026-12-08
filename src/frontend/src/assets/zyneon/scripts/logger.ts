@@ -1,5 +1,5 @@
 import {ZyneonSettings} from "./settings.ts";
-import {apiFetch} from "./api.ts";
+import {ipcInvoke} from "./api.ts";
 
 /** Severity of a log entry, the same levels as the backend logger. */
 export type LogLevel = 'DEBUG' | 'INFO' | 'WARN' | 'ERROR';
@@ -144,9 +144,7 @@ export function getLogHistory(): LogEntry[] {
  */
 export async function fetchBackendLogs(level: LogLevel = 'INFO', limit = 200): Promise<LogEntry[]> {
     try {
-        const response = await apiFetch(`/api/logs?level=${level.toLowerCase()}&limit=${limit}`);
-        if (!response.ok) return [];
-        return await response.json();
+        return await ipcInvoke<LogEntry[]>('logs.list', {level: level.toLowerCase(), limit});
     } catch {
         return [];
     }

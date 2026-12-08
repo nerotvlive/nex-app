@@ -33,17 +33,14 @@ public final class CredentialStore {
     private volatile boolean remember = true;
 
     /**
-     * Returns the directory for the encrypted token files, {@code <data>/.secrets}. Moves the {@code secrets} folder
-     * of older versions there and hides the directory on Windows; on macOS and Linux the dot hides it.
+     * Returns the directory for the encrypted token files, {@code <data>/.secrets}, and hides it on Windows; on macOS and Linux the dot hides it.
      *
      * @param dataDirectory the data directory of the app
      * @return the directory
      */
     public static Path prepareDirectory(Path dataDirectory) {
         Path directory = dataDirectory.resolve(".secrets");
-        Path old = dataDirectory.resolve("secrets");
         try {
-            if (Files.isDirectory(old) && !Files.exists(directory)) Files.move(old, directory);
             if (OperatingSystem.isWindows()) {
                 Files.createDirectories(directory);
                 Files.setAttribute(directory, "dos:hidden", true);

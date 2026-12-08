@@ -31,6 +31,21 @@ app.mount('#app');
 startGamepadNavigation();
 void ZyneonSettings.loadThemeFiles();
 
+declare global {
+    interface Window {
+        /** Opens the Web Inspector of the window, only bound in development mode (`-d`). */
+        openDevTools?: () => Promise<unknown>;
+    }
+}
+
+// F12 opens the Web Inspector in development mode, the binding only exists there
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'F12' && typeof window.openDevTools === 'function') {
+        e.preventDefault();
+        void window.openDevTools();
+    }
+});
+
 document.addEventListener('contextmenu', (e) => {
     e.preventDefault()
 });

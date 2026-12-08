@@ -8,13 +8,7 @@ export default defineConfig({
         tailwindcss(),
     ],
     server: {
-        port: 5278,
-        proxy: {
-            '/api': {
-                target: 'http://localhost:8274',
-                changeOrigin: true
-            }
-        }
+        port: 5278
     },
     build: {
         outDir: 'dist',

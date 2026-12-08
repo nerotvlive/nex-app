@@ -2,7 +2,8 @@ package com.zyneonstudios.apex.nexapp.window;
 
 import com.zyneonstudios.apex.nexapp.Main;
 import com.zyneonstudios.apex.nexapp.app.NEXApp;
-import com.zyneonstudios.apex.nexapp.server.config.ApiSecret;
+import com.zyneonstudios.apex.nexapp.ipc.IpcRouter;
+import com.zyneonstudios.apex.nexapp.server.FrontendAssets;
 import com.zyneonstudios.apex.nexapp.auth.AccountManager;
 import com.zyneonstudios.apex.nexapp.events.PageLoadEvent;
 import com.zyneonstudios.apex.nexapp.logging.LogEntry;
@@ -12,6 +13,7 @@ import com.zyneonstudios.apex.nexapp.notifications.NotificationService;
 import com.zyneonstudios.apex.nexapp.utils.Json;
 import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 import io.avaje.webview.Webview;
+import io.avaje.webview.AsyncWebviewBinding;
 import io.avaje.webview.WebviewBinding;
 
 import java.io.IOException;
@@ -35,9 +37,9 @@ import java.util.concurrent.TimeUnit;
  * <p>
  * Every window runs its webview on its own thread. Windows are identified by an id: {@code main} for the main
  * window, the frontend path for secondary windows (for example {@code /skineditor}). The window registers the
- * JavaScript bindings the frontend uses for the window controls, the setup, the logger and the skin editor. The
- * binding {@code nexApiSecret()} hands the secret of the local API ({@link ApiSecret}) to the page, the only way the
- * page gets it. Bindings only exist in native windows, there are no browser tabs connected to the app.
+ * JavaScript bindings the frontend uses for the window controls, the setup, the logger and the skin editor, and the
+ * IPC binding of the {@link IpcRouter}, through which the page calls every backend command. Bindings only exist in
+ * native windows, there are no browser tabs connected to the app.
  * <p>
  * Frontend logging: the binding {@code nexLog(level, source, message, stackTrace)} logs through the {@link Logger}
  * with the source prefixed by {@code ui/}. New warnings and errors are pushed to every window as
@@ -51,6 +53,8 @@ public class WebviewWindow {
     private static final Map<String, WebviewWindow> windows = new ConcurrentHashMap<>();
     private static final Pattern FUNCTION_NAME = Pattern.compile("[A-Za-z_$][A-Za-z0-9_$]*");
     private static final Duration CREATE_TIMEOUT = Duration.ofSeconds(30);
+    /** The stack size of the UI threads, independent of {@code -Xss}: the native webview code needs a deep stack. */
+    private static final long WINDOW_STACK_SIZE = 8L * 1024 * 1024;
     private static final String LOADING_PAGE = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><style>"
             + "html,body{margin:0;height:100%;overflow:hidden;background:#202020}"
             + "body{display:flex;align-items:center;justify-content:center}"
@@ -100,6 +104,17 @@ public class WebviewWindow {
         if (view != null) view.bind(name, binding);
     }
 
+    /**
+     * Registers an asynchronous JavaScript binding: the promise in the page settles when the returned stage completes.
+     *
+     * @param name    the name of the function on {@code window}
+     * @param binding the handler, gets the arguments as JSON array, runs on the UI thread and has to return at once
+     */
+    public void bindAsync(String name, AsyncWebviewBinding binding) {
+        Webview view = webview;
+        if (view != null) view.bindAsync(name, binding);
+    }
+
     static boolean isFunctionName(String name) {
         return name != null && FUNCTION_NAME.matcher(name).matches();
     }
@@ -144,13 +159,13 @@ public class WebviewWindow {
             windows.put(id, this);
         }
         Runnable task = this::runWindow;
-        if (!Main.runOnFirstThread(task)) Thread.ofPlatform().name("nex-window-" + id).start(task);
+        if (!Main.runOnFirstThread(task)) Thread.ofPlatform().name("nex-window-" + id).stackSize(WINDOW_STACK_SIZE).start(task);
     }
 
     private void runWindow() {
         try {
             boolean earlyStart = !Main.isServerReady();
-            this.webview = Webview.builder()
+            Webview.Builder builder = Webview.builder()
                     .title("NEX App")
                     .minSize(1024, 576)
                     .width(width)
@@ -158,11 +173,13 @@ public class WebviewWindow {
                     .enableDeveloperTools(Main.isDev())
                     .borderless(isBorderless, isBorderless)
                     .transparent(true)
-                    .build();
+                    .dataDirectory(WebviewData.directory());
+            if (Main.usesAppScheme()) builder.assets(FrontendAssets.SCHEME, FrontendAssets::handle);
+            this.webview = builder.build();
             if (!Main.isDev()) BrowserShortcuts.disable(webview);
-            if (earlyStart) webview.setHTML(LOADING_PAGE);
-            else webview.navigate(buildUrl());
             this.peer = new NativeWindowPeer(this.webview);
+            if (earlyStart) webview.setHTML(LOADING_PAGE);
+            else loadFirstPage();
 
             initWindowControls();
             initBindings();
@@ -177,7 +194,7 @@ public class WebviewWindow {
                 }
             });
 
-            if (earlyStart) Main.onServerReady(this::reload);
+            if (earlyStart) Main.onServerReady(this::loadFirstPage);
             created.complete(this.webview);
             this.webview.run();
         } catch (Throwable e) {
@@ -362,7 +379,15 @@ public class WebviewWindow {
             });
         }
 
-        bind("nexApiSecret", (_) -> Json.mapper().writeValueAsString(ApiSecret.value()));
+        IpcRouter.get().install(this);
+
+        if (Main.isDev()) {
+            bind("openDevTools", (_) -> {
+                Webview view = webview;
+                if (view != null) view.openDevTools();
+                return null;
+            });
+        }
 
         bind("accountSettings", (_) -> {
             NEXApp app = Main.getNEXApp();
@@ -559,6 +584,13 @@ public class WebviewWindow {
     public void close() {
         WindowPeer view = peer;
         if (view != null) view.close();
+    }
+
+    /**
+     * Loads the first page of the window, the frontend.
+     */
+    private void loadFirstPage() {
+        reload();
     }
 
     /** Loads the current page again. */
