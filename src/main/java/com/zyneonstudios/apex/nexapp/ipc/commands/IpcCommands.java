@@ -1,7 +1,6 @@
 package com.zyneonstudios.apex.nexapp.ipc.commands;
 
 import com.zyneonstudios.apex.nexapp.ipc.IpcRouter;
-import com.zyneonstudios.apex.nexapp.server.StorageMigration;
 
 /**
  * Registers the built-in commands of the app.
@@ -26,7 +25,6 @@ public final class IpcCommands {
         SkinCommands.register(router);
         CurseforgeCommands.register(router);
         ZyndexCommands.register(router);
-        StorageMigration.register(router);
         JavaRuntimeCommands javaRuntimes = new JavaRuntimeCommands();
         javaRuntimes.register(router);
         DownloadCommands downloads = new DownloadCommands(javaRuntimes);

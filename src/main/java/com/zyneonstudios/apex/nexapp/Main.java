@@ -6,9 +6,7 @@ import com.zyneonstudios.apex.nexapp.app.instance.LaunchRequest;
 import com.zyneonstudios.apex.nexapp.ipc.IpcRouter;
 import com.zyneonstudios.apex.nexapp.ipc.commands.IpcCommands;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
-import com.zyneonstudios.apex.nexapp.server.AssetServer;
 import com.zyneonstudios.apex.nexapp.server.FrontendAssets;
-import com.zyneonstudios.apex.nexapp.server.StorageMigration;
 import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 import com.zyneonstudios.apex.nexapp.window.SkinEditorBridge;
 import io.avaje.webview.Webview;
@@ -25,8 +23,7 @@ import java.util.concurrent.CompletableFuture;
  * Starts the single instance lock, the {@link NEXApp} and the IPC bridge ({@link IpcRouter}). There is no web
  * framework and no server: the windows load the bundled frontend through the app scheme of the webview
  * ({@link FrontendAssets}: {@code nex://localhost} on Linux and macOS, {@code https://nex.localhost} on Windows) and
- * call the backend only through the IPC bridge. The {@link AssetServer} on {@code http://localhost:<port>} only runs
- * where the webview has no app scheme and once for the {@link StorageMigration}. The main window and the backend
+ * call the backend only through the IPC bridge. The main window and the backend
  * start at the same time: the window shows a small loading page right away and loads the frontend as soon as the
  * backend is ready.
  * <p>
@@ -64,8 +61,8 @@ public class Main {
         resolveArgs();
         Logger.setDebug(dev);
         if(url == null) {
-            appScheme = Webview.assetsSupported();
-            url = appScheme ? Webview.assetOrigin(FrontendAssets.SCHEME) : AssetServer.origin(port);
+            appScheme = true;
+            url = Webview.assetOrigin(FrontendAssets.SCHEME);
         }
         initLinuxRendering();
         if(!InstanceManager.claim(port, launchArgs)) {
@@ -106,11 +103,6 @@ public class Main {
             nexApp.launch();
             IpcRouter router = IpcRouter.get();
             IpcCommands.registerAll(router);
-            if (appScheme) {
-                if (StorageMigration.prepare(nexApp.getSettings(), url)) AssetServer.start(port);
-            } else if (!vite) {
-                AssetServer.start(port);
-            }
             router.setReady(true);
             serverReady.complete(null);
         } catch (Throwable e) {
@@ -167,7 +159,6 @@ public class Main {
         if(shutdown) return;
         shutdown = true;
         IpcRouter.get().setReady(false);
-        AssetServer.stop();
         if(nexApp!=null) {
             nexApp.shutdown();
             if(nexApp.getModuleLoader()!=null) {
@@ -324,6 +315,9 @@ public class Main {
         }
     }
 
+    /**
+     * @return the application id on Linux: the Flatpak id inside a Flatpak, otherwise {@code nex-app}
+     */
     private static String linuxApplicationId() {
         String flatpakId = System.getenv("FLATPAK_ID");
         return flatpakId != null && !flatpakId.isBlank() ? flatpakId : "nex-app";

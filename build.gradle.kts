@@ -102,8 +102,8 @@ repositories {
 }
 
 dependencies {
-    implementation("tools.jackson.core:jackson-databind:3.1.5")
-    implementation("com.zyneonstudios.apex:jauri-webview:0.36")
+    implementation("tools.jackson.core:jackson-databind:3.3.0")
+    implementation("com.zyneonstudios.apex:jauri-webview:0.37")
 
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
@@ -301,7 +301,11 @@ val commonJavaOptions = listOf(
     "--java-options", "-XX:+UseG1GC",
     "--java-options", "-XX:G1PeriodicGCInterval=5000"
 )
-val jlinkOptions = listOf("--jlink-options", "--strip-debug --no-man-pages --no-header-files --generate-cds-archive")
+// Only the modules the app uses (jdeps plus java.xml, which Jackson loads at runtime); no AWT, no JDK tools
+val jlinkOptions = listOf(
+    "--add-modules", "java.base,java.net.http,java.xml,jdk.httpserver",
+    "--jlink-options", "--strip-debug --no-man-pages --no-header-files --generate-cds-archive"
+)
 
 val prepareJpackageInput = tasks.register<Sync>("prepareJpackageInput") {
     description = "Puts the thin app jar and its dependencies (lib/) together as input of jpackage"

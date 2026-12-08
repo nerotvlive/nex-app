@@ -7,15 +7,13 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URISyntaxException;
 import java.net.URL;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Map;
 
 /**
- * The bundled frontend ({@code static/} on the classpath) as responses for the app scheme of the webview and for the
- * {@link AssetServer}. Every response carries the {@link ContentSecurityPolicy}. Unknown paths without a file
+ * The bundled frontend ({@code static/} on the classpath) as responses for the app scheme of the webview. Every response carries the {@link ContentSecurityPolicy}. Unknown paths without a file
  * extension get the {@code index.html}, so the router of the single page application can handle them; missing files
  * are answered with {@code 404}.
  */
@@ -90,10 +88,6 @@ public final class FrontendAssets {
         String relative = normalize(path);
         if (relative == null) {
             return response(400, "text/plain", new byte[0], false);
-        }
-        String virtual = StorageMigration.file(relative);
-        if (virtual != null) {
-            return response(200, contentType(relative), virtual.getBytes(StandardCharsets.UTF_8), false);
         }
         String name = relative.substring(relative.lastIndexOf('/') + 1);
         String file = relative;

@@ -4,7 +4,6 @@ import com.zyneonstudios.apex.nexapp.Main;
 import com.zyneonstudios.apex.nexapp.app.NEXApp;
 import com.zyneonstudios.apex.nexapp.ipc.IpcRouter;
 import com.zyneonstudios.apex.nexapp.server.FrontendAssets;
-import com.zyneonstudios.apex.nexapp.server.StorageMigration;
 import com.zyneonstudios.apex.nexapp.auth.AccountManager;
 import com.zyneonstudios.apex.nexapp.events.PageLoadEvent;
 import com.zyneonstudios.apex.nexapp.logging.LogEntry;
@@ -173,7 +172,8 @@ public class WebviewWindow {
                     .height(height)
                     .enableDeveloperTools(Main.isDev())
                     .borderless(isBorderless, isBorderless)
-                    .transparent(true);
+                    .transparent(true)
+                    .dataDirectory(WebviewData.directory());
             if (Main.usesAppScheme()) builder.assets(FrontendAssets.SCHEME, FrontendAssets::handle);
             this.webview = builder.build();
             if (!Main.isDev()) BrowserShortcuts.disable(webview);
@@ -381,6 +381,14 @@ public class WebviewWindow {
 
         IpcRouter.get().install(this);
 
+        if (Main.isDev()) {
+            bind("openDevTools", (_) -> {
+                Webview view = webview;
+                if (view != null) view.openDevTools();
+                return null;
+            });
+        }
+
         bind("accountSettings", (_) -> {
             NEXApp app = Main.getNEXApp();
             AccountManager manager = app == null ? null : app.getAccountManager();
@@ -579,16 +587,9 @@ public class WebviewWindow {
     }
 
     /**
-     * Loads the first page of the window: the frontend, or once per origin change the page that moves the local
-     * storage ({@link StorageMigration}), which loads the frontend afterwards.
+     * Loads the first page of the window, the frontend.
      */
     private void loadFirstPage() {
-        String migration = StorageMigration.claim();
-        Webview view = webview;
-        if (migration != null && view != null) {
-            view.navigate(migration);
-            return;
-        }
         reload();
     }
 
