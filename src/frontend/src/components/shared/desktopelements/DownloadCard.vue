@@ -102,7 +102,7 @@ const sizeLabel = computed(() => {
         <span v-if="active && job.kind === 'update'" class="text-sm opacity-50">{{ t('overlay.updater.hint') }}</span>
         <div v-if="showProgress" class="flex items-center gap-2">
           <progress class="zyn-progress grow" :value="progress" :aria-label="t('pages.downloads.progress')"></progress>
-          <span class="text-sm opacity-50 tabular-nums">{{ n(Math.round(progress! * 100)) }} %</span>
+          <span class="text-sm opacity-50 tabular-nums whitespace-nowrap shrink-0">{{ n(progress!, {style: 'percent'}) }}</span>
         </div>
       </div>
 

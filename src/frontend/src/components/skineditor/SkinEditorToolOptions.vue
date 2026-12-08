@@ -40,7 +40,7 @@ const scrollOptions = (event: WheelEvent) => {
 <template>
   <div class="skin-editor-options flex items-center gap-3 px-3 text-sm">
     <div class="skin-editor-options-scroll flex items-center gap-3 grow min-w-0" @wheel="scrollOptions">
-      <strong class="text-white whitespace-nowrap">{{ t('pages.skineditor.tools.' + tool + '.name') }}</strong>
+      <strong class="zyn-foreground-alt whitespace-nowrap">{{ t('pages.skineditor.tools.' + tool + '.name') }}</strong>
 
       <label v-if="hasBrush" class="flex items-center gap-2 whitespace-nowrap">
         <span class="opacity-75">{{ t('pages.skineditor.options.size') }}</span>
@@ -154,7 +154,7 @@ const scrollOptions = (event: WheelEvent) => {
       <label v-if="hasPressure && editor.penDetected" class="flex items-center gap-2 whitespace-nowrap" :title="t('pages.skineditor.options.pressure.hint')">
         <i class="icon-pen-tool opacity-75"></i>
         <select class="zyn-select text-xs" v-model="editor.pressureMode">
-          <option v-for="mode in pressureModes" :key="mode" :value="mode" class="bg-black text-white">{{ t('pages.skineditor.options.pressure.' + mode) }}</option>
+          <option v-for="mode in pressureModes" :key="mode" :value="mode">{{ t('pages.skineditor.options.pressure.' + mode) }}</option>
         </select>
       </label>
 
@@ -163,7 +163,7 @@ const scrollOptions = (event: WheelEvent) => {
           <i class="mt-px" :class="pose.icon"></i>
         </button>
         <select class="zyn-select text-xs" v-model="editor.backAccessory" :title="t('pages.skineditor.preview.backHint')">
-          <option v-for="back in backs" :key="back" :value="back" class="bg-black text-white">{{ t('pages.skineditor.preview.back.' + back) }}</option>
+          <option v-for="back in backs" :key="back" :value="back">{{ t('pages.skineditor.preview.back.' + back) }}</option>
         </select>
         <button v-if="editor.backAccessory !== 'none'" class="zyn-btn compact transparent" :title="t('pages.skineditor.preview.loadCape')" @click="editor.loadCape()">
           <i class="icon-folder-open"></i>

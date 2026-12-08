@@ -102,7 +102,7 @@ onMounted(async () => {
           <div v-for="account in accounts" :key="account.uuid" class="account-row zyn-br-sm flex items-center gap-2 px-2 py-1" :class="{active: account.active, selectable: !account.active}" @click="selectAccount(account)">
             <SkinFace :uuid="account.uuid" :size="32" class="mx-0.75 zyn-br-xs"/>
             <div class="flex flex-col min-w-0 flex-1">
-              <span class="truncate text-white">{{ account.username }}</span>
+              <span class="truncate zyn-foreground-alt">{{ account.username }}</span>
               <span class="truncate text-xs opacity-50">{{ account.uuid }}</span>
             </div>
             <span v-if="account.loginRequired" class="badge zyn-br-sm text-xs px-1.5 py-0.5" :title="t('pages.tools.accounts.expired-hint')">

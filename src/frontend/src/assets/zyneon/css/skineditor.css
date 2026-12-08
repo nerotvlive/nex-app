@@ -563,17 +563,17 @@
 
     &.base {
         background: #2f6fdd66;
-        color: #cfe0ff;
+        color: color-mix(in srgb, var(--zyn-foreground-alt) 80%, #2f6fdd);
     }
 
     &.overlay {
         background: #d1832a66;
-        color: #ffe3c2;
+        color: color-mix(in srgb, var(--zyn-foreground-alt) 80%, #d1832a);
     }
 
     &.atlas {
         background: #8a8a9466;
-        color: #ececf2;
+        color: var(--zyn-foreground-alt);
     }
 
     &.warning {

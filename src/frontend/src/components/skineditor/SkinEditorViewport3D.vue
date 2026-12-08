@@ -188,7 +188,7 @@ watch(() => props.editor.voxelOverlay, value => renderer?.setVoxelOverlay(value)
     <div ref="container" class="absolute inset-0" @pointerdown.capture="onPointerDown" @pointermove="onPointerMove" @pointerup="endPointer" @pointercancel="endPointer" @pointerleave="onPointerLeave" @mousedown.middle.prevent @contextmenu.prevent></div>
     <div v-if="!supported" class="absolute inset-0 flex flex-col items-center justify-center gap-2 p-6 text-center">
       <i class="icon-triangle-alert text-2xl zyn-text-warning"></i>
-      <strong class="text-white">{{ t('pages.skineditor.view.noWebgl') }}</strong>
+      <strong class="zyn-foreground-alt">{{ t('pages.skineditor.view.noWebgl') }}</strong>
       <span class="text-sm opacity-75">{{ t('pages.skineditor.view.noWebglHint') }}</span>
     </div>
     <div v-else class="skin-editor-floating absolute bottom-2 left-2 flex gap-1 p-1">

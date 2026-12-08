@@ -38,13 +38,13 @@ onMounted(()=>{
         <p class="p-2">{{ t('pages.tools.secondary.description') }}</p>
         <div class="p-2 flex flex-col sm:flex-row gap-2">
           <select ref="secondarySelect" class="zyn-select">
-            <option class="bg-black text-white" value="/404">Error 404</option>
-            <option class="bg-black text-white" value="/">Error 500</option>
-            <option class="bg-black text-white" value="/501">Error 501</option>
-            <option class="bg-black text-white" value="/library">{{ t('menu.library') }}</option>
-            <option class="bg-black text-white" value="/settings">{{ t('menu.settings') }}</option>
-            <option class="bg-black text-white" value="/skins">{{ t('menu.skins') }}</option>
-            <option class="bg-black text-white" value="/skineditor">Skin Editor</option>
+            <option value="/404">Error 404</option>
+            <option value="/">Error 500</option>
+            <option value="/501">Error 501</option>
+            <option value="/library">{{ t('menu.library') }}</option>
+            <option value="/settings">{{ t('menu.settings') }}</option>
+            <option value="/skins">{{ t('menu.skins') }}</option>
+            <option value="/skineditor">Skin Editor</option>
           </select>
           <a @click="launchSecondary" class="zyn-btn compact">
             <i class="bi bi-play"/>

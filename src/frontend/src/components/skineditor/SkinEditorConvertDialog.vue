@@ -29,7 +29,7 @@ const apply = () => {
     <p class="text-sm opacity-80">{{ t('pages.skineditor.convert.description') }}</p>
     <p class="text-sm">
       {{ t('pages.skineditor.convert.current') }}:
-      <strong class="text-white">{{ editor.doc.format === 'legacy' ? '64×32' : '64×64' }}, {{ t('pages.skineditor.model.' + editor.doc.model) }}</strong>
+      <strong class="zyn-foreground-alt">{{ editor.doc.format === 'legacy' ? '64×32' : '64×64' }}, {{ t('pages.skineditor.model.' + editor.doc.model) }}</strong>
     </p>
 
     <div class="flex flex-col gap-1">

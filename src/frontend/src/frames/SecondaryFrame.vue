@@ -30,7 +30,7 @@ const back = () => {
   <div class="zyneon-desktop zyn-background-body" id="main">
     <DesktopTitlebar class="zyneon-desktop-titlebar" id="titlebar" :class="withTitlebar ? '' : 'hidden'">
       <template #start>
-        <span class="p-3 text-white">NEX App</span>
+        <span class="p-3 zyn-foreground-alt">NEX App</span>
       </template>
       <template #title>
         <div/>

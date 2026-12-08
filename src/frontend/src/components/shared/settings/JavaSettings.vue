@@ -31,6 +31,25 @@ function statusKey(row: RuntimeInfo) {
   return "pages.settings.java.missing";
 }
 
+/** Returns the color class of the status dot in front of a runtime's status. */
+function statusTone(row: RuntimeInfo) {
+  if (row.state === "FAILED") return "failed";
+  if (row.customPath && !row.customValid) return "warning";
+  if (row.customValid || row.managedPath) return "ready";
+  return "missing";
+}
+
+function path(row: RuntimeInfo) {
+  if (row.customValid) {
+    return row.customPath;
+  }
+  return row.managedPath;
+}
+
+function busy(row: RuntimeInfo) {
+  return pending.value.has(key(row)) || row.state === "INSTALLING";
+}
+
 function key(row: RuntimeInfo) {
   return row.major + "-" + row.arch;
 }
@@ -100,44 +119,79 @@ onUnmounted(() => {
   <div class="p-4 flex flex-col gap-4 w-full">
     <JavaArgsSettings/>
     <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
-      <div class="settings flex flex-col gap-2 p-4">
+      <div class="flex flex-col gap-2 p-4 settings">
         <div class="flex gap-4 items-center">
           <i class="bi bi-cup-hot flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
           <span class="font-bold grow">{{ t('pages.settings.java.title') }}</span>
         </div>
         <p class="px-2 pt-2">{{ t('pages.settings.java.description') }}</p>
-        <div v-if="unavailable" class="flex items-center gap-2 px-2" role="alert">
-          {{ t('pages.settings.java.error') }}
+
+        <div v-if="unavailable" class="flex items-center justify-between gap-2 px-2 text-sm zyn-text-danger-alt" role="alert">
+          <span>{{ t('pages.settings.java.error') }}</span>
           <button class="zyn-btn compact" @click="refresh">{{ t('pages.settings.java.retry') }}</button>
         </div>
-        <section v-for="row in runtimes" :key="key(row)" class="runtime mx-2 py-3 flex flex-wrap items-center gap-3">
-          <div class="grow min-w-0">
-            <h3 class="font-bold">{{ t('pages.settings.java.version', {major: row.major}) }} <small class="opacity-50">{{ row.arch }}</small></h3>
-            <p class="text-sm">{{ t(statusKey(row)) }}</p>
-            <button v-if="row.customValid || row.managedPath" type="button" class="runtime-path" :disabled="pending.has(key(row))" :title="t('pages.settings.java.openFolder')" @click="change(row, 'folder', row.customValid)">
-              {{ row.customValid ? row.customPath : row.managedPath }}
-            </button>
-            <p v-if="row.customPath && !row.customValid" class="text-sm zyn-text-warning-alt">{{ t('pages.settings.java.fallback') }}</p>
-            <p v-if="row.inUse" class="text-sm">{{ t('pages.settings.java.inUse') }}</p>
-            <p v-if="row.state === 'INSTALLING'" role="status">{{ t('pages.settings.java.installing') }}</p>
-            <p v-if="errors[key(row)] || row.state === 'FAILED'" class="text-sm zyn-text-danger-alt" role="alert">
-              {{ t('pages.settings.java.' + (errors[key(row)] || 'failed'), {major: row.major, arch: row.arch}) }}
+
+        <div class="flex flex-col px-2 text-sm">
+          <section v-for="row in runtimes" :key="key(row)" class="runtime flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
+            <div class="flex flex-col gap-1 grow min-w-0">
+              <p class="flex items-center gap-2">
+                <span class="text-base">{{ t('pages.settings.java.version', {major: row.major}) }}</span>
+                <span class="arch zyn-br-sm">{{ row.arch }}</span>
+              </p>
+              <p class="flex items-center gap-2">
+                <span class="dot" :class="statusTone(row)" aria-hidden="true"></span>
+                <span class="opacity-50">{{ t(statusKey(row)) }}</span>
+              </p>
+              <button v-if="path(row)" type="button" class="runtime-path"
+                      :disabled="pending.has(key(row))"
+                      :title="t('pages.settings.java.openFolder')"
+                      @click="change(row, 'folder', row.customValid)">
+                <i class="bi bi-folder2"></i>
+                <span>{{ path(row) }}</span>
+              </button>
+              <p v-if="row.customPath && !row.customValid" class="zyn-text-warning-alt">{{ t('pages.settings.java.fallback') }}</p>
+              <p v-if="row.inUse" class="opacity-50">{{ t('pages.settings.java.inUse') }}</p>
+              <p v-if="errors[key(row)] || row.state === 'FAILED'" class="zyn-text-danger-alt" role="alert">
+                {{ t('pages.settings.java.' + (errors[key(row)] || 'failed'), {major: row.major, arch: row.arch}) }}
+              </p>
+            </div>
+
+            <p v-if="row.state === 'INSTALLING'" class="flex items-center gap-2 opacity-50" role="status">
+              <i class="bi bi-arrow-repeat spin"></i>
+              <span>{{ t('pages.settings.java.installing') }}</span>
             </p>
-          </div>
-          <fieldset class="flex flex-wrap gap-2" :aria-label="t('pages.settings.java.version', {major: row.major})" :disabled="pending.has(key(row)) || row.state === 'INSTALLING'">
-            <button class="zyn-btn compact" :disabled="row.inUse" @click="change(row, 'install')">
-              <i :class="row.managedPath ? 'bi bi-arrow-clockwise' : 'bi bi-download'"/>
-              {{ t(row.managedPath ? 'pages.settings.java.reinstall' : 'pages.settings.java.install') }}
-            </button>
-            <button v-if="row.managedPath" class="zyn-btn compact" :disabled="row.inUse" @click="change(row, 'remove')">
-              <i class="bi bi-trash"/> {{ t('pages.settings.java.remove') }}
-            </button>
-            <button class="zyn-btn compact" @click="change(row, 'choose')">
-              <i class="bi bi-folder2-open"/> {{ t('pages.settings.java.choose') }}
-            </button>
-            <button v-if="row.customPath" class="zyn-btn compact" @click="change(row, 'reset')">{{ t('pages.settings.java.reset') }}</button>
-          </fieldset>
-        </section>
+            <fieldset v-else class="flex items-center gap-1"
+                      :aria-label="t('pages.settings.java.version', {major: row.major})"
+                      :disabled="busy(row)">
+              <button v-if="!row.managedPath" class="zyn-btn compact" @click="change(row, 'install')">
+                <i class="bi bi-download"></i>
+                <span>{{ t('pages.settings.java.install') }}</span>
+              </button>
+              <template v-else>
+                <button class="zyn-btn compact transparent" :disabled="row.inUse"
+                        :title="t('pages.settings.java.reinstall')" :aria-label="t('pages.settings.java.reinstall')"
+                        @click="change(row, 'install')">
+                  <i class="bi bi-arrow-clockwise"></i>
+                </button>
+                <button class="zyn-btn compact transparent hover-danger" :disabled="row.inUse"
+                        :title="t('pages.settings.java.remove')" :aria-label="t('pages.settings.java.remove')"
+                        @click="change(row, 'remove')">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </template>
+              <button class="zyn-btn compact transparent"
+                      :title="t('pages.settings.java.choose')" :aria-label="t('pages.settings.java.choose')"
+                      @click="change(row, 'choose')">
+                <i class="bi bi-folder2-open"></i>
+              </button>
+              <button v-if="row.customPath" class="zyn-btn compact transparent"
+                      :title="t('pages.settings.java.reset')" :aria-label="t('pages.settings.java.reset')"
+                      @click="change(row, 'reset')">
+                <i class="bi bi-arrow-counterclockwise"></i>
+              </button>
+            </fieldset>
+          </section>
+        </div>
       </div>
     </Card>
   </div>
@@ -148,13 +202,48 @@ onUnmounted(() => {
   border-top: 1px solid var(--zyn-ov-brighter-200);
 }
 
+.arch {
+  padding: 0 0.4rem;
+  font-size: 0.75rem;
+  background: var(--zyn-ov-brighter-200);
+  opacity: 0.75;
+}
+
+.dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--zyn-ov-brighter-400);
+}
+
+.dot.ready {
+  background: var(--zyn-success-alt);
+}
+
+.dot.warning {
+  background: var(--zyn-warning-alt);
+}
+
+.dot.failed {
+  background: var(--zyn-danger-alt);
+}
+
 .runtime-path {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
   max-width: 100%;
+  min-width: 0;
   text-align: start;
-  overflow-wrap: anywhere;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   opacity: 0.5;
+}
+
+.runtime-path span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .runtime-path:enabled {
@@ -164,5 +253,30 @@ onUnmounted(() => {
 
 .runtime-path:enabled:hover {
   opacity: 0.8;
+  text-decoration: underline;
+}
+
+fieldset {
+  border: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.spin {
+  display: inline-block;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
 }
 </style>
