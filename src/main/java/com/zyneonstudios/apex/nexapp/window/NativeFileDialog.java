@@ -81,6 +81,32 @@ public final class NativeFileDialog {
         return show(true, options, owner);
     }
 
+    /**
+     * Shows a dialog to choose a folder.
+     *
+     * @param options the title of the dialog, the other values are ignored
+     * @param owner   the native window that owns the dialog, may be {@code null}
+     * @return the chosen folder, or {@link Result#cancelled()} / unavailable
+     */
+    public static Result folder(Options options, MemorySegment owner) {
+        try {
+            if (OperatingSystem.isWindows()) {
+                return Windows.folder(options, owner);
+            }
+            if (OperatingSystem.isMacOS()) {
+                return macFolder(options);
+            }
+            Result result = zenityFolder(options);
+            if (!result.available()) {
+                result = kdialogFolder(options);
+            }
+            return result;
+        } catch (Throwable e) {
+            LOGGER.warn("" + e.getMessage());
+            return Result.UNAVAILABLE;
+        }
+    }
+
     private static Result show(boolean save, Options options, MemorySegment owner) {
         try {
             if (OperatingSystem.isWindows()) return Windows.show(save, options, owner);
@@ -103,6 +129,15 @@ public final class NativeFileDialog {
         private static final int OFN_EXPLORER = 0x00080000;
         private static final int COINIT_APARTMENTTHREADED = 0x2;
         private static final int COINIT_DISABLE_OLE1DDE = 0x4;
+
+        private static final int BIF_RETURNONLYFSDIRS = 0x00000001;
+        private static final int BIF_NEWDIALOGSTYLE = 0x00000040;
+        private static final long BROWSE_INFO_SIZE = 64;
+        private static final long BROWSE_OWNER = 0;
+        private static final long BROWSE_DISPLAY_NAME = 16;
+        private static final long BROWSE_TITLE = 24;
+        private static final long BROWSE_FLAGS = 32;
+        private static final long BROWSE_PATH_BYTES = 520;
 
         private static final long OFN_SIZE = 152;
         private static final int FILE_BUFFER_CHARS = 32768;
@@ -165,6 +200,69 @@ public final class NativeFileDialog {
                     return path.isBlank() ? Result.CANCELLED : new Result(true, Path.of(path));
                 } finally {
                     if (initialized >= 0) coUninitialize.invokeExact();
+                }
+            }
+        }
+
+        /**
+         * Shows the folder dialog of the shell.
+         *
+         * @param options the title of the dialog
+         * @param owner   the native window that owns the dialog, may be {@code null}
+         * @return the chosen folder or a cancelled result
+         * @throws Throwable if a native call fails
+         */
+        static Result folder(Options options, MemorySegment owner) throws Throwable {
+            Linker linker = Linker.nativeLinker();
+            try (Arena arena = Arena.ofConfined()) {
+                SymbolLookup shell32 = SymbolLookup.libraryLookup("shell32", arena);
+                SymbolLookup ole32 = SymbolLookup.libraryLookup("ole32", arena);
+                MethodHandle browse = linker.downcallHandle(shell32.find("SHBrowseForFolderW").orElseThrow(),
+                        FunctionDescriptor.of(ADDRESS, ADDRESS));
+                MethodHandle toPath = linker.downcallHandle(shell32.find("SHGetPathFromIDListW").orElseThrow(),
+                        FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+                MethodHandle free = linker.downcallHandle(ole32.find("CoTaskMemFree").orElseThrow(),
+                        FunctionDescriptor.ofVoid(ADDRESS));
+                MethodHandle coInitialize = linker.downcallHandle(ole32.find("CoInitializeEx").orElseThrow(),
+                        FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT));
+                MethodHandle coUninitialize = linker.downcallHandle(ole32.find("CoUninitialize").orElseThrow(),
+                        FunctionDescriptor.ofVoid());
+
+                int initialized = (int) coInitialize.invokeExact(MemorySegment.NULL, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
+                try {
+                    MemorySegment display = arena.allocate(BROWSE_PATH_BYTES, 2);
+                    MemorySegment info = arena.allocate(BROWSE_INFO_SIZE, 8);
+                    if (owner != null) {
+                        info.set(ADDRESS, BROWSE_OWNER, owner);
+                    }
+                    info.set(ADDRESS, BROWSE_DISPLAY_NAME, display);
+                    if (options.title() != null) {
+                        info.set(ADDRESS, BROWSE_TITLE, wide(arena, options.title()));
+                    }
+                    info.set(JAVA_INT, BROWSE_FLAGS, BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE);
+
+                    MemorySegment item = (MemorySegment) browse.invokeExact(info);
+                    if (item.address() == 0L) {
+                        return Result.CANCELLED;
+                    }
+                    try {
+                        MemorySegment buffer = arena.allocate(BROWSE_PATH_BYTES, 2);
+                        int ok = (int) toPath.invokeExact(item, buffer);
+                        if (ok == 0) {
+                            return Result.CANCELLED;
+                        }
+                        String path = readWide(buffer);
+                        if (path.isBlank()) {
+                            return Result.CANCELLED;
+                        }
+                        return new Result(true, Path.of(path));
+                    } finally {
+                        free.invokeExact(item);
+                    }
+                } finally {
+                    if (initialized >= 0) {
+                        coUninitialize.invokeExact();
+                    }
                 }
             }
         }
@@ -240,6 +338,33 @@ public final class NativeFileDialog {
         if (save && start != null && options.fileName() != null) start = start.resolve(options.fileName());
         command.add(start != null ? start.toString() : System.getProperty("user.home"));
         command.add(globs(options) + "|" + options.filterName());
+        return run(command);
+    }
+
+    private static Result macFolder(Options options) {
+        String title = "";
+        if (options.title() != null) {
+            title = options.title();
+        }
+        String script = "POSIX path of (choose folder with prompt \"" + escapeAppleScript(title) + "\")";
+        return run(List.of("osascript", "-e", "tell current application to activate", "-e", script));
+    }
+
+    private static Result zenityFolder(Options options) {
+        List<String> command = new ArrayList<>(List.of("zenity", "--file-selection", "--directory"));
+        if (options.title() != null) {
+            command.add("--title=" + options.title());
+        }
+        return run(command);
+    }
+
+    private static Result kdialogFolder(Options options) {
+        List<String> command = new ArrayList<>(List.of("kdialog"));
+        if (options.title() != null) {
+            command.addAll(List.of("--title", options.title()));
+        }
+        command.add("--getexistingdirectory");
+        command.add(System.getProperty("user.home"));
         return run(command);
     }
 

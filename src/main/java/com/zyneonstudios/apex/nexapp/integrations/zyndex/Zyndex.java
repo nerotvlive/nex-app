@@ -37,4 +37,4 @@ public interface Zyndex {
 
     /** {@return the JSON representation of the index} */
     ObjectNode json();
-}
+}

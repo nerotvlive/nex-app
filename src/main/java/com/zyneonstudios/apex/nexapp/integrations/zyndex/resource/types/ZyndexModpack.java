@@ -22,4 +22,4 @@ public interface ZyndexModpack extends ZyndexModdedFile {
 
     /** {@return whether the pack is editable} */
     boolean editable();
-}
+}

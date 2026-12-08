@@ -161,6 +161,39 @@ public final class MinecraftLauncher {
     }
 
     /**
+     * Makes sure the Java runtime of an installed version exists and installs it if it is missing.
+     *
+     * @param id       the version id returned by {@link #install(GameTarget, InstallListener)}
+     * @param listener receives the progress, may be {@code null}
+     * @throws IOException if the version isn't installed or the runtime can't be installed
+     */
+    public void ensureJava(String id, InstallListener listener) throws IOException {
+        InstallListener progress = listener == null ? InstallListener.NONE : listener;
+        ResolvedVersion version = ResolvedVersion.load(paths, id);
+        runtimes().ensure(version.javaMajor(), version.needsX64Java(), progress);
+    }
+
+    /**
+     * @param id a version id returned by {@link #install(GameTarget, InstallListener)}
+     * @return {@code true} if the game files and the Java runtime of the version exist, so it can start without a download
+     */
+    public boolean isReady(String id) {
+        try {
+            ResolvedVersion version = ResolvedVersion.load(paths, id);
+            if (!Files.isRegularFile(paths.versionJar(version.jarId()))) {
+                return false;
+            }
+            JavaRuntimes.Slot slot = new JavaRuntimes.Slot(version.javaMajor(), version.needsX64Java());
+            if (runtimes().custom(slot) != null) {
+                return true;
+            }
+            return runtimes().managed(slot) != null;
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    /**
      * Starts an installed version. The Java runtime is installed first if it is missing.
      *
      * @param id      the version id returned by {@link #install(GameTarget, InstallListener)}
@@ -188,6 +221,7 @@ public final class MinecraftLauncher {
             String debug = String.join(" ", command).replace(token, "***");
             LOGGER.debug(patches == null ? debug : patches.redact(debug));
             ProcessBuilder builder = new ProcessBuilder(command).directory(options.gameDirectory().toFile()).redirectErrorStream(true);
+            builder.environment().putAll(options.environment());
             if (options.output() == null) builder.redirectOutput(ProcessBuilder.Redirect.DISCARD);
             Process process = runtimes().start(builder, java);
             if (patches != null) process.onExit().thenRun(patches::close);

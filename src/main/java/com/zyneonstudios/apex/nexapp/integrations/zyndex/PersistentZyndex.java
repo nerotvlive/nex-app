@@ -9,4 +9,4 @@ public interface PersistentZyndex extends EditableZyndex {
     boolean reload();
     /** {@return whether saving to storage succeeded} */
     boolean save();
-}
+}

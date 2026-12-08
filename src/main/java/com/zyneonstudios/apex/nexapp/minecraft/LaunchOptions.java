@@ -2,7 +2,9 @@ package com.zyneonstudios.apex.nexapp.minecraft;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
 
@@ -22,10 +24,12 @@ import java.util.function.Consumer;
  * @param launcherName    the launcher name reported to the game
  * @param launcherVersion the launcher version reported to the game
  * @param output          receives every line the game prints, {@code null} to discard the output
+ * @param environment     additional environment variables of the game process
  */
 public record LaunchOptions(MinecraftSession session, Path gameDirectory, int minMemory, int maxMemory, int width, int height,
                             Path javaExecutable, String server, List<String> jvmArguments, List<String> gameArguments,
-                            String launcherName, String launcherVersion, Consumer<String> output) {
+                            String launcherName, String launcherVersion, Consumer<String> output,
+                            Map<String, String> environment) {
 
     /**
      * Checks the values.
@@ -43,6 +47,7 @@ public record LaunchOptions(MinecraftSession session, Path gameDirectory, int mi
      * @param launcherName    the launcher name, {@code null} for {@code NEX App}
      * @param launcherVersion the launcher version, {@code null} for {@code unknown}
      * @param output          the output receiver or {@code null}
+     * @param environment     additional environment variables, {@code null} for none
      */
     public LaunchOptions {
         Objects.requireNonNull(session, "session");
@@ -52,6 +57,7 @@ public record LaunchOptions(MinecraftSession session, Path gameDirectory, int mi
         launcherName = launcherName == null || launcherName.isBlank() ? "NEX App" : launcherName;
         launcherVersion = launcherVersion == null || launcherVersion.isBlank() ? "unknown" : launcherVersion;
         server = server == null || server.isBlank() ? null : server.strip();
+        environment = environment == null ? Map.of() : Map.copyOf(environment);
     }
 
     /**
@@ -81,6 +87,7 @@ public record LaunchOptions(MinecraftSession session, Path gameDirectory, int mi
         private String launcherName;
         private String launcherVersion;
         private Consumer<String> output;
+        private final Map<String, String> environment = new HashMap<>();
 
         private Builder(MinecraftSession session, Path gameDirectory) {
             this.session = session;
@@ -168,9 +175,18 @@ public record LaunchOptions(MinecraftSession session, Path gameDirectory, int mi
         /**
          * @return the options
          */
+        /**
+         * @param variables additional environment variables of the game process
+         * @return this builder
+         */
+        public Builder environment(Map<String, String> variables) {
+            environment.putAll(variables);
+            return this;
+        }
+
         public LaunchOptions build() {
             return new LaunchOptions(session, gameDirectory, minMemory, maxMemory, width, height, javaExecutable, server,
-                    jvmArguments, gameArguments, launcherName, launcherVersion, output);
+                    jvmArguments, gameArguments, launcherName, launcherVersion, output, environment);
         }
     }
 }
