@@ -1,5 +1,9 @@
 <script setup lang="ts">
+import {ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
+import Card from "../desktopelements/Card.vue";
+import {useInstanceSettings, type InstanceField} from "../../../assets/zyneon/scripts/instances";
+import SettingResetButton from "./SettingResetButton.vue";
 
 const props = withDefaults(
     defineProps<{
@@ -11,7 +15,37 @@ const props = withDefaults(
 )
 
 const {t} = useI18n();
-import Card from "../desktopelements/Card.vue";
+const settings = useInstanceSettings(() => props.instance);
+
+const MIN_MEMORY = 512;
+const memory = ref(4096);
+
+watch(() => settings.value("memory"), value => {
+  if (value !== undefined) {
+    memory.value = value;
+  }
+}, {immediate: true});
+
+function showSlider(event: Event) {
+  memory.value = Number((event.target as HTMLInputElement).value);
+}
+
+function saveMemory(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const value = Number(input.value);
+  if (!Number.isInteger(value) || value < MIN_MEMORY) {
+    memory.value = settings.value("memory") ?? 4096;
+    input.value = String(memory.value);
+    return;
+  }
+  memory.value = value;
+  void settings.save("memory", value);
+}
+
+function saveText(field: InstanceField, event: Event) {
+  const text = (event.target as HTMLInputElement).value.trim();
+  void settings.save(field, text);
+}
 </script>
 
 <template>
@@ -31,9 +65,14 @@ import Card from "../desktopelements/Card.vue";
             <span class="opacity-50">{{ t('pages.settings.java.arguments.memory.description') }}</span>
           </p>
           <div class="flex items-center justify-center gap-5">
-            <input type="range" class="zyn-range w-40">
+            <SettingResetButton :visible="settings.overridden('memory')" @reset="settings.reset('memory')"/>
+            <input type="range" class="zyn-range w-40" min="1024" max="32768" step="512"
+                   :value="memory" :disabled="!settings.data.value"
+                   @input="showSlider" @change="saveMemory">
             <label class="value">
-              <input type="number" placeholder="4096" min="1024" style="max-width: 3rem; min-width: 3rem;"/>{{ t('pages.settings.java.arguments.memory.unit') }}
+              <input type="number" min="512" step="512" placeholder="4096"
+                     class="memory-input" :value="memory" :disabled="!settings.data.value"
+                     @change="saveMemory"/>{{ t('pages.settings.java.arguments.memory.unit') }}
             </label>
           </div>
         </div>
@@ -42,8 +81,11 @@ import Card from "../desktopelements/Card.vue";
             <span class="text-base">{{ t('pages.settings.java.arguments.jvmArgs.title') }}</span><br>
             <span class="opacity-50">{{ t('pages.settings.java.arguments.jvmArgs.description') }}</span>
           </p>
-          <div class="flex items-center justify-center">
-            <input class="zyn-input w-full mt-2 mb-1 compact shadowless w-18" type="text"/>
+          <div class="flex items-center justify-center gap-2">
+            <input class="zyn-input w-full mt-2 mb-1 compact shadowless w-18" type="text" maxlength="2048"
+                   :value="settings.value('jvmArguments') ?? ''" :disabled="!settings.data.value"
+                   @change="saveText('jvmArguments', $event)"/>
+            <SettingResetButton :visible="settings.overridden('jvmArguments')" @reset="settings.reset('jvmArguments')"/>
           </div>
         </div>
         <div class="flex flex-col lg:justify-between py-2">
@@ -51,15 +93,24 @@ import Card from "../desktopelements/Card.vue";
             <span class="text-base">{{ t('pages.settings.java.arguments.envArgs.title') }}</span><br>
             <span class="opacity-50">{{ t('pages.settings.java.arguments.envArgs.description') }}</span>
           </p>
-          <div class="flex items-center justify-center">
-            <input class="zyn-input w-full mt-2 compact shadowless w-18" type="text"/>
+          <div class="flex items-center justify-center gap-2">
+            <input class="zyn-input w-full mt-2 compact shadowless w-18" type="text" maxlength="2048"
+                   :value="settings.value('environmentArguments') ?? ''" :disabled="!settings.data.value"
+                   @change="saveText('environmentArguments', $event)"/>
+            <SettingResetButton :visible="settings.overridden('environmentArguments')" @reset="settings.reset('environmentArguments')"/>
           </div>
         </div>
       </div>
+      <p v-if="settings.failed.value" class="px-2 text-sm zyn-text-danger-alt" role="alert">
+        {{ t('pages.settings.instance.error') }}
+      </p>
     </div>
   </Card>
 </template>
 
 <style scoped>
-
+.memory-input {
+  min-width: 3.5rem;
+  max-width: 4.5rem;
+}
 </style>

@@ -16,4 +16,4 @@ public interface ZyndexMod extends ZyndexModdedFile {
 
     /** {@return the minimum required Java major version, or null if unspecified} */
     Integer minimumJavaVersion();
-}
+}

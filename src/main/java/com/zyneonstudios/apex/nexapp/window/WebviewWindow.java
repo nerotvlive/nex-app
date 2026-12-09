@@ -12,6 +12,7 @@ import com.zyneonstudios.apex.nexapp.logging.Logger;
 import com.zyneonstudios.apex.nexapp.notifications.NotificationService;
 import com.zyneonstudios.apex.nexapp.utils.Json;
 import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
+import io.avaje.webview.Backdrop;
 import io.avaje.webview.Webview;
 import io.avaje.webview.AsyncWebviewBinding;
 import io.avaje.webview.WebviewBinding;
@@ -172,7 +173,6 @@ public class WebviewWindow {
                     .height(height)
                     .enableDeveloperTools(Main.isDev())
                     .borderless(isBorderless, isBorderless)
-                    .transparent(true)
                     .dataDirectory(WebviewData.directory());
             if (Main.usesAppScheme()) builder.assets(FrontendAssets.SCHEME, FrontendAssets::handle);
             this.webview = builder.build();

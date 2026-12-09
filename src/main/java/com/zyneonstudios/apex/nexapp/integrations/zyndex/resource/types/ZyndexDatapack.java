@@ -13,4 +13,4 @@ public interface ZyndexDatapack extends ZyndexMinecraftPack {
 
     /** {@return the Minecraft feature flags required by this pack, or an empty array if none are declared} */
     String[] requiredFeatures();
-}
+}

@@ -13,4 +13,4 @@ public interface ZyndexResourcepack extends ZyndexMinecraftPack {
 
     /** {@return the advertised base texture resolution in pixels, or null for mixed or unspecified resolutions} */
     Integer textureResolution();
-}
+}

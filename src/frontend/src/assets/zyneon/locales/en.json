@@ -177,13 +177,42 @@
             "all": "All",
             "stable": "Stable",
             "experimental": "Experimental"
-          }
+          },
+          "icon": "Instance icon (coming soon)",
+          "minecraftVersion": "Minecraft version",
+          "loading": "Loading versions…",
+          "noVersions": "No versions available",
+          "retry": "Try again",
+          "versionsError": "The Minecraft versions could not be loaded. Check your internet connection.",
+          "error": "The instance could not be created."
         },
         "noInstance": {
           "title": "You have not selected an instance!",
           "description": "Create, download, import or select the instance you wish to play.",
           "list": "View instances"
-        }
+        },
+        "summary": "Version {version} · Minecraft {minecraft} · {loader}",
+        "folder": "Open folder",
+        "settings": "Instance settings",
+        "play": "Play",
+        "details": "Details",
+        "minecraftVersion": "Minecraft version",
+        "loader": "Mod loader",
+        "created": "Created",
+        "lastPlayed": "Last played",
+        "never": "Never",
+        "delete": "Delete instance",
+        "confirmDelete": "Click again to delete everything",
+        "deleteError": "The instance could not be deleted.",
+        "running": "Running",
+        "preparing": "Preparing…",
+        "launchError": "The game could not be started or ended with an error. Details are in the log and on the downloads page.",
+        "folderError": "The folder could not be opened."
+      },
+      "overview": {
+        "title": "All instances",
+        "empty": "You have no instances yet.",
+        "error": "The instances could not be loaded."
       }
     },
     "skins": {
@@ -313,7 +342,12 @@
             "title": "Storage location",
             "description": "Choose where NEX App creates your instance folders.",
             "button": "Choose folder"
-          }
+          },
+          "default": "default folder",
+          "reset": "Use the default folder",
+          "error": "The folder could not be used. Choose a folder you can write to.",
+          "open": "Open folder",
+          "openError": "The folder could not be opened."
         },
         "window": {
           "title": "Game window",
@@ -342,7 +376,9 @@
             "title": "Restore when the game closes",
             "description": "Show the minimized launcher window again when you quit Minecraft."
           }
-        }
+        },
+        "reset": "Use the default value",
+        "error": "The setting could not be saved."
       },
       "java": {
         "arguments": {

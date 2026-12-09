@@ -11,6 +11,7 @@ import LibraryHome from "../components/shared/library/LibraryHome.vue";
 import LibraryOverview from "../components/shared/library/LibraryOverview.vue";
 import LibraryInstanceView from "../components/shared/library/LibraryInstanceView.vue";
 import LibraryInstanceCreator from "../components/shared/library/LibraryInstanceCreator.vue";
+import {loaderNames, useInstances, useInstanceSync, type LocalInstance} from "../assets/zyneon/scripts/instances";
 
 const authStatus = useAuthenticationStatus();
 const loggedIn = computed(() => authStatus.value.authenticated);
@@ -31,7 +32,28 @@ const setView = (id: string) => localStorage.setItem(viewKEY, (view.value = id))
 const instanceKEY = "nexapp.neo.library.lastInstance";
 const instance = ref(new URLSearchParams(location.search).get("instance") || localStorage.getItem(instanceKEY) || "");
 localStorage.setItem(instanceKEY, instance.value);
-//const setInstance = (id: string) => localStorage.setItem(instanceKEY, (instance.value = id));
+const setInstance = (id: string) => localStorage.setItem(instanceKEY, (instance.value = id));
+
+const {instances} = useInstances();
+useInstanceSync();
+const search = ref("");
+const visibleInstances = computed(() => {
+  const query = search.value.trim().toLowerCase();
+  if (!query) {
+    return instances.value;
+  }
+  return instances.value.filter(entry => entry.name.toLowerCase().includes(query));
+});
+
+function openInstance(id: string) {
+  setInstance(id);
+  setView("instance");
+}
+
+function onCreated(created: LocalInstance) {
+  instanceCreator.value = false;
+  openInstance(created.id);
+}
 
 const showInstanceCreator = async () => {
   if (instanceCreator.value) {
@@ -81,10 +103,20 @@ onMounted(()=>{
           </a>
         </div>
         <div style="border-bottom: 1px solid var(--zyn-ov-brighter-200);" @mousedown.stop>
-          <input type="text" class="zyn-btn darker compact outline-none w-full" :placeholder="t('pages.library.menu.search')">
+          <input type="text" class="zyn-btn darker compact outline-none w-full" v-model="search" :placeholder="t('pages.library.menu.search')">
         </div>
-        <div class="flex flex-col h-full w-full overflow-hidden overflow-y-auto" @mousedown.stop>
-
+        <div class="flex flex-col h-full w-full overflow-hidden overflow-y-auto pt-1" @mousedown.stop>
+          <button v-for="entry in visibleInstances" :key="entry.id"
+                  class="zyn-btn compact transparent w-full"
+                  :class="{'active-darker': view === 'instance' && instance === entry.id}"
+                  :title="entry.name"
+                  @click="openInstance(entry.id)">
+            <i class="bi bi-box"></i>
+            <span class="grow flex flex-col items-start min-w-0 text-start">
+              <span class="truncate w-full">{{ entry.name }}</span>
+              <span class="text-xs opacity-50 truncate w-full">{{ entry.minecraftVersion }} · {{ loaderNames[entry.loader] }}</span>
+            </span>
+          </button>
         </div>
       </template>
       <template #bottom>
@@ -100,15 +132,15 @@ onMounted(()=>{
     </DesktopSideMenu>
     <div class="library-content w-full overflow-hidden overflow-y-auto">
       <ModalDialog v-if="instanceCreator" @close="instanceCreator = false" :title="t('pages.library.menu.add')" width="fit-content" :draggable="false">
-        <LibraryInstanceCreator/>
+        <LibraryInstanceCreator @created="onCreated"/>
       </ModalDialog>
       <LibraryHome v-if="view === 'home'"/>
-      <LibraryOverview v-if="view === 'overview'"/>
-      <LibraryInstanceView v-if="view === 'instance'" :instance="instance" @newInstance="showInstanceCreator()" @seeInstances="view = 'overview'"/>
+      <LibraryOverview v-if="view === 'overview'" @open="openInstance" @newInstance="showInstanceCreator()"/>
+      <LibraryInstanceView v-if="view === 'instance'" :instance="instance" @newInstance="showInstanceCreator()" @seeInstances="setView('overview')" @deleted="setInstance('')" @loginRequired="showAccountCard = true"/>
     </div>
   </div>
   <ModalDialog :draggable="false" @close="showAccountCard = !loggedIn" v-if="showAccountCard" close-on-backdrop :title="t('pages.library.menu.accounts')" :closable="loggedIn">
     <p class="text-xs px-1 zyn-text-danger-alt" v-if="!loggedIn">{{ t("pages.library.menu.loginRequired") }}</p>
     <AccountManagerCard compact/>
   </ModalDialog>
-</template>
+</template>

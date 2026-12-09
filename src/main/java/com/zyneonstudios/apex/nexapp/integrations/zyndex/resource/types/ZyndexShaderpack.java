@@ -21,4 +21,4 @@ public interface ZyndexShaderpack extends ZyndexFile {
 
     /** {@return the minimum required OpenGL version, or null if unspecified} */
     String minimumOpenGlVersion();
-}
+}

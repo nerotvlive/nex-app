@@ -10,6 +10,9 @@ import com.zyneonstudios.apex.nexapp.events.AppSetupEvent;
 import com.zyneonstudios.apex.nexapp.integrations.discord.DiscordActivity;
 import com.zyneonstudios.apex.nexapp.integrations.discord.DiscordRichPresence;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
+import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.InstanceRunner;
+import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.InstanceSettings;
+import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstances;
 import com.zyneonstudios.apex.nexapp.minecraft.MinecraftLauncher;
 import com.zyneonstudios.apex.nexapp.minecraft.MinecraftSession;
 import com.zyneonstudios.apex.nexapp.modules.ModuleLoader;
@@ -56,6 +59,14 @@ public class NEXApp {
     /** Shared game files and runtime preferences for the desktop launcher. */
     private final MinecraftLauncher minecraft = new MinecraftLauncher(Main.getAppDirectory().resolve("minecraft"),
             slot -> settings.getString(slot.setting()));
+    /** The default settings of all game instances. */
+    private final InstanceSettings instanceSettings = new InstanceSettings(settings);
+    /** The game instances, each described by the files in its own folder and collected in a local Zyndex. */
+    private final LocalInstances instances = new LocalInstances(
+            Main.getAppDirectory().resolve("data").resolve("instanceFolders.json"),
+            () -> instanceSettings.root(Main.getAppDirectory().resolve("instances")));
+    /** Prepares and starts the game instances. */
+    private final InstanceRunner instanceRunner = new InstanceRunner(instances, instanceSettings, minecraft);
     private final Map<UUID, AppSetupEvent> appSetupEvents = Collections.synchronizedMap(new LinkedHashMap<>());
     private final Set<UUID> executedSetupEvents = Collections.synchronizedSet(new HashSet<>());
     private final CompletableFuture<Void> setup = new CompletableFuture<>();
@@ -143,6 +154,27 @@ public class NEXApp {
         if(!tempFolder.exists()) {
             LOGGER.debug("Tempfolder created: "+tempFolder.mkdirs());
         }
+    }
+
+    /**
+     * @return the game instances of this computer
+     */
+    public LocalInstances getInstances() {
+        return instances;
+    }
+
+    /**
+     * @return the preparation and start of the game instances
+     */
+    public InstanceRunner getInstanceRunner() {
+        return instanceRunner;
+    }
+
+    /**
+     * @return the default settings of all game instances
+     */
+    public InstanceSettings getInstanceSettings() {
+        return instanceSettings;
     }
 
     /** {@return the launcher for the application-wide Minecraft directory} */

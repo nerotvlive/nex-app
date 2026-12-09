@@ -165,6 +165,54 @@
         "accounts": "Comptes",
         "login": "Non connecté",
         "loginRequired": "Vous devez vous connecter avec un compte Microsoft possédant Minecraft: Java Edition pour utiliser cette fonctionnalité."
+      },
+      "instance": {
+        "creator": {
+          "create": "Créer",
+          "import": "Importer",
+          "name": "Nom de l'instance",
+          "version": "Version de l'instance",
+          "defaultName": "Ma nouvelle instance",
+          "versions": {
+            "all": "Toutes",
+            "stable": "Stables",
+            "experimental": "Expérimentales"
+          },
+          "icon": "Icône de l'instance (bientôt disponible)",
+          "minecraftVersion": "Version de Minecraft",
+          "loading": "Chargement des versions…",
+          "noVersions": "Aucune version disponible",
+          "retry": "Réessayer",
+          "versionsError": "Impossible de charger les versions de Minecraft. Vérifiez votre connexion Internet.",
+          "error": "Impossible de créer l'instance."
+        },
+        "noInstance": {
+          "title": "Vous n'avez sélectionné aucune instance !",
+          "description": "Créez, téléchargez, importez ou sélectionnez l'instance à laquelle vous souhaitez jouer.",
+          "list": "Voir les instances"
+        },
+        "summary": "Version {version} · Minecraft {minecraft} · {loader}",
+        "folder": "Ouvrir le dossier",
+        "settings": "Paramètres de l'instance",
+        "play": "Jouer",
+        "details": "Détails",
+        "minecraftVersion": "Version de Minecraft",
+        "loader": "Mod loader",
+        "created": "Créée le",
+        "lastPlayed": "Dernière partie",
+        "never": "Jamais",
+        "delete": "Supprimer l'instance",
+        "confirmDelete": "Cliquez à nouveau pour tout supprimer",
+        "deleteError": "Impossible de supprimer l'instance.",
+        "running": "En cours",
+        "preparing": "Préparation…",
+        "launchError": "Le jeu n'a pas pu démarrer ou s'est terminé avec une erreur. Les détails se trouvent dans le journal et sur la page des téléchargements.",
+        "folderError": "Le dossier n'a pas pu être ouvert."
+      },
+      "overview": {
+        "title": "Toutes les instances",
+        "empty": "Vous n'avez encore aucune instance.",
+        "error": "Impossible de charger les instances."
       }
     },
     "skins": {
@@ -294,7 +342,12 @@
             "title": "Emplacement de stockage",
             "description": "Choisissez où NEX App crée les dossiers de vos instances.",
             "button": "Choisir un dossier"
-          }
+          },
+          "default": "dossier par défaut",
+          "reset": "Utiliser le dossier par défaut",
+          "error": "Le dossier n'a pas pu être utilisé. Choisissez un dossier dans lequel vous pouvez écrire.",
+          "open": "Ouvrir le dossier",
+          "openError": "Le dossier n'a pas pu être ouvert."
         },
         "window": {
           "title": "Fenêtre de jeu",
@@ -323,7 +376,9 @@
             "title": "Restaurer à la fermeture du jeu",
             "description": "Affichez à nouveau la fenêtre réduite du lanceur lorsque vous quittez Minecraft."
           }
-        }
+        },
+        "reset": "Utiliser la valeur par défaut",
+        "error": "Le paramètre n'a pas pu être enregistré."
       },
       "java": {
         "arguments": {

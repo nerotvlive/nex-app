@@ -165,6 +165,54 @@
         "accounts": "Konten",
         "login": "Nicht angemeldet",
         "loginRequired": "Du musst dich mit einem Microsoft-Konto anmelden, das Minecraft: Java Edition besitzt, um diese Funktion zu nutzen."
+      },
+      "instance": {
+        "creator": {
+          "create": "Erstellen",
+          "import": "Importieren",
+          "name": "Instanzname",
+          "version": "Instanzversion",
+          "defaultName": "Meine neue Instanz",
+          "versions": {
+            "all": "Alle",
+            "stable": "Stabil",
+            "experimental": "Experimentell"
+          },
+          "icon": "Instanz-Symbol (folgt bald)",
+          "minecraftVersion": "Minecraft-Version",
+          "loading": "Versionen werden geladen …",
+          "noVersions": "Keine Versionen verfügbar",
+          "retry": "Erneut versuchen",
+          "versionsError": "Die Minecraft-Versionen konnten nicht geladen werden. Prüfe deine Internetverbindung.",
+          "error": "Die Instanz konnte nicht erstellt werden."
+        },
+        "noInstance": {
+          "title": "Du hast keine Instanz ausgewählt!",
+          "description": "Erstelle, lade herunter, importiere oder wähle die Instanz, die du spielen möchtest.",
+          "list": "Instanzen anzeigen"
+        },
+        "summary": "Version {version} · Minecraft {minecraft} · {loader}",
+        "folder": "Ordner öffnen",
+        "settings": "Instanz-Einstellungen",
+        "play": "Spielen",
+        "details": "Details",
+        "minecraftVersion": "Minecraft-Version",
+        "loader": "Mod-Loader",
+        "created": "Erstellt",
+        "lastPlayed": "Zuletzt gespielt",
+        "never": "Nie",
+        "delete": "Instanz löschen",
+        "confirmDelete": "Erneut klicken, um alles zu löschen",
+        "deleteError": "Die Instanz konnte nicht gelöscht werden.",
+        "running": "Läuft",
+        "preparing": "Wird vorbereitet …",
+        "launchError": "Das Spiel konnte nicht gestartet werden oder wurde mit einem Fehler beendet. Details stehen im Log und auf der Download-Seite.",
+        "folderError": "Der Ordner konnte nicht geöffnet werden."
+      },
+      "overview": {
+        "title": "Alle Instanzen",
+        "empty": "Du hast noch keine Instanzen.",
+        "error": "Die Instanzen konnten nicht geladen werden."
       }
     },
     "skins": {
@@ -294,7 +342,12 @@
             "title": "Speicherort",
             "description": "Wähle den Ordner, in dem NEX App deine Instanzen anlegt.",
             "button": "Ordner auswählen"
-          }
+          },
+          "default": "Standardordner",
+          "reset": "Standardordner verwenden",
+          "error": "Der Ordner konnte nicht verwendet werden. Wähle einen Ordner, in den du schreiben darfst.",
+          "open": "Ordner öffnen",
+          "openError": "Der Ordner konnte nicht geöffnet werden."
         },
         "window": {
           "title": "Spielfenster",
@@ -323,7 +376,9 @@
             "title": "Nach Spielende wiederherstellen",
             "description": "Zeige das minimierte Launcher-Fenster wieder an, wenn du Minecraft beendest."
           }
-        }
+        },
+        "reset": "Standardwert verwenden",
+        "error": "Die Einstellung konnte nicht gespeichert werden."
       },
       "java": {
         "arguments": {

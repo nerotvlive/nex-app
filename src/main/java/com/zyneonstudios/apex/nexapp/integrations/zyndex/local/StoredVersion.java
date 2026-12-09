@@ -20,7 +20,7 @@ class StoredVersion implements ZyndexResourceVersion {
     protected final ObjectNode data;
 
     /** @param data the stored version metadata */
-    private StoredVersion(ObjectNode data) {
+    StoredVersion(ObjectNode data) {
         this.data = data;
     }
 
@@ -100,10 +100,10 @@ class StoredVersion implements ZyndexResourceVersion {
     }
 
     /** A stored file version. */
-    private static class StoredFile extends StoredVersion implements ZyndexFile {
+    static class StoredFile extends StoredVersion implements ZyndexFile {
 
         /** @param data the stored version metadata */
-        private StoredFile(ObjectNode data) {
+        StoredFile(ObjectNode data) {
             super(data);
         }
 
@@ -196,10 +196,10 @@ class StoredVersion implements ZyndexResourceVersion {
     }
 
     /** File metadata shared by mods, modpacks and worlds. */
-    private abstract static class StoredModdedFile extends StoredFile implements ZyndexModdedFile {
+    abstract static class StoredModdedFile extends StoredFile implements ZyndexModdedFile {
 
         /** @param data the stored version metadata */
-        private StoredModdedFile(ObjectNode data) {
+        StoredModdedFile(ObjectNode data) {
             super(data);
         }
 
@@ -238,10 +238,10 @@ class StoredVersion implements ZyndexResourceVersion {
     }
 
     /** A stored modpack version. */
-    private static final class StoredModpack extends StoredModdedFile implements ZyndexModpack {
+    static class StoredModpack extends StoredModdedFile implements ZyndexModpack {
 
         /** @param data the stored version metadata */
-        private StoredModpack(ObjectNode data) {
+        StoredModpack(ObjectNode data) {
             super(data);
         }
 

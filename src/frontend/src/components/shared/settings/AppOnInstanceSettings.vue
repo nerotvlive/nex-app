@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import Card from "../desktopelements/Card.vue";
 import {useI18n} from "vue-i18n";
+import {useInstanceSettings, type InstanceField} from "../../../assets/zyneon/scripts/instances";
+import SettingResetButton from "./SettingResetButton.vue";
 
 const props = withDefaults(
     defineProps<{
@@ -11,7 +13,13 @@ const props = withDefaults(
     }
 )
 
-const { t } = useI18n();
+const {t} = useI18n();
+const settings = useInstanceSettings(() => props.instance);
+
+function toggle(field: InstanceField, event: Event) {
+  const checked = (event.target as HTMLInputElement).checked;
+  void settings.save(field, checked);
+}
 </script>
 
 <template>
@@ -28,8 +36,12 @@ const { t } = useI18n();
             <span class="text-base">{{ t('pages.settings.instance.startStopBehavior.minimize.title') }}</span><br>
             <span class="opacity-50">{{ t('pages.settings.instance.startStopBehavior.minimize.description') }}</span>
           </p>
-          <div class="flex items-center justify-center">
-            <input type="checkbox" class="zyn-switch">
+          <div class="flex items-center justify-center gap-2">
+            <SettingResetButton :visible="settings.overridden('minimizeOnStart')" @reset="settings.reset('minimizeOnStart')"/>
+            <input type="checkbox" class="zyn-switch"
+                   :checked="settings.value('minimizeOnStart') ?? false"
+                   :disabled="!settings.data.value"
+                   @change="toggle('minimizeOnStart', $event)">
           </div>
         </div>
         <div class="flex flex-col lg:justify-between lg:flex-row py-2">
@@ -37,15 +49,18 @@ const { t } = useI18n();
             <span class="text-base">{{ t('pages.settings.instance.startStopBehavior.restore.title') }}</span><br>
             <span class="opacity-50">{{ t('pages.settings.instance.startStopBehavior.restore.description') }}</span>
           </p>
-          <div class="flex items-center justify-center">
-            <input type="checkbox" class="zyn-switch">
+          <div class="flex items-center justify-center gap-2">
+            <SettingResetButton :visible="settings.overridden('restoreOnExit')" @reset="settings.reset('restoreOnExit')"/>
+            <input type="checkbox" class="zyn-switch"
+                   :checked="settings.value('restoreOnExit') ?? false"
+                   :disabled="!settings.data.value"
+                   @change="toggle('restoreOnExit', $event)">
           </div>
         </div>
       </div>
+      <p v-if="settings.failed.value" class="px-2 text-sm zyn-text-danger-alt" role="alert">
+        {{ t('pages.settings.instance.error') }}
+      </p>
     </div>
   </Card>
 </template>
-
-<style scoped>
-
-</style>
