@@ -19,7 +19,8 @@
   },
   "titlebar": {
     "downloads": "Open downloads ({total} total)",
-    "back": "Back"
+    "back": "Back",
+    "forward": "Forward"
   },
   "buttons": {
     "website": "Website",

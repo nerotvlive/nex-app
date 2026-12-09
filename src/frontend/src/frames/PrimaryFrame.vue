@@ -8,7 +8,7 @@
   import {clearFreshNotifications, getApiStatus, getNotifications, markNotificationsSeen, unseenNotificationCategory} from "../assets/zyneon/scripts";
   import {useI18n} from "vue-i18n";
   import {downloadProgress, useDownloads} from "../assets/zyneon/scripts/downloads";
-  import { useRoute } from 'vue-router';
+  import { useRoute, useRouter } from 'vue-router';
   import titleImage from "../assets/zyneon/img/nex-app-title.png";
   import titleImageInvert from "../assets/zyneon/img/nex-app-title-invert.png";
   import NotificationPanel from "../components/shared/desktopelements/NotificationPanel.vue";
@@ -16,6 +16,17 @@
 
   const notifications = ref(false);
   const route = useRoute();
+  const router = useRouter();
+  const canGoBack = ref(false);
+  const canGoForward = ref(false);
+
+  const updateHistoryButtons = () => {
+    const state = window.history.state;
+    canGoBack.value = state?.back != null;
+    canGoForward.value = state?.forward != null;
+  };
+
+  watch(() => route.fullPath, updateHistoryButtons, {immediate: true, flush: "post"});
   const { t, n } = useI18n();
   const isApp = getApiStatus().version.build !== "web-static";
   const {state: downloads, unavailable} = useDownloads(isApp);
@@ -120,6 +131,10 @@
       <template #start>
         <div class="w-full h-full gap-2 flex justify-start items-center">
           <img alt="" class="z-n1 h-4 ml-3" :src="ZyneonSettings.appearance.light ? titleImageInvert : titleImage">
+          <div class="flex gap-1">
+            <button v-if="canGoBack" type="button" class="bi bi-chevron-left opacity-50 hover:opacity-100 px-1 cursor-pointer transition" :title="t('titlebar.back')" :aria-label="t('titlebar.back')" @mousedown.stop @click="router.back()"></button>
+            <button v-if="canGoForward" type="button" class="bi bi-chevron-right opacity-50 hover:opacity-100 px-1 cursor-pointer transition" :title="t('titlebar.forward')" :aria-label="t('titlebar.forward')" @mousedown.stop @click="router.forward()"></button>
+          </div>
         </div>
       </template>
       <template #title>
