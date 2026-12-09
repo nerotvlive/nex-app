@@ -48,7 +48,7 @@ onMounted(() => {
 
     </div>
   </div>
-  <ModalDialog :draggable="false" @close="showAccountCard = !loggedIn" v-if="showAccountCard" close-on-backdrop :title="t('pages.library.menu.accounts')">
+  <ModalDialog :draggable="false" @close="showAccountCard = false" v-if="showAccountCard" close-on-backdrop :title="t('pages.library.menu.accounts')">
     <AccountManagerCard compact/>
   </ModalDialog>
 </template>

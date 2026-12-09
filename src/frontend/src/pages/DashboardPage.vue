@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import {getApiStatus, useAuthenticationStatus, ZyneonSettings} from "../assets/zyneon/scripts";
-import {computed, onMounted, ref} from "vue";
+import {getApiStatus, ZyneonSettings} from "../assets/zyneon/scripts";
+import {onMounted, ref} from "vue";
 import Card from "../components/shared/desktopelements/Card.vue";
 import titleImage from "../assets/zyneon/img/nex-app-title.png";
 import titleImageInvert from "../assets/zyneon/img/nex-app-title-invert.png";
@@ -10,8 +10,8 @@ import ModalDialog from "../components/shared/desktopelements/ModalDialog.vue";
 
 const { t } = useI18n();
 
-const authStatus = useAuthenticationStatus();
-const loggedIn = computed(() => authStatus.value.authenticated);
+//const authStatus = useAuthenticationStatus();
+//const loggedIn = computed(() => authStatus.value.authenticated);
 //const username = computed(() => authStatus.value.active?.username ?? "");
 //const uuid = computed(() => authStatus.value.active?.uuid ?? "");
 const showAccountCard = ref(false);
@@ -48,7 +48,7 @@ onMounted(() => {
       </div>
     </div>
 
-  <ModalDialog :draggable="false" @close="showAccountCard = !loggedIn" v-if="showAccountCard" close-on-backdrop :title="t('pages.library.menu.accounts')">
+  <ModalDialog :draggable="false" @close="showAccountCard = false" v-if="showAccountCard" close-on-backdrop :title="t('pages.library.menu.accounts')">
     <AccountManagerCard compact/>
   </ModalDialog>
 </template>
