@@ -5,7 +5,7 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <div class="side-menu" data-tauri-drag-region>
+  <div class="side-menu">
 
     <div class="top">
       <slot name="top">
