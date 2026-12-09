@@ -576,11 +576,16 @@
           },
           "classicMenu": {
             "title": "Classic menu",
-            "description": "Uses the darker classic look for the menu and the window background."
+            "description": "Uses the darker classic look for the menu and the window background.",
+            "autoColor": "Automatic: black in dark mode, white in light mode"
           },
           "nativeFrame": {
             "title": "Native window frame",
             "description": "Uses the title bar of your operating system instead of the one of NEX App. The windows open again when you change this."
+          },
+          "nativeFrameTitlebar": {
+            "title": "Show NEX App title bar",
+            "description": "Keeps the title bar of NEX App below the native window frame, without its window buttons."
           }
         }
       },

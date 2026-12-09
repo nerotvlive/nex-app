@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import '../../assets/zyneon/css/components/desktop-side-menu.css';
 import {useI18n} from "vue-i18n";
+import {WindowControls} from "../../assets/zyneon/scripts";
 const { t } = useI18n();
 </script>
 
 <template>
-  <div class="side-menu" data-tauri-drag-region>
+  <div class="side-menu" @mousedown="WindowControls.startDrag()">
 
     <div class="top">
       <slot name="top">

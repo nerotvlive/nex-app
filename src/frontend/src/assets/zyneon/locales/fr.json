@@ -576,11 +576,16 @@
           },
           "classicMenu": {
             "title": "Menu classique",
-            "description": "Utilise l'apparence classique plus sombre pour le menu et le fond de la fenêtre."
+            "description": "Utilise l'apparence classique plus sombre pour le menu et le fond de la fenêtre.",
+            "autoColor": "Automatique : noir en mode sombre, blanc en mode clair"
           },
           "nativeFrame": {
             "title": "Cadre de fenêtre natif",
             "description": "Utilise la barre de titre de ton système au lieu de celle de NEX App. Les fenêtres se rouvrent lors du changement."
+          },
+          "nativeFrameTitlebar": {
+            "title": "Afficher la barre de titre de NEX App",
+            "description": "Conserve la barre de titre de NEX App sous le cadre de fenêtre natif, sans ses boutons de fenêtre."
           }
         }
       },

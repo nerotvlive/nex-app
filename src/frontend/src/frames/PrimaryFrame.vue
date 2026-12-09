@@ -49,7 +49,7 @@
   });
 
   const withTitlebar = computed(() => {
-    return ((withNavigation.value && ZyneonSettings.isBorderless) || forceTitlebar) && !hideTitlebar;
+    return ((withNavigation.value && ZyneonSettings.showTitlebar) || forceTitlebar) && !hideTitlebar;
   });
 
   const unseenColors = {
@@ -311,7 +311,6 @@
           border-left: 1px solid var(--zyn-ov-brighter-200);
           position: relative;
           overflow: hidden;
-          box-shadow: 0 0 1rem var(--zyn-ov-darker-700);
 
           .zyneon-desktop-content-pages {
             position: absolute;
@@ -347,6 +346,7 @@
         .zyneon-desktop-content.rounded-border {
           border-top-left-radius: var(--zyn-br-lg);
           border-top: 1px solid var(--zyn-ov-brighter-200);
+          box-shadow: 0 0 1rem var(--zyn-ov-darker-700);
           height: 100%;
         }
       }

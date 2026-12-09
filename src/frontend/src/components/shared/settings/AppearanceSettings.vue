@@ -34,6 +34,7 @@ const isCustom = (value: string, presets: string[]) => !presets.some(preset => s
 const inputValue = (event: Event) => (event.target as HTMLInputElement).value;
 const inputChecked = (event: Event) => (event.target as HTMLInputElement).checked;
 
+const classicMenuColor = () => appearance.classicMenuColor === "auto" ? (appearance.light ? "#ffffff" : "#000000") : appearance.classicMenuColor;
 const glowColor = () => appearance.glow === "accent" ? appearance.accent : appearance.glow;
 
 const BACKGROUNDS = computed(() => appearance.light ? LIGHT_BACKGROUNDS : DARK_BACKGROUNDS);
@@ -313,7 +314,7 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
         <div class="flex gap-4 items-center">
           <i class="bi bi-window flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
           <span class="font-bold grow">{{ t('pages.settings.appearance.display.title') }}</span>
-          <button class="zyn-btn compact transparent" @click="ZyneonSettings.resetAppearance('rounding', 'classicMenu')">
+          <button class="zyn-btn compact transparent" @click="ZyneonSettings.resetAppearance('rounding', 'nativeWindowBackdrop', 'classicMenu', 'classicMenuColor')">
             <i class="bi bi-arrow-counterclockwise"></i>
             <span>{{ t('pages.settings.appearance.reset') }}</span>
           </button>
@@ -346,7 +347,14 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
               <span class="text-base">{{ t("pages.settings.appearance.display.classicMenu.title") }}</span><br>
               <span class="opacity-50">{{ t("pages.settings.appearance.display.classicMenu.description") }}</span>
             </p>
-            <div class="flex items-center justify-center">
+            <div class="flex items-center justify-center gap-2">
+              <template v-if="appearance.classicMenu">
+                <button class="swatch" :class="{active: appearance.classicMenuColor === 'auto'}" style="background: linear-gradient(135deg, #000000 50%, #ffffff 50%)" :title="t('pages.settings.appearance.display.classicMenu.autoColor')" @click="appearance.classicMenuColor = 'auto'"></button>
+                <label class="swatch custom" :class="{active: appearance.classicMenuColor !== 'auto'}" :style="appearance.classicMenuColor !== 'auto' ? {background: appearance.classicMenuColor} : {}" :title="t('pages.settings.appearance.colors.custom')">
+                  <i class="bi bi-eyedropper"></i>
+                  <input type="color" :value="classicMenuColor()" @input="appearance.classicMenuColor = inputValue($event)">
+                </label>
+              </template>
               <input type="checkbox" class="zyn-switch" v-model="appearance.classicMenu">
             </div>
           </div>
@@ -418,6 +426,15 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
             </p>
             <div class="flex items-center justify-center">
               <input type="checkbox" class="zyn-switch" :checked="nativeFrame" @change="ZyneonSettings.setNativeFrame(inputChecked($event))">
+            </div>
+          </div>
+          <div v-if="canChangeFrame && nativeFrame" class="flex flex-col lg:justify-between border-t lg:flex-row py-2">
+            <p>
+              <span class="text-base">{{ t("pages.settings.appearance.display.nativeFrameTitlebar.title") }}</span><br>
+              <span class="opacity-50">{{ t("pages.settings.appearance.display.nativeFrameTitlebar.description") }}</span>
+            </p>
+            <div class="flex items-center justify-center">
+              <input type="checkbox" class="zyn-switch" :checked="ZyneonSettings.isNativeFrameTitlebar" @change="ZyneonSettings.setNativeFrameTitlebar(inputChecked($event))">
             </div>
           </div>
         </div>

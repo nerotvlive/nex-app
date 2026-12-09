@@ -3,19 +3,6 @@ Personal display preferences of the user that themes can't change, set in the ap
 of the layers and use !important, so they also win over scoped page styles.
 */
 
-/* No transparency: no blur, solid surfaces and a solid backdrop behind dialogs */
-:root.zyn-no-transparency {
-    --zyn-backdrop-blur: 0px;
-    --zyn-glass-blur: 0px;
-    --zyn-surface: var(--zyn-surface-solid);
-    --zyn-backdrop: #000000cc;
-
-    *, *::before, *::after {
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
-    }
-}
-
 /* No shadows: box and text shadows are removed everywhere, for slower computers */
 :root.zyn-no-shadows {
     *, *::before, *::after {
@@ -27,7 +14,27 @@ of the layers and use !important, so they also win over scoped page styles.
 
 :root.zyn-window-backdrop {
     --zyn-background: radial-gradient(circle at bottom right, color-mix(in srgb, var(--zyn-background-glow) var(--zyn-background-glow-strength), transparent) 0%, transparent 90%);
-    --zyn-background-body: #00000000 !important;
+    --zyn-background-body: transparent !important;
+}
+
+:root.zyn-window-backdrop .zyneon-desktop-content, body.classic-menu.windows .zyneon-desktop-content {
+    border-top-left-radius: var(--zyn-br-lg);
+    border-top: 1px solid var(--zyn-ov-brighter-200);
+}
+
+/* No transparency: no blur, solid surfaces and a solid backdrop behind dialogs */
+:root.zyn-no-transparency {
+    --zyn-backdrop-blur: 0px;
+    --zyn-glass-blur: 0px;
+    --zyn-surface: var(--zyn-surface-solid);
+    --zyn-backdrop: #000000cc;
+    --zyn-background-body: transparent !important;
+    --zyn-background: transparent !important;
+
+    *, *::before, *::after {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
 }
 
 

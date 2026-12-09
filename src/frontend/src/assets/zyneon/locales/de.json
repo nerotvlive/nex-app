@@ -576,11 +576,16 @@
           },
           "classicMenu": {
             "title": "Klassisches Menü",
-            "description": "Nutzt den dunkleren, klassischen Look für das Menü und den Fensterhintergrund."
+            "description": "Nutzt den dunkleren, klassischen Look für das Menü und den Fensterhintergrund.",
+            "autoColor": "Automatisch: Schwarz im Dunkelmodus, Weiß im Hellmodus"
           },
           "nativeFrame": {
             "title": "Nativer Fensterrahmen",
             "description": "Nutzt die Titelleiste deines Betriebssystems statt der von NEX App. Die Fenster öffnen sich dabei neu."
+          },
+          "nativeFrameTitlebar": {
+            "title": "NEX App-Titelleiste anzeigen",
+            "description": "Behält die Titelleiste von NEX App unter dem nativen Fensterrahmen, ohne deren Fenster-Buttons."
           }
         }
       },

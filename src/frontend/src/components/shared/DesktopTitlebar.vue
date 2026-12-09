@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import '../../assets/zyneon/css/components/desktop-titlebar.css';
   import DesktopTitlebarButtons from "./DesktopTitlebarButtons.vue";
-  import {WindowControls, ZyneonSettings} from "../../assets/zyneon/scripts";
+  import {ZyneonSettings} from "../../assets/zyneon/scripts";
 
   withDefaults(
       defineProps<{
@@ -18,7 +18,7 @@
 </script>
 
 <template>
-  <div class="titlebar min-h-10 max-h-10 w-full flex" @mousedown="WindowControls.startDrag()" data-tauri-drag-region>
+  <div class="titlebar min-h-10 max-h-10 w-full flex" data-tauri-drag-region>
     <div class="content min-h-10 max-h-10 w-full">
       <div class="start">
         <slot name="start"></slot>

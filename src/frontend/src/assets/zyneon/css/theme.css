@@ -45,6 +45,10 @@ timings from here.
 
   --zyn-background-brightest: var(--zyn-ov-brighter-200);
 
+  --zyn-background-glow: var(--zyn-accent);
+
+  --zyn-background-glow-strength: 0.2;
+
   --zyn-bg-accent: var(--zyn-accent);
 
   --zyn-bg-accent-alt: var(--zyn-accent-alt);

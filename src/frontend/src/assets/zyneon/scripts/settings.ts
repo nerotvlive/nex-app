@@ -7,6 +7,7 @@ declare global {
         themeWrite?: (id: string, name: string, values: ThemeValues) => Promise<unknown>;
         themeDelete?: (id: string) => Promise<unknown>;
         nexThemesChanged?: () => void;
+        setNativeTitlebar?: (caption: string, text: string) => void;
     }
 }
 
@@ -28,6 +29,8 @@ export interface Appearance {
     rounding: number;
     /** Uses the darker classic look for the menu and the window background. */
     classicMenu: boolean;
+    /** The color of the menu and the window background with the classic menu as hex color, or `auto` for black in dark and white in light mode. */
+    classicMenuColor: string;
     /** Optimises overlays, inputs and buttons for a light background, see `:root.zyn-light` in theme.css. */
     light: boolean;
     /** `false` turns off all transparency and blur, a personal preference that themes don't change. */
@@ -56,6 +59,7 @@ export const DEFAULT_APPEARANCE: Readonly<Appearance> = Object.freeze({
     scale: 1,
     rounding: 1,
     classicMenu: false,
+    classicMenuColor: "auto",
     light: false,
     transparency: true,
     shadows: true,
@@ -84,7 +88,7 @@ export interface Theme {
 
 /** The fields a theme sets, in a fixed order. */
 export const THEME_FIELDS: readonly (keyof ThemeValues)[] = Object.freeze(
-    ["accent", "background", "foreground", "glow", "glowStrength", "rounding", "classicMenu", "light", "nativeWindowBackdrop"]);
+    ["accent", "background", "foreground", "glow", "glowStrength", "rounding", "classicMenu", "light", "nativeWindowBackdrop", "classicMenuColor"]);
 
 function theme(id: string, values: Partial<ThemeValues>): Theme {
     const {scale: _scale, transparency: _transparency, shadows: _shadows, animations: _animations, ...defaults} = DEFAULT_APPEARANCE;
@@ -123,12 +127,11 @@ export const FEATURED_THEMES: readonly string[] = Object.freeze(["neoAmethyst", 
 export const RECENT_THEME_COUNT = 6;
 
 /**
- * The themes shown above the others. `slots` keeps their order on screen, so picking a shown theme doesn't move the
- * grid. `order` lists the same ids from the last used to the longest unused, which decides the slot a new theme takes.
+ * The themes shown above the others, from left to right. A newly picked theme is added on the left and pushes the
+ * rightmost one out, picking a shown theme doesn't move anything.
  */
 interface RecentThemes {
     slots: string[];
-    order: string[];
 }
 
 /** The allowed range of {@link Appearance.scale}. */
@@ -147,6 +150,7 @@ const STORAGE_KEYS: Record<keyof Appearance, string> = {
     scale: "nexapp.neo.settings.view.scale",
     rounding: THEME_KEY + "roundingMultiplier",
     classicMenu: THEME_KEY + "classicMenu",
+    classicMenuColor: THEME_KEY + "classicMenuColor",
     light: THEME_KEY + "light",
     transparency: "nexapp.neo.settings.view.transparency",
     shadows: "nexapp.neo.settings.view.shadows",
@@ -162,6 +166,7 @@ const SELECTED_THEME_KEY = "nexapp.neo.settings.theme.selected";
 const RECENT_THEMES_KEY = "nexapp.neo.settings.theme.recent";
 const NATIVE_FRAME_KEY = "nexapp.neo.settings.view.nativeFrame";
 const NATIVE_FRAME_APPLIED_KEY = "nexapp.neo.settings.view.nativeFrameApplied";
+const NATIVE_FRAME_TITLEBAR_KEY = "nexapp.neo.settings.view.nativeFrameTitlebar";
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 
 function clamp(value: number, range: {min: number, max: number}): number {
@@ -202,6 +207,7 @@ function loadAppearance(): Appearance {
         scale: readNumber(STORAGE_KEYS.scale, DEFAULT_APPEARANCE.scale, SCALE_RANGE),
         rounding: readNumber(STORAGE_KEYS.rounding, DEFAULT_APPEARANCE.rounding, ROUNDING_RANGE),
         classicMenu: localStorage.getItem(STORAGE_KEYS.classicMenu) === "true",
+        classicMenuColor: readColor(STORAGE_KEYS.classicMenuColor, DEFAULT_APPEARANCE.classicMenuColor),
         light: localStorage.getItem(STORAGE_KEYS.light) === "true",
         transparency: localStorage.getItem(STORAGE_KEYS.transparency) !== "false",
         shadows: localStorage.getItem(STORAGE_KEYS.shadows) !== "false",
@@ -217,14 +223,13 @@ function loadRecentThemes(): RecentThemes {
     try {
         const stored = JSON.parse(localStorage.getItem(RECENT_THEMES_KEY) ?? "null");
         const slots = ids(stored?.slots);
-        const order = ids(stored?.order);
-        if (slots && order) {
-            return {slots, order};
+        if (slots) {
+            return {slots};
         }
     } catch {
         // invalid stored value, the featured themes are used instead
     }
-    return {slots: [...FEATURED_THEMES], order: [...FEATURED_THEMES]};
+    return {slots: [...FEATURED_THEMES]};
 }
 
 function loadCustomThemes(): Theme[] {
@@ -253,9 +258,24 @@ function themeValues(values: Partial<ThemeValues>): ThemeValues {
         glowStrength: number(values.glowStrength, DEFAULT_APPEARANCE.glowStrength, {min: 0, max: 1}),
         rounding: number(values.rounding, DEFAULT_APPEARANCE.rounding, ROUNDING_RANGE),
         classicMenu: values.classicMenu === true,
+        classicMenuColor: color(values.classicMenuColor, DEFAULT_APPEARANCE.classicMenuColor),
         nativeWindowBackdrop: values.nativeWindowBackdrop === true,
         light: values.light === true
     };
+}
+
+/** The classes the body gets for the operating system, see {@link detectPlatform}. */
+const PLATFORM_CLASSES: readonly string[] = Object.freeze(["windows", "macos", "linux"]);
+
+/**
+ * @returns `windows`, `macos` or `linux` from the user agent of the window, `null` if it is none of them
+ */
+function detectPlatform(): string | null {
+    const agent = navigator.userAgent.toLowerCase();
+    if (agent.includes("windows")) return "windows";
+    if (agent.includes("mac") || agent.includes("darwin")) return "macos";
+    if (agent.includes("linux") || agent.includes("x11")) return "linux";
+    return null;
 }
 
 function sameValue(a: unknown, b: unknown): boolean {
@@ -283,6 +303,8 @@ export class settings {
     public readonly customThemes: Theme[];
 
     private readonly selectedTheme = ref(localStorage.getItem(SELECTED_THEME_KEY));
+    private appliedTitlebar: string | null = null;
+    private readonly nativeFrameTitlebar = ref(localStorage.getItem(NATIVE_FRAME_TITLEBAR_KEY) !== "false");
     private readonly recent: RecentThemes = reactive(loadRecentThemes());
 
     private menuExpanded = false;
@@ -346,6 +368,16 @@ export class settings {
         return this.borderless;
     }
 
+    /** `true` if the own title bar is shown below the native window frame, see {@link setNativeFrameTitlebar}. */
+    public get isNativeFrameTitlebar(): boolean {
+        return this.nativeFrameTitlebar.value;
+    }
+
+    /** `true` if the own title bar is shown, with the own window frame or by choice with the native one. */
+    public get showTitlebar(): boolean {
+        return this.borderless || this.nativeFrameTitlebar.value;
+    }
+
     /** `true` if the window frame can be switched, only in windows of the app. */
     public get canChangeFrame(): boolean {
         return this.nativeWindow && typeof window.toggleNativeWindow === "function";
@@ -376,9 +408,9 @@ export class settings {
     }
 
     /**
-     * The themes shown above the others: the {@link FEATURED_THEMES} at first, then always the last used themes. A
-     * theme that is picked and not shown yet takes the place of the shown theme that was unused the longest. Places of
-     * deleted themes are filled with featured and then other themes.
+     * The themes shown above the others, left to right: the {@link FEATURED_THEMES} at first, then always the last
+     * used themes. A theme that is picked and not shown yet is added on the left, the rightmost theme drops out.
+     * Places of deleted themes are filled with featured and then other themes.
      */
     public get recentThemes(): Theme[] {
         const themes = this.themes;
@@ -559,6 +591,17 @@ export class settings {
     }
 
     /**
+     * Shows or hides the own title bar below the native window frame. Its window controls stay hidden. It has no
+     * effect while the own window frame is used.
+     *
+     * @param visible `true` to show the own title bar
+     */
+    public setNativeFrameTitlebar(visible: boolean) {
+        this.nativeFrameTitlebar.value = visible;
+        localStorage.setItem(NATIVE_FRAME_TITLEBAR_KEY, String(visible));
+    }
+
+    /**
      * Moves a frame choice that older versions kept in the local storage to the backend once, which stores it from now
      * on. Switches the frame if the old choice differs from the current one.
      */
@@ -615,24 +658,14 @@ export class settings {
         this.rememberTheme(id);
     }
 
-    /** Moves a theme to the front of the last used themes, see {@link recentThemes}. */
+    /** Adds a theme on the left of the last used themes unless it is shown already, see {@link recentThemes}. */
     private rememberTheme(id: string) {
-        const slots = this.recentThemes.map(theme => theme.id);
-        if (!slots.includes(id)) {
-            const age = (slot: string) => {
-                const index = this.recent.order.indexOf(slot);
-                return index < 0 ? Number.MAX_SAFE_INTEGER : index;
-            };
-            const oldest = slots.reduce((a, b) => age(b) > age(a) ? b : a, slots[0]);
-            if (slots.length < RECENT_THEME_COUNT || oldest === undefined) {
-                slots.push(id);
-            } else {
-                slots[slots.indexOf(oldest)] = id;
-            }
+        const slots: string[] = this.recentThemes.map(theme => theme.id);
+        if (slots.includes(id)) {
+            return;
         }
-        this.recent.slots = slots;
-        this.recent.order = [id, ...this.recent.order.filter(entry => entry !== id && slots.includes(entry))];
-        localStorage.setItem(RECENT_THEMES_KEY, JSON.stringify({slots: this.recent.slots, order: this.recent.order}));
+        this.recent.slots = [id, ...slots].slice(0, RECENT_THEME_COUNT);
+        localStorage.setItem(RECENT_THEMES_KEY, JSON.stringify({slots: this.recent.slots}));
     }
 
     private async writeThemeFile(theme: Theme) {
@@ -679,13 +712,45 @@ export class settings {
             `radial-gradient(circle at bottom right, color-mix(in srgb, ${glow} ${strength}%, transparent) 0%, var(--zyn-background-color) 90%)`);
         root.setProperty("--zyn-br", `${clamp(appearance.rounding, ROUNDING_RANGE)}rem`);
         root.fontSize = `${clamp(appearance.scale, SCALE_RANGE) * 100}%`;
+        if (appearance.classicMenu && appearance.classicMenuColor !== "auto") {
+            root.setProperty("--zyn-background-alt", appearance.classicMenuColor);
+        } else {
+            root.removeProperty("--zyn-background-alt");
+        }
         document.body?.classList.toggle("classic-menu", appearance.classicMenu);
+        const platform = detectPlatform();
+        PLATFORM_CLASSES.forEach(name => document.body?.classList.toggle(name, name === platform));
         document.documentElement.classList.toggle("zyn-light", appearance.light);
         document.documentElement.classList.toggle("zyn-no-transparency", !appearance.transparency);
         document.documentElement.classList.toggle("zyn-no-shadows", !appearance.shadows);
         document.documentElement.classList.toggle("zyn-window-backdrop", nativeBackdrop)
         document.documentElement.classList.toggle("zyn-animations-none", appearance.animations === "none");
         document.documentElement.classList.toggle("zyn-animations-reduced", appearance.animations === "reduced");
+        this.applyNativeTitlebar();
+    }
+
+    /**
+     * Colors the title bar of the native window frame like the classic menu: the classic menu color as caption and the
+     * foreground color as text. Without the classic menu the title bar gets its system colors back. The window ignores
+     * this where the system can't color the title bar or where the own window frame is used.
+     */
+    private applyNativeTitlebar() {
+        if (typeof window.setNativeTitlebar !== "function") {
+            return;
+        }
+        const appearance = this.appearance;
+        let caption = "";
+        let text = "";
+        if (appearance.classicMenu) {
+            const automatic = appearance.light ? "#ffffff" : "#000000";
+            caption = appearance.classicMenuColor === "auto" ? automatic : appearance.classicMenuColor;
+            text = appearance.foreground;
+        }
+        const applied = caption + text;
+        if (applied !== this.appliedTitlebar) {
+            this.appliedTitlebar = applied;
+            window.setNativeTitlebar(caption, text);
+        }
     }
 }
 

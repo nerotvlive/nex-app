@@ -2,7 +2,7 @@
 import '../../assets/zyneon/css/skineditor.css';
 import {computed, onBeforeUnmount, onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
-import {WindowControls, ZyneonSettings} from "../../assets/zyneon/scripts";
+import {ZyneonSettings} from "../../assets/zyneon/scripts";
 import {colorAt, createSkinEditor, type ViewMode} from "../../assets/zyneon/scripts/skineditor";
 import {loadDraft} from "../../assets/zyneon/scripts/skineditor/draft.ts";
 import {PART_IDS} from "../../assets/zyneon/scripts/skineditor";
@@ -276,7 +276,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="skin-editor flex flex-col w-full h-full overflow-hidden" :class="{'panels-hidden': editor.panelsHidden}" @dragover="onDragOver" @dragleave="onDragLeave" @drop="onDrop">
-    <SkinEditorTopbar @mousedown="WindowControls.startDrag()" :editor="editor" :back="back" @back="emit('back')" @new="onNew" @open="onOpen" @help="showHelp = true"/>
+    <SkinEditorTopbar data-tauri-drag-region :editor="editor" :back="back" @back="emit('back')" @new="onNew" @open="onOpen" @help="showHelp = true"/>
 
     <div v-if="draftInfo" class="skin-editor-banner flex items-center gap-3 px-3 py-1.5 text-sm">
       <i class="icon-info"></i>
