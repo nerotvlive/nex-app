@@ -567,6 +567,10 @@
             "title": "Arrondi des coins",
             "description": "L'arrondi des coins des cartes, des boutons et des fenêtres."
           },
+          "backdrop": {
+            "title": "Arrière-plan de fenêtre natif (bêta)",
+            "description": "Affiche l'arrière-plan de fenêtre natif de votre système d'exploitation. Peut affecter les performances et les effets de lueur."
+          },
           "classicMenu": {
             "title": "Menu classique",
             "description": "Utilise l'apparence classique plus sombre pour le menu et le fond de la fenêtre."

@@ -567,6 +567,10 @@
             "title": "Corner rounding",
             "description": "How round the corners of cards, buttons and windows are."
           },
+          "backdrop": {
+            "title": "Native Window Backdrop (Beta)",
+            "description": "Displays your operating system's native window backdrop. May impact performance and glow behavior."
+          },
           "classicMenu": {
             "title": "Classic menu",
             "description": "Uses the darker classic look for the menu and the window background."

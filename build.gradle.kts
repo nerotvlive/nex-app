@@ -103,7 +103,7 @@ repositories {
 
 dependencies {
     implementation("tools.jackson.core:jackson-databind:3.3.0")
-    implementation("com.zyneonstudios.apex:jauri-webview:0.39")
+    implementation("com.zyneonstudios.apex:jauri-webview:0.41")
 
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")

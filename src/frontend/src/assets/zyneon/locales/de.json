@@ -567,6 +567,10 @@
             "title": "Eckenrundung",
             "description": "Wie rund die Ecken von Karten, Buttons und Fenstern sind."
           },
+          "backdrop": {
+            "title": "Nativer Fensterhintergrund (Beta)",
+            "description": "Lässt den nativen Fensterhintergrund deines Betriebssystems anzeigen. Kann Performance und das Leuchtverhalten beeinträchtigen."
+          },
           "classicMenu": {
             "title": "Klassisches Menü",
             "description": "Nutzt den dunkleren, klassischen Look für das Menü und den Fensterhintergrund."

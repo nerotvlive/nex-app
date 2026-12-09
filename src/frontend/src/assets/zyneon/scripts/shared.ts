@@ -131,3 +131,7 @@ export const updateDialog = (): boolean => {
 export const showUpdateDialog = (value: boolean): void => {
     updateDialog_.value = value;
 }
+
+export const isApp:boolean = (navigator as any).userAgent.includes("Zyneon/NEXApp");
+
+export const isWindows:boolean = (navigator as any).userAgent.includes("WINDOWS");

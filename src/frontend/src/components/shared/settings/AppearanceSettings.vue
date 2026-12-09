@@ -3,7 +3,15 @@ import {computed, nextTick, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import Card from "../desktopelements/Card.vue";
 import Collapsable from "../desktopelements/Collapsable.vue";
-import {ANIMATION_LEVELS, FEATURED_THEMES, ROUNDING_RANGE, SCALE_RANGE, ZyneonSettings, type Theme} from "../../../assets/zyneon/scripts";
+import {
+  ANIMATION_LEVELS,
+  FEATURED_THEMES,
+  ROUNDING_RANGE,
+  SCALE_RANGE,
+  ZyneonSettings,
+  type Theme,
+  isWindows, isApp
+} from "../../../assets/zyneon/scripts";
 import {openTextFile, saveTextFile, type TextFileOptions} from "../../../assets/zyneon/scripts/files.ts";
 import LanguageSwitcher from "../desktopelements/LanguageSwitcher.vue";
 
@@ -310,6 +318,15 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
               <label class="value">
                 <input type="number" :min="ROUNDING_RANGE.min * 100" :max="ROUNDING_RANGE.max * 100" step="1" :value="Math.round(appearance.rounding * 100)" @change="commitTyped($event, ROUNDING_RANGE.min * 100, ROUNDING_RANGE.max * 100, value => appearance.rounding = value, appearance.rounding)" @keydown.enter="($event.target as HTMLInputElement).blur()">%
               </label>
+            </div>
+          </div>
+          <div class="flex flex-col lg:justify-between lg:flex-row border-b py-2" v-if="isWindows && isApp">
+            <p>
+              <span class="text-base">{{ t("pages.settings.appearance.display.backdrop.title") }}</span><br>
+              <span class="opacity-50">{{ t("pages.settings.appearance.display.backdrop.description") }}</span>
+            </p>
+            <div class="flex items-center justify-center">
+              <input type="checkbox" class="zyn-switch" v-model="appearance.nativeWindowBackdrop">
             </div>
           </div>
           <div class="flex flex-col lg:justify-between lg:flex-row py-2">
