@@ -5,7 +5,7 @@
 <title>LocalInstance (NEX App 4.0.17 API)</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<meta name="description" content="declaration: package: com.zyneonstudios.apex.nexapp.integrations.zyndex.instance, class: LocalInstance">
+<meta name="description" content="declaration: package: com.zyneonstudios.apex.nexapp.integrations.zyndex.instance, interface: LocalInstance">
 <meta name="generator" content="javadoc/ClassWriter">
 <link rel="stylesheet" type="text/css" href="../../../../../../../resource-files/jquery-ui.min.css">
 <link rel="stylesheet" type="text/css" href="../../../../../../../resource-files/stylesheet.css">
@@ -54,11 +54,19 @@ loadScripts(document, 'script');</script>
 <div class="toc-header">Contents&nbsp;<input type="text" class="filter-input" disabled placeholder="Filter contents (type .)" aria-label="Filter table of contents" autocomplete="off" spellcheck="false"><input type="reset" class="reset-filter" disabled tabindex="-1" value="Reset"></div>
 <ol class="toc-list" tabindex="-1">
 <li><a href="#" tabindex="0">Description</a></li>
-<li><a href="#constructor-summary" tabindex="0">Constructor Summary</a></li>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
-<li><a href="#constructor-detail" tabindex="0">Constructor Details</a>
+<li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
-<li><a href="#%3Cinit%3E()" tabindex="0">LocalInstance()</a></li>
+<li><a href="#name()" tabindex="0">name()</a></li>
+<li><a href="#minecraftVersion()" tabindex="0">minecraftVersion()</a></li>
+<li><a href="#loader()" tabindex="0">loader()</a></li>
+<li><a href="#loaderVersion()" tabindex="0">loaderVersion()</a></li>
+<li><a href="#directory()" tabindex="0">directory()</a></li>
+<li><a href="#created()" tabindex="0">created()</a></li>
+<li><a href="#lastPlayed()" tabindex="0">lastPlayed()</a></li>
+<li><a href="#installedVersion()" tabindex="0">installedVersion()</a></li>
+<li><a href="#settings()" tabindex="0">settings()</a></li>
+<li><a href="#target()" tabindex="0">target()</a></li>
 </ol>
 </li>
 </ol>
@@ -66,56 +74,217 @@ loadScripts(document, 'script');</script>
 <main role="main">
 <!-- ======== START OF CLASS DATA ======== -->
 <div class="header">
-<h1 title="Class LocalInstance" class="title">Class LocalInstance</h1>
-</div>
-<div class="inheritance" title="Inheritance Tree"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">java.lang.Object</a>
-<div class="inheritance">com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance</div>
+<h1 title="Interface LocalInstance" class="title">Interface LocalInstance</h1>
 </div>
 <section class="class-description" id="class-description">
+<dl class="notes">
+<dt>All Superinterfaces:</dt>
+<dd><code><a href="../resource/types/ZyndexFile.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.types">ZyndexFile</a>, <a href="../resource/types/ZyndexModdedFile.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.types">ZyndexModdedFile</a>, <a href="../resource/types/ZyndexModpack.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.types">ZyndexModpack</a>, <a href="../resource/ZyndexResourceVersion.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceVersion</a></code></dd>
+</dl>
+<dl class="notes">
+<dt>All Known Implementing Classes:</dt>
+<dd><code><a href="../local/StoredInstance.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">StoredInstance</a></code></dd>
+</dl>
 <hr>
 <div class="horizontal-scroll">
-<div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">LocalInstance</span>
-<span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
+<div class="type-signature"><span class="modifiers">public interface </span><span class="element-name type-name-label">LocalInstance</span><span class="extends-implements">
+extends <a href="../resource/types/ZyndexModpack.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.types">ZyndexModpack</a></span></div>
+<div class="block">A game instance on this computer. It is a modpack version of the local Zyndex with a few extra values: the name,
+the creation time, the last start and the settings that differ from the defaults.
+
+<p>The modpack values are used like this: <a href="../resource/ZyndexResourceVersion.html#version()"><code>ZyndexResourceVersion.version()</code></a> is the version of the instance, the first entry of
+<a href="../resource/ZyndexResourceVersion.html#gameVersions()"><code>ZyndexResourceVersion.gameVersions()</code></a> is the Minecraft version, the first entry of <a href="../resource/types/ZyndexModdedFile.html#modLoaders()"><code>ZyndexModdedFile.modLoaders()</code></a> is the mod loader,
+<a href="../resource/types/ZyndexFile.html#filePath()"><code>ZyndexFile.filePath()</code></a> is the game directory and <a href="../resource/types/ZyndexFile.html#fileName()"><code>ZyndexFile.fileName()</code></a> the name of that folder.</div>
 </div>
 </section>
 <section class="summary">
 <ul class="summary-list">
-<!-- ======== CONSTRUCTOR SUMMARY ======== -->
-<li>
-<section class="constructor-summary" id="constructor-summary">
-<h2>Constructor Summary</h2>
-<div class="caption"><span>Constructors</span></div>
-<div class="summary-table two-column-summary">
-<div class="table-header col-first">Constructor</div>
-<div class="table-header col-last">Description</div>
-<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E()" class="member-name-link">LocalInstance</a>()</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
-</div>
-</section>
-</li>
 <!-- ========== METHOD SUMMARY =========== -->
 <li>
 <section class="method-summary" id="method-summary">
 <h2>Method Summary</h2>
+<div id="method-summary-table">
+<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab3" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab3', 3)" class="table-tab">Abstract Methods</button><button id="method-summary-table-tab5" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab5', 3)" class="table-tab">Default Methods</button></div>
+<div id="method-summary-table.tabpanel" role="tabpanel" aria-labelledby="method-summary-table-tab0">
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier and Type</div>
+<div class="table-header col-second">Method</div>
+<div class="table-header col-last">Description</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>long</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#created()" class="member-name-link">created</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#directory()" class="member-name-link">directory</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#installedVersion()" class="member-name-link">installedVersion</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#lastPlayed()" class="member-name-link">lastPlayed</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="../../../minecraft/ModLoader.html" title="enum class in com.zyneonstudios.apex.nexapp.minecraft">ModLoader</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#loader()" class="member-name-link">loader</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#loaderVersion()" class="member-name-link">loaderVersion</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#minecraftVersion()" class="member-name-link">minecraftVersion</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#name()" class="member-name-link">name</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>tools.jackson.databind.node.ObjectNode</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#settings()" class="member-name-link">settings</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../../../minecraft/GameTarget.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">GameTarget</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#target()" class="member-name-link">target</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">&nbsp;</div>
+</div>
+</div>
+</div>
 <div class="inherited-list">
-<h3 id="methods-inherited-from-class-java.lang.Object">Methods inherited from class&nbsp;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#method-summary" title="class or interface in java.lang" class="external-link">Object</a></h3>
-<code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" title="class or interface in java.lang" class="external-link">equals</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#getClass()" title="class or interface in java.lang" class="external-link">getClass</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#hashCode()" title="class or interface in java.lang" class="external-link">hashCode</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#notify()" title="class or interface in java.lang" class="external-link">notify</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#notifyAll()" title="class or interface in java.lang" class="external-link">notifyAll</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#toString()" title="class or interface in java.lang" class="external-link">toString</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#wait()" title="class or interface in java.lang" class="external-link">wait</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#wait(long)" title="class or interface in java.lang" class="external-link">wait</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#wait(long,int)" title="class or interface in java.lang" class="external-link">wait</a></code></div>
+<h3 id="methods-inherited-from-class-com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.types.ZyndexFile">Methods inherited from interface&nbsp;<a href="../resource/types/ZyndexFile.html#method-summary" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.types">ZyndexFile</a></h3>
+<code><a href="../resource/types/ZyndexFile.html#fileHash()" title="fileHash()">fileHash</a>, <a href="../resource/types/ZyndexFile.html#fileHashAlgorithm()" title="fileHashAlgorithm()">fileHashAlgorithm</a>, <a href="../resource/types/ZyndexFile.html#fileName()" title="fileName()">fileName</a>, <a href="../resource/types/ZyndexFile.html#filePath()" title="filePath()">filePath</a>, <a href="../resource/types/ZyndexFile.html#fileSize()" title="fileSize()">fileSize</a></code></div>
+<div class="inherited-list">
+<h3 id="methods-inherited-from-class-com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.types.ZyndexModdedFile">Methods inherited from interface&nbsp;<a href="../resource/types/ZyndexModdedFile.html#method-summary" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.types">ZyndexModdedFile</a></h3>
+<code><a href="../resource/types/ZyndexModdedFile.html#modLoaders()" title="modLoaders()">modLoaders</a>, <a href="../resource/types/ZyndexModdedFile.html#modLoaderVersions()" title="modLoaderVersions()">modLoaderVersions</a></code></div>
+<div class="inherited-list">
+<h3 id="methods-inherited-from-class-com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.types.ZyndexModpack">Methods inherited from interface&nbsp;<a href="../resource/types/ZyndexModpack.html#method-summary" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.types">ZyndexModpack</a></h3>
+<code><a href="../resource/types/ZyndexModpack.html#archiveFormat()" title="archiveFormat()">archiveFormat</a>, <a href="../resource/types/ZyndexModpack.html#autoUpdate()" title="autoUpdate()">autoUpdate</a>, <a href="../resource/types/ZyndexModpack.html#editable()" title="editable()">editable</a>, <a href="../resource/types/ZyndexModpack.html#minimumJavaVersion()" title="minimumJavaVersion()">minimumJavaVersion</a>, <a href="../resource/types/ZyndexModpack.html#type()" title="type()">type</a></code></div>
+<div class="inherited-list">
+<h3 id="methods-inherited-from-class-com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResourceVersion">Methods inherited from interface&nbsp;<a href="../resource/ZyndexResourceVersion.html#method-summary" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceVersion</a></h3>
+<code><a href="../resource/ZyndexResourceVersion.html#dependencies()" title="dependencies()">dependencies</a>, <a href="../resource/ZyndexResourceVersion.html#downloadUrl()" title="downloadUrl()">downloadUrl</a>, <a href="../resource/ZyndexResourceVersion.html#gameVersions()" title="gameVersions()">gameVersions</a>, <a href="../resource/ZyndexResourceVersion.html#id()" title="id()">id</a>, <a href="../resource/ZyndexResourceVersion.html#publisher()" title="publisher()">publisher</a>, <a href="../resource/ZyndexResourceVersion.html#version()" title="version()">version</a>, <a href="../resource/ZyndexResourceVersion.html#versionType()" title="versionType()">versionType</a></code></div>
 </section>
 </li>
 </ul>
 </section>
 <section class="details">
 <ul class="details-list">
-<!-- ========= CONSTRUCTOR DETAIL ======== -->
+<!-- ============ METHOD DETAIL ========== -->
 <li>
-<section class="constructor-details" id="constructor-detail">
-<h2>Constructor Details</h2>
+<section class="method-details" id="method-detail">
+<h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="&lt;init&gt;()">
-<h3>LocalInstance</h3>
+<section class="detail" id="name()">
+<h3>name</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">LocalInstance</span>()</div>
+<div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">name</span>()</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the name shown in the library</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="minecraftVersion()">
+<h3>minecraftVersion</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">minecraftVersion</span>()</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the Minecraft version, for example <code>1.21.4</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="loader()">
+<h3>loader</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="../../../minecraft/ModLoader.html" title="enum class in com.zyneonstudios.apex.nexapp.minecraft">ModLoader</a></span>&nbsp;<span class="element-name">loader</span>()</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the mod loader, <a href="../../../minecraft/ModLoader.html#VANILLA"><code>ModLoader.VANILLA</code></a> if none is set</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="loaderVersion()">
+<h3>loaderVersion</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">loaderVersion</span>()</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the version of the mod loader, <code>null</code> for Vanilla or the recommended version</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="directory()">
+<h3>directory</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name">directory</span>()</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the game directory of the instance, the folder with its <code>nexInstance.json</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="created()">
+<h3>created</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type">long</span>&nbsp;<span class="element-name">created</span>()</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>when the instance was created, in milliseconds since the epoch</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="lastPlayed()">
+<h3>lastPlayed</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a></span>&nbsp;<span class="element-name">lastPlayed</span>()</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>when the instance was last started, in milliseconds since the epoch, <code>null</code> if never</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="installedVersion()">
+<h3>installedVersion</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">installedVersion</span>()</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the id of the installed game version (for example the id of the Fabric profile) that this instance
+started with last time, <code>null</code> if it never started</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="settings()">
+<h3>settings</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type">tools.jackson.databind.node.ObjectNode</span>&nbsp;<span class="element-name">settings</span>()</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>a copy of the settings of this instance that differ from the defaults, from its <code>nexSettings.json</code>,
+see <a href="InstanceSettings.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance"><code>InstanceSettings</code></a></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="target()">
+<h3>target</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../../../minecraft/GameTarget.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">GameTarget</a></span>&nbsp;<span class="element-name">target</span>()</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the Minecraft version and mod loader to install for this instance</dd>
+</dl>
 </div>
 </section>
 </li>

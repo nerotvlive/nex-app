@@ -66,8 +66,7 @@ loadScripts(document, 'script');</script>
 <div class="package-signature">package <span class="element-name">com.zyneonstudios.apex.nexapp.server</span></div>
 <section class="package-description" id="package-description">
 <div class="block">Hands the bundled frontend to the native windows: through the app scheme <code>nex://</code> of the webview
-(<a href="FrontendAssets.html" title="class in com.zyneonstudios.apex.nexapp.server"><code>FrontendAssets</code></a>) or, where the webview can't serve it yet, through the
-minimal loopback <a href="AssetServer.html" title="class in com.zyneonstudios.apex.nexapp.server"><code>AssetServer</code></a>. All backend calls go through the IPC
+(<a href="FrontendAssets.html" title="class in com.zyneonstudios.apex.nexapp.server"><code>FrontendAssets</code></a>), without any server. All backend calls go through the IPC
 bridge in <a href="../ipc/package-summary.html"><code>com.zyneonstudios.apex.nexapp.ipc</code></a>.</div>
 </section>
 </div>
@@ -92,26 +91,15 @@ bridge in <a href="../ipc/package-summary.html"><code>com.zyneonstudios.apex.nex
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Class</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="AssetServer.html" title="class in com.zyneonstudios.apex.nexapp.server">AssetServer</a></div>
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="ContentSecurityPolicy.html" title="class in com.zyneonstudios.apex.nexapp.server">ContentSecurityPolicy</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">Serves the <a href="FrontendAssets.html" title="class in com.zyneonstudios.apex.nexapp.server"><code>FrontendAssets</code></a> over <code>http://127.0.0.1:&lt;port&gt;</code> with the HTTP server of the JDK, one virtual
-thread per request.</div>
-</div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="ContentSecurityPolicy.html" title="class in com.zyneonstudios.apex.nexapp.server">ContentSecurityPolicy</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">The strict Content Security Policy of the bundled frontend: scripts only from the bundled app, no inline scripts
 and no <code>eval</code>, images only from the app, <code>data:</code> and <code>blob:</code> URLs and the hosts added with
 <a href="ContentSecurityPolicy.html#addImageSource(java.lang.String)"><code>ContentSecurityPolicy.addImageSource(String)</code></a>, network requests only to the app and <a href="ContentSecurityPolicy.html#CONNECT_SOURCES"><code>ContentSecurityPolicy.CONNECT_SOURCES</code></a>.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="FrontendAssets.html" title="class in com.zyneonstudios.apex.nexapp.server">FrontendAssets</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">The bundled frontend (<code>static/</code> on the classpath) as responses for the app scheme of the webview and for the
-<a href="AssetServer.html" title="class in com.zyneonstudios.apex.nexapp.server"><code>AssetServer</code></a>.</div>
-</div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="StorageMigration.html" title="class in com.zyneonstudios.apex.nexapp.server">StorageMigration</a></div>
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="FrontendAssets.html" title="class in com.zyneonstudios.apex.nexapp.server">FrontendAssets</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
-<div class="block">Moves the local storage of the frontend (UI preferences such as the start page, the language or the finished setup)
-to a new origin, once per origin change.</div>
+<div class="block">The bundled frontend (<code>static/</code> on the classpath) as responses for the app scheme of the webview.</div>
 </div>
 </div>
 </div>

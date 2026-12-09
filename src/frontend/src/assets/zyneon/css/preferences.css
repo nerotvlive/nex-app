@@ -24,6 +24,13 @@ of the layers and use !important, so they also win over scoped page styles.
     }
 }
 
+
+:root.zyn-window-backdrop {
+    --zyn-background: radial-gradient(circle at bottom right, color-mix(in srgb, var(--zyn-background-glow) var(--zyn-background-glow-strength), transparent) 0%, transparent 90%);
+    --zyn-background-body: #00000000 !important;
+}
+
+
 /*
 Animations "none" and "reduced": everything jumps to its end state at once. Durations are made tiny instead of removing
 the animations, so elements that fade in still end up visible and transition events still fire. Loading spinners

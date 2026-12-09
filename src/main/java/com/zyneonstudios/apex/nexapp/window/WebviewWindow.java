@@ -172,6 +172,8 @@ public class WebviewWindow {
                     .width(width)
                     .height(height)
                     .enableDeveloperTools(Main.isDev())
+                    .backdrop(Backdrop.AUTO)
+                    .userAgent("Zyneon/NEXApp/"+Main.getNEXApp().getVersion()+" ("+OperatingSystem.current()+")")
                     .borderless(isBorderless, isBorderless)
                     .dataDirectory(WebviewData.directory());
             if (Main.usesAppScheme()) builder.assets(FrontendAssets.SCHEME, FrontendAssets::handle);
@@ -254,11 +256,11 @@ public class WebviewWindow {
     }
 
     private void initWindowControls() {
-        bind("startWindowDrag", (_) -> {
+        /*bind("startWindowDrag", (_) -> {
             WindowPeer view = peer;
             if (view != null) view.startDrag();
             return null;
-        });
+        });*/
 
         bind("closeWindow", (_) -> {
             close();

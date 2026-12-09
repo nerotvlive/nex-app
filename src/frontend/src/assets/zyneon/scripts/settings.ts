@@ -34,6 +34,8 @@ export interface Appearance {
     transparency: boolean;
     /** `false` turns off all shadows, a personal preference that themes don't change. */
     shadows: boolean;
+    /** 'true' makes the UI background transparent to let the native window background show through. */
+    nativeWindowBackdrop: boolean;
     /** Which animations play, a personal preference that themes don't change. */
     animations: AnimationLevel;
 }
@@ -57,6 +59,7 @@ export const DEFAULT_APPEARANCE: Readonly<Appearance> = Object.freeze({
     light: false,
     transparency: true,
     shadows: true,
+    nativeWindowBackdrop: false,
     animations: "all"
 });
 
@@ -132,6 +135,7 @@ const STORAGE_KEYS: Record<keyof Appearance, string> = {
     light: THEME_KEY + "light",
     transparency: "nexapp.neo.settings.view.transparency",
     shadows: "nexapp.neo.settings.view.shadows",
+    nativeWindowBackdrop: "nexapp.neo.settings.view.nativeWindowBackdrop",
     animations: "nexapp.neo.settings.view.animations"
 };
 /** The `format` field of exported theme files. */
@@ -185,6 +189,7 @@ function loadAppearance(): Appearance {
         light: localStorage.getItem(STORAGE_KEYS.light) === "true",
         transparency: localStorage.getItem(STORAGE_KEYS.transparency) !== "false",
         shadows: localStorage.getItem(STORAGE_KEYS.shadows) !== "false",
+        nativeWindowBackdrop: localStorage.getItem(STORAGE_KEYS.nativeWindowBackdrop) === "true",
         animations: ANIMATION_LEVELS.find(level => level === localStorage.getItem(STORAGE_KEYS.animations)) ?? DEFAULT_APPEARANCE.animations
     };
 }
@@ -215,6 +220,7 @@ function themeValues(values: Partial<ThemeValues>): ThemeValues {
         glowStrength: number(values.glowStrength, DEFAULT_APPEARANCE.glowStrength, {min: 0, max: 1}),
         rounding: number(values.rounding, DEFAULT_APPEARANCE.rounding, ROUNDING_RANGE),
         classicMenu: values.classicMenu === true,
+        nativeWindowBackdrop: values.nativeWindowBackdrop === true,
         light: values.light === true
     };
 }
@@ -548,9 +554,15 @@ export class settings {
         const root = document.documentElement.style;
         const glow = appearance.glow === "accent" ? "var(--zyn-accent)" : appearance.glow;
         const strength = Math.round(clamp(appearance.glowStrength, {min: 0, max: 1}) * 100);
+        let nativeBackdrop = (navigator as any).userAgent.includes("Zyneon/NEXApp") || (navigator as any).userAgent.includes("WINDOWS");
+        if(nativeBackdrop) {
+            nativeBackdrop = appearance.nativeWindowBackdrop;
+        }
         root.setProperty("--zyn-accent", appearance.accent);
         root.setProperty("--zyn-background-color", appearance.background);
         root.setProperty("--zyn-foreground-alt", appearance.foreground);
+        root.setProperty("--zyn-background-glow", glow);
+        root.setProperty("--zyn-background-glow-strength", `${strength}%`);
         root.setProperty("--zyn-background-body",
             `radial-gradient(circle at bottom right, color-mix(in srgb, ${glow} ${strength}%, transparent) 0%, var(--zyn-background-color) 90%)`);
         root.setProperty("--zyn-br", `${clamp(appearance.rounding, ROUNDING_RANGE)}rem`);
@@ -559,6 +571,7 @@ export class settings {
         document.documentElement.classList.toggle("zyn-light", appearance.light);
         document.documentElement.classList.toggle("zyn-no-transparency", !appearance.transparency);
         document.documentElement.classList.toggle("zyn-no-shadows", !appearance.shadows);
+        document.documentElement.classList.toggle("zyn-window-backdrop", nativeBackdrop)
         document.documentElement.classList.toggle("zyn-animations-none", appearance.animations === "none");
         document.documentElement.classList.toggle("zyn-animations-reduced", appearance.animations === "reduced");
     }
