@@ -80,164 +80,189 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Runs once while NEX App starts, in the background parallel to the window, see <a href="com/zyneonstudios/apex/nexapp/app/NEXApp.html#addSetupEvent(com.zyneonstudios.apex.nexapp.events.AppSetupEvent)"><code>NEXApp.addSetupEvent(AppSetupEvent)</code></a>.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/server/AssetServer.html" title="class in com.zyneonstudios.apex.nexapp.server">AssetServer</a></div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/ipc/commands/AuthCommands.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">AuthCommands</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Serves the <a href="com/zyneonstudios/apex/nexapp/server/FrontendAssets.html" title="class in com.zyneonstudios.apex.nexapp.server"><code>FrontendAssets</code></a> over <code>http://127.0.0.1:&lt;port&gt;</code> with the HTTP server of the JDK, one virtual
-thread per request.</div>
-</div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/ipc/commands/AuthCommands.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">AuthCommands</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">The account commands: <code>auth.status</code> (all accounts, the active one and the login state),
 <code>auth.active</code>, <code>auth.loginState</code>, <code>auth.login</code>, <code>auth.logout</code>, <code>auth.logoutAll</code> and
 <code>auth.switch</code>.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab5"><a href="com/zyneonstudios/apex/nexapp/auth/AuthenticationException.html" title="class in com.zyneonstudios.apex.nexapp.auth">AuthenticationException</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab5">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab5"><a href="com/zyneonstudios/apex/nexapp/auth/AuthenticationException.html" title="class in com.zyneonstudios.apex.nexapp.auth">AuthenticationException</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab5">
 <div class="block">Thrown when signing in or refreshing a Microsoft account fails.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/server/ContentSecurityPolicy.html" title="class in com.zyneonstudios.apex.nexapp.server">ContentSecurityPolicy</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/server/ContentSecurityPolicy.html" title="class in com.zyneonstudios.apex.nexapp.server">ContentSecurityPolicy</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">The strict Content Security Policy of the bundled frontend: scripts only from the bundled app, no inline scripts
 and no <code>eval</code>, images only from the app, <code>data:</code> and <code>blob:</code> URLs and the hosts added with
 <a href="com/zyneonstudios/apex/nexapp/server/ContentSecurityPolicy.html#addImageSource(java.lang.String)"><code>ContentSecurityPolicy.addImageSource(String)</code></a>, network requests only to the app and <a href="com/zyneonstudios/apex/nexapp/server/ContentSecurityPolicy.html#CONNECT_SOURCES"><code>ContentSecurityPolicy.CONNECT_SOURCES</code></a>.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/auth/CredentialStore.html" title="class in com.zyneonstudios.apex.nexapp.auth">CredentialStore</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/auth/CredentialStore.html" title="class in com.zyneonstudios.apex.nexapp.auth">CredentialStore</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Stores the refresh tokens of the signed in accounts.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/ipc/commands/CurseforgeCommands.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">CurseforgeCommands</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/ipc/commands/CurseforgeCommands.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">CurseforgeCommands</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">The CurseForge commands <code>curseforge.categories</code> and <code>curseforge.search</code>.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordActivity</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordActivity</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
 <div class="block">A Discord activity.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.Builder.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordActivity.Builder</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.Builder.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordActivity.Builder</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Builds a <a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord"><code>DiscordActivity</code></a>.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.Button.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordActivity.Button</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.Button.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordActivity.Button</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
 <div class="block">A link button.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab3"><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.Type.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordActivity.Type</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab3"><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.Type.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordActivity.Type</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab3">
 <div class="block">The activity types Discord accepts from rich presence clients.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordFrame.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordFrame</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordFrame.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordFrame</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
 <div class="block">A frame of the Discord IPC protocol: opcode and length as little endian integers, followed by JSON.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordIpcClient.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordIpcClient</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordIpcClient.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordIpcClient</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">A connection to the local Discord client over its IPC socket or named pipe.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab3"><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordOpcode.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordOpcode</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab3">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab3"><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordOpcode.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordOpcode</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">
 <div class="block">Frame types of the Discord IPC protocol.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordRichPresence.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordRichPresence</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordRichPresence.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordRichPresence</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Shows a Discord rich presence for NEX App.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordTransport.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordTransport</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordTransport.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordTransport</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
 <div class="block">The connection to the Discord client: a Unix domain socket on Linux and macOS, a named pipe on Windows.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordUser.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordUser</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordUser.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordUser</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
 <div class="block">A Discord user.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/ipc/commands/DownloadCommands.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">DownloadCommands</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/ipc/commands/DownloadCommands.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">DownloadCommands</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">The download manager commands <code>downloads.snapshot</code>, <code>downloads.control</code> and <code>downloads.settings</code>.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/ipc/commands/DownloadCommands.Change.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">DownloadCommands.Change</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/ipc/commands/DownloadCommands.Change.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">DownloadCommands.Change</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
 <div class="block">A change of the queue.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">The download queue of the app.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab3"><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Action.html" title="enum class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Action</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab3"><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Action.html" title="enum class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Action</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab3">
 <div class="block">What the user can do with a group.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab5"><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Cancelled.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Cancelled</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab5">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab5"><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Cancelled.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Cancelled</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab5">
 <div class="block">Thrown in the producer when the user cancelled its group.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Entry.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Entry</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Entry.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Entry</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
 <div class="block">One group as the download page shows it.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Preferences.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Preferences</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Preferences.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Preferences</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
 <div class="block">The download settings of the user.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Sample.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Sample</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Sample.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Sample</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
 <div class="block">The speed during one second.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Saved.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Saved</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Saved.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Saved</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
 <div class="block">A group as it is stored in the journal.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Snapshot.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Snapshot</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Snapshot.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Snapshot</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
 <div class="block">The whole state for the download page.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab3"><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Unit.html" title="enum class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Unit</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab3">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab3"><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Unit.html" title="enum class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Unit</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">
 <div class="block">The unit the speeds and the limit are shown in.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Work.html" title="interface in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Work&lt;T&gt;</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Work.html" title="interface in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Work&lt;T&gt;</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
 <div class="block">Work that runs inside a group.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/data/EditableStorage.html" title="interface in com.zyneonstudios.apex.nexapp.data">EditableStorage</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/data/EditableStorage.html" title="interface in com.zyneonstudios.apex.nexapp.data">EditableStorage</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
 <div class="block">A <a href="com/zyneonstudios/apex/nexapp/data/Storage.html" title="interface in com.zyneonstudios.apex.nexapp.data"><code>Storage</code></a> that can be changed.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
 <div class="block">An index whose metadata, contributors and resources can be modified.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/events/Event.html" title="interface in com.zyneonstudios.apex.nexapp.events">Event</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/events/Event.html" title="interface in com.zyneonstudios.apex.nexapp.events">Event</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
 <div class="block">An event that NEX App or a module can register to run at a certain point.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/server/FrontendAssets.html" title="class in com.zyneonstudios.apex.nexapp.server">FrontendAssets</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">The bundled frontend (<code>static/</code> on the classpath) as responses for the app scheme of the webview and for the
-<a href="com/zyneonstudios/apex/nexapp/server/AssetServer.html" title="class in com.zyneonstudios.apex.nexapp.server"><code>AssetServer</code></a>.</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/server/FrontendAssets.html" title="class in com.zyneonstudios.apex.nexapp.server">FrontendAssets</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The bundled frontend (<code>static/</code> on the classpath) as responses for the app scheme of the webview.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab5"><a href="com/zyneonstudios/apex/nexapp/minecraft/GameInstallException.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">GameInstallException</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab5">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab5"><a href="com/zyneonstudios/apex/nexapp/minecraft/GameInstallException.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">GameInstallException</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab5">
 <div class="block">Thrown when a game can't be installed or launched, for example because a version doesn't exist or a file is
 missing.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/minecraft/GameTarget.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">GameTarget</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/minecraft/GameTarget.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">GameTarget</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
 <div class="block">What should be installed: a Minecraft version and optionally a mod loader.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/minecraft/GameVersion.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">GameVersion</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/minecraft/GameVersion.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">GameVersion</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
 <div class="block">A Minecraft version from Mojang's version manifest.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/utils/Http.html" title="class in com.zyneonstudios.apex.nexapp.utils">Http</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/utils/Http.html" title="class in com.zyneonstudios.apex.nexapp.utils">Http</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Small HTTP helper around a single shared <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.net.http/java/net/http/HttpClient.html" title="class or interface in java.net.http" class="external-link"><code>HttpClient</code></a>.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/minecraft/InstallListener.html" title="interface in com.zyneonstudios.apex.nexapp.minecraft">InstallListener</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/minecraft/InstallListener.html" title="interface in com.zyneonstudios.apex.nexapp.minecraft">InstallListener</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
 <div class="block">Receives the progress of an installation.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/app/instance/InstanceManager.html" title="class in com.zyneonstudios.apex.nexapp.app.instance">InstanceManager</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">InstanceCommands</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The commands of the game instances: <code>instances.list</code>, <code>instances.get</code>, <code>instances.create</code>,
+<code>instances.delete</code>, <code>instances.versions</code>, <code>instances.settings</code>, <code>instances.setting</code>,
+<code>instances.choosePath</code>, <code>instances.resetPath</code>, <code>instances.launch</code>, <code>instances.status</code> and
+<code>instances.folder</code>.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.InstanceInfo.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">InstanceCommands.InstanceInfo</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
+<div class="block">An instance as the frontend sees it.</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.SettingsInfo.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">InstanceCommands.SettingsInfo</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
+<div class="block">The settings of all instances or of one instance.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.VersionInfo.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">InstanceCommands.VersionInfo</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
+<div class="block">A Minecraft version that can be chosen for an instance.</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/app/instance/InstanceManager.html" title="class in com.zyneonstudios.apex.nexapp.app.instance">InstanceManager</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Makes sure only one NEX App runs per port.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/instance/InstanceRunner.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">InstanceRunner</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Prepares and starts instances.</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab3"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/instance/InstanceRunner.State.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">InstanceRunner.State</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab3">
+<div class="block">What an instance is doing right now.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/instance/InstanceSettings.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">InstanceSettings</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The default settings of all instances, stored in <code>settings.instances.*</code> of the app settings.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/ipc/commands/IpcCommands.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">IpcCommands</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
@@ -301,173 +326,183 @@ missing.</div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab4">
 <div class="block">What a NEX App launch asks for.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/instance/LocalInstance.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">&nbsp;</div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/local/LocalZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">LocalZyndex</a></div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/instance/LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
+<div class="block">A game instance on this computer.</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/instance/LocalInstances.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstances</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The game instances of this computer, kept in a local Zyndex in memory.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/local/LocalZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">LocalZyndex</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">An editable index whose changes are immediately persisted through JsonStorage.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/ipc/commands/LogCommands.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">LogCommands</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/ipc/commands/LogCommands.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">LogCommands</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">The command <code>logs.list</code>: the recent entries of the backend logger.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/logging/LogEntry.html" title="class in com.zyneonstudios.apex.nexapp.logging">LogEntry</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/logging/LogEntry.html" title="class in com.zyneonstudios.apex.nexapp.logging">LogEntry</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
 <div class="block">A single log message.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/logging/Logger.html" title="class in com.zyneonstudios.apex.nexapp.logging">Logger</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/logging/Logger.html" title="class in com.zyneonstudios.apex.nexapp.logging">Logger</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">The logger of NEX App, used instead of <code>System.out</code> and <code>System.err</code>.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab3"><a href="com/zyneonstudios/apex/nexapp/logging/LogLevel.html" title="enum class in com.zyneonstudios.apex.nexapp.logging">LogLevel</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab3">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab3"><a href="com/zyneonstudios/apex/nexapp/logging/LogLevel.html" title="enum class in com.zyneonstudios.apex.nexapp.logging">LogLevel</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">
 <div class="block">The severity of a <a href="com/zyneonstudios/apex/nexapp/logging/LogEntry.html" title="class in com.zyneonstudios.apex.nexapp.logging"><code>LogEntry</code></a>.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/logging/LogListener.html" title="interface in com.zyneonstudios.apex.nexapp.logging">LogListener</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/logging/LogListener.html" title="interface in com.zyneonstudios.apex.nexapp.logging">LogListener</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
 <div class="block">Receives every handled log entry, see <a href="com/zyneonstudios/apex/nexapp/logging/Logger.html#addListener(com.zyneonstudios.apex.nexapp.logging.LogListener)"><code>Logger.addListener(LogListener)</code></a>.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/Main.html" title="class in com.zyneonstudios.apex.nexapp">Main</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/Main.html" title="class in com.zyneonstudios.apex.nexapp">Main</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Entry point of NEX App.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/minecraft/MavenArtifact.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">MavenArtifact</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/minecraft/MavenArtifact.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">MavenArtifact</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
 <div class="block">A Maven coordinate like <code>group:artifact:version[:classifier][@extension]</code>.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/local/MemoryZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">MemoryZyndex</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/local/MemoryZyndex.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">MemoryZyndex</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">An editable index held in memory, with resources indexed by ID and slug.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/auth/MicrosoftAuthenticator.html" title="class in com.zyneonstudios.apex.nexapp.auth">MicrosoftAuthenticator</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/auth/MicrosoftAuthenticator.html" title="class in com.zyneonstudios.apex.nexapp.auth">MicrosoftAuthenticator</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Signs Minecraft Java accounts in through Microsoft.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/auth/MinecraftAccount.html" title="class in com.zyneonstudios.apex.nexapp.auth">MinecraftAccount</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/auth/MinecraftAccount.html" title="class in com.zyneonstudios.apex.nexapp.auth">MinecraftAccount</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
 <div class="block">A Minecraft Java account signed in through Microsoft.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/minecraft/MinecraftLauncher.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">MinecraftLauncher</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/minecraft/MinecraftLauncher.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">MinecraftLauncher</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Installs and launches Minecraft versions with or without mod loader.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/minecraft/MinecraftPaths.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">MinecraftPaths</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/minecraft/MinecraftPaths.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">MinecraftPaths</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
 <div class="block">The layout of the shared Minecraft directory.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/minecraft/MinecraftSession.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">MinecraftSession</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/minecraft/MinecraftSession.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">MinecraftSession</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
 <div class="block">The player a game is launched for.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab3"><a href="com/zyneonstudios/apex/nexapp/minecraft/ModLoader.html" title="enum class in com.zyneonstudios.apex.nexapp.minecraft">ModLoader</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab3">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab3"><a href="com/zyneonstudios/apex/nexapp/minecraft/ModLoader.html" title="enum class in com.zyneonstudios.apex.nexapp.minecraft">ModLoader</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">
 <div class="block">The mod loaders a game can be installed with.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/events/module/ModuleDisableEvent.html" title="class in com.zyneonstudios.apex.nexapp.events.module">ModuleDisableEvent</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/events/module/ModuleDisableEvent.html" title="class in com.zyneonstudios.apex.nexapp.events.module">ModuleDisableEvent</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Runs when its module is disabled.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/events/module/ModuleEnableEvent.html" title="class in com.zyneonstudios.apex.nexapp.events.module">ModuleEnableEvent</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/events/module/ModuleEnableEvent.html" title="class in com.zyneonstudios.apex.nexapp.events.module">ModuleEnableEvent</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Runs when its module is enabled.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/events/module/ModuleEvent.html" title="interface in com.zyneonstudios.apex.nexapp.events.module">ModuleEvent</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/events/module/ModuleEvent.html" title="interface in com.zyneonstudios.apex.nexapp.events.module">ModuleEvent</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
 <div class="block">An event that belongs to a module.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/modules/ModuleLoader.html" title="class in com.zyneonstudios.apex.nexapp.modules">ModuleLoader</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/modules/ModuleLoader.html" title="class in com.zyneonstudios.apex.nexapp.modules">ModuleLoader</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">The <code>ModuleLoader</code> class is responsible for loading, managing, and unloading modules within the NEX App.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/events/module/ModuleLoadEvent.html" title="class in com.zyneonstudios.apex.nexapp.events.module">ModuleLoadEvent</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/events/module/ModuleLoadEvent.html" title="class in com.zyneonstudios.apex.nexapp.events.module">ModuleLoadEvent</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Runs when its module is loaded.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/window/NativeFileDialog.html" title="class in com.zyneonstudios.apex.nexapp.window">NativeFileDialog</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/window/NativeFileDialog.html" title="class in com.zyneonstudios.apex.nexapp.window">NativeFileDialog</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Opens the file dialogs of the operating system without AWT or Swing: the Win32 common dialogs over FFM, AppleScript
 on macOS and zenity or kdialog on Linux.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/window/NativeFileDialog.Options.html" title="class in com.zyneonstudios.apex.nexapp.window">NativeFileDialog.Options</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/window/NativeFileDialog.Options.html" title="class in com.zyneonstudios.apex.nexapp.window">NativeFileDialog.Options</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
 <div class="block">Options of a file dialog.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/window/NativeFileDialog.Result.html" title="class in com.zyneonstudios.apex.nexapp.window">NativeFileDialog.Result</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/window/NativeFileDialog.Result.html" title="class in com.zyneonstudios.apex.nexapp.window">NativeFileDialog.Result</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
 <div class="block">The result of a file dialog.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/app/NEXApp.html" title="class in com.zyneonstudios.apex.nexapp.app">NEXApp</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/app/NEXApp.html" title="class in com.zyneonstudios.apex.nexapp.app">NEXApp</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">The running NEX App: its version, settings and data, the main window, the accounts, the updater and the
 integrations.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/ipc/commands/NotificationCommands.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">NotificationCommands</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/ipc/commands/NotificationCommands.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">NotificationCommands</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">The commands <code>notifications.get</code> (cached notifications) and <code>notifications.fetch</code> (loads them again from
 the metadata server).</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/notifications/NotificationService.html" title="class in com.zyneonstudios.apex.nexapp.notifications">NotificationService</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/notifications/NotificationService.html" title="class in com.zyneonstudios.apex.nexapp.notifications">NotificationService</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Keeps the notifications shown in the notification panel.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab3"><a href="com/zyneonstudios/apex/nexapp/utils/OperatingSystem.html" title="enum class in com.zyneonstudios.apex.nexapp.utils">OperatingSystem</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab3">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab3"><a href="com/zyneonstudios/apex/nexapp/utils/OperatingSystem.html" title="enum class in com.zyneonstudios.apex.nexapp.utils">OperatingSystem</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">
 <div class="block">The operating system NEX App runs on and helpers to open files and links with it.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/events/PageLoadEvent.html" title="class in com.zyneonstudios.apex.nexapp.events">PageLoadEvent</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/events/PageLoadEvent.html" title="class in com.zyneonstudios.apex.nexapp.events">PageLoadEvent</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Runs whenever a window loaded a page.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/PersistentZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">PersistentZyndex</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/PersistentZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">PersistentZyndex</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
 <div class="block">An editable index with a persistence lifecycle.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/downloads/ResumableDownload.html" title="class in com.zyneonstudios.apex.nexapp.downloads">ResumableDownload</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/downloads/ResumableDownload.html" title="class in com.zyneonstudios.apex.nexapp.downloads">ResumableDownload</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">HTTP downloads of a <a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.html" title="class in com.zyneonstudios.apex.nexapp.downloads"><code>DownloadManager.Job</code></a> that continue where they stopped.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab5"><a href="com/zyneonstudios/apex/nexapp/downloads/ResumableDownload.ResponseError.html" title="class in com.zyneonstudios.apex.nexapp.downloads">ResumableDownload.ResponseError</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab5">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab5"><a href="com/zyneonstudios/apex/nexapp/downloads/ResumableDownload.ResponseError.html" title="class in com.zyneonstudios.apex.nexapp.downloads">ResumableDownload.ResponseError</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab5">
 <div class="block">An HTTP answer with an error status.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/ipc/commands/SkinCommands.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">SkinCommands</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/ipc/commands/SkinCommands.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">SkinCommands</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">The command <code>skins.texture</code>: the skin texture of a player, loaded by the app from Mojang.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html" title="class in com.zyneonstudios.apex.nexapp.window">SkinEditorBridge</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/window/SkinEditorBridge.html" title="class in com.zyneonstudios.apex.nexapp.window">SkinEditorBridge</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">The JavaScript bindings of the skin editor and the skin library.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/data/Storage.html" title="interface in com.zyneonstudios.apex.nexapp.data">Storage</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/data/Storage.html" title="interface in com.zyneonstudios.apex.nexapp.data">Storage</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
 <div class="block">Read access to a hierarchical key value storage.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/server/StorageMigration.html" title="class in com.zyneonstudios.apex.nexapp.server">StorageMigration</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Moves the local storage of the frontend (UI preferences such as the start page, the language or the finished setup)
-to a new origin, once per origin change.</div>
-</div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/window/TextFileBridge.html" title="class in com.zyneonstudios.apex.nexapp.window">TextFileBridge</a></div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/local/StoredInstance.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">StoredInstance</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">A game instance stored as a modpack resource in the local Zyndex.</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/window/TextFileBridge.html" title="class in com.zyneonstudios.apex.nexapp.window">TextFileBridge</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Lets the frontend open and save small text files, for example exported themes, with the file dialogs of the
 operating system.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/window/ThemeBridge.html" title="class in com.zyneonstudios.apex.nexapp.window">ThemeBridge</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/window/ThemeBridge.html" title="class in com.zyneonstudios.apex.nexapp.window">ThemeBridge</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Stores the custom themes of the appearance settings as files in <code>&lt;data&gt;/themes</code>, one theme per
 <code>&lt;id&gt;.json</code> in the format of exported theme files.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/updater/Updater.html" title="class in com.zyneonstudios.apex.nexapp.updater">Updater</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/updater/Updater.html" title="class in com.zyneonstudios.apex.nexapp.updater">Updater</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Checks for and installs NEX App updates.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab3"><a href="com/zyneonstudios/apex/nexapp/updater/Updater.Installation.html" title="enum class in com.zyneonstudios.apex.nexapp.updater">Updater.Installation</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab3">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab3"><a href="com/zyneonstudios/apex/nexapp/updater/Updater.Installation.html" title="enum class in com.zyneonstudios.apex.nexapp.updater">Updater.Installation</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">
 <div class="block">How the running NEX App was installed.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/minecraft/VersionManifest.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">VersionManifest</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/minecraft/VersionManifest.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">VersionManifest</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
 <div class="block">Mojang's list of every Minecraft version.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/window/WebviewData.html" title="class in com.zyneonstudios.apex.nexapp.window">WebviewData</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The browser data of the windows (local storage, cookies, caches): <code>&lt;app&gt;/.cache</code>, hidden on Windows like
+<code>.downloads</code> and <code>.secrets</code>.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html" title="class in com.zyneonstudios.apex.nexapp.window">WebviewWindow</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">

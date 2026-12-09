@@ -73,6 +73,8 @@ loadScripts(document, 'script');</script>
 <li><a href="#install(com.zyneonstudios.apex.nexapp.minecraft.GameTarget,com.zyneonstudios.apex.nexapp.minecraft.InstallListener)" tabindex="0">install(GameTarget, InstallListener)</a></li>
 <li><a href="#isInstalled(java.lang.String)" tabindex="0">isInstalled(String)</a></li>
 <li><a href="#installedVersions()" tabindex="0">installedVersions()</a></li>
+<li><a href="#ensureJava(java.lang.String,com.zyneonstudios.apex.nexapp.minecraft.InstallListener)" tabindex="0">ensureJava(String, InstallListener)</a></li>
+<li><a href="#isReady(java.lang.String)" tabindex="0">isReady(String)</a></li>
 <li><a href="#launch(java.lang.String,com.zyneonstudios.apex.nexapp.minecraft.LaunchOptions)" tabindex="0">launch(String, LaunchOptions)</a></li>
 </ol>
 </li>
@@ -133,17 +135,26 @@ Installations are serialized per launcher, launching is thread safe.</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="GameVersion.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">GameVersion</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#compatibleVersions(com.zyneonstudios.apex.nexapp.minecraft.ModLoader)" class="member-name-link">compatibleVersions</a><wbr>(<a href="ModLoader.html" title="enum class in com.zyneonstudios.apex.nexapp.minecraft">ModLoader</a>&nbsp;loader)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#install(com.zyneonstudios.apex.nexapp.minecraft.GameTarget,com.zyneonstudios.apex.nexapp.minecraft.InstallListener)" class="member-name-link">install</a><wbr>(<a href="GameTarget.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">GameTarget</a>&nbsp;target,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#ensureJava(java.lang.String,com.zyneonstudios.apex.nexapp.minecraft.InstallListener)" class="member-name-link">ensureJava</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
  <a href="InstallListener.html" title="interface in com.zyneonstudios.apex.nexapp.minecraft">InstallListener</a>&nbsp;listener)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Makes sure the Java runtime of an installed version exists and installs it if it is missing.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#install(com.zyneonstudios.apex.nexapp.minecraft.GameTarget,com.zyneonstudios.apex.nexapp.minecraft.InstallListener)" class="member-name-link">install</a><wbr>(<a href="GameTarget.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">GameTarget</a>&nbsp;target,
+ <a href="InstallListener.html" title="interface in com.zyneonstudios.apex.nexapp.minecraft">InstallListener</a>&nbsp;listener)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Installs a game, already downloaded files are checked and kept.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#installedVersions()" class="member-name-link">installedVersions</a>()</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#installedVersions()" class="member-name-link">installedVersions</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isInstalled(java.lang.String)" class="member-name-link">isInstalled</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isInstalled(java.lang.String)" class="member-name-link">isInstalled</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isReady(java.lang.String)" class="member-name-link">isReady</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Process.html" title="class or interface in java.lang" class="external-link">Process</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#launch(java.lang.String,com.zyneonstudios.apex.nexapp.minecraft.LaunchOptions)" class="member-name-link">launch</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
@@ -365,6 +376,38 @@ Installations are serialized per launcher, launching is thread safe.</div>
 <dd>the ids of all versions with a version file, sorted by name</dd>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if the version directory can't be read</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="ensureJava(java.lang.String,com.zyneonstudios.apex.nexapp.minecraft.InstallListener)">
+<h3>ensureJava</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">ensureJava</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
+ <a href="InstallListener.html" title="interface in com.zyneonstudios.apex.nexapp.minecraft">InstallListener</a>&nbsp;listener)</span>
+                throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
+<div class="block">Makes sure the Java runtime of an installed version exists and installs it if it is missing.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>id</code> - the version id returned by <a href="#install(com.zyneonstudios.apex.nexapp.minecraft.GameTarget,com.zyneonstudios.apex.nexapp.minecraft.InstallListener)"><code>install(GameTarget, InstallListener)</code></a></dd>
+<dd><code>listener</code> - receives the progress, may be <code>null</code></dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if the version isn't installed or the runtime can't be installed</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="isReady(java.lang.String)">
+<h3>isReady</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isReady</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>id</code> - a version id returned by <a href="#install(com.zyneonstudios.apex.nexapp.minecraft.GameTarget,com.zyneonstudios.apex.nexapp.minecraft.InstallListener)"><code>install(GameTarget, InstallListener)</code></a></dd>
+<dt>Returns:</dt>
+<dd><code>true</code> if the game files and the Java runtime of the version exist, so it can start without a download</dd>
 </dl>
 </div>
 </section>

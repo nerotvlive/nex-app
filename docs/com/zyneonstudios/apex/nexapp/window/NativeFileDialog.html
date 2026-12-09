@@ -60,6 +60,7 @@ loadScripts(document, 'script');</script>
 <ol class="toc-list">
 <li><a href="#open(com.zyneonstudios.apex.nexapp.window.NativeFileDialog.Options,java.lang.foreign.MemorySegment)" tabindex="0">open(NativeFileDialog.Options, MemorySegment)</a></li>
 <li><a href="#save(com.zyneonstudios.apex.nexapp.window.NativeFileDialog.Options,java.lang.foreign.MemorySegment)" tabindex="0">save(NativeFileDialog.Options, MemorySegment)</a></li>
+<li><a href="#folder(com.zyneonstudios.apex.nexapp.window.NativeFileDialog.Options,java.lang.foreign.MemorySegment)" tabindex="0">folder(NativeFileDialog.Options, MemorySegment)</a></li>
 </ol>
 </li>
 </ol>
@@ -117,15 +118,21 @@ on macOS and zenity or kdialog on Linux.</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="NativeFileDialog.Result.html" title="class in com.zyneonstudios.apex.nexapp.window">NativeFileDialog.Result</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#open(com.zyneonstudios.apex.nexapp.window.NativeFileDialog.Options,java.lang.foreign.MemorySegment)" class="member-name-link">open</a><wbr>(<a href="NativeFileDialog.Options.html" title="class in com.zyneonstudios.apex.nexapp.window">NativeFileDialog.Options</a>&nbsp;options,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#folder(com.zyneonstudios.apex.nexapp.window.NativeFileDialog.Options,java.lang.foreign.MemorySegment)" class="member-name-link">folder</a><wbr>(<a href="NativeFileDialog.Options.html" title="class in com.zyneonstudios.apex.nexapp.window">NativeFileDialog.Options</a>&nbsp;options,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/foreign/MemorySegment.html" title="class or interface in java.lang.foreign" class="external-link">MemorySegment</a>&nbsp;owner)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Shows an open dialog and blocks until it was closed.</div>
+<div class="block">Shows a dialog to choose a folder.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="NativeFileDialog.Result.html" title="class in com.zyneonstudios.apex.nexapp.window">NativeFileDialog.Result</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#save(com.zyneonstudios.apex.nexapp.window.NativeFileDialog.Options,java.lang.foreign.MemorySegment)" class="member-name-link">save</a><wbr>(<a href="NativeFileDialog.Options.html" title="class in com.zyneonstudios.apex.nexapp.window">NativeFileDialog.Options</a>&nbsp;options,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#open(com.zyneonstudios.apex.nexapp.window.NativeFileDialog.Options,java.lang.foreign.MemorySegment)" class="member-name-link">open</a><wbr>(<a href="NativeFileDialog.Options.html" title="class in com.zyneonstudios.apex.nexapp.window">NativeFileDialog.Options</a>&nbsp;options,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/foreign/MemorySegment.html" title="class or interface in java.lang.foreign" class="external-link">MemorySegment</a>&nbsp;owner)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Shows an open dialog and blocks until it was closed.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="NativeFileDialog.Result.html" title="class in com.zyneonstudios.apex.nexapp.window">NativeFileDialog.Result</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#save(com.zyneonstudios.apex.nexapp.window.NativeFileDialog.Options,java.lang.foreign.MemorySegment)" class="member-name-link">save</a><wbr>(<a href="NativeFileDialog.Options.html" title="class in com.zyneonstudios.apex.nexapp.window">NativeFileDialog.Options</a>&nbsp;options,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/foreign/MemorySegment.html" title="class or interface in java.lang.foreign" class="external-link">MemorySegment</a>&nbsp;owner)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Shows a save dialog and blocks until it was closed.</div>
 </div>
 </div>
@@ -175,6 +182,23 @@ on macOS and zenity or kdialog on Linux.</div>
 <dd><code>owner</code> - the native window the dialog belongs to, may be <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/foreign/MemorySegment.html#NULL" title="class or interface in java.lang.foreign" class="external-link"><code>MemorySegment.NULL</code></a></dd>
 <dt>Returns:</dt>
 <dd>the result</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="folder(com.zyneonstudios.apex.nexapp.window.NativeFileDialog.Options,java.lang.foreign.MemorySegment)">
+<h3>folder</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="NativeFileDialog.Result.html" title="class in com.zyneonstudios.apex.nexapp.window">NativeFileDialog.Result</a></span>&nbsp;<span class="element-name">folder</span><wbr><span class="parameters">(<a href="NativeFileDialog.Options.html" title="class in com.zyneonstudios.apex.nexapp.window">NativeFileDialog.Options</a>&nbsp;options,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/foreign/MemorySegment.html" title="class or interface in java.lang.foreign" class="external-link">MemorySegment</a>&nbsp;owner)</span></div>
+<div class="block">Shows a dialog to choose a folder.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>options</code> - the title of the dialog, the other values are ignored</dd>
+<dd><code>owner</code> - the native window that owns the dialog, may be <code>null</code></dd>
+<dt>Returns:</dt>
+<dd>the chosen folder, or <a href="NativeFileDialog.Result.html#cancelled()"><code>NativeFileDialog.Result.cancelled()</code></a> / unavailable</dd>
 </dl>
 </div>
 </section>

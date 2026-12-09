@@ -101,8 +101,7 @@ loadScripts(document, 'script');</script>
 Starts the single instance lock, the <a href="app/NEXApp.html" title="class in com.zyneonstudios.apex.nexapp.app"><code>NEXApp</code></a> and the IPC bridge (<a href="ipc/IpcRouter.html" title="class in com.zyneonstudios.apex.nexapp.ipc"><code>IpcRouter</code></a>). There is no web
 framework and no server: the windows load the bundled frontend through the app scheme of the webview
 (<a href="server/FrontendAssets.html" title="class in com.zyneonstudios.apex.nexapp.server"><code>FrontendAssets</code></a>: <code>nex://localhost</code> on Linux and macOS, <code>https://nex.localhost</code> on Windows) and
-call the backend only through the IPC bridge. The <a href="server/AssetServer.html" title="class in com.zyneonstudios.apex.nexapp.server"><code>AssetServer</code></a> on <code>http://localhost:&lt;port&gt;</code> only runs
-where the webview has no app scheme and once for the <a href="server/StorageMigration.html" title="class in com.zyneonstudios.apex.nexapp.server"><code>StorageMigration</code></a>. The main window and the backend
+call the backend only through the IPC bridge. The main window and the backend
 start at the same time: the window shows a small loading page right away and loads the frontend as soon as the
 backend is ready.
 <p>
