@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import '../../assets/zyneon/css/components/desktop-side-menu.css';
 import {useI18n} from "vue-i18n";
-import {WindowControls} from "../../assets/zyneon/scripts";
 const { t } = useI18n();
 </script>
 
 <template>
-  <div class="side-menu" @mousedown="WindowControls.startDrag()">
+  <div class="side-menu" data-tauri-drag-region>
 
     <div class="top">
       <slot name="top">
@@ -16,7 +15,7 @@ const { t } = useI18n();
 
     <div class="center">
       <slot name="center">
-        <a class="zyn-btn compact transparent" @mousedown.stop onclick="this.parentElement.parentElement.classList.toggle('active')">
+        <a class="zyn-btn compact transparent" onclick="this.parentElement.parentElement.classList.toggle('active')">
           <i class="icon-text-align-justify"></i>
           <span class="grow">{{ t('menu.toggle') }}</span>
         </a>

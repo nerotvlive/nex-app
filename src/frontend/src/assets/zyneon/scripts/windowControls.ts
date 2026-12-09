@@ -38,12 +38,6 @@ export class windowControls {
 
     }
 
-    async startDrag(): Promise<void> {
-        if (window.startWindowDrag) {
-            window.startWindowDrag();
-        }
-    };
-
     pageLoadEvent(): void {
         if(window.pageLoadEvent) {
             window.pageLoadEvent(window.location.href);

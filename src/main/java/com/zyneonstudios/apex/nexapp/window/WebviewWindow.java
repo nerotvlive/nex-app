@@ -257,12 +257,6 @@ public class WebviewWindow {
     }
 
     private void initWindowControls() {
-        bind("startWindowDrag", (_) -> {
-            WindowPeer view = peer;
-            if (view != null) view.startDrag();
-            return null;
-        });
-
         bind("closeWindow", (_) -> {
             close();
             return null;

@@ -78,7 +78,7 @@ onMounted(()=>{
   <div class="flex w-full h-full relative">
     <DesktopSideMenu class="h-full library-menu small zyn-ov-brighter" style="border-right: 1px solid var(--zyn-ov-brighter-200);">
       <template #top>
-        <div class="flex items-center justify-between" @mousedown.stop>
+        <div class="flex items-center justify-between">
           <strong class="zyn-foreground-alt" style="padding: 0.475rem 1rem;">
             {{ t("pages.library.title") }}
           </strong>
@@ -93,7 +93,7 @@ onMounted(()=>{
         </div>
       </template>
       <template #center>
-        <div class="flex pt-2" @mousedown.stop>
+        <div class="flex pt-2">
           <button @click="showInstanceCreator()" class="zyn-btn darker compact flex-1">
             <i class="bi bi-plus-lg"></i>
             <span class="grow">{{ t("pages.library.menu.add") }}</span>
@@ -102,10 +102,10 @@ onMounted(()=>{
             <i class="bi bi-arrow-clockwise"></i>
           </a>
         </div>
-        <div style="border-bottom: 1px solid var(--zyn-ov-brighter-200);" @mousedown.stop>
+        <div style="border-bottom: 1px solid var(--zyn-ov-brighter-200);">
           <input type="text" class="zyn-btn darker compact outline-none w-full" v-model="search" :placeholder="t('pages.library.menu.search')">
         </div>
-        <div class="flex flex-col h-full w-full overflow-hidden overflow-y-auto pt-1" @mousedown.stop>
+        <div class="flex flex-col h-full w-full overflow-hidden overflow-y-auto pt-1">
           <button v-for="entry in visibleInstances" :key="entry.id"
                   class="zyn-btn compact transparent w-full"
                   :class="{'active-darker': view === 'instance' && instance === entry.id}"
@@ -120,7 +120,7 @@ onMounted(()=>{
         </div>
       </template>
       <template #bottom>
-        <div class="py-2 pb-0" style="border-top: 1px solid var(--zyn-ov-brighter-200);" @mousedown.stop>
+        <div class="py-2 pb-0" style="border-top: 1px solid var(--zyn-ov-brighter-200);">
           <button class="zyn-btn darker compact w-full" @click="showAccountCard = true">
             <SkinFace v-if="loggedIn" :size=24 :uuid="uuid" class="zyn-br-xs"/>
             <i v-else class="bi bi-person-circle"></i>
@@ -143,4 +143,4 @@ onMounted(()=>{
     <p class="text-xs px-1 zyn-text-danger-alt" v-if="!loggedIn">{{ t("pages.library.menu.loginRequired") }}</p>
     <AccountManagerCard compact/>
   </ModalDialog>
-</template>
+</template>
