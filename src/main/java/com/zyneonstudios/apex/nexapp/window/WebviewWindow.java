@@ -13,6 +13,7 @@ import com.zyneonstudios.apex.nexapp.notifications.NotificationService;
 import com.zyneonstudios.apex.nexapp.utils.Json;
 import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 import io.avaje.webview.Backdrop;
+import io.avaje.webview.TitleBar;
 import io.avaje.webview.Webview;
 import io.avaje.webview.AsyncWebviewBinding;
 import io.avaje.webview.WebviewBinding;
@@ -256,12 +257,6 @@ public class WebviewWindow {
     }
 
     private void initWindowControls() {
-        /*bind("startWindowDrag", (_) -> {
-            WindowPeer view = peer;
-            if (view != null) view.startDrag();
-            return null;
-        });*/
-
         bind("closeWindow", (_) -> {
             close();
             return null;
@@ -352,6 +347,11 @@ public class WebviewWindow {
             for (WebviewWindow window : new ArrayList<>(windows.values())) {
                 window.restart();
             }
+            return null;
+        });
+
+        bind("setNativeTitlebar", (args) -> {
+            applyTitleBar(Json.arguments(args));
             return null;
         });
 
@@ -494,6 +494,29 @@ public class WebviewWindow {
      */
     public static void forwardToWindows(AccountManager accounts) {
         accounts.addListener(() -> callAll("nexAuthChanged"));
+    }
+
+    /**
+     * Colors the title bar of the native window frame, if the system supports it. Does nothing in a window with the own
+     * frame.
+     *
+     * @param params the caption and the text color as hex colors, empty to use the system colors again
+     */
+    private void applyTitleBar(List<?> params) {
+        Webview view = webview;
+        if (view == null || isBorderless || !Webview.isTitleBarStyleSupported()) return;
+        Integer caption = parseColor(Json.argument(params, 0));
+        Integer text = parseColor(Json.argument(params, 1));
+        view.setTitleBar(caption == null || text == null ? TitleBar.SYSTEM : TitleBar.of(caption, text));
+    }
+
+    /**
+     * @param color a hex color like {@code #1a2b3c}, may be {@code null}
+     * @return the RGB value, or {@code null} if the text is no hex color
+     */
+    private static Integer parseColor(String color) {
+        if (color == null || !color.matches("#[0-9a-fA-F]{6}")) return null;
+        return Integer.parseInt(color.substring(1), 16);
     }
 
     private static String argument(String args) {

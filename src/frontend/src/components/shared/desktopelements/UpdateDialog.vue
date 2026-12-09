@@ -6,7 +6,7 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <div v-if="updateDialog()" class="absolute flex w-full h-full top-0 left-0 zyn-ov-darker-900 z-100 justify-center items-center settings" @mousedown="WindowControls.startDrag()">
+  <div v-if="updateDialog()" class="absolute flex w-full h-full top-0 left-0 zyn-ov-darker-900 z-100 justify-center items-center settings">
     <Card  border-override="none" background-override="var(--zyn-ov-brighter-100)" class="max-w-140">
       <div class="flex flex-col gap-2 p-4">
         <div class="flex gap-4 items-center">
@@ -14,7 +14,7 @@ const { t } = useI18n();
           <span class="font-bold">{{ t('overlay.updater.title') }}</span>
         </div>
         <p class="p-2">{{ t('overlay.updater.text') }}</p>
-        <div class="p-2 flex flex-col sm:flex-row gap-2" @mousedown.stop>
+        <div class="p-2 flex flex-col sm:flex-row gap-2">
           <a class="zyn-btn compact" @click="showUpdateDialog(false)">{{ t('overlay.updater.close') }}</a>
           <a class="zyn-btn compact accent" @click="WindowControls.update(); showUpdateDialog(false)">{{ t('overlay.updater.update') }}</a>
         </div>

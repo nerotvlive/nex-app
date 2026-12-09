@@ -13,7 +13,7 @@ const withNavigation = computed(() => {
 });
 
 const withTitlebar = computed(() => {
-  return withNavigation.value && ZyneonSettings.isBorderless;
+  return withNavigation.value && ZyneonSettings.showTitlebar;
 });
 
 onMounted(() => {

@@ -45,6 +45,10 @@ timings from here.
 
   --zyn-background-brightest: var(--zyn-ov-brighter-200);
 
+  --zyn-background-glow: var(--zyn-accent);
+
+  --zyn-background-glow-strength: 0.2;
+
   --zyn-bg-accent: var(--zyn-accent);
 
   --zyn-bg-accent-alt: var(--zyn-accent-alt);
@@ -257,7 +261,7 @@ timings from here.
   --zyn-surface-border: var(--zyn-ov-brighter-200);
   --zyn-surface-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
   --zyn-backdrop: #0008;
-  --zyn-classic-menu-shadow: #00000070;
+  --zyn-classic-menu-shadow: #00000060;
   --zyn-backdrop-blur: 3px;
   --zyn-glass-blur: 16px;
 
@@ -333,7 +337,7 @@ popups become white and text on coloured buttons stays white. Set by the light s
   --zyn-surface-solid: color-mix(in srgb, var(--zyn-background-color) 60%, white);
   --zyn-surface-border: #0000001a;
   --zyn-backdrop: #0000004d;
-  --zyn-classic-menu-shadow: #00000026;
+  --zyn-classic-menu-shadow: #00000020;
 
   --zyn-input-background: #ffffff50;
   --zyn-input-border: #00000026;

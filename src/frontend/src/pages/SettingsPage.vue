@@ -57,14 +57,14 @@ onMounted(()=>{
   <div class="flex w-full h-full settings">
     <DesktopSideMenu class="h-full settings-menu small zyn-ov-brighter" style="border-right: 1px solid var(--zyn-ov-brighter-200);">
       <template #top>
-        <div class="flex items-center" @mousedown.stop>
+        <div class="flex items-center">
           <strong class="zyn-foreground-alt" style="padding: 0.475rem 1rem;">
             {{ t("pages.settings.title") }}
           </strong>
         </div>
       </template>
       <template #center>
-        <div class="flex flex-col h-full w-full pt-2 overflow-hidden overflow-y-auto" data-gamepad-zone="settings-menu" data-gamepad-tabs="page" @mousedown.stop>
+        <div class="flex flex-col h-full w-full pt-2 overflow-hidden overflow-y-auto" data-gamepad-zone="settings-menu" data-gamepad-tabs="page">
           <p>{{ t("pages.settings.menu.application") }}</p>
           <button class="zyn-btn darker compact" :class="view === 'general' ? 'active-darker' : ' '" @click="setView('general')">
             <i class="bi bi-gear-wide-connected"></i>
@@ -103,7 +103,7 @@ onMounted(()=>{
         </div>
       </template>
       <template #bottom>
-        <div class="pt-2 pb-1" @mousedown.stop>
+        <div class="pt-2 pb-1">
           <p>{{ t("pages.settings.menu.actions") }}</p>
           <button v-if="!isApp || getApiStatus().version.update" class="zyn-btn accent compact" @click="view = 'install'">
             <i class="bi bi-download"></i>
@@ -118,7 +118,7 @@ onMounted(()=>{
             <span class="grow">{{ t("pages.settings.menu.setup") }}</span>
           </button>
         </div>
-        <div class="py-2 pb-0" style="border-top: 1px solid var(--zyn-ov-brighter-200);" @mousedown.stop>
+        <div class="py-2 pb-0" style="border-top: 1px solid var(--zyn-ov-brighter-200);">
           <button class="zyn-btn darker compact w-full" @click="view = 'account'">
             <SkinFace v-if="loggedIn" :size=24 :uuid="uuid" class="zyn-br-xs"/>
             <i v-else class="bi bi-person-circle"></i>

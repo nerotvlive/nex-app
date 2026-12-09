@@ -388,7 +388,7 @@ if(paramsView) {
     </ModalDialog>
     <DesktopSideMenu class="h-full skins-menu active small zyn-ov-brighter" style="border-right: 1px solid var(--zyn-ov-brighter-200);">
       <template #top>
-        <div class="flex items-center" @mousedown.stop>
+        <div class="flex items-center">
           <strong class="zyn-foreground-alt" style="padding: 0.475rem 1rem;">
             {{ t("pages.skins.title") }}
           </strong>
@@ -397,12 +397,12 @@ if(paramsView) {
       <template #center>
         <div>
           <SkinViewer3D class="h-85" :source="skinSource" :cape="viewerCape"/>
-          <div v-if="selectedCharacter && selectedOutfit" class="skins-current" @mousedown.stop>
+          <div v-if="selectedCharacter && selectedOutfit" class="skins-current">
             <strong class="zyn-foreground-alt truncate">{{ selectedCharacter.name }}</strong>
             <span class="truncate">{{ selectedOutfit.name }}</span>
           </div>
         </div>
-        <div v-if="capes.length" class="skins-capes overflow-hidden overflow-y-auto min-h-40" @mousedown.stop>
+        <div v-if="capes.length" class="skins-capes overflow-hidden overflow-y-auto min-h-40">
           <span class="skins-capes-title">{{ t("pages.skins.capes.title") }}</span>
           <div class="skins-capes-grid">
             <button class="skins-cape no-cape" :class="{'active': !selectedCapeId}" :title="t('pages.skins.capes.none')" @click="selectCape(null)"><i class="bi bi-x-lg"></i></button>
@@ -413,13 +413,13 @@ if(paramsView) {
         </div>
       </template>
       <template #bottom>
-        <div @mousedown.stop>
+        <div>
           <a v-if="account && canApply" class="zyn-btn compact grow accent" @click="applySelected">
             <i :class="applying ? 'bi bi-hourglass-split' : 'bi bi-luggage'"></i>
             <span class="grow">{{ t("pages.skins.menu.use") }}</span>
           </a>
           <div class="flex flex-col" style="margin-right: 0; border-top: 1px solid var(--zyn-ov-brighter-200);">
-            <div class="flex gap-2 pt-2" @mousedown.stop>
+            <div class="flex gap-2 pt-2">
               <a class="zyn-btn darker compact flex-1" style="margin-right: 0;" @click="openEditor(false)">
                 <i class="bi bi-palette"></i>
                 <span class="grow">{{ t("pages.skins.menu.openEditor") }}</span>

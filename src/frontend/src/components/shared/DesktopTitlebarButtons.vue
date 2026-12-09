@@ -3,6 +3,10 @@ import '../../assets/zyneon/css/components/desktop-titlebar-buttons.css';
 import "bootstrap-icons/font/bootstrap-icons.min.css"
 import { WindowControls } from "../../assets/zyneon/scripts/windowControls.ts"
 import {ZyneonSettings} from "../../assets/zyneon/scripts";
+import {useSlots} from "vue";
+
+const slots = useSlots();
+const hasAdditionalButtons: boolean = !!slots["additional-buttons"];
 
 const props = withDefaults(
     defineProps<{
@@ -16,11 +20,11 @@ const props = withDefaults(
 </script>
 
 <template>
-  <div class="titlebar-buttons w-fit h-full shrink-0" id="titlebar-buttons" :class="ZyneonSettings.isBorderless ? 'flex' : 'hidden'">
+  <div class="titlebar-buttons w-fit h-full shrink-0" id="titlebar-buttons" :class="ZyneonSettings.isBorderless || hasAdditionalButtons ? 'flex' : 'hidden'">
     <slot name="additional-buttons"></slot>
-    <button type="button" @click="WindowControls.minimize()" id="titlebar-button-minimize"><i class="icon-minus"></i></button>
-    <button type="button" @click="WindowControls.toggleMaximize()" class="smaller" id="titlebar-button-maximize"><i class="icon-square"></i></button>
-    <button type="button" @click="WindowControls.close()" class="red" id="titlebar-button-close"><i class="icon-x"></i></button>
+    <button v-if="ZyneonSettings.isBorderless" type="button" @click="WindowControls.minimize()" id="titlebar-button-minimize"><i class="icon-minus"></i></button>
+    <button v-if="ZyneonSettings.isBorderless" type="button" @click="WindowControls.toggleMaximize()" class="smaller" id="titlebar-button-maximize"><i class="icon-square"></i></button>
+    <button v-if="ZyneonSettings.isBorderless" type="button" @click="WindowControls.close()" class="red" id="titlebar-button-close"><i class="icon-x"></i></button>
   </div>
 </template>
 

@@ -2,7 +2,7 @@
 import {useRouter, useRoute} from "vue-router";
 import {onMounted, onUnmounted} from "vue";
 import {useI18n} from "vue-i18n";
-import {getApiStatus, WindowControls} from "../../assets/zyneon/scripts";
+import {getApiStatus} from "../../assets/zyneon/scripts";
 
 const { t } = useI18n();
 const route = useRoute();
@@ -79,7 +79,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div v-if="!introFinished" class="main" @mousedown="WindowControls.startDrag()">
+  <div v-if="!introFinished" class="main">
     <div class="northern-aurora absolute inset-0 z-0 pointer-events-none" />
     <div class="z-1 overflow-hidden overflow-y-auto w-full intro" id="intro">
       <h1 class="text-6xl font-mono absolute text-white welcome">{{ t("pages.start.intro.welcome") }}</h1>

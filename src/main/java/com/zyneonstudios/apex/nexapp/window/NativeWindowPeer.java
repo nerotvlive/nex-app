@@ -101,11 +101,6 @@ final class NativeWindowPeer implements WindowPeer {
     }
 
     @Override
-    public void startDrag() {
-        if (!Main.useNativeFrame()) webview.startWindowDrag();
-    }
-
-    @Override
     public void setSize(int width, int height) {
         webview.setSize(width, height);
     }

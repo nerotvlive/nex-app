@@ -137,7 +137,7 @@ onMounted( () => {
   <div class="flex flex-col h-full root settings">
     <div class="absolute top-0 left-0 w-full h-full gradient"/>
     <div class="titlebar-container hidden w-full h-10" id="tb-div">
-      <DesktopTitlebar class="absolute z-10 controls" @mousedown.stop :class="{ 'hidden': !withControls }">
+      <DesktopTitlebar class="absolute z-10 controls" :class="{ 'hidden': !withControls }">
         <template #title>
           <div/>
         </template>
@@ -149,7 +149,7 @@ onMounted( () => {
     <div class="flex h-full w-full">
       <DesktopSideMenu id="mn-div" class="disabled">
         <template #top>
-          <a class="zyn-btn compact transparent" @mousedown.stop onclick="this.parentNode.parentNode.classList.toggle('active')">
+          <a class="zyn-btn compact transparent" onclick="this.parentNode.parentNode.classList.toggle('active')">
             <i class="icon-text-align-justify"></i>
             <span class="grow">{{ t('menu.toggle') }}</span>
           </a>
@@ -163,7 +163,7 @@ onMounted( () => {
 
         </template>
       </DesktopSideMenu>
-      <div class="main h-full w-full" @mousedown="WindowControls.startDrag()">
+      <div class="main h-full w-full">
         <div class="animated-border"></div>
         <div class="animated-border-left"></div>
         <div class="animated-border-top"></div>
@@ -175,7 +175,7 @@ onMounted( () => {
           <span class="absolute rotated whitespace-nowrap fallOff deco-setup">{{ t('pages.start.setup.title') }}</span>
         </div>
         <div class="z-1 overflow-hidden overflow-y-auto w-full content">
-          <Card border-override="none" background-override="var(--zyn-ov-brighter-100)" class="setup-card min-w-120" @mousedown.stop>
+          <Card border-override="none" background-override="var(--zyn-ov-brighter-100)" class="setup-card min-w-120">
             <div class="flex flex-col gap-2 p-4">
               <div class="flex gap-4 items-center">
                 <i class="bi bi-rocket-takeoff flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>

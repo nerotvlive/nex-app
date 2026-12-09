@@ -5,7 +5,6 @@ import Card from "../desktopelements/Card.vue";
 import Collapsable from "../desktopelements/Collapsable.vue";
 import {
   ANIMATION_LEVELS,
-  FEATURED_THEMES,
   ROUNDING_RANGE,
   SCALE_RANGE,
   ZyneonSettings,
@@ -35,6 +34,7 @@ const isCustom = (value: string, presets: string[]) => !presets.some(preset => s
 const inputValue = (event: Event) => (event.target as HTMLInputElement).value;
 const inputChecked = (event: Event) => (event.target as HTMLInputElement).checked;
 
+const classicMenuColor = () => appearance.classicMenuColor === "auto" ? (appearance.light ? "#ffffff" : "#000000") : appearance.classicMenuColor;
 const glowColor = () => appearance.glow === "accent" ? appearance.accent : appearance.glow;
 
 const BACKGROUNDS = computed(() => appearance.light ? LIGHT_BACKGROUNDS : DARK_BACKGROUNDS);
@@ -42,13 +42,17 @@ const FOREGROUNDS = computed(() => appearance.light ? DARK_FOREGROUNDS : LIGHT_F
 
 const themes = computed(() => ZyneonSettings.themes);
 const activeTheme = computed(() => ZyneonSettings.activeTheme);
-// the active theme stays in its place among the other themes as well, so clicking it there doesn't move the grid
+// the last used themes, see ZyneonSettings.recentThemes; a theme that matches the appearance without being picked is
+// shown at the end, and it stays in its place among the other themes as well, so clicking it there doesn't move the grid
 const featuredThemes = computed(() => {
-  const featured = themes.value.filter(theme => FEATURED_THEMES.includes(theme.id));
+  const recent = ZyneonSettings.recentThemes;
   const active = activeTheme.value;
-  return active && !featured.includes(active) ? [...featured, active] : featured;
+  return active && !recent.includes(active) ? [...recent, active] : recent;
 });
-const otherThemes = computed(() => themes.value.filter(theme => !FEATURED_THEMES.includes(theme.id)));
+const otherThemes = computed(() => {
+  const recent = ZyneonSettings.recentThemes;
+  return themes.value.filter(theme => !recent.includes(theme));
+});
 const themeName = (theme: Theme) => theme.builtIn ? t(`pages.settings.appearance.themes.builtIn.${theme.id}`) : theme.name;
 const themePreview = (theme: Theme) => {
   const glow = theme.values.glow === "accent" ? theme.values.accent : theme.values.glow;
@@ -72,6 +76,11 @@ const startAddingTheme = async () => {
 const saveNewTheme = () => {
   if (newThemeName.value.trim()) ZyneonSettings.saveTheme(newThemeName.value);
   addingTheme.value = false;
+};
+
+const overwriteSelectedTheme = () => {
+  const theme = ZyneonSettings.overwriteTheme(ZyneonSettings.selectedCustomTheme?.id ?? "");
+  if (theme) showThemeMessage(t("pages.settings.appearance.themes.overwritten", {name: theme.name}));
 };
 
 const themeFileOptions = (title: string): TextFileOptions => ({title, filterName: t("pages.settings.appearance.themes.fileType"), extension: "json"});
@@ -141,6 +150,10 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
         <div class="flex gap-4 items-center">
           <i class="icon-paintbrush flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
           <span class="font-bold grow">{{ t('pages.settings.appearance.themes.title') }}</span>
+          <button v-if="ZyneonSettings.selectedThemeChanged" class="zyn-btn compact accent" :title="t('pages.settings.appearance.themes.overwriteHint')" @click="overwriteSelectedTheme">
+            <i class="bi bi-floppy"></i>
+            <span>{{ t('pages.settings.appearance.themes.overwrite', {name: ZyneonSettings.selectedCustomTheme?.name}) }}</span>
+          </button>
           <button class="zyn-btn compact transparent" :title="t('pages.settings.appearance.themes.importHint')" @click="importThemes">
             <i class="bi bi-box-arrow-in-down"></i>
             <span>{{ t('pages.settings.appearance.themes.import') }}</span>
@@ -301,7 +314,7 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
         <div class="flex gap-4 items-center">
           <i class="bi bi-window flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
           <span class="font-bold grow">{{ t('pages.settings.appearance.display.title') }}</span>
-          <button class="zyn-btn compact transparent" @click="ZyneonSettings.resetAppearance('rounding', 'classicMenu')">
+          <button class="zyn-btn compact transparent" @click="ZyneonSettings.resetAppearance('rounding', 'nativeWindowBackdrop', 'classicMenu', 'classicMenuColor')">
             <i class="bi bi-arrow-counterclockwise"></i>
             <span>{{ t('pages.settings.appearance.reset') }}</span>
           </button>
@@ -334,7 +347,14 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
               <span class="text-base">{{ t("pages.settings.appearance.display.classicMenu.title") }}</span><br>
               <span class="opacity-50">{{ t("pages.settings.appearance.display.classicMenu.description") }}</span>
             </p>
-            <div class="flex items-center justify-center">
+            <div class="flex items-center justify-center gap-2">
+              <template v-if="appearance.classicMenu">
+                <button class="swatch" :class="{active: appearance.classicMenuColor === 'auto'}" style="background: linear-gradient(135deg, #000000 50%, #ffffff 50%)" :title="t('pages.settings.appearance.display.classicMenu.autoColor')" @click="appearance.classicMenuColor = 'auto'"></button>
+                <label class="swatch custom" :class="{active: appearance.classicMenuColor !== 'auto'}" :style="appearance.classicMenuColor !== 'auto' ? {background: appearance.classicMenuColor} : {}" :title="t('pages.settings.appearance.colors.custom')">
+                  <i class="bi bi-eyedropper"></i>
+                  <input type="color" :value="classicMenuColor()" @input="appearance.classicMenuColor = inputValue($event)">
+                </label>
+              </template>
               <input type="checkbox" class="zyn-switch" v-model="appearance.classicMenu">
             </div>
           </div>
@@ -406,6 +426,15 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
             </p>
             <div class="flex items-center justify-center">
               <input type="checkbox" class="zyn-switch" :checked="nativeFrame" @change="ZyneonSettings.setNativeFrame(inputChecked($event))">
+            </div>
+          </div>
+          <div v-if="canChangeFrame && nativeFrame" class="flex flex-col lg:justify-between border-t lg:flex-row py-2">
+            <p>
+              <span class="text-base">{{ t("pages.settings.appearance.display.nativeFrameTitlebar.title") }}</span><br>
+              <span class="opacity-50">{{ t("pages.settings.appearance.display.nativeFrameTitlebar.description") }}</span>
+            </p>
+            <div class="flex items-center justify-center">
+              <input type="checkbox" class="zyn-switch" :checked="ZyneonSettings.isNativeFrameTitlebar" @change="ZyneonSettings.setNativeFrameTitlebar(inputChecked($event))">
             </div>
           </div>
         </div>

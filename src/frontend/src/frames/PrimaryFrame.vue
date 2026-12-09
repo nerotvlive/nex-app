@@ -4,11 +4,11 @@
   import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
   import Badge from "../components/shared/desktopelements/Badge.vue";
   import {computed, onMounted, ref, watch} from 'vue'
-  import {openExternal, showUpdateDialog, WindowControls, ZyneonSettings} from "../assets/zyneon/scripts";
+  import {openExternal, showUpdateDialog, ZyneonSettings} from "../assets/zyneon/scripts";
   import {clearFreshNotifications, getApiStatus, getNotifications, markNotificationsSeen, unseenNotificationCategory} from "../assets/zyneon/scripts";
   import {useI18n} from "vue-i18n";
   import {downloadProgress, useDownloads} from "../assets/zyneon/scripts/downloads";
-  import { useRoute } from 'vue-router';
+  import { useRoute, useRouter } from 'vue-router';
   import titleImage from "../assets/zyneon/img/nex-app-title.png";
   import titleImageInvert from "../assets/zyneon/img/nex-app-title-invert.png";
   import NotificationPanel from "../components/shared/desktopelements/NotificationPanel.vue";
@@ -16,6 +16,17 @@
 
   const notifications = ref(false);
   const route = useRoute();
+  const router = useRouter();
+  const canGoBack = ref(false);
+  const canGoForward = ref(false);
+
+  const updateHistoryButtons = () => {
+    const state = window.history.state;
+    canGoBack.value = state?.back != null;
+    canGoForward.value = state?.forward != null;
+  };
+
+  watch(() => route.fullPath, updateHistoryButtons, {immediate: true, flush: "post"});
   const { t, n } = useI18n();
   const isApp = getApiStatus().version.build !== "web-static";
   const {state: downloads, unavailable} = useDownloads(isApp);
@@ -49,7 +60,7 @@
   });
 
   const withTitlebar = computed(() => {
-    return ((withNavigation.value && ZyneonSettings.isBorderless) || forceTitlebar) && !hideTitlebar;
+    return ((withNavigation.value && ZyneonSettings.showTitlebar) || forceTitlebar) && !hideTitlebar;
   });
 
   const unseenColors = {
@@ -120,6 +131,10 @@
       <template #start>
         <div class="w-full h-full gap-2 flex justify-start items-center">
           <img alt="" class="z-n1 h-4 ml-3" :src="ZyneonSettings.appearance.light ? titleImageInvert : titleImage">
+          <div class="flex gap-1">
+            <button v-if="canGoBack" type="button" class="bi bi-chevron-left opacity-50 hover:opacity-100 px-1 cursor-pointer transition" :title="t('titlebar.back')" :aria-label="t('titlebar.back')" @click="router.back()"></button>
+            <button v-if="canGoForward" type="button" class="bi bi-chevron-right opacity-50 hover:opacity-100 px-1 cursor-pointer transition" :title="t('titlebar.forward')" :aria-label="t('titlebar.forward')" @click="router.forward()"></button>
+          </div>
         </div>
       </template>
       <template #title>
@@ -127,9 +142,9 @@
       </template>
       <template #end>
         <div class="w-full h-full flex justify-end items-center gap-2 pr-3">
-          <button @mousedown.stop v-if="getApiStatus().version.update" @click="showUpdateDialog(true);" class="zyn-btn compact scale-75"><span class="px-2 flex gap-3"><i class="bi bi-download zyn-text-accent-alt"/>{{t("pages.settings.menu.update")}}</span></button>
+          <button v-if="getApiStatus().version.update" @click="showUpdateDialog(true);" class="zyn-btn compact scale-75"><span class="px-2 flex gap-3"><i class="bi bi-download zyn-text-accent-alt"/>{{t("pages.settings.menu.update")}}</span></button>
           <router-link v-if="runningDownload" to="/downloads" class="titlebar-downloads zyn-btn compact transparent text-sm"
-                       :aria-label="downloadsLabel" :title="downloadsLabel" @mousedown.stop>
+                       :aria-label="downloadsLabel" :title="downloadsLabel">
             <i aria-hidden="true" class="icon-download"/>
             <progress class="zyn-progress" :value="downloadProgress(runningDownload)" :aria-label="t('pages.downloads.progress')"/>
             <span class="tabular-nums">{{ n(downloadCount) }}</span>
@@ -145,34 +160,34 @@
       <template #left>
        <DesktopSideMenu id="navigation" data-gamepad-zone="menu" data-gamepad-tabs="main" class="desktop-side-menu flex-col" :class="{'rounded-border': withTitlebar,'hidden': !withNavigation}">
          <template #top>
-           <a class="zyn-btn compact transparent" @mousedown.stop @click="ZyneonSettings.toggleMenuExpanded">
+           <a class="zyn-btn compact transparent" @click="ZyneonSettings.toggleMenuExpanded">
              <i class="icon-text-align-justify"></i>
              <span class="grow">{{ t('menu.toggle') }}</span>
            </a>
          </template>
          <template #center>
            <div class="flex flex-col pt-2">
-             <router-link v-if="isApp" to="/dashboard" id="dashboard-button" class="zyn-btn compact transparent" active-class="active" @mousedown.stop>
+             <router-link v-if="isApp" to="/dashboard" id="dashboard-button" class="zyn-btn compact transparent" active-class="active">
                <i class="icon-gallery-vertical-end"></i>
                <span class="grow">{{ t('menu.dashboard') }}</span>
              </router-link>
-             <router-link v-if="!isApp" to="/dashboard" id="dashboard-button" class="zyn-btn compact transparent" active-class="active" @mousedown.stop>
+             <router-link v-if="!isApp" to="/dashboard" id="dashboard-button" class="zyn-btn compact transparent" active-class="active">
                <i class="bi bi-house-door"></i>
                <span class="grow">{{ t('menu.start') }}</span>
              </router-link>
-             <router-link v-if="isApp" to="/discover" id="discover-button" class="zyn-btn compact transparent" active-class="active" @mousedown.stop>
+             <router-link v-if="isApp" to="/discover" id="discover-button" class="zyn-btn compact transparent" active-class="active">
                <i class="icon-compass"></i>
                <span class="grow">{{ t('menu.discover') }}</span>
              </router-link>
-             <router-link v-if="isApp" to="/library" id="library-button" class="zyn-btn compact transparent" active-class="active" @mousedown.stop>
+             <router-link v-if="isApp" to="/library" id="library-button" class="zyn-btn compact transparent" active-class="active">
                <i class="icon-library"></i>
                <span class="grow">{{ t('menu.library') }}</span>
              </router-link>
-             <router-link to="/skins" id="skins-button" class="zyn-btn compact transparent" active-class="active" @mousedown.stop>
+             <router-link to="/skins" id="skins-button" class="zyn-btn compact transparent" active-class="active">
                <i class="icon-shirt"></i>
                <span class="grow">{{ t('menu.skins') }}</span>
              </router-link>
-             <router-link v-if="!isApp" to="/download" id="download-button" class="zyn-btn compact transparent download" active-class="active" @mousedown.stop>
+             <router-link v-if="!isApp" to="/download" id="download-button" class="zyn-btn compact transparent download" active-class="active">
                <i class="icon-download"></i>
                <span class="grow">{{ t('menu.download') }}</span>
              </router-link>
@@ -180,16 +195,16 @@
          </template>
          <template #bottom>
            <div class="w-full pt-2">
-             <a v-if="!isMobileViewport()" @click="toggleNotifications()" class="zyn-btn compact transparent" :class="{'active-alt': notifications && withNavigation}" @mousedown.stop>
+             <a v-if="!isMobileViewport()" @click="toggleNotifications()" class="zyn-btn compact transparent" :class="{'active-alt': notifications && withNavigation}">
                <i class="icon-bell notification-bell" :class="{'unseen': unseenNotifications}" :style="unseenNotifications ? {'--notification-color': unseenColors[unseenNotifications]} : undefined"></i>
                <span class="grow">{{ t('menu.notifications') }}</span>
              </a>
-             <hr class="opacity-20 mb-2" @mousedown.stop>
-             <router-link to="/downloads" v-if="isApp" id="downloads-button" class="zyn-btn compact transparent" active-class="active" @mousedown.stop>
+             <hr class="opacity-20 mb-2">
+             <router-link to="/downloads" v-if="isApp" id="downloads-button" class="zyn-btn compact transparent" active-class="active">
                <i class="icon-download download-icon" :class="{transferring: runningDownload}"></i>
                <span class="grow">{{ t('menu.downloads') }}</span>
              </router-link>
-             <router-link to="/settings" id="settings-button" class="zyn-btn compact transparent" active-class="active" @mousedown.stop>
+             <router-link to="/settings" id="settings-button" class="zyn-btn compact transparent" active-class="active">
                <i class="icon-bolt"></i>
                <span class="grow">{{ t('menu.settings') }}</span>
              </router-link>
@@ -212,14 +227,14 @@
       </template>
     </DesktopRootView>
   </div>
-  <div class="zyneon-desktop zyn-background-body p-4" id="main" v-if="isMobile" @mousedown="WindowControls.startDrag()">
+  <div class="zyneon-desktop zyn-background-body p-4" id="main" v-if="isMobile">
     <div class="flex flex-col w-full h-full justify-center items-center gap-2 text-center">
       <h1 class="text-xl">The NEX App is not supported on this device or browser.</h1>
       <p>If you proceed things may break, expect bugs, missing features and more issues.</p>
       <br>
       <div class="flex flex-col gap-2">
-        <button @mousedown.stop @click="isMobile = false;" class="zyn-btn">Ignore and proceed</button>
-        <button @mousedown.stop @click="openExternal('https://github.com/nerotvlive/nex-app/releases/latest')" class="zyn-btn accent">Downloads for supported devices</button>
+        <button @click="isMobile = false;" class="zyn-btn">Ignore and proceed</button>
+        <button @click="openExternal('https://github.com/nerotvlive/nex-app/releases/latest')" class="zyn-btn accent">Downloads for supported devices</button>
       </div>
     </div>
   </div>
@@ -311,7 +326,6 @@
           border-left: 1px solid var(--zyn-ov-brighter-200);
           position: relative;
           overflow: hidden;
-          box-shadow: 0 0 1rem var(--zyn-ov-darker-700);
 
           .zyneon-desktop-content-pages {
             position: absolute;
@@ -347,6 +361,7 @@
         .zyneon-desktop-content.rounded-border {
           border-top-left-radius: var(--zyn-br-lg);
           border-top: 1px solid var(--zyn-ov-brighter-200);
+          box-shadow: 0 0 1rem var(--zyn-ov-darker-700);
           height: 100%;
         }
       }

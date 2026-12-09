@@ -140,7 +140,7 @@ watch(model, value => {
 </script>
 
 <template>
-  <div class="skin-viewer" :class="state" @mousedown.stop>
+  <div class="skin-viewer" :class="state">
     <div v-if="controls && state === 'ready'" class="skin-viewer-top">
       <div v-if="hasCape" class="zyn-segmented small">
         <button v-for="entry in backs" :key="entry.id" :class="{'active': back === entry.id}" :title="t('pages.skins.viewer.back.' + entry.id)" @click="back = entry.id"><i :class="entry.icon"></i></button>

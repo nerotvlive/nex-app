@@ -65,9 +65,6 @@ interface WindowPeer {
     /** @return {@code true} if the window is hidden */
     boolean isHidden();
 
-    /** Starts moving the window with the mouse. */
-    void startDrag();
-
     /**
      * @param width  the width in pixels
      * @param height the height in pixels

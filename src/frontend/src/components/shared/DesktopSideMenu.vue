@@ -15,7 +15,7 @@ const { t } = useI18n();
 
     <div class="center">
       <slot name="center">
-        <a class="zyn-btn compact transparent" @mousedown.stop onclick="this.parentElement.parentElement.classList.toggle('active')">
+        <a class="zyn-btn compact transparent" onclick="this.parentElement.parentElement.classList.toggle('active')">
           <i class="icon-text-align-justify"></i>
           <span class="grow">{{ t('menu.toggle') }}</span>
         </a>

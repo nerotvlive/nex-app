@@ -24,7 +24,7 @@ onMounted(() => {
   <div class="flex w-full h-full relative">
     <DesktopSideMenu class="h-full library-menu small zyn-ov-brighter active" style="border-right: 1px solid var(--zyn-ov-brighter-200);">
       <template #top>
-        <div class="flex items-center" @mousedown.stop>
+        <div class="flex items-center">
           <strong class="zyn-foreground-alt" style="padding: 0.475rem 1rem;">
             {{ t("pages.discover.title") }}
           </strong>
@@ -34,7 +34,7 @@ onMounted(() => {
         <div></div>
       </template>
       <template #bottom>
-        <div class="py-2 pb-0" style="border-top: 1px solid var(--zyn-ov-brighter-200);" @mousedown.stop>
+        <div class="py-2 pb-0" style="border-top: 1px solid var(--zyn-ov-brighter-200);">
           <button class="zyn-btn darker compact w-full" @click="showAccountCard = true">
             <SkinFace v-if="loggedIn" :size=24 :uuid="uuid" class="zyn-br-xs"/>
             <i v-else class="bi bi-person-circle"></i>
