@@ -509,7 +509,10 @@
             "pinkCloud": "Pinke Wolke",
             "anvilLight": "Amboss Hell",
             "emeraldLight": "Smaragd Hell"
-          }
+          },
+          "overwrite": "„{name}“ überschreiben",
+          "overwriteHint": "Speichert die aktuellen Werte im gewählten Theme, statt ein neues anzulegen",
+          "overwritten": "„{name}“ überschrieben."
         },
         "reset": "Zurücksetzen",
         "colors": {
@@ -517,7 +520,7 @@
           "description": "Wähle die Farben der NEX App.",
           "custom": "Eigene Farbe",
           "light": {
-            "title": "Heller Modus (beta)",
+            "title": "Heller Modus (Beta)",
             "description": "Passt Buttons, Karten und Eingabefelder an einen hellen Hintergrund an."
           },
           "accent": {

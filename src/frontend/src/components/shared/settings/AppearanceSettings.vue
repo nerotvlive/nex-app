@@ -5,7 +5,6 @@ import Card from "../desktopelements/Card.vue";
 import Collapsable from "../desktopelements/Collapsable.vue";
 import {
   ANIMATION_LEVELS,
-  FEATURED_THEMES,
   ROUNDING_RANGE,
   SCALE_RANGE,
   ZyneonSettings,
@@ -42,13 +41,17 @@ const FOREGROUNDS = computed(() => appearance.light ? DARK_FOREGROUNDS : LIGHT_F
 
 const themes = computed(() => ZyneonSettings.themes);
 const activeTheme = computed(() => ZyneonSettings.activeTheme);
-// the active theme stays in its place among the other themes as well, so clicking it there doesn't move the grid
+// the last used themes, see ZyneonSettings.recentThemes; a theme that matches the appearance without being picked is
+// shown at the end, and it stays in its place among the other themes as well, so clicking it there doesn't move the grid
 const featuredThemes = computed(() => {
-  const featured = themes.value.filter(theme => FEATURED_THEMES.includes(theme.id));
+  const recent = ZyneonSettings.recentThemes;
   const active = activeTheme.value;
-  return active && !featured.includes(active) ? [...featured, active] : featured;
+  return active && !recent.includes(active) ? [...recent, active] : recent;
 });
-const otherThemes = computed(() => themes.value.filter(theme => !FEATURED_THEMES.includes(theme.id)));
+const otherThemes = computed(() => {
+  const recent = ZyneonSettings.recentThemes;
+  return themes.value.filter(theme => !recent.includes(theme));
+});
 const themeName = (theme: Theme) => theme.builtIn ? t(`pages.settings.appearance.themes.builtIn.${theme.id}`) : theme.name;
 const themePreview = (theme: Theme) => {
   const glow = theme.values.glow === "accent" ? theme.values.accent : theme.values.glow;
@@ -72,6 +75,11 @@ const startAddingTheme = async () => {
 const saveNewTheme = () => {
   if (newThemeName.value.trim()) ZyneonSettings.saveTheme(newThemeName.value);
   addingTheme.value = false;
+};
+
+const overwriteSelectedTheme = () => {
+  const theme = ZyneonSettings.overwriteTheme(ZyneonSettings.selectedCustomTheme?.id ?? "");
+  if (theme) showThemeMessage(t("pages.settings.appearance.themes.overwritten", {name: theme.name}));
 };
 
 const themeFileOptions = (title: string): TextFileOptions => ({title, filterName: t("pages.settings.appearance.themes.fileType"), extension: "json"});
@@ -141,6 +149,10 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
         <div class="flex gap-4 items-center">
           <i class="icon-paintbrush flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
           <span class="font-bold grow">{{ t('pages.settings.appearance.themes.title') }}</span>
+          <button v-if="ZyneonSettings.selectedThemeChanged" class="zyn-btn compact accent" :title="t('pages.settings.appearance.themes.overwriteHint')" @click="overwriteSelectedTheme">
+            <i class="bi bi-floppy"></i>
+            <span>{{ t('pages.settings.appearance.themes.overwrite', {name: ZyneonSettings.selectedCustomTheme?.name}) }}</span>
+          </button>
           <button class="zyn-btn compact transparent" :title="t('pages.settings.appearance.themes.importHint')" @click="importThemes">
             <i class="bi bi-box-arrow-in-down"></i>
             <span>{{ t('pages.settings.appearance.themes.import') }}</span>

@@ -509,7 +509,10 @@
             "pinkCloud": "Nuage rose",
             "anvilLight": "Enclume Clair",
             "emeraldLight": "Émeraude Clair"
-          }
+          },
+          "overwrite": "Remplacer « {name} »",
+          "overwriteHint": "Enregistre les valeurs actuelles dans le thème choisi au lieu d'en créer un nouveau",
+          "overwritten": "« {name} » remplacé."
         },
         "reset": "Réinitialiser",
         "colors": {

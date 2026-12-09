@@ -509,7 +509,10 @@
             "pinkCloud": "Pink Cloud",
             "anvilLight": "Anvil Light",
             "emeraldLight": "Emerald Light"
-          }
+          },
+          "overwrite": "Overwrite “{name}”",
+          "overwriteHint": "Saves the current values in the selected theme instead of creating a new one",
+          "overwritten": "Overwrote “{name}”."
         },
         "reset": "Reset",
         "colors": {
@@ -568,7 +571,7 @@
             "description": "How round the corners of cards, buttons and windows are."
           },
           "backdrop": {
-            "title": "Native Window Backdrop (Beta)",
+            "title": "Native Window Backdrop (beta)",
             "description": "Displays your operating system's native window backdrop. May impact performance and glow behavior."
           },
           "classicMenu": {

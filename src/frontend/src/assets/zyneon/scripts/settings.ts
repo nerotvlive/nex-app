@@ -84,7 +84,7 @@ export interface Theme {
 
 /** The fields a theme sets, in a fixed order. */
 export const THEME_FIELDS: readonly (keyof ThemeValues)[] = Object.freeze(
-    ["accent", "background", "foreground", "glow", "glowStrength", "rounding", "classicMenu", "light"]);
+    ["accent", "background", "foreground", "glow", "glowStrength", "rounding", "classicMenu", "light", "nativeWindowBackdrop"]);
 
 function theme(id: string, values: Partial<ThemeValues>): Theme {
     const {scale: _scale, transparency: _transparency, shadows: _shadows, animations: _animations, ...defaults} = DEFAULT_APPEARANCE;
@@ -113,8 +113,23 @@ export const BUILT_IN_THEMES: readonly Theme[] = Object.freeze([
     theme("emeraldLight", {accent: "#1BBB5E", background: "#FFFFFF", foreground: "#000000", glow: "#b0b0b0", glowStrength: 1, rounding: 1.25, light: true, classicMenu: true}),
 ]);
 
-/** The ids of the main themes, always shown in the theme settings. The other themes are folded away there. */
+/**
+ * The ids of the themes shown above the others in the theme settings until the user picks other themes, see
+ * {@link settings.recentThemes}. The other themes are folded away there.
+ */
 export const FEATURED_THEMES: readonly string[] = Object.freeze(["neoAmethyst", "neoTeal", "neoOcean", "neoMint","legacy","monochrome"]);
+
+/** How many themes the theme settings show above the others. */
+export const RECENT_THEME_COUNT = 6;
+
+/**
+ * The themes shown above the others. `slots` keeps their order on screen, so picking a shown theme doesn't move the
+ * grid. `order` lists the same ids from the last used to the longest unused, which decides the slot a new theme takes.
+ */
+interface RecentThemes {
+    slots: string[];
+    order: string[];
+}
 
 /** The allowed range of {@link Appearance.scale}. */
 export const SCALE_RANGE = {min: 0.75, max: 1.5} as const;
@@ -135,7 +150,7 @@ const STORAGE_KEYS: Record<keyof Appearance, string> = {
     light: THEME_KEY + "light",
     transparency: "nexapp.neo.settings.view.transparency",
     shadows: "nexapp.neo.settings.view.shadows",
-    nativeWindowBackdrop: "nexapp.neo.settings.view.nativeWindowBackdrop",
+    nativeWindowBackdrop: THEME_KEY + "nativeWindowBackdrop",
     animations: "nexapp.neo.settings.view.animations"
 };
 /** The `format` field of exported theme files. */
@@ -144,6 +159,7 @@ export const THEME_FILE_FORMAT = "nexapp-themes";
 const CUSTOM_THEMES_KEY = "nexapp.neo.settings.theme.custom";
 const THEME_FILES_KEY = "nexapp.neo.settings.theme.files";
 const SELECTED_THEME_KEY = "nexapp.neo.settings.theme.selected";
+const RECENT_THEMES_KEY = "nexapp.neo.settings.theme.recent";
 const NATIVE_FRAME_KEY = "nexapp.neo.settings.view.nativeFrame";
 const NATIVE_FRAME_APPLIED_KEY = "nexapp.neo.settings.view.nativeFrameApplied";
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
@@ -192,6 +208,23 @@ function loadAppearance(): Appearance {
         nativeWindowBackdrop: localStorage.getItem(STORAGE_KEYS.nativeWindowBackdrop) === "true",
         animations: ANIMATION_LEVELS.find(level => level === localStorage.getItem(STORAGE_KEYS.animations)) ?? DEFAULT_APPEARANCE.animations
     };
+}
+
+function loadRecentThemes(): RecentThemes {
+    const ids = (value: unknown) => Array.isArray(value)
+        ? value.filter((id): id is string => typeof id === "string").slice(0, RECENT_THEME_COUNT)
+        : null;
+    try {
+        const stored = JSON.parse(localStorage.getItem(RECENT_THEMES_KEY) ?? "null");
+        const slots = ids(stored?.slots);
+        const order = ids(stored?.order);
+        if (slots && order) {
+            return {slots, order};
+        }
+    } catch {
+        // invalid stored value, the featured themes are used instead
+    }
+    return {slots: [...FEATURED_THEMES], order: [...FEATURED_THEMES]};
 }
 
 function loadCustomThemes(): Theme[] {
@@ -250,6 +283,7 @@ export class settings {
     public readonly customThemes: Theme[];
 
     private readonly selectedTheme = ref(localStorage.getItem(SELECTED_THEME_KEY));
+    private readonly recent: RecentThemes = reactive(loadRecentThemes());
 
     private menuExpanded = false;
     private dev = false;
@@ -285,6 +319,9 @@ export class settings {
             }
             if (event.key === null || event.key === CUSTOM_THEMES_KEY) {
                 this.customThemes.splice(0, this.customThemes.length, ...loadCustomThemes());
+            }
+            if (event.key === null || event.key === RECENT_THEMES_KEY) {
+                Object.assign(this.recent, loadRecentThemes());
             }
             if (event.key === null || event.key === SELECTED_THEME_KEY) {
                 this.selectedTheme.value = localStorage.getItem(SELECTED_THEME_KEY);
@@ -336,6 +373,60 @@ export class settings {
         const themes = this.themes;
         const selected = themes.find(theme => theme.id === this.selectedTheme.value);
         return selected && matches(selected) ? selected : themes.find(matches) ?? null;
+    }
+
+    /**
+     * The themes shown above the others: the {@link FEATURED_THEMES} at first, then always the last used themes. A
+     * theme that is picked and not shown yet takes the place of the shown theme that was unused the longest. Places of
+     * deleted themes are filled with featured and then other themes.
+     */
+    public get recentThemes(): Theme[] {
+        const themes = this.themes;
+        const shown: Theme[] = [];
+        const add = (id: string) => {
+            const theme = themes.find(entry => entry.id === id);
+            if (theme && !shown.includes(theme) && shown.length < RECENT_THEME_COUNT) {
+                shown.push(theme);
+            }
+        };
+        this.recent.slots.forEach(add);
+        FEATURED_THEMES.forEach(add);
+        themes.forEach(theme => add(theme.id));
+        return shown;
+    }
+
+    /**
+     * @returns the custom theme the user picked or saved last, `null` if that was a built-in theme or got deleted.
+     * Unlike {@link activeTheme} it stays selected while the appearance is changed, so it can be overwritten.
+     */
+    public get selectedCustomTheme(): Theme | null {
+        return this.customThemes.find(theme => theme.id === this.selectedTheme.value) ?? null;
+    }
+
+    /** @returns `true` if a custom theme is selected and the appearance differs from it, see {@link overwriteTheme}. */
+    public get selectedThemeChanged(): boolean {
+        const selected = this.selectedCustomTheme;
+        return selected !== null && !THEME_FIELDS.every(field => sameValue(selected.values[field], this.appearance[field]));
+    }
+
+    /**
+     * Replaces the values of a custom theme with the current appearance and writes its file again.
+     *
+     * @param id the id of a custom theme, built-in themes can't be overwritten
+     * @returns the overwritten theme, `null` if there is no custom theme with this id
+     */
+    public overwriteTheme(id: string): Theme | null {
+        const target = this.customThemes.find(theme => theme.id === id);
+        if (!target) return null;
+        const values = {} as Record<string, unknown>;
+        for (const field of THEME_FIELDS) {
+            values[field] = this.appearance[field];
+        }
+        target.values = values as unknown as ThemeValues;
+        this.saveCustomThemes();
+        void this.writeThemeFile(target);
+        this.selectTheme(target.id);
+        return target;
     }
 
     /** Switches the optimisations for light backgrounds on or off. The colors stay as they are. */
@@ -521,6 +612,27 @@ export class settings {
     private selectTheme(id: string) {
         this.selectedTheme.value = id;
         localStorage.setItem(SELECTED_THEME_KEY, id);
+        this.rememberTheme(id);
+    }
+
+    /** Moves a theme to the front of the last used themes, see {@link recentThemes}. */
+    private rememberTheme(id: string) {
+        const slots = this.recentThemes.map(theme => theme.id);
+        if (!slots.includes(id)) {
+            const age = (slot: string) => {
+                const index = this.recent.order.indexOf(slot);
+                return index < 0 ? Number.MAX_SAFE_INTEGER : index;
+            };
+            const oldest = slots.reduce((a, b) => age(b) > age(a) ? b : a, slots[0]);
+            if (slots.length < RECENT_THEME_COUNT || oldest === undefined) {
+                slots.push(id);
+            } else {
+                slots[slots.indexOf(oldest)] = id;
+            }
+        }
+        this.recent.slots = slots;
+        this.recent.order = [id, ...this.recent.order.filter(entry => entry !== id && slots.includes(entry))];
+        localStorage.setItem(RECENT_THEMES_KEY, JSON.stringify({slots: this.recent.slots, order: this.recent.order}));
     }
 
     private async writeThemeFile(theme: Theme) {
