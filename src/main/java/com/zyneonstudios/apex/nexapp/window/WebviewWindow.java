@@ -174,7 +174,6 @@ public class WebviewWindow {
                     .width(width)
                     .height(height)
                     .backdrop(Backdrop.AUTO)
-                    .rememberWindow(true)
                     .enableDeveloperTools(Main.isDev())
                     .borderless(isBorderless, isBorderless)
                     .userAgent("Zyneon/NEXApp/"+Main.getNEXApp().getVersion()+" ("+OperatingSystem.current()+")");

@@ -615,6 +615,10 @@
         }
       }
     },
+    "search": {
+      "title": "Search",
+      "placeholder": "Search..."
+    },
     "skineditor": {
       "document": {
         "untitled": "New skin",

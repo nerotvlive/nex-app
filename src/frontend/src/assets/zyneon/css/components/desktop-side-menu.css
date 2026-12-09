@@ -49,6 +49,7 @@
         overflow: hidden;
         margin: 0 0.5rem 0.5rem 0.5rem;
         text-align: left;
+        transition: all 0.2s ease-in-out;
 
         span {
             display: none;
