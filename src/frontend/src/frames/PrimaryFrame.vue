@@ -158,12 +158,12 @@
     <UpdateDialog v-if="withNavigation"/>
     <DesktopRootView class="zyneon-desktop-view">
       <template #left>
-       <DesktopSideMenu id="navigation" data-gamepad-zone="menu" data-gamepad-tabs="main" class="desktop-side-menu flex-col" :class="{'rounded-border': withTitlebar,'hidden': !withNavigation}">
+       <DesktopSideMenu data-tauri-drag-region id="navigation" data-gamepad-zone="menu" data-gamepad-tabs="main" class="desktop-side-menu flex-col" :class="{'rounded-border': withTitlebar,'hidden': !withNavigation}">
          <template #top>
-           <a class="zyn-btn compact transparent" @click="ZyneonSettings.toggleMenuExpanded">
+           <button class="zyn-btn compact transparent" @click="ZyneonSettings.toggleMenuExpanded">
              <i class="icon-text-align-justify"></i>
              <span class="grow">{{ t('menu.toggle') }}</span>
-           </a>
+           </button>
          </template>
          <template #center>
            <div class="flex flex-col pt-2">
@@ -195,10 +195,10 @@
          </template>
          <template #bottom>
            <div class="w-full pt-2">
-             <a v-if="!isMobileViewport()" @click="toggleNotifications()" class="zyn-btn compact transparent" :class="{'active-alt': notifications && withNavigation}">
+             <button v-if="!isMobileViewport()" @click="toggleNotifications()" class="zyn-btn compact transparent" :class="{'active-alt': notifications && withNavigation}">
                <i class="icon-bell notification-bell" :class="{'unseen': unseenNotifications}" :style="unseenNotifications ? {'--notification-color': unseenColors[unseenNotifications]} : undefined"></i>
                <span class="grow">{{ t('menu.notifications') }}</span>
-             </a>
+             </button>
              <hr class="opacity-20 mb-2">
              <router-link to="/downloads" v-if="isApp" id="downloads-button" class="zyn-btn compact transparent" active-class="active">
                <i class="icon-download download-icon" :class="{transferring: runningDownload}"></i>

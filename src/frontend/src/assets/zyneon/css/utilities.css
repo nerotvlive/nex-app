@@ -46,6 +46,10 @@ Utility classes for the design tokens of theme.css.
     background: var(--zyn-background-brightest);
   }
 
+  .zyn-bg-menu {
+    background: var(--zyn-bg-menu);
+  }
+
   .zyn-bg-accent {
     background: var(--zyn-accent);
   }

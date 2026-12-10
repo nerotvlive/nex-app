@@ -190,7 +190,8 @@
         "noInstance": {
           "title": "You have not selected an instance!",
           "description": "Create, download, import or select the instance you wish to play.",
-          "list": "View instances"
+          "list": "View instances",
+          "discover": "Discover modpacks"
         },
         "summary": "Version {version} · Minecraft {minecraft} · {loader}",
         "folder": "Open folder",
@@ -213,7 +214,8 @@
       "overview": {
         "title": "All instances",
         "empty": "You have no instances yet.",
-        "error": "The instances could not be loaded."
+        "error": "The instances could not be loaded.",
+        "noInstances": "Create, download or import an instance to get started."
       }
     },
     "skins": {
@@ -614,6 +616,10 @@
           "description": "The NEX App is a free and open-source program by Zyneon Apex - a Zyneon Studios division, licensed under the GNU GPL v3. See below for the full license."
         }
       }
+    },
+    "search": {
+      "title": "Search",
+      "placeholder": "Search..."
     },
     "skineditor": {
       "document": {

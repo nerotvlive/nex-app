@@ -49,6 +49,8 @@ timings from here.
 
   --zyn-background-glow-strength: 0.2;
 
+  --zyn-bg-menu: #fff2;
+
   --zyn-bg-accent: var(--zyn-accent);
 
   --zyn-bg-accent-alt: var(--zyn-accent-alt);
@@ -326,6 +328,7 @@ popups become white and text on coloured buttons stays white. Set by the light s
   --zyn-ov-brighter-990: #00000099;
 
   --zyn-border: #d4d4d8;
+  --zyn-bg-menu: #fff6;
 
   --zyn-fg-accent: #ffffff;
   --zyn-fg-accent-alt: #ffffff;

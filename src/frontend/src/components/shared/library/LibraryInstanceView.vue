@@ -166,14 +166,10 @@ async function remove() {
             </span>
           </div>
           <div class="flex items-center gap-1">
-            <button class="zyn-btn compact transparent"
-                    :title="t('pages.library.instance.folder')" :aria-label="t('pages.library.instance.folder')"
-                    @click="openFolder">
+            <button class="zyn-btn compact transparent" :title="t('pages.library.instance.folder')" :aria-label="t('pages.library.instance.folder')" @click="openFolder">
               <i class="bi bi-folder2-open"></i>
             </button>
-            <button class="zyn-btn compact transparent" :class="{darker: showSettings}"
-                    :title="t('pages.library.instance.settings')" :aria-label="t('pages.library.instance.settings')"
-                    @click="showSettings = !showSettings">
+            <button class="zyn-btn compact transparent" :class="{darker: showSettings}" :title="t('pages.library.instance.settings')" :aria-label="t('pages.library.instance.settings')" @click="showSettings = !showSettings">
               <i class="bi bi-gear"></i>
             </button>
             <button class="zyn-btn compact accent" :disabled="busy" @click="play">
@@ -223,8 +219,7 @@ async function remove() {
 
       <div class="flex items-center justify-end gap-2">
         <p v-if="deleteFailed" class="text-sm zyn-text-danger-alt grow" role="alert">{{ t('pages.library.instance.deleteError') }}</p>
-        <button class="zyn-btn compact hover-danger" :class="{danger: confirmDelete}" :disabled="deleting"
-                @click="remove" @blur="confirmDelete = false">
+        <button class="zyn-btn compact hover-danger" :class="{danger: confirmDelete}" :disabled="deleting" @click="remove" @blur="confirmDelete = false">
           <i class="bi bi-trash"></i>
           <span v-if="confirmDelete">{{ t('pages.library.instance.confirmDelete') }}</span>
           <span v-else>{{ t('pages.library.instance.delete') }}</span>

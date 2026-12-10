@@ -168,15 +168,16 @@ public class WebviewWindow {
         try {
             boolean earlyStart = !Main.isServerReady();
             Webview.Builder builder = Webview.builder()
+                    .dataDirectory(WebviewData.directory())
                     .title("NEX App")
                     .minSize(1024, 576)
                     .width(width)
                     .height(height)
-                    .enableDeveloperTools(Main.isDev())
                     .backdrop(Backdrop.AUTO)
-                    .userAgent("Zyneon/NEXApp/"+Main.getNEXApp().getVersion()+" ("+OperatingSystem.current()+")")
+                    .enableDeveloperTools(Main.isDev())
                     .borderless(isBorderless, isBorderless)
-                    .dataDirectory(WebviewData.directory());
+                    .userAgent("Zyneon/NEXApp/"+Main.getNEXApp().getVersion()+" ("+OperatingSystem.current()+")");
+
             if (Main.usesAppScheme()) builder.assets(FrontendAssets.SCHEME, FrontendAssets::handle);
             this.webview = builder.build();
             if (!Main.isDev()) BrowserShortcuts.disable(webview);

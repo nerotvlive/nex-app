@@ -193,7 +193,12 @@ body {
       gap: 0.35rem;
       padding: 0.15rem 0.6rem;
       border-radius: calc(var(--zyn-br-sm) - 2px);
+      flex-shrink: 0;
+      box-sizing: border-box;
+      min-height: 1.5rem;
       font-size: 0.8rem;
+      font-weight: 500;
+      line-height: 1.25;
       white-space: nowrap;
       cursor: pointer;
       color: var(--zyn-foreground);
@@ -208,6 +213,10 @@ body {
         background: var(--zyn-pressed);
         color: var(--zyn-foreground-alt);
       }
+    }
+
+    > a {
+      display: contents;
     }
 
     &.small button {
