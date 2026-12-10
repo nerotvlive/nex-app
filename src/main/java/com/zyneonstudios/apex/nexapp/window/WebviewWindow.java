@@ -176,7 +176,7 @@ public class WebviewWindow {
                     .backdrop(Backdrop.AUTO)
                     .enableDeveloperTools(Main.isDev())
                     .borderless(isBorderless, isBorderless)
-                    .userAgent("Zyneon/NEXApp/"+Main.getNEXApp().getVersion()+" ("+OperatingSystem.current()+")");
+                    .userAgent("Zyneon-NEXApp/"+Main.getNEXApp().getVersion()+" ("+OperatingSystem.current()+")");
 
             if (Main.usesAppScheme()) builder.assets(FrontendAssets.SCHEME, FrontendAssets::handle);
             this.webview = builder.build();
