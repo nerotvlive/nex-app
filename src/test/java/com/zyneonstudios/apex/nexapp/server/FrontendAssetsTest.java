@@ -22,6 +22,16 @@ class FrontendAssetsTest {
         assertEquals("assets/x.js", FrontendAssets.normalize("/assets/x.js"));
     }
 
+    /** Percent escapes are decoded before the path is validated, so file names with spaces and escaped traversal are handled. */
+    @Test
+    void decodesPercentEscapes() {
+        assertEquals("/img/skins/Mark Mann (Classic).nexskin", FrontendAssets.decode("/img/skins/Mark%20Mann%20(Classic).nexskin"));
+        assertEquals("/a+b.js", FrontendAssets.decode("/a+b.js"));
+        assertEquals("/plain.js", FrontendAssets.decode("/plain.js"));
+        assertEquals("/bad%zz.js", FrontendAssets.decode("/bad%zz.js"));
+        assertNull(FrontendAssets.normalize(FrontendAssets.decode("/%2e%2e/secret.txt")));
+    }
+
     /** Routes without extension get the page with the Content Security Policy, missing files 404. */
     @Test
     void servesRoutesAndRefusesMissingFiles() throws IOException {

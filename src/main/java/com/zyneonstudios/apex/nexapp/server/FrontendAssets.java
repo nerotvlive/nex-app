@@ -6,7 +6,9 @@ import io.avaje.webview.WebviewAssetRequest;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URISyntaxException;
+import java.net.URLDecoder;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
@@ -73,7 +75,26 @@ public final class FrontendAssets {
         if (!"GET".equals(request.method()) && !"HEAD".equals(request.method())) {
             return response(405, "text/plain", new byte[0], false);
         }
-        return load(request.path());
+        return load(decode(request.path()));
+    }
+
+    /**
+     * Decodes percent escapes like {@code %20}, which some platforms (WebKitGTK on Linux) leave in the request path
+     * while others already decode them. A {@code +} stays a plus sign. The path is decoded before it is validated, so
+     * escaped path traversal is rejected as well.
+     *
+     * @param path the request path
+     * @return the decoded path, the unchanged path if it has no or invalid escapes
+     */
+    static String decode(String path) {
+        if (path == null || path.indexOf('%') < 0) {
+            return path;
+        }
+        try {
+            return URLDecoder.decode(path.replace("+", "%2B"), StandardCharsets.UTF_8);
+        } catch (IllegalArgumentException e) {
+            return path;
+        }
     }
 
     /**

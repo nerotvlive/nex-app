@@ -28,8 +28,6 @@ of the layers and use !important, so they also win over scoped page styles.
     --zyn-glass-blur: 0px;
     --zyn-surface: var(--zyn-surface-solid);
     --zyn-backdrop: #000000cc;
-    --zyn-background-body: transparent !important;
-    --zyn-background: transparent !important;
 
     *, *::before, *::after {
         backdrop-filter: none !important;
