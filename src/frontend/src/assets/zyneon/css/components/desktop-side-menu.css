@@ -51,13 +51,30 @@
         text-align: left;
         transition: all 0.2s ease-in-out;
 
+        i {
+            flex-shrink: 0;
+            width: 1.5rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
         span {
-            display: none;
+            display: inline;
+            min-width: 0;
             overflow: hidden;
             white-space: nowrap;
             text-overflow: ellipsis;
+            opacity: 0;
+            transition: opacity 0.15s ease;
         }
     }
+}
+
+body .side-menu .zyn-btn.compact {
+    justify-content: flex-start;
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
 }
 
 .side-menu.active {
@@ -70,7 +87,7 @@
         width: calc(100% - 1rem);
 
         span {
-            display: inline;
+            opacity: 1;
         }
     }
 }

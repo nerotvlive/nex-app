@@ -4,9 +4,8 @@ import {useAuthenticationStatus, ZyneonSettings} from "../assets/zyneon/scripts"
 import AccountManagerCard from "../components/shared/desktopelements/AccountManagerCard.vue";
 import ModalDialog from "../components/shared/desktopelements/ModalDialog.vue";
 import {useI18n} from "vue-i18n";
-import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
-import SkinFace from "../components/shared/desktopelements/SkinFace.vue";
 import MenuBar from "../components/shared/desktopelements/MenuBar.vue";
+import SkinSkull from "../components/shared/desktopelements/SkinSkull.vue";
 
 const { t } = useI18n();
 
@@ -23,44 +22,26 @@ onMounted(() => {
 
 <template>
   <div class="flex w-full h-full relative">
-    <DesktopSideMenu class="h-full discover-menu small zyn-ov-brighter active" style="border-right: 1px solid var(--zyn-ov-brighter-200);">
-      <template #top>
-        <div class="flex items-center">
-          <strong class="zyn-foreground-alt" style="padding: 0.475rem 1rem;">
-            {{ t("pages.discover.title") }}
-          </strong>
-        </div>
-      </template>
-      <template #center>
-        <div></div>
-      </template>
-      <template #bottom>
-        <div class="py-2 pb-0" style="border-top: 1px solid var(--zyn-ov-brighter-200);">
-          <button class="zyn-btn darker compact w-full" @click="showAccountCard = true">
-            <SkinFace v-if="loggedIn" :size=24 :uuid="uuid" class="zyn-br-xs"/>
-            <i v-else class="bi bi-person-circle"></i>
-            <span v-if="loggedIn" class="grow">{{ username }}</span>
-            <span v-else class="grow">{{ t("pages.library.menu.login") }}</span>
-          </button>
-        </div>
-      </template>
-    </DesktopSideMenu>
     <div class="discover-content w-full overflow-hidden overflow-y-auto">
       <div class="p-4">
         <MenuBar>
           <template #start>
             <div class="zyn-segmented">
               <router-link to="/dashboard"><button>
-                <strong>{{ t("pages.dashboard.title") }}</strong>
+                {{ t("pages.dashboard.title") }}
               </button></router-link>
               <button class="active">
-                <strong>{{ t("pages.discover.title") }}</strong>
+                {{ t("pages.discover.title") }}
               </button>
             </div>
           </template>
           <template #end>
-            <div class="flex justify-end">
+            <div class="flex justify-end gap-2">
               <input type="text" class="zyn-input" :placeholder="t('pages.search.placeholder')">
+              <button class="w-8 h-8 flex justify-center items-center opacity-70 hover:opacity-100 transition cursor-pointer zyn-foreground-alt" @click="showAccountCard = true" :aria-describedby="username">
+                <SkinSkull v-if="loggedIn" :uuid="uuid" :rotation="-15"/>
+                <i v-else class="bi bi-person-circle text-lg"></i>
+              </button>
             </div>
           </template>
         </MenuBar>

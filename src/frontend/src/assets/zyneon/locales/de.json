@@ -190,7 +190,8 @@
         "noInstance": {
           "title": "Du hast keine Instanz ausgewählt!",
           "description": "Erstelle, lade herunter, importiere oder wähle die Instanz, die du spielen möchtest.",
-          "list": "Instanzen anzeigen"
+          "list": "Instanzen anzeigen",
+          "discover": "Modpacks entdecken"
         },
         "summary": "Version {version} · Minecraft {minecraft} · {loader}",
         "folder": "Ordner öffnen",
@@ -213,7 +214,8 @@
       "overview": {
         "title": "Alle Instanzen",
         "empty": "Du hast noch keine Instanzen.",
-        "error": "Die Instanzen konnten nicht geladen werden."
+        "error": "Die Instanzen konnten nicht geladen werden.",
+        "noInstances": "Erstelle, downloade oder importiere eine Instanz, um loszulegen."
       }
     },
     "skins": {

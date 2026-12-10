@@ -5,12 +5,12 @@ import Card from "./Card.vue";
 
 <template>
   <div class="w-full relative">
-    <Card class="absolute w-full p-2 px-3">
+    <Card class="absolute w-full p-2 px-3" backgroundOverride="var(--zyn-bg-menu)">
       <div class="flex justify-between items-center">
-        <div>
+        <div class="grow">
           <slot name="start"></slot>
         </div>
-        <div class="grow">
+        <div>
           <slot name="end"></slot>
         </div>
       </div>

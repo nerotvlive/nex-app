@@ -190,7 +190,8 @@
         "noInstance": {
           "title": "Vous n'avez sélectionné aucune instance !",
           "description": "Créez, téléchargez, importez ou sélectionnez l'instance à laquelle vous souhaitez jouer.",
-          "list": "Voir les instances"
+          "list": "Voir les instances",
+          "discover": "Découvrir les modpacks"
         },
         "summary": "Version {version} · Minecraft {minecraft} · {loader}",
         "folder": "Ouvrir le dossier",
@@ -213,7 +214,8 @@
       "overview": {
         "title": "Toutes les instances",
         "empty": "Vous n'avez encore aucune instance.",
-        "error": "Impossible de charger les instances."
+        "error": "Impossible de charger les instances.",
+        "noInstances": "Créez, téléchargez ou importez une instance pour commencer."
       }
     },
     "skins": {
