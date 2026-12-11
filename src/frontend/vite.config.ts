@@ -8,7 +8,8 @@ export default defineConfig({
         tailwindcss(),
     ],
     server: {
-        port: 5278
+        port: 5278,
+        strictPort: true
     },
     build: {
         outDir: 'dist',

@@ -14,9 +14,25 @@ Once `pnpm --version` works in your terminal, run the following command from the
 ./gradlew dev
 ```
 
-In Windows PowerShell, use `.\gradlew.bat dev`. This starts the desktop app and the Vite development server.
-With the app open, edits to Vue components appear as you save them. Launching the desktop app with
-`--dev` enables browser shortcuts such as F5 to reload and Ctrl/Cmd + Plus or Minus to zoom.
+In Windows PowerShell, use `.\gradlew.bat dev`. This starts the Vite development server, shows its log in the
+Gradle output with a `[vite]` prefix, waits until it answers on port 5278 and then starts the desktop app in
+development mode (`-v -d`). With the app open, edits to Vue components appear as you save them. When the app closes,
+the build stops Vite again. If a Vite server already answers on port 5278, for example after you cancelled a run
+in your IDE, the next `./gradlew dev` reuses it and stops it afterwards when the build started it. A server you started
+yourself is left running. `./gradlew startVite` and `./gradlew stopVite` run just that part.
+
+For backend work, run `./gradlew devWatch` instead. It starts Vite the same way, runs the app, and watches
+`src/main/java`. After a change it compiles all sources into `build/dev-classes` and restarts the app, which takes a few
+seconds; Vite keeps running and the window reopens at its last position. If the compilation fails, the error appears
+with a `[javac]` prefix and the running app stays as it is. The app's own output has the prefix `[app]`. Closing the
+app ends `devWatch` and stops Vite. Only Java sources are watched, so changes to resources need a restart. Without a
+restart, the debugger's "Reload Changed Classes" in your IDE also works for small changes to method bodies.
+
+You can also run `Main` from your IDE with the program arguments `-v -d` while Vite runs in a terminal.
+`-d` enables browser shortcuts such as F5 to reload and Ctrl/Cmd + Plus or Minus to zoom, `-v` loads the interface
+from `http://localhost:5278`. The page loaded this way gets the full IPC bridge, so only use it with a Vite server you
+started yourself. To run next to an installed NEX App, give your build its own data directory with
+`-p <dir>`. Every application directory has its own single instance. `--help` lists all options.
 
 You can work on the interface or skin editor without service credentials. To try Microsoft sign-in, set
 `nexapp.microsoft.clientid` in your user-level `~/.gradle/gradle.properties`. CurseForge search uses

@@ -113,10 +113,28 @@ flatpak install --user ./NEX-App-<version>-linux-<arch>.flatpak
 You need a Java 25 JDK; Gradle downloads Node.js and pnpm itself.
 
 ```bash
-./gradlew dev                 # runs the app in development mode with the Vite dev server
+./gradlew dev                 # starts the Vite dev server (log prefixed with [vite]) and the app in development mode
+./gradlew devWatch            # like dev, but restarts the app whenever a Java source file changes
 ./gradlew fatJar              # builds the jar
 ./gradlew buildDistribution   # builds the native packages for your system
 ```
+
+#### Command line options
+
+```
+nex-app [options] [skin files]
+
+-h, --help          Print the options and exit
+-p, --path <dir>    Run in and store all data in <dir> instead of the default application directory
+-se, --skinEditor   Open the skin editor instead of the main window
+-nF, --nativeFrame  Use the native window frame
+-d, --dev           Development mode: debug logging and browser shortcuts (F5, zoom, developer tools)
+-v, --vite          Load the frontend from the Vite dev server at http://localhost:5278
+```
+
+Skin files (`.png`, `.nexskin`) open in the skin editor. Only one NEX App runs per application directory: starting
+it again, for example by opening a skin file, hands the files to the running instance. With `-p` you can run a
+second, separate instance, for example a development build next to your installed app.
 
 [CONTRIBUTING.md](CONTRIBUTING.md) explains the project structure, the packaging tools and our conventions.
 

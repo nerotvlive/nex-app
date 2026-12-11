@@ -3,6 +3,16 @@ import org.apache.tools.ant.filters.ReplaceTokens
 import java.io.RandomAccessFile
 import java.security.MessageDigest
 import java.util.UUID
+import java.io.IOException
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.Socket
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.WatchKey
+import java.nio.file.StandardWatchEventKinds
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 
 plugins {
     java
@@ -202,9 +212,91 @@ tasks.processResources {
     }
 }
 
+val viteProcess = AtomicReference<Process?>(null)
+val vitePidFile = layout.buildDirectory.file("vite.pid").get().asFile
+
+fun viteAnswers(): Boolean {
+    return InetAddress.getAllByName("localhost").any { address ->
+        try {
+            Socket().use {
+                it.connect(InetSocketAddress(address, 5278), 500)
+                true
+            }
+        } catch (e: IOException) {
+            false
+        }
+    }
+}
+
+val startVite = tasks.register("startVite") {
+    group = "application"
+    description = "Starts the vite dev server in the background, shows its log and waits until it accepts connections"
+    dependsOn(installFrontend)
+    doLast {
+        if (viteAnswers()) {
+            val own = if (vitePidFile.isFile) "started by an earlier dev run, stopped afterwards" else "not started by the build, left running afterwards"
+            logger.lifecycle("[vite] A dev server already answers on port 5278, using it ($own)")
+            return@doLast
+        }
+        val pnpmCmd = if (isWindows) "pnpm.cmd" else "pnpm"
+        val builder = ProcessBuilder(pnpmCmd, "run", "dev")
+            .directory(frontendDir)
+            .redirectErrorStream(true)
+        builder.environment()["NO_COLOR"] = "1"
+        val process = builder.start()
+        viteProcess.set(process)
+        vitePidFile.parentFile.mkdirs()
+        vitePidFile.writeText("${process.pid()}\n${process.toHandle().info().startInstant().map { it.toEpochMilli() }.orElse(0L)}")
+        Thread {
+            process.inputStream.bufferedReader().forEachLine { logger.lifecycle("[vite] $it") }
+        }.apply {
+            isDaemon = true
+            name = "vite-log"
+            start()
+        }
+        val deadline = System.currentTimeMillis() + 60_000
+        var ready = false
+        while (!ready && System.currentTimeMillis() < deadline) {
+            if (!process.isAlive) {
+                throw GradleException("The vite dev server exited with code ${process.exitValue()}, see the [vite] log above")
+            }
+            ready = viteAnswers()
+            if (!ready) {
+                Thread.sleep(250)
+            }
+        }
+        if (!ready) {
+            throw GradleException("The vite dev server did not accept connections on port 5278 within 60 seconds")
+        }
+    }
+}
+
+val stopVite = tasks.register("stopVite") {
+    group = "application"
+    description = "Stops the vite dev server this build or an earlier dev run started"
+    doLast {
+        var handle: ProcessHandle? = viteProcess.getAndSet(null)?.toHandle()
+        if (handle == null && vitePidFile.isFile) {
+            val lines = vitePidFile.readLines()
+            val pid = lines.getOrNull(0)?.toLongOrNull()
+            val started = lines.getOrNull(1)?.toLongOrNull() ?: 0L
+            val candidate = if (pid == null) null else ProcessHandle.of(pid).orElse(null)
+            val candidateStart = candidate?.info()?.startInstant()?.map { it.toEpochMilli() }?.orElse(0L) ?: 0L
+            if (candidate != null && candidateStart == started) {
+                handle = candidate
+            }
+        }
+        if (handle != null) {
+            handle.descendants().forEach { it.destroyForcibly() }
+            handle.destroyForcibly()
+        }
+        vitePidFile.delete()
+    }
+}
+
 val runApp = tasks.register<JavaExec>("runApp") {
     group = "application"
-    description = "Starts the application with the vite dev server as frontend and in development mode"
+    description = "Starts the application in development mode with the already running vite dev server as frontend"
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass.set(appMainClass)
     args("-v", "-d")
@@ -216,18 +308,136 @@ val runApp = tasks.register<JavaExec>("runApp") {
 
 tasks.register("dev") {
     group = "application"
-    description = "Starts the application in development mode and the vite server in the background"
-    dependsOn(installFrontend)
-    finalizedBy(runApp)
+    description = "Starts the vite dev server with its log and the application in development mode, stops vite afterwards"
+    dependsOn(startVite, runApp)
+    finalizedBy(stopVite)
+}
+
+runApp.configure {
+    mustRunAfter(startVite)
+}
+
+val devWatch = tasks.register("devWatch") {
+    group = "application"
+    description = "Like dev, but recompiles and restarts the app whenever a Java source file changes. Closing the app ends it"
+    dependsOn(startVite, tasks.classes)
+    finalizedBy(stopVite)
     doLast {
-        val pnpmCmd = if (isWindows) "pnpm.cmd" else "pnpm"
-        val process = ProcessBuilder(pnpmCmd, "run", "dev")
-            .directory(frontendDir)
-            .inheritIO()
-            .start()
-        gradle.buildFinished {
-            process.descendants().forEach { it.destroyForcibly() }
-            process.destroyForcibly()
+        val launcher = javaToolchains.launcherFor(java.toolchain).get()
+        val javac = javaToolchains.compilerFor(java.toolchain).get().executablePath.asFile
+        val main = sourceSets.main.get()
+        val runtimeFiles = main.runtimeClasspath.files.toList()
+        val compileFiles = main.compileClasspath.files.toList()
+        val sourceRoot = file("src/main/java").toPath()
+        val devRoot = layout.buildDirectory.dir("dev-classes").get().asFile
+        devRoot.deleteRecursively()
+        devRoot.mkdirs()
+
+        fun pump(process: Process, prefix: String) {
+            Thread {
+                process.inputStream.bufferedReader().forEachLine { logger.lifecycle("[$prefix] $it") }
+            }.apply {
+                isDaemon = true
+                name = "$prefix-log"
+                start()
+            }
+        }
+
+        fun startApp(classes: File?): Process {
+            val command = mutableListOf(launcher.executablePath.asFile.path, "--enable-native-access=ALL-UNNAMED")
+            if (isMacOS) {
+                command.add("-XstartOnFirstThread")
+            }
+            val classpath = (listOfNotNull(classes) + runtimeFiles).joinToString(File.pathSeparator) { it.path }
+            command.addAll(listOf("-cp", classpath, appMainClass, "-v", "-d"))
+            val process = ProcessBuilder(command).directory(projectDir).redirectErrorStream(true).start()
+            pump(process, "app")
+            return process
+        }
+
+        fun stopApp(process: Process) {
+            process.destroy()
+            if (!process.waitFor(3, TimeUnit.SECONDS)) {
+                process.descendants().forEach { it.destroyForcibly() }
+                process.destroyForcibly()
+                process.waitFor(5, TimeUnit.SECONDS)
+            }
+        }
+
+        fun compile(output: File): Boolean {
+            output.mkdirs()
+            val sources = Files.walk(sourceRoot).use { stream ->
+                stream.filter { it.toString().endsWith(".java") }.map { it.toString().replace('\\', '/') }.toList()
+            }
+            val arguments = mutableListOf(
+                "-encoding", "UTF-8", "--release", "25", "-proc:none",
+                "-cp", compileFiles.joinToString(File.pathSeparator) { it.path.replace('\\', '/') },
+                "-d", output.path.replace('\\', '/')
+            )
+            arguments.addAll(sources)
+            val argumentFile = File(devRoot, "javac-${output.name}.args")
+            argumentFile.writeText(arguments.joinToString("\n") { "\"" + it + "\"" })
+            val process = ProcessBuilder(javac.path, "@" + argumentFile.path).directory(projectDir).redirectErrorStream(true).start()
+            pump(process, "javac")
+            return process.waitFor() == 0
+        }
+
+        val watcher = sourceRoot.fileSystem.newWatchService()
+        fun register(directory: Path) {
+            Files.walk(directory).use { stream ->
+                stream.filter { Files.isDirectory(it) }.forEach {
+                    it.register(watcher, StandardWatchEventKinds.ENTRY_CREATE, StandardWatchEventKinds.ENTRY_MODIFY, StandardWatchEventKinds.ENTRY_DELETE)
+                }
+            }
+        }
+        register(sourceRoot)
+
+        var generation = 0
+        var app = startApp(null)
+        logger.lifecycle("[dev] Watching src/main/java, the app restarts after a change. Close the app to stop.")
+        try {
+            while (true) {
+                val key = watcher.poll(500, TimeUnit.MILLISECONDS)
+                if (key == null) {
+                    if (!app.isAlive) {
+                        logger.lifecycle("[dev] The app was closed, stopping")
+                        break
+                    }
+                    continue
+                }
+                var changed = false
+                var pending: WatchKey? = key
+                while (pending != null) {
+                    for (event in pending.pollEvents()) {
+                        val path = (pending.watchable() as Path).resolve(event.context() as Path)
+                        if (Files.isDirectory(path)) {
+                            register(path)
+                        }
+                        if (path.toString().endsWith(".java")) {
+                            changed = true
+                        }
+                    }
+                    pending.reset()
+                    pending = watcher.poll(400, TimeUnit.MILLISECONDS)
+                }
+                if (!changed) {
+                    continue
+                }
+                generation++
+                val output = File(devRoot, generation.toString())
+                logger.lifecycle("[dev] Source change detected, compiling")
+                if (!compile(output)) {
+                    logger.lifecycle("[dev] Compilation failed, the running app stays as it is")
+                    continue
+                }
+                stopApp(app)
+                app = startApp(output)
+                devRoot.listFiles()?.filter { it.isDirectory && it.name != generation.toString() }?.forEach { it.deleteRecursively() }
+                logger.lifecycle("[dev] Restarted with change $generation")
+            }
+        } finally {
+            stopApp(app)
+            watcher.close()
         }
     }
 }
