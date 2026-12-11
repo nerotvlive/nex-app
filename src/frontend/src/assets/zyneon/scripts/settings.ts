@@ -164,8 +164,6 @@ const CUSTOM_THEMES_KEY = "nexapp.neo.settings.theme.custom";
 const THEME_FILES_KEY = "nexapp.neo.settings.theme.files";
 const SELECTED_THEME_KEY = "nexapp.neo.settings.theme.selected";
 const RECENT_THEMES_KEY = "nexapp.neo.settings.theme.recent";
-const NATIVE_FRAME_KEY = "nexapp.neo.settings.view.nativeFrame";
-const NATIVE_FRAME_APPLIED_KEY = "nexapp.neo.settings.view.nativeFrameApplied";
 const NATIVE_FRAME_TITLEBAR_KEY = "nexapp.neo.settings.view.nativeFrameTitlebar";
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 
@@ -599,20 +597,6 @@ export class settings {
     public setNativeFrameTitlebar(visible: boolean) {
         this.nativeFrameTitlebar.value = visible;
         localStorage.setItem(NATIVE_FRAME_TITLEBAR_KEY, String(visible));
-    }
-
-    /**
-     * Moves a frame choice that older versions kept in the local storage to the backend once, which stores it from now
-     * on. Switches the frame if the old choice differs from the current one.
-     */
-    public migrateNativeFrame() {
-        const stored = localStorage.getItem(NATIVE_FRAME_KEY);
-        if (stored === null) return;
-        localStorage.removeItem(NATIVE_FRAME_KEY);
-        localStorage.removeItem(NATIVE_FRAME_APPLIED_KEY);
-        if (this.canChangeFrame && (stored === "true") === this.borderless) {
-            WindowControls.toggleNative();
-        }
     }
 
     public setSecondaryFrame(value: boolean) {

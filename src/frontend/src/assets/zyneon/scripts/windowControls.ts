@@ -1,6 +1,5 @@
 declare global {
     interface Window {
-        startWindowDrag?: () => void;
         closeWindow?: () => void;
         reloadWindow?: () => void;
         restartWindow?: () => void;

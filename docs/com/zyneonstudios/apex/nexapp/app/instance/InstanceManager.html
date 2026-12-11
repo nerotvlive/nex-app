@@ -63,7 +63,7 @@ loadScripts(document, 'script');</script>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
-<li><a href="#claim(int,java.lang.String%5B%5D)" tabindex="0">claim(int, String[])</a></li>
+<li><a href="#claim(java.lang.String%5B%5D)" tabindex="0">claim(String[])</a></li>
 <li><a href="#setHandler(java.util.function.Consumer)" tabindex="0">setHandler(Consumer)</a></li>
 </ol>
 </li>
@@ -82,10 +82,11 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">InstanceManager</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Makes sure only one NEX App runs per port.
+<div class="block">Makes sure only one NEX App runs per application directory.
 <p>
-The first instance listens on a Unix domain socket in the data directory. Later instances send their command line
-to it and exit, so opening a skin file while NEX App runs opens it in the running instance.</div>
+Ownership is a lock on a file in the application directory, which the operating system releases when the process
+ends, however it ends. The owner listens on a Unix domain socket next to it. Later instances send their command line
+to that socket and exit, so opening a skin file while NEX App runs opens it in the running instance.</div>
 </div>
 </section>
 <section class="summary">
@@ -115,8 +116,7 @@ to it and exit, so opening a skin file while NEX App runs opens it in the runnin
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#claim(int,java.lang.String%5B%5D)" class="member-name-link">claim</a><wbr>(int&nbsp;port,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]&nbsp;args)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#claim(java.lang.String%5B%5D)" class="member-name-link">claim</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]&nbsp;args)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Becomes the running instance or forwards the launch to the running one.</div>
 </div>
@@ -157,15 +157,13 @@ to it and exit, so opening a skin file while NEX App runs opens it in the runnin
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="claim(int,java.lang.String[])">
+<section class="detail" id="claim(java.lang.String[])">
 <h3>claim</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">claim</span><wbr><span class="parameters">(int&nbsp;port,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]&nbsp;args)</span></div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">claim</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]&nbsp;args)</span></div>
 <div class="block">Becomes the running instance or forwards the launch to the running one.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>port</code> - the port of the local server, each port has its own instance</dd>
 <dd><code>args</code> - the command line of this process</dd>
 <dt>Returns:</dt>
 <dd><code>true</code> if this process is the running instance and should start, <code>false</code> if the launch was

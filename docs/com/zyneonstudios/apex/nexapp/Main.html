@@ -64,19 +64,14 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
 <li><a href="#runOnFirstThread(java.lang.Runnable)" tabindex="0">runOnFirstThread(Runnable)</a></li>
-<li><a href="#isServerReady()" tabindex="0">isServerReady()</a></li>
-<li><a href="#awaitServer()" tabindex="0">awaitServer()</a></li>
-<li><a href="#onServerReady(java.lang.Runnable)" tabindex="0">onServerReady(Runnable)</a></li>
+<li><a href="#isReady()" tabindex="0">isReady()</a></li>
+<li><a href="#onReady(java.lang.Runnable)" tabindex="0">onReady(Runnable)</a></li>
 <li><a href="#stop(int)" tabindex="0">stop(int)</a></li>
-<li><a href="#getArgs()" tabindex="0">getArgs()</a></li>
 <li><a href="#getNEXApp()" tabindex="0">getNEXApp()</a></li>
 <li><a href="#usesAppScheme()" tabindex="0">usesAppScheme()</a></li>
 <li><a href="#getBaseUrl()" tabindex="0">getBaseUrl()</a></li>
-<li><a href="#setBaseUrl(java.lang.String)" tabindex="0">setBaseUrl(String)</a></li>
-<li><a href="#getPort()" tabindex="0">getPort()</a></li>
 <li><a href="#getAppDirectory()" tabindex="0">getAppDirectory()</a></li>
 <li><a href="#linuxApplicationId()" tabindex="0">linuxApplicationId()</a></li>
-<li><a href="#getUpdateMetaUrl()" tabindex="0">getUpdateMetaUrl()</a></li>
 <li><a href="#isDev()" tabindex="0">isDev()</a></li>
 <li><a href="#setUseNativeFrame(boolean)" tabindex="0">setUseNativeFrame(boolean)</a></li>
 <li><a href="#useNativeFrame()" tabindex="0">useNativeFrame()</a></li>
@@ -137,16 +132,8 @@ hands the first window over with <a href="#runOnFirstThread(java.lang.Runnable)"
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#awaitServer()" class="member-name-link">awaitServer</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Blocks until the IPC commands and the asset server are ready or failed to start.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getAppDirectory()" class="member-name-link">getAppDirectory</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getArgs()" class="member-name-link">getArgs</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getAppDirectory()" class="member-name-link">getAppDirectory</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getBaseUrl()" class="member-name-link">getBaseUrl</a>()</code></div>
@@ -154,25 +141,19 @@ hands the first window over with <a href="#runOnFirstThread(java.lang.Runnable)"
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="app/NEXApp.html" title="class in com.zyneonstudios.apex.nexapp.app">NEXApp</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getNEXApp()" class="member-name-link">getNEXApp</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static int</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getPort()" class="member-name-link">getPort</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getUpdateMetaUrl()" class="member-name-link">getUpdateMetaUrl</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isDev()" class="member-name-link">isDev</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isServerReady()" class="member-name-link">isServerReady</a>()</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isReady()" class="member-name-link">isReady</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#linuxApplicationId()" class="member-name-link">linuxApplicationId</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onServerReady(java.lang.Runnable)" class="member-name-link">onServerReady</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;action)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#onReady(java.lang.Runnable)" class="member-name-link">onReady</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;action)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Runs an action as soon as the IPC commands and the asset server are ready, immediately if they already are.</div>
+<div class="block">Runs an action as soon as the IPC commands are ready, immediately if they already are.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#runOnFirstThread(java.lang.Runnable)" class="member-name-link">runOnFirstThread</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;task)</code></div>
@@ -180,22 +161,19 @@ hands the first window over with <a href="#runOnFirstThread(java.lang.Runnable)"
 <div class="block">Runs a task on the first thread of the process.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setBaseUrl(java.lang.String)" class="member-name-link">setBaseUrl</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;url)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setUseNativeFrame(boolean)" class="member-name-link">setUseNativeFrame</a><wbr>(boolean&nbsp;useNativeFrame)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setUseNativeFrame(boolean)" class="member-name-link">setUseNativeFrame</a><wbr>(boolean&nbsp;useNativeFrame)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#stop(int)" class="member-name-link">stop</a><wbr>(int&nbsp;exitCode)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#stop(int)" class="member-name-link">stop</a><wbr>(int&nbsp;exitCode)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Stops the background services and the modules and exits the process.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#useNativeFrame()" class="member-name-link">useNativeFrame</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#usesAppScheme()" class="member-name-link">usesAppScheme</a>()</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#useNativeFrame()" class="member-name-link">useNativeFrame</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#usesAppScheme()" class="member-name-link">usesAppScheme</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -247,32 +225,23 @@ already has a task, then the caller has to run it itself</dd>
 </section>
 </li>
 <li>
-<section class="detail" id="isServerReady()">
-<h3>isServerReady</h3>
+<section class="detail" id="isReady()">
+<h3>isReady</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isServerReady</span>()</div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isReady</span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd><code>true</code> once the IPC commands and the asset server are ready</dd>
+<dd><code>true</code> once the IPC commands are ready</dd>
 </dl>
 </div>
 </section>
 </li>
 <li>
-<section class="detail" id="awaitServer()">
-<h3>awaitServer</h3>
+<section class="detail" id="onReady(java.lang.Runnable)">
+<h3>onReady</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">awaitServer</span>()</div>
-<div class="block">Blocks until the IPC commands and the asset server are ready or failed to start.</div>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="onServerReady(java.lang.Runnable)">
-<h3>onServerReady</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onServerReady</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;action)</span></div>
-<div class="block">Runs an action as soon as the IPC commands and the asset server are ready, immediately if they already are.</div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">onReady</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html" title="class or interface in java.lang" class="external-link">Runnable</a>&nbsp;action)</span></div>
+<div class="block">Runs an action as soon as the IPC commands are ready, immediately if they already are.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>action</code> - the action</dd>
@@ -289,18 +258,6 @@ already has a task, then the caller has to run it itself</dd>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>exitCode</code> - the exit code</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="getArgs()">
-<h3>getArgs</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]</span>&nbsp;<span class="element-name">getArgs</span>()</div>
-<dl class="notes">
-<dt>Returns:</dt>
-<dd>the command line arguments, consumed values are replaced with empty strings</dd>
 </dl>
 </div>
 </section>
@@ -336,31 +293,7 @@ already has a task, then the caller has to run it itself</dd>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getBaseUrl</span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the base URL of the frontend: the app scheme, the asset server or the vite dev server</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="setBaseUrl(java.lang.String)">
-<h3>setBaseUrl</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setBaseUrl</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;url)</span></div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>url</code> - the new base URL of the frontend</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="getPort()">
-<h3>getPort</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">getPort</span>()</div>
-<dl class="notes">
-<dt>Returns:</dt>
-<dd>the port of the asset server, also used to tell app instances apart</dd>
+<dd>the base URL of the frontend: the app scheme or the vite dev server</dd>
 </dl>
 </div>
 </section>
@@ -372,7 +305,8 @@ already has a task, then the caller has to run it itself</dd>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name">getAppDirectory</span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the data directory of NEX App for the current operating system</dd>
+<dd>the directory NEX App runs in and keeps its data in: the one given with <code>-p/--path</code> or the data
+directory of the current operating system</dd>
 </dl>
 </div>
 </section>
@@ -386,18 +320,6 @@ already has a task, then the caller has to run it itself</dd>
 <dt>Returns:</dt>
 <dd>the application id on Linux, which the desktop matches with the desktop entry: the Flatpak id inside a
 Flatpak, otherwise <code>nex-app</code></dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="getUpdateMetaUrl()">
-<h3>getUpdateMetaUrl</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getUpdateMetaUrl</span>()</div>
-<dl class="notes">
-<dt>Returns:</dt>
-<dd>the update metadata URL given with <code>-uM</code></dd>
 </dl>
 </div>
 </section>

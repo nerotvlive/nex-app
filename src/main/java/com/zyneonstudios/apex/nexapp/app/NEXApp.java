@@ -283,7 +283,7 @@ public class NEXApp {
 
     /**
      * Opens the data storage, starts the background work (accounts, update check, notifications and the setup
-     * events) and opens the main window. The page in the window is loaded as soon as the local server is ready.
+     * events) and opens the main window. The page in the window is loaded as soon as the IPC commands are ready.
      *
      * @throws IllegalStateException if NEX App was already launched
      */

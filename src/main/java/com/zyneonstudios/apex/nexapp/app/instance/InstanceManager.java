@@ -12,19 +12,24 @@ import java.lang.invoke.MethodHandle;
 import java.net.StandardProtocolFamily;
 import java.net.UnixDomainSocketAddress;
 import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
+import java.nio.channels.FileLock;
+import java.nio.channels.OverlappingFileLockException;
 import java.nio.channels.ServerSocketChannel;
 import java.nio.channels.SocketChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.*;
 import java.util.function.Consumer;
 
 /**
- * Makes sure only one NEX App runs per port.
+ * Makes sure only one NEX App runs per application directory.
  * <p>
- * The first instance listens on a Unix domain socket in the data directory. Later instances send their command line
- * to it and exit, so opening a skin file while NEX App runs opens it in the running instance.
+ * Ownership is a lock on a file in the application directory, which the operating system releases when the process
+ * ends, however it ends. The owner listens on a Unix domain socket next to it. Later instances send their command line
+ * to that socket and exit, so opening a skin file while NEX App runs opens it in the running instance.
  */
 public class InstanceManager {
 
@@ -33,44 +38,38 @@ public class InstanceManager {
     private static final int MAX_MESSAGE_SIZE = 1024 * 1024;
     private static final long LAUNCH_TIMEOUT = 60_000;
     private static final int MAX_SOCKET_PATH = 100;
+    private static final int FORWARD_ATTEMPTS = 25;
+    private static final long FORWARD_DELAY = 200;
 
     private static ServerSocketChannel server;
+    private static FileChannel lockChannel;
+    private static FileLock lock;
     private static Path socket;
     private static Consumer<LaunchRequest> handler;
 
     /**
      * Becomes the running instance or forwards the launch to the running one.
      *
-     * @param port the port of the local server, each port has its own instance
      * @param args the command line of this process
      * @return {@code true} if this process is the running instance and should start, {@code false} if the launch was
      * forwarded and this process should exit
      */
-    public static boolean claim(int port, String[] args) {
-        socket = socketPath(port);
+    public static boolean claim(String[] args) {
         try {
-            Files.createDirectories(socket.getParent());
-            Path legacy = legacySocketPath(port);
-            if (Files.exists(legacy)) {
-                if (forward(legacy, args)) return false;
-                Files.deleteIfExists(legacy);
+            Path directory = Main.getAppDirectory();
+            Files.createDirectories(directory);
+            socket = socketPath(directory);
+            if (acquire(directory.resolve(".instance.lock"))) {
+                open();
+                return true;
             }
-            if (Files.exists(socket)) {
+            for (int attempt = 0; attempt < FORWARD_ATTEMPTS; attempt++) {
                 if (forward(socket, args)) return false;
-                Files.deleteIfExists(socket);
+                Thread.sleep(FORWARD_DELAY);
             }
-            try {
-                server = ServerSocketChannel.open(StandardProtocolFamily.UNIX);
-                server.bind(UnixDomainSocketAddress.of(socket));
-            } catch (IOException e) {
-                if (server != null) server.close();
-                server = null;
-                if (forward(socket, args)) return false;
-                throw e;
-            }
-            hide(socket);
-            Runtime.getRuntime().addShutdownHook(new Thread(InstanceManager::release));
-            Thread.ofPlatform().daemon().name("nex-instance").start(InstanceManager::listen);
+            LOGGER.warn("The running instance did not answer, starting anyway");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         } catch (Exception e) {
             LOGGER.warn("Single instance lock unavailable: " + e.getMessage());
         }
@@ -78,37 +77,68 @@ public class InstanceManager {
     }
 
     /**
-     * @param port the port of the local server
-     * @return the hidden socket file, {@code .instance-<port>.sock} in the app directory or, if that path is too long
-     * for a socket, {@code .nex-app-<port>.sock} in the temp directory
-     */
-    private static Path socketPath(int port) {
-        Path path = Main.getAppDirectory().resolve(".instance-" + port + ".sock");
-        if (path.toString().getBytes(StandardCharsets.UTF_8).length < MAX_SOCKET_PATH) return path;
-        return Path.of(System.getProperty("java.io.tmpdir"), ".nex-app-" + port + ".sock");
-    }
-
-    /**
-     * @param port the port of the local server
-     * @return the socket file of older versions, used to hand launches to a running older version
-     */
-    private static Path legacySocketPath(int port) {
-        Path path = Main.getAppDirectory().resolve("instance-" + port + ".sock");
-        if (path.toString().getBytes(StandardCharsets.UTF_8).length < MAX_SOCKET_PATH) return path;
-        return Path.of(System.getProperty("java.io.tmpdir"), "nex-app-" + port + ".sock");
-    }
-
-    /**
-     * Hides the socket file on Windows, on macOS and Linux the leading dot hides it. Failures are ignored.
+     * Tries to take the ownership lock.
      *
-     * @param path the socket file
+     * @param file the lock file
+     * @return {@code true} if this process now owns the lock, {@code false} if another instance holds it
+     * @throws IOException if the lock file cannot be opened
+     */
+    private static boolean acquire(Path file) throws IOException {
+        FileChannel channel = FileChannel.open(file, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+        try {
+            FileLock acquired = channel.tryLock();
+            if (acquired == null) {
+                channel.close();
+                return false;
+            }
+            lockChannel = channel;
+            lock = acquired;
+            hide(file);
+            return true;
+        } catch (OverlappingFileLockException e) {
+            channel.close();
+            return false;
+        }
+    }
+
+    /**
+     * Starts listening for launches of later instances. A socket file left by a crashed instance is replaced, since the
+     * lock proves nobody owns it.
+     *
+     * @throws IOException if the socket cannot be bound
+     */
+    private static void open() throws IOException {
+        Files.deleteIfExists(socket);
+        server = ServerSocketChannel.open(StandardProtocolFamily.UNIX);
+        server.bind(UnixDomainSocketAddress.of(socket));
+        hide(socket);
+        Runtime.getRuntime().addShutdownHook(new Thread(InstanceManager::release));
+        Thread.ofPlatform().daemon().name("nex-instance").start(InstanceManager::listen);
+    }
+
+    /**
+     * @param directory the application directory
+     * @return the hidden socket file {@code .instance.sock} in the application directory or, if that path is too long
+     * for a socket, a file in the temp directory named after a hash of the application directory
+     */
+    private static Path socketPath(Path directory) {
+        Path path = directory.resolve(".instance.sock");
+        if (path.toString().getBytes(StandardCharsets.UTF_8).length < MAX_SOCKET_PATH) return path;
+        String hash = Integer.toHexString(directory.toAbsolutePath().normalize().toString().hashCode());
+        return Path.of(System.getProperty("java.io.tmpdir"), ".nex-app-" + hash + ".sock");
+    }
+
+    /**
+     * Hides a file on Windows, on macOS and Linux the leading dot hides it. Failures are ignored.
+     *
+     * @param path the file to hide
      */
     private static void hide(Path path) {
         if (!OperatingSystem.isWindows()) return;
         try {
             Files.setAttribute(path, "dos:hidden", true);
         } catch (IOException | RuntimeException e) {
-            LOGGER.debug("Could not hide the instance socket: " + e.getMessage());
+            LOGGER.debug("Could not hide the instance file: " + e.getMessage());
         }
     }
 
@@ -207,6 +237,8 @@ public class InstanceManager {
         try {
             if (server != null) server.close();
             if (socket != null) Files.deleteIfExists(socket);
+            if (lock != null) lock.release();
+            if (lockChannel != null) lockChannel.close();
         } catch (IOException ignored) {
         }
     }

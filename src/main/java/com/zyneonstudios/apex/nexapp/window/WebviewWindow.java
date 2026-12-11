@@ -265,7 +265,7 @@ public class WebviewWindow {
 
     private void runWindow() {
         try {
-            boolean earlyStart = !Main.isServerReady();
+            boolean earlyStart = !Main.isReady();
             Webview.Builder builder = Webview.builder()
                     .dataDirectory(WebviewData.directory())
                     .title("NEX App")
@@ -300,7 +300,7 @@ public class WebviewWindow {
                 }
             });
 
-            if (earlyStart) Main.onServerReady(this::loadFirstPage);
+            if (earlyStart) Main.onReady(this::loadFirstPage);
             created.complete(this.webview);
             this.webview.run();
         } catch (Throwable e) {

@@ -32,16 +32,14 @@ public class Main {
 
     private static final Logger LOGGER = Logger.get("NEX App");
 
-    private static final CompletableFuture<Void> serverReady = new CompletableFuture<>();
+    private static final CompletableFuture<Void> ready = new CompletableFuture<>();
     private static final CompletableFuture<Runnable> firstThreadTask = new CompletableFuture<>();
 
-    private static int port = 8274;
+    private static Path appDirectory;
     private static String[] args;
     private static NEXApp nexApp;
     private static String url = null;
-    private static String updateMetaUrl = "https://zyneonapex.github.io/nex-repository/data/application/updater.json";
     private static boolean dev = false;
-    private static boolean vite = false;
     private static boolean appScheme = false;
     private static boolean nativeFrame = false;
     private static volatile boolean shutdown = false;
@@ -53,6 +51,10 @@ public class Main {
      * @param args the command line arguments, for example {@code -d} for the development mode or skin files to open
      */
     static void main(String[] args) {
+        if (isHelp(args)) {
+            printHelp();
+            return;
+        }
         Main.args = args;
         String[] launchArgs = args.clone();
         resolveArgs();
@@ -61,7 +63,7 @@ public class Main {
             appScheme = true;
             url = Webview.assetOrigin(FrontendAssets.SCHEME);
         }
-        if(!InstanceManager.claim(port, launchArgs)) {
+        if(!InstanceManager.claim(launchArgs)) {
             return;
         }
         Logger.writeToFile(getAppDirectory().resolve("logs"));
@@ -88,7 +90,7 @@ public class Main {
     }
 
     /**
-     * Starts the application, the main window, the IPC commands and the asset server.
+     * Starts the application, the main window and the IPC commands.
      */
     private static void start() {
         try {
@@ -99,9 +101,9 @@ public class Main {
             IpcRouter router = IpcRouter.get();
             IpcCommands.registerAll(router);
             router.setReady(true);
-            serverReady.complete(null);
+            ready.complete(null);
         } catch (Throwable e) {
-            serverReady.completeExceptionally(e);
+            ready.completeExceptionally(e);
             LOGGER.error("Failed to start NEX App: {}", e.getMessage(), e);
             stop(1);
         }
@@ -120,29 +122,19 @@ public class Main {
     }
 
     /**
-     * @return {@code true} once the IPC commands and the asset server are ready
+     * @return {@code true} once the IPC commands are ready
      */
-    public static boolean isServerReady() {
-        return serverReady.isDone() && !serverReady.isCompletedExceptionally();
+    public static boolean isReady() {
+        return ready.isDone() && !ready.isCompletedExceptionally();
     }
 
     /**
-     * Blocks until the IPC commands and the asset server are ready or failed to start.
-     */
-    public static void awaitServer() {
-        try {
-            serverReady.join();
-        } catch (Exception ignored) {
-        }
-    }
-
-    /**
-     * Runs an action as soon as the IPC commands and the asset server are ready, immediately if they already are.
+     * Runs an action as soon as the IPC commands are ready, immediately if they already are.
      *
      * @param action the action
      */
-    public static void onServerReady(Runnable action) {
-        serverReady.thenRun(action);
+    public static void onReady(Runnable action) {
+        ready.thenRun(action);
     }
 
     /**
@@ -170,41 +162,64 @@ public class Main {
     }
 
     /**
-     * Reads {@code -v/--vite}, {@code -d/--dev}, {@code -se/--skineditor}, {@code -p/--port}, {@code -nF/--nativeFrame} and {@code -uM/--updateMeta}.
+     * @param args the command line arguments
+     * @return {@code true} if {@code -h} or {@code --help} is among them
+     */
+    private static boolean isHelp(String[] args) {
+        for (String arg : args) {
+            if ("-h".equals(arg) || "--help".equals(arg)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Prints the command line options to the console, the only place the application writes to the standard output.
+     * Nothing else starts: no instance lock, no log file, no window.
+     */
+    private static void printHelp() {
+        String[] lines = {
+                "NEX App",
+                "",
+                "Usage: nex-app [options] [skin files]",
+                "",
+                "Options:",
+                "  -h, --help         Print this help and exit",
+                "  -p, --path <dir>   Run in and store all data in <dir> instead of the default application directory",
+                "  -se, --skinEditor  Open the skin editor instead of the main window",
+                "  -nF, --nativeFrame Use the native window frame",
+                "  -d, --dev          Development mode: debug logging and browser shortcuts",
+                "  -v, --vite         Load the frontend from the Vite dev server (http://localhost:5278)",
+                "",
+                "Skin files (.png, .nexskin) open in the skin editor, or in the running instance of the same directory."
+        };
+        for (String line : lines) {
+            System.out.println(line);
+        }
+    }
+
+    /**
+     * Reads {@code -v/--vite}, {@code -d/--dev}, {@code -se/--skinEditor}, {@code -p/--path} and {@code -nF/--nativeFrame}.
      */
     private static void resolveArgs() {
         for(int i=0;i<args.length;i++) {
             switch (args[i]) {
                 case "-v", "--vite" -> {
                     url = "http://localhost:5278";
-                    vite = true;
                 }
                 case "-d", "--dev" -> dev = true;
-                case "-se", "--skineditor" -> mode = "se";
-                case "-p", "--port" -> {
+                case "-se", "--skinEditor" -> mode = "se";
+                case "-p", "--path" -> {
                     if (args.length > i + 1) {
-                        port = Integer.parseInt(args[i + 1]);
+                        appDirectory = Path.of(args[i + 1]).toAbsolutePath().normalize();
                         args[i] = "";
                         args[i + 1] = "";
                     }
                 }
                 case "-nF", "--nativeFrame" -> nativeFrame = true;
-                case "-uM", "--updateMeta" -> {
-                    if (args.length > i + 1) {
-                        updateMetaUrl = args[i + 1];
-                        args[i] = "";
-                        args[i + 1] = "";
-                    }
-                }
             }
         }
-    }
-
-    /**
-     * @return the command line arguments, consumed values are replaced with empty strings
-     */
-    public static String[] getArgs() {
-        return args;
     }
 
     /**
@@ -222,30 +237,18 @@ public class Main {
     }
 
     /**
-     * @return the base URL of the frontend: the app scheme, the asset server or the vite dev server
+     * @return the base URL of the frontend: the app scheme or the vite dev server
      */
     public static String getBaseUrl() {
         return url;
     }
 
     /**
-     * @param url the new base URL of the frontend
-     */
-    public static void setBaseUrl(String url) {
-        Main.url = url;
-    }
-
-    /**
-     * @return the port of the asset server, also used to tell app instances apart
-     */
-    public static int getPort() {
-        return port;
-    }
-
-    /**
-     * @return the data directory of NEX App for the current operating system
+     * @return the directory NEX App runs in and keeps its data in: the one given with {@code -p/--path} or the data
+     * directory of the current operating system
      */
     public static Path getAppDirectory() {
+        if (appDirectory != null) return appDirectory;
         String home = System.getProperty("user.home");
         return switch (OperatingSystem.current()) {
             case WINDOWS -> Path.of(environment("APPDATA", home), "Zyneon Apex", "NEX App");
@@ -266,13 +269,6 @@ public class Main {
     public static String linuxApplicationId() {
         String flatpakId = System.getenv("FLATPAK_ID");
         return flatpakId != null && !flatpakId.isBlank() ? flatpakId : "nex-app";
-    }
-
-    /**
-     * @return the update metadata URL given with {@code -uM}
-     */
-    public static String getUpdateMetaUrl() {
-        return updateMetaUrl;
     }
 
     /**

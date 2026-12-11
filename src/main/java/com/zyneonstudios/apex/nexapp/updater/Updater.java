@@ -36,8 +36,8 @@ public final class Updater {
     private static final Path LINUX_PACKAGE_DIRECTORY = Path.of("/opt/nex-app");
     private static final Path DPKG_FILE_LIST = Path.of("/var/lib/dpkg/info/nex-app.list");
 
-    /** Location of the update metadata. */
-    public static final String METADATA_URL = Main.getUpdateMetaUrl();
+    /** Location of the update metadata, fixed so a launch argument cannot point the updater elsewhere. */
+    private static final String METADATA_URL = "https://zyneonapex.github.io/nex-repository/data/application/updater.json";
     /** How long fetched metadata is reused, in milliseconds. */
     public static final long CACHE_TIME = 5 * 60 * 1000;
     /** The channel used when the configured one doesn't exist. */
