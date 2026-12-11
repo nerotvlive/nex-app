@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import DesktopTitlebar from "../components/shared/DesktopTitlebar.vue";
+import ContextMenuHost from "../components/shared/desktopelements/ContextMenuHost.vue";
 import {computed, onMounted} from 'vue'
 import {WindowControls, ZyneonSettings} from "../assets/zyneon/scripts";
 import {useI18n} from "vue-i18n";
@@ -42,6 +43,7 @@ const back = () => {
     <div class="w-full h-full overflow-hidden overflow-y-auto">
       <router-view />
     </div>
+    <ContextMenuHost/>
   </div>
 </template>
 

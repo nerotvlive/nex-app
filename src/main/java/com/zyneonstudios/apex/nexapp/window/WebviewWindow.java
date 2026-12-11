@@ -79,8 +79,16 @@ public class WebviewWindow {
     private volatile Webview webview = null;
     private String id;
     private String url = Main.getBaseUrl() + "/";
-    private int width = 1280;
-    private int height = 720;
+    /** The width of the main window when it opens, in pixels. */
+    private static final int MAIN_WIDTH = 1280;
+    /** The height of the main window when it opens, in pixels. */
+    private static final int MAIN_HEIGHT = 720;
+    /** The width of a secondary window when it opens, in pixels. */
+    private static final int SECONDARY_WIDTH = 1024;
+    /** The height of a secondary window when it opens, in pixels. */
+    private static final int SECONDARY_HEIGHT = 576;
+    private int width = MAIN_WIDTH;
+    private int height = MAIN_HEIGHT;
     private boolean secondary;
     private volatile boolean restart = false;
 
@@ -384,6 +392,18 @@ public class WebviewWindow {
             maximize();
             return null;
         });
+
+        bind("resetWindowSize", (_) -> {
+            resetSize();
+            return null;
+        });
+
+        bind("centerWindow", (_) -> {
+            center();
+            return null;
+        });
+
+        bind("windowPlacementSupported", (_) -> String.valueOf(Webview.isWindowPlacementSupported()));
 
         bind("unmaximizeWindow", (_) -> {
             unmaximize();
@@ -775,6 +795,22 @@ public class WebviewWindow {
         this.height = height;
         Webview view = webview;
         if (view != null) view.setSize(width, height);
+    }
+
+    /** Centers the window on its screen. Does nothing where the system doesn't let apps place their windows. */
+    public void center() {
+        Webview view = webview;
+        if (view != null && Webview.isWindowPlacementSupported()) view.center();
+    }
+
+    /** Restores the size a window of this kind opens with and leaves the maximized state. */
+    public void resetSize() {
+        unmaximize();
+        if (secondary) {
+            setSize(SECONDARY_WIDTH, SECONDARY_HEIGHT);
+        } else {
+            setSize(MAIN_WIDTH, MAIN_HEIGHT);
+        }
     }
 
     /**

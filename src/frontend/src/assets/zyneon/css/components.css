@@ -228,6 +228,12 @@ body {
   }
 
   /*inputs*/
+  .zyn-textarea {
+    min-height: 2.25rem;
+    resize: vertical;
+    line-height: 1.4;
+  }
+
   .zyn-input {
     min-width: 0;
     background: var(--zyn-input-background);

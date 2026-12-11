@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import {computed, nextTick, onBeforeUnmount, onMounted, ref} from "vue";
+import {computed, nextTick, onBeforeUnmount, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import type {SkinEditor} from "../../assets/zyneon/scripts/skineditor/editor.ts";
 import type {LayerNode} from "../../assets/zyneon/scripts/skineditor/document.ts";
 import {BLEND_MODES, type LayerTarget} from "../../assets/zyneon/scripts/skineditor/types.ts";
 import SkinEditorLayerThumb from "./SkinEditorLayerThumb.vue";
+import {ContextMenu, type ContextMenuEntry} from "../../assets/zyneon/scripts/contextMenu.ts";
+import {vContextMenu} from "../../assets/zyneon/scripts/directives/contextMenu.ts";
 
 const props = defineProps<{
   /** The editor whose state is shown and changed. */
@@ -76,32 +78,46 @@ const commitRename = () => {
   renamingId.value = null;
 };
 
-const menu = ref<{ x: number, y: number, node: LayerNode } | null>(null);
-
-const menuElement = ref<HTMLElement | null>(null);
-
-const openMenu = async (event: MouseEvent, node: LayerNode) => {
+/**
+ * Selects the row that was right clicked, unless it belongs to the selection already, so the menu acts on it.
+ *
+ * @param node the layer or group of the row
+ */
+const selectForMenu = (node: LayerNode) => {
   if (!props.editor.isNodeSelected(node.id)) props.editor.selectNode(node.id);
   else props.editor.activeLayerId = node.id;
-  menu.value = {x: event.clientX, y: event.clientY, node};
-  await nextTick();
-  const element = menuElement.value;
-  if (!element || !menu.value) return;
-  const rect = element.getBoundingClientRect();
-  menu.value = {
-    ...menu.value,
-    x: Math.max(4, Math.min(menu.value.x, window.innerWidth - rect.width - 4)),
-    y: Math.max(4, Math.min(menu.value.y, window.innerHeight - rect.height - 4))
-  };
 };
 
-const closeMenu = () => {
-  menu.value = null;
-};
-
-const menuAction = (action: () => void) => {
-  action();
-  closeMenu();
+/**
+ * @param node the layer or group that was right clicked
+ * @returns the entries of the context menu of the layer list
+ */
+const layerMenu = (node: LayerNode): ContextMenuEntry[] => {
+  const single = selectedCount.value < 2;
+  const editor = props.editor;
+  return [
+    {headingKey: 'pages.skineditor.layers.selectedCount', headingParams: {count: selectedCount.value}, visible: !single},
+    {id: 'rename', labelKey: 'pages.skineditor.layers.rename', icon: 'icon-pencil', visible: single, action: () => void startRename(node)},
+    {id: 'duplicate', labelKey: 'pages.skineditor.layers.duplicate', icon: 'icon-copy', shortcut: 'Ctrl+J', action: () => editor.duplicateNode(node.id)},
+    {id: 'mergeDown', labelKey: mergeLabel.value, icon: 'icon-merge', shortcut: 'Ctrl+E', action: () => editor.mergeDown(node.id)},
+    {id: 'clear', labelKey: 'pages.skineditor.layers.clear', icon: 'icon-eraser', action: () => editor.clearLayer(node.id)},
+    {
+      id: 'clip', labelKey: node.kind === 'layer' && node.clip ? 'pages.skineditor.layers.unclip' : 'pages.skineditor.layers.makeClip', icon: 'icon-corner-down-right',
+      shortcut: 'Ctrl+Alt+G', visible: node.kind === 'layer' && single, action: () => editor.toggleClip(node.id)
+    },
+    {
+      id: 'split', labelKey: 'pages.skineditor.layers.split', icon: 'icon-layers-2',
+      visible: node.kind === 'layer' && single && node.target === 'atlas', action: () => editor.splitAtlasLayer(node.id)
+    },
+    {id: 'mergeVisible', labelKey: 'pages.skineditor.layers.mergeVisible', icon: 'icon-layers', shortcut: 'Ctrl+Shift+E', action: () => editor.mergeVisible()},
+    {separator: true},
+    {id: 'group', labelKey: 'pages.skineditor.layers.group', icon: 'icon-folder-plus', shortcut: 'Ctrl+G', action: () => editor.groupActive()},
+    {id: 'ungroup', labelKey: 'pages.skineditor.layers.ungroup', icon: 'icon-folder-open', shortcut: 'Ctrl+Shift+G', visible: node.kind === 'group', action: () => editor.ungroupActive()},
+    {id: 'moveUp', labelKey: 'pages.skineditor.layers.moveUp', icon: 'icon-arrow-up', shortcut: 'Ctrl+]', action: () => editor.moveNodeStep(node.id, -1)},
+    {id: 'moveDown', labelKey: 'pages.skineditor.layers.moveDown', icon: 'icon-arrow-down', shortcut: 'Ctrl+[', action: () => editor.moveNodeStep(node.id, 1)},
+    {separator: true},
+    {id: 'delete', labelKey: 'pages.skineditor.layers.delete', icon: 'icon-trash-2', danger: true, action: () => editor.deleteNode(node.id)}
+  ];
 };
 
 const drag = ref<{ id: string, startY: number, active: boolean, keep: boolean } | null>(null);
@@ -149,16 +165,7 @@ const onDragEnd = () => {
   drop.value = null;
 };
 
-const onDocumentPointerDown = (event: PointerEvent) => {
-  if (!(event.target as HTMLElement)?.closest('.zyn-menu')) {
-    if (menu.value) closeMenu();
-    targetMenu.value = null;
-  }
-};
-
-onMounted(() => window.addEventListener('pointerdown', onDocumentPointerDown, true));
 onBeforeUnmount(() => {
-  window.removeEventListener('pointerdown', onDocumentPointerDown, true);
   window.removeEventListener('pointermove', onDragMove);
 });
 
@@ -174,26 +181,27 @@ const setBlend = (event: Event) => {
   props.editor.setSelectedProperty('blend', (event.target as HTMLSelectElement).value);
 };
 
-const targetMenu = ref<{ x: number, y: number, id: string } | null>(null);
-
-const targetMenuElement = ref<HTMLElement | null>(null);
-
-const openTargetMenu = async (event: MouseEvent, node: LayerNode) => {
+/**
+ * Opens the menu below the badge of a layer to choose where the layer is drawn.
+ *
+ * @param event the click on the badge
+ * @param node  the layer
+ */
+const openTargetMenu = (event: MouseEvent, node: LayerNode) => {
+  if (node.kind !== 'layer') return;
   const anchor = (event.currentTarget as HTMLElement).getBoundingClientRect();
-  targetMenu.value = {x: anchor.left, y: anchor.bottom + 4, id: node.id};
-  await nextTick();
-  const rect = targetMenuElement.value?.getBoundingClientRect();
-  if (!rect || !targetMenu.value) return;
-  targetMenu.value = {
-    ...targetMenu.value,
-    x: Math.max(4, Math.min(anchor.left, window.innerWidth - rect.width - 4)),
-    y: anchor.bottom + 4 + rect.height > window.innerHeight ? Math.max(4, anchor.top - rect.height - 4) : anchor.bottom + 4
-  };
-};
-
-const chooseTarget = (target: LayerTarget) => {
-  if (targetMenu.value) props.editor.setLayerTarget(targetMenu.value.id, target);
-  targetMenu.value = null;
+  const entries: ContextMenuEntry[] = [
+    {headingKey: 'pages.skineditor.layers.renderTarget'},
+    ...targets.map((target): ContextMenuEntry => ({
+      id: target.id,
+      labelKey: 'pages.skineditor.layers.target.' + target.id,
+      title: t('pages.skineditor.layers.target.' + target.id + 'Hint'),
+      badge: {text: target.short, className: target.id},
+      checked: node.target === target.id,
+      action: () => props.editor.setLayerTarget(node.id, target.id)
+    }))
+  ];
+  ContextMenu.openAt(anchor.left, anchor.bottom + 4, entries);
 };
 
 const legacyOverlay = (node: LayerNode) => node.kind === 'layer' && node.target === 'overlay' && !formatSupportsOverlay.value;
@@ -240,7 +248,7 @@ const legacyOverlay = (node: LayerNode) => node.kind === 'layer' && node.target 
            :data-group="row.node.kind === 'group'"
            :style="{paddingLeft: (0.25 + row.depth * 0.9) + 'rem'}"
            @pointerdown="onRowPointerDown($event, row.node)"
-           @contextmenu.prevent="openMenu($event, row.node)">
+           @contextmenu="selectForMenu(row.node)" v-context-menu="() => layerMenu(row.node)">
         <button class="zyn-icon-btn small" @pointerdown.stop :title="t('pages.skineditor.layers.visibility')" @click="editor.setNodeProperty(row.node.id, 'visible', !row.node.visible)">
           <i :class="row.node.visible ? 'icon-eye' : 'icon-eye-off'"></i>
         </button>
@@ -264,32 +272,5 @@ const legacyOverlay = (node: LayerNode) => node.kind === 'layer' && node.target 
       <div v-if="!rows.length" class="p-3 text-sm opacity-60 text-center">{{ t('pages.skineditor.layers.empty') }}</div>
     </div>
 
-    <Teleport to="body">
-      <div v-if="targetMenu" ref="targetMenuElement" class="zyn-menu zyn-solid" :style="{left: targetMenu.x + 'px', top: targetMenu.y + 'px'}">
-        <span class="zyn-menu-label">{{ t('pages.skineditor.layers.renderTarget') }}</span>
-        <button v-for="target in targets" :key="target.id" :class="{'checked': editor.doc.findLayer(targetMenu.id)?.target === target.id}" :title="t('pages.skineditor.layers.target.' + target.id + 'Hint')" @click="chooseTarget(target.id)">
-          <span class="skin-editor-target-badge" :class="target.id">{{ target.short }}</span>{{ t('pages.skineditor.layers.target.' + target.id) }}
-        </button>
-      </div>
-      <div v-if="menu" ref="menuElement" class="zyn-menu" :style="{left: menu.x + 'px', top: menu.y + 'px'}">
-        <span v-if="selectedCount > 1" class="zyn-menu-label">{{ t('pages.skineditor.layers.selectedCount', {count: selectedCount}) }}</span>
-        <button v-if="selectedCount < 2" @click="menuAction(() => startRename(menu!.node))"><i class="icon-pencil"></i>{{ t('pages.skineditor.layers.rename') }}</button>
-        <button @click="menuAction(() => editor.duplicateNode(menu!.node.id))"><i class="icon-copy"></i>{{ t('pages.skineditor.layers.duplicate') }}<kbd>Ctrl+J</kbd></button>
-        <button @click="menuAction(() => editor.mergeDown(menu!.node.id))"><i class="icon-merge"></i>{{ t(mergeLabel) }}<kbd>Ctrl+E</kbd></button>
-        <button @click="menuAction(() => editor.clearLayer(menu!.node.id))"><i class="icon-eraser"></i>{{ t('pages.skineditor.layers.clear') }}</button>
-        <template v-if="menu.node.kind === 'layer' && selectedCount < 2">
-          <button @click="menuAction(() => editor.toggleClip(menu!.node.id))"><i class="icon-corner-down-right"></i>{{ t(menu.node.clip ? 'pages.skineditor.layers.unclip' : 'pages.skineditor.layers.makeClip') }}<kbd>Ctrl+Alt+G</kbd></button>
-          <button v-if="menu.node.target === 'atlas'" @click="menuAction(() => editor.splitAtlasLayer(menu!.node.id))"><i class="icon-layers-2"></i>{{ t('pages.skineditor.layers.split') }}</button>
-        </template>
-        <button @click="menuAction(() => editor.mergeVisible())"><i class="icon-layers"></i>{{ t('pages.skineditor.layers.mergeVisible') }}<kbd>Ctrl+Shift+E</kbd></button>
-        <hr>
-        <button @click="menuAction(() => editor.groupActive())"><i class="icon-folder-plus"></i>{{ t('pages.skineditor.layers.group') }}<kbd>Ctrl+G</kbd></button>
-        <button v-if="menu.node.kind === 'group'" @click="menuAction(() => editor.ungroupActive())"><i class="icon-folder-open"></i>{{ t('pages.skineditor.layers.ungroup') }}<kbd>Ctrl+Shift+G</kbd></button>
-        <button @click="menuAction(() => editor.moveNodeStep(menu!.node.id, -1))"><i class="icon-arrow-up"></i>{{ t('pages.skineditor.layers.moveUp') }}<kbd>Ctrl+]</kbd></button>
-        <button @click="menuAction(() => editor.moveNodeStep(menu!.node.id, 1))"><i class="icon-arrow-down"></i>{{ t('pages.skineditor.layers.moveDown') }}<kbd>Ctrl+[</kbd></button>
-        <hr>
-        <button class="danger" @click="menuAction(() => editor.deleteNode(menu!.node.id))"><i class="icon-trash-2"></i>{{ t('pages.skineditor.layers.delete') }}</button>
-      </div>
-    </Teleport>
   </section>
 </template>

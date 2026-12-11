@@ -13,6 +13,7 @@
   import titleImageInvert from "../assets/zyneon/img/nex-app-title-invert.png";
   import NotificationPanel from "../components/shared/desktopelements/NotificationPanel.vue";
   import UpdateDialog from "../components/shared/desktopelements/UpdateDialog.vue";
+  import ContextMenuHost from "../components/shared/desktopelements/ContextMenuHost.vue";
 
   const notifications = ref(false);
   const route = useRoute();
@@ -155,6 +156,7 @@
       </template>
     </DesktopTitlebar>
     <UpdateDialog v-if="withNavigation"/>
+    <ContextMenuHost/>
     <DesktopRootView class="zyneon-desktop-view">
       <template #left>
        <DesktopSideMenu data-tauri-drag-region id="navigation" data-gamepad-zone="menu" data-gamepad-tabs="main" class="desktop-side-menu flex-col" :class="{'rounded-border': withTitlebar,'hidden': !withNavigation}">

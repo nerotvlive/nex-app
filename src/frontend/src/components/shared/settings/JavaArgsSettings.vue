@@ -43,7 +43,7 @@ function saveMemory(event: Event) {
 }
 
 function saveText(field: InstanceField, event: Event) {
-  const text = (event.target as HTMLInputElement).value.trim();
+  const text = (event.target as HTMLTextAreaElement).value.trim();
   void settings.save(field, text);
 }
 </script>
@@ -82,9 +82,9 @@ function saveText(field: InstanceField, event: Event) {
             <span class="opacity-50">{{ t('pages.settings.java.arguments.jvmArgs.description') }}</span>
           </p>
           <div class="flex items-center justify-center gap-2">
-            <input class="zyn-input w-full mt-2 mb-1 compact shadowless w-18" type="text" maxlength="2048"
-                   :value="settings.value('jvmArguments') ?? ''" :disabled="!settings.data.value"
-                   @change="saveText('jvmArguments', $event)"/>
+            <textarea class="zyn-input zyn-textarea w-full mt-2 mb-1 compact shadowless" rows="2" maxlength="2048" spellcheck="false"
+                      :value="settings.value('jvmArguments') ?? ''" :disabled="!settings.data.value"
+                      @change="saveText('jvmArguments', $event)"></textarea>
             <SettingResetButton :visible="settings.overridden('jvmArguments')" @reset="settings.reset('jvmArguments')"/>
           </div>
         </div>
@@ -94,9 +94,9 @@ function saveText(field: InstanceField, event: Event) {
             <span class="opacity-50">{{ t('pages.settings.java.arguments.envArgs.description') }}</span>
           </p>
           <div class="flex items-center justify-center gap-2">
-            <input class="zyn-input w-full mt-2 compact shadowless w-18" type="text" maxlength="2048"
-                   :value="settings.value('environmentArguments') ?? ''" :disabled="!settings.data.value"
-                   @change="saveText('environmentArguments', $event)"/>
+            <textarea class="zyn-input zyn-textarea w-full mt-2 compact shadowless" rows="2" maxlength="2048" spellcheck="false"
+                      :value="settings.value('environmentArguments') ?? ''" :disabled="!settings.data.value"
+                      @change="saveText('environmentArguments', $event)"></textarea>
             <SettingResetButton :visible="settings.overridden('environmentArguments')" @reset="settings.reset('environmentArguments')"/>
           </div>
         </div>
