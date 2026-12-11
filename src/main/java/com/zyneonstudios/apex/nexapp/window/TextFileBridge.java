@@ -4,7 +4,6 @@ import com.zyneonstudios.apex.nexapp.logging.Logger;
 import com.zyneonstudios.apex.nexapp.utils.Json;
 import io.avaje.webview.Webview;
 
-import java.lang.foreign.MemorySegment;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -142,13 +141,8 @@ public final class TextFileBridge {
         }
     }
 
-    private MemorySegment owner() {
-        try {
-            Webview webview = window.getWebview();
-            return webview == null ? MemorySegment.NULL : webview.nativeWindowPointer();
-        } catch (Throwable e) {
-            return MemorySegment.NULL;
-        }
+    private Webview owner() {
+        return window.getWebview();
     }
 
     private static Map<String, Object> result(String status) {

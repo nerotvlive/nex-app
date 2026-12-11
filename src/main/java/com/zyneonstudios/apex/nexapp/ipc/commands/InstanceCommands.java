@@ -19,7 +19,6 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
 import java.io.IOException;
-import java.lang.foreign.MemorySegment;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -242,12 +241,8 @@ public final class InstanceCommands {
     private static Object choosePath(IpcRequest request) {
         NativeFileDialog.Options options = new NativeFileDialog.Options("Instances", null, List.of(), null, null);
         Webview window = Main.getNEXApp().getWindow().getWebview();
-        MemorySegment owner = MemorySegment.NULL;
-        if (window != null) {
-            owner = window.nativeWindowPointer();
-        }
 
-        NativeFileDialog.Result dialog = NativeFileDialog.folder(options, owner);
+        NativeFileDialog.Result dialog = NativeFileDialog.folder(options, window);
         if (!dialog.available()) {
             throw IpcException.unavailable("Folder dialog unavailable");
         }

@@ -8,7 +8,6 @@ import io.avaje.webview.Webview;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.lang.foreign.MemorySegment;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -830,13 +829,8 @@ public class SkinEditorBridge {
         }
     }
 
-    private MemorySegment owner() {
-        try {
-            Webview webview = window.getWebview();
-            return webview == null ? MemorySegment.NULL : webview.nativeWindowPointer();
-        } catch (Throwable e) {
-            return MemorySegment.NULL;
-        }
+    private Webview owner() {
+        return window.getWebview();
     }
 
     private static List<?> parse(String args) {

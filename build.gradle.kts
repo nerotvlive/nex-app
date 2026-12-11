@@ -103,7 +103,7 @@ repositories {
 
 dependencies {
     implementation("tools.jackson.core:jackson-databind:3.3.0")
-    implementation("com.zyneonstudios.apex:jauri-webview:0.42")
+    implementation("com.zyneonstudios.apex:jauri-webview:0.44")
 
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
@@ -690,7 +690,7 @@ tasks.register<Exec>("buildLinuxDeb") {
         "--linux-shortcut",
         "--linux-menu-group", "Game",
         "--linux-app-category", "games",
-        "--linux-package-deps", "libgtk-4-1, libwebkitgtk-6.0-4, libsecret-1-0, zenity",
+        "--linux-package-deps", "libgtk-4-1, libwebkitgtk-6.0-4, libsecret-1-0",
         "--resource-dir", linuxResources.get().asFile.absolutePath
     )
 }
@@ -705,7 +705,7 @@ tasks.register<Exec>("buildLinuxRpm") {
         "--linux-shortcut",
         "--linux-menu-group", "Game",
         "--linux-rpm-license-type", "GPL-3.0-only",
-        "--linux-package-deps", "libgtk-4.so.1()(64bit), libwebkitgtk-6.0.so.4()(64bit), libsecret-1.so.0()(64bit), zenity",
+        "--linux-package-deps", "libgtk-4.so.1()(64bit), libwebkitgtk-6.0.so.4()(64bit), libsecret-1.so.0()(64bit)",
         "--resource-dir", linuxResources.get().asFile.absolutePath
     )
 }

@@ -49,6 +49,9 @@ public class NEXApp {
     /** The settings path of the window frame choice, {@code true} for the frame of the operating system. */
     public static final String NATIVE_FRAME_SETTING = "settings.window.nativeFrame";
 
+    /** The setting that lets the main window come back with its size, position and maximized state. */
+    public static final String REMEMBER_WINDOW_SETTING = "settings.window.remember";
+
     /** The settings path of the Discord Rich Presence switch, {@code true} to show the activity in Discord. */
     public static final String DISCORD_SETTING = "settings.privacy.discordRichPresence";
 
@@ -186,6 +189,7 @@ public class NEXApp {
         settings.ensure(DISCORD_SETTING, true);
         settings.ensure(REMEMBER_ACCOUNTS_SETTING, true);
         settings.ensure(NATIVE_FRAME_SETTING, false);
+        settings.ensure(REMEMBER_WINDOW_SETTING, true);
         if (settings.getBool(NATIVE_FRAME_SETTING)) Main.setUseNativeFrame(true);
         settings.ensure("settings.application.updater.autoUpdate", true);
         settings.ensure("settings.application.updater.channel", versionChannel);

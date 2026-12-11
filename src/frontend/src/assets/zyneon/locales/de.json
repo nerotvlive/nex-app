@@ -589,6 +589,10 @@
           "nativeFrameTitlebar": {
             "title": "NEX App-Titelleiste anzeigen",
             "description": "Behält die Titelleiste von NEX App unter dem nativen Fensterrahmen, ohne deren Fenster-Buttons."
+          },
+          "rememberWindow": {
+            "title": "Fenster merken",
+            "description": "Öffnet das Hauptfenster wieder mit seiner letzten Größe, Position und Maximierung. Gilt ab dem nächsten Start. Themes ändern das nie."
           }
         }
       },
