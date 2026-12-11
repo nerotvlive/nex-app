@@ -16,6 +16,9 @@ declare global {
         reloadAll?: () => void;
         openMain?: () => void;
         toggleNativeWindow?: () => void;
+        resetWindowSize?: () => void;
+        centerWindow?: () => void;
+        windowPlacementSupported?: () => Promise<boolean>;
         pageLoadEvent?: (href: string) => void;
         openSecondaryFrame?: (tool: any) => void;
         finishIntro?: () => void;
@@ -152,6 +155,28 @@ export class windowControls {
     async close(): Promise<void> {
         if (window.closeWindow) {
             window.closeWindow();
+        }
+    }
+
+    /** Centers the window on its screen, where the system lets apps place windows. */
+    center(): void {
+        if (window.centerWindow) {
+            window.centerWindow();
+        }
+    }
+
+    /** @returns `true` if the system lets the app place its windows, so {@link center} has an effect */
+    async canPlace(): Promise<boolean> {
+        if (!window.windowPlacementSupported) {
+            return false;
+        }
+        return (await window.windowPlacementSupported()) === true;
+    }
+
+    /** Restores the original size of the window and leaves the maximized state. */
+    resetSize(): void {
+        if (window.resetWindowSize) {
+            window.resetWindowSize();
         }
     }
 

@@ -17,6 +17,25 @@
       "name": "French (Français)"
     }
   },
+  "contextMenu": {
+    "cut": "Cut",
+    "copy": "Copy",
+    "paste": "Paste",
+    "selectAll": "Select all",
+    "development": "Development",
+    "reload": "Reload",
+    "clearCache": {
+      "title": "Clear cache",
+      "storage": "Clear local storage only",
+      "storageReload": "Clear and reload"
+    },
+    "devTools": "Open web inspector",
+    "windowOptions": {
+      "title": "Window options",
+      "center": "Center window",
+      "resetSize": "Restore original size"
+    }
+  },
   "titlebar": {
     "downloads": "Open downloads ({total} total)",
     "back": "Back",
@@ -309,12 +328,6 @@
         "expired": "Expired",
         "expired-hint": "The sign-in expired. Add the account again to sign it back in.",
         "failed": "Sign-in failed."
-      },
-      "clearCache": {
-        "title": "Clear cache",
-        "description": "Clears the UI cache, reset settings and relaunches the intro.",
-        "clear": "Clear cache and refresh",
-        "justClear": "Clear cache"
       }
     },
     "settings": {

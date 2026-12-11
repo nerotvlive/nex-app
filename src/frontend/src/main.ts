@@ -5,7 +5,7 @@ import {
     i18n,
     createPrimaryRouter,
     createSecondaryRouter,
-    createWebRouter, getApiStatus, installLogging, installPointerTracking, startGamepadNavigation, ZyneonSettings
+    createWebRouter, getApiStatus, installContextMenu, installLogging, installPointerTracking, startGamepadNavigation, ZyneonSettings
 } from './assets/zyneon/scripts'
 import PrimaryFrame from './frames/PrimaryFrame.vue';
 import SecondaryFrame from './frames/SecondaryFrame.vue';
@@ -46,9 +46,7 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
-document.addEventListener('contextmenu', (e) => {
-    e.preventDefault()
-});
+installContextMenu();
 
 document.addEventListener('dragstart', function (e) {
     e.preventDefault();

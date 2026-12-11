@@ -17,6 +17,25 @@
       "name": "Français"
     }
   },
+  "contextMenu": {
+    "cut": "Couper",
+    "copy": "Copier",
+    "paste": "Coller",
+    "selectAll": "Tout sélectionner",
+    "development": "Développement",
+    "reload": "Recharger",
+    "clearCache": {
+      "title": "Vider le cache",
+      "storage": "Vider uniquement le localStorage",
+      "storageReload": "Vider et recharger"
+    },
+    "devTools": "Ouvrir l'inspecteur web",
+    "windowOptions": {
+      "title": "Options de la fenêtre",
+      "center": "Centrer la fenêtre",
+      "resetSize": "Rétablir la taille d'origine"
+    }
+  },
   "titlebar": {
     "downloads": "Ouvrir les téléchargements ({total} au total)",
     "back": "Retour",
@@ -309,12 +328,6 @@
         "expired": "Expiré",
         "expired-hint": "La connexion a expiré. Ajoutez à nouveau le compte pour le reconnecter.",
         "failed": "La connexion a échoué."
-      },
-      "clearCache": {
-        "title": "Vider le cache",
-        "description": "Vide le cache de l'interface, réinitialise les paramètres et relance l'introduction.",
-        "clear": "Vider le cache et actualiser",
-        "justClear": "Vider le cache"
       }
     },
     "settings": {

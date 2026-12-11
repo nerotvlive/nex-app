@@ -17,6 +17,25 @@
       "name": "Französisch (Français)"
     }
   },
+  "contextMenu": {
+    "cut": "Ausschneiden",
+    "copy": "Kopieren",
+    "paste": "Einfügen",
+    "selectAll": "Alles auswählen",
+    "development": "Entwicklung",
+    "reload": "Neu laden",
+    "clearCache": {
+      "title": "Zwischenspeicher leeren",
+      "storage": "Nur localStorage löschen",
+      "storageReload": "Löschen und neu laden"
+    },
+    "devTools": "Web Inspector öffnen",
+    "windowOptions": {
+      "title": "Fensteroptionen",
+      "center": "Position zentrieren",
+      "resetSize": "Originalgröße wiederherstellen"
+    }
+  },
   "titlebar": {
     "downloads": "Downloads öffnen ({total} insgesamt)",
     "back": "Zurück",
@@ -309,12 +328,6 @@
         "expired": "Abgelaufen",
         "expired-hint": "Die Anmeldung ist abgelaufen. Füge den Account erneut hinzu, um ihn wieder anzumelden.",
         "failed": "Die Anmeldung ist fehlgeschlagen."
-      },
-      "clearCache": {
-        "title": "Zwischenspeicher leeren",
-        "description": "Löscht den UI-Cache, setzt die Einstellungen zurück und startet das Intro neu.",
-        "clear": "Leeren und neu laden",
-        "justClear": "Leeren"
       }
     },
     "settings": {
