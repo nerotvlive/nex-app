@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, nextTick, ref} from "vue";
+import {computed, nextTick, onMounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import Card from "../desktopelements/Card.vue";
 import Collapsable from "../desktopelements/Collapsable.vue";
@@ -25,6 +25,27 @@ const DARK_FOREGROUNDS = ["#18181B", "#27272A", "#52525B", "#1E3A8A", "#14532D",
 const appearance = ZyneonSettings.appearance;
 const canChangeFrame = ZyneonSettings.canChangeFrame;
 const nativeFrame = !ZyneonSettings.isBorderless;
+
+// the backend keeps this choice in its settings, a theme never changes it
+const windowBridge = window as unknown as {
+  getRememberWindow?: () => Promise<unknown>;
+  setRememberWindow?: (remember: boolean) => Promise<unknown>;
+};
+const canRememberWindow = ref(false);
+const rememberWindow = ref(true);
+onMounted(async () => {
+  if (!canChangeFrame || typeof windowBridge.getRememberWindow !== "function") return;
+  try {
+    rememberWindow.value = await windowBridge.getRememberWindow() === true;
+    canRememberWindow.value = true;
+  } catch {
+    canRememberWindow.value = false;
+  }
+});
+const setRememberWindow = (remember: boolean) => {
+  rememberWindow.value = remember;
+  void windowBridge.setRememberWindow?.(remember);
+};
 
 // the scale is applied when the slider is released, a live change would resize the slider under the pointer
 const scaleDraft = ref<number | null>(null);
@@ -435,6 +456,15 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
             </p>
             <div class="flex items-center justify-center">
               <input type="checkbox" class="zyn-switch" :checked="ZyneonSettings.isNativeFrameTitlebar" @change="ZyneonSettings.setNativeFrameTitlebar(inputChecked($event))">
+            </div>
+          </div>
+          <div v-if="canRememberWindow" class="flex flex-col lg:justify-between border-t lg:flex-row py-2">
+            <p>
+              <span class="text-base">{{ t("pages.settings.appearance.display.rememberWindow.title") }}</span><br>
+              <span class="opacity-50">{{ t("pages.settings.appearance.display.rememberWindow.description") }}</span>
+            </p>
+            <div class="flex items-center justify-center">
+              <input type="checkbox" class="zyn-switch" :checked="rememberWindow" @change="setRememberWindow(inputChecked($event))">
             </div>
           </div>
         </div>

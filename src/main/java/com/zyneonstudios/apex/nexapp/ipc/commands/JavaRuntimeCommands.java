@@ -15,7 +15,6 @@ import com.zyneonstudios.apex.nexapp.window.NativeFileDialog;
 import io.avaje.webview.Webview;
 
 import java.io.IOException;
-import java.lang.foreign.MemorySegment;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -223,9 +222,8 @@ public final class JavaRuntimeCommands {
         NativeFileDialog.Options options = new NativeFileDialog.Options("Java " + slot.major() + " (" + slot.arch() + ")",
                 "Java", extensions, null, null);
         Webview window = Main.getNEXApp().getWindow().getWebview();
-        MemorySegment owner = window == null ? MemorySegment.NULL : window.nativeWindowPointer();
 
-        NativeFileDialog.Result dialog = NativeFileDialog.open(options, owner);
+        NativeFileDialog.Result dialog = NativeFileDialog.open(options, window);
         if (!dialog.available()) {
             throw IpcException.unavailable("File dialog unavailable");
         }

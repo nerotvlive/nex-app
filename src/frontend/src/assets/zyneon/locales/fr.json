@@ -589,6 +589,10 @@
           "nativeFrameTitlebar": {
             "title": "Afficher la barre de titre de NEX App",
             "description": "Conserve la barre de titre de NEX App sous le cadre de fenêtre natif, sans ses boutons de fenêtre."
+          },
+          "rememberWindow": {
+            "title": "Mémoriser la fenêtre",
+            "description": "Rouvre la fenêtre principale avec sa dernière taille, sa dernière position et son état agrandi. Appliqué dès le prochain démarrage. Les thèmes ne changent jamais cela."
           }
         }
       },

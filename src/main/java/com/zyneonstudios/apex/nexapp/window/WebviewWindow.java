@@ -13,6 +13,10 @@ import com.zyneonstudios.apex.nexapp.notifications.NotificationService;
 import com.zyneonstudios.apex.nexapp.utils.Json;
 import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 import io.avaje.webview.Backdrop;
+import io.avaje.webview.DownloadDecision;
+import io.avaje.webview.DownloadRequest;
+import io.avaje.webview.Permission;
+import io.avaje.webview.PermissionDecision;
 import io.avaje.webview.TitleBar;
 import io.avaje.webview.Webview;
 import io.avaje.webview.AsyncWebviewBinding;
@@ -25,6 +29,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -33,6 +38,7 @@ import java.util.regex.Pattern;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 /**
  * A NEX App window showing the frontend in a native webview.
@@ -71,7 +77,6 @@ public class WebviewWindow {
     private final boolean isBorderless = !Main.useNativeFrame();
 
     private volatile Webview webview = null;
-    private volatile WindowPeer peer = null;
     private String id;
     private String url = Main.getBaseUrl() + "/";
     private int width = 1280;
@@ -115,6 +120,100 @@ public class WebviewWindow {
     public void bindAsync(String name, AsyncWebviewBinding binding) {
         Webview view = webview;
         if (view != null) view.bindAsync(name, binding);
+    }
+
+    /**
+     * Calls a global function of the page if the page defines it.
+     *
+     * @param view     the webview of the window
+     * @param function the name of the function on {@code window}
+     * @param args     the arguments, sent as JSON
+     * @throws IllegalArgumentException if the name is not a function name
+     */
+    private static void callFunction(Webview view, String function, Object... args) {
+        if (!isFunctionName(function)) throw new IllegalArgumentException("Invalid function name: " + function);
+        String arguments = Arrays.stream(args).map(arg -> Json.mapper().writeValueAsString(arg)).collect(Collectors.joining(","));
+        String script = "window." + function + "&&window." + function + "(" + arguments + ");";
+        view.dispatch(() -> view.eval(script));
+    }
+
+    /**
+     * Shows the window again and takes it out of the minimized state.
+     *
+     * @param view the webview of the window
+     */
+    private static void restore(Webview view) {
+        if (OperatingSystem.isWindows()) view.minimizeWindow();
+        view.showWindow();
+        view.unminimizeWindow();
+    }
+
+    /**
+     * Brings the window to the front.
+     *
+     * @param view the webview of the window
+     */
+    private static void showAndRestore(Webview view) {
+        view.showWindow();
+        restore(view);
+    }
+
+    /**
+     * @return {@code true} if the main window comes back with its size, position and maximized state, which the
+     * personal appearance settings control; it counts from the next start of the window
+     */
+    private static boolean isRememberWindow() {
+        NEXApp app = Main.getNEXApp();
+        return app == null || app.getSettings().getBool(NEXApp.REMEMBER_WINDOW_SETTING);
+    }
+
+    /**
+     * Decides what a page may do on its own: only the app itself may read the clipboard, everything else (camera,
+     * microphone, location, notifications and so on) is denied without asking.
+     *
+     * @param origin     the address of the page that asks
+     * @param permission what it asks for
+     * @return the decision
+     */
+    private static PermissionDecision decidePermission(String origin, Permission permission) {
+        boolean ownPage = origin != null && origin.startsWith(Main.getBaseUrl());
+        if (permission == Permission.CLIPBOARD_READ && ownPage) {
+            return PermissionDecision.ALLOW;
+        }
+        LOGGER.debug("Denied the permission " + permission + " to a page");
+        return PermissionDecision.DENY;
+    }
+
+    /**
+     * Decides about a download that the page starts. Files the frontend makes itself ({@code blob:} and {@code data:}
+     * addresses, for example exported themes without a save dialog) are saved like the web view does it, downloads of
+     * other addresses are cancelled: the download manager of the app is the only way to fetch files.
+     *
+     * @param request what the page wants to download
+     * @return the decision
+     */
+    private static DownloadDecision decideDownload(DownloadRequest request) {
+        String address = request.url();
+        if (address != null && (address.startsWith("blob:") || address.startsWith("data:"))) {
+            return DownloadDecision.defaultBehavior();
+        }
+        LOGGER.warn("Blocked a download of the page: " + request.fileName());
+        return DownloadDecision.cancel();
+    }
+
+    /**
+     * Opens a page in the default browser. Addresses without host are taken from the base URL of the frontend, links
+     * that are not web links are blocked.
+     *
+     * @param url the page, on the base URL of the frontend or an external website
+     */
+    private static void openLink(String url) {
+        String target = url != null && url.startsWith("/") && !url.startsWith("//") ? Main.getBaseUrl() + url : url;
+        if (!OperatingSystem.isWebLink(target)) {
+            LOGGER.warn("Blocked opening a link that is not a web link: " + target);
+            return;
+        }
+        OperatingSystem.openAsync(target);
     }
 
     static boolean isFunctionName(String name) {
@@ -175,13 +274,16 @@ public class WebviewWindow {
                     .height(height)
                     .backdrop(Backdrop.AUTO)
                     .enableDeveloperTools(Main.isDev())
+                    .browserShortcuts(Main.isDev())
+                    .applicationId(Main.linuxApplicationId())
+                    .onPermission(WebviewWindow::decidePermission)
+                    .onDownload(WebviewWindow::decideDownload)
                     .borderless(isBorderless, isBorderless)
                     .userAgent("Zyneon-NEXApp/"+Main.getNEXApp().getVersion()+" ("+OperatingSystem.current()+")");
 
+            if (!secondary && isRememberWindow()) builder.rememberWindow("main");
             if (Main.usesAppScheme()) builder.assets(FrontendAssets.SCHEME, FrontendAssets::handle);
             this.webview = builder.build();
-            if (!Main.isDev()) BrowserShortcuts.disable(webview);
-            this.peer = new NativeWindowPeer(this.webview);
             if (earlyStart) webview.setHTML(LOADING_PAGE);
             else loadFirstPage();
 
@@ -416,6 +518,14 @@ public class WebviewWindow {
                     "enabled", app != null && app.isDiscordRichPresenceEnabled()));
         });
 
+        bind("getRememberWindow", (_) -> String.valueOf(isRememberWindow()));
+
+        bind("setRememberWindow", (args) -> {
+            NEXApp app = Main.getNEXApp();
+            if (app != null) app.getSettings().set(NEXApp.REMEMBER_WINDOW_SETTING, Boolean.parseBoolean(argument(args)));
+            return null;
+        });
+
         bind("setDiscordRpc", (args) -> {
             NEXApp app = Main.getNEXApp();
             if (app != null) {
@@ -426,7 +536,7 @@ public class WebviewWindow {
         });
 
         bind("openUrl", (args) -> {
-            peer.openWindow(argument(args));
+            openLink(argument(args));
             return null;
         });
 
@@ -571,8 +681,8 @@ public class WebviewWindow {
 
     /** Brings the window to the front. */
     public void focus() {
-        WindowPeer view = peer;
-        if (view != null) view.focus();
+        Webview view = webview;
+        if (view != null) showAndRestore(view);
     }
 
     /**
@@ -582,8 +692,8 @@ public class WebviewWindow {
      * @param script the JavaScript
      */
     public void eval(String script) {
-        WindowPeer view = peer;
-        if (view != null) view.eval(script);
+        Webview view = webview;
+        if (view != null) view.dispatch(() -> view.eval(script));
     }
 
     /**
@@ -593,8 +703,8 @@ public class WebviewWindow {
      * @param args     the arguments, sent as JSON
      */
     public void call(String function, Object... args) {
-        WindowPeer view = peer;
-        if (view != null) view.call(function, args);
+        Webview view = webview;
+        if (view != null) callFunction(view, function, args);
     }
 
     /**
@@ -602,13 +712,13 @@ public class WebviewWindow {
      */
     public void loadUrl(String url) {
         this.url = url;
-        WindowPeer view = peer;
+        Webview view = webview;
         if (view != null) view.navigate(buildUrl());
     }
 
     /** Closes the window. The application quits when the last native window was closed. */
     public void close() {
-        WindowPeer view = peer;
+        Webview view = webview;
         if (view != null) view.close();
     }
 
@@ -621,7 +731,7 @@ public class WebviewWindow {
 
     /** Loads the current page again. */
     public void reload() {
-        WindowPeer view = peer;
+        Webview view = webview;
         if (view != null) view.navigate(buildUrl());
     }
 
@@ -663,7 +773,7 @@ public class WebviewWindow {
     public void setSize(int width, int height) {
         this.width = width;
         this.height = height;
-        WindowPeer view = peer;
+        Webview view = webview;
         if (view != null) view.setSize(width, height);
     }
 
@@ -697,21 +807,21 @@ public class WebviewWindow {
 
     /** Maximizes the window. */
     public void maximize() {
-        WindowPeer view = peer;
-        if (view != null) view.maximize();
+        Webview view = webview;
+        if (view != null) view.maximizeWindow();
     }
 
     /** Restores the window from the maximized state. */
     public void unmaximize() {
-        WindowPeer view = peer;
-        if (view != null) view.unmaximize();
+        Webview view = webview;
+        if (view != null) view.unmaximizeWindow();
     }
 
     /**
      * @return {@code true} if the window is maximized
      */
     public boolean isMaximized() {
-        WindowPeer view = peer;
+        Webview view = webview;
         return view != null && view.isMaximized();
     }
 
@@ -723,21 +833,21 @@ public class WebviewWindow {
 
     /** Minimizes the window. */
     public void minimize() {
-        WindowPeer view = peer;
-        if (view != null) view.minimize();
+        Webview view = webview;
+        if (view != null) view.minimizeWindow();
     }
 
     /** Restores and shows the window. */
     public void unminimize() {
-        WindowPeer view = peer;
-        if (view != null) view.unminimize();
+        Webview view = webview;
+        if (view != null) restore(view);
     }
 
     /**
      * @return {@code true} if the window is minimized
      */
     public boolean isMinimized() {
-        WindowPeer view = peer;
+        Webview view = webview;
         return view != null && view.isMinimized();
     }
 
@@ -749,8 +859,8 @@ public class WebviewWindow {
 
     /** Hides the window. */
     public void hide() {
-        WindowPeer view = peer;
-        if (view != null) view.hide();
+        Webview view = webview;
+        if (view != null) view.hideWindow();
     }
 
     /** Shows the window. */
@@ -762,7 +872,7 @@ public class WebviewWindow {
      * @return {@code true} if the window is hidden
      */
     public boolean isHidden() {
-        WindowPeer view = peer;
+        Webview view = webview;
         return view != null && view.isHidden();
     }
 

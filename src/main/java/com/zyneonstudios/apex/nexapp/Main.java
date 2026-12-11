@@ -11,9 +11,6 @@ import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 import com.zyneonstudios.apex.nexapp.window.SkinEditorBridge;
 import io.avaje.webview.Webview;
 
-import java.lang.foreign.*;
-import java.lang.invoke.MethodHandle;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.CompletableFuture;
 
@@ -64,7 +61,6 @@ public class Main {
             appScheme = true;
             url = Webview.assetOrigin(FrontendAssets.SCHEME);
         }
-        initLinuxRendering();
         if(!InstanceManager.claim(port, launchArgs)) {
             return;
         }
@@ -74,7 +70,6 @@ public class Main {
             mode = "se";
         }
         SkinEditorBridge.queueFiles(launchRequest.files());
-        initNativeAppName();
         if(OperatingSystem.isMacOS()) {
             if(System.getenv("JAVA_STARTED_ON_FIRST_THREAD_" + ProcessHandle.current().pid()) == null) {
                 LOGGER.error("NEX App has to be started with -XstartOnFirstThread on macOS");
@@ -265,60 +260,10 @@ public class Main {
     }
 
     /**
-     * Works around WebKitGTK rendering problems with the proprietary Nvidia driver on Wayland by setting the WebKit
-     * environment before GTK starts. Other drivers keep the DMA-BUF renderer, which is the fastest path. Variables the
-     * user already set are not overwritten.
+     * @return the application id on Linux, which the desktop matches with the desktop entry: the Flatpak id inside a
+     * Flatpak, otherwise {@code nex-app}
      */
-    private static void initLinuxRendering() {
-        if (!OperatingSystem.isLinux()) return;
-        String session = System.getenv("XDG_SESSION_TYPE");
-        if (System.getenv("WAYLAND_DISPLAY") == null && !"wayland".equalsIgnoreCase(session)) return;
-        if (!Files.isDirectory(Path.of("/proc/driver/nvidia"))) return;
-        try {
-            MethodHandle setenv = Linker.nativeLinker().downcallHandle(
-                    Linker.nativeLinker().defaultLookup().find("setenv").orElseThrow(),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_INT)
-            );
-            try (Arena arena = Arena.ofConfined()) {
-                int result = (int) setenv.invokeExact(arena.allocateFrom("WEBKIT_DISABLE_DMABUF_RENDERER"), arena.allocateFrom("1"), 0);
-                result |= (int) setenv.invokeExact(arena.allocateFrom("__NV_DISABLE_EXPLICIT_SYNC"), arena.allocateFrom("1"), 0);
-                if (result != 0) LOGGER.warn("Failed to set WebKit rendering environment");
-            }
-        } catch (Throwable e) {
-            LOGGER.warn("Failed to initialize Linux rendering: " + e.getMessage());
-        }
-    }
-
-    /**
-     * Sets the GLib program name, which Linux desktops use as the application id to match the window to its desktop
-     * entry. Inside a Flatpak this is the Flatpak id, otherwise {@code nex-app}.
-     */
-    private static void initNativeAppName() {
-        if (OperatingSystem.isLinux()) {
-            try {
-                SymbolLookup glib = SymbolLookup.libraryLookup("libglib-2.0.so.0", Arena.global());
-                java.util.Optional<MemorySegment> gSetPrgnameSymbol = glib.find("g_set_prgname");
-                if (gSetPrgnameSymbol.isPresent()) {
-                    Linker linker = Linker.nativeLinker();
-                    MethodHandle gSetPrgname = linker.downcallHandle(
-                            gSetPrgnameSymbol.get(),
-                            FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
-                    );
-                    try (Arena arena = Arena.ofConfined()) {
-                        MemorySegment cString = arena.allocateFrom(linuxApplicationId());
-                        gSetPrgname.invokeExact(cString);
-                    }
-                }
-            } catch (Throwable e) {
-                LOGGER.warn("Failed to initialize app name: " + e.getMessage());
-            }
-        }
-    }
-
-    /**
-     * @return the application id on Linux: the Flatpak id inside a Flatpak, otherwise {@code nex-app}
-     */
-    private static String linuxApplicationId() {
+    public static String linuxApplicationId() {
         String flatpakId = System.getenv("FLATPAK_ID");
         return flatpakId != null && !flatpakId.isBlank() ? flatpakId : "nex-app";
     }

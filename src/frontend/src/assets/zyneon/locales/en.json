@@ -589,6 +589,10 @@
           "nativeFrameTitlebar": {
             "title": "Show NEX App title bar",
             "description": "Keeps the title bar of NEX App below the native window frame, without its window buttons."
+          },
+          "rememberWindow": {
+            "title": "Remember window",
+            "description": "Opens the main window again with its last size, position and maximized state. Applies from the next start. Themes never change this."
           }
         }
       },
