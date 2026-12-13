@@ -171,15 +171,15 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
         <div class="flex gap-4 items-center">
           <i class="icon-paintbrush flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
           <span class="font-bold grow">{{ t('pages.settings.appearance.themes.title') }}</span>
-          <button v-if="ZyneonSettings.selectedThemeChanged" class="zyn-btn compact accent" :title="t('pages.settings.appearance.themes.overwriteHint')" @click="overwriteSelectedTheme">
+          <button v-if="ZyneonSettings.selectedThemeChanged" class="zyn-btn compact accent" v-tooltip="t('pages.settings.appearance.themes.overwriteHint')" @click="overwriteSelectedTheme">
             <i class="bi bi-floppy"></i>
             <span>{{ t('pages.settings.appearance.themes.overwrite', {name: ZyneonSettings.selectedCustomTheme?.name}) }}</span>
           </button>
-          <button class="zyn-btn compact transparent" :title="t('pages.settings.appearance.themes.importHint')" @click="importThemes">
+          <button class="zyn-btn compact transparent" v-tooltip="t('pages.settings.appearance.themes.importHint')" @click="importThemes">
             <i class="bi bi-box-arrow-in-down"></i>
             <span>{{ t('pages.settings.appearance.themes.import') }}</span>
           </button>
-          <button class="zyn-btn compact transparent" :disabled="ZyneonSettings.customThemes.length === 0" :title="t('pages.settings.appearance.themes.exportAllHint')" @click="exportThemes(ZyneonSettings.customThemes, t('pages.settings.appearance.themes.exportAllFile'))">
+          <button class="zyn-btn compact transparent" :disabled="ZyneonSettings.customThemes.length === 0" v-tooltip="t('pages.settings.appearance.themes.exportAllHint')" @click="exportThemes(ZyneonSettings.customThemes, t('pages.settings.appearance.themes.exportAllFile'))">
             <i class="bi bi-box-arrow-up"></i>
             <span>{{ t('pages.settings.appearance.themes.exportAll') }}</span>
           </button>
@@ -190,22 +190,22 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
         </p>
         <p v-if="themeMessage" class="px-2 text-sm" :class="themeMessage.error ? 'zyn-text-danger' : 'opacity-75'">{{ themeMessage.text }}</p>
         <div class="theme-grid px-2 pt-2 text-sm">
-          <div v-for="theme in featuredThemes" :key="theme.id" class="theme" :class="{active: activeTheme?.id === theme.id}" role="button" tabindex="0" :title="themeName(theme)" @click="ZyneonSettings.applyTheme(theme)" @keydown.enter="ZyneonSettings.applyTheme(theme)" @mouseleave="confirmDelete = confirmDelete === theme.id ? null : confirmDelete">
+          <div v-for="theme in featuredThemes" :key="theme.id" class="theme" :class="{active: activeTheme?.id === theme.id}" role="button" tabindex="0" v-tooltip="themeName(theme)" @click="ZyneonSettings.applyTheme(theme)" @keydown.enter="ZyneonSettings.applyTheme(theme)" @mouseleave="confirmDelete = confirmDelete === theme.id ? null : confirmDelete">
             <div class="preview" :style="themePreview(theme)">
               <span class="dot" :style="{background: theme.values.accent}"></span>
               <span class="sample">Aa</span>
             </div>
             <div class="flex items-center gap-1">
               <span class="grow truncate px-1">{{ themeName(theme) }}</span>
-              <button class="delete" :title="t('pages.settings.appearance.themes.export')" @click.stop="exportThemes([theme], themeName(theme))" @keydown.enter.stop>
+              <button class="delete" v-tooltip="t('pages.settings.appearance.themes.export')" @click.stop="exportThemes([theme], themeName(theme))" @keydown.enter.stop>
                 <i class="bi bi-download"></i>
               </button>
-              <button v-if="!theme.builtIn" class="delete" :class="{confirm: confirmDelete === theme.id}" :title="t(confirmDelete === theme.id ? 'pages.settings.appearance.themes.confirmDelete' : 'pages.settings.appearance.themes.delete')" @click.stop="deleteTheme(theme)" @keydown.enter.stop>
+              <button v-if="!theme.builtIn" class="delete" :class="{confirm: confirmDelete === theme.id}" v-tooltip="t(confirmDelete === theme.id ? 'pages.settings.appearance.themes.confirmDelete' : 'pages.settings.appearance.themes.delete')" @click.stop="deleteTheme(theme)" @keydown.enter.stop>
                 <i class="bi" :class="confirmDelete === theme.id ? 'bi-check-lg' : 'bi-trash'"></i>
               </button>
             </div>
           </div>
-          <div v-if="!addingTheme" class="theme add" role="button" tabindex="0" :title="t('pages.settings.appearance.themes.add')" @click="startAddingTheme" @keydown.enter="startAddingTheme">
+          <div v-if="!addingTheme" class="theme add" role="button" tabindex="0" v-tooltip="t('pages.settings.appearance.themes.add')" @click="startAddingTheme" @keydown.enter="startAddingTheme">
             <div class="preview"><i class="bi bi-plus-lg text-xl"></i></div>
             <span class="truncate">{{ t('pages.settings.appearance.themes.add') }}</span>
           </div>
@@ -213,8 +213,8 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
             <div class="preview" :style="activeTheme ? themePreview(activeTheme) : {}"><i class="bi bi-floppy text-xl"></i></div>
             <div class="flex items-center gap-1">
               <input ref="newThemeInput" v-model="newThemeName" class="zyn-input grow min-w-0" maxlength="40" :placeholder="t('pages.settings.appearance.themes.namePlaceholder')" @keydown.enter="saveNewTheme" @keydown.esc="addingTheme = false">
-              <button class="delete" :title="t('pages.settings.appearance.themes.save')" @click="saveNewTheme"><i class="bi bi-check-lg"></i></button>
-              <button class="delete" :title="t('pages.settings.appearance.themes.cancel')" @click="addingTheme = false"><i class="bi bi-x-lg"></i></button>
+              <button class="delete" v-tooltip="t('pages.settings.appearance.themes.save')" @click="saveNewTheme"><i class="bi bi-check-lg"></i></button>
+              <button class="delete" v-tooltip="t('pages.settings.appearance.themes.cancel')" @click="addingTheme = false"><i class="bi bi-x-lg"></i></button>
             </div>
           </div>
         </div>
@@ -225,17 +225,17 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
             </template>
             <template #content>
               <div class="theme-grid p-3">
-                <div v-for="theme in otherThemes" :key="theme.id" class="theme" :class="{active: activeTheme?.id === theme.id}" role="button" tabindex="0" :title="themeName(theme)" @click="ZyneonSettings.applyTheme(theme)" @keydown.enter="ZyneonSettings.applyTheme(theme)" @mouseleave="confirmDelete = confirmDelete === theme.id ? null : confirmDelete">
+                <div v-for="theme in otherThemes" :key="theme.id" class="theme" :class="{active: activeTheme?.id === theme.id}" role="button" tabindex="0" v-tooltip="themeName(theme)" @click="ZyneonSettings.applyTheme(theme)" @keydown.enter="ZyneonSettings.applyTheme(theme)" @mouseleave="confirmDelete = confirmDelete === theme.id ? null : confirmDelete">
                   <div class="preview" :style="themePreview(theme)">
                     <span class="dot" :style="{background: theme.values.accent}"></span>
                     <span class="sample">Aa</span>
                   </div>
                   <div class="flex items-center gap-1">
                     <span class="grow truncate px-1">{{ themeName(theme) }}</span>
-                    <button class="delete" :title="t('pages.settings.appearance.themes.export')" @click.stop="exportThemes([theme], themeName(theme))" @keydown.enter.stop>
+                    <button class="delete" v-tooltip="t('pages.settings.appearance.themes.export')" @click.stop="exportThemes([theme], themeName(theme))" @keydown.enter.stop>
                       <i class="bi bi-download"></i>
                     </button>
-                    <button v-if="!theme.builtIn" class="delete" :class="{confirm: confirmDelete === theme.id}" :title="t(confirmDelete === theme.id ? 'pages.settings.appearance.themes.confirmDelete' : 'pages.settings.appearance.themes.delete')" @click.stop="deleteTheme(theme)" @keydown.enter.stop>
+                    <button v-if="!theme.builtIn" class="delete" :class="{confirm: confirmDelete === theme.id}" v-tooltip="t(confirmDelete === theme.id ? 'pages.settings.appearance.themes.confirmDelete' : 'pages.settings.appearance.themes.delete')" @click.stop="deleteTheme(theme)" @keydown.enter.stop>
                       <i class="bi" :class="confirmDelete === theme.id ? 'bi-check-lg' : 'bi-trash'"></i>
                     </button>
                   </div>
@@ -273,8 +273,8 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
               <span class="opacity-50">{{ t("pages.settings.appearance.colors.accent.description") }}</span>
             </p>
             <div class="flex gap-2 py-2">
-              <button v-for="color in ACCENT_PRESETS" :key="color" class="swatch" :class="{active: sameColor(color, appearance.accent)}" :style="{background: color}" :title="color" @click="appearance.accent = color"></button>
-              <label class="swatch custom" :class="{active: isCustom(appearance.accent, ACCENT_PRESETS)}" :style="isCustom(appearance.accent, ACCENT_PRESETS) ? {background: appearance.accent} : {}" :title="t('pages.settings.appearance.colors.custom')">
+              <button v-for="color in ACCENT_PRESETS" :key="color" class="swatch" :class="{active: sameColor(color, appearance.accent)}" :style="{background: color}" v-tooltip="color" @click="appearance.accent = color"></button>
+              <label class="swatch custom" :class="{active: isCustom(appearance.accent, ACCENT_PRESETS)}" :style="isCustom(appearance.accent, ACCENT_PRESETS) ? {background: appearance.accent} : {}" v-tooltip="t('pages.settings.appearance.colors.custom')">
                 <i class="bi bi-eyedropper"></i>
                 <input type="color" :value="appearance.accent" @input="appearance.accent = inputValue($event)">
               </label>
@@ -286,8 +286,8 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
               <span class="opacity-50">{{ t("pages.settings.appearance.colors.background.description") }}</span>
             </p>
             <div class="flex gap-2 py-2">
-              <button v-for="color in BACKGROUNDS" :key="color" class="swatch" :class="{active: sameColor(color, appearance.background)}" :style="{background: color}" :title="color" @click="appearance.background = color"></button>
-              <label class="swatch custom" :class="{active: isCustom(appearance.background, BACKGROUNDS)}" :style="isCustom(appearance.background, BACKGROUNDS) ? {background: appearance.background} : {}" :title="t('pages.settings.appearance.colors.custom')">
+              <button v-for="color in BACKGROUNDS" :key="color" class="swatch" :class="{active: sameColor(color, appearance.background)}" :style="{background: color}" v-tooltip="color" @click="appearance.background = color"></button>
+              <label class="swatch custom" :class="{active: isCustom(appearance.background, BACKGROUNDS)}" :style="isCustom(appearance.background, BACKGROUNDS) ? {background: appearance.background} : {}" v-tooltip="t('pages.settings.appearance.colors.custom')">
                 <i class="bi bi-eyedropper"></i>
                 <input type="color" :value="appearance.background" @input="appearance.background = inputValue($event)">
               </label>
@@ -299,8 +299,8 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
               <span class="opacity-50">{{ t("pages.settings.appearance.colors.foreground.description") }}</span>
             </p>
             <div class="flex gap-2 py-2">
-              <button v-for="color in FOREGROUNDS" :key="color" class="swatch" :class="{active: sameColor(color, appearance.foreground)}" :style="{background: color}" :title="color" @click="appearance.foreground = color"></button>
-              <label class="swatch custom" :class="{active: isCustom(appearance.foreground, FOREGROUNDS)}" :style="isCustom(appearance.foreground, FOREGROUNDS) ? {background: appearance.foreground} : {}" :title="t('pages.settings.appearance.colors.custom')">
+              <button v-for="color in FOREGROUNDS" :key="color" class="swatch" :class="{active: sameColor(color, appearance.foreground)}" :style="{background: color}" v-tooltip="color" @click="appearance.foreground = color"></button>
+              <label class="swatch custom" :class="{active: isCustom(appearance.foreground, FOREGROUNDS)}" :style="isCustom(appearance.foreground, FOREGROUNDS) ? {background: appearance.foreground} : {}" v-tooltip="t('pages.settings.appearance.colors.custom')">
                 <i class="bi bi-eyedropper"></i>
                 <input type="color" :value="appearance.foreground" @input="appearance.foreground = inputValue($event)">
               </label>
@@ -313,8 +313,8 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
             </p>
             <div class="flex gap-4 py-2">
               <div class="flex gap-2 items-center justify-between">
-                <button class="swatch zyn-bg-accent" :class="{active: appearance.glow === 'accent'}" :title="t('pages.settings.appearance.colors.accent.title')" @click="appearance.glow = 'accent'"></button>
-                <label class="swatch custom" :class="{active: appearance.glow !== 'accent'}" :style="appearance.glow !== 'accent' ? {background: appearance.glow} : {}" :title="t('pages.settings.appearance.colors.custom')">
+                <button class="swatch zyn-bg-accent" :class="{active: appearance.glow === 'accent'}" v-tooltip="t('pages.settings.appearance.colors.accent.title')" @click="appearance.glow = 'accent'"></button>
+                <label class="swatch custom" :class="{active: appearance.glow !== 'accent'}" :style="appearance.glow !== 'accent' ? {background: appearance.glow} : {}" v-tooltip="t('pages.settings.appearance.colors.custom')">
                   <i class="bi bi-eyedropper"></i>
                   <input type="color" :value="glowColor()" @input="appearance.glow = inputValue($event)">
                 </label>
@@ -370,8 +370,8 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
             </p>
             <div class="flex items-center justify-center gap-2">
               <template v-if="appearance.classicMenu">
-                <button class="swatch" :class="{active: appearance.classicMenuColor === 'auto'}" style="background: linear-gradient(135deg, #000000 50%, #ffffff 50%)" :title="t('pages.settings.appearance.display.classicMenu.autoColor')" @click="appearance.classicMenuColor = 'auto'"></button>
-                <label class="swatch custom" :class="{active: appearance.classicMenuColor !== 'auto'}" :style="appearance.classicMenuColor !== 'auto' ? {background: appearance.classicMenuColor} : {}" :title="t('pages.settings.appearance.colors.custom')">
+                <button class="swatch" :class="{active: appearance.classicMenuColor === 'auto'}" style="background: linear-gradient(135deg, #000000 50%, #ffffff 50%)" v-tooltip="t('pages.settings.appearance.display.classicMenu.autoColor')" @click="appearance.classicMenuColor = 'auto'"></button>
+                <label class="swatch custom" :class="{active: appearance.classicMenuColor !== 'auto'}" :style="appearance.classicMenuColor !== 'auto' ? {background: appearance.classicMenuColor} : {}" v-tooltip="t('pages.settings.appearance.colors.custom')">
                   <i class="bi bi-eyedropper"></i>
                   <input type="color" :value="classicMenuColor()" @input="appearance.classicMenuColor = inputValue($event)">
                 </label>

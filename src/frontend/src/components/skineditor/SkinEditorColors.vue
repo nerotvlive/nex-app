@@ -107,8 +107,8 @@ const commitHex = () => {
         <span>{{ t('pages.skineditor.colors.title') }}</span>
       </button>
       <div v-if="collapsed" class="flex gap-1">
-        <span class="skin-editor-swatch checker w-5" :title="t('pages.skineditor.colors.primary')"><span :style="{background: toCss(editor.primaryColor)}"></span></span>
-        <span class="skin-editor-swatch checker w-5" :title="t('pages.skineditor.colors.secondary')"><span :style="{background: toCss(editor.secondaryColor)}"></span></span>
+        <span class="skin-editor-swatch checker w-5" v-tooltip="t('pages.skineditor.colors.primary')"><span :style="{background: toCss(editor.primaryColor)}"></span></span>
+        <span class="skin-editor-swatch checker w-5" v-tooltip="t('pages.skineditor.colors.secondary')"><span :style="{background: toCss(editor.secondaryColor)}"></span></span>
       </div>
     </header>
     <div v-show="!collapsed" class="flex flex-col gap-2 p-2">
@@ -119,13 +119,13 @@ const commitHex = () => {
           <div class="cursor" :style="{left: (hsv.s * 100) + '%', top: ((1 - hsv.v) * 100) + '%', background: opaqueCss}"></div>
         </div>
         <div class="flex flex-col gap-1.5 w-14 shrink-0">
-          <button class="skin-editor-swatch big checker" :class="{'active': editing === 'primary'}" :title="t('pages.skineditor.colors.primary')" @click="editing = 'primary'">
+          <button class="skin-editor-swatch big checker" :class="{'active': editing === 'primary'}" v-tooltip="t('pages.skineditor.colors.primary')" @click="editing = 'primary'">
             <span :style="{background: toCss(editor.primaryColor)}"></span>
           </button>
-          <button class="skin-editor-swatch big checker" :class="{'active': editing === 'secondary'}" :title="t('pages.skineditor.colors.secondary')" @click="editing = 'secondary'">
+          <button class="skin-editor-swatch big checker" :class="{'active': editing === 'secondary'}" v-tooltip="t('pages.skineditor.colors.secondary')" @click="editing = 'secondary'">
             <span :style="{background: toCss(editor.secondaryColor)}"></span>
           </button>
-          <button class="zyn-icon-btn small" :title="t('pages.skineditor.colors.swap') + ' (X)'" @click="editor.swapColors()">
+          <button class="zyn-icon-btn small" v-tooltip="t('pages.skineditor.colors.swap') + ' (X)'" @click="editor.swapColors()">
             <i class="icon-arrow-left-right"></i>
           </button>
         </div>
@@ -144,11 +144,11 @@ const commitHex = () => {
 
       <div>
         <div class="flex items-center gap-2">
-          <span class="zyn-subtitle grow" :title="t('pages.skineditor.colors.shadesHint')">{{ t('pages.skineditor.colors.shades') }}</span>
-          <input type="range" min="0.1" max="1" step="0.05" v-model.number="editor.shadeStrength" class="zyn-range w-20" :title="t('pages.skineditor.options.shadeStrengthHint')">
+          <span class="zyn-subtitle grow" v-tooltip="t('pages.skineditor.colors.shadesHint')">{{ t('pages.skineditor.colors.shades') }}</span>
+          <input type="range" min="0.1" max="1" step="0.05" v-model.number="editor.shadeStrength" class="zyn-range w-20" v-tooltip="t('pages.skineditor.options.shadeStrengthHint')">
         </div>
         <div class="flex gap-0.5">
-          <button v-for="(color, index) in editor.shadePalette" :key="index" class="skin-editor-swatch grow checker" :class="{'center': index === Math.floor(editor.shadePalette.length / 2)}" :title="toHex(color)" @click="setColor(color)">
+          <button v-for="(color, index) in editor.shadePalette" :key="index" class="skin-editor-swatch grow checker" :class="{'center': index === Math.floor(editor.shadePalette.length / 2)}" v-tooltip="toHex(color)" @click="setColor(color)">
             <span :style="{background: toCss(color)}"></span>
           </button>
         </div>
@@ -157,7 +157,7 @@ const commitHex = () => {
       <div v-if="editor.recentColors.length">
         <div class="zyn-subtitle">{{ t('pages.skineditor.colors.recent') }}</div>
         <div class="grid grid-cols-8 gap-0.5">
-          <button v-for="color in editor.recentColors" :key="color" class="skin-editor-swatch checker" :title="toHex(color)" @click="setColor(color)">
+          <button v-for="color in editor.recentColors" :key="color" class="skin-editor-swatch checker" v-tooltip="toHex(color)" @click="setColor(color)">
             <span :style="{background: toCss(color)}"></span>
           </button>
         </div>
@@ -166,7 +166,7 @@ const commitHex = () => {
       <div>
         <div class="zyn-subtitle">{{ t('pages.skineditor.colors.palette') }}</div>
         <div class="grid grid-cols-8 gap-0.5">
-          <button v-for="color in editor.swatches" :key="color" class="skin-editor-swatch" :title="toHex(color)" @click="setColor(color)">
+          <button v-for="color in editor.swatches" :key="color" class="skin-editor-swatch" v-tooltip="toHex(color)" @click="setColor(color)">
             <span :style="{background: toCss(color)}"></span>
           </button>
         </div>

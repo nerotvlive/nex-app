@@ -39,7 +39,15 @@
   "titlebar": {
     "downloads": "Open downloads ({total} total)",
     "back": "Back",
-    "forward": "Forward"
+    "forward": "Forward",
+    "minimize": "Minimize",
+    "maximize": "Maximize",
+    "close": "Close"
+  },
+  "tooltips": {
+    "close": "Close",
+    "home": "Home",
+    "toggleGroup": "Expand or collapse group"
   },
   "buttons": {
     "website": "Website",

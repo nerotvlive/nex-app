@@ -100,7 +100,7 @@ function sizeText(field: "width" | "height") {
         <p class="px-2 pt-2">
           {{ t('pages.settings.instance.path.description') }}<br>
           <button v-if="folder" type="button" class="folder-path"
-                  :title="t('pages.settings.instance.path.open')" @click="openFolder">
+                  v-tooltip="t('pages.settings.instance.path.open')" @click="openFolder">
             <i class="bi bi-folder2"></i>
             <span>{{ folder }}</span>
             <span v-if="!settings.data.value?.path">({{ t('pages.settings.instance.path.default') }})</span>
@@ -115,7 +115,7 @@ function sizeText(field: "width" | "height") {
             </p>
             <div class="flex items-center justify-center gap-2">
               <button v-if="settings.data.value?.path" type="button" class="zyn-btn compact transparent"
-                      :title="t('pages.settings.instance.path.reset')"
+                      v-tooltip="t('pages.settings.instance.path.reset')"
                       :aria-label="t('pages.settings.instance.path.reset')"
                       @click="resetPath">
                 <i class="bi bi-arrow-counterclockwise"></i>

@@ -15,7 +15,7 @@ const {t} = useI18n();
 
 <template>
   <button v-if="visible" type="button" class="zyn-btn compact transparent"
-          :title="t('pages.settings.instance.reset')"
+          v-tooltip="t('pages.settings.instance.reset')"
           :aria-label="t('pages.settings.instance.reset')"
           @click="emit('reset')">
     <i class="bi bi-arrow-counterclockwise"></i>

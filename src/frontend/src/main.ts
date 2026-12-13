@@ -5,7 +5,7 @@ import {
     i18n,
     createPrimaryRouter,
     createSecondaryRouter,
-    createWebRouter, getApiStatus, installContextMenu, installLogging, installPointerTracking, startGamepadNavigation, ZyneonSettings
+    createWebRouter, getApiStatus, installContextMenu, installLogging, installTooltips, vTooltip, installPointerTracking, startGamepadNavigation, ZyneonSettings
 } from './assets/zyneon/scripts'
 import PrimaryFrame from './frames/PrimaryFrame.vue';
 import SecondaryFrame from './frames/SecondaryFrame.vue';
@@ -20,6 +20,7 @@ document.documentElement.dataset.os = getApiStatus().system.os.name.toLowerCase(
 
 const app = createApp(isSecondary ? SecondaryFrame : PrimaryFrame)
 app.use(i18n)
+app.directive('tooltip', vTooltip)
 if(isWeb) {
     app.use(createWebRouter())
 } else if(isSecondary) {
@@ -47,6 +48,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 installContextMenu();
+installTooltips();
 
 document.addEventListener('dragstart', function (e) {
     e.preventDefault();

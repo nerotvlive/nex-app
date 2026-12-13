@@ -43,10 +43,10 @@ const select = (part: PartId, event: MouseEvent) => {
         <span>{{ t('pages.skineditor.parts.title') }}</span>
       </button>
       <div class="flex gap-0.5">
-        <button class="zyn-btn compact" :class="{'active-darker shadowless': editor.allOverlaysVisible}" :title="t('pages.skineditor.parts.overlayAll')" @click="editor.setOverlayVisible('all', !editor.allOverlaysVisible)">
+        <button class="zyn-btn compact" :class="{'active-darker shadowless': editor.allOverlaysVisible}" v-tooltip="t('pages.skineditor.parts.overlayAll')" @click="editor.setOverlayVisible('all', !editor.allOverlaysVisible)">
           <i class="icon-shirt"></i>
         </button>
-        <button class="zyn-btn compact text-xs px-2" :class="{'active-darker shadowless': editor.allPartsSelected}" @click="editor.selectAllParts()" :title="'0'">
+        <button class="zyn-btn compact text-xs px-2" :class="{'active-darker shadowless': editor.allPartsSelected}" @click="editor.selectAllParts()" v-tooltip="'0'">
           {{ t('pages.skineditor.parts.all') }}
         </button>
       </div>
@@ -59,17 +59,17 @@ const select = (part: PartId, event: MouseEvent) => {
       </svg>
       <div class="flex flex-col gap-0.5 grow min-w-0">
         <div v-for="(part, index) in PART_IDS" :key="part" class="skin-editor-part-row" :class="{'selected': isSelected(part)}">
-          <button class="grow text-left truncate" @click="select(part, $event)" @contextmenu.prevent="toggleOverlay(part)" :title="t('pages.skineditor.parts.selectHint') + ' (' + (index + 1) + ')'">
+          <button class="grow text-left truncate" @click="select(part, $event)" @contextmenu.prevent="toggleOverlay(part)" v-tooltip="t('pages.skineditor.parts.selectHint') + ' (' + (index + 1) + ')'">
             {{ t('pages.skineditor.parts.' + part) }}
           </button>
-          <button class="zyn-btn compact" :class="{'muted transparent': !editor.overlayVisible[part]}" :title="t('pages.skineditor.parts.overlayToggle')" @click="editor.setOverlayVisible(part, !editor.overlayVisible[part])">
+          <button class="zyn-btn compact" :class="{'muted transparent': !editor.overlayVisible[part]}" v-tooltip="t('pages.skineditor.parts.overlayToggle')" @click="editor.setOverlayVisible(part, !editor.overlayVisible[part])">
             <i :class="editor.overlayVisible[part] ? 'icon-shirt' : 'icon-user'"></i>
           </button>
         </div>
       </div>
     </div>
     <div v-show="!collapsed" class="px-2 pb-2">
-      <div class="zyn-segmented w-full" :title="t('pages.skineditor.parts.modeHint')">
+      <div class="zyn-segmented w-full" v-tooltip="t('pages.skineditor.parts.modeHint')">
         <button v-for="mode in modes" :key="mode.id" class="flex-1 min-w-0" :class="{'active': editor.hiddenPartMode === mode.id}" @click="editor.hiddenPartMode = mode.id">
           <i :class="mode.icon"></i><span class="truncate">{{ t('pages.skineditor.parts.mode.' + mode.id) }}</span>
         </button>

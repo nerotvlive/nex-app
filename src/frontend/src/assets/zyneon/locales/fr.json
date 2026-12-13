@@ -39,7 +39,15 @@
   "titlebar": {
     "downloads": "Ouvrir les téléchargements ({total} au total)",
     "back": "Retour",
-    "forward": "Suivant"
+    "forward": "Suivant",
+    "minimize": "Réduire",
+    "maximize": "Agrandir",
+    "close": "Fermer"
+  },
+  "tooltips": {
+    "close": "Fermer",
+    "home": "Accueil",
+    "toggleGroup": "Développer ou réduire le groupe"
   },
   "buttons": {
     "website": "Site web",
@@ -96,6 +104,9 @@
     },
     "discover": {
       "title": "Découvrir"
+    },
+    "search": {
+      "placeholder": "Rechercher..."
     },
     "download": {
       "title": "Installer",

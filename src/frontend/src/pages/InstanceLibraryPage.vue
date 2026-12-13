@@ -83,10 +83,10 @@ onMounted(()=>{
             {{ t("pages.library.title") }}
           </strong>
           <div class="zyn-segmented mr-1">
-            <button :class="{'active': view === 'home'}" @click="setView('home')">
+            <button :class="{'active': view === 'home'}" v-tooltip="t('tooltips.home')" @click="setView('home')">
               <i class="bi bi-house"></i>
             </button>
-            <button :class="{'active': view === 'overview'}" @click="setView('overview')">
+            <button :class="{'active': view === 'overview'}" v-tooltip="t('pages.library.overview.title')" @click="setView('overview')">
               <i class="bi bi-grid"></i>
             </button>
           </div>
@@ -98,7 +98,7 @@ onMounted(()=>{
             <i class="bi bi-plus-lg"></i>
             <span class="grow">{{ t("pages.library.menu.add") }}</span>
           </button>
-          <a class="zyn-btn darker compact" style="width: fit-content; margin-left: 0;" @click="WindowControls.reload">
+          <a class="zyn-btn darker compact" style="width: fit-content; margin-left: 0;" v-tooltip="t('contextMenu.reload')" @click="WindowControls.reload">
             <i class="bi bi-arrow-clockwise"></i>
           </a>
         </div>
@@ -109,7 +109,7 @@ onMounted(()=>{
           <button v-for="entry in visibleInstances" :key="entry.id"
                   class="zyn-btn compact transparent w-full"
                   :class="{'active-darker': view === 'instance' && instance === entry.id}"
-                  :title="entry.name"
+                  v-tooltip="entry.name"
                   @click="openInstance(entry.id)">
             <i class="bi bi-box"></i>
             <span class="grow flex flex-col items-start min-w-0 text-start">
