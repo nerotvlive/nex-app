@@ -1,4 +1,5 @@
 import {ContextMenu, type ContextMenuContext, type ContextMenuEntry, type ContextMenuItem} from "./contextMenu";
+import {isApp} from "./shared";
 import {ZyneonSettings} from "./settings";
 
 type TextField = HTMLInputElement | HTMLTextAreaElement;
@@ -141,9 +142,15 @@ function developmentEntries(): ContextMenuItem {
 /**
  * Takes over the context menu of the window and adds the entries every menu of the app has: cut, copy, paste and
  * select all for text and reload, and in development mode the entries to clear the cache and open the web inspector.
- * Call once at startup.
+ * In the web variant the menu stays blocked: the right click does nothing there. Call once at startup.
  */
 export function installContextMenu(): void {
+    if (!isApp) {
+        document.addEventListener("contextmenu", (event: MouseEvent): void => {
+            event.preventDefault();
+        });
+        return;
+    }
     ContextMenu.install();
     ContextMenu.register(editEntries);
     ContextMenu.register(generalEntries);

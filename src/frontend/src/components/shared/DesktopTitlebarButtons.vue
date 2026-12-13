@@ -2,7 +2,7 @@
 import '../../assets/zyneon/css/components/desktop-titlebar-buttons.css';
 import "bootstrap-icons/font/bootstrap-icons.min.css"
 import { WindowControls } from "../../assets/zyneon/scripts/windowControls.ts"
-import {ZyneonSettings} from "../../assets/zyneon/scripts";
+import {isApp, ZyneonSettings} from "../../assets/zyneon/scripts";
 import {useSlots} from "vue";
 
 const slots = useSlots();
@@ -20,7 +20,7 @@ const props = withDefaults(
 </script>
 
 <template>
-  <div class="titlebar-buttons w-fit h-full shrink-0" id="titlebar-buttons" :class="ZyneonSettings.isBorderless || hasAdditionalButtons ? 'flex' : 'hidden'">
+  <div class="titlebar-buttons w-fit h-full shrink-0" id="titlebar-buttons" :class="ZyneonSettings.isBorderless || hasAdditionalButtons ? 'flex' : 'hidden'" v-if="isApp">
     <slot name="additional-buttons"></slot>
     <button v-if="ZyneonSettings.isBorderless" type="button" @click="WindowControls.minimize()" id="titlebar-button-minimize"><i class="icon-minus"></i></button>
     <button v-if="ZyneonSettings.isBorderless" type="button" @click="WindowControls.toggleMaximize()" class="smaller" id="titlebar-button-maximize"><i class="icon-square"></i></button>

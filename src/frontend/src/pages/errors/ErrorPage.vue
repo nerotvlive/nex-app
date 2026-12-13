@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {onMounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
-import {ZyneonSettings} from "../../assets/zyneon/scripts";
+import {isApp, ZyneonSettings} from "../../assets/zyneon/scripts";
 import ErrorGame from "./ErrorGame.vue";
 
 const { t } = useI18n()
@@ -60,7 +60,7 @@ const redirect = (url: string) => {
 const view = ref("error");
 
 const openGame = () => {
-  if (props.allowGame) {
+  if (props.allowGame && isApp) {
     view.value = 'game'
   }
 }

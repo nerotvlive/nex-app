@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import ErrorPage from "../../../pages/errors/ErrorPage.vue";
-import {getApiStatus, showUpdateDialog} from "../../../assets/zyneon/scripts";
+import {getApiStatus, isApp, showUpdateDialog} from "../../../assets/zyneon/scripts";
 import { useUpdater } from "../../../assets/zyneon/scripts/types/updater.ts";
 
 const { t } = useI18n();
@@ -79,7 +79,7 @@ function detectPlatform(): { os: DetectedOs; arch: DetectedArch } {
   return { os, arch };
 }
 
-const isApp = getApiStatus().version.build !== "web-static";
+
 const { latestVersion, loading, error, fetchUpdater } = useUpdater("stable");
 const detectedPlatform = ref(detectPlatform());
 

@@ -2,11 +2,11 @@
 import LanguageSwitcher from "../desktopelements/LanguageSwitcher.vue";
 import Card from "../desktopelements/Card.vue";
 import {useI18n} from "vue-i18n";
-import {getApiStatus} from "../../../assets/zyneon/scripts";
 import AccountPrivacySettings from "./AccountPrivacySettings.vue";
 import {onMounted, ref} from "vue";
 import DownloadSettingsCard from "../desktopelements/DownloadSettingsCard.vue";
 import AppOnInstanceSettings from "./AppOnInstanceSettings.vue";
+import {isApp} from "../../../assets/zyneon/scripts";
 const { t } = useI18n();
 
 const bridge = window as unknown as {
@@ -29,7 +29,7 @@ const setDiscordEnabled = (enabled: boolean) => {
   discordEnabled.value = enabled;
   void bridge.setDiscordRpc?.(enabled);
 };
-const isApp = getApiStatus().version.build !== "web-static";
+
 
 const landingPage = ref(localStorage?.getItem("nexapp.neo.settings.general.startpage") ?? "/dashboard");
 const setLandingPage = (page:string) => {
