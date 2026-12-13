@@ -403,7 +403,8 @@
           "memory": {
             "title": "Maximaler Arbeitsspeicher",
             "description": "So viel Arbeitsspeicher darf Java für Minecraft reservieren.",
-            "unit": "MB"
+            "unit": "MB",
+            "unitGb": "GB"
           },
           "jvmArgs": {
             "title": "JVM-Argumente",

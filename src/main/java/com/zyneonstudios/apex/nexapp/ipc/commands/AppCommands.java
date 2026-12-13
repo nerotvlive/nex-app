@@ -4,6 +4,7 @@ import com.zyneonstudios.apex.nexapp.Main;
 import com.zyneonstudios.apex.nexapp.app.NEXApp;
 import com.zyneonstudios.apex.nexapp.ipc.IpcRouter;
 
+import java.lang.management.ManagementFactory;
 import java.util.Map;
 
 /**
@@ -46,9 +47,19 @@ public final class AppCommands {
                 "service", "NEX App API by Zyneon Apex, a Zyneon Studios Division",
                 "status", "online",
                 "dev", Main.isDev(),
-                "system", Map.of("os", os),
+                "system", Map.of("os", os, "memory", Map.of("totalMb", totalMemoryMegabytes())),
                 "version", version,
                 "scheme", "2026.12"
         );
+    }
+
+    /**
+     * @return the physical memory of the system in megabytes, 0 if the system does not tell
+     */
+    private static long totalMemoryMegabytes() {
+        if (ManagementFactory.getOperatingSystemMXBean() instanceof com.sun.management.OperatingSystemMXBean bean) {
+            return bean.getTotalMemorySize() / (1024L * 1024L);
+        }
+        return 0L;
     }
 }

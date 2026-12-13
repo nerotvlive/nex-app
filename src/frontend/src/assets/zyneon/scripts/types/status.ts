@@ -16,7 +16,10 @@ export interface ApplicationStatus {
       name: string;
       version: string;
       arch: string;
-    }
+    };
+    memory?: {
+      totalMb: number;
+    };
   },
   version: {
     build: string;
