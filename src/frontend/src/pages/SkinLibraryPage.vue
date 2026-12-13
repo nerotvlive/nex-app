@@ -11,14 +11,14 @@ import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
 import ModalDialog from "../components/shared/desktopelements/ModalDialog.vue";
 import {useI18n} from "vue-i18n";
 import {
-  getApiStatus, openExternal,
+  isApp,
+  openExternal,
   requestAuthStatus,
   useAuthenticationStatus,
   WindowControls
 } from "../assets/zyneon/scripts";
 import AccountManagerCard from "../components/shared/desktopelements/AccountManagerCard.vue";
 import SkinFace from "../components/shared/desktopelements/SkinFace.vue";
-const isApp = getApiStatus().version.build !== "web-static"
 const { t } = useI18n();
 const view = ref("library");
 const skinSource = ref<SkinSource | null>(null);
@@ -331,7 +331,7 @@ const onFocus = () => {
 };
 
 onMounted(async () => {
-  if (!isApp) setWebSkinEditorOpener(() => {
+  if (isApp) setWebSkinEditorOpener(() => {
     view.value = "editor";
   });
   window.addEventListener('focus', onFocus);

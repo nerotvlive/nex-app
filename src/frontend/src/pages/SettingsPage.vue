@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import '../assets/zyneon/css/settings.css';
-import {getApiStatus, reportIssue, useAuthenticationStatus, ZyneonSettings} from "../assets/zyneon/scripts";
+import {getApiStatus, isApp, reportIssue, useAuthenticationStatus, ZyneonSettings} from "../assets/zyneon/scripts";
 import {computed, onMounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
@@ -17,7 +17,7 @@ import InstallSettings from "../components/shared/settings/InstallSettings.vue";
 import SkinFace from "../components/shared/desktopelements/SkinFace.vue";
 const { t } = useI18n();
 
-const isApp = getApiStatus().version.build !== "web-static";
+
 const view = ref("general");
 
 const setView = (id:string) => {

@@ -4,7 +4,7 @@
   import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
   import Badge from "../components/shared/desktopelements/Badge.vue";
   import {computed, onMounted, ref, watch} from 'vue'
-  import {openExternal, showUpdateDialog, ZyneonSettings} from "../assets/zyneon/scripts";
+  import {isApp, openExternal, showUpdateDialog, ZyneonSettings} from "../assets/zyneon/scripts";
   import {clearFreshNotifications, getApiStatus, getNotifications, markNotificationsSeen, unseenNotificationCategory} from "../assets/zyneon/scripts";
   import {useI18n} from "vue-i18n";
   import {downloadProgress, useDownloads} from "../assets/zyneon/scripts/downloads";
@@ -29,7 +29,7 @@
 
   watch(() => route.fullPath, updateHistoryButtons, {immediate: true, flush: "post"});
   const { t, n } = useI18n();
-  const isApp = getApiStatus().version.build !== "web-static";
+
   const {state: downloads, unavailable} = useDownloads(isApp);
   const downloadCount = computed(() => downloads.value?.jobs.length ?? 0);
   const runningDownload = computed(() => {

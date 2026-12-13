@@ -302,12 +302,24 @@ onBeforeUnmount(unlisten);
   cursor: default;
 }
 
-.zyn-context-menu-icon {
+.zyn-context-menu-icon, .zyn-context-menu-check, .zyn-context-menu-arrow {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  line-height: 1;
+}
+
+.zyn-context-menu-icon::before, .zyn-context-menu-check::before, .zyn-context-menu-arrow::before {
+  display: block;
+  line-height: 1;
+  vertical-align: 0;
+}
+
+.zyn-context-menu-icon {
   width: 1rem;
+  height: 1rem;
   flex-shrink: 0;
+  font-size: 0.9rem;
 }
 
 .zyn-context-menu-entry > button.checked .zyn-context-menu-icon {

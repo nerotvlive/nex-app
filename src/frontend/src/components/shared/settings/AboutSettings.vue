@@ -3,11 +3,11 @@ import Card from "../desktopelements/Card.vue";
 import titleImage from "../../../assets/zyneon/img/nex-app-title.png";
 import titleImageInvert from "../../../assets/zyneon/img/nex-app-title-invert.png";
 import Badge from "../desktopelements/Badge.vue";
-import {getApiStatus, openExternal, reportIssue, ZyneonSettings} from "../../../assets/zyneon/scripts";
+import {getApiStatus, isApp, openExternal, reportIssue, ZyneonSettings} from "../../../assets/zyneon/scripts";
 import {useI18n} from "vue-i18n";
 import Collapsable from "../desktopelements/Collapsable.vue";
 const { t } = useI18n();
-const isApp = getApiStatus().version.build !== "web-static";
+
 const versionType = getApiStatus().version.type;
 const buildDate = new Date(Number(getApiStatus().version.build)).toLocaleString();
 </script>

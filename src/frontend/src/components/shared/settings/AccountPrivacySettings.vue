@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import {onMounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
-import {getApiStatus, logoutAll} from "../../../assets/zyneon/scripts";
+import {isApp, logoutAll} from "../../../assets/zyneon/scripts";
 
 const { t } = useI18n();
-const isApp = getApiStatus().version.build !== "web-static";
+
 
 const bridge = window as unknown as {
   accountSettings?: () => Promise<unknown>;
