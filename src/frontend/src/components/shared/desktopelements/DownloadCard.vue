@@ -107,28 +107,28 @@ const sizeLabel = computed(() => {
       </div>
 
       <div v-if="finished" class="flex flex-wrap items-center gap-1 ml-auto">
-        <button class="zyn-btn compact transparent" :title="t('pages.downloads.actions.dismiss')" :aria-label="t('pages.downloads.actions.dismiss')" @click="emit('dismiss')">
+        <button class="zyn-btn compact transparent" v-tooltip="t('pages.downloads.actions.dismiss')" :aria-label="t('pages.downloads.actions.dismiss')" @click="emit('dismiss')">
           <i class="bi bi-x-lg"></i>
         </button>
       </div>
       <div v-else class="flex flex-wrap items-center gap-1 ml-auto">
-        <button v-if="!active && !failed" class="zyn-btn compact transparent" :title="t('pages.downloads.actions.promote')" :aria-label="t('pages.downloads.actions.promote')" @click="emit('promote')">
+        <button v-if="!active && !failed" class="zyn-btn compact transparent" v-tooltip="t('pages.downloads.actions.promote')" :aria-label="t('pages.downloads.actions.promote')" @click="emit('promote')">
           <i class="bi bi-chevron-bar-up"></i>
         </button>
-        <button v-if="canMoveUp" class="zyn-btn compact transparent" :title="t('pages.downloads.actions.up')" :aria-label="t('pages.downloads.actions.up')" @click="emit('up')">
+        <button v-if="canMoveUp" class="zyn-btn compact transparent" v-tooltip="t('pages.downloads.actions.up')" :aria-label="t('pages.downloads.actions.up')" @click="emit('up')">
           <i class="bi bi-chevron-up"></i>
         </button>
-        <button v-if="canMoveDown" class="zyn-btn compact transparent" :title="t('pages.downloads.actions.down')" :aria-label="t('pages.downloads.actions.down')" @click="emit('down')">
+        <button v-if="canMoveDown" class="zyn-btn compact transparent" v-tooltip="t('pages.downloads.actions.down')" :aria-label="t('pages.downloads.actions.down')" @click="emit('down')">
           <i class="bi bi-chevron-down"></i>
         </button>
         <button v-if="failed" class="zyn-btn compact" @click="emit('retry')">
           <i class="bi bi-arrow-clockwise"></i>
           <span>{{ t('pages.downloads.actions.retry') }}</span>
         </button>
-        <button v-else class="zyn-btn compact transparent" :title="pauseLabel" :aria-label="pauseLabel" @click="emit('pause')">
+        <button v-else class="zyn-btn compact transparent" v-tooltip="pauseLabel" :aria-label="pauseLabel" @click="emit('pause')">
           <i class="bi" :class="job.paused ? 'bi-play-fill' : 'bi-pause-fill'"></i>
         </button>
-        <button class="zyn-btn compact transparent hover-danger" :title="t('pages.downloads.actions.cancel')" :aria-label="t('pages.downloads.actions.cancel')" @click="emit('cancel')">
+        <button class="zyn-btn compact transparent hover-danger" v-tooltip="t('pages.downloads.actions.cancel')" :aria-label="t('pages.downloads.actions.cancel')" @click="emit('cancel')">
           <i class="bi bi-x-lg"></i>
         </button>
       </div>

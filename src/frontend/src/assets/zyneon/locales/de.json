@@ -39,7 +39,15 @@
   "titlebar": {
     "downloads": "Downloads öffnen ({total} insgesamt)",
     "back": "Zurück",
-    "forward": "Vor"
+    "forward": "Vor",
+    "minimize": "Minimieren",
+    "maximize": "Maximieren",
+    "close": "Schließen"
+  },
+  "tooltips": {
+    "close": "Schließen",
+    "home": "Startseite",
+    "toggleGroup": "Gruppe auf- oder zuklappen"
   },
   "buttons": {
     "website": "Website",
@@ -96,6 +104,9 @@
     },
     "discover": {
       "title": "Entdecken"
+    },
+    "search": {
+      "placeholder": "Suchen..."
     },
     "download": {
       "title": "Installiere die",

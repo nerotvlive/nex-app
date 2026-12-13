@@ -170,8 +170,8 @@ function saveText(field: InstanceField, event: Event) {
                      @input="showSlider" @change="saveMemory">
               <button v-for="point in snapPoints" :key="point" type="button" class="memory-tick"
                       :class="{active: memory === point}" :style="tickStyle(point)"
-                      :disabled="!settings.data.value" :aria-label="formatMemory(point)"
-                      :data-label="formatMemory(point)" @click="selectPoint(point)"></button>
+                      :disabled="!settings.data.value" v-tooltip="formatMemory(point)"
+                      @click="selectPoint(point)"></button>
             </div>
             <label class="value memory-value">
               <input type="number" :min="unit === 'gb' ? 0.5 : 512" :max="unit === 'gb' ? maxMemory / 1024 : maxMemory"
@@ -261,28 +261,6 @@ label.memory-value.value {
 .memory-tick.active::before {
   height: 0.45rem;
   background: var(--zyn-accent-alt);
-}
-
-.memory-tick::after {
-  content: attr(data-label);
-  position: absolute;
-  bottom: calc(100% + 1.4rem);
-  left: 50%;
-  padding: 0.2rem 0.5rem;
-  border-radius: 0.375rem;
-  background: var(--zyn-ov-darker-600);
-  color: white;
-  font-size: 0.75rem;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transform: translateX(-50%);
-  transition: opacity 0.15s ease;
-}
-
-.memory-tick:hover::after,
-.memory-tick:focus-visible::after {
-  opacity: 1;
 }
 
 .memory-unit {

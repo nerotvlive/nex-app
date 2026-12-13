@@ -143,10 +143,10 @@ watch(model, value => {
   <div class="skin-viewer" :class="state">
     <div v-if="controls && state === 'ready'" class="skin-viewer-top">
       <div v-if="hasCape" class="zyn-segmented small">
-        <button v-for="entry in backs" :key="entry.id" :class="{'active': back === entry.id}" :title="t('pages.skins.viewer.back.' + entry.id)" @click="back = entry.id"><i :class="entry.icon"></i></button>
+        <button v-for="entry in backs" :key="entry.id" :class="{'active': back === entry.id}" v-tooltip="t('pages.skins.viewer.back.' + entry.id)" @click="back = entry.id"><i :class="entry.icon"></i></button>
       </div>
       <div class="zyn-segmented small skin-viewer-poses">
-        <button v-for="entry in poses" :key="entry.id" :class="{'active': pose === entry.id}" :title="t('pages.skins.viewer.pose.' + entry.id)" @click="pose = entry.id"><i :class="entry.icon"></i></button>
+        <button v-for="entry in poses" :key="entry.id" :class="{'active': pose === entry.id}" v-tooltip="t('pages.skins.viewer.pose.' + entry.id)" @click="pose = entry.id"><i :class="entry.icon"></i></button>
       </div>
     </div>
     <div class="skin-viewer-stage">

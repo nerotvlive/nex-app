@@ -33,24 +33,24 @@ const model = computed(() => {
 
 <template>
   <div class="skin-editor-topbar flex items-center gap-2 px-2 py-1.5">
-    <button v-if="back" class="zyn-icon-btn shrink-0" type="button" :title="t('pages.skins.library.backToLibrary')" @click="emit('back')"><i class="icon-arrow-left"></i></button>
+    <button v-if="back" class="zyn-icon-btn shrink-0" type="button" v-tooltip="t('pages.skins.library.backToLibrary')" @click="emit('back')"><i class="icon-arrow-left"></i></button>
     <SkinEditorMenuBar :editor="editor" @new="emit('new')" @open="emit('open')" @help="emit('help')"/>
 
     <div class="grow"></div>
 
-    <div class="zyn-segmented shrink-0" :title="t('pages.skineditor.view.modeHint')">
+    <div class="zyn-segmented shrink-0" v-tooltip="t('pages.skineditor.view.modeHint')">
       <button v-for="view in views" :key="view.id" :class="{'active': editor.viewMode === view.id}" @click="editor.viewMode = view.id"><i :class="view.icon"></i><span class="hidden xl:inline">{{ t('pages.skineditor.view.' + view.id) }}</span></button>
     </div>
 
-    <div class="zyn-segmented shrink-0" :title="t('pages.skineditor.model.hint')">
+    <div class="zyn-segmented shrink-0" v-tooltip="t('pages.skineditor.model.hint')">
       <button :class="{'active': model === 'classic'}" @click="editor.setModel('classic')">{{ t('pages.skineditor.model.classic') }}</button>
       <button :class="{'active': model === 'slim'}" @click="editor.setModel('slim')">{{ t('pages.skineditor.model.slim') }}</button>
     </div>
 
     <div v-if="ZyneonSettings.isSecondaryFrame" class="flex">
-        <button class="w-8 h-8 flex justify-center items-center zyn-br-sm hover:bg-zinc-100/20" type="button" @click="WindowControls.minimize()" id="titlebar-button-minimize"><i class="icon-minus"></i></button>
-        <button class="w-8 h-8 flex justify-center items-center zyn-br-sm hover:bg-zinc-100/20" type="button" @click="WindowControls.toggleMaximize()" id="titlebar-button-maximize"><i class="icon-square scale-75"></i></button>
-        <button class="w-8 h-8 flex justify-center items-center zyn-br-sm hover:bg-red-600" type="button" @click="WindowControls.close()" id="titlebar-button-close"><i class="icon-x"></i></button>
+        <button class="w-8 h-8 flex justify-center items-center zyn-br-sm hover:bg-zinc-100/20" type="button" v-tooltip="t('titlebar.minimize')" @click="WindowControls.minimize()" id="titlebar-button-minimize"><i class="icon-minus"></i></button>
+        <button class="w-8 h-8 flex justify-center items-center zyn-br-sm hover:bg-zinc-100/20" type="button" v-tooltip="t('titlebar.maximize')" @click="WindowControls.toggleMaximize()" id="titlebar-button-maximize"><i class="icon-square scale-75"></i></button>
+        <button class="w-8 h-8 flex justify-center items-center zyn-br-sm hover:bg-red-600" type="button" v-tooltip="t('titlebar.close')" @click="WindowControls.close()" id="titlebar-button-close"><i class="icon-x"></i></button>
     </div>
   </div>
 </template>

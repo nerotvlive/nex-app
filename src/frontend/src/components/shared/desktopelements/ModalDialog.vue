@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import {type ComponentPublicInstance, computed, nextTick, onMounted, ref} from "vue";
+import {useI18n} from "vue-i18n";
 import Card from "./Card.vue";
 import {lastPointerPosition, vDraggable} from "../../../assets/zyneon/scripts";
+
+const {t} = useI18n();
 
 const props = withDefaults(defineProps<{
   /** The heading in the header. */
@@ -125,7 +128,7 @@ onMounted(async () => {
             <i v-if="icon" :class="icon"></i>
             <strong v-if="title">{{ title }}</strong>
             <slot name="header"></slot>
-            <button v-if="closable" class="zyn-icon-btn small" @click="emit('close')"><i class="icon-x"></i></button>
+            <button v-if="closable" class="zyn-icon-btn small" v-tooltip="t('tooltips.close')" @click="emit('close')"><i class="icon-x"></i></button>
           </div>
         </div>
         <div>

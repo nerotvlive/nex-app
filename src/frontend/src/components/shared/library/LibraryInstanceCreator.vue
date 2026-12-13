@@ -115,7 +115,7 @@ watch(filteredVersions, selectFirstVersion);
     <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
       <div class="flex gap-4 p-4">
         <div class="icon w-24 h-24 shrink-0 zyn-br flex justify-center items-center text-3xl"
-             :title="t('pages.library.instance.creator.icon')">
+             v-tooltip="t('pages.library.instance.creator.icon')">
           <i class="bi bi-image opacity-50"></i>
         </div>
         <div class="w-full flex flex-col gap-2">
@@ -158,7 +158,7 @@ watch(filteredVersions, selectFirstVersion);
               <option v-for="entry in filteredVersions" :key="entry.id" :value="entry.id">{{ entry.id }}</option>
             </select>
             <button v-if="versionsFailed" class="zyn-btn compact transparent"
-                    :title="t('pages.library.instance.creator.retry')"
+                    v-tooltip="t('pages.library.instance.creator.retry')"
                     :aria-label="t('pages.library.instance.creator.retry')"
                     @click="loadVersions">
               <i class="bi bi-arrow-clockwise"></i>

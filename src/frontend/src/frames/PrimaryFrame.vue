@@ -14,6 +14,7 @@
   import NotificationPanel from "../components/shared/desktopelements/NotificationPanel.vue";
   import UpdateDialog from "../components/shared/desktopelements/UpdateDialog.vue";
   import ContextMenuHost from "../components/shared/desktopelements/ContextMenuHost.vue";
+  import TooltipHost from "../components/shared/desktopelements/TooltipHost.vue";
 
   const notifications = ref(false);
   const route = useRoute();
@@ -132,8 +133,8 @@
         <div class="w-full h-full gap-2 flex justify-start items-center">
           <img alt="" class="z-n1 h-4 ml-3" :src="ZyneonSettings.appearance.light ? titleImageInvert : titleImage">
           <div class="flex gap-1">
-            <button v-if="canGoBack" type="button" class="bi bi-chevron-left opacity-50 hover:opacity-100 px-1 cursor-pointer transition" :title="t('titlebar.back')" :aria-label="t('titlebar.back')" @click="router.back()"></button>
-            <button v-if="canGoForward" type="button" class="bi bi-chevron-right opacity-50 hover:opacity-100 px-1 cursor-pointer transition" :title="t('titlebar.forward')" :aria-label="t('titlebar.forward')" @click="router.forward()"></button>
+            <button v-if="canGoBack" type="button" class="bi bi-chevron-left opacity-50 hover:opacity-100 px-1 cursor-pointer transition" v-tooltip="t('titlebar.back')" :aria-label="t('titlebar.back')" @click="router.back()"></button>
+            <button v-if="canGoForward" type="button" class="bi bi-chevron-right opacity-50 hover:opacity-100 px-1 cursor-pointer transition" v-tooltip="t('titlebar.forward')" :aria-label="t('titlebar.forward')" @click="router.forward()"></button>
           </div>
         </div>
       </template>
@@ -144,7 +145,7 @@
         <div class="w-full h-full flex justify-end items-center gap-2 pr-3">
           <button v-if="getApiStatus().version.update" @click="showUpdateDialog(true);" class="zyn-btn compact scale-75"><span class="px-2 flex gap-3"><i class="bi bi-download zyn-text-accent-alt"/>{{t("pages.settings.menu.update")}}</span></button>
           <router-link v-if="runningDownload" to="/downloads" class="titlebar-downloads zyn-btn compact transparent text-sm"
-                       :aria-label="downloadsLabel" :title="downloadsLabel">
+                       :aria-label="downloadsLabel" v-tooltip="downloadsLabel">
             <i aria-hidden="true" class="icon-download"/>
             <progress class="zyn-progress" :value="downloadProgress(runningDownload)" :aria-label="t('pages.downloads.progress')"/>
             <span class="tabular-nums">{{ n(downloadCount) }}</span>
@@ -157,6 +158,7 @@
     </DesktopTitlebar>
     <UpdateDialog v-if="withNavigation"/>
     <ContextMenuHost/>
+    <TooltipHost/>
     <DesktopRootView class="zyneon-desktop-view">
       <template #left>
        <DesktopSideMenu data-tauri-drag-region id="navigation" data-gamepad-zone="menu" data-gamepad-tabs="main" class="desktop-side-menu flex-col" :class="{'rounded-border': withTitlebar,'hidden': !withNavigation}">

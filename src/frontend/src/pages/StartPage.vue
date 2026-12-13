@@ -200,7 +200,7 @@ onMounted( () => {
                     <button @click="restart()" class="zyn-btn hover-danger-alt compact opacity-50 hover:opacity-100 transition-all" :class="{ 'hidden': withControls }">{{ t('pages.start.setup.restart') }}</button>
                   </div>
                   <div class="flex gap-1">
-                    <button class="zyn-btn compact back-button hidden"><i class="bi-arrow-left"></i></button>
+                    <button class="zyn-btn compact back-button hidden" v-tooltip="t('titlebar.back')"><i class="bi-arrow-left"></i></button>
                     <button @click="next();" class="zyn-btn compact">{{ t('pages.start.setup.continue') }}</button>
                   </div>
                 </div>

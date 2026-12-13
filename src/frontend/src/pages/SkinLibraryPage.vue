@@ -405,8 +405,8 @@ if(paramsView) {
         <div v-if="capes.length" class="skins-capes overflow-hidden overflow-y-auto min-h-40">
           <span class="skins-capes-title">{{ t("pages.skins.capes.title") }}</span>
           <div class="skins-capes-grid">
-            <button class="skins-cape no-cape" :class="{'active': !selectedCapeId}" :title="t('pages.skins.capes.none')" @click="selectCape(null)"><i class="bi bi-x-lg"></i></button>
-            <button v-for="cape in capes" :key="cape.id" class="skins-cape" :class="{'active': cape.id === selectedCapeId}" :title="capeName(cape)" @click="selectCape(cape.id)">
+            <button class="skins-cape no-cape" :class="{'active': !selectedCapeId}" v-tooltip="t('pages.skins.capes.none')" @click="selectCape(null)"><i class="bi bi-x-lg"></i></button>
+            <button v-for="cape in capes" :key="cape.id" class="skins-cape" :class="{'active': cape.id === selectedCapeId}" v-tooltip="capeName(cape)" @click="selectCape(cape.id)">
               <img v-if="capeImages[cape.id]" :src="capeImages[cape.id]" alt="" draggable="false">
             </button>
           </div>
@@ -424,7 +424,7 @@ if(paramsView) {
                 <i class="bi bi-palette"></i>
                 <span class="grow">{{ t("pages.skins.menu.openEditor") }}</span>
               </a>
-              <a class="zyn-btn darker compact" style="width: fit-content; margin-left: 0; padding: 0 0.667rem" @click="openEditor(true)">
+              <a class="zyn-btn darker compact" style="width: fit-content; margin-left: 0; padding: 0 0.667rem" v-tooltip="t(isNative ? 'pages.skins.menu.inlineEditor' : 'pages.skins.menu.openEditor')" @click="openEditor(true)">
                 <i class="bi " :class="isNative ? 'bi-box-arrow-down-left' : 'bi-box-arrow-up-right'"></i>
               </a>
             </div>
@@ -443,21 +443,21 @@ if(paramsView) {
       <div v-if="error" class="skins-error mt-4 mx-4">
         <i class="bi bi-exclamation-triangle"></i>
         <span class="grow">{{ error }}</span>
-        <button @click="error = null"><i class="bi bi-x-lg"></i></button>
+        <button v-tooltip="t('tooltips.close')" @click="error = null"><i class="bi bi-x-lg"></i></button>
       </div>
 
       <section v-if="selectedCharacter" class="skins-section border-b" style="border-bottom: 1px solid var(--zyn-ov-brighter-200);">
         <header class="skins-header">
           <input v-if="renaming && renaming.path === selectedCharacter.path" v-model="renaming.value" class="zyn-input skins-rename" spellcheck="false" @keydown.enter="commitRename" @keydown.escape="renaming = null" @blur="commitRename">
-          <h2 v-else :title="selectedCharacter.bundled || selectedCharacter.loose || selectedCharacter.uuid ? '' : t('pages.skins.library.renameHint')" @dblclick="!selectedCharacter.bundled && !selectedCharacter.loose && !selectedCharacter.uuid && startRename(selectedCharacter.path, selectedCharacter.name)">{{ characterName(selectedCharacter) }}</h2>
+          <h2 v-else v-tooltip="selectedCharacter.bundled || selectedCharacter.loose || selectedCharacter.uuid ? '' : t('pages.skins.library.renameHint')" @dblclick="!selectedCharacter.bundled && !selectedCharacter.loose && !selectedCharacter.uuid && startRename(selectedCharacter.path, selectedCharacter.name)">{{ characterName(selectedCharacter) }}</h2>
           <span v-if="selectedCharacter.bundled" class="zyn-badge">{{ t("pages.skins.library.example") }}</span>
           <span v-if="isPlayer(selectedCharacter)" class="zyn-badge">{{ t("pages.skins.library.player") }}</span>
           <span v-else-if="isAccount(selectedCharacter)" class="zyn-badge">{{ t("pages.skins.library.account") }}</span>
           <div class="grow"></div>
           <template v-if="!selectedCharacter.bundled">
-            <button v-if="selectedCharacter.outfits.some(outfit => outfit.path)" class="zyn-btn compact darker" :title="t('pages.skins.library.editCharacterHint')" @click="editOutfits(selectedCharacter.outfits)"><i class="bi bi-pencil"></i><span>{{ t("pages.skins.library.edit") }}</span></button>
-            <button v-if="libraryFolders && (selectedCharacter.path || selectedCharacter.loose)" class="zyn-btn compact darker" :title="t('pages.skins.library.openFolder')" @click="selectedCharacter.path ? openLibraryFolder(selectedCharacter.path) : openSkinFolder()"><i class="bi bi-folder2-open"></i></button>
-            <button v-if="!selectedCharacter.loose && selectedCharacter.path" class="zyn-btn compact darker" :title="t('pages.skins.library.deleteCharacter')" @click="askDelete(selectedCharacter.path, selectedCharacter.name, true)"><i class="bi bi-trash"></i></button>
+            <button v-if="selectedCharacter.outfits.some(outfit => outfit.path)" class="zyn-btn compact darker" v-tooltip="t('pages.skins.library.editCharacterHint')" @click="editOutfits(selectedCharacter.outfits)"><i class="bi bi-pencil"></i><span>{{ t("pages.skins.library.edit") }}</span></button>
+            <button v-if="libraryFolders && (selectedCharacter.path || selectedCharacter.loose)" class="zyn-btn compact darker" v-tooltip="t('pages.skins.library.openFolder')" @click="selectedCharacter.path ? openLibraryFolder(selectedCharacter.path) : openSkinFolder()"><i class="bi bi-folder2-open"></i></button>
+            <button v-if="!selectedCharacter.loose && selectedCharacter.path" class="zyn-btn compact darker" v-tooltip="t('pages.skins.library.deleteCharacter')" @click="askDelete(selectedCharacter.path, selectedCharacter.name, true)"><i class="bi bi-trash"></i></button>
           </template>
         </header>
         <div class="skins-outfits">
@@ -465,18 +465,18 @@ if(paramsView) {
             <SkinThumbnail :outfit="outfit"/>
             <span v-if="(outfit.id === currentOutfitId && !outfit.live) || isLinkedOutfit(outfit)" class="zyn-badge skins-outfit-current">{{ t("pages.skins.library.current") }}</span>
             <input v-if="renaming && renaming.path === outfit.path" v-model="renaming.value" class="zyn-input skins-rename" spellcheck="false" @click.stop @keydown.enter="commitRename" @keydown.escape="renaming = null" @blur="commitRename">
-            <span v-else class="skins-outfit-name skins-marquee" :title="outfit.bundled || outfit.live ? outfit.name : t('pages.skins.library.renameHint')" @dblclick.stop="!outfit.bundled && !outfit.live && startRename(outfit.path, outfit.name)"><span>{{ outfit.name }}</span></span>
+            <span v-else class="skins-outfit-name skins-marquee" v-tooltip="outfit.bundled || outfit.live ? outfit.name : t('pages.skins.library.renameHint')" @dblclick.stop="!outfit.bundled && !outfit.live && startRename(outfit.path, outfit.name)"><span>{{ outfit.name }}</span></span>
             <div v-if="outfit.live && libraryFiles" class="skins-outfit-actions">
-              <button :title="t('pages.skins.library.saveCurrentHint')" @click.stop="savePlayer(outfit)"><i class="bi bi-floppy"></i></button>
+              <button v-tooltip="t('pages.skins.library.saveCurrentHint')" @click.stop="savePlayer(outfit)"><i class="bi bi-floppy"></i></button>
             </div>
             <div v-else-if="!outfit.bundled && !outfit.live" class="skins-outfit-actions">
-              <button :title="t('pages.skins.library.edit')" @click.stop="editOutfits([outfit])"><i class="bi bi-pencil"></i></button>
-              <button :title="t('pages.skins.library.deleteOutfit')" @click.stop="askDelete(outfit.path, outfit.name, false)"><i class="bi bi-trash"></i></button>
+              <button v-tooltip="t('pages.skins.library.edit')" @click.stop="editOutfits([outfit])"><i class="bi bi-pencil"></i></button>
+              <button v-tooltip="t('pages.skins.library.deleteOutfit')" @click.stop="askDelete(outfit.path, outfit.name, false)"><i class="bi bi-trash"></i></button>
             </div>
           </div>
           <div v-if="libraryFiles && !selectedCharacter.loose" class="skins-outfit skins-add">
-            <button :title="t('pages.skins.library.addOutfitHint')" @click="addOutfit"><i class="bi bi-upload"></i><span>{{ t("pages.skins.library.addOutfit") }}</span></button>
-            <button :title="t(selectedOutfit ? 'pages.skins.library.createOutfitHint' : 'pages.skins.library.createEmptyOutfitHint')" @click="createOutfit"><i class="bi bi-plus-lg"></i><span>{{ t("pages.skins.library.createOutfit") }}</span></button>
+            <button v-tooltip="t('pages.skins.library.addOutfitHint')" @click="addOutfit"><i class="bi bi-upload"></i><span>{{ t("pages.skins.library.addOutfit") }}</span></button>
+            <button v-tooltip="t(selectedOutfit ? 'pages.skins.library.createOutfitHint' : 'pages.skins.library.createEmptyOutfitHint')" @click="createOutfit"><i class="bi bi-plus-lg"></i><span>{{ t("pages.skins.library.createOutfit") }}</span></button>
           </div>
         </div>
       </section>
@@ -486,7 +486,7 @@ if(paramsView) {
           <input v-model="search" type="text" class="zyn-btn darker compact outline-none skins-search" :placeholder="t('pages.skins.library.search')">
           <div class="grow"></div>
           <button v-if="libraryFiles" class="zyn-btn compact darker" @click="newCharacter"><i class="bi bi-person-plus"></i><span>{{ t("pages.skins.library.newCharacter") }}</span></button>
-          <button v-if="libraryFolders" class="zyn-btn compact darker" :title="t('pages.skins.library.openSkinsFolder')" @click="openSkinFolder"><i class="bi bi-folder2-open"></i></button>
+          <button v-if="libraryFolders" class="zyn-btn compact darker" v-tooltip="t('pages.skins.library.openSkinsFolder')" @click="openSkinFolder"><i class="bi bi-folder2-open"></i></button>
         </div>
 
         <section v-for="group in [{id: 'saved', characters: savedCharacters}, {id: 'bundled', characters: bundledCharacters}]" :key="group.id" class="skins-section">

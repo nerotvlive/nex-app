@@ -144,7 +144,7 @@ onUnmounted(() => {
               </p>
               <button v-if="path(row)" type="button" class="runtime-path"
                       :disabled="pending.has(key(row))"
-                      :title="t('pages.settings.java.openFolder')"
+                      v-tooltip="t('pages.settings.java.openFolder')"
                       @click="change(row, 'folder', row.customValid)">
                 <i class="bi bi-folder2"></i>
                 <span>{{ path(row) }}</span>
@@ -169,23 +169,23 @@ onUnmounted(() => {
               </button>
               <template v-else>
                 <button class="zyn-btn compact transparent" :disabled="row.inUse"
-                        :title="t('pages.settings.java.reinstall')" :aria-label="t('pages.settings.java.reinstall')"
+                        v-tooltip="t('pages.settings.java.reinstall')" :aria-label="t('pages.settings.java.reinstall')"
                         @click="change(row, 'install')">
                   <i class="bi bi-arrow-clockwise"></i>
                 </button>
                 <button class="zyn-btn compact transparent hover-danger" :disabled="row.inUse"
-                        :title="t('pages.settings.java.remove')" :aria-label="t('pages.settings.java.remove')"
+                        v-tooltip="t('pages.settings.java.remove')" :aria-label="t('pages.settings.java.remove')"
                         @click="change(row, 'remove')">
                   <i class="bi bi-trash"></i>
                 </button>
               </template>
               <button class="zyn-btn compact transparent"
-                      :title="t('pages.settings.java.choose')" :aria-label="t('pages.settings.java.choose')"
+                      v-tooltip="t('pages.settings.java.choose')" :aria-label="t('pages.settings.java.choose')"
                       @click="change(row, 'choose')">
                 <i class="bi bi-folder2-open"></i>
               </button>
               <button v-if="row.customPath" class="zyn-btn compact transparent"
-                      :title="t('pages.settings.java.reset')" :aria-label="t('pages.settings.java.reset')"
+                      v-tooltip="t('pages.settings.java.reset')" :aria-label="t('pages.settings.java.reset')"
                       @click="change(row, 'reset')">
                 <i class="bi bi-arrow-counterclockwise"></i>
               </button>

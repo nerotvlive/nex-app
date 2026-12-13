@@ -105,12 +105,12 @@ onMounted(async () => {
               <span class="truncate zyn-foreground-alt">{{ account.username }}</span>
               <span class="truncate text-xs opacity-50">{{ account.uuid }}</span>
             </div>
-            <span v-if="account.loginRequired" class="badge zyn-br-sm text-xs px-1.5 py-0.5" :title="t('pages.tools.accounts.expired-hint')">
+            <span v-if="account.loginRequired" class="badge zyn-br-sm text-xs px-1.5 py-0.5" v-tooltip="t('pages.tools.accounts.expired-hint')">
             {{ t('pages.tools.accounts.expired') }}
           </span>
             <span v-if="account.active" class="text-xs opacity-75">{{ t('pages.tools.accounts.active') }}</span>
             <i v-if="busy === account.uuid" class="bi bi-arrow-repeat icon-loader"/>
-            <button v-else class="zyn-btn compact transparent" :class="{'remove-confirm': confirmRemove === account.uuid}" :title="t('pages.tools.accounts.remove')" @click.stop="removeAccount(account.uuid)" @mouseleave="confirmRemove === account.uuid && (confirmRemove = null)">
+            <button v-else class="zyn-btn compact transparent" :class="{'remove-confirm': confirmRemove === account.uuid}" v-tooltip="t('pages.tools.accounts.remove')" @click.stop="removeAccount(account.uuid)" @mouseleave="confirmRemove === account.uuid && (confirmRemove = null)">
               <i class="bi" :class="confirmRemove === account.uuid ? 'bi-trash-fill' : 'bi-trash'"/>
               <span v-if="confirmRemove === account.uuid">{{ t('pages.tools.accounts.confirm') }}</span>
             </button>

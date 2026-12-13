@@ -166,10 +166,10 @@ async function remove() {
             </span>
           </div>
           <div class="flex items-center gap-1">
-            <button class="zyn-btn compact transparent" :title="t('pages.library.instance.folder')" :aria-label="t('pages.library.instance.folder')" @click="openFolder">
+            <button class="zyn-btn compact transparent" v-tooltip="t('pages.library.instance.folder')" :aria-label="t('pages.library.instance.folder')" @click="openFolder">
               <i class="bi bi-folder2-open"></i>
             </button>
-            <button class="zyn-btn compact transparent" :class="{darker: showSettings}" :title="t('pages.library.instance.settings')" :aria-label="t('pages.library.instance.settings')" @click="showSettings = !showSettings">
+            <button class="zyn-btn compact transparent" :class="{darker: showSettings}" v-tooltip="t('pages.library.instance.settings')" :aria-label="t('pages.library.instance.settings')" @click="showSettings = !showSettings">
               <i class="bi bi-gear"></i>
             </button>
             <button class="zyn-btn compact accent" :disabled="busy" @click="play">

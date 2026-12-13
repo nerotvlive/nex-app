@@ -230,7 +230,7 @@ function drop(target?: string) {
     <section class="active-slot zyn-br-md relative" :class="{target: over === 'header'}" data-download-target="header">
       <button class="zyn-btn compact transparent absolute right-4 top-4 z-10"
               :aria-label="t('pages.settings.downloads.title')"
-              :title="t('pages.settings.downloads.title')"
+              v-tooltip="t('pages.settings.downloads.title')"
               @click="showSettings = !showSettings">
         <i class="bi" :class="showSettings ? 'bi-x-lg' : 'bi-gear'"/>
       </button>

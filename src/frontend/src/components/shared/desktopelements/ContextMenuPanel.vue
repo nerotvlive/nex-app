@@ -67,7 +67,7 @@ function choose(index: number, item: ResolvedItem): void {
       <li v-else-if="'heading' in entry" class="zyn-context-menu-heading" role="presentation">{{ entry.heading }}</li>
       <li v-else class="zyn-context-menu-entry" role="none">
         <button type="button" :role="entry.checked ? 'menuitemcheckbox' : 'menuitem'" :aria-checked="entry.checked ? true : undefined" :aria-disabled="entry.disabled ? true : undefined" :aria-haspopup="entry.children ? 'menu' : undefined"
-                :title="entry.title" :class="{'highlighted': state.path[depth] === index, 'danger': entry.danger, 'disabled': entry.disabled, 'checked': entry.checked}"
+                v-tooltip="entry.title" :class="{'highlighted': state.path[depth] === index, 'danger': entry.danger, 'disabled': entry.disabled, 'checked': entry.checked}"
                 @mouseenter="highlight(index, entry)" @click="choose(index, entry)">
           <span v-if="entry.badge" class="zyn-context-menu-icon"><span class="skin-editor-target-badge" :class="entry.badge.className">{{ entry.badge.text }}</span></span>
           <i v-else-if="entry.icon" class="zyn-context-menu-icon" :class="entry.icon"></i>

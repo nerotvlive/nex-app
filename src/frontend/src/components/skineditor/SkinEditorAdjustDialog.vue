@@ -90,7 +90,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey, true));
         <input type="range" :min="slider.min" :max="slider.max" step="1" v-model.number="adjustment[slider.key]" class="zyn-range">
         <input type="number" :min="slider.min" :max="slider.max" v-model.number="adjustment[slider.key]" class="zyn-input">
       </label>
-      <label v-if="kind === 'hueSaturation'" class="flex items-center gap-2 text-sm cursor-pointer" :title="t('pages.skineditor.adjust.fields.colorizeHint')">
+      <label v-if="kind === 'hueSaturation'" class="flex items-center gap-2 text-sm cursor-pointer" v-tooltip="t('pages.skineditor.adjust.fields.colorizeHint')">
         <input type="checkbox" v-model="adjustment.colorize" class="accent-[var(--zyn-accent)]">
         <span>{{ t('pages.skineditor.adjust.fields.colorize') }}</span>
       </label>
@@ -103,7 +103,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey, true));
         <input type="checkbox" v-model="preview" class="accent-[var(--zyn-accent)]">
         <span>{{ t('pages.skineditor.adjust.preview') }}</span>
       </label>
-      <button v-if="sliders[kind]" class="zyn-icon-btn" :title="t('pages.skineditor.adjust.reset')" @click="reset"><i class="icon-rotate-ccw"></i></button>
+      <button v-if="sliders[kind]" class="zyn-icon-btn" v-tooltip="t('pages.skineditor.adjust.reset')" @click="reset"><i class="icon-rotate-ccw"></i></button>
       <div class="grow"></div>
       <button class="zyn-btn compact darker" @click="cancel">{{ t('pages.skineditor.dialog.cancel') }}</button>
       <button class="zyn-btn compact accent" @click="confirm">{{ t('pages.skineditor.dialog.apply') }}</button>
