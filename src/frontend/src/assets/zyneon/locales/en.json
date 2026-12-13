@@ -403,7 +403,8 @@
           "memory": {
             "title": "Maximum memory",
             "description": "The maximum amount of memory Java can allocate for Minecraft.",
-            "unit": "MB"
+            "unit": "MB",
+            "unitGb": "GB"
           },
           "jvmArgs": {
             "title": "JVM arguments",
