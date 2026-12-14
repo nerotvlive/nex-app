@@ -12,7 +12,7 @@ import SecondaryFrame from './frames/SecondaryFrame.vue';
 
 const urlParams = new URLSearchParams(window.location.search)
 const isSecondary = urlParams.get('mode') === 'secondary'
-const isWeb = getApiStatus().version.build === "web-static";
+const isApp:boolean = (navigator as any).userAgent.includes("Zyneon-NEXApp");
 
 installLogging();
 installPointerTracking();
@@ -21,7 +21,7 @@ document.documentElement.dataset.os = getApiStatus().system.os.name.toLowerCase(
 const app = createApp(isSecondary ? SecondaryFrame : PrimaryFrame)
 app.use(i18n)
 app.directive('tooltip', vTooltip)
-if(isWeb) {
+if(!isApp) {
     app.use(createWebRouter())
 } else if(isSecondary) {
     app.use(createSecondaryRouter())
