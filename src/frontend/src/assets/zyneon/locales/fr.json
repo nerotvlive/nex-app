@@ -34,6 +34,26 @@
       "title": "Options de la fenêtre",
       "center": "Centrer la fenêtre",
       "resetSize": "Rétablir la taille d'origine"
+    },
+    "animations": "Animations",
+    "entrances": "Entrées",
+    "gestures": "Gestes au repos",
+    "reactions": "Réactions au clic",
+    "seasonal": "Gestes de saison",
+    "seasons": {
+      "winter": "Hiver",
+      "spring": "Printemps",
+      "summer": "Été",
+      "autumn": "Automne"
+    },
+    "holiday": "Gestes de fête",
+    "holidays": {
+      "nicholas": "Saint-Nicolas",
+      "christmas": "Noël",
+      "newYear": "Nouvel An",
+      "valentine": "Saint-Valentin",
+      "easter": "Pâques",
+      "halloween": "Halloween"
     }
   },
   "titlebar": {

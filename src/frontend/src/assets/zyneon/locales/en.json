@@ -34,6 +34,26 @@
       "title": "Window options",
       "center": "Center window",
       "resetSize": "Restore original size"
+    },
+    "animations": "Animations",
+    "entrances": "Entrances",
+    "gestures": "Idle gestures",
+    "reactions": "Click reactions",
+    "seasonal": "Seasonal gestures",
+    "seasons": {
+      "winter": "Winter",
+      "spring": "Spring",
+      "summer": "Summer",
+      "autumn": "Autumn"
+    },
+    "holiday": "Holiday gestures",
+    "holidays": {
+      "nicholas": "St. Nicholas",
+      "christmas": "Christmas",
+      "newYear": "New Year",
+      "valentine": "Valentine's Day",
+      "easter": "Easter",
+      "halloween": "Halloween"
     }
   },
   "titlebar": {

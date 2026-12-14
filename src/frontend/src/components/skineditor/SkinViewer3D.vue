@@ -6,6 +6,8 @@ import type {BackAccessory, Pose, SkinModel, SkinPreview, SkinSource} from "../.
 import {getLayout, loadCapeImage, loadSkinPreview} from "../../assets/zyneon/scripts/skineditor";
 import {SkinRenderer3D, type TextureImage} from "../../assets/zyneon/scripts/skineditor/renderer3d.ts";
 import {skinEditorSettings} from "../../assets/zyneon/scripts/skineditor/settings.ts";
+import {CLICK_REACTIONS, ENTRANCE_GESTURES, type Holiday, HOLIDAY_GESTURES, IDLE_GESTURES, type IdleGesture, SEASONAL_GESTURES, type Season} from "../../assets/zyneon/scripts/skineditor/gestures.ts";
+import {ContextMenu, type ContextMenuEntry, ZyneonSettings} from "../../assets/zyneon/scripts";
 
 const props = withDefaults(defineProps<{
   /** The skin to show, `null` for none. */
@@ -66,6 +68,7 @@ const load = async () => {
       entered = true;
       renderer.playEntrance();
     }
+    activity();
     state.value = 'ready';
   } catch (error) {
     if (current !== request) return;
@@ -126,28 +129,120 @@ onMounted(() => {
   void loadCape();
 });
 
+/** How long the player waits without any interaction before it goes to bed, in milliseconds. */
+const SLEEP_AFTER = 5 * 60 * 1000;
+
+const sleeping = ref(false);
+let sleepTimer: number | null = null;
+
+/**
+ * Sends the player to bed.
+ */
+const fallAsleep = () => {
+  sleepTimer = null;
+  if (!renderer || state.value !== 'ready') return;
+  renderer.setSleeping(true);
+  sleeping.value = true;
+};
+
+/**
+ * Counts as interaction: wakes the player up and starts the time until it sleeps again.
+ *
+ * @returns `true` if the player was asleep
+ */
+const activity = (): boolean => {
+  const wasSleeping = sleeping.value;
+  if (wasSleeping) {
+    renderer?.setSleeping(false);
+    sleeping.value = false;
+  }
+  if (sleepTimer !== null) clearTimeout(sleepTimer);
+  sleepTimer = window.setTimeout(fallAsleep, SLEEP_AFTER);
+  return wasSleeping;
+};
+
 let press: { x: number, y: number, time: number } | null = null;
 
 const onPointerDown = (event: PointerEvent) => {
   press = {x: event.clientX, y: event.clientY, time: performance.now()};
+  if (!sleeping.value) activity();
 };
 
 const onPointerUp = (event: PointerEvent) => {
   const start = press;
-  press = null;
-  if (!start || !renderer || state.value !== 'ready') return;
+  if (event.button !== 0 || !start || !renderer || state.value !== 'ready') return;
   const moved = Math.hypot(event.clientX - start.x, event.clientY - start.y);
   if (moved > 5 || performance.now() - start.time > 400) return;
+  if (activity()) return;
   if (renderer.pickPart(event.clientX, event.clientY)) renderer.react();
 };
 
+/** The seasons in the development menu with their icons. */
+const SEASONS: { id: Season, icon: string }[] = [
+  {id: 'winter', icon: 'icon-snowflake'},
+  {id: 'spring', icon: 'icon-flower'},
+  {id: 'summer', icon: 'icon-sun'},
+  {id: 'autumn', icon: 'icon-leaf'}
+];
+
+/** The holidays in the development menu with their icons. */
+const HOLIDAYS: { id: Holiday, icon: string }[] = [
+  {id: 'nicholas', icon: 'icon-candy'},
+  {id: 'christmas', icon: 'icon-tree-pine'},
+  {id: 'newYear', icon: 'icon-sparkles'},
+  {id: 'valentine', icon: 'icon-heart'},
+  {id: 'easter', icon: 'icon-egg'},
+  {id: 'halloween', icon: 'icon-ghost'}
+];
+
+/**
+ * @returns a submenu that plays each of the gestures
+ */
+const gestureMenu = (labelKey: string, icon: string, gestures: IdleGesture[]): ContextMenuEntry => ({
+  labelKey,
+  icon,
+  children: gestures.map(gesture => ({
+    id: gesture.id,
+    label: gesture.id,
+    action: () => renderer?.playGesture(gesture)
+  }))
+});
+
+const onContextMenu = (event: MouseEvent) => {
+  const start = press;
+  if (!ZyneonSettings.isDev || !renderer || state.value !== 'ready') return;
+  if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 5) return;
+  if (!renderer.pickPart(event.clientX, event.clientY)) return;
+  event.preventDefault();
+  ContextMenu.openAt(event.clientX, event.clientY, [
+    {headingKey: 'contextMenu.animations'},
+    gestureMenu('contextMenu.entrances', 'icon-log-in', ENTRANCE_GESTURES),
+    gestureMenu('contextMenu.gestures', 'icon-hand', IDLE_GESTURES),
+    gestureMenu('contextMenu.reactions', 'icon-zap', CLICK_REACTIONS),
+    {
+      labelKey: 'contextMenu.seasonal',
+      icon: 'icon-calendar-heart',
+      children: SEASONS.map(season => gestureMenu('contextMenu.seasons.' + season.id, season.icon, SEASONAL_GESTURES.filter(gesture => gesture.season === season.id)))
+    },
+    {
+      labelKey: 'contextMenu.holiday',
+      icon: 'icon-party-popper',
+      children: HOLIDAYS.map(holiday => gestureMenu('contextMenu.holidays.' + holiday.id, holiday.icon, HOLIDAY_GESTURES.filter(gesture => gesture.holiday === holiday.id)))
+    },
+    {separator: true},
+    sleeping.value ? {id: 'wakeUp', label: 'wakeUp', icon: 'icon-sun', action: () => void activity()} : {id: 'sleep', label: 'sleep', icon: 'icon-moon', action: fallAsleep}
+  ]);
+};
+
 onBeforeUnmount(() => {
+  if (sleepTimer !== null) clearTimeout(sleepTimer);
   request++;
   renderer?.dispose();
   renderer = null;
 });
 
 watch(() => [props.source, props.model], () => void load());
+watch(() => [props.source, props.model, props.cape, props.pose, props.back, pose.value, back.value, model.value], () => void activity());
 watch(() => props.pose, value => pose.value = value);
 watch(() => props.back, value => {
   if (value) back.value = value;
@@ -173,7 +268,8 @@ watch(model, value => {
       </div>
     </div>
     <div class="skin-viewer-stage">
-      <div ref="container" class="skin-viewer-canvas" @pointerdown="onPointerDown" @pointerup="onPointerUp"></div>
+      <div ref="container" class="skin-viewer-canvas" @pointerdown="onPointerDown" @pointerup="onPointerUp" @contextmenu.capture="onContextMenu"></div>
+      <div v-if="sleeping" class="skin-viewer-sleep" aria-hidden="true"><span>z</span><span>z</span><span>Z</span></div>
       <i v-if="state === 'loading'" class="icon-loader-circle skin-viewer-status animate-spin"></i>
       <i v-else-if="state === 'error' || state === 'unsupported'" class="icon-image-off skin-viewer-status"></i>
     </div>
@@ -206,6 +302,46 @@ watch(model, value => {
   position: relative;
   flex: 1 1 0;
   min-height: 0;
+}
+
+.skin-viewer-sleep {
+  position: absolute;
+  left: 30%;
+  top: 34%;
+  pointer-events: none;
+  font-weight: 700;
+  color: var(--zyn-foreground-alt);
+}
+
+.skin-viewer-sleep span {
+  position: absolute;
+  opacity: 0;
+  animation: skin-viewer-snore 3s ease-out infinite;
+  animation-delay: 2.6s;
+}
+
+.skin-viewer-sleep span:nth-child(2) {
+  animation-delay: 3.6s;
+  font-size: 1.15em;
+}
+
+.skin-viewer-sleep span:nth-child(3) {
+  animation-delay: 4.6s;
+  font-size: 1.35em;
+}
+
+@keyframes skin-viewer-snore {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(-10deg);
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(1.2rem, -2.2rem) rotate(10deg);
+  }
 }
 
 .skin-viewer.empty .skin-viewer-canvas, .skin-viewer.error .skin-viewer-canvas {

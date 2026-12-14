@@ -1,4 +1,5 @@
 import {
+    BoxGeometry,
     BufferAttribute,
     BufferGeometry,
     Color,
@@ -32,7 +33,8 @@ import {OrbitControls} from "three/examples/jsm/controls/OrbitControls.js";
 import {PART_IDS, type LayerTarget, type PartId, type Vec3} from "./types.ts";
 import {type BoxDef, buildFaces, inflatedFacePoint, type SkinLayout} from "./layout.ts";
 import type {BackAccessory, HiddenPartMode, Pose} from "./editor.ts";
-import {CLICK_REACTIONS, ENTRANCE_GESTURES, GESTURE_PAUSE, IDLE_GESTURES, type IdleGesture} from "./gestures.ts";
+import {type Accessory, CLICK_REACTIONS, type EffectContext, ENTRANCE_GESTURES, GESTURE_PAUSE, HOLIDAY_GESTURES, holidayOf, IDLE_GESTURES, type IdleGesture, SEASONAL_GESTURES, seasonOf} from "./gestures.ts";
+import {ParticleSystem} from "./particles.ts";
 
 /** An RGBA image used as texture, for example a cape. */
 export interface TextureImage {
@@ -63,6 +65,34 @@ export type CameraPreset = 'front' | 'back' | 'left' | 'right' | 'top' | 'iso';
 const FACE_SHADE: Record<string, number> = {top: 1, bottom: 0.55, front: 0.86, back: 0.86, right: 0.72, left: 0.72};
 
 const TARGET_Y = 16;
+/** How likely a gesture of the current season is picked instead of a normal one, if there are any. */
+const SEASONAL_CHANCE = 0.35;
+/** How likely a gesture of the current holiday is picked, if there are any. */
+const HOLIDAY_CHANCE = 0.5;
+/** What the turntable camera fits into the view while the player stands: height, width and the height it looks at. */
+const TURNTABLE_FRAME = {height: 36, width: 22, y: TARGET_Y};
+/** What the turntable camera fits into the view while the player sleeps in the bed. */
+const SLEEP_FRAME = {height: 28, width: 46, y: 9};
+/** The inside length of the bed in model pixels, as long as the lying player. */
+const BED_INSIDE = 32;
+/** The height of the lower edge of the blanket, it hangs down over the sides of the mattress. */
+const BLANKET_BOTTOM = 5;
+/** The height of the blanket when it covers the player. */
+const BLANKET_TOP = 15;
+/** How far the blanket reaches from the foot end, up to the shoulders of the player. */
+const BLANKET_LENGTH = 21;
+/** How far the blanket reaches into the footboard, so the feet of the player (with their outer layer) stay under it. */
+const BLANKET_FOOT_OVERLAP = 0.6;
+/** How high the lying player is lifted, so its back rests on the mattress. */
+const BED_LYING_HEIGHT = 11.5;
+/** How far the bed slides in from the right edge of the view. */
+const BED_TRAVEL = 70;
+/** The direction to the left edge of the view from the default turntable camera. */
+const SCREEN_LEFT_XZ: [number, number] = [-0.825, -0.565];
+/** How long lying down takes, in seconds. */
+const SLEEP_ENTER = 2.6;
+/** How long getting up takes, in seconds. */
+const SLEEP_LEAVE = 1.8;
 const TURNTABLE_POLAR = Math.PI / 2 - 0.18;
 const TURNTABLE_AZIMUTH = 0.6;
 
@@ -138,6 +168,30 @@ export class SkinRenderer3D {
     private gestureSoon = false;
     private reaction: IdleGesture | null = null;
     private reactionStart = 0;
+    private readonly particles = new ParticleSystem();
+    private pivots: Record<PartId, Vec3> = {head: [0, 24, 0], body: [0, 12, 0], rightArm: [-6, 22, 0], leftArm: [6, 22, 0], rightLeg: [-2, 12, 0], leftLeg: [2, 12, 0]};
+    private readonly gestureRun: EffectRun = {fired: new Set(), last: new Map(), puffs: 0};
+    private readonly reactionRun: EffectRun = {fired: new Set(), last: new Map(), puffs: 0};
+    private pendingEffects: ((fx: EffectContext) => void)[] = [];
+    private readonly accessories = new Map<Accessory, Group>();
+    private gestureAccessory: Accessory | null = null;
+    private reactionAccessory: Accessory | null = null;
+    private readonly effectContext: EffectContext = {
+        spawn: options => this.particles.spawn(options),
+        point: (part, x, y, z) => {
+            const pivot = this.pivots[part];
+            const point = this.parts[part].localToWorld(new Vector3(x - pivot[0], y - pivot[1], z - pivot[2]));
+            return [point.x, point.y, point.z];
+        }
+    };
+    private sleepState: 'awake' | 'entering' | 'asleep' | 'leaving' = 'awake';
+    private sleepStart = 0;
+    private bed: Bed | null = null;
+    private readonly bedMaterial = new MeshBasicMaterial({vertexColors: true});
+    private frameHeight = TURNTABLE_FRAME.height;
+    private frameWidth = TURNTABLE_FRAME.width;
+    private frameY = TARGET_Y;
+    private lastTick = 0;
     private turntable = false;
 
     constructor(container: HTMLElement, options: Renderer3DOptions = {}) {
@@ -162,6 +216,7 @@ export class SkinRenderer3D {
         this.renderer.outputColorSpace = SRGBColorSpace;
 
         this.scene.add(this.model);
+        this.scene.add(this.particles.group);
         for (const part of PART_IDS) {
             const group = new Group();
             this.parts[part] = group;
@@ -304,14 +359,114 @@ export class SkinRenderer3D {
 
     private fitTurntable() {
         const halfFov = (this.camera.fov * Math.PI / 180) / 2;
-        const height = 36, width = 22;
+        const height = this.frameHeight, width = this.frameWidth;
         const distance = Math.max(height / 2 / Math.tan(halfFov), width / 2 / (Math.tan(halfFov) * this.camera.aspect)) * 1.08;
         const angle = Math.atan2(this.camera.position.x - this.controls.target.x, this.camera.position.z - this.controls.target.z);
         const azimuth = Number.isFinite(angle) ? angle : 0.5;
-        this.camera.position.set(Math.sin(azimuth) * Math.sin(TURNTABLE_POLAR) * distance, TARGET_Y + Math.cos(TURNTABLE_POLAR) * distance, Math.cos(azimuth) * Math.sin(TURNTABLE_POLAR) * distance);
-        this.controls.target.set(0, TARGET_Y, 0);
+        this.camera.position.set(Math.sin(azimuth) * Math.sin(TURNTABLE_POLAR) * distance, this.frameY + Math.cos(TURNTABLE_POLAR) * distance, Math.cos(azimuth) * Math.sin(TURNTABLE_POLAR) * distance);
+        this.controls.target.set(0, this.frameY, 0);
         this.controls.update();
         this.requestRender();
+    }
+
+    /**
+     * Moves the turntable camera smoothly towards the framing of the current state: the standing player, or the bed
+     * while sleeping.
+     *
+     * @param seconds the time since the last frame
+     * @returns `true` while the camera still moves
+     */
+    private updateFraming(seconds: number): boolean {
+        if (!this.turntable) return false;
+        const goal = this.sleepState === 'awake' ? TURNTABLE_FRAME : SLEEP_FRAME;
+        const done = Math.abs(goal.height - this.frameHeight) < 0.01 && Math.abs(goal.width - this.frameWidth) < 0.01 && Math.abs(goal.y - this.frameY) < 0.01;
+        if (done) return false;
+        const k = 1 - Math.exp(-seconds * 3);
+        this.frameHeight += (goal.height - this.frameHeight) * k;
+        this.frameWidth += (goal.width - this.frameWidth) * k;
+        this.frameY += (goal.y - this.frameY) * k;
+        this.fitTurntable();
+        return true;
+    }
+
+    /**
+     * @returns `true` while the player lies in the bed or is on the way there or back
+     */
+    get sleeping(): boolean {
+        return this.sleepState !== 'awake';
+    }
+
+    /**
+     * Lets a bed slide in and the player lie down and sleep, or wakes the player up and the bed slides out again.
+     */
+    setSleeping(sleeping: boolean) {
+        if (this.disposed) return;
+        const now = performance.now() / 1000;
+        if (sleeping && (this.sleepState === 'awake' || this.sleepState === 'leaving')) {
+            this.sleepState = 'entering';
+            this.sleepStart = now;
+            this.reaction = null;
+            this.gesture = null;
+            if (!this.bed) {
+                this.bed = buildBed(this.bedMaterial);
+                this.scene.add(this.bed.group);
+            }
+            this.bed.group.visible = true;
+        } else if (!sleeping && (this.sleepState === 'entering' || this.sleepState === 'asleep')) {
+            this.sleepState = 'leaving';
+            this.sleepStart = now;
+        } else {
+            return;
+        }
+        this.startAnimation();
+    }
+
+    private applySleep() {
+        if (this.sleepState === 'awake' || !this.bed) return;
+        const seconds = performance.now() / 1000 - this.sleepStart;
+        let lying: number;
+        let bedIn: number;
+        let cover: number;
+        if (this.sleepState === 'entering') {
+            const p = Math.min(1, seconds / SLEEP_ENTER);
+            bedIn = smoothStep(p / 0.4);
+            lying = smoothStep((p - 0.4) / 0.45);
+            cover = smoothStep((p - 0.82) / 0.18);
+            this.model.position.y += 5 * Math.sin(Math.min(1, Math.max(0, (p - 0.4) / 0.5)) * Math.PI);
+            if (p >= 1) this.sleepState = 'asleep';
+        } else if (this.sleepState === 'leaving') {
+            const p = Math.min(1, seconds / SLEEP_LEAVE);
+            cover = 1 - smoothStep(p / 0.2);
+            lying = 1 - smoothStep((p - 0.12) / 0.45);
+            bedIn = 1 - smoothStep((p - 0.45) / 0.45);
+            this.model.position.y += 5 * Math.sin(Math.min(1, p / 0.5) * Math.PI);
+            if (p >= 1) {
+                this.sleepState = 'awake';
+                this.bed.group.visible = false;
+                this.nextGestureAt = 0;
+            }
+        } else {
+            lying = 1;
+            bedIn = 1;
+            cover = 1;
+            const breath = Math.sin(seconds * 1.6);
+            this.model.position.y += breath * 0.12;
+            this.parts.head.rotation.y += 0.3;
+            this.parts.head.rotation.x -= 0.05 + breath * 0.02;
+        }
+        const loose = 1 - lying;
+        for (const part of ['rightArm', 'leftArm', 'rightLeg', 'leftLeg'] as const) {
+            const rotation = this.parts[part].rotation;
+            rotation.set(rotation.x * loose, rotation.y * loose, rotation.z * loose);
+        }
+        const out = (1 - bedIn) * BED_TRAVEL;
+        this.bed.group.position.set(-SCREEN_LEFT_XZ[0] * out, 0, -SCREEN_LEFT_XZ[1] * out);
+        this.bed.blanket.scale.set(0.62 + 0.38 * cover, 0.45 + 0.55 * cover, 1);
+        this.model.rotation.order = 'YXZ';
+        this.model.rotation.x -= Math.PI / 2 * lying;
+        this.model.rotation.y += Math.PI / 2 * lying;
+        this.model.position.x += BED_INSIDE / 2 * lying;
+        this.model.position.y += BED_LYING_HEIGHT * lying;
     }
 
     private resize() {
@@ -364,7 +519,10 @@ export class SkinRenderer3D {
         this.meshes = [];
         const layout = this.layout;
         if (!layout) return;
-        for (const part of PART_IDS) this.parts[part].position.set(...pivotOf(part, layout));
+        for (const part of PART_IDS) {
+            this.pivots[part] = pivotOf(part, layout);
+            this.parts[part].position.set(...this.pivots[part]);
+        }
         for (const box of layout.boxes) {
             const geometry = buildBoxGeometry(box, layout.width, layout.height, this.shading);
             const mesh = new Mesh(geometry, box.kind === 'overlay' ? this.overlayMaterial! : this.baseMaterial!);
@@ -446,10 +604,12 @@ export class SkinRenderer3D {
      * Lets the player react to a click with a short startled movement, in every pose.
      */
     react() {
-        if (this.disposed) return;
+        if (this.disposed || this.sleepState !== 'awake') return;
         const choices = CLICK_REACTIONS.filter(reaction => reaction !== this.reaction);
         this.reaction = choices[Math.floor(Math.random() * choices.length)] ?? null;
         this.reactionStart = performance.now() / 1000;
+        resetRun(this.reactionRun);
+        this.reactionAccessory = null;
         this.startAnimation();
     }
 
@@ -461,10 +621,25 @@ export class SkinRenderer3D {
         if (this.disposed) return;
         this.reaction = ENTRANCE_GESTURES[Math.floor(Math.random() * ENTRANCE_GESTURES.length)] ?? null;
         this.reactionStart = performance.now() / 1000;
+        resetRun(this.reactionRun);
+        this.reactionAccessory = null;
         this.applyPose(isAnimated(this.pose) ? (performance.now() - this.animationStart) / 1000 : 0);
         this.gestureStart = 0;
         this.nextGestureAt = 0;
         this.gestureSoon = false;
+        this.startAnimation();
+        this.requestRender();
+    }
+
+    /**
+     * Plays one gesture at once, in every pose, for testing the animations.
+     */
+    playGesture(gesture: IdleGesture) {
+        if (this.disposed) return;
+        this.reaction = gesture;
+        this.reactionStart = performance.now() / 1000;
+        resetRun(this.reactionRun);
+        this.reactionAccessory = gesture.accessory ?? null;
         this.startAnimation();
         this.requestRender();
     }
@@ -478,12 +653,86 @@ export class SkinRenderer3D {
             return;
         }
         reaction.apply(seconds / reaction.duration, seconds, {parts: this.parts, model: this.model});
+        this.queueEffects(reaction, seconds, this.reactionRun);
+        this.wear(this.reactionAccessory, seconds / reaction.duration, this.reactionRun);
+    }
+
+    /**
+     * Remembers the effects of a gesture that are due now; they run once the model is posed.
+     */
+    private queueEffects(gesture: IdleGesture, seconds: number, run: EffectRun) {
+        const effects = gesture.effects;
+        if (!effects) return;
+        const progress = seconds / gesture.duration;
+        effects.forEach((effect, index) => {
+            if (progress < effect.at) return;
+            if (effect.every !== undefined && effect.until !== undefined) {
+                if (progress > effect.until) return;
+                const last = run.last.get(index);
+                if (last !== undefined && seconds - last < effect.every) return;
+                run.last.set(index, seconds);
+            } else {
+                if (run.fired.has(index)) return;
+                run.fired.add(index);
+            }
+            this.pendingEffects.push(fx => effect.run(fx, seconds));
+        });
+    }
+
+    private runEffects() {
+        const effects = this.pendingEffects;
+        if (!effects.length) return;
+        this.pendingEffects = [];
+        for (const effect of effects) {
+            effect(this.effectContext);
+        }
     }
 
     private pickGesture(time: number) {
-        const choices = IDLE_GESTURES.filter(gesture => gesture !== this.gesture);
-        this.gesture = choices[Math.floor(Math.random() * choices.length)] ?? null;
+        const today = new Date();
+        const holiday = holidayOf(today);
+        const festive = HOLIDAY_GESTURES.filter(gesture => gesture.holiday === holiday && gesture !== this.gesture);
+        const season = seasonOf(today);
+        const seasonal = SEASONAL_GESTURES.filter(gesture => gesture.season === season && gesture !== this.gesture);
+        let pool = IDLE_GESTURES.filter(gesture => gesture !== this.gesture);
+        if (festive.length && Math.random() < HOLIDAY_CHANCE) {
+            pool = festive;
+        } else if (seasonal.length && Math.random() < SEASONAL_CHANCE) {
+            pool = seasonal;
+        }
+        this.gesture = pool[Math.floor(Math.random() * pool.length)] ?? null;
         this.gestureStart = time;
+        resetRun(this.gestureRun);
+        const gesture = this.gesture;
+        this.gestureAccessory = gesture?.accessory && Math.random() < (gesture.accessoryChance ?? 1) ? gesture.accessory : null;
+    }
+
+    /**
+     * Shows an accessory on the head for the current frame, it pops in at the start and out at the end of the gesture
+     * with a small puff.
+     *
+     * @param progress how far the gesture is, from 0 to 1
+     */
+    private wear(kind: Accessory | null, progress: number, run: EffectRun) {
+        if (!kind) return;
+        let accessory = this.accessories.get(kind);
+        if (!accessory) {
+            accessory = buildAccessory(kind, this.bedMaterial);
+            this.accessories.set(kind, accessory);
+            this.parts.head.add(accessory);
+        }
+        const size = Math.min(1, progress / 0.07) * Math.min(1, (1 - progress) / 0.07);
+        accessory.visible = size > 0.01;
+        accessory.scale.setScalar(Math.max(0.01, size));
+        if ((progress < 0.5 && run.puffs === 0) || (progress > 0.93 && run.puffs === 1)) {
+            run.puffs++;
+            this.pendingEffects.push(fx => {
+                const top = fx.point('head', 0, 32, 0);
+                for (let i = 0; i < 10; i++) {
+                    fx.spawn({position: top, velocity: [(Math.random() - 0.5) * 10, Math.random() * 6, (Math.random() - 0.5) * 10], drag: 0.9, life: 0.5, size: 0.7, color: 0xf0f0f0});
+                }
+            });
+        }
     }
 
     private schedulePause(time: number) {
@@ -492,7 +741,7 @@ export class SkinRenderer3D {
     }
 
     private applyGesture(time: number) {
-        if (!this.idleGestures || this.pose !== 'idle') return;
+        if (!this.idleGestures || this.pose !== 'idle' || this.sleepState !== 'awake') return;
         if (this.nextGestureAt === 0 || time < this.gestureStart) {
             this.gesture = null;
             this.gestureStart = time;
@@ -515,6 +764,8 @@ export class SkinRenderer3D {
             return;
         }
         gesture.apply(seconds / gesture.duration, seconds, {parts: this.parts, model: this.model});
+        this.queueEffects(gesture, seconds, this.gestureRun);
+        this.wear(this.gestureAccessory, seconds / gesture.duration, this.gestureRun);
     }
 
     private applyPose(time: number) {
@@ -522,6 +773,8 @@ export class SkinRenderer3D {
         this.model.position.set(0, 0, 0);
         this.model.rotation.set(0, 0, 0);
         this.model.scale.set(1, 1, 1);
+        this.model.rotation.order = 'XYZ';
+        for (const accessory of this.accessories.values()) accessory.visible = false;
         this.back.rotation.set(0.12, 0, 0);
         if (this.pose === 'walk') {
             const swing = Math.sin(time * 5.5) * 0.65;
@@ -534,9 +787,11 @@ export class SkinRenderer3D {
         } else if (this.pose === 'idle') {
             const sway = Math.cos(time * 1.8) * 0.05 + 0.05;
             const drift = Math.sin(time * 1.34) * 0.05;
-            this.parts.rightArm.rotation.set(drift, 0, -sway);
-            this.parts.leftArm.rotation.set(-drift, 0, sway);
-            this.parts.head.rotation.set(Math.sin(time * 0.45) * 0.05, Math.sin(time * 0.6) * 0.14, 0);
+            const breath = Math.sin(time * 1.7) * 0.015;
+            this.parts.rightArm.rotation.set(drift, 0, -sway - breath);
+            this.parts.leftArm.rotation.set(-drift, 0, sway + breath);
+            this.parts.head.rotation.set(Math.sin(time * 0.45) * 0.05 - breath, Math.sin(time * 0.6) * 0.14, 0);
+            this.model.rotation.z = Math.sin(time * 0.37) * 0.012;
             this.applyGesture(time);
         } else if (this.pose === 'wave') {
             const raise = waveAmount(time);
@@ -551,7 +806,9 @@ export class SkinRenderer3D {
             this.parts.leftArm.rotation.z = 1.45;
         }
         this.applyReaction();
+        this.applySleep();
         this.model.updateMatrixWorld(true);
+        this.runEffects();
     }
 
     setBackAccessory(kind: BackAccessory, image: TextureImage | null) {
@@ -944,14 +1201,20 @@ export class SkinRenderer3D {
     }
 
     private startAnimation() {
-        if (this.animationFrame || this.disposed || (!isAnimated(this.pose) && !this.reaction)) return;
+        if (this.animationFrame || this.disposed || (!isAnimated(this.pose) && !this.reaction && this.sleepState === 'awake' && !this.particles.active)) return;
+        this.lastTick = performance.now();
         const tick = () => {
             this.animationFrame = 0;
             if (this.disposed || !this.visible) return;
+            const now = performance.now();
             const animated = isAnimated(this.pose);
-            this.applyPose(animated ? (performance.now() - this.animationStart) / 1000 : 0);
+            this.applyPose(animated ? (now - this.animationStart) / 1000 : 0);
+            const step = Math.min(0.1, (now - this.lastTick) / 1000);
+            const framing = this.updateFraming(step);
+            const particles = this.particles.update(step);
+            this.lastTick = now;
             this.renderer.render(this.scene, this.camera);
-            if (animated || this.reaction) {
+            if (animated || this.reaction || this.sleepState !== 'awake' || framing || particles) {
                 this.animationFrame = requestAnimationFrame(tick);
             }
         };
@@ -973,6 +1236,16 @@ export class SkinRenderer3D {
         this.clearVoxels();
         this.setBackAccessory('none', null);
         this.voxelGeometry?.dispose();
+        this.bed?.group.traverse(object => {
+            if (object instanceof Mesh) object.geometry.dispose();
+        });
+        for (const accessory of this.accessories.values()) {
+            accessory.traverse(object => {
+                if (object instanceof Mesh) object.geometry.dispose();
+            });
+        }
+        this.bedMaterial.dispose();
+        this.particles.dispose();
         this.voxelMaterial.dispose();
         this.gridMaterial.dispose();
         this.hiddenMaterial.dispose();
@@ -1047,6 +1320,135 @@ function waveAmount(time: number): number {
     const down = Math.min(1, Math.max(0, (time - 1.8) / 0.4));
     const value = up * (1 - down);
     return value * value * (3 - 2 * value);
+}
+
+/**
+ * @returns a smooth step from 0 to 1
+ */
+function smoothStep(value: number): number {
+    const clamped = Math.min(1, Math.max(0, value));
+    return clamped * clamped * (3 - 2 * clamped);
+}
+
+/**
+ * Builds a box of the bed with a plain colour, shaded per side like the player model.
+ *
+ * @param size the size in model pixels
+ * @param center the centre in model pixels
+ * @param color the colour as `0xRRGGBB`
+ */
+function bedBox(material: MeshBasicMaterial, size: Vec3, center: Vec3, color: number): Mesh {
+    const geometry = new BoxGeometry(size[0], size[1], size[2]);
+    const shades = [0.78, 0.78, 1, 0.5, 0.9, 0.66];
+    const base = new Color(color);
+    const colors = new Float32Array(24 * 3);
+    for (let face = 0; face < 6; face++) {
+        for (let corner = 0; corner < 4; corner++) {
+            const o = (face * 4 + corner) * 3;
+            colors[o] = base.r * shades[face]!;
+            colors[o + 1] = base.g * shades[face]!;
+            colors[o + 2] = base.b * shades[face]!;
+        }
+    }
+    geometry.setAttribute('color', new BufferAttribute(colors, 3));
+    const mesh = new Mesh(geometry, material);
+    mesh.position.set(center[0], center[1], center[2]);
+    return mesh;
+}
+
+/** The bed of the sleep animation and its blanket, which is pulled up over the player. */
+interface Bed {
+    group: Group;
+    blanket: Group;
+}
+
+/**
+ * Builds the bed of the sleep animation from boxes: a wooden frame with posts, a headboard and a footboard, a mattress,
+ * a pillow and a blanket with a folded sheet. The head end is at negative x, the inside is {@link BED_INSIDE} long.
+ */
+function buildBed(material: MeshBasicMaterial): Bed {
+    const group = new Group();
+    const wood = 0x8f5f32, woodDark = 0x6e4524, woodLight = 0xa87344;
+    const half = BED_INSIDE / 2;
+    const add = (size: Vec3, center: Vec3, color: number) => group.add(bedBox(material, size, center, color));
+    for (const z of [-7.5, 7.5]) {
+        add([2, 19, 2], [-half - 1, 9.5, z], wood);
+        add([2.4, 1, 2.4], [-half - 1, 19.5, z], woodLight);
+        add([2, 13, 2], [half + 1, 6.5, z], wood);
+        add([2.4, 1, 2.4], [half + 1, 13.5, z], woodLight);
+        add([BED_INSIDE, 2.5, 1], [0, 4.75, z > 0 ? 8 : -8], woodDark);
+    }
+    add([1.4, 10, 13], [-half - 1, 11, 0], woodDark);
+    add([1.8, 1.2, 13], [-half - 1, 16.4, 0], woodLight);
+    for (const z of [-3.5, 0, 3.5]) add([1.6, 7, 1.2], [-half - 1, 10.5, z], wood);
+    add([1.4, 6, 13], [half + 1, 8, 0], woodDark);
+    add([1.8, 1, 13], [half + 1, 11.4, 0], woodLight);
+    add([BED_INSIDE, 4, 15], [0, 7, 0], 0xe9e6df);
+    add([BED_INSIDE + 0.2, 0.6, 15.2], [0, 5.3, 0], 0xd6d1c6);
+    add([5.5, 2.2, 11], [-half + 3.75, 10.1, 0], 0xf4f1ea);
+    add([4.5, 0.4, 9.5], [-half + 3.75, 11.3, 0], 0xffffff);
+
+    const blanket = new Group();
+    blanket.position.set(half + BLANKET_FOOT_OVERLAP, BLANKET_BOTTOM, 0);
+    const length = BLANKET_LENGTH + BLANKET_FOOT_OVERLAP, height = BLANKET_TOP - BLANKET_BOTTOM;
+    const part = (size: Vec3, x: number, y: number, color: number) => blanket.add(bedBox(material, size, [x, y, 0], color));
+    part([length, height, 17], -length / 2, height / 2, 0xa8322b);
+    part([1.6, height + 0.1, 17.1], -length + 7, height / 2, 0x8a2621);
+    part([1.6, height + 0.1, 17.1], -length + 13, height / 2, 0x8a2621);
+    part([3, height + 0.5, 17.3], -length + 1.5, height / 2 + 0.25, 0xf4f1ea);
+    group.add(blanket);
+    return {group, blanket};
+}
+
+/**
+ * Builds an accessory from boxes, in the coordinates of the head: the neck at the origin, the head from 0 to 8 high and
+ * from -4 to 4 wide and deep, the face towards positive z.
+ */
+function buildAccessory(kind: Accessory, material: MeshBasicMaterial): Group {
+    const group = new Group();
+    const add = (size: Vec3, center: Vec3, color: number) => group.add(bedBox(material, size, center, color));
+    if (kind === 'santaHat') {
+        add([9.6, 2, 9.6], [0, 8.4, 0], 0xf4f1ea);
+        add([8.4, 2.6, 8.4], [0, 10.6, 0], 0xc8202a);
+        add([6.4, 2.4, 6.4], [-0.6, 12.8, 0.2], 0xc8202a);
+        add([4.4, 2.2, 4.4], [-1.6, 14.7, 0.6], 0xb51b24);
+        add([2.8, 2, 2.8], [-3, 16.1, 1], 0xb51b24);
+        add([2.4, 2.4, 2.4], [-4.5, 16.2, 1.4], 0xffffff);
+    } else {
+        add([9.4, 9, 9.4], [0, 4.3, 0], 0xe8811f);
+        for (const x of [-2.4, 2.4]) {
+            add([1, 9.1, 9.5], [x, 4.3, 0], 0xcf6d14);
+        }
+        add([2, 1.6, 0.3], [-2, 5.8, 4.75], 0xffc23a);
+        add([2, 1.6, 0.3], [2, 5.8, 4.75], 0xffc23a);
+        add([1, 1, 0.3], [0, 4.3, 4.75], 0xffc23a);
+        add([5.2, 1.4, 0.3], [0, 2.4, 4.75], 0xffc23a);
+        add([0.9, 0.6, 0.35], [-1.1, 3, 4.76], 0xe8811f);
+        add([0.9, 0.6, 0.35], [1.1, 1.8, 4.76], 0xe8811f);
+        add([1.4, 2.2, 1.4], [0.3, 9.8, 0], 0x4a7a2a);
+        add([2.2, 0.4, 1.2], [1.5, 9.3, 0.5], 0x5f9a35);
+    }
+    group.visible = false;
+    return group;
+}
+
+/** Which effects of a running gesture already happened. */
+interface EffectRun {
+    /** The effects that happen once and are done. */
+    fired: Set<number>;
+    /** When repeating effects happened last, in seconds since the gesture started. */
+    last: Map<number, number>;
+    /** How many puffs the accessory of the gesture made: when it appeared and when it vanished. */
+    puffs: number;
+}
+
+/**
+ * Forgets the effects of the last gesture, before a new one starts.
+ */
+function resetRun(run: EffectRun): void {
+    run.fired.clear();
+    run.last.clear();
+    run.puffs = 0;
 }
 
 function clamp(value: number, min: number, max: number): number {

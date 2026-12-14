@@ -1,6 +1,7 @@
 import {describe, expect, it} from "vitest";
 import type {Object3D} from "three";
-import {CLICK_REACTIONS, ENTRANCE_GESTURES, GESTURE_PAUSE, IDLE_GESTURES, type GestureRig} from "./gestures.ts";
+import {CLICK_REACTIONS, easterSunday, type EffectContext, ENTRANCE_GESTURES, GESTURE_PAUSE, HOLIDAY_GESTURES, holidayOf, IDLE_GESTURES, type GestureRig, SEASONAL_GESTURES, seasonOf} from "./gestures.ts";
+import type {ParticleOptions} from "./particles.ts";
 import {PART_IDS, type PartId} from "./types.ts";
 
 const rig = (): GestureRig => {
@@ -27,7 +28,7 @@ describe('idle gestures', () => {
     });
 
     it('starts and ends every gesture in the idle pose, so nothing jumps', () => {
-        for (const gesture of [...IDLE_GESTURES, ...CLICK_REACTIONS]) {
+        for (const gesture of [...IDLE_GESTURES, ...CLICK_REACTIONS, ...SEASONAL_GESTURES, ...HOLIDAY_GESTURES]) {
             for (const progress of [0, 1]) {
                 const value = rig();
                 gesture.apply(progress, progress * gesture.duration, value);
@@ -53,7 +54,7 @@ describe('idle gestures', () => {
     });
 
     it('moves something in the middle of every gesture', () => {
-        for (const gesture of [...IDLE_GESTURES, ...CLICK_REACTIONS, ...ENTRANCE_GESTURES]) {
+        for (const gesture of [...IDLE_GESTURES, ...CLICK_REACTIONS, ...ENTRANCE_GESTURES, ...SEASONAL_GESTURES, ...HOLIDAY_GESTURES]) {
             let largest = 0;
             for (let step = 1; step < 20; step++) {
                 const value = rig();
@@ -62,6 +63,55 @@ describe('idle gestures', () => {
                 largest = Math.max(largest, ...offsets(value));
             }
             expect(largest, gesture.id).toBeGreaterThan(0.1);
+        }
+    });
+
+    it('has gestures for every season and maps the months to seasons', () => {
+        for (const season of ['winter', 'spring', 'summer', 'autumn']) {
+            expect(SEASONAL_GESTURES.filter(gesture => gesture.season === season).length, season).toBeGreaterThanOrEqual(2);
+        }
+        expect(seasonOf(new Date(2026, 11, 14))).toBe('winter');
+        expect(seasonOf(new Date(2027, 0, 5))).toBe('winter');
+        expect(seasonOf(new Date(2027, 3, 1))).toBe('spring');
+        expect(seasonOf(new Date(2027, 6, 1))).toBe('summer');
+        expect(seasonOf(new Date(2027, 9, 31))).toBe('autumn');
+    });
+
+    it('runs every effect and only makes finite particles', () => {
+        const spawned: ParticleOptions[] = [];
+        const fx: EffectContext = {spawn: options => spawned.push(options), point: (_part, x, y, z) => [x, y, z]};
+        for (const gesture of [...IDLE_GESTURES, ...CLICK_REACTIONS, ...ENTRANCE_GESTURES, ...SEASONAL_GESTURES, ...HOLIDAY_GESTURES]) {
+            for (const effect of gesture.effects ?? []) {
+                expect(effect.at, gesture.id).toBeGreaterThanOrEqual(0);
+                expect(effect.at, gesture.id).toBeLessThan(1);
+                effect.run(fx, effect.at * gesture.duration);
+            }
+        }
+        expect(spawned.length).toBeGreaterThan(100);
+        for (const particle of spawned) {
+            expect(particle.life).toBeGreaterThan(0);
+            const positions = [particle.position, ...(particle.path ? [particle.path(0), particle.path(particle.life / 2)] : [])];
+            for (const position of positions) {
+                expect(position.every(Number.isFinite)).toBe(true);
+            }
+        }
+    });
+
+    it('finds the holidays and their gestures', () => {
+        expect(easterSunday(2026).toDateString()).toBe(new Date(2026, 3, 5).toDateString());
+        expect(easterSunday(2027).toDateString()).toBe(new Date(2027, 2, 28).toDateString());
+        expect(holidayOf(new Date(2026, 11, 6))).toBe('nicholas');
+        expect(holidayOf(new Date(2026, 11, 24))).toBe('christmas');
+        expect(holidayOf(new Date(2026, 11, 31))).toBe('newYear');
+        expect(holidayOf(new Date(2027, 0, 1))).toBe('newYear');
+        expect(holidayOf(new Date(2027, 1, 14))).toBe('valentine');
+        expect(holidayOf(new Date(2027, 2, 26))).toBe('easter');
+        expect(holidayOf(new Date(2027, 2, 29))).toBe('easter');
+        expect(holidayOf(new Date(2027, 2, 30))).toBeNull();
+        expect(holidayOf(new Date(2026, 9, 31))).toBe('halloween');
+        expect(holidayOf(new Date(2026, 11, 14))).toBeNull();
+        for (const holiday of ['nicholas', 'christmas', 'newYear', 'valentine', 'easter', 'halloween']) {
+            expect(HOLIDAY_GESTURES.filter(gesture => gesture.holiday === holiday).length, holiday).toBeGreaterThanOrEqual(2);
         }
     });
 });

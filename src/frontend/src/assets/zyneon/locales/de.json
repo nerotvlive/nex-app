@@ -34,6 +34,26 @@
       "title": "Fensteroptionen",
       "center": "Position zentrieren",
       "resetSize": "Originalgröße wiederherstellen"
+    },
+    "animations": "Animationen",
+    "entrances": "Auftritte",
+    "gestures": "Idle-Gesten",
+    "reactions": "Klick-Reaktionen",
+    "seasonal": "Jahreszeiten-Gesten",
+    "seasons": {
+      "winter": "Winter",
+      "spring": "Frühling",
+      "summer": "Sommer",
+      "autumn": "Herbst"
+    },
+    "holiday": "Feiertags-Gesten",
+    "holidays": {
+      "nicholas": "Nikolaus",
+      "christmas": "Weihnachten",
+      "newYear": "Silvester & Neujahr",
+      "valentine": "Valentinstag",
+      "easter": "Ostern",
+      "halloween": "Halloween"
     }
   },
   "titlebar": {

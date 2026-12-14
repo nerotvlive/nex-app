@@ -251,23 +251,25 @@ onBeforeUnmount(unlisten);
   margin: 0;
   padding: 0;
   list-style: none;
+  max-height: calc(100vh - 1.25rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
-.zyn-context-menu-list.sub {
-  position: absolute;
-  left: calc(100% + 0.25rem);
-  top: -0.25rem;
+.zyn-context-menu-level.sub {
+  position: fixed;
+  z-index: 1;
   min-width: 12rem;
   padding: 0.25rem;
   border-radius: var(--zyn-br-sm);
   background: var(--zyn-surface-solid);
   border: 1px solid var(--zyn-ov-brighter-200);
   box-shadow: var(--drop-shadow-md);
+  visibility: hidden;
 }
 
-.zyn-context-menu-list.sub.flipped {
-  left: auto;
-  right: calc(100% + 0.25rem);
+.zyn-context-menu-level.sub.placed {
+  visibility: visible;
 }
 
 .zyn-context-menu-entry {
