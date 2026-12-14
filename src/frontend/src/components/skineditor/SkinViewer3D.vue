@@ -269,7 +269,6 @@ watch(model, value => {
     </div>
     <div class="skin-viewer-stage">
       <div ref="container" class="skin-viewer-canvas" @pointerdown="onPointerDown" @pointerup="onPointerUp" @contextmenu.capture="onContextMenu"></div>
-      <div v-if="sleeping" class="skin-viewer-sleep" aria-hidden="true"><span>z</span><span>z</span><span>Z</span></div>
       <i v-if="state === 'loading'" class="icon-loader-circle skin-viewer-status animate-spin"></i>
       <i v-else-if="state === 'error' || state === 'unsupported'" class="icon-image-off skin-viewer-status"></i>
     </div>
@@ -302,46 +301,6 @@ watch(model, value => {
   position: relative;
   flex: 1 1 0;
   min-height: 0;
-}
-
-.skin-viewer-sleep {
-  position: absolute;
-  left: 30%;
-  top: 34%;
-  pointer-events: none;
-  font-weight: 700;
-  color: var(--zyn-foreground-alt);
-}
-
-.skin-viewer-sleep span {
-  position: absolute;
-  opacity: 0;
-  animation: skin-viewer-snore 3s ease-out infinite;
-  animation-delay: 2.6s;
-}
-
-.skin-viewer-sleep span:nth-child(2) {
-  animation-delay: 3.6s;
-  font-size: 1.15em;
-}
-
-.skin-viewer-sleep span:nth-child(3) {
-  animation-delay: 4.6s;
-  font-size: 1.35em;
-}
-
-@keyframes skin-viewer-snore {
-  0% {
-    opacity: 0;
-    transform: translate(0, 0) rotate(-10deg);
-  }
-  20% {
-    opacity: 0.9;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(1.2rem, -2.2rem) rotate(10deg);
-  }
 }
 
 .skin-viewer.empty .skin-viewer-canvas, .skin-viewer.error .skin-viewer-canvas {

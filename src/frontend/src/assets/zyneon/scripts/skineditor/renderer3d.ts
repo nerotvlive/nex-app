@@ -93,6 +93,18 @@ const SCREEN_LEFT_XZ: [number, number] = [-0.825, -0.565];
 const SLEEP_ENTER = 2.6;
 /** How long getting up takes, in seconds. */
 const SLEEP_LEAVE = 1.8;
+/** How far the lying player is lifted when a cape or elytra lies pressed flat between its back and the mattress. */
+const BACK_PRESSED_LIFT = 0.6;
+/** How many seconds lie between two snoring letters. */
+const SNORE_EVERY = 1.1;
+/** The pixels of the letter that rises from a sleeping player. */
+const SNORE_PIXELS = [
+    '#####',
+    '...#.',
+    '..#..',
+    '.#...',
+    '#####'
+];
 const TURNTABLE_POLAR = Math.PI / 2 - 0.18;
 const TURNTABLE_AZIMUTH = 0.6;
 
@@ -192,6 +204,8 @@ export class SkinRenderer3D {
     private frameWidth = TURNTABLE_FRAME.width;
     private frameY = TARGET_Y;
     private lastTick = 0;
+    private lastSnore = 0;
+    private snoreCount = 0;
     private turntable = false;
 
     constructor(container: HTMLElement, options: Renderer3DOptions = {}) {
@@ -421,6 +435,32 @@ export class SkinRenderer3D {
         this.startAnimation();
     }
 
+    /**
+     * Lets a pixel "Z" rise from the head of the sleeping player, turned towards the camera.
+     *
+     * @param pixel the size of one pixel of the letter
+     */
+    private snore(fx: EffectContext, pixel: number) {
+        const head = fx.point('head', 0, 30, 0);
+        const yaw = Math.atan2(this.camera.position.x - head[0], this.camera.position.z - head[2]);
+        const right: Vec3 = [Math.cos(yaw), 0, -Math.sin(yaw)];
+        const life = 2.6;
+        SNORE_PIXELS.forEach((row, y) => {
+            [...row].forEach((value, x) => {
+                if (value !== '#') return;
+                const across = (x - 2) * pixel, up = (2 - y) * pixel;
+                fx.spawn({
+                    position: head, life, size: pixel, color: 0xf2f4ff, rotation: [0, yaw, 0],
+                    path: age => {
+                        const drift = age * 1.6;
+                        const sway = Math.sin(age * 2.4) * 0.8;
+                        return [head[0] + right[0] * (across + drift + sway), head[1] + 2 + up + age * 3.2, head[2] + right[2] * (across + drift + sway)];
+                    }
+                });
+            });
+        });
+    }
+
     private applySleep() {
         if (this.sleepState === 'awake' || !this.bed) return;
         const seconds = performance.now() / 1000 - this.sleepStart;
@@ -453,7 +493,16 @@ export class SkinRenderer3D {
             this.model.position.y += breath * 0.12;
             this.parts.head.rotation.y += 0.3;
             this.parts.head.rotation.x -= 0.05 + breath * 0.02;
+            if (seconds - this.lastSnore >= SNORE_EVERY || seconds < this.lastSnore) {
+                this.lastSnore = seconds;
+                const size = 0.28 + (this.snoreCount++ % 3) * 0.08;
+                this.pendingEffects.push(fx => this.snore(fx, size));
+            }
         }
+        const pressed = this.backMeshes.length > 0 ? lying : 0;
+        this.back.rotation.x *= 1 - pressed;
+        this.back.scale.set(1, 1, 1 - 0.75 * pressed);
+        this.model.position.y += BACK_PRESSED_LIFT * pressed;
         const loose = 1 - lying;
         for (const part of ['rightArm', 'leftArm', 'rightLeg', 'leftLeg'] as const) {
             const rotation = this.parts[part].rotation;
@@ -776,6 +825,7 @@ export class SkinRenderer3D {
         this.model.rotation.order = 'XYZ';
         for (const accessory of this.accessories.values()) accessory.visible = false;
         this.back.rotation.set(0.12, 0, 0);
+        this.back.scale.set(1, 1, 1);
         if (this.pose === 'walk') {
             const swing = Math.sin(time * 5.5) * 0.65;
             this.parts.rightLeg.rotation.x = swing;
