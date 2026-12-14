@@ -14,10 +14,7 @@ const collapsed = usePanelState('palette');
 
 const palette = computed(() => collapsed.value ? [] : props.editor.skinPalette);
 const selection = computed(() => props.editor.paletteSelection);
-const count = computed(() => {
-  void props.editor.version;
-  return collapsed.value ? 0 : props.editor.skinPalette.length;
-});
+const count = computed(() => palette.value.length);
 
 const click = (event: MouseEvent, color: PackedColor) => {
   if (event.altKey) {

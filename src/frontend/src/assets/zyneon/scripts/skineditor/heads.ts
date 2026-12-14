@@ -131,6 +131,7 @@ export function renderFace(texture: HTMLCanvasElement, size: number, shadow: boo
     const margin = shadow ? Math.round(canvas.width * SHADOW_MARGIN) : 0;
     const inner = canvas.width - 2 * margin;
     const top = margin - Math.round(margin * 0.3);
+    context.imageSmoothingEnabled = textureScale(texture) > 1;
     context.drawImage(faceImage(texture, 8, 8, 0), margin, top, inner, inner);
     context.drawImage(faceImage(texture, 40, 8, 0), margin, top, inner, inner);
     return (shadow ? addShadow(canvas) : canvas).toDataURL('image/png');
@@ -179,16 +180,25 @@ function project(vector: Vector3, yaw: number): [number, number] {
  * keeps the transformed drawing from picking up neighbouring texels, which showed as a 1 px edge around the hat.
  */
 function faceImage(texture: HTMLCanvasElement, sx: number, sy: number, shade: number): HTMLCanvasElement {
+    const k = textureScale(texture);
+    const size = 8 * k;
     const face = document.createElement('canvas');
-    face.width = face.height = 8;
+    face.width = face.height = size;
     const context = face.getContext('2d')!;
-    context.drawImage(texture, sx, sy, 8, 8, 0, 0, 8, 8);
+    context.drawImage(texture, sx * k, sy * k, size, size, 0, 0, size, size);
     if (shade > 0.01) {
         context.globalCompositeOperation = 'source-atop';
         context.fillStyle = `rgba(0, 0, 0, ${shade})`;
-        context.fillRect(0, 0, 8, 8);
+        context.fillRect(0, 0, size, size);
     }
     return face;
+}
+
+/**
+ * @returns how many texture pixels a model pixel has: 1 for a 64 pixel wide skin, 2 for 128 pixels and so on
+ */
+function textureScale(texture: HTMLCanvasElement): number {
+    return Math.max(1, Math.round(texture.width / 64));
 }
 
 function drawCube(context: CanvasRenderingContext2D, texture: HTMLCanvasElement, yaw: number, scale: number, center: [number, number], grow: number, offsetX: number) {
@@ -218,6 +228,7 @@ function drawCube(context: CanvasRenderingContext2D, texture: HTMLCanvasElement,
  */
 export function renderSkull(texture: HTMLCanvasElement, size: number, rotation: number = 45, shadow: boolean = false): string {
     const [canvas, context] = createCanvas(size);
+    context.imageSmoothingEnabled = textureScale(texture) > 1;
     const yaw = rotation * Math.PI / 180;
     const corners: [number, number][] = [];
     for (const x of [-4.5, 4.5]) for (const y of [-4.5, 4.5]) for (const z of [-4.5, 4.5]) corners.push(project([x, y, z], yaw));
@@ -231,7 +242,7 @@ export function renderSkull(texture: HTMLCanvasElement, size: number, rotation: 
     hat.width = canvas.width;
     hat.height = canvas.height;
     const hatContext = hat.getContext('2d')!;
-    hatContext.imageSmoothingEnabled = false;
+    hatContext.imageSmoothingEnabled = textureScale(texture) > 1;
     drawCube(hatContext, texture, yaw, scale, center, 1.125, 32);
     context.drawImage(hat, 0, 0);
     return (shadow ? addShadow(canvas) : canvas).toDataURL('image/png');

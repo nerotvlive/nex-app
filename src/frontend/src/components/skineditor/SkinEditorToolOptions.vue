@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed} from "vue";
 import {useI18n} from "vue-i18n";
-import type {BackAccessory, FillMode, Pose, PressureMode, RectMode, SkinEditor, WandMode} from "../../assets/zyneon/scripts/skineditor";
+import {type BackAccessory, type FillMode, type Pose, type PressureMode, type RectMode, type SkinEditor, type WandMode} from "../../assets/zyneon/scripts/skineditor";
 
 const props = defineProps<{
   /** The editor whose state is shown and changed. */
@@ -44,7 +44,7 @@ const scrollOptions = (event: WheelEvent) => {
 
       <label v-if="hasBrush" class="flex items-center gap-2 whitespace-nowrap">
         <span class="opacity-75">{{ t('pages.skineditor.options.size') }}</span>
-        <input type="range" min="1" max="8" step="1" v-model.number="editor.brushSize" class="zyn-range w-24">
+        <input type="range" min="1" :max="editor.maxBrushSize" step="1" v-model.number="editor.brushSize" class="zyn-range w-24">
         <span class="w-6 text-center">{{ editor.brushSize }}</span>
       </label>
 

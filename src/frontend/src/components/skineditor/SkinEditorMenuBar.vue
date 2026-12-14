@@ -2,7 +2,7 @@
 import {computed, onBeforeUnmount, onMounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import type {AdjustmentKind, AdjustScope, SkinEditor} from "../../assets/zyneon/scripts/skineditor";
-import {hasNativeFileAccess, hasParameters, openSkinFolder} from "../../assets/zyneon/scripts/skineditor";
+import {hasNativeFileAccess, hasParameters, openSkinFolder, skinEditorSettings} from "../../assets/zyneon/scripts/skineditor";
 import {WindowControls, ZyneonSettings} from "../../assets/zyneon/scripts";
 
 const props = defineProps<{
@@ -21,6 +21,7 @@ interface MenuItem {
   icon: string;
   kbd?: string;
   action: () => void;
+  params?: Record<string, string>;
   disabled?: boolean;
   checked?: boolean;
 }
@@ -58,7 +59,7 @@ const menus = computed<{ id: string, entries: MenuEntry[] }[]>(() => {
   const node = editor.activeNode;
   const hasSelection = !!editor.selection || !!editor.selectionMask;
   const otherModel = doc.model === 'classic' ? 'slim' : 'classic';
-  return [
+  const menus: { id: string, entries: MenuEntry[] }[] = [
     {
       id: 'file', entries: [
         {label: 'pages.skineditor.menu.openApp', disabled: !ZyneonSettings.isSecondaryFrame, icon: 'icon-app-window', action: () => {
@@ -66,15 +67,18 @@ const menus = computed<{ id: string, entries: MenuEntry[] }[]>(() => {
           }},
         'separator',
         {label: 'pages.skineditor.menu.new', icon: 'icon-file-plus', kbd: 'Ctrl+N', action: () => emit('new')},
+        {label: 'pages.skineditor.project.open', icon: 'icon-sliders-horizontal', action: () => editor.openDialog({kind: 'project'})},
         {label: 'pages.skineditor.menu.open', icon: 'icon-folder-open', kbd: 'Ctrl+O', action: () => emit('open')},
         'separator',
         {label: 'pages.skineditor.menu.save', icon: 'icon-save', kbd: 'Ctrl+S', action: () => editor.save(false)},
         {label: 'pages.skineditor.menu.saveAs', icon: 'icon-save', kbd: 'Ctrl+Shift+S', action: () => editor.save(true)},
         'separator',
-        {label: 'pages.skineditor.menu.export', icon: 'icon-file-image', kbd: 'Ctrl+Shift+Alt+W', action: () => editor.exportPng()},
-        {label: 'pages.skineditor.menu.exportLegacy', icon: 'icon-file-down', disabled: doc.format === 'legacy', action: () => editor.exportPng('legacy', doc.model)},
+        {label: 'pages.skineditor.menu.export', icon: 'icon-file-image', kbd: 'Ctrl+P', action: () => editor.exportPng()},
+        {label: 'pages.skineditor.menu.exportLegacy', params: {size: (64 * doc.scale) + '×' + (32 * doc.scale)}, icon: 'icon-file-down', disabled: doc.format === 'legacy', action: () => editor.exportPng('legacy', doc.model)},
         {label: 'pages.skineditor.menu.exportModel.' + otherModel, icon: 'icon-file-down', action: () => editor.exportPng(doc.format, otherModel)},
-        ...(nativeFiles ? ['separator', {label: 'pages.skineditor.menu.openFolder', icon: 'icon-folder', action: openSkinFolder}] as MenuEntry[] : [])
+        'separator',
+        {label: 'pages.skineditor.menu.settings', icon: 'icon-settings', action: () => editor.openDialog({kind: 'settings'})},
+        ...(nativeFiles ? [{label: 'pages.skineditor.menu.openFolder', icon: 'icon-folder', action: openSkinFolder}] as MenuEntry[] : [])
       ]
     },
     {
@@ -138,11 +142,13 @@ const menus = computed<{ id: string, entries: MenuEntry[] }[]>(() => {
     },
     {
       id: 'view', entries: [
-        {label: 'pages.skineditor.view.3d', icon: 'icon-rotate-3d', checked: editor.viewMode === '3d', action: () => editor.viewMode = '3d'},
-        {label: 'pages.skineditor.view.split', icon: 'icon-columns-2', checked: editor.viewMode === 'split', action: () => editor.viewMode = 'split'},
+        {label: 'pages.skineditor.view.3d', icon: 'icon-rotate-3d', disabled: !skinEditorSettings.enable3d, checked: editor.viewMode === '3d', action: () => editor.viewMode = '3d'},
+        {label: 'pages.skineditor.view.split', icon: 'icon-columns-2', disabled: !skinEditorSettings.enable3d, checked: editor.viewMode === 'split', action: () => editor.viewMode = 'split'},
         {label: 'pages.skineditor.view.2d', icon: 'icon-grid-3x3', checked: editor.viewMode === '2d', action: () => editor.viewMode = '2d'},
         'separator',
         {label: 'pages.skineditor.view.grid', icon: 'icon-grid-3x3', kbd: "Ctrl+'", checked: editor.grid, action: () => editor.grid = !editor.grid},
+        {label: 'pages.skineditor.view.grid3dBase', icon: 'icon-grid-3x3', checked: skinEditorSettings.grid3dBase, action: () => skinEditorSettings.grid3dBase = !skinEditorSettings.grid3dBase},
+        {label: 'pages.skineditor.view.grid3dOverlay', icon: 'icon-grid-3x3', checked: skinEditorSettings.grid3dOverlay, action: () => skinEditorSettings.grid3dOverlay = !skinEditorSettings.grid3dOverlay},
         {label: 'pages.skineditor.view.guides', icon: 'icon-box', checked: editor.guides, action: () => editor.guides = !editor.guides},
         {label: 'pages.skineditor.view.shading', icon: 'icon-sun-moon', checked: editor.shading, action: () => editor.shading = !editor.shading},
         {label: 'pages.skineditor.view.problems', icon: 'icon-triangle-alert', checked: editor.showProblems, action: () => editor.showProblems = !editor.showProblems},
@@ -153,7 +159,21 @@ const menus = computed<{ id: string, entries: MenuEntry[] }[]>(() => {
       ]
     }
   ];
+  return editor.home ? menus.map(menu => ({id: menu.id, entries: menu.entries.map(entry => withoutDocument(menu.id, entry))})) : menus;
 });
+
+/** The entries that still work on the start page, without an open skin. */
+const HOME_ENTRIES = new Set(['pages.skineditor.menu.openApp', 'pages.skineditor.menu.new', 'pages.skineditor.menu.open', 'pages.skineditor.menu.settings', 'pages.skineditor.menu.openFolder', 'pages.skineditor.help.title', 'pages.skineditor.help.keys.panels']);
+
+const withoutDocument = (menu: string, entry: MenuEntry): MenuEntry => {
+  if (entry === 'separator' || 'header' in entry) {
+    return entry;
+  }
+  if (HOME_ENTRIES.has(entry.label) || (menu === 'view' && entry.checked !== undefined && !entry.label.startsWith('pages.skineditor.view.problems') && !entry.label.startsWith('pages.skineditor.preview'))) {
+    return entry;
+  }
+  return {...entry, disabled: true};
+};
 
 const toggle = (id: string) => {
   openMenu.value = openMenu.value === id ? null : id;
@@ -200,7 +220,7 @@ onBeforeUnmount(() => {
           <hr v-if="entry === 'separator'">
           <span v-else-if="'header' in entry" class="zyn-menu-label">{{ t(entry.header) }}</span>
           <button v-else :class="{'checked': entry.checked}" :disabled="entry.disabled" @click="run(entry)">
-            <i :class="entry.checked ? 'icon-check' : entry.icon"></i>{{ t(entry.label) }}<kbd v-if="entry.kbd">{{ entry.kbd }}</kbd>
+            <i :class="entry.checked ? 'icon-check' : entry.icon"></i>{{ t(entry.label, entry.params ?? {}) }}<kbd v-if="entry.kbd">{{ entry.kbd }}</kbd>
           </button>
         </template>
       </div>

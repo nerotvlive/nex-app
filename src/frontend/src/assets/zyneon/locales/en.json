@@ -307,6 +307,9 @@
         "currentSkin": "Current skin",
         "current": "Current",
         "saveCurrentHint": "Save your current skin to the library",
+        "hdTitle": "HD skin",
+        "hdText": "Minecraft only accepts skins of 64×64 or 64×32 pixels, this skin has {size} pixels. It can be scaled down to the standard size while applying. The HD file stays as it is.",
+        "hdApply": "Scale down and apply",
         "account": "Signed in"
       },
       "capes": {
@@ -355,7 +358,8 @@
         "additional": "Additional settings",
         "about": "About NEX App",
         "setup": "Rerun setup",
-        "update": "Update available"
+        "update": "Update available",
+        "skineditor": "Skin editor"
       },
       "instance": {
         "path": {
@@ -641,6 +645,105 @@
           "title": "License",
           "description": "The NEX App is a free and open-source program by Zyneon Apex - a Zyneon Studios division, licensed under the GNU GPL v3. See below for the full license."
         }
+      },
+      "skineditor": {
+        "tools": {
+          "title": "Tools"
+        },
+        "view": {
+          "title": "View"
+        },
+        "project": {
+          "title": "Projects"
+        },
+        "returnFromPicker": {
+          "title": "Return after the colour picker",
+          "description": "Selects the previous tool again after a colour was picked."
+        },
+        "middleClickFills": {
+          "title": "Middle click fills",
+          "description": "Pressing the mouse wheel fills with a pencil or noise tool selected. Hold Shift to fill the whole layer."
+        },
+        "historySteps": {
+          "title": "Undo steps",
+          "description": "How many steps can be undone per skin. HD skins use more memory."
+        },
+        "grid2d": {
+          "title": "Pixel grid in 2D",
+          "description": "Shows the grid in the 2D view when zoomed in."
+        },
+        "grid3dBase": {
+          "title": "Pixel grid on the inner layer",
+          "description": "Shows the texel grid on the inner layer of the 3D model."
+        },
+        "grid3dOverlay": {
+          "title": "Pixel grid on the outer layer",
+          "description": "Shows the texel grid on the outer layer (overlay) of the 3D model."
+        },
+        "shading": {
+          "title": "Shading in 3D",
+          "description": "Shades the faces of the 3D model to make the shape easier to see."
+        },
+        "autosaveDrafts": {
+          "title": "Keep drafts",
+          "description": "Keeps unsaved work as a draft and restores it after a restart."
+        },
+        "defaultFormat": {
+          "title": "Default format",
+          "description": "Preselected format for new skins."
+        },
+        "defaultModel": {
+          "title": "Default arm width",
+          "description": "Preselected arm width for new skins."
+        },
+        "defaultScale": {
+          "title": "Default resolution",
+          "description": "Preselected resolution for new skins."
+        },
+        "defaultStorage": {
+          "title": "Default storage",
+          "description": "Where new skins are saved."
+        },
+        "performance": {
+          "title": "Performance & compatibility"
+        },
+        "transparency": {
+          "title": "Transparency",
+          "description": "Blur and transparent surfaces in the editor. Without it, the views are drawn on an opaque background, which helps with some graphics drivers."
+        },
+        "backgroundGlow": {
+          "title": "Background glow",
+          "description": "Lets the glow of the theme shine through the editor."
+        },
+        "enable3d": {
+          "title": "3D view",
+          "description": "Turn off to only use the flat 2D view, for devices without working 3D graphics."
+        },
+        "gpuPreference": {
+          "title": "Graphics card",
+          "description": "Which graphics card the 3D view asks for. On laptops with two graphics cards, try \"High performance\" if the view stays white.",
+          "default": "Automatic",
+          "highPerformance": "High performance",
+          "lowPower": "Power saving"
+        },
+        "antialias": {
+          "title": "Edge smoothing",
+          "description": "Smooths the edges of the 3D model. Turning it off saves graphics power."
+        },
+        "renderScale": {
+          "title": "Render resolution",
+          "description": "How sharp the 3D view is drawn. Lower values are faster on high resolution displays.",
+          "auto": "Automatic"
+        },
+        "layerThumbnails": {
+          "title": "Layer previews",
+          "description": "Updates the small previews in the layer list while painting. Turn off for very large skins."
+        },
+        "webgl": {
+          "title": "3D graphics",
+          "description": "What the app reports about the 3D support of this device.",
+          "unavailable": "WebGL not available"
+        }
       }
     },
     "search": {
@@ -677,7 +780,7 @@
         "adjustments": "Adjustments (whole skin)",
         "layerAdjustments": "Adjustments (active layer)",
         "colorRange": "Color range (primary color)",
-        "exportLegacy": "Export as 64×32…",
+        "exportLegacy": "Export as {size}…",
         "exportModel": {
           "classic": "Export with wide arms (Classic)…",
           "slim": "Export with slim arms (Slim)…"
@@ -688,7 +791,8 @@
         "invertSelection": "Invert selection",
         "selectAll": "Select all",
         "selectFace": "Select face…",
-        "selectPart": "Select body part…"
+        "selectPart": "Select body part…",
+        "settings": "Editor settings…"
       },
       "view": {
         "3d": "3D",
@@ -707,7 +811,21 @@
         "noWebgl": "3D view not available",
         "noWebglHint": "WebGL could not be started in this webview. The 2D editor still works.",
         "problems": "Show problem pixels",
-        "problemsHint": "Marks transparent or semi-transparent base pixels that render black or wrong in game"
+        "problemsHint": "Marks transparent or semi-transparent base pixels that render black or wrong in game",
+        "grid3dBase": "3D grid: inner layer",
+        "grid3dOverlay": "3D grid: outer layer",
+        "use2d": "Use the 2D view",
+        "lost": {
+          "title": "3D view stopped",
+          "text": "The graphics driver reset the 3D view. Your skin is not affected.",
+          "restart": "Restart 3D view"
+        },
+        "probe": {
+          "title": "3D view may not display correctly",
+          "text": "A display test of the 3D view failed on this device. The model may appear white or empty. Try the compatibility mode or use the 2D view.",
+          "compatibility": "Compatibility mode",
+          "ignore": "Ignore"
+        }
       },
       "model": {
         "classic": "Classic",
@@ -906,7 +1024,7 @@
         "copyName": "{name} copy",
         "splitBase": "{name} (base)",
         "splitOverlay": "{name} (overlay)",
-        "legacyOverlay": "64×32 skins only have an overlay on the head. Convert the skin to 64×64 to use all overlays.",
+        "legacyOverlay": "Skins with half the height, like 64×32, only have an overlay on the head. Convert the skin to the full height to use all overlays.",
         "target": {
           "base": "Base",
           "overlay": "Overlay",
@@ -937,15 +1055,22 @@
         "selectedCount": "{count} layers selected",
         "mergeSelected": "Merge selected"
       },
+      "new": {
+        "title": "New skin",
+        "create": "Create",
+        "name": "Name"
+      },
       "convert": {
-        "open": "Convert format or model",
+        "open": "Convert…",
         "title": "Convert skin",
-        "description": "Recalculates the pixels of all layers for another format or arm width.",
+        "description": "Recalculates the pixels of all layers for another format, arm width or resolution.",
         "current": "Current",
         "format": "Format",
         "legacy": "before 1.8",
         "model": "Arm width",
+        "resolution": "Resolution",
         "lossy": "This conversion can remove pixels (overlays of 64×64 skins or the outer arm column).",
+        "lossyResolution": "A lower resolution merges pixels, details are lost.",
         "undoHint": "The conversion can be undone with Ctrl+Z.",
         "apply": "Convert"
       },
@@ -1070,7 +1195,7 @@
         "converted": "Skin converted.",
         "draftRestored": "Draft restored.",
         "imported": "Added {name} as layers.",
-        "wrongSize": "Unsupported image size {width}×{height}, skins have to be 64×64 or 64×32.",
+        "wrongSize": "Unsupported image size {width}×{height}, skins have to be a multiple of 64 pixels wide (up to 1024) and as high as wide or half as high.",
         "clickRegion": "Click the skin to select the face or body part.",
         "hoverFirst": "Move the mouse over the skin first.",
         "wrongCape": "The image is not a valid cape (at least 22×17 pixels, usually 64×32).",
@@ -1145,6 +1270,41 @@
         "backHint": "Show a cape or elytra in the preview",
         "loadCape": "Load cape image…",
         "voxel": "Show overlay as 3D voxels"
+      },
+      "storage": {
+        "nex": "NEX App storage",
+        "custom": "Custom location",
+        "title": "Storage",
+        "nexHint": "Saved with Ctrl+S directly into the skin folder of the NEX App.",
+        "customHint": "Ctrl+S asks where the file is saved.",
+        "moveHint": "The skin will be saved to the new place with the next save."
+      },
+      "project": {
+        "title": "Project settings",
+        "apply": "Apply",
+        "open": "Project settings…"
+      },
+      "start": {
+        "tab": "Start page",
+        "title": "Skin Editor",
+        "subtitle": "Create a new skin or continue with an existing one.",
+        "new": "New skin…",
+        "open": "Open skin…",
+        "presets": "Quick start",
+        "preset": {
+          "classic": "Classic",
+          "slim": "Slim",
+          "classicHd": "Classic HD",
+          "slimHd": "Slim HD",
+          "legacy": "Legacy 64×32",
+          "last": "Last settings"
+        },
+        "recent": "Recently opened",
+        "clearRecent": "Clear list",
+        "noRecent": "Skins you open or save appear here.",
+        "missing": "The file no longer exists",
+        "removeRecent": "Remove from list",
+        "appOnly": "Recently opened skins are only available in the NEX App. Download the app for the full functionality."
       }
     }
   },

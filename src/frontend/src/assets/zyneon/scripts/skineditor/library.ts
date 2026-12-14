@@ -1,9 +1,12 @@
-import type {PartId, SkinModel} from "./types.ts";
+import type {SkinModel} from "./types.ts";
 import {forgetPlayerTexture} from "./heads.ts";
 import {loadSkinPreview, toNexSkin, type SkinSource} from "./preview.ts";
 import {decodeImage, encodePng} from "./png.ts";
 import {isNexSkin, readNexSkin, writeNexSkin} from "./nexskin.ts";
 import {SkinDocument} from "./document.ts";
+import {getLayout} from "./layout.ts";
+import {resamplePixels} from "./convert.ts";
+import {frontThumbnail} from "./thumbnail.ts";
 import {base64ToBytes, type CapeChange, createLibraryCharacter, deleteLibraryEntry, fetchPlayerSkin, hasNativeSkinLibrary, hasSkinLibrary, type LibraryFile, type LibraryFolder, listSkinLibrary, openInSkinEditor, renameLibraryEntry, saveSkinFile, uploadPlayerSkin, writeCharacterName, writeLibraryOutfit} from "./bridge.ts";
 
 const BUNDLED_PREFIX = 'bundled:';
@@ -373,14 +376,29 @@ export async function applyPlayerSkin(characters: SkinCharacter[], skin: PlayerS
 }
 
 /**
+ * @returns the pixel size of an outfit if it is larger than what Minecraft accepts (an HD skin), otherwise `null`
+ */
+export async function hdOutfitSize(outfit: SkinOutfit): Promise<{ width: number, height: number } | null> {
+    const preview = await loadSkinPreview(await outfitSource(outfit));
+    if (preview.layout.scale <= 1) return null;
+    return {width: preview.layout.width, height: preview.layout.height};
+}
+
+/**
  * Applies an outfit to an account (uploads it to Minecraft) and changes the cape.
  *
+ * @param shrink whether an HD outfit is scaled down to the size Minecraft accepts, without it an HD outfit is refused
  * @returns the new current skin of the account and the cape that is shown now
  */
-export async function wearOutfit(outfit: SkinOutfit, player: { name: string, uuid: string }, cape: CapeChange): Promise<{ skin: PlayerSkinState, capeId: string | null }> {
+export async function wearOutfit(outfit: SkinOutfit, player: { name: string, uuid: string }, cape: CapeChange, shrink: boolean = false): Promise<{ skin: PlayerSkinState, capeId: string | null }> {
     const key = uuidKey(player.uuid);
     if (!key) throw new Error('Invalid UUID');
-    const preview = await loadSkinPreview(await outfitSource(outfit));
+    let preview = await loadSkinPreview(await outfitSource(outfit));
+    if (preview.layout.scale > 1) {
+        if (!shrink) throw new Error('HD skins have to be scaled down before they can be applied');
+        const target = getLayout(preview.format, preview.model, 1);
+        preview = {...preview, layout: target, composite: resamplePixels(preview.composite, ['base', 'overlay'], preview.layout, target)};
+    }
     const png = encodePng(preview.composite, preview.layout.width, preview.layout.height);
     const applied = await uploadPlayerSkin(png, preview.model, cape);
     forgetPlayerTexture({uuid: player.uuid, username: player.name});
@@ -402,14 +420,6 @@ export async function savePlayerSkin(characters: SkinCharacter[], skin: PlayerSk
     return writeLibraryOutfit(uuidFolder(skin.uuid), skin.texture, withTitle(skin.bytes, title), false);
 }
 
-const FRONT_LAYOUT: Record<PartId, [number, number]> = {
-    head: [4, 0],
-    body: [4, 8],
-    rightArm: [4, 8],
-    leftArm: [12, 8],
-    rightLeg: [4, 20],
-    leftLeg: [8, 20]
-};
 
 const thumbnails = new Map<string, Promise<{ url: string, model: SkinModel }>>();
 
@@ -428,36 +438,7 @@ export function outfitThumbnail(outfit: SkinOutfit): Promise<{ url: string, mode
 
 async function renderThumbnail(outfit: SkinOutfit): Promise<{ url: string, model: SkinModel }> {
     const preview = await loadSkinPreview(await outfitSource(outfit));
-    const {layout, composite} = preview;
-    const canvas = document.createElement('canvas');
-    canvas.width = 16;
-    canvas.height = 32;
-    const context = canvas.getContext('2d')!;
-    const image = context.createImageData(16, 32);
-    for (const kind of ['base', 'overlay'] as const) {
-        for (const box of layout.boxes) {
-            if (box.kind !== kind) continue;
-            const face = box.faces.find(entry => entry.dir === 'front');
-            if (!face) continue;
-            const [baseX, baseY] = FRONT_LAYOUT[box.part];
-            const left = box.part === 'rightArm' ? baseX - face.rect.w : baseX;
-            const mirrored = layout.format === 'legacy' && (box.part === 'leftArm' || box.part === 'leftLeg');
-            for (let y = 0; y < face.rect.h; y++) {
-                for (let x = 0; x < face.rect.w; x++) {
-                    const sourceX = face.rect.x + (mirrored ? face.rect.w - 1 - x : x);
-                    const from = ((face.rect.y + y) * layout.width + sourceX) * 4;
-                    const alpha = composite[from + 3]!;
-                    if (alpha === 0) continue;
-                    const to = ((baseY + y) * 16 + left + x) * 4;
-                    const a = alpha / 255;
-                    for (let channel = 0; channel < 3; channel++) image.data[to + channel] = composite[from + channel]! * a + image.data[to + channel]! * (1 - a);
-                    image.data[to + 3] = Math.max(image.data[to + 3]!, alpha);
-                }
-            }
-        }
-    }
-    context.putImageData(image, 0, 0);
-    return {url: canvas.toDataURL('image/png'), model: preview.model};
+    return {url: frontThumbnail(preview.layout, preview.composite), model: preview.model};
 }
 
 const capeThumbnails = new Map<string, Promise<string>>();

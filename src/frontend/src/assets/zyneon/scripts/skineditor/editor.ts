@@ -1,19 +1,22 @@
 import {markRaw, shallowReactive} from "vue";
 import {PART_IDS, type LayerTarget, type PackedColor, type PartId, type Rect, type SkinFormat, type SkinModel} from "./types.ts";
 import {createGroup, createId, createPixelLayer, cloneNode, type DocumentSnapshot, type LayerNode, type PixelLayer, SkinDocument} from "./document.ts";
-import {atlasToStorage, destTable, getLayout, partMask, type SkinLayout, surfaceNeighbours} from "./layout.ts";
-import {analyzeComposite, compositeDocument} from "./compositor.ts";
+import {atlasToStorage, destTable, detectSkinSize, getLayout, partMask, type SkinLayout, surfaceNeighbours} from "./layout.ts";
+import {analyzeComposite, compositeDocument, compositeRegion} from "./compositor.ts";
 import {History, type HistoryEntry, PixelStroke, snapshotEntry} from "./history.ts";
 import {alphaOf, bayer, colorDistance, jitter, mix, over, pack, packedToHsv, shade, shadeRamp, TRANSPARENT, withAlpha} from "./color.ts";
 import {adjustColor, type Adjustment, type AdjustmentKind} from "./adjust.ts";
 import {combineMasks, maskBounds, polygonMask, rectMask, type SelectionMode, shiftMask} from "./selection.ts";
 import {autoShade, DEFAULT_SHADING, type ShadingOptions} from "./shading.ts";
-import {splitAtlasPixels, convertDocument, documentFromImage} from "./convert.ts";
+import {splitAtlasPixels, convertDocument, detectModel, documentFromImage} from "./convert.ts";
 import {encodePng, decodeImage} from "./png.ts";
 import {isNexSkin, NEXSKIN_EXTENSION, readNexSkin, writeNexSkin} from "./nexskin.ts";
-import {openSkinFile, saveSkinFile, takePendingFiles} from "./bridge.ts";
+import {hasNativeSkinLibrary, openSkinFile, saveSkinFile, takePendingFiles, writeLibraryOutfit} from "./bridge.ts";
 import {clearDraft, loadDraft, saveDraft, type DraftTab} from "./draft.ts";
 import {getLogger} from "../logger.ts";
+import {skinEditorSettings, type SkinStorageMode} from "./settings.ts";
+import {readRecentSkin, rememberRecentSkin} from "./recent.ts";
+import {frontThumbnail} from "./thumbnail.ts";
 
 /** The tools of the skin editor. */
 export type ToolId = 'pencil' | 'eraser' | 'fill' | 'gradient' | 'picker' | 'shade' | 'noise' | 'dither' | 'select' | 'lasso' | 'wand' | 'move' | 'line' | 'rect' | 'replace' | 'hand';
@@ -66,6 +69,7 @@ export interface DocumentTab {
     history: History;
     filePath: string | null;
     fileName: string | null;
+    storage: SkinStorageMode;
     dirty: boolean;
     activeLayerId: string | null;
     selection: Rect | null;
@@ -103,11 +107,21 @@ export type BackAccessory = 'none' | 'cape' | 'elytra';
 /** Whether a colour adjustment changes the active layer or the whole image. */
 export type AdjustScope = 'layer' | 'image';
 
+/**
+ * @returns how many bytes of undo data are kept: more for HD skins, whose layers are larger
+ */
+function historyByteLimit(scale: number): number {
+    return 32 * 1024 * 1024 * Math.min(Math.max(scale, 1), 4);
+}
+
 /** The dialog the editor wants to show, `null` for none. */
 export type EditorDialog =
     | { kind: 'adjust', adjustment: AdjustmentKind, scope: AdjustScope, colors: PackedColor[] | null }
     | { kind: 'autoShade' }
-    | { kind: 'convert' };
+    | { kind: 'convert' }
+    | { kind: 'new' }
+    | { kind: 'project' }
+    | { kind: 'settings' };
 
 /** A colour of the skin with the number of pixels using it. */
 export interface PaletteEntry {
@@ -173,6 +187,8 @@ export class SkinEditor {
     historyVersion = 0;
 
     filePath: string | null = null;
+    storage: SkinStorageMode = skinEditorSettings.defaultStorage;
+    home = false;
     fileName: string | null = null;
     dirty = false;
 
@@ -217,8 +233,8 @@ export class SkinEditor {
     hiddenPartMode: HiddenPartMode = 'hide';
 
     viewMode: ViewMode = '3d';
-    shading = true;
-    grid = true;
+    shading = skinEditorSettings.shading;
+    grid = skinEditorSettings.grid2d;
     guides = true;
     activeLayerId: string | null = null;
     selectedNodeIds: string[] = [];
@@ -236,6 +252,17 @@ export class SkinEditor {
     translate: Translate = (key) => key;
 
     private lastToolOfGroup: Record<string, ToolId> = {};
+    private liveMinX = Number.POSITIVE_INFINITY;
+    private liveMinY = Number.POSITIVE_INFINITY;
+    private liveMaxX = -1;
+    private liveMaxY = -1;
+    private liveQueued = false;
+    /** The rectangle of the texture that changed in the last live update, see `liveSerial`. */
+    liveRect: Rect | null = null;
+    /** Counts the live updates of a running stroke, the views redraw only `liveRect` when it changes. */
+    liveSerial = 0;
+    private toolBeforePicker: ToolId | null = null;
+    private pickerUsed = false;
     private stroke: PixelStroke | null = null;
     private strokeStart: PointerHit | null = null;
     private lastHit: PointerHit | null = null;
@@ -258,15 +285,38 @@ export class SkinEditor {
 
     constructor() {
         this.doc = markRaw(SkinDocument.createEmpty('Skin'));
-        this.layout = markRaw(getLayout(this.doc.format, this.doc.model));
-        this.composite = markRaw(new Uint8ClampedArray(64 * 64 * 4));
-        this.history = markRaw(new History());
+        this.layout = markRaw(this.doc.layout);
+        this.composite = markRaw(new Uint8ClampedArray(this.layout.width * this.layout.height * 4));
+        this.history = markRaw(new History(skinEditorSettings.historySteps, historyByteLimit(this.doc.scale)));
         this.activeLayerId = this.doc.layers[0]?.id ?? null;
-        const tab = this.createTab(this.doc, null, null);
-        tab.history = this.history;
-        this.tabs = [tab];
-        this.activeTabId = tab.id;
+        this.tabs = [];
+        this.activeTabId = '';
+        this.home = true;
         this.recomposite();
+    }
+
+    /** `true` while at least one skin is open, without one only the start page is shown. */
+    get hasDocument(): boolean {
+        return this.tabs.length > 0;
+    }
+
+    /**
+     * Replaces the state of the closed last tab by an empty placeholder that is never shown or saved.
+     */
+    private clearDocument() {
+        this.doc = markRaw(this.createEmptyDocument('modern', 'classic', 1));
+        this.history = markRaw(new History(skinEditorSettings.historySteps, historyByteLimit(1)));
+        this.historyVersion++;
+        this.filePath = null;
+        this.fileName = null;
+        this.dirty = false;
+        this.selection = null;
+        this.selectionMask = null;
+        this.activeLayerId = this.doc.layers[0]?.id ?? null;
+        this.selectedNodeIds = this.activeLayerId ? [this.activeLayerId] : [];
+        this.refreshLayout();
+        this.recomposite();
+        this.version++;
     }
 
     get activeNode(): LayerNode | null {
@@ -291,12 +341,45 @@ export class SkinEditor {
         return this.history.canRedo;
     }
 
-    private createEmptyDocument(format: SkinFormat, model: SkinModel): SkinDocument {
-        return SkinDocument.createEmpty(this.translate('pages.skineditor.document.untitled'), format, model, this.translate('pages.skineditor.layers.defaultName', {number: 1}));
+    private createEmptyDocument(format: SkinFormat, model: SkinModel, scale: number = 1, name: string = ''): SkinDocument {
+        return SkinDocument.createEmpty(name.trim() || this.translate('pages.skineditor.document.untitled'), format, model, this.translate('pages.skineditor.layers.defaultName', {number: 1}), scale);
     }
 
-    newDocument(format: SkinFormat = 'modern', model: SkinModel = 'classic') {
-        this.openTab(this.createEmptyDocument(format, model), null, null);
+    newDocument(format: SkinFormat = 'modern', model: SkinModel = 'classic', scale: number = 1, name: string = '', storage: SkinStorageMode = skinEditorSettings.defaultStorage) {
+        this.openTab(this.createEmptyDocument(format, model, scale, name), null, null, false, storage);
+    }
+
+    /**
+     * Shows the start page instead of the open skin.
+     */
+    showHome() {
+        this.cancelStroke();
+        this.home = true;
+    }
+
+    /**
+     * Changes name, format, arm width, resolution and storage of the open skin in one step.
+     */
+    applyProject(name: string, format: SkinFormat, model: SkinModel, scale: number, storage: SkinStorageMode) {
+        this.rename(name);
+        this.convert(format, model, scale);
+        this.setStorage(storage);
+    }
+
+    /**
+     * Changes where the open skin is saved. A skin that has a file is saved to the new place with the next save.
+     */
+    setStorage(storage: SkinStorageMode) {
+        if (this.storage === storage) {
+            return;
+        }
+        this.storage = storage;
+        if (this.filePath) {
+            this.filePath = null;
+            this.dirty = true;
+        }
+        this.stashTab();
+        this.version++;
     }
 
     setDocument(doc: SkinDocument, path: string | null, fileName: string | null) {
@@ -304,7 +387,7 @@ export class SkinEditor {
         this.doc = markRaw(doc);
         this.filePath = path;
         this.fileName = fileName;
-        this.history = markRaw(new History());
+        this.history = markRaw(new History(skinEditorSettings.historySteps, historyByteLimit(doc.scale)));
         this.historyVersion++;
         this.selection = null;
         this.activeLayerId = doc.allLayers()[0]?.id ?? doc.layers[0]?.id ?? null;
@@ -315,13 +398,14 @@ export class SkinEditor {
         this.stashTab();
     }
 
-    private createTab(doc: SkinDocument, path: string | null, fileName: string | null): DocumentTab {
+    private createTab(doc: SkinDocument, path: string | null, fileName: string | null, storage: SkinStorageMode): DocumentTab {
         return markRaw({
             id: createId(),
             doc: markRaw(doc),
-            history: markRaw(new History()),
+            history: markRaw(new History(skinEditorSettings.historySteps, historyByteLimit(doc.scale))),
             filePath: path,
             fileName,
+            storage,
             dirty: false,
             activeLayerId: doc.allLayers()[0]?.id ?? doc.layers[0]?.id ?? null,
             selection: null,
@@ -340,6 +424,7 @@ export class SkinEditor {
         tab.history = this.history;
         tab.filePath = this.filePath;
         tab.fileName = this.fileName;
+        tab.storage = this.storage;
         tab.dirty = this.dirty;
         tab.activeLayerId = this.activeLayerId;
         tab.selection = this.selection;
@@ -352,6 +437,8 @@ export class SkinEditor {
         this.history = tab.history;
         this.filePath = tab.filePath;
         this.fileName = tab.fileName;
+        this.storage = tab.storage;
+        this.home = false;
         this.dirty = tab.dirty;
         this.activeLayerId = tab.activeLayerId;
         this.selectedNodeIds = tab.activeLayerId ? [tab.activeLayerId] : [];
@@ -368,12 +455,12 @@ export class SkinEditor {
         return !this.dirty && !this.history.canUndo && !this.history.canRedo && this.filePath === null && this.fileName === null;
     }
 
-    openTab(doc: SkinDocument, path: string | null, fileName: string | null, dirty: boolean = false) {
+    openTab(doc: SkinDocument, path: string | null, fileName: string | null, dirty: boolean = false, storage: SkinStorageMode = skinEditorSettings.defaultStorage) {
         this.cancelStroke();
         const current = this.currentTab;
         const replace = !!current && this.isPristine;
         this.stashTab();
-        const tab = this.createTab(doc, path, fileName);
+        const tab = this.createTab(doc, path, fileName, storage);
         tab.dirty = dirty;
         if (replace && current) {
             this.tabs = this.tabs.map(t => t.id === current.id ? tab : t);
@@ -385,7 +472,7 @@ export class SkinEditor {
     }
 
     switchTab(id: string) {
-        if (id === this.activeTabId) return;
+        if (id === this.activeTabId && !this.home) return;
         const tab = this.tabs.find(t => t.id === id);
         if (!tab) return;
         this.cancelStroke();
@@ -394,6 +481,11 @@ export class SkinEditor {
     }
 
     cycleTab(direction: 1 | -1) {
+        if (this.home) {
+            const first = direction === 1 ? this.tabs[0] : this.tabs[this.tabs.length - 1];
+            if (first) this.switchTab(first.id);
+            return;
+        }
         if (this.tabs.length < 2) return;
         const index = this.tabs.findIndex(tab => tab.id === this.activeTabId);
         const next = this.tabs[(index + direction + this.tabs.length) % this.tabs.length]!;
@@ -415,9 +507,10 @@ export class SkinEditor {
         if (index < 0) return;
         this.cancelStroke();
         if (this.tabs.length === 1) {
-            const tab = this.createTab(this.createEmptyDocument(this.doc.format, this.doc.model), null, null);
-            this.tabs = [tab];
-            this.loadTab(tab);
+            this.tabs = [];
+            this.activeTabId = '';
+            this.clearDocument();
+            this.home = true;
             this.scheduleDraft();
             return;
         }
@@ -439,14 +532,15 @@ export class SkinEditor {
     get tabList(): TabInfo[] {
         void this.version;
         return this.tabs.map(tab => {
-            const active = tab.id === this.activeTabId;
-            const doc = active ? this.doc : tab.doc;
-            return {id: tab.id, name: doc.name, dirty: active ? this.dirty : tab.dirty, active, format: doc.format};
+            const current = tab.id === this.activeTabId;
+            const active = current && !this.home;
+            const doc = current ? this.doc : tab.doc;
+            return {id: tab.id, name: doc.name, dirty: current ? this.dirty : tab.dirty, active, format: doc.format};
         });
     }
 
     private refreshLayout() {
-        const layout = getLayout(this.doc.format, this.doc.model);
+        const layout = this.doc.layout;
         if (layout !== this.layout) this.layout = markRaw(layout);
         if (this.composite.length !== layout.width * layout.height * 4) {
             this.composite = markRaw(new Uint8ClampedArray(layout.width * layout.height * 4));
@@ -457,7 +551,62 @@ export class SkinEditor {
         compositeDocument(this.doc, this.layout, this.composite);
     }
 
+    private createStroke(layer: PixelLayer): PixelStroke {
+        const stroke = new PixelStroke(layer);
+        const dest = destTable(this.layout, layer.target);
+        const width = this.layout.width;
+        stroke.onWrite = (index: number) => {
+            const atlas = dest ? dest[index]! : index;
+            if (atlas < 0) {
+                return;
+            }
+            const x = atlas % width;
+            const y = (atlas - x) / width;
+            this.liveMinX = Math.min(this.liveMinX, x);
+            this.liveMinY = Math.min(this.liveMinY, y);
+            this.liveMaxX = Math.max(this.liveMaxX, x);
+            this.liveMaxY = Math.max(this.liveMaxY, y);
+        };
+        return stroke;
+    }
+
+    private resetLiveBounds() {
+        this.liveMinX = Number.POSITIVE_INFINITY;
+        this.liveMinY = Number.POSITIVE_INFINITY;
+        this.liveMaxX = -1;
+        this.liveMaxY = -1;
+    }
+
+    /**
+     * Redraws what a running stroke changed. Many pointer events are merged into one update per frame and only the
+     * changed rectangle of the texture is composited, so painting stays fast on large skins.
+     */
+    private liveTouch() {
+        if (this.liveQueued) {
+            return;
+        }
+        this.liveQueued = true;
+        requestAnimationFrame(() => {
+            this.liveQueued = false;
+            this.flushLive();
+        });
+    }
+
+    private flushLive() {
+        if (this.liveMaxX < 0) {
+            return;
+        }
+        const region: Rect = {x: this.liveMinX, y: this.liveMinY, w: this.liveMaxX - this.liveMinX + 1, h: this.liveMaxY - this.liveMinY + 1};
+        this.resetLiveBounds();
+        compositeRegion(this.doc, this.layout, this.composite, region);
+        this.liveRect = region;
+        this.liveSerial++;
+        this.dirty = true;
+        this.scheduleDraft();
+    }
+
     touch(markDirty: boolean = true) {
+        this.resetLiveBounds();
         this.refreshLayout();
         this.recomposite();
         this.version++;
@@ -514,10 +663,10 @@ export class SkinEditor {
         });
     }
 
-    convert(format: SkinFormat, model: SkinModel) {
-        if (this.doc.format === format && this.doc.model === model) return;
+    convert(format: SkinFormat, model: SkinModel, scale: number = this.doc.scale) {
+        if (this.doc.format === format && this.doc.model === model && this.doc.scale === scale) return;
         this.structural('pages.skineditor.history.convert', () => {
-            convertDocument(this.doc, format, model);
+            convertDocument(this.doc, format, model, scale);
         });
         this.selection = null;
         this.notify('pages.skineditor.messages.converted', 'success');
@@ -897,7 +1046,7 @@ export class SkinEditor {
             const temp = new SkinDocument('merge', this.doc.format, this.doc.model, [
                 {...upper, visible: true},
                 {...lower, visible: true, opacity: 1, blend: 'normal'}
-            ]);
+            ], this.doc.scale);
             const merged = compositeDocument(temp, layout);
             const result = new Uint8ClampedArray(count * 4);
             const resultView = new Uint32Array(result.buffer);
@@ -997,17 +1146,17 @@ export class SkinEditor {
     }
 
     get middleClickFills(): boolean {
-        return this.tool === 'pencil' || this.tool === 'noise';
+        return skinEditorSettings.middleClickFills && this.tool === 'pencil' || this.tool === 'noise';
     }
 
-    quickFill(hit: PointerHit) {
+    quickFill(hit: PointerHit, global: boolean = false) {
         this.cancelStroke();
         const layer = this.canStartStroke();
         if (!layer) return;
-        this.stroke = new PixelStroke(layer);
+        this.stroke = this.createStroke(layer);
         this.strokeColor = this.primaryColor;
         this.rememberColor(this.strokeColor);
-        this.fill(hit);
+        this.fill(hit, global ? 'global' : this.fillMode);
         this.finishStroke('pages.skineditor.history.fill');
     }
 
@@ -1071,8 +1220,8 @@ export class SkinEditor {
     private beginStrokes(): boolean {
         const layers = this.editTargets();
         if (!layers) return false;
-        this.stroke = new PixelStroke(layers[0]!);
-        this.extraStrokes = layers.slice(1).map(layer => new PixelStroke(layer));
+        this.stroke = this.createStroke(layers[0]!);
+        this.extraStrokes = layers.slice(1).map(layer => this.createStroke(layer));
         return true;
     }
 
@@ -1084,7 +1233,7 @@ export class SkinEditor {
         const count = this.layout.width * this.layout.height;
         const nodes = target === undefined ? this.selectedNodes : target ? [target] : [];
         if (nodes.length > 1) {
-            const temp = new SkinDocument('selection', this.doc.format, this.doc.model, nodes);
+            const temp = new SkinDocument('selection', this.doc.format, this.doc.model, nodes, this.doc.scale);
             const composite = compositeDocument(temp, this.layout);
             return new Uint32Array(composite.buffer, composite.byteOffset, count);
         }
@@ -1099,7 +1248,7 @@ export class SkinEditor {
             }
             return out;
         }
-        const temp = new SkinDocument('group', this.doc.format, this.doc.model, [{...node, visible: true, opacity: 1}]);
+        const temp = new SkinDocument('group', this.doc.format, this.doc.model, [{...node, visible: true, opacity: 1}], this.doc.scale);
         const composite = compositeDocument(temp, this.layout);
         return new Uint32Array(composite.buffer, composite.byteOffset, count);
     }
@@ -1138,7 +1287,12 @@ export class SkinEditor {
 
     private get effectiveBrushSize(): number {
         const size = this.pressureMode === 'size' ? Math.round(this.brushSize * this.strokePressure) : this.brushSize;
-        return Math.max(1, Math.min(8, size));
+        return Math.max(1, Math.min(this.maxBrushSize, size));
+    }
+
+    /** @returns the largest brush in texels: 8 model pixels */
+    get maxBrushSize(): number {
+        return 8 * this.doc.scale;
     }
 
     private get effectiveOpacity(): number {
@@ -1149,7 +1303,7 @@ export class SkinEditor {
         const layout = this.layout;
         const box = layout.pixelBox[center] ?? -1;
         if (box < 0 || Number.isNaN(layout.texelCenter[center * 3]!)) return [center];
-        const radius = (size - 1) / 2 + 0.01;
+        const radius = ((size - 1) / 2 + 0.01) / layout.scale;
         const cx = layout.texelCenter[center * 3]!, cy = layout.texelCenter[center * 3 + 1]!, cz = layout.texelCenter[center * 3 + 2]!;
         const out: number[] = [];
         for (const index of layout.boxPixels[box]!) {
@@ -1398,7 +1552,7 @@ export class SkinEditor {
         }
     }
 
-    private fill(hit: PointerHit) {
+    private fill(hit: PointerHit, mode: FillMode = this.fillMode) {
         const layer = this.stroke?.layer;
         if (!layer || !this.stroke) return;
         const layout = this.layout;
@@ -1415,8 +1569,8 @@ export class SkinEditor {
         const color = () => fillColor;
 
         const allowed = (index: number): boolean => {
-            if (this.fillMode === 'face') return layout.pixelFace[index] === startFace;
-            if (this.fillMode === 'part') return layout.pixelKind[index] === startKind && (layout.pixelParts[index]! & startParts) !== 0;
+            if (mode === 'face') return layout.pixelFace[index] === startFace;
+            if (mode === 'part') return layout.pixelKind[index] === startKind && (layout.pixelParts[index]! & startParts) !== 0;
             return true;
         };
         const matches = (index: number): boolean => {
@@ -1424,7 +1578,7 @@ export class SkinEditor {
             return storage >= 0 && this.stroke!.original(storage) === targetColor && !this.stroke!.touched(storage);
         };
 
-        if (this.fillMode === 'global') {
+        if (mode === 'global') {
             for (let i = 0; i < width * height; i++) {
                 if (matches(i)) this.paintPixel(i, undefined, color);
             }
@@ -1438,7 +1592,8 @@ export class SkinEditor {
             const index = queue.pop()!;
             if (!matches(index) && index !== startIndex) continue;
             this.paintPixel(index, index === startIndex ? hit.part : undefined, color);
-            for (const next of neighbours[index]!) {
+            for (let n = neighbours.offsets[index]!; n < neighbours.offsets[index + 1]!; n++) {
+                const next = neighbours.data[n]!;
                 if (visited[next]) continue;
                 visited[next] = 1;
                 if (allowed(next) && matches(next)) queue.push(next);
@@ -1533,6 +1688,7 @@ export class SkinEditor {
 
         if (tool === 'picker') {
             this.pickColor(hit, secondary);
+            this.pickerUsed = true;
             this.strokeStart = hit;
             return;
         }
@@ -1553,7 +1709,7 @@ export class SkinEditor {
         } else {
             const layer = this.canStartStroke();
             if (!layer) return;
-            this.stroke = new PixelStroke(layer);
+            this.stroke = this.createStroke(layer);
         }
         this.strokeStart = hit;
         this.strokeColor = secondary ? this.secondaryColor : this.primaryColor;
@@ -1570,7 +1726,7 @@ export class SkinEditor {
                 break;
             case 'fill':
                 this.rememberColor(this.strokeColor);
-                this.fill(hit);
+                this.fill(hit, info.shift ? 'global' : this.fillMode);
                 this.finishStroke('pages.skineditor.history.fill');
                 break;
             case 'replace':
@@ -1590,7 +1746,15 @@ export class SkinEditor {
                 this.liftPixels();
                 break;
         }
-        this.touch();
+        this.touchOrLive();
+    }
+
+    private touchOrLive() {
+        if (this.stroke) {
+            this.liveTouch();
+        } else {
+            this.touch();
+        }
     }
 
     pointerMove(hit: PointerHit | null, info: PointerInfo) {
@@ -1647,7 +1811,7 @@ export class SkinEditor {
                 break;
         }
         this.lastHit = hit;
-        this.touch();
+        this.touchOrLive();
     }
 
     pointerUp() {
@@ -1677,6 +1841,10 @@ export class SkinEditor {
             };
             this.finishStroke(labels[this.tool] ?? 'pages.skineditor.history.paint');
         }
+        if (this.tool === 'picker' && skinEditorSettings.returnFromPicker && this.toolBeforePicker && this.pickerUsed) {
+            this.setTool(this.toolBeforePicker);
+        }
+        this.pickerUsed = false;
         this.lifted = null;
         this.liftedSelection = null;
         this.liftedMask = null;
@@ -1774,7 +1942,8 @@ export class SkinEditor {
             const index = queue.pop()!;
             if (!matches(index)) continue;
             mask[index] = 1;
-            for (const next of neighbours[index]!) {
+            for (let n = neighbours.offsets[index]!; n < neighbours.offsets[index + 1]!; n++) {
+                const next = neighbours.data[n]!;
                 if (visited[next]) continue;
                 visited[next] = 1;
                 queue.push(next);
@@ -1827,7 +1996,7 @@ export class SkinEditor {
         const layer = this.canStartStroke();
         if (!layer) return;
         const rect = clipboard.rect;
-        this.stroke = new PixelStroke(layer);
+        this.stroke = this.createStroke(layer);
         for (let y = 0; y < rect.h; y++) {
             for (let x = 0; x < rect.w; x++) {
                 const color = clipboard.colors[y * rect.w + x]!;
@@ -1951,11 +2120,12 @@ export class SkinEditor {
         const title = name.replace(/\.(png|nexskin)$/i, '');
         if (isNexSkin(bytes)) return readNexSkin(bytes);
         const image = await decodeImage(bytes);
-        if (image.width !== 64 || (image.height !== 64 && image.height !== 32)) {
+        const size = detectSkinSize(image.width, image.height);
+        if (!size) {
             throw new Error(this.translate('pages.skineditor.messages.wrongSize', {width: image.width, height: image.height}));
         }
         const model = detectModel(image.data, image.width, image.height);
-        return documentFromImage(title, image.data, image.height === 32 ? 'legacy' : 'modern', model, title + '-body', title + '-outer');
+        return documentFromImage(title, image.data, size.format, model, title + '-body', title + '-outer', size.scale);
     }
 
     async openBytes(name: string, path: string | null, bytes: Uint8Array) {
@@ -1965,13 +2135,49 @@ export class SkinEditor {
         } else {
             this.openTab(doc, null, name.replace(/\.png$/i, NEXSKIN_EXTENSION));
         }
+        if (path) this.rememberRecent(path, name);
         this.notify('pages.skineditor.messages.opened', 'success', {name});
+    }
+
+    /**
+     * Opens a skin from the list of recently used skins, or switches to it if it is already open.
+     *
+     * @returns `true` if it was opened
+     */
+    async openRecent(path: string): Promise<boolean> {
+        const open = this.tabWithPath(path);
+        if (open) {
+            this.switchTab(open);
+            return true;
+        }
+        try {
+            const file = await readRecentSkin(path);
+            await this.openBytes(file.name, file.path ?? path, file.bytes);
+            return true;
+        } catch (error) {
+            getLogger('SkinEditor').error('open recent failed', error);
+            this.notify('pages.skineditor.messages.openFailed', 'error', {error: String((error as Error)?.message ?? error)});
+            return false;
+        }
+    }
+
+    /**
+     * Puts the open skin at the top of the recently used skins, with a small front view of its current state.
+     */
+    private rememberRecent(path: string, name: string) {
+        let thumbnail: string | null = null;
+        try {
+            thumbnail = frontThumbnail(this.layout, this.composite, 2);
+        } catch (error) {
+            getLogger('SkinEditor').warn('thumbnail failed', error);
+        }
+        rememberRecentSkin(path, name, thumbnail).catch(error => getLogger('SkinEditor').warn('recent skins failed', error));
     }
 
     async importAsLayers(name: string, bytes: Uint8Array) {
         const source = await this.decodeFile(name, bytes);
-        if (source.format !== this.doc.format || source.model !== this.doc.model) {
-            convertDocument(source, this.doc.format, this.doc.model);
+        if (source.format !== this.doc.format || source.model !== this.doc.model || source.scale !== this.doc.scale) {
+            convertDocument(source, this.doc.format, this.doc.model, this.doc.scale);
         }
         if (!source.layers.length) return;
         this.structural('pages.skineditor.history.import', () => {
@@ -1989,7 +2195,7 @@ export class SkinEditor {
         try {
             const bytes = writeNexSkin(this.doc);
             const path = this.filePath && this.filePath.toLowerCase().endsWith(NEXSKIN_EXTENSION) ? this.filePath : null;
-            const saved = await saveSkinFile(this.baseFileName() + NEXSKIN_EXTENSION, bytes, path, saveAs || !path);
+            const saved = await this.writeSkin(bytes, path, saveAs);
             if (!saved) return false;
             if (tabId === this.activeTabId) {
                 this.filePath = saved.path;
@@ -2006,6 +2212,7 @@ export class SkinEditor {
             }
             this.version++;
             this.scheduleDraft();
+            if (saved.path) this.rememberRecent(saved.path, saved.name);
             this.notify('pages.skineditor.messages.saved', 'success', {name: saved.name});
             return true;
         } catch (error) {
@@ -2015,20 +2222,29 @@ export class SkinEditor {
         }
     }
 
-    async exportPng(format: SkinFormat = this.doc.format, model: SkinModel = this.doc.model): Promise<boolean> {
+    private async writeSkin(bytes: Uint8Array, path: string | null, saveAs: boolean): Promise<{ name: string, path: string | null } | null> {
+        if (!saveAs && !path && this.storage === 'nex' && hasNativeSkinLibrary()) {
+            const written = await writeLibraryOutfit('Skins', this.baseFileName(), bytes);
+            return {name: written.replace(/^.*[\\/]/, ''), path: written};
+        }
+        return saveSkinFile(this.baseFileName() + NEXSKIN_EXTENSION, bytes, path, saveAs || !path);
+    }
+
+    async exportPng(format: SkinFormat = this.doc.format, model: SkinModel = this.doc.model, scale: number = this.doc.scale): Promise<boolean> {
         this.cancelStroke();
         try {
             let composite = this.composite;
             let layout = this.layout;
-            if (format !== this.doc.format || model !== this.doc.model) {
-                const copy = new SkinDocument(this.doc.name, this.doc.format, this.doc.model, this.doc.snapshot().layers);
-                convertDocument(copy, format, model);
-                layout = getLayout(format, model);
+            const converted = format !== this.doc.format || model !== this.doc.model || scale !== this.doc.scale;
+            if (converted) {
+                const copy = new SkinDocument(this.doc.name, this.doc.format, this.doc.model, this.doc.snapshot().layers, this.doc.scale);
+                convertDocument(copy, format, model, scale);
+                layout = getLayout(format, model, scale);
                 composite = compositeDocument(copy, layout);
             }
             const warnings = analyzeComposite(composite, layout);
             const bytes = encodePng(composite, layout.width, layout.height);
-            const suffix = format !== this.doc.format || model !== this.doc.model ? '-' + (format === 'legacy' ? '64x32' : '64x64') + '-' + model : '';
+            const suffix = converted ? '-' + layout.width + 'x' + layout.height + '-' + model : '';
             const saved = await saveSkinFile(this.baseFileName() + suffix + '.png', bytes, null, true);
             if (!saved) return false;
             if (warnings.transparentBasePixels > 0) {
@@ -2065,6 +2281,7 @@ export class SkinEditor {
     }
 
     private scheduleDraft() {
+        if (!skinEditorSettings.autosaveDrafts) return;
         if (this.draftTimer !== null) clearTimeout(this.draftTimer);
         this.draftTimer = window.setTimeout(() => {
             this.draftTimer = null;
@@ -2288,6 +2505,9 @@ export class SkinEditor {
     }
 
     setTool(tool: ToolId) {
+        if (tool === 'picker' && this.tool !== 'picker') {
+            this.toolBeforePicker = this.tool;
+        }
         this.tool = tool;
         const info = TOOLS.find(t => t.id === tool);
         if (info) this.lastToolOfGroup = {...this.lastToolOfGroup, [info.key]: tool};
@@ -2432,7 +2652,7 @@ export class SkinEditor {
     fillSelection(color: PackedColor) {
         const layer = this.canStartStroke();
         if (!layer) return;
-        this.stroke = new PixelStroke(layer);
+        this.stroke = this.createStroke(layer);
         const count = this.layout.width * this.layout.height;
         for (let i = 0; i < count; i++) {
             const storage = this.paintableStorage(i, undefined, false);
@@ -2496,6 +2716,10 @@ export class SkinEditor {
                     return true;
                 case 's':
                     void this.save(shift);
+                    return true;
+                case 'p':
+                    if (shift) return false;
+                    void this.exportPng();
                     return true;
                 case 'o':
                     void this.open();
@@ -2614,7 +2838,7 @@ export class SkinEditor {
                 return true;
         }
         if (bracket) {
-            this.brushSize = Math.max(1, Math.min(8, this.brushSize + (bracket === ']' ? 1 : -1)));
+            this.brushSize = Math.max(1, Math.min(this.maxBrushSize, this.brushSize + (bracket === ']' ? 1 : -1)));
             return true;
         }
         if (digit !== null) {
@@ -2633,19 +2857,6 @@ export class SkinEditor {
         if (/^[a-z]$/.test(key)) return this.selectToolByKey(key, shift);
         return false;
     }
-}
-
-/**
- * @returns `slim` if the arm area of a 64 px wide skin that only classic arms use is fully transparent
- */
-export function detectModel(rgba: Uint8ClampedArray, width: number, height: number): 'classic' | 'slim' {
-    if (width !== 64 || height < 32) return 'classic';
-    for (let y = 20; y < 32; y++) {
-        for (const x of [54, 55]) {
-            if (rgba[(y * width + x) * 4 + 3] !== 0) return 'classic';
-        }
-    }
-    return 'slim';
 }
 
 /**

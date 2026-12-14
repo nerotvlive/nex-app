@@ -6,6 +6,10 @@ declare global {
         skinEditorSaveFile?: (requestId: string, fileName: string, base64: string, path: string | null, saveAs: boolean) => Promise<unknown>;
         skinEditorOpenFolder?: () => Promise<unknown>;
         skinEditorPendingFiles?: (requestId: string) => Promise<unknown>;
+        skinEditorRecentFiles?: (requestId: string) => Promise<unknown>;
+        skinEditorTouchRecent?: (requestId: string, path: string) => Promise<unknown>;
+        skinEditorForgetRecent?: (requestId: string, path: string | null) => Promise<unknown>;
+        skinEditorReadFile?: (requestId: string, path: string) => Promise<unknown>;
         nexSkinEditorFilesAvailable?: () => void;
         skinLibraryList?: (requestId: string) => Promise<unknown>;
         skinLibraryWrite?: (requestId: string, character: string, outfit: string, base64: string, overwrite: boolean) => Promise<unknown>;
@@ -185,6 +189,57 @@ export async function openSkinFile(): Promise<OpenedFile | null> {
         return {name: result.name ?? 'skin.png', path: result.path ?? null, bytes: base64ToBytes(result.data)};
     }
     return browserOpen();
+}
+
+/** A skin file from the list of recently used files of the app. */
+export interface RecentFile {
+    name: string;
+    path: string;
+    exists: boolean;
+    modified: number;
+}
+
+/**
+ * @returns `true` if the app keeps the list of recently used skin files
+ */
+export function hasNativeRecentFiles(): boolean {
+    return typeof window.skinEditorRecentFiles === 'function';
+}
+
+/**
+ * @returns the recently used skin files of the app, newest first
+ */
+export async function listRecentFiles(): Promise<RecentFile[]> {
+    if (!window.skinEditorRecentFiles) return [];
+    const result = await request(id => window.skinEditorRecentFiles!(id));
+    if (result.status !== 'ok') return [];
+    return (result.files ?? []) as unknown as RecentFile[];
+}
+
+/**
+ * Moves a file to the top of the recently used files of the app.
+ */
+export async function touchRecentFile(path: string): Promise<void> {
+    if (!window.skinEditorTouchRecent) return;
+    await request(id => window.skinEditorTouchRecent!(id, path));
+}
+
+/**
+ * Removes a file from the recently used files of the app, `null` clears the list.
+ */
+export async function forgetRecentFile(path: string | null): Promise<void> {
+    if (!window.skinEditorForgetRecent) return;
+    await request(id => window.skinEditorForgetRecent!(id, path));
+}
+
+/**
+ * Reads a recently used skin file through the app.
+ */
+export async function readRecentFile(path: string): Promise<OpenedFile> {
+    if (!window.skinEditorReadFile) throw new Error('Recent files can only be read in the app');
+    const result = await request(id => window.skinEditorReadFile!(id, path));
+    if (result.status !== 'ok' || !result.data) throw new Error(result.message || 'Could not open file');
+    return {name: result.name ?? 'skin.nexskin', path: result.path ?? path, bytes: base64ToBytes(result.data)};
 }
 
 /**

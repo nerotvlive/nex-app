@@ -4,16 +4,21 @@ import {
     Color,
     DataTexture,
     DoubleSide,
+    DynamicDrawUsage,
     FrontSide,
     Group,
+    InstancedMesh,
     LineBasicMaterial,
     LineLoop,
+    LineSegments,
     Mesh,
     MeshBasicMaterial,
     type MeshBasicMaterialParameters,
     MOUSE,
     NearestFilter,
+    OrthographicCamera,
     PerspectiveCamera,
+    PlaneGeometry,
     Raycaster,
     RGBAFormat,
     Scene,
@@ -64,6 +69,22 @@ const TURNTABLE_AZIMUTH = 0.6;
  * The 3D view of the skin editor and the skin library (three.js): the player model with pose, cape or elytra,
  * shading, hover and picking of texture pixels.
  */
+/** How the 3D view creates its WebGL context, these values can't change while it runs. */
+export interface Renderer3DOptions {
+    /** Which graphics card is asked for. */
+    powerPreference?: 'default' | 'high-performance' | 'low-power';
+    /** Whether edges are smoothed. */
+    antialias?: boolean;
+    /** An opaque background colour as `0xRRGGBB`, `null` for a transparent canvas. */
+    background?: number | null;
+    /** The number of screen pixels per CSS pixel, `0` follows the display up to 2. */
+    maxPixelRatio?: number;
+    /** Called when the browser took the graphics context away, for example after a driver reset. */
+    onContextLost?: () => void;
+    /** Called when the browser gave a lost graphics context back. */
+    onContextRestored?: () => void;
+}
+
 export class SkinRenderer3D {
 
     readonly canvas: HTMLCanvasElement;
@@ -98,22 +119,38 @@ export class SkinRenderer3D {
     private animationFrame = 0;
     private animationStart = 0;
     private voxel = false;
-    private voxelMeshes: Mesh[] = [];
+    private gridBase = false;
+    private gridOverlay = false;
+    private readonly gridMaterial = new LineBasicMaterial({color: 0x000000, transparent: true, opacity: 0.4, depthWrite: false});
+    private voxelBatches: { mesh: InstancedMesh, box: BoxDef, starts: number[] }[] = [];
+    private voxelGeometry: BufferGeometry | null = null;
     private readonly voxelMaterial = new MeshBasicMaterial({vertexColors: true});
     private readonly hiddenMaterial = new MeshBasicMaterial({visible: false});
     private lastComposite: Uint8ClampedArray | null = null;
     private renderQueued = false;
     private disposed = false;
+    private contextLost = false;
     private turntable = false;
 
-    constructor(container: HTMLElement) {
+    constructor(container: HTMLElement, options: Renderer3DOptions = {}) {
         this.canvas = document.createElement('canvas');
         this.canvas.className = 'skin-editor-canvas-3d';
         container.appendChild(this.canvas);
+        this.canvas.addEventListener('webglcontextlost', event => {
+            event.preventDefault();
+            this.contextLost = true;
+            options.onContextLost?.();
+        });
+        this.canvas.addEventListener('webglcontextrestored', () => {
+            this.contextLost = false;
+            options.onContextRestored?.();
+        });
 
-        this.renderer = new WebGLRenderer({canvas: this.canvas, antialias: true, alpha: true, powerPreference: 'low-power'});
-        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        this.renderer.setClearColor(0x000000, 0);
+        const opaque = options.background !== undefined && options.background !== null;
+        this.renderer = new WebGLRenderer({canvas: this.canvas, antialias: options.antialias ?? true, alpha: !opaque, powerPreference: options.powerPreference ?? 'default'});
+        const fixedRatio = options.maxPixelRatio ?? 0;
+        this.renderer.setPixelRatio(fixedRatio > 0 ? fixedRatio : Math.min(window.devicePixelRatio || 1, 2));
+        this.renderer.setClearColor(opaque ? options.background! : 0x000000, opaque ? 1 : 0);
         this.renderer.outputColorSpace = SRGBColorSpace;
 
         this.scene.add(this.model);
@@ -151,6 +188,43 @@ export class SkinRenderer3D {
         });
         this.visibilityObserver.observe(this.canvas);
         this.resize();
+    }
+
+    /**
+     * Draws a test picture with a small texture into the canvas and reads one pixel back, to find graphics drivers that
+     * show nothing or a white area instead of the model.
+     *
+     * @returns `true` if the pixel has the expected colour, `false` if not, `null` if the view is too small to test
+     */
+    probe(): boolean | null {
+        if (this.disposed) return null;
+        const gl = this.renderer.getContext();
+        if (gl.isContextLost()) return false;
+        const size = this.renderer.getDrawingBufferSize(new Vector2());
+        if (size.x < 4 || size.y < 4) return null;
+        const expected = [40, 160, 90];
+        const texture = new DataTexture(new Uint8Array([...expected, 255]), 1, 1, RGBAFormat, UnsignedByteType);
+        texture.colorSpace = SRGBColorSpace;
+        texture.needsUpdate = true;
+        const material = new MeshBasicMaterial({map: texture});
+        const geometry = new PlaneGeometry(2, 2);
+        const scene = new Scene();
+        scene.add(new Mesh(geometry, material));
+        const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 2);
+        camera.position.z = 1;
+        const pixel = new Uint8Array(4);
+        try {
+            this.renderer.render(scene, camera);
+            gl.readPixels(Math.floor(size.x / 2), Math.floor(size.y / 2), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+        } catch {
+            return false;
+        } finally {
+            geometry.dispose();
+            material.dispose();
+            texture.dispose();
+            this.requestRender();
+        }
+        return expected.every((value, channel) => Math.abs(pixel[channel]! - value) <= 16);
     }
 
     static isSupported(): boolean {
@@ -278,9 +352,43 @@ export class SkinRenderer3D {
             this.parts[box.part].add(mesh);
         }
         this.back.position.set(0, 24 - 12, -2);
+        this.rebuildGrids();
         this.applyPose(0);
         if (this.voxel && this.lastComposite) this.buildVoxels(this.lastComposite);
         this.requestRender();
+    }
+
+    /**
+     * Shows or hides the pixel grid on the inner and the outer layer of the model.
+     */
+    setGrid(base: boolean, overlay: boolean) {
+        if (this.gridBase === base && this.gridOverlay === overlay) {
+            return;
+        }
+        this.gridBase = base;
+        this.gridOverlay = overlay;
+        this.rebuildGrids();
+        this.requestRender();
+    }
+
+    private rebuildGrids() {
+        for (const mesh of this.meshes) {
+            const old = mesh.userData.grid as LineSegments | undefined;
+            if (old) {
+                old.removeFromParent();
+                old.geometry.dispose();
+                mesh.userData.grid = undefined;
+            }
+            const box = mesh.userData.box as BoxDef;
+            const wanted = box.kind === 'overlay' ? this.gridOverlay : this.gridBase;
+            if (!wanted) {
+                continue;
+            }
+            const grid = new LineSegments(buildGridGeometry(box), this.gridMaterial);
+            grid.renderOrder = box.kind === 'overlay' ? 4 : 3;
+            mesh.userData.grid = grid;
+            mesh.add(grid);
+        }
     }
 
     setPose(pose: Pose) {
@@ -375,67 +483,153 @@ export class SkinRenderer3D {
     }
 
     private clearVoxels() {
-        for (const mesh of this.voxelMeshes) {
-            mesh.removeFromParent();
-            mesh.geometry.dispose();
+        for (const batch of this.voxelBatches) {
+            batch.mesh.removeFromParent();
+            batch.mesh.dispose();
         }
-        this.voxelMeshes = [];
+        this.voxelBatches = [];
     }
 
+    /**
+     * @returns the unit cube every voxel is an instance of, with the light of each side as vertex colour
+     */
+    private voxelCube(): BufferGeometry {
+        if (this.voxelGeometry) {
+            return this.voxelGeometry;
+        }
+        const corners: Vec3[] = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]];
+        const quads: [number, number, number, number, number][] = [
+            [4, 5, 6, 7, 1], [0, 3, 2, 1, 0.5], [0, 1, 5, 4, 0.75], [1, 2, 6, 5, 0.75], [2, 3, 7, 6, 0.75], [3, 0, 4, 7, 0.75]
+        ];
+        const positions: number[] = [];
+        const colors: number[] = [];
+        for (const [a, b, c, d, light] of quads) {
+            for (const vertex of [a, b, c, a, c, d]) {
+                positions.push(...corners[vertex]!);
+                const value = this.shading ? light : 1;
+                colors.push(value, value, value);
+            }
+        }
+        const geometry = new BufferGeometry();
+        geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
+        geometry.setAttribute('color', new BufferAttribute(new Float32Array(colors), 3));
+        this.voxelGeometry = geometry;
+        return geometry;
+    }
+
+    /**
+     * Builds one instanced mesh per outer layer box with a cube for every texel of it, so the cost does not depend on
+     * how many texels are painted. Transparent texels are scaled to nothing.
+     */
     private buildVoxels(composite: Uint8ClampedArray) {
         this.clearVoxels();
         const layout = this.layout;
-        if (!layout) return;
-        const color = new Color();
+        if (!layout) {
+            return;
+        }
         for (const box of layout.boxes) {
-            if (box.kind !== 'overlay') continue;
-            const positions: number[] = [];
-            const colors: number[] = [];
-            for (const face of box.faces) {
-                for (let t = 0; t < face.rect.h; t++) {
-                    for (let s = 0; s < face.rect.w; s++) {
-                        const index = (face.rect.y + t) * layout.width + face.rect.x + s;
-                        if (index >= layout.width * layout.height || composite[index * 4 + 3]! < 128) continue;
-                        color.setRGB(composite[index * 4]! / 255, composite[index * 4 + 1]! / 255, composite[index * 4 + 2]! / 255, SRGBColorSpace);
-                        const inner = -box.inflate * 0.6, outer = box.inflate;
-                        const corner = (cs: number, ct: number, extra: number) => inflatedFacePoint(box, face, cs, ct, extra);
-                        const cube = [
-                            corner(s, t, inner), corner(s + 1, t, inner), corner(s + 1, t + 1, inner), corner(s, t + 1, inner),
-                            corner(s, t, outer), corner(s + 1, t, outer), corner(s + 1, t + 1, outer), corner(s, t + 1, outer)
-                        ];
-                        const quads: [number, number, number, number, number][] = [
-                            [4, 5, 6, 7, 1], [0, 3, 2, 1, 0.5], [0, 1, 5, 4, 0.75], [1, 2, 6, 5, 0.75], [2, 3, 7, 6, 0.75], [3, 0, 4, 7, 0.75]
-                        ];
-                        for (const [a, b, c, d, light] of quads) {
-                            for (const vertex of [a, b, c, a, c, d]) {
-                                positions.push(...cube[vertex]!);
-                                const value = this.shading ? light : 1;
-                                colors.push(color.r * value, color.g * value, color.b * value);
-                            }
-                        }
-                    }
-                }
+            if (box.kind !== 'overlay') {
+                continue;
             }
-            if (!positions.length) continue;
-            const geometry = new BufferGeometry();
-            geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
-            geometry.setAttribute('color', new BufferAttribute(new Float32Array(colors), 3));
-            geometry.computeBoundingSphere();
-            const material = this.voxelMaterial;
-            material.side = DoubleSide;
-            const mesh = new Mesh(geometry, material);
+            const starts: number[] = [];
+            let count = 0;
+            for (const face of box.faces) {
+                starts.push(count);
+                count += face.rect.w * face.rect.h;
+            }
+            if (count === 0) {
+                continue;
+            }
+            const mesh = new InstancedMesh(this.voxelCube(), this.voxelMaterial, count);
+            mesh.instanceMatrix.setUsage(DynamicDrawUsage);
+            mesh.setColorAt(0, new Color());
+            mesh.frustumCulled = false;
+            this.voxelMaterial.side = DoubleSide;
             const pivot = pivotOf(box.part, layout);
             mesh.position.set(-pivot[0], -pivot[1], -pivot[2]);
             mesh.userData = {voxelPart: box.part};
             this.parts[box.part].add(mesh);
-            this.voxelMeshes.push(mesh);
+            this.voxelBatches.push({mesh, box, starts});
         }
+        this.fillVoxels(composite, {x: 0, y: 0, w: layout.width, h: layout.height});
         this.applyVoxelVisibility();
+    }
+
+    /**
+     * Updates the cubes of all texels inside a rectangle of the texture.
+     */
+    private updateVoxels(composite: Uint8ClampedArray, region: { x: number, y: number, w: number, h: number }) {
+        const layout = this.layout;
+        if (!layout) {
+            return;
+        }
+        if (!this.voxelBatches.length) {
+            this.buildVoxels(composite);
+            return;
+        }
+        this.fillVoxels(composite, region);
+    }
+
+    private fillVoxels(composite: Uint8ClampedArray, region: { x: number, y: number, w: number, h: number }) {
+        const layout = this.layout;
+        if (!layout) {
+            return;
+        }
+        const color = new Color();
+        for (const batch of this.voxelBatches) {
+            const box = batch.box;
+            const matrices = batch.mesh.instanceMatrix.array as Float32Array;
+            const rgb = batch.mesh.instanceColor!.array as Float32Array;
+            const center: Vec3 = [box.min[0] + box.size[0] / 2, box.min[1] + box.size[1] / 2, box.min[2] + box.size[2] / 2];
+            const inner = box.inflate - box.inflate * 0.6;
+            const outer = box.inflate + box.inflate;
+            const kInner: Vec3 = [0, 0, 0];
+            const kOuter: Vec3 = [0, 0, 0];
+            for (let axis = 0; axis < 3; axis++) {
+                kInner[axis] = (box.size[axis]! + 2 * inner) / box.size[axis]!;
+                kOuter[axis] = (box.size[axis]! + 2 * outer) / box.size[axis]!;
+            }
+            batch.box.faces.forEach((face, faceIndex) => {
+                const x0 = Math.max(region.x, face.rect.x), x1 = Math.min(region.x + region.w, face.rect.x + face.rect.w);
+                const y0 = Math.max(region.y, face.rect.y), y1 = Math.min(region.y + region.h, face.rect.y + face.rect.h);
+                for (let y = y0; y < y1; y++) {
+                    for (let x = x0; x < x1; x++) {
+                        const s = x - face.rect.x, t = y - face.rect.y;
+                        const slot = batch.starts[faceIndex]! + t * face.rect.w + s;
+                        const o = slot * 16;
+                        const index = y * layout.width + x;
+                        if (composite[index * 4 + 3]! < 128) {
+                            matrices.fill(0, o, o + 16);
+                            continue;
+                        }
+                        color.setRGB(composite[index * 4]! / 255, composite[index * 4 + 1]! / 255, composite[index * 4 + 2]! / 255, SRGBColorSpace);
+                        rgb[slot * 3] = color.r;
+                        rgb[slot * 3 + 1] = color.g;
+                        rgb[slot * 3 + 2] = color.b;
+                        const ps = s / face.scale, pt = t / face.scale;
+                        for (let axis = 0; axis < 3; axis++) {
+                            const surface = face.origin[axis]! + ps * face.uAxis[axis]! + pt * face.vAxis[axis]! - center[axis]!;
+                            const kMid = (kInner[axis]! + kOuter[axis]!) / 2;
+                            matrices[o + axis] = face.uAxis[axis]! / face.scale * kMid;
+                            matrices[o + 4 + axis] = face.vAxis[axis]! / face.scale * kMid;
+                            matrices[o + 8 + axis] = surface * (kOuter[axis]! - kInner[axis]!);
+                            matrices[o + 12 + axis] = center[axis]! + surface * kInner[axis]!;
+                        }
+                        matrices[o + 3] = 0;
+                        matrices[o + 7] = 0;
+                        matrices[o + 11] = 0;
+                        matrices[o + 15] = 1;
+                    }
+                }
+            });
+            batch.mesh.instanceMatrix.needsUpdate = true;
+            batch.mesh.instanceColor!.needsUpdate = true;
+        }
     }
 
     private applyVoxelVisibility() {
         const state = this.partState;
-        for (const mesh of this.voxelMeshes) {
+        for (const {mesh} of this.voxelBatches) {
             const part = mesh.userData.voxelPart as PartId;
             const selected = !state || state.selected.includes(part);
             mesh.visible = (!state || state.overlay[part]) && (selected || state.mode !== 'hide') && !(state && !selected && state.mode === 'ghost');
@@ -445,6 +639,13 @@ export class SkinRenderer3D {
     setShading(enabled: boolean) {
         if (this.shading === enabled) return;
         this.shading = enabled;
+        if (this.voxelGeometry) {
+            this.voxelGeometry.dispose();
+            this.voxelGeometry = null;
+            if (this.voxel && this.lastComposite) {
+                this.buildVoxels(this.lastComposite);
+            }
+        }
         for (const mesh of this.meshes) {
             const box = mesh.userData.box as BoxDef;
             const colors = mesh.geometry.getAttribute('color') as BufferAttribute;
@@ -459,10 +660,32 @@ export class SkinRenderer3D {
 
     updateTexture(composite: Uint8ClampedArray) {
         const layout = this.layout;
+        if (!layout) {
+            return;
+        }
+        this.updateTextureRegion(composite, {x: 0, y: 0, w: layout.width, h: layout.height});
+    }
+
+    /**
+     * Copies only a rectangle of the finished texture to the graphics card, used while painting.
+     */
+    updateTextureRegion(composite: Uint8ClampedArray, region: { x: number, y: number, w: number, h: number }) {
+        const layout = this.layout;
         const data = this.textureData;
         if (!layout || !data || !this.texture || data.length !== composite.length) return;
+        for (let row = 0; row < region.h; row++) {
+            const start = (region.y + row) * layout.width + region.x;
+            this.copyTexels(composite, data, layout, start, start + region.w);
+        }
+        this.texture.needsUpdate = true;
+        this.lastComposite = composite;
+        if (this.voxel) this.updateVoxels(composite, region);
+        this.requestRender();
+    }
+
+    private copyTexels(composite: Uint8ClampedArray, data: Uint8Array, layout: SkinLayout, from: number, to: number) {
         const width = layout.width;
-        for (let i = 0; i < layout.width * layout.height; i++) {
+        for (let i = from; i < to; i++) {
             const o = i * 4;
             const alpha = composite[o + 3]!;
             if (layout.pixelKind[i] === 1 && alpha < 255) {
@@ -480,10 +703,6 @@ export class SkinRenderer3D {
                 data[o + 3] = alpha;
             }
         }
-        this.texture.needsUpdate = true;
-        this.lastComposite = composite;
-        if (this.voxel) this.buildVoxels(composite);
-        this.requestRender();
     }
 
     setPartState(state: PartViewState) {
@@ -617,7 +836,7 @@ export class SkinRenderer3D {
         this.renderQueued = true;
         requestAnimationFrame(() => {
             this.renderQueued = false;
-            if (!this.disposed) this.renderer.render(this.scene, this.camera);
+            if (!this.disposed && !this.contextLost) this.renderer.render(this.scene, this.camera);
         });
     }
 
@@ -626,7 +845,9 @@ export class SkinRenderer3D {
         cancelAnimationFrame(this.animationFrame);
         this.clearVoxels();
         this.setBackAccessory('none', null);
+        this.voxelGeometry?.dispose();
         this.voxelMaterial.dispose();
+        this.gridMaterial.dispose();
         this.hiddenMaterial.dispose();
         this.resizeObserver.disconnect();
         this.visibilityObserver.disconnect();
@@ -655,6 +876,32 @@ function defaultCape(): TextureImage {
         }
     }
     return {width, height, data};
+}
+
+/**
+ * @returns line segments along the texel borders of every face of a box, lifted slightly off the surface
+ */
+function buildGridGeometry(box: BoxDef): BufferGeometry {
+    const lift = box.kind === 'overlay' ? 0.015 : 0.01;
+    const positions: number[] = [];
+    const add = (face: BoxDef['faces'][number], s0: number, t0: number, s1: number, t1: number) => {
+        for (const [s, t] of [[s0, t0], [s1, t1]] as const) {
+            const p = inflatedFacePoint(box, face, s, t);
+            positions.push(p[0] + face.normal[0] * lift, p[1] + face.normal[1] * lift, p[2] + face.normal[2] * lift);
+        }
+    };
+    for (const face of box.faces) {
+        const w = face.rect.w, h = face.rect.h;
+        for (let s = 0; s <= w; s++) {
+            add(face, s, 0, s, h);
+        }
+        for (let t = 0; t <= h; t++) {
+            add(face, 0, t, w, t);
+        }
+    }
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
+    return geometry;
 }
 
 function clamp(value: number, min: number, max: number): number {

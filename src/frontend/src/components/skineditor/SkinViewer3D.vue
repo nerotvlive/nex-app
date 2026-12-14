@@ -5,6 +5,7 @@ import {useI18n} from "vue-i18n";
 import type {BackAccessory, Pose, SkinModel, SkinPreview, SkinSource} from "../../assets/zyneon/scripts/skineditor";
 import {getLayout, loadCapeImage, loadSkinPreview} from "../../assets/zyneon/scripts/skineditor";
 import {SkinRenderer3D, type TextureImage} from "../../assets/zyneon/scripts/skineditor/renderer3d.ts";
+import {skinEditorSettings} from "../../assets/zyneon/scripts/skineditor/settings.ts";
 
 const props = withDefaults(defineProps<{
   /** The skin to show, `null` for none. */
@@ -104,7 +105,7 @@ onMounted(() => {
     return;
   }
   try {
-    renderer = new SkinRenderer3D(container.value);
+    renderer = new SkinRenderer3D(container.value, {powerPreference: skinEditorSettings.gpuPreference, antialias: skinEditorSettings.antialias, maxPixelRatio: skinEditorSettings.renderScale});
   } catch (error) {
     getLogger('SkinViewer').error('WebGL initialisation failed', error);
     state.value = 'unsupported';
@@ -134,7 +135,7 @@ watch(back, applyBack);
 watch(pose, value => renderer?.setPose(value));
 watch(model, value => {
   if (!renderer || !preview) return;
-  renderer.setLayout(getLayout(preview.format, value));
+  renderer.setLayout(getLayout(preview.format, value, preview.layout.scale));
   renderer.updateTexture(preview.composite);
 });
 </script>

@@ -1,5 +1,5 @@
 import type {BlendMode, LayerTarget, SkinFormat, SkinModel} from "./types.ts";
-import {skinHeight} from "./layout.ts";
+import {detectSkinSize, getLayout, skinHeight, skinWidth, type SkinLayout} from "./layout.ts";
 
 /** What layers and groups have in common. */
 export interface LayerNodeBase {
@@ -45,6 +45,7 @@ export interface DocumentSnapshot {
     name: string;
     format: SkinFormat;
     model: SkinModel;
+    scale: number;
     layers: LayerNode[];
 }
 
@@ -108,43 +109,51 @@ export function cloneNode(node: LayerNode, keepIds: boolean = true): LayerNode {
 }
 
 /**
- * A skin made of layers: its name, texture format, arm model and layer tree. The first node of `layers` lies on top.
- * Saved as `.nexskin` file, see `nexskin.ts`.
+ * A skin made of layers: its name, texture format, arm model, resolution and layer tree. The first node of `layers`
+ * lies on top. The resolution is the `scale`: texels per model pixel, 1 for the standard 64 pixel wide texture, 2 for
+ * 128 pixels and so on. Saved as `.nexskin` file, see `nexskin.ts`.
  */
 export class SkinDocument {
 
     name: string;
     format: SkinFormat;
     model: SkinModel;
+    scale: number;
     layers: LayerNode[];
 
-    constructor(name: string, format: SkinFormat, model: SkinModel, layers: LayerNode[] = []) {
+    constructor(name: string, format: SkinFormat, model: SkinModel, layers: LayerNode[] = [], scale: number = 1) {
         this.name = name;
         this.format = format;
         this.model = model;
         this.layers = layers;
+        this.scale = scale;
     }
 
     get width(): number {
-        return 64;
+        return skinWidth(this.scale);
     }
 
     get height(): number {
-        return skinHeight(this.format);
+        return skinHeight(this.format, this.scale);
     }
 
-    static createEmpty(name: string, format: SkinFormat = 'modern', model: SkinModel = 'classic', layerName: string = 'Layer 1'): SkinDocument {
-        const doc = new SkinDocument(name, format, model);
-        doc.layers.push(createPixelLayer(layerName, 'base', 64, skinHeight(format)));
+    /** @returns the layout of the format, model and scale of the document */
+    get layout(): SkinLayout {
+        return getLayout(this.format, this.model, this.scale);
+    }
+
+    static createEmpty(name: string, format: SkinFormat = 'modern', model: SkinModel = 'classic', layerName: string = 'Layer 1', scale: number = 1): SkinDocument {
+        const doc = new SkinDocument(name, format, model, [], scale);
+        doc.layers.push(createPixelLayer(layerName, 'base', skinWidth(scale), skinHeight(format, scale)));
         return doc;
     }
 
     static fromImage(name: string, rgba: Uint8ClampedArray, width: number, height: number, model: SkinModel, layerName: string): SkinDocument {
-        if (width !== 64 || (height !== 64 && height !== 32)) {
-            throw new Error(`Unsupported skin size ${width}x${height}, expected 64x64 or 64x32`);
+        const size = detectSkinSize(width, height);
+        if (!size) {
+            throw new Error(`Unsupported skin size ${width}x${height}, expected a multiple of 64 wide and as high or half as high`);
         }
-        const format: SkinFormat = height === 32 ? 'legacy' : 'modern';
-        const doc = new SkinDocument(name, format, model);
+        const doc = new SkinDocument(name, size.format, model, [], size.scale);
         doc.layers.push(createPixelLayer(layerName, 'atlas', width, height, new Uint8ClampedArray(rgba)));
         return doc;
     }
@@ -213,6 +222,7 @@ export class SkinDocument {
             name: this.name,
             format: this.format,
             model: this.model,
+            scale: this.scale,
             layers: this.layers.map(node => cloneNode(node))
         };
     }
@@ -221,6 +231,7 @@ export class SkinDocument {
         this.name = snapshot.name;
         this.format = snapshot.format;
         this.model = snapshot.model;
+        this.scale = snapshot.scale;
         this.layers = snapshot.layers.map(node => cloneNode(node));
     }
 }

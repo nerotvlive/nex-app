@@ -66,7 +66,7 @@ the next queued download runs. [Download manager](src/main/java/com/zyneonstudio
 ## Working on a change
 
 For interface changes, look for a similar screen first. Reusing the existing cards, dialogs and `zyn-*` styles
-keeps controls consistent across themes. Put new labels in all three locale files. A theme can change colours and
+keeps controls consistent across themes. For hover hints use `v-tooltip` instead of `title`. Put new labels in all three locale files. A theme can change colours and
 rounding. Scale, transparency, shadows, animations and the native window frame are personal choices.
 
 If a button needs a Minecraft account or access to local files, use `hasBackend()` to check whether the page

@@ -1,6 +1,7 @@
 import type {BlendMode} from "./types.ts";
 import type {LayerNode, PixelLayer, SkinDocument} from "./document.ts";
-import {destTable, type SkinLayout} from "./layout.ts";
+import {atlasToStorage, destTable, type SkinLayout} from "./layout.ts";
+import type {Rect} from "./types.ts";
 
 /** A visible layer with its resulting opacity, after resolving groups. */
 export interface FlatLayer {
@@ -79,17 +80,75 @@ export function blendLayerInto(accumulator: Float32Array, layer: PixelLayer, opa
             sourceAlpha *= mask[j]!;
             if (sourceAlpha <= 0) continue;
         }
-        const o = j * 4, s = i * 4;
-        const backdropAlpha = accumulator[o + 3]!;
-        const outAlpha = sourceAlpha + backdropAlpha * (1 - sourceAlpha);
-        for (let c = 0; c < 3; c++) {
-            const sc = src[s + c]! / 255;
-            const bc = accumulator[o + c]!;
-            const mixed = mode === 'normal' ? sc : (1 - backdropAlpha) * sc + backdropAlpha * blendChannel(mode, bc, sc);
-            const premultiplied = sourceAlpha * mixed + backdropAlpha * bc * (1 - sourceAlpha);
-            accumulator[o + c] = outAlpha > 0 ? premultiplied / outAlpha : 0;
+        blendPixel(accumulator, j * 4, src, i * 4, sourceAlpha, mode);
+    }
+}
+
+function blendPixel(accumulator: Float32Array, o: number, src: Uint8ClampedArray, s: number, sourceAlpha: number, mode: BlendMode) {
+    const backdropAlpha = accumulator[o + 3]!;
+    const outAlpha = sourceAlpha + backdropAlpha * (1 - sourceAlpha);
+    for (let c = 0; c < 3; c++) {
+        const sc = src[s + c]! / 255;
+        const bc = accumulator[o + c]!;
+        const mixed = mode === 'normal' ? sc : (1 - backdropAlpha) * sc + backdropAlpha * blendChannel(mode, bc, sc);
+        const premultiplied = sourceAlpha * mixed + backdropAlpha * bc * (1 - sourceAlpha);
+        accumulator[o + c] = outAlpha > 0 ? premultiplied / outAlpha : 0;
+    }
+    accumulator[o + 3] = outAlpha;
+}
+
+function blendLayerRegion(accumulator: Float32Array, layer: PixelLayer, opacity: number, layout: SkinLayout, region: Rect, mask: Float32Array | null) {
+    const src = layer.pixels;
+    for (let ry = 0; ry < region.h; ry++) {
+        for (let rx = 0; rx < region.w; rx++) {
+            const i = atlasToStorage(layout, layer.target, (region.y + ry) * layout.width + region.x + rx);
+            if (i < 0) continue;
+            let sourceAlpha = src[i * 4 + 3]! / 255 * opacity;
+            if (sourceAlpha <= 0) continue;
+            const r = ry * region.w + rx;
+            if (mask) {
+                sourceAlpha *= mask[r]!;
+                if (sourceAlpha <= 0) continue;
+            }
+            blendPixel(accumulator, r * 4, src, i * 4, sourceAlpha, layer.blend);
         }
-        accumulator[o + 3] = outAlpha;
+    }
+}
+
+function layerAlphaRegion(layer: PixelLayer, opacity: number, layout: SkinLayout, region: Rect): Float32Array {
+    const alpha = new Float32Array(region.w * region.h);
+    for (let ry = 0; ry < region.h; ry++) {
+        for (let rx = 0; rx < region.w; rx++) {
+            const i = atlasToStorage(layout, layer.target, (region.y + ry) * layout.width + region.x + rx);
+            if (i < 0) continue;
+            const value = layer.pixels[i * 4 + 3]!;
+            if (value !== 0) alpha[ry * region.w + rx] = value / 255 * opacity;
+        }
+    }
+    return alpha;
+}
+
+/**
+ * Like {@link compositeDocument}, but only renders a rectangle of the texture into `out`, the rest stays as it is.
+ *
+ * @param out the buffer of the whole texture
+ * @param region the rectangle to render, inside the texture
+ */
+export function compositeRegion(doc: SkinDocument, layout: SkinLayout, out: Uint8ClampedArray, region: Rect, layers?: FlatLayer[]) {
+    const accumulator = new Float32Array(region.w * region.h * 4);
+    const flat = layers ?? flattenVisible(doc.layers);
+    let clipMask: Float32Array | null = null;
+    for (let n = 0; n < flat.length; n++) {
+        const entry = flat[n]!;
+        if (!entry.clipped) clipMask = null;
+        else if (!clipMask) continue;
+        blendLayerRegion(accumulator, entry.layer, entry.opacity, layout, region, entry.clipped ? clipMask : null);
+        if (!entry.clipped && flat[n + 1]?.clipped) clipMask = layerAlphaRegion(entry.layer, entry.opacity, layout, region);
+    }
+    for (let ry = 0; ry < region.h; ry++) {
+        const to = ((region.y + ry) * layout.width + region.x) * 4;
+        const from = ry * region.w * 4;
+        for (let k = 0; k < region.w * 4; k++) out[to + k] = accumulator[from + k]! * 255;
     }
 }
 

@@ -310,6 +310,9 @@
         "currentSkin": "Skin actuel",
         "current": "Actuel",
         "saveCurrentHint": "Enregistrer le skin actuel dans la bibliothèque",
+        "hdTitle": "Skin HD",
+        "hdText": "Minecraft n'accepte que des skins de 64×64 ou 64×32 pixels, ce skin fait {size} pixels. Il peut être réduit à la taille standard lors de l'application. Le fichier HD reste inchangé.",
+        "hdApply": "Réduire et appliquer",
         "account": "Connecté"
       },
       "capes": {
@@ -358,7 +361,8 @@
         "additional": "Options supplémentaires",
         "about": "À propos de NEX App",
         "setup": "Relancer la configuration",
-        "update": "Update disponible"
+        "update": "Update disponible",
+        "skineditor": "Éditeur de skins"
       },
       "instance": {
         "path": {
@@ -644,6 +648,105 @@
           "title": "Licence",
           "description": "La NEX App est un programme gratuit et open source de Zyneon Apex – une division de Zyneon Studios, publié sous la licence GNU GPL v3. Consultez la licence complète ci-dessous."
         }
+      },
+      "skineditor": {
+        "tools": {
+          "title": "Outils"
+        },
+        "view": {
+          "title": "Affichage"
+        },
+        "project": {
+          "title": "Projets"
+        },
+        "returnFromPicker": {
+          "title": "Revenir après la pipette",
+          "description": "Sélectionne de nouveau l'outil précédent après avoir prélevé une couleur."
+        },
+        "middleClickFills": {
+          "title": "Clic molette remplit",
+          "description": "Appuyer sur la molette remplit lorsque le crayon ou le bruit est sélectionné. Avec Maj, toute la couche est remplie."
+        },
+        "historySteps": {
+          "title": "Étapes d'annulation",
+          "description": "Nombre d'étapes pouvant être annulées par skin. Les skins HD utilisent plus de mémoire."
+        },
+        "grid2d": {
+          "title": "Grille de pixels en 2D",
+          "description": "Affiche la grille dans la vue 2D lorsque vous zoomez suffisamment."
+        },
+        "grid3dBase": {
+          "title": "Grille de pixels sur la couche interne",
+          "description": "Affiche la grille de texels sur la couche interne du modèle 3D."
+        },
+        "grid3dOverlay": {
+          "title": "Grille de pixels sur la couche externe",
+          "description": "Affiche la grille de texels sur la couche externe (overlay) du modèle 3D."
+        },
+        "shading": {
+          "title": "Ombrage en 3D",
+          "description": "Ombre les faces du modèle 3D pour mieux voir la forme."
+        },
+        "autosaveDrafts": {
+          "title": "Conserver les brouillons",
+          "description": "Conserve le travail non enregistré comme brouillon et le restaure après un redémarrage."
+        },
+        "defaultFormat": {
+          "title": "Format par défaut",
+          "description": "Format présélectionné pour les nouveaux skins."
+        },
+        "defaultModel": {
+          "title": "Largeur des bras par défaut",
+          "description": "Largeur des bras présélectionnée pour les nouveaux skins."
+        },
+        "defaultScale": {
+          "title": "Résolution par défaut",
+          "description": "Résolution présélectionnée pour les nouveaux skins."
+        },
+        "defaultStorage": {
+          "title": "Emplacement par défaut",
+          "description": "Où les nouveaux skins sont enregistrés."
+        },
+        "performance": {
+          "title": "Performances et compatibilité"
+        },
+        "transparency": {
+          "title": "Transparence",
+          "description": "Flou et surfaces transparentes dans l'éditeur. Sans, les vues sont dessinées sur un fond opaque, ce qui aide avec certains pilotes graphiques."
+        },
+        "backgroundGlow": {
+          "title": "Lueur d'arrière-plan",
+          "description": "Laisse la lueur du thème traverser l'éditeur."
+        },
+        "enable3d": {
+          "title": "Vue 3D",
+          "description": "Désactivez pour utiliser uniquement la vue 2D, pour les appareils sans graphismes 3D fonctionnels."
+        },
+        "gpuPreference": {
+          "title": "Carte graphique",
+          "description": "Quelle carte graphique la vue 3D demande. Sur les portables à deux cartes graphiques, essayez « Hautes performances » si la vue reste blanche.",
+          "default": "Automatique",
+          "highPerformance": "Hautes performances",
+          "lowPower": "Économie d'énergie"
+        },
+        "antialias": {
+          "title": "Lissage des bords",
+          "description": "Lisse les bords du modèle 3D. Le désactiver économise de la puissance graphique."
+        },
+        "renderScale": {
+          "title": "Résolution de rendu",
+          "description": "Netteté de la vue 3D. Des valeurs plus basses sont plus rapides sur les écrans haute résolution.",
+          "auto": "Automatique"
+        },
+        "layerThumbnails": {
+          "title": "Aperçus des calques",
+          "description": "Met à jour les petits aperçus de la liste des calques pendant le dessin. Désactivez pour les très grands skins."
+        },
+        "webgl": {
+          "title": "Graphismes 3D",
+          "description": "Ce que l'application indique sur la prise en charge 3D de cet appareil.",
+          "unavailable": "WebGL non disponible"
+        }
       }
     },
     "skineditor": {
@@ -676,7 +779,7 @@
         "adjustments": "Réglages (skin entier)",
         "layerAdjustments": "Réglages (calque actif)",
         "colorRange": "Plage de couleurs (couleur principale)",
-        "exportLegacy": "Exporter en 64×32…",
+        "exportLegacy": "Exporter en {size}…",
         "exportModel": {
           "classic": "Exporter avec bras larges (Classic)…",
           "slim": "Exporter avec bras fins (Slim)…"
@@ -687,7 +790,8 @@
         "invertSelection": "Inverser la sélection",
         "selectAll": "Tout sélectionner",
         "selectFace": "Sélectionner une face…",
-        "selectPart": "Sélectionner une partie du corps…"
+        "selectPart": "Sélectionner une partie du corps…",
+        "settings": "Paramètres de l'éditeur…"
       },
       "view": {
         "3d": "3D",
@@ -706,7 +810,21 @@
         "noWebgl": "Vue 3D indisponible",
         "noWebglHint": "WebGL n'a pas pu démarrer dans cette webview. L'éditeur 2D fonctionne toujours.",
         "problems": "Afficher les pixels problématiques",
-        "problemsHint": "Marque les pixels de base transparents ou semi-transparents qui s’affichent en noir ou mal en jeu"
+        "problemsHint": "Marque les pixels de base transparents ou semi-transparents qui s’affichent en noir ou mal en jeu",
+        "grid3dBase": "Grille 3D : couche interne",
+        "grid3dOverlay": "Grille 3D : couche externe",
+        "use2d": "Utiliser la vue 2D",
+        "lost": {
+          "title": "Vue 3D interrompue",
+          "text": "Le pilote graphique a réinitialisé la vue 3D. Votre skin n'est pas concerné.",
+          "restart": "Redémarrer la vue 3D"
+        },
+        "probe": {
+          "title": "La vue 3D risque de mal s'afficher",
+          "text": "Un test d'affichage de la vue 3D a échoué sur cet appareil. Le modèle peut apparaître blanc ou vide. Essayez le mode de compatibilité ou utilisez la vue 2D.",
+          "compatibility": "Mode de compatibilité",
+          "ignore": "Ignorer"
+        }
       },
       "model": {
         "classic": "Classique",
@@ -905,7 +1023,7 @@
         "copyName": "{name} copie",
         "splitBase": "{name} (base)",
         "splitOverlay": "{name} (externe)",
-        "legacyOverlay": "Les skins 64×32 n'ont une couche externe que sur la tête. Convertis le skin en 64×64 pour toutes les couches externes.",
+        "legacyOverlay": "Les skins de demi-hauteur, comme 64×32, n'ont une couche externe que sur la tête. Convertis le skin à la hauteur complète pour toutes les couches externes.",
         "target": {
           "base": "Base",
           "overlay": "Externe",
@@ -936,15 +1054,22 @@
         "selectedCount": "{count} calques sélectionnés",
         "mergeSelected": "Fusionner la sélection"
       },
+      "new": {
+        "title": "Nouveau skin",
+        "create": "Créer",
+        "name": "Nom"
+      },
       "convert": {
-        "open": "Convertir le format ou le modèle",
+        "open": "Convertir…",
         "title": "Convertir le skin",
-        "description": "Recalcule les pixels de tous les calques pour un autre format ou une autre largeur de bras.",
+        "description": "Recalcule les pixels de tous les calques pour un autre format, une autre largeur de bras ou une autre résolution.",
         "current": "Actuel",
         "format": "Format",
         "legacy": "avant 1.8",
         "model": "Largeur des bras",
+        "resolution": "Résolution",
         "lossy": "Cette conversion peut supprimer des pixels (couches externes des skins 64×64 ou la colonne extérieure des bras).",
+        "lossyResolution": "Une résolution plus basse fusionne des pixels, des détails sont perdus.",
         "undoHint": "La conversion peut être annulée avec Ctrl+Z.",
         "apply": "Convertir"
       },
@@ -1069,7 +1194,7 @@
         "converted": "Skin converti.",
         "draftRestored": "Brouillon restauré.",
         "imported": "{name} ajouté comme calques.",
-        "wrongSize": "Taille d'image non prise en charge {width}×{height}, les skins doivent faire 64×64 ou 64×32.",
+        "wrongSize": "Taille d'image non prise en charge {width}×{height}, les skins doivent avoir une largeur multiple de 64 pixels (jusqu'à 1024) et une hauteur égale ou moitié de la largeur.",
         "clickRegion": "Clique sur le skin pour sélectionner la face ou la partie du corps.",
         "hoverFirst": "Place d’abord la souris sur le skin.",
         "wrongCape": "L’image n’est pas une cape valide (au moins 22×17 pixels, généralement 64×32).",
@@ -1144,6 +1269,41 @@
         "backHint": "Afficher une cape ou des élytres dans l’aperçu",
         "loadCape": "Charger une image de cape…",
         "voxel": "Afficher l’overlay en voxels 3D"
+      },
+      "storage": {
+        "nex": "Stockage de la NEX App",
+        "custom": "Emplacement personnalisé",
+        "title": "Emplacement",
+        "nexHint": "Ctrl+S enregistre directement dans le dossier de skins de la NEX App.",
+        "customHint": "Ctrl+S demande où enregistrer le fichier.",
+        "moveHint": "Le skin sera enregistré au nouvel emplacement lors de la prochaine sauvegarde."
+      },
+      "project": {
+        "title": "Paramètres du projet",
+        "apply": "Appliquer",
+        "open": "Paramètres du projet…"
+      },
+      "start": {
+        "tab": "Page d'accueil",
+        "title": "Éditeur de skins",
+        "subtitle": "Créez un nouveau skin ou continuez avec un skin existant.",
+        "new": "Nouveau skin…",
+        "open": "Ouvrir un skin…",
+        "presets": "Démarrage rapide",
+        "preset": {
+          "classic": "Classic",
+          "slim": "Slim",
+          "classicHd": "Classic HD",
+          "slimHd": "Slim HD",
+          "legacy": "Legacy 64×32",
+          "last": "Derniers paramètres"
+        },
+        "recent": "Ouverts récemment",
+        "clearRecent": "Vider la liste",
+        "noRecent": "Les skins que vous ouvrez ou enregistrez apparaissent ici.",
+        "missing": "Le fichier n'existe plus",
+        "removeRecent": "Retirer de la liste",
+        "appOnly": "Les skins ouverts récemment ne sont disponibles que dans la NEX App. Téléchargez l'application pour profiter de toutes les fonctionnalités."
       }
     }
   },
