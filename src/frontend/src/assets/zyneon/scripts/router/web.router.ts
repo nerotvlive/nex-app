@@ -6,7 +6,7 @@ import Error404 from "../../../../pages/errors/Error404.vue";
 import StartPage from "../../../../pages/StartPage.vue";
 import {ZyneonSettings} from "../settings.ts";
 import InstallSettings from "../../../../components/shared/settings/InstallSettings.vue";
-import SkinLibraryPage from "../../../../pages/SkinLibraryPage.vue";
+import SkinEditor from "../../../../components/skineditor/SkinEditor.vue";
 
 const routes: Array<RouteRecordRaw> = [
     {
@@ -32,9 +32,9 @@ const routes: Array<RouteRecordRaw> = [
     {
         path: '/skins',
         alias: '/skineditor',
-        name: 'Skin Library',
-        meta: { title: 'Skin Library' },
-        component: SkinLibraryPage
+        name: 'Skin Editor',
+        meta: { title: 'Skin Editor' },
+        component: SkinEditor
     },
     {
         path: '/settings',
