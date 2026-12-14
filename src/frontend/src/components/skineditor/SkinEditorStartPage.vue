@@ -126,7 +126,7 @@ watch(() => props.editor.home, home => {
 
     <div v-if="!isApp" class="flex flex-col gap-3">
       <span class="zyn-subtitle">{{ t('pages.skineditor.start.recent') }}</span>
-      <div class="flex flex-wrap items-center gap-3">
+      <div class="flex flex-col gap-2">
         <p class="text-sm opacity-70">{{ t('pages.skineditor.start.appOnly') }}</p>
         <router-link to="/download" class="zyn-btn compact accent">
           <i class="icon-download"></i>
