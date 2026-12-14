@@ -2,6 +2,7 @@
 import {computed} from "vue";
 import {useI18n} from "vue-i18n";
 import type {SkinEditor, ViewMode} from "../../assets/zyneon/scripts/skineditor";
+import {skinEditorSettings} from "../../assets/zyneon/scripts/skineditor";
 import SkinEditorMenuBar from "./SkinEditorMenuBar.vue";
 import {WindowControls, ZyneonSettings} from "../../assets/zyneon/scripts";
 
@@ -39,10 +40,10 @@ const model = computed(() => {
     <div class="grow"></div>
 
     <div class="zyn-segmented shrink-0" v-tooltip="t('pages.skineditor.view.modeHint')">
-      <button v-for="view in views" :key="view.id" :class="{'active': editor.viewMode === view.id}" @click="editor.viewMode = view.id"><i :class="view.icon"></i><span class="hidden xl:inline">{{ t('pages.skineditor.view.' + view.id) }}</span></button>
+      <button v-for="view in views" :key="view.id" :class="{'active': editor.viewMode === view.id}" :disabled="!skinEditorSettings.enable3d && view.id !== '2d'" @click="editor.viewMode = view.id"><i :class="view.icon"></i><span class="hidden xl:inline">{{ t('pages.skineditor.view.' + view.id) }}</span></button>
     </div>
 
-    <div class="zyn-segmented shrink-0" v-tooltip="t('pages.skineditor.model.hint')">
+    <div class="zyn-segmented shrink-0" :class="{'skin-editor-inert': editor.home}" :inert="editor.home" v-tooltip="t('pages.skineditor.model.hint')">
       <button :class="{'active': model === 'classic'}" @click="editor.setModel('classic')">{{ t('pages.skineditor.model.classic') }}</button>
       <button :class="{'active': model === 'slim'}" @click="editor.setModel('slim')">{{ t('pages.skineditor.model.slim') }}</button>
     </div>

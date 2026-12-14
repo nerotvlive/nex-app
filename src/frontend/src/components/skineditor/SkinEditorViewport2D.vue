@@ -101,7 +101,7 @@ const endPointer = (event: PointerEvent) => {
     middleStart = null;
     if (props.editor.middleClickFills && Math.hypot(event.clientX - start.x, event.clientY - start.y) < 5) {
       const hit = renderer?.screenToAtlas(start.x, start.y);
-      if (hit) props.editor.quickFill({...hit, view: '2d'});
+      if (hit) props.editor.quickFill({...hit, view: '2d'}, event.shiftKey);
     }
   }
   if (painting) {
@@ -150,6 +150,10 @@ onBeforeUnmount(() => {
 });
 
 watch(() => props.editor.version, syncDocument);
+watch(() => props.editor.liveSerial, () => {
+  const region = props.editor.liveRect;
+  if (renderer && region) renderer.setCompositeRegion(props.editor.composite, region);
+});
 watch(() => [props.editor.activeLayerId, props.editor.selectedParts], syncMask);
 watch(() => [props.editor.selection, props.editor.selectionMask], () => renderer?.setSelection(props.editor.selection, props.editor.selectionMask));
 watch(() => props.editor.lassoPoints, points => renderer?.setLasso(points));

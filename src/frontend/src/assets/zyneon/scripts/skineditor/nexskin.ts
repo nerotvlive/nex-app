@@ -3,7 +3,7 @@ import {BLEND_MODES, type BlendMode, type LayerTarget, type SkinFormat, type Ski
 import {createId, type LayerNode, SkinDocument} from "./document.ts";
 import {decodePng, encodePng} from "./png.ts";
 import {compositeDocument} from "./compositor.ts";
-import {getLayout, skinHeight} from "./layout.ts";
+import {detectSkinSize, skinHeight, skinWidth} from "./layout.ts";
 
 /** The file extension of NEX App skin files. */
 export const NEXSKIN_EXTENSION = '.nexskin';
@@ -75,7 +75,7 @@ export function writeNexSkin(doc: SkinDocument): Uint8Array {
         layers: doc.layers.map(toManifest)
     };
     files['manifest.json'] = [strToU8(JSON.stringify(manifest, null, 2)), {level: 6}];
-    const preview = compositeDocument(doc, getLayout(doc.format, doc.model));
+    const preview = compositeDocument(doc, doc.layout);
     files['preview.png'] = [encodePng(preview, doc.width, doc.height), {level: 0}];
     return zipSync(files);
 }
@@ -95,7 +95,9 @@ export function readNexSkin(bytes: Uint8Array): SkinDocument {
 
     const format: SkinFormat = manifest.skin?.format === 'legacy' ? 'legacy' : 'modern';
     const model: SkinModel = manifest.skin?.model === 'slim' ? 'slim' : 'classic';
-    const width = 64, height = skinHeight(format);
+    const size = detectSkinSize(Number(manifest.skin?.width), Number(manifest.skin?.height));
+    const scale = size && size.format === format ? size.scale : 1;
+    const width = skinWidth(scale), height = skinHeight(format, scale);
     const usedIds = new Set<string>();
 
     const fromManifest = (node: ManifestNode): LayerNode => {
@@ -132,7 +134,7 @@ export function readNexSkin(bytes: Uint8Array): SkinDocument {
         return {...base, kind: 'layer', target, blend, clip: node.clip === true, pixels};
     };
 
-    return new SkinDocument(String(manifest.name ?? 'Skin'), format, model, (manifest.layers ?? []).map(fromManifest));
+    return new SkinDocument(String(manifest.name ?? 'Skin'), format, model, (manifest.layers ?? []).map(fromManifest), scale);
 }
 
 /**

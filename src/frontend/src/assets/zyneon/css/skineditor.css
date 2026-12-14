@@ -722,3 +722,92 @@
 .skin-editor-views {
     position: relative;
 }
+
+/* Panels that stay in place but can't be used while the start page is shown, so the tab bar doesn't move */
+.skin-editor-inert {
+    opacity: 0.35;
+    pointer-events: none;
+    user-select: none;
+}
+
+/* Skin editor preference: no transparency, like the app wide setting but only inside the editor */
+.skin-editor.se-no-transparency {
+    --zyn-backdrop-blur: 0px;
+    --zyn-glass-blur: 0px;
+    --zyn-surface: var(--zyn-surface-solid);
+    --zyn-backdrop: #000000cc;
+
+    *, *::before, *::after {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+}
+
+/* Opaque views: the 3D canvas has no alpha channel and is cleared with this colour */
+.skin-editor.se-opaque {
+    --se-view: color-mix(in srgb, var(--zyn-background-color) 70%, #000000);
+}
+
+/* Skin editor preference: the glow of the theme doesn't shine through the editor */
+.skin-editor.se-no-glow {
+    background: var(--zyn-background-color);
+}
+
+.skin-editor-notice {
+    background: color-mix(in srgb, #000000 35%, transparent);
+    z-index: 5;
+}
+
+.skin-editor-notice-card {
+    max-width: 26rem;
+    background: color-mix(in srgb, var(--zyn-background-color) 96%, transparent);
+    border: 1px solid var(--se-border);
+    box-shadow: 0 0.5rem 1.5rem #00000066;
+}
+
+.skin-editor-start-recent {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    gap: 0.75rem;
+}
+
+.skin-editor-start-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.75rem;
+    border-radius: var(--zyn-br-md);
+    background: var(--zyn-ov-brighter-100);
+    cursor: pointer;
+    text-align: center;
+
+    &:hover {
+        background: var(--zyn-ov-brighter-200);
+    }
+
+    &.missing {
+        opacity: 0.45;
+        cursor: default;
+    }
+
+    img {
+        width: 3rem;
+        height: 6rem;
+        object-fit: contain;
+        image-rendering: pixelated;
+    }
+}
+
+.skin-editor-start-remove {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    opacity: 0;
+
+    .skin-editor-start-item:hover & {
+        opacity: 1;
+    }
+}
+

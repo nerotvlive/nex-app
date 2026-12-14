@@ -1,10 +1,9 @@
 import type {SkinFormat, SkinModel} from "./types.ts";
-import {getLayout, type SkinLayout} from "./layout.ts";
+import {detectSkinSize, getLayout, type SkinLayout} from "./layout.ts";
 import {compositeDocument} from "./compositor.ts";
-import {documentFromImage} from "./convert.ts";
+import {detectModel, documentFromImage} from "./convert.ts";
 import {decodeImage} from "./png.ts";
 import {isNexSkin, readNexSkin, writeNexSkin} from "./nexskin.ts";
-import {detectModel} from "./editor.ts";
 import type {TextureImage} from "./renderer3d.ts";
 
 /** Where a skin comes from: a URL or the file content. */
@@ -50,12 +49,13 @@ export async function loadSkinPreview(source: SkinSource, model?: SkinModel): Pr
         doc = readNexSkin(bytes);
     } else {
         const image = await decodeImage(bytes);
-        if (image.width !== 64 || (image.height !== 64 && image.height !== 32)) throw new Error(`Unsupported skin size ${image.width}x${image.height}`);
-        doc = documentFromImage('preview', image.data, image.height === 32 ? 'legacy' : 'modern', detectModel(image.data, image.width, image.height), 'base', 'overlay');
+        const size = detectSkinSize(image.width, image.height);
+        if (!size) throw new Error(`Unsupported skin size ${image.width}x${image.height}`);
+        doc = documentFromImage('preview', image.data, size.format, detectModel(image.data, image.width, image.height), 'base', 'overlay', size.scale);
     }
     const resolvedModel = model ?? doc.model;
-    const layout = getLayout(doc.format, resolvedModel);
-    return {format: doc.format, layout, composite: compositeDocument(doc, getLayout(doc.format, doc.model)), model: resolvedModel};
+    const layout = getLayout(doc.format, resolvedModel, doc.scale);
+    return {format: doc.format, layout, composite: compositeDocument(doc, doc.layout), model: resolvedModel};
 }
 
 /**
@@ -66,7 +66,8 @@ export async function loadSkinPreview(source: SkinSource, model?: SkinModel): Pr
 export async function toNexSkin(bytes: Uint8Array, title: string, model?: SkinModel): Promise<Uint8Array> {
     if (isNexSkin(bytes)) return bytes;
     const image = await decodeImage(bytes);
-    if (image.width !== 64 || (image.height !== 64 && image.height !== 32)) throw new Error(`Unsupported skin size ${image.width}x${image.height}`);
-    const doc = documentFromImage(title, image.data, image.height === 32 ? 'legacy' : 'modern', model ?? detectModel(image.data, image.width, image.height), title + '-body', title + '-outer');
+    const size = detectSkinSize(image.width, image.height);
+    if (!size) throw new Error(`Unsupported skin size ${image.width}x${image.height}`);
+    const doc = documentFromImage(title, image.data, size.format, model ?? detectModel(image.data, image.width, image.height), title + '-body', title + '-outer', size.scale);
     return writeNexSkin(doc);
 }

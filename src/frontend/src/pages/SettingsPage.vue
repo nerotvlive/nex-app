@@ -12,6 +12,7 @@ import JavaSettings from "../components/shared/settings/JavaSettings.vue";
 import AccountSettings from "../components/shared/settings/AccountSettings.vue";
 import InstanceSettings from "../components/shared/settings/InstanceSettings.vue";
 import AboutSettings from "../components/shared/settings/AboutSettings.vue";
+import SkinEditorSettings from "../components/shared/settings/SkinEditorSettings.vue";
 import SearchSettings from "../components/shared/settings/SearchSettings.vue";
 import InstallSettings from "../components/shared/settings/InstallSettings.vue";
 import SkinFace from "../components/shared/desktopelements/SkinFace.vue";
@@ -78,6 +79,10 @@ onMounted(()=>{
             <i class="bi bi-search"></i>
             <span class="grow">{{ t("pages.settings.menu.search") }}</span>
           </button>
+          <button class="zyn-btn darker compact" :class="view === 'skineditor' ? 'active-darker' : ' '" @click="setView('skineditor')">
+            <i class="bi bi-brush"></i>
+            <span class="grow">{{ t("pages.settings.menu.skineditor") }}</span>
+          </button>
           <p>{{ t("pages.settings.menu.game") }}</p>
           <button :disabled="!isApp" class="zyn-btn darker compact" :class="view === 'account' ? 'active-darker' : ' '" @click="setView('account')">
             <i class="bi bi-person-circle"></i>
@@ -137,6 +142,9 @@ onMounted(()=>{
       </div>
       <div class="search-settings grow" :class="view === 'search' ? 'active' : 'hidden'">
         <SearchSettings v-if="isApp"/>
+      </div>
+      <div class="skineditor-settings grow" :class="view === 'skineditor' ? 'active' : 'hidden'">
+        <SkinEditorSettings v-if="view === 'skineditor'"/>
       </div>
       <div class="java-settings grow" :class="view === 'java' ? 'active' : 'hidden'">
         <JavaSettings v-if="isApp && view === 'java'"/>

@@ -5,7 +5,7 @@ import SkinViewer3D from "../components/skineditor/SkinViewer3D.vue";
 import SkinThumbnail from "../components/skineditor/SkinThumbnail.vue";
 import type {SkinCharacter, SkinOutfit, SkinSource} from "../assets/zyneon/scripts/skineditor";
 import {setWebSkinEditorOpener} from "../assets/zyneon/scripts/skineditor/bridge.ts";
-import {applyPlayerSkin, canOpenLibraryFolders, canUploadSkin, capeThumbnail, canUseLibraryFiles, fetchPlayerCapes, type PlayerCape, type PlayerSkinState, createCharacter, createOutfitFrom, deleteEntry, editOutfits, importOutfit, isLinkedOutfit, loadLibrary, loadPlayerSkin, openLibraryFolder, openSkinFile, openSkinFolder, outfitNameOf, outfitSource, outfitTarget, rememberCharacterNames, renameEntry, renameOutfit, savePlayerSkin, uuidKey, wearOutfit} from "../assets/zyneon/scripts/skineditor";
+import {applyPlayerSkin, hdOutfitSize, canOpenLibraryFolders, canUploadSkin, capeThumbnail, canUseLibraryFiles, fetchPlayerCapes, type PlayerCape, type PlayerSkinState, createCharacter, createOutfitFrom, deleteEntry, editOutfits, importOutfit, isLinkedOutfit, loadLibrary, loadPlayerSkin, openLibraryFolder, openSkinFile, openSkinFolder, outfitNameOf, outfitSource, outfitTarget, rememberCharacterNames, renameEntry, renameOutfit, savePlayerSkin, uuidKey, wearOutfit} from "../assets/zyneon/scripts/skineditor";
 import {computed, nextTick, onBeforeUnmount, onMounted, ref, watch} from "vue";
 import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
 import ModalDialog from "../components/shared/desktopelements/ModalDialog.vue";
@@ -242,14 +242,32 @@ const loadAccountSkins = (select: boolean) => run(async () => {
   if (select) selectCurrent();
 });
 
+const confirmHd = ref<{ size: string } | null>(null);
+
 const applySelected = () => run(async () => {
+  const outfit = selectedOutfit.value;
+  if (!outfit || !account.value || !canApply.value) return;
+  const size = await hdOutfitSize(outfit);
+  if (size) {
+    confirmHd.value = {size: size.width + '×' + size.height};
+    return;
+  }
+  await applyOutfit(false);
+});
+
+const applyHd = () => run(async () => {
+  confirmHd.value = null;
+  await applyOutfit(true);
+});
+
+const applyOutfit = async (shrink: boolean) => {
   const player = account.value;
   const outfit = selectedOutfit.value;
-  if (!player || !outfit || !canApply.value) return;
+  if (!player || !outfit) return;
   applying.value = true;
   try {
     const cape = !capes.value.length ? {mode: 'keep' as const} : selectedCapeId.value ? {mode: 'set' as const, id: selectedCapeId.value} : {mode: 'hide' as const};
-    const result = await wearOutfit(outfit, player, cape);
+    const result = await wearOutfit(outfit, player, cape, shrink);
     if (account.value !== player) return;
     accountSkins.value = {...accountSkins.value, [result.skin.uuid]: result.skin};
     if (capes.value.length) {
@@ -260,7 +278,7 @@ const applySelected = () => run(async () => {
   } finally {
     applying.value = false;
   }
-});
+};
 
 const savePlayer = (outfit: SkinOutfit) => run(async () => {
   const skin = Object.values(accountSkins.value).find(entry => outfit.id.startsWith('live:' + entry.uuid + ':'));
@@ -514,6 +532,13 @@ if(paramsView) {
     <template #footer>
       <button class="zyn-btn compact darker" @click="confirmDelete = null">{{ t("pages.skins.library.cancel") }}</button>
       <button class="zyn-btn compact danger" @click="remove"><i class="bi bi-trash"></i><span>{{ t("pages.skins.library.delete") }}</span></button>
+    </template>
+  </ModalDialog>
+  <ModalDialog v-if="confirmHd" fixed :draggable="false" :closable="false" icon="bi bi-aspect-ratio" :title="t('pages.skins.library.hdTitle')" @close="confirmHd = null">
+    <p class="text-sm opacity-85">{{ t("pages.skins.library.hdText", {size: confirmHd.size}) }}</p>
+    <template #footer>
+      <button class="zyn-btn compact darker" @click="confirmHd = null">{{ t("pages.skins.library.cancel") }}</button>
+      <button class="zyn-btn compact accent" @click="applyHd"><span>{{ t("pages.skins.library.hdApply") }}</span></button>
     </template>
   </ModalDialog>
   <SkinEditor v-if="view === 'editor'" back @back="closeEditor"/>

@@ -15,6 +15,8 @@ import {
  * its texels in model space.
  */
 export interface FaceDef {
+    /** Texels per model pixel: 1 for a 64 pixel wide texture, 2 for 128 and so on. `rect` is in texels. */
+    scale: number;
     dir: FaceDir;
     normal: Vec3;
     rect: Rect;
@@ -42,6 +44,8 @@ export interface BoxDef {
 export interface SkinLayout {
     format: SkinFormat;
     model: SkinModel;
+    /** Texels per model pixel: 1 for a 64 pixel wide texture, 2 for 128 and so on. */
+    scale: number;
     width: number;
     height: number;
     boxes: BoxDef[];
@@ -129,29 +133,58 @@ export function partBox(part: PartId, model: SkinModel): { size: Vec3, min: Vec3
     }
 }
 
+/** The largest scale of a texture: 16 gives 1024 pixels, the limit of the editor. */
+export const MAX_SKIN_SCALE = 16;
+
 /**
- * @returns the texture height of a format: 64 or 32 pixels
+ * @param scale texels per model pixel, 1 for the standard size
+ * @returns the texture width: 64 pixels times the scale
  */
-export function skinHeight(format: SkinFormat): number {
-    return format === 'legacy' ? 32 : 64;
+export function skinWidth(scale: number = 1): number {
+    return 64 * scale;
+}
+
+/**
+ * @param scale texels per model pixel, 1 for the standard size
+ * @returns the texture height of a format: 64 or 32 pixels times the scale
+ */
+export function skinHeight(format: SkinFormat, scale: number = 1): number {
+    return (format === 'legacy' ? 32 : 64) * scale;
+}
+
+/**
+ * Finds the format and scale of a skin texture from its size: a multiple of 64 pixels wide and either as high (modern)
+ * or half as high (legacy).
+ *
+ * @returns the format and scale, `null` if the size is not a skin size
+ */
+export function detectSkinSize(width: number, height: number): { format: SkinFormat, scale: number } | null {
+    if (!Number.isInteger(width) || !Number.isInteger(height) || width < 64 || width % 64 !== 0) return null;
+    const scale = width / 64;
+    if (scale > MAX_SKIN_SCALE) return null;
+    if (height === width) return {format: 'modern', scale};
+    if (height * 2 === width) return {format: 'legacy', scale};
+    return null;
 }
 
 /**
  * Creates the six faces of a box whose texture net starts at `u`, `v`.
  *
  * @param mirrored `true` for the left arm and leg of legacy skins, which reuse the right ones mirrored
+ * @param scale texels per model pixel, `u` and `v` are in model pixels and the rectangles of the faces in texels
  */
-export function buildFaces(u: number, v: number, size: Vec3, min: Vec3, mirrored: boolean): FaceDef[] {
+export function buildFaces(u: number, v: number, size: Vec3, min: Vec3, mirrored: boolean, scale: number = 1): FaceDef[] {
     const [w, h, d] = size;
     const [x0, y0, z0] = min;
     const x1 = x0 + w, y1 = y0 + h, z1 = z0 + d;
+    const k = scale;
     const faces: FaceDef[] = [
-        {dir: 'top', normal: [0, 1, 0], rect: {x: u + d, y: v, w: w, h: d}, origin: [x0, y1, z0], uAxis: [1, 0, 0], vAxis: [0, 0, 1]},
-        {dir: 'bottom', normal: [0, -1, 0], rect: {x: u + d + w, y: v, w: w, h: d}, origin: [x0, y0, z0], uAxis: [1, 0, 0], vAxis: [0, 0, 1]},
-        {dir: 'right', normal: [-1, 0, 0], rect: {x: u, y: v + d, w: d, h: h}, origin: [x0, y1, z0], uAxis: [0, 0, 1], vAxis: [0, -1, 0]},
-        {dir: 'front', normal: [0, 0, 1], rect: {x: u + d, y: v + d, w: w, h: h}, origin: [x0, y1, z1], uAxis: [1, 0, 0], vAxis: [0, -1, 0]},
-        {dir: 'left', normal: [1, 0, 0], rect: {x: u + d + w, y: v + d, w: d, h: h}, origin: [x1, y1, z1], uAxis: [0, 0, -1], vAxis: [0, -1, 0]},
-        {dir: 'back', normal: [0, 0, -1], rect: {x: u + 2 * d + w, y: v + d, w: w, h: h}, origin: [x1, y1, z0], uAxis: [-1, 0, 0], vAxis: [0, -1, 0]}
+        {scale, dir: 'top', normal: [0, 1, 0], rect: {x: (u + d) * k, y: v * k, w: w * k, h: d * k}, origin: [x0, y1, z0], uAxis: [1, 0, 0], vAxis: [0, 0, 1]},
+        {scale, dir: 'bottom', normal: [0, -1, 0], rect: {x: (u + d + w) * k, y: v * k, w: w * k, h: d * k}, origin: [x0, y0, z0], uAxis: [1, 0, 0], vAxis: [0, 0, 1]},
+        {scale, dir: 'right', normal: [-1, 0, 0], rect: {x: u * k, y: (v + d) * k, w: d * k, h: h * k}, origin: [x0, y1, z0], uAxis: [0, 0, 1], vAxis: [0, -1, 0]},
+        {scale, dir: 'front', normal: [0, 0, 1], rect: {x: (u + d) * k, y: (v + d) * k, w: w * k, h: h * k}, origin: [x0, y1, z1], uAxis: [1, 0, 0], vAxis: [0, -1, 0]},
+        {scale, dir: 'left', normal: [1, 0, 0], rect: {x: (u + d + w) * k, y: (v + d) * k, w: d * k, h: h * k}, origin: [x1, y1, z1], uAxis: [0, 0, -1], vAxis: [0, -1, 0]},
+        {scale, dir: 'back', normal: [0, 0, -1], rect: {x: (u + 2 * d + w) * k, y: (v + d) * k, w: w * k, h: h * k}, origin: [x1, y1, z0], uAxis: [-1, 0, 0], vAxis: [0, -1, 0]}
     ];
     if (mirrored) {
         for (const face of faces) {
@@ -169,9 +202,10 @@ export function buildFaces(u: number, v: number, size: Vec3, min: Vec3, mirrored
 }
 
 /**
+ * @param scale texels per model pixel
  * @returns the base and overlay boxes of all parts that exist in the format
  */
-export function buildBoxes(format: SkinFormat, model: SkinModel): BoxDef[] {
+export function buildBoxes(format: SkinFormat, model: SkinModel, scale: number = 1): BoxDef[] {
     const uvs = format === 'legacy' ? LEGACY_UV : MODERN_UV;
     const boxes: BoxDef[] = [];
     for (const kind of ['base', 'overlay'] as SkinLayerKind[]) {
@@ -187,7 +221,7 @@ export function buildBoxes(format: SkinFormat, model: SkinModel): BoxDef[] {
                 min,
                 size,
                 inflate: kind === 'overlay' ? OVERLAY_INFLATE[part] : 0,
-                faces: buildFaces(origin[0], origin[1], size, min, uv.mirrored === true)
+                faces: buildFaces(origin[0], origin[1], size, min, uv.mirrored === true, scale)
             });
         }
     }
@@ -198,6 +232,8 @@ export function buildBoxes(format: SkinFormat, model: SkinModel): BoxDef[] {
  * @returns the point in model space at texel position `s`, `t` of a face
  */
 export function facePoint(face: FaceDef, s: number, t: number): Vec3 {
+    s /= face.scale;
+    t /= face.scale;
     return [
         face.origin[0] + s * face.uAxis[0] + t * face.vAxis[0],
         face.origin[1] + s * face.uAxis[1] + t * face.vAxis[1],
@@ -227,8 +263,8 @@ export function inflatedFacePoint(box: BoxDef, face: FaceDef, s: number, t: numb
 export function faceTexel(face: FaceDef, p: Vec3): [number, number] {
     const dx = p[0] - face.origin[0], dy = p[1] - face.origin[1], dz = p[2] - face.origin[2];
     return [
-        dx * face.uAxis[0] + dy * face.uAxis[1] + dz * face.uAxis[2],
-        dx * face.vAxis[0] + dy * face.vAxis[1] + dz * face.vAxis[2]
+        (dx * face.uAxis[0] + dy * face.uAxis[1] + dz * face.uAxis[2]) * face.scale,
+        (dx * face.vAxis[0] + dy * face.vAxis[1] + dz * face.vAxis[2]) * face.scale
     ];
 }
 
@@ -252,24 +288,36 @@ export function findBox(boxes: BoxDef[], part: PartId, kind: SkinLayerKind): Box
 
 const layoutCache = new Map<string, SkinLayout>();
 
+/** How many layouts stay cached, the larger ones are big. */
+const LAYOUT_CACHE_SIZE = 8;
+
 /**
- * @returns the layout of a format and model, created once and cached
+ * @param scale texels per model pixel, 1 for the standard 64 pixel wide texture
+ * @returns the layout of a format, model and scale, created once and cached
  */
-export function getLayout(format: SkinFormat, model: SkinModel): SkinLayout {
-    const key = format + ':' + model;
+export function getLayout(format: SkinFormat, model: SkinModel, scale: number = 1): SkinLayout {
+    const key = format + ':' + model + ':' + scale;
     let layout = layoutCache.get(key);
-    if (!layout) {
-        layout = createLayout(format, model);
+    if (layout) {
+        layoutCache.delete(key);
         layoutCache.set(key, layout);
+        return layout;
+    }
+    layout = createLayout(format, model, scale);
+    layoutCache.set(key, layout);
+    while (layoutCache.size > LAYOUT_CACHE_SIZE) {
+        const oldest = layoutCache.keys().next().value;
+        if (oldest === undefined) break;
+        layoutCache.delete(oldest);
     }
     return layout;
 }
 
-function createLayout(format: SkinFormat, model: SkinModel): SkinLayout {
-    const width = 64;
-    const height = skinHeight(format);
+function createLayout(format: SkinFormat, model: SkinModel, scale: number): SkinLayout {
+    const width = skinWidth(scale);
+    const height = skinHeight(format, scale);
     const size = width * height;
-    const boxes = buildBoxes(format, model);
+    const boxes = buildBoxes(format, model, scale);
 
     const pixelParts = new Uint8Array(size);
     const pixelPart = new Int8Array(size).fill(-1);
@@ -279,7 +327,7 @@ function createLayout(format: SkinFormat, model: SkinModel): SkinLayout {
     const mirror = new Int32Array(size).fill(-1);
 
     for (const unionModel of ['classic', 'slim'] as SkinModel[]) {
-        for (const box of buildBoxes(format, unionModel)) {
+        for (const box of buildBoxes(format, unionModel, scale)) {
             const partIndex = PART_IDS.indexOf(box.part);
             for (const face of box.faces) {
                 forEachTexel(face.rect, width, height, (index) => {
@@ -324,7 +372,7 @@ function createLayout(format: SkinFormat, model: SkinModel): SkinLayout {
     for (const part of PART_IDS) {
         const uv = uvs[part];
         overlayOffset[part] = uv.overlay && !uv.mirrored
-            ? (uv.overlay[1] - uv.base[1]) * width + (uv.overlay[0] - uv.base[0])
+            ? ((uv.overlay[1] - uv.base[1]) * width + (uv.overlay[0] - uv.base[0])) * scale
             : null;
     }
 
@@ -359,7 +407,7 @@ function createLayout(format: SkinFormat, model: SkinModel): SkinLayout {
     }
 
     return {
-        format, model, width, height, boxes,
+        format, model, scale, width, height, boxes,
         pixelParts, pixelPart, pixelKind, pixelActive, pixelFace, mirror,
         overlayOffset, destBase, destOverlay, pixelBox, texelCenter, boxPixels
     };
@@ -375,39 +423,117 @@ function forEachTexel(rect: Rect, width: number, height: number, callback: (inde
     }
 }
 
-const neighbourCache = new WeakMap<SkinLayout, number[][]>();
+/**
+ * The pixels next to every texture pixel on the surface, stored compactly: the neighbours of pixel `i` are
+ * `data[offsets[i]]` up to, not including, `data[offsets[i + 1]]`.
+ */
+export interface SurfaceNeighbours {
+    offsets: Int32Array;
+    data: Int32Array;
+}
+
+class IntList {
+
+    private items = new Int32Array(1024);
+    private used = 0;
+
+    get length(): number {
+        return this.used;
+    }
+
+    push(value: number) {
+        if (this.used === this.items.length) {
+            const bigger = new Int32Array(this.items.length * 2);
+            bigger.set(this.items);
+            this.items = bigger;
+        }
+        this.items[this.used++] = value;
+    }
+
+    at(index: number): number {
+        return this.items[index]!;
+    }
+}
+
+const neighbourCache = new WeakMap<SkinLayout, SurfaceNeighbours>();
 
 /**
  * Lists for every texture pixel the pixels next to it on the 3D surface, also across the edges of faces. Pixels
  * outside the model get their neighbours on the texture. Used by the fill tool and the magic wand, cached per layout.
  */
-export function surfaceNeighbours(layout: SkinLayout): number[][] {
+export function surfaceNeighbours(layout: SkinLayout): SurfaceNeighbours {
     const cached = neighbourCache.get(layout);
     if (cached) return cached;
     const width = layout.width;
-    const out: number[][] = Array.from({length: width * layout.height}, () => []);
+    const count = width * layout.height;
     const centers = layout.texelCenter;
-    for (const pixels of layout.boxPixels) {
-        for (let a = 0; a < pixels.length; a++) {
-            const i = pixels[a]!;
-            for (let b = a + 1; b < pixels.length; b++) {
-                const j = pixels[b]!;
+    const limit = 1.02 / (layout.scale * layout.scale);
+    const from = new IntList();
+    const to = new IntList();
+    const link = (a: number, b: number) => {
+        from.push(a);
+        to.push(b);
+        from.push(b);
+        to.push(a);
+    };
+    for (const box of layout.boxes) {
+        const ring: number[] = [];
+        const ringFace: number[] = [];
+        box.faces.forEach((face, faceIndex) => {
+            const owner = box.id * 6 + faceIndex;
+            const rect = face.rect;
+            for (let t = 0; t < rect.h; t++) {
+                for (let s = 0; s < rect.w; s++) {
+                    const index = (rect.y + t) * width + rect.x + s;
+                    if (layout.pixelFace[index] !== owner) continue;
+                    if (s + 1 < rect.w && layout.pixelFace[index + 1] === owner) link(index, index + 1);
+                    if (t + 1 < rect.h && layout.pixelFace[index + width] === owner) link(index, index + width);
+                    if (s === 0 || t === 0 || s === rect.w - 1 || t === rect.h - 1) {
+                        ring.push(index);
+                        ringFace.push(faceIndex);
+                    }
+                }
+            }
+        });
+        for (let a = 0; a < ring.length; a++) {
+            const i = ring[a]!;
+            for (let b = a + 1; b < ring.length; b++) {
+                if (ringFace[a] === ringFace[b]) continue;
+                const j = ring[b]!;
                 const dx = centers[i * 3]! - centers[j * 3]!, dy = centers[i * 3 + 1]! - centers[j * 3 + 1]!, dz = centers[i * 3 + 2]! - centers[j * 3 + 2]!;
-                if (dx * dx + dy * dy + dz * dz > 1.02) continue;
-                out[i]!.push(j);
-                out[j]!.push(i);
+                if (dx * dx + dy * dy + dz * dz <= limit) link(i, j);
             }
         }
     }
-    for (let i = 0; i < out.length; i++) {
+    for (let i = 0; i < count; i++) {
         if (layout.pixelBox[i] !== -1) continue;
         const x = i % width, y = Math.floor(i / width);
-        for (const next of [x > 0 ? i - 1 : -1, x < width - 1 ? i + 1 : -1, y > 0 ? i - width : -1, y < layout.height - 1 ? i + width : -1]) {
-            if (next >= 0) out[i]!.push(next);
+        if (x > 0) {
+            from.push(i);
+            to.push(i - 1);
+        }
+        if (x < width - 1) {
+            from.push(i);
+            to.push(i + 1);
+        }
+        if (y > 0) {
+            from.push(i);
+            to.push(i - width);
+        }
+        if (y < layout.height - 1) {
+            from.push(i);
+            to.push(i + width);
         }
     }
-    neighbourCache.set(layout, out);
-    return out;
+    const offsets = new Int32Array(count + 1);
+    for (let e = 0; e < from.length; e++) offsets[from.at(e) + 1]!++;
+    for (let i = 0; i < count; i++) offsets[i + 1] = offsets[i + 1]! + offsets[i]!;
+    const data = new Int32Array(from.length);
+    const fill = offsets.slice(0, count);
+    for (let e = 0; e < from.length; e++) data[fill[from.at(e)]!++] = to.at(e);
+    const result: SurfaceNeighbours = {offsets, data};
+    neighbourCache.set(layout, result);
+    return result;
 }
 
 /**

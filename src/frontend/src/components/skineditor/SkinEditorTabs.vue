@@ -41,6 +41,9 @@ const onAuxClick = (event: MouseEvent, id: string) => {
 
 <template>
   <div class="skin-editor-tabs flex items-end gap-1 p-1 overflow-x-auto" :class="{'drop-target': dropActive}">
+    <button class="zyn-btn darker-alt compact" :class="{'active-darker': editor.home}" v-tooltip="t('pages.skineditor.start.tab')" :aria-label="t('pages.skineditor.start.tab')" @click="editor.showHome()">
+      <i class="icon-house"></i>
+    </button>
     <div v-for="tab in editor.tabList" :key="tab.id" class="zyn-btn darker-alt compact" :class="{'active-darker': tab.active}" v-tooltip="tab.name + (tab.dirty ? ' · ' + t('pages.skineditor.document.unsaved') : '')" @click="editor.switchTab(tab.id)" @auxclick="onAuxClick($event, tab.id)" @mousedown.middle.prevent>
       <i class="icon-shirt hidden text-xs opacity-60"></i>
       <input v-if="renamingId === tab.id" ref="renameInput" v-model="renameValue" class="zyn-input skin-editor-tab-rename" spellcheck="false" @click.stop @dblclick.stop @keydown.enter="commitRename" @keydown.escape="renamingId = null" @blur="commitRename">

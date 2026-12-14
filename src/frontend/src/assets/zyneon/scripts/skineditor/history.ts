@@ -82,6 +82,9 @@ export class PixelStroke {
     private readonly view: Uint32Array;
     private readonly before = new Map<number, number>();
 
+    /** Called with the storage index of every pixel this stroke changes or restores, used to find what has to be redrawn. */
+    onWrite: ((index: number) => void) | null = null;
+
     constructor(layer: PixelLayer) {
         this.layer = layer;
         this.view = new Uint32Array(layer.pixels.buffer, layer.pixels.byteOffset, layer.pixels.length / 4);
@@ -109,11 +112,15 @@ export class PixelStroke {
         }
         if (!this.before.has(index)) this.before.set(index, current);
         this.view[index] = color;
+        this.onWrite?.(index);
         return true;
     }
 
     revert() {
-        for (const [index, value] of this.before) this.view[index] = value;
+        for (const [index, value] of this.before) {
+            this.view[index] = value;
+            this.onWrite?.(index);
+        }
         this.before.clear();
     }
 

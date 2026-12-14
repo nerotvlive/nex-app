@@ -40,8 +40,12 @@ public class SkinEditorBridge {
 
     private static final Queue<Path> pendingFiles = new ConcurrentLinkedQueue<>();
     private static final Set<Path> knownFiles = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    /** How many recently used skin files are remembered. */
+    private static final int MAX_RECENT = 20;
+    /** The recently used skin files, newest first, {@code null} until {@link #recent()} read them. */
+    private static List<Path> recentFiles = null;
     private static final Set<String> EXTENSIONS = Set.of("png", "nexskin");
-    private static final long MAX_FILE_SIZE = 16L * 1024 * 1024;
+    private static final long MAX_FILE_SIZE = 64L * 1024 * 1024;
     private static final String SESSION_SERVER = "https://sessionserver.mojang.com/session/minecraft/profile/";
     private static final String PROFILE_LOOKUP = "https://api.mojang.com/users/profiles/minecraft/";
     private static final Duration TEXTURE_CACHE = Duration.ofMinutes(10);
@@ -90,6 +94,38 @@ public class SkinEditorBridge {
             String requestId = string(params, 0);
             if (requestId == null) return null;
             Thread.ofPlatform().name("nex-skin-pending").start(() -> bridge.resolve(requestId, takePendingFiles()));
+            return null;
+        });
+
+        window.bind("skinEditorRecentFiles", (args) -> {
+            List<?> params = parse(args);
+            String requestId = string(params, 0);
+            if (requestId == null) return null;
+            Thread.ofPlatform().name("nex-skin-recent").start(() -> bridge.resolve(requestId, listRecent()));
+            return null;
+        });
+
+        window.bind("skinEditorTouchRecent", (args) -> {
+            List<?> params = parse(args);
+            String requestId = string(params, 0);
+            if (requestId == null) return null;
+            Thread.ofPlatform().name("nex-skin-recent").start(() -> bridge.resolve(requestId, touchRecent(string(params, 1))));
+            return null;
+        });
+
+        window.bind("skinEditorForgetRecent", (args) -> {
+            List<?> params = parse(args);
+            String requestId = string(params, 0);
+            if (requestId == null) return null;
+            Thread.ofPlatform().name("nex-skin-recent").start(() -> bridge.resolve(requestId, forgetRecent(string(params, 1))));
+            return null;
+        });
+
+        window.bind("skinEditorReadFile", (args) -> {
+            List<?> params = parse(args);
+            String requestId = string(params, 0);
+            if (requestId == null) return null;
+            Thread.ofPlatform().name("nex-skin-open").start(() -> bridge.resolve(requestId, readKnownFile(string(params, 1))));
             return null;
         });
 
@@ -560,13 +596,149 @@ public class SkinEditorBridge {
         }
     }
 
-    private static void remember(Path file) {
+/**
+     * @return the file in the app directory that stores the recently used skin files
+     */
+    private static Path recentStore() {
+        return Main.getAppDirectory().resolve("skin-editor-recent.json");
+    }
+
+    /**
+     * @return the recently used skin files, newest first, read from {@link #recentStore()} on first use
+     */
+    private static synchronized List<Path> recent() {
+        if (recentFiles != null) return recentFiles;
+        recentFiles = new ArrayList<>();
+        Path store = recentStore();
+        if (!Files.isRegularFile(store)) return recentFiles;
+        try {
+            List<?> entries = Json.mapper().readValue(Files.readString(store, StandardCharsets.UTF_8), List.class);
+            for (Object entry : entries) {
+                if (!(entry instanceof String path) || path.isBlank()) continue;
+                Path file = Path.of(path).toAbsolutePath().normalize();
+                if (hasValidExtension(file.getFileName().toString()) && !recentFiles.contains(file)) recentFiles.add(file);
+                if (recentFiles.size() >= MAX_RECENT) break;
+            }
+        } catch (Exception e) {
+            LOGGER.warn("Failed to read " + store + ": " + e.getMessage());
+        }
+        return recentFiles;
+    }
+
+    /**
+     * Writes the recently used skin files to {@link #recentStore()}.
+     */
+    private static synchronized void storeRecent() {
+        try {
+            List<String> paths = recent().stream().map(Path::toString).toList();
+            Path store = recentStore();
+            Files.createDirectories(store.getParent());
+            Files.writeString(store, Json.mapper().writeValueAsString(paths), StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            LOGGER.warn("Failed to write the recent skin files: " + e.getMessage());
+        }
+    }
+
+    /**
+     * @return the recently used skin files with name, path, whether they still exist and when they were changed
+     */
+    private static synchronized Map<String, Object> listRecent() {
+        List<Map<String, Object>> files = new ArrayList<>();
+        for (Path file : recent()) {
+            Map<String, Object> entry = new LinkedHashMap<>();
+            entry.put("name", file.getFileName().toString());
+            entry.put("path", file.toString());
+            boolean exists = Files.isRegularFile(file);
+            entry.put("exists", exists);
+            try {
+                entry.put("modified", exists ? Files.getLastModifiedTime(file).toMillis() : 0L);
+            } catch (IOException e) {
+                entry.put("modified", 0L);
+            }
+            files.add(entry);
+        }
+        Map<String, Object> result = result("ok");
+        result.put("files", files);
+        return result;
+    }
+
+    /**
+     * Moves a skin file to the top of the recently used files. Only files the editor opened or saved, files of the
+     * skin library and files already in the list are accepted.
+     *
+     * @param path the absolute path of the file
+     * @return the status of the request
+     */
+    private static synchronized Map<String, Object> touchRecent(String path) {
+        try {
+            if (path == null || path.isBlank()) return error("No path");
+            Path file = Path.of(path).toAbsolutePath().normalize();
+            if (!hasValidExtension(file.getFileName().toString())) return error("Only .png and .nexskin files are supported");
+            if (!isKnownFile(file)) return error("Unknown file");
+            List<Path> list = recent();
+            list.remove(file);
+            list.addFirst(file);
+            while (list.size() > MAX_RECENT) list.removeLast();
+            storeRecent();
+            return result("ok");
+        } catch (Exception e) {
+            return error(e.getMessage());
+        }
+    }
+
+    /**
+     * Removes a file from the recently used files.
+     *
+     * @param path the absolute path of the file, {@code null} to clear the whole list
+     * @return the status of the request
+     */
+    private static synchronized Map<String, Object> forgetRecent(String path) {
+        try {
+            if (path == null || path.isBlank()) {
+                recent().clear();
+            } else {
+                recent().remove(Path.of(path).toAbsolutePath().normalize());
+            }
+            storeRecent();
+            return result("ok");
+        } catch (Exception e) {
+            return error(e.getMessage());
+        }
+    }
+
+    /**
+     * Reads a skin file the user used before, for the list of recently used files on the start page of the editor.
+     *
+     * @param path the absolute path of the file, it has to be known (see {@link #isKnownFile(Path)})
+     * @return the status with name, path and the bytes as Base64
+     */
+    private static Map<String, Object> readKnownFile(String path) {
+        try {
+            if (path == null || path.isBlank()) return error("No path");
+            Path file = Path.of(path).toAbsolutePath().normalize();
+            if (!hasValidExtension(file.getFileName().toString())) return error("Only .png and .nexskin files are supported");
+            if (!isKnownFile(file)) return error("Unknown file");
+            if (!Files.isRegularFile(file)) return error("The file no longer exists");
+            if (Files.size(file) > MAX_FILE_SIZE) return error("The file is too large");
+            Map<String, Object> result = result("ok");
+            result.put("name", file.getFileName().toString());
+            result.put("path", file.toString());
+            result.put("data", Base64.getEncoder().encodeToString(Files.readAllBytes(file)));
+            remember(file);
+            return result;
+        } catch (Exception e) {
+            LOGGER.error("Failed to read file: " + e.getMessage());
+            return error(e.getMessage());
+        }
+    }
+
+        private static void remember(Path file) {
         knownFiles.add(file.toAbsolutePath().normalize());
     }
 
     private static boolean isKnownFile(Path file) {
         Path normalized = file.toAbsolutePath().normalize();
-        return knownFiles.contains(normalized) || libraryPath(normalized.toString()) != null;
+        return knownFiles.contains(normalized) || recent().contains(normalized) || libraryPath(normalized.toString()) != null;
     }
 
     private static Path libraryPath(String path) {

@@ -2,6 +2,12 @@ import type {Rect} from "./types.ts";
 import type {SkinLayout} from "./layout.ts";
 import {maskOutline} from "./selection.ts";
 
+/** The smallest zoom: a 1024 pixel wide texture still fits in a small window. */
+const MIN_ZOOM = 0.1;
+
+/** The largest zoom in screen pixels per texel. */
+const MAX_ZOOM = 64;
+
 /**
  * Draws the texture of the skin editor as flat image on a canvas: zoom, pan, grid, guides, selection, hover and
  * problem pixels.
@@ -67,7 +73,8 @@ export class SkinRenderer2D {
 
     fit() {
         const width = this.layout?.width ?? 64, height = this.layout?.height ?? 64;
-        const zoom = Math.max(1, Math.floor(Math.min((this.viewWidth - 32) / width, (this.viewHeight - 32) / height)));
+        const fitted = Math.min((this.viewWidth - 32) / width, (this.viewHeight - 32) / height);
+        const zoom = fitted >= 1 ? Math.floor(fitted) : Math.max(MIN_ZOOM, fitted);
         this.zoom = zoom;
         this.panX = Math.round((this.viewWidth - width * zoom) / 2);
         this.panY = Math.round((this.viewHeight - height * zoom) / 2);
@@ -78,9 +85,17 @@ export class SkinRenderer2D {
     zoomAt(clientX: number, clientY: number, factor: number) {
         const rect = this.canvas.getBoundingClientRect();
         const px = clientX - rect.left, py = clientY - rect.top;
-        const scaled = Math.round(this.zoom * factor);
-        const stepped = factor > 1 ? Math.max(this.zoom + 1, scaled) : Math.min(this.zoom - 1, scaled);
-        const next = Math.max(1, Math.min(64, stepped));
+        const target = this.zoom * factor;
+        let stepped: number;
+        if (target >= 1 && this.zoom >= 1) {
+            const scaled = Math.round(target);
+            stepped = factor > 1 ? Math.max(this.zoom + 1, scaled) : Math.min(this.zoom - 1, scaled);
+        } else if (factor > 1 && target >= 0.9) {
+            stepped = 1;
+        } else {
+            stepped = target;
+        }
+        const next = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, stepped));
         if (next === this.zoom) return;
         // keep the atlas point under the cursor in place
         const ax = (px - this.panX) / this.zoom, ay = (py - this.panY) / this.zoom;
@@ -108,7 +123,7 @@ export class SkinRenderer2D {
     }
 
     setLayout(layout: SkinLayout) {
-        const sizeChanged = !this.layout || this.layout.height !== layout.height;
+        const sizeChanged = !this.layout || this.layout.height !== layout.height || this.layout.width !== layout.width;
         this.layout = layout;
         this.atlasCanvas.width = this.maskCanvas.width = layout.width;
         this.atlasCanvas.height = this.maskCanvas.height = layout.height;
@@ -121,6 +136,28 @@ export class SkinRenderer2D {
     setComposite(composite: Uint8ClampedArray) {
         this.composite = composite;
         this.drawAtlas();
+        this.requestRender();
+    }
+
+    /**
+     * Updates only a rectangle of the texture, used while painting.
+     */
+    setCompositeRegion(composite: Uint8ClampedArray, region: Rect) {
+        const layout = this.layout;
+        if (!layout || composite.length !== layout.width * layout.height * 4) {
+            return;
+        }
+        this.composite = composite;
+        const context = this.atlasCanvas.getContext('2d');
+        if (!context) {
+            return;
+        }
+        const data = new Uint8ClampedArray(region.w * region.h * 4);
+        for (let row = 0; row < region.h; row++) {
+            const from = ((region.y + row) * layout.width + region.x) * 4;
+            data.set(composite.subarray(from, from + region.w * 4), row * region.w * 4);
+        }
+        context.putImageData(new ImageData(data, region.w, region.h), region.x, region.y);
         this.requestRender();
     }
 
@@ -198,7 +235,7 @@ export class SkinRenderer2D {
         const layout = this.layout;
         if (!layout) return;
         context.setTransform(ratio, 0, 0, ratio, 0, 0);
-        context.imageSmoothingEnabled = false;
+        context.imageSmoothingEnabled = this.zoom < 1;
 
         const zoom = this.zoom;
         const x0 = Math.round(this.panX), y0 = Math.round(this.panY);

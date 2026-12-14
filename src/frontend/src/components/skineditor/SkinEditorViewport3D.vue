@@ -3,13 +3,27 @@ import {getLogger} from "../../assets/zyneon/scripts/logger.ts";
 import {onBeforeUnmount, onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import type {PointerInfo, SkinEditor} from "../../assets/zyneon/scripts/skineditor";
+import {skinEditorSettings} from "../../assets/zyneon/scripts/skineditor";
 import {type CameraPreset, type Hit3D, SkinRenderer3D} from "../../assets/zyneon/scripts/skineditor/renderer3d.ts";
 
 const props = defineProps<{
   /** The editor whose state is shown and changed. */
   editor: SkinEditor
+  /** Draws on an opaque background in the colour of the view instead of a transparent canvas. */
+  opaque: boolean
+}>();
+const emit = defineEmits<{
+  /** The view has to be created again, for example after the graphics context came back. */
+  (event: 'restart'): void
 }>();
 const {t} = useI18n();
+
+/** The local storage key that remembers that the user ignored a failed display test. */
+const PROBE_IGNORED_KEY = 'nexapp.neo.skineditor.probeIgnored';
+
+/** A problem of the 3D view shown as card above it. */
+const problem = ref<'lost' | 'probe' | null>(null);
+let probed = false;
 
 const container = ref<HTMLDivElement | null>(null);
 const supported = ref(true);
@@ -118,7 +132,7 @@ const endPointer = (event: PointerEvent) => {
     middleStart = null;
     if (renderer && props.editor.middleClickFills && Math.hypot(event.clientX - start.x, event.clientY - start.y) < 5) {
       const hit = renderer.pick(start.x, start.y, props.editor.activeTarget, props.editor.composite);
-      if (hit) props.editor.quickFill(toPointerHit(hit));
+      if (hit) props.editor.quickFill(toPointerHit(hit), event.shiftKey);
     }
   }
   if (rotatingWithLeft) {
@@ -149,7 +163,16 @@ onMounted(() => {
     return;
   }
   try {
-    renderer = new SkinRenderer3D(container.value);
+    renderer = new SkinRenderer3D(container.value, {
+      powerPreference: skinEditorSettings.gpuPreference,
+      antialias: skinEditorSettings.antialias,
+      maxPixelRatio: skinEditorSettings.renderScale,
+      background: props.opaque ? viewColor(container.value) : null,
+      onContextLost: () => {
+        problem.value = 'lost';
+      },
+      onContextRestored: () => emit('restart')
+    });
   } catch (error) {
     getLogger('SkinEditor').error('WebGL initialisation failed', error);
     supported.value = false;
@@ -159,7 +182,74 @@ onMounted(() => {
   renderer.setLeftMouseNavigation(props.editor.navigating);
   syncDocument();
   syncParts();
+  renderer.setGrid(skinEditorSettings.grid3dBase, skinEditorSettings.grid3dOverlay);
+  scheduleProbe();
 });
+
+/**
+ * @returns the background colour an element is drawn with, as `0xRRGGBB`
+ */
+const viewColor = (element: HTMLElement): number => {
+  let target: HTMLElement | null = element;
+  let css = '';
+  while (target) {
+    css = getComputedStyle(target).backgroundColor;
+    if (css && css !== 'transparent' && css !== 'rgba(0, 0, 0, 0)') {
+      break;
+    }
+    target = target.parentElement;
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 1;
+  const context = canvas.getContext('2d');
+  if (!context || !css) {
+    return 0x1b1b1f;
+  }
+  context.fillStyle = css;
+  context.fillRect(0, 0, 1, 1);
+  const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
+  return (r! << 16) | (g! << 8) | b!;
+};
+
+/**
+ * Runs the display test once the 3D view is visible and big enough.
+ */
+const scheduleProbe = () => {
+  if (probed || localStorage.getItem(PROBE_IGNORED_KEY) === '1') {
+    return;
+  }
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (!renderer || probed) {
+      return;
+    }
+    const result = renderer.probe();
+    if (result === null) {
+      return;
+    }
+    probed = true;
+    if (!result) {
+      getLogger('SkinEditor').warn('The 3D display test failed, the graphics driver may not show the model correctly');
+      problem.value = 'probe';
+    }
+  }));
+};
+
+const useFlatView = () => {
+  problem.value = null;
+  props.editor.viewMode = '2d';
+};
+
+const useCompatibility = () => {
+  problem.value = null;
+  skinEditorSettings.transparency = false;
+  skinEditorSettings.antialias = false;
+  skinEditorSettings.renderScale = 1;
+};
+
+const ignoreProbe = () => {
+  problem.value = null;
+  localStorage.setItem(PROBE_IGNORED_KEY, '1');
+};
 
 onBeforeUnmount(() => {
   if (hoverFrame) cancelAnimationFrame(hoverFrame);
@@ -168,8 +258,13 @@ onBeforeUnmount(() => {
 });
 
 watch(() => props.editor.version, syncDocument);
+watch(() => props.editor.liveSerial, () => {
+  const region = props.editor.liveRect;
+  if (renderer && region) renderer.updateTextureRegion(props.editor.composite, region);
+});
 watch(() => [props.editor.selectedParts, props.editor.overlayVisible, props.editor.hiddenPartMode], syncParts);
 watch(() => props.editor.shading, value => renderer?.setShading(value));
+watch(() => [skinEditorSettings.grid3dBase, skinEditorSettings.grid3dOverlay], () => renderer?.setGrid(skinEditorSettings.grid3dBase, skinEditorSettings.grid3dOverlay));
 watch(() => props.editor.navigating, value => renderer?.setLeftMouseNavigation(value));
 watch(() => props.editor.viewRequest, request => {
   if (request?.kind === 'fit') renderer?.setCameraPreset('iso');
@@ -181,6 +276,7 @@ watch(() => props.editor.backAccessory, (kind, previous) => {
   if (kind !== 'none' && previous === 'none') setPreset('back');
 });
 watch(() => props.editor.voxelOverlay, value => renderer?.setVoxelOverlay(value));
+watch(() => [props.editor.viewMode, props.editor.home], scheduleProbe);
 </script>
 
 <template>
@@ -190,6 +286,7 @@ watch(() => props.editor.voxelOverlay, value => renderer?.setVoxelOverlay(value)
       <i class="icon-triangle-alert text-2xl zyn-text-warning"></i>
       <strong class="zyn-foreground-alt">{{ t('pages.skineditor.view.noWebgl') }}</strong>
       <span class="text-sm opacity-75">{{ t('pages.skineditor.view.noWebglHint') }}</span>
+      <button class="zyn-btn compact darker" @click="useFlatView">{{ t('pages.skineditor.view.use2d') }}</button>
     </div>
     <div v-else class="skin-editor-floating absolute bottom-2 left-2 flex gap-1 p-1">
       <button v-for="preset in presets" :key="preset.id" class="zyn-icon-btn text-xs px-2" v-tooltip="t(preset.label)" @click="setPreset(preset.id)">
@@ -197,5 +294,17 @@ watch(() => props.editor.voxelOverlay, value => renderer?.setVoxelOverlay(value)
       </button>
     </div>
     <span class="skin-editor-view-label absolute top-2 left-2">3D</span>
+    <div v-if="problem" class="skin-editor-notice absolute inset-0 flex items-center justify-center p-6">
+      <div class="skin-editor-notice-card flex flex-col gap-3 p-4 zyn-br-md">
+        <strong class="flex items-center gap-2 zyn-foreground-alt"><i class="icon-triangle-alert zyn-text-warning"></i>{{ t('pages.skineditor.view.' + problem + '.title') }}</strong>
+        <span class="text-sm opacity-80">{{ t('pages.skineditor.view.' + problem + '.text') }}</span>
+        <div class="flex flex-wrap gap-2">
+          <button v-if="problem === 'lost'" class="zyn-btn compact accent" @click="emit('restart')">{{ t('pages.skineditor.view.lost.restart') }}</button>
+          <button v-if="problem === 'probe'" class="zyn-btn compact accent" @click="useCompatibility">{{ t('pages.skineditor.view.probe.compatibility') }}</button>
+          <button class="zyn-btn compact darker" @click="useFlatView">{{ t('pages.skineditor.view.use2d') }}</button>
+          <button v-if="problem === 'probe'" class="zyn-btn compact transparent" @click="ignoreProbe">{{ t('pages.skineditor.view.probe.ignore') }}</button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>

@@ -2,7 +2,7 @@
 import {onBeforeUnmount, onMounted, ref, watch} from "vue";
 import type {PixelLayer} from "../../assets/zyneon/scripts/skineditor";
 import type {SkinLayout} from "../../assets/zyneon/scripts/skineditor";
-import {renderLayerToAtlas} from "../../assets/zyneon/scripts/skineditor";
+import {renderLayerToAtlas, skinEditorSettings} from "../../assets/zyneon/scripts/skineditor";
 
 const props = defineProps<{
   /** The layer to show. */
@@ -31,8 +31,9 @@ const draw = () => {
 };
 
 const schedule = () => {
-  if (timer !== null) return;
-  timer = window.setTimeout(draw, 150);
+  if (!skinEditorSettings.layerThumbnails) return;
+  if (timer !== null) clearTimeout(timer);
+  timer = window.setTimeout(draw, 250);
 };
 
 onMounted(draw);

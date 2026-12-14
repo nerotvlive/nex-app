@@ -6,7 +6,7 @@ import {ZyneonSettings} from "../../assets/zyneon/scripts";
 import {colorAt, createSkinEditor, type ViewMode} from "../../assets/zyneon/scripts/skineditor";
 import {loadDraft} from "../../assets/zyneon/scripts/skineditor/draft.ts";
 import {PART_IDS} from "../../assets/zyneon/scripts/skineditor";
-import {alphaOf, toCss, toHex} from "../../assets/zyneon/scripts/skineditor";
+import {alphaOf, skinEditorSettings, toCss, toHex} from "../../assets/zyneon/scripts/skineditor";
 import SkinEditorTopbar from "./SkinEditorTopbar.vue";
 import SkinEditorTabs from "./SkinEditorTabs.vue";
 import SkinEditorToolOptions from "./SkinEditorToolOptions.vue";
@@ -17,6 +17,10 @@ import SkinEditorParts from "./SkinEditorParts.vue";
 import SkinEditorColors from "./SkinEditorColors.vue";
 import SkinEditorLayers from "./SkinEditorLayers.vue";
 import SkinEditorConvertDialog from "./SkinEditorConvertDialog.vue";
+import SkinEditorNewDialog from "./SkinEditorNewDialog.vue";
+import SkinEditorProjectDialog from "./SkinEditorProjectDialog.vue";
+import SkinEditorStartPage from "./SkinEditorStartPage.vue";
+import SkinEditorSettings from "../shared/settings/SkinEditorSettings.vue";
 import SkinEditorAdjustDialog from "./SkinEditorAdjustDialog.vue";
 import SkinEditorAutoShadeDialog from "./SkinEditorAutoShadeDialog.vue";
 import SkinEditorPalette from "./SkinEditorPalette.vue";
@@ -32,12 +36,25 @@ const {t} = useI18n();
 
 const editor = createSkinEditor();
 editor.translate = (key, params) => t(key, params ?? {});
-editor.newDocument();
+
+/** Changes when the 3D view has to be created again, its graphics context can't change while it runs. */
+const restarts = ref(0);
+const opaque = computed(() => !skinEditorSettings.transparency || !ZyneonSettings.appearance.transparency);
+const viewport3dKey = computed(() => [skinEditorSettings.gpuPreference, skinEditorSettings.antialias, skinEditorSettings.renderScale, opaque.value, restarts.value].join('|'));
+const restart3d = () => {
+  restarts.value++;
+};
 
 const viewKey = 'nexapp.neo.skineditor.view';
 const savedView = localStorage.getItem(viewKey) as ViewMode | null;
 if (savedView === '3d' || savedView === 'split' || savedView === '2d') editor.viewMode = savedView;
 watch(() => editor.viewMode, view => localStorage.setItem(viewKey, view));
+const keepFlatWithout3d = () => {
+  if (!skinEditorSettings.enable3d && editor.viewMode !== '2d') editor.viewMode = '2d';
+};
+keepFlatWithout3d();
+watch(() => skinEditorSettings.enable3d, keepFlatWithout3d);
+watch(() => editor.viewMode, keepFlatWithout3d);
 
 const colorKey = 'nexapp.neo.skineditor.colors';
 try {
@@ -67,7 +84,7 @@ const answerConfirm = (value: boolean) => {
   confirmState.value = null;
 };
 
-const onNew = () => editor.newDocument(editor.doc.format, editor.doc.model);
+const onNew = () => editor.openDialog({kind: 'new'});
 
 const onOpen = () => editor.open();
 
@@ -107,7 +124,7 @@ const onDragLeave = (event: DragEvent) => {
 };
 
 const onDrop = async (event: DragEvent) => {
-  const zone = zoneOf(event);
+  const zone = editor.home ? 'tab' : zoneOf(event);
   dropZone.value = null;
   const files = Array.from(event.dataTransfer?.files ?? []);
   if (!files.length) return;
@@ -147,9 +164,9 @@ const onKeyDown = (event: KeyboardEvent) => {
     onNew();
     return;
   }
-  if (ctrl && key === 'w') {
+  if (ctrl && !event.shiftKey && !event.altKey && key === 'w') {
     event.preventDefault();
-    void closeTab(editor.activeTabId);
+    if (!editor.home) void closeTab(editor.activeTabId);
     return;
   }
   if (ctrl && key === 'tab') {
@@ -160,6 +177,13 @@ const onKeyDown = (event: KeyboardEvent) => {
   if (event.key === 'F1' || (event.key === '?' && !ctrl)) {
     event.preventDefault();
     showHelp.value = !showHelp.value;
+    return;
+  }
+  if (editor.home) {
+    if (ctrl && key === 'o') {
+      event.preventDefault();
+      void editor.open();
+    }
     return;
   }
   if (editor.handleKey(event)) event.preventDefault();
@@ -234,7 +258,7 @@ const shortcuts: { title: string, keys: [string, string][] }[] = [
     title: 'pages.skineditor.help.groups.document', keys: [
       ['Ctrl+N / Ctrl+O', 'pages.skineditor.help.keys.newOpen'],
       ['Ctrl+S / Ctrl+Shift+S', 'pages.skineditor.help.keys.save'],
-      ['Ctrl+Shift+Alt+W', 'pages.skineditor.menu.export'],
+      ['Ctrl+P / Ctrl+Shift+Alt+W', 'pages.skineditor.menu.export'],
       ['Ctrl+W / Ctrl+Tab', 'pages.skineditor.help.keys.tabs'],
       ['Ctrl+Z / Ctrl+Shift+Z', 'pages.skineditor.help.keys.undo'],
       ['Ctrl+A / Ctrl+D', 'pages.skineditor.help.keys.select'],
@@ -275,7 +299,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="skin-editor flex flex-col w-full h-full overflow-hidden" :class="{'panels-hidden': editor.panelsHidden}" @dragover="onDragOver" @dragleave="onDragLeave" @drop="onDrop">
+  <div class="skin-editor flex flex-col w-full h-full overflow-hidden" :class="{'panels-hidden': editor.panelsHidden, 'se-no-transparency': !skinEditorSettings.transparency, 'se-opaque': opaque, 'se-no-glow': !skinEditorSettings.backgroundGlow}" @dragover="onDragOver" @dragleave="onDragLeave" @drop="onDrop">
     <SkinEditorTopbar data-tauri-drag-region :editor="editor" :back="back" @back="emit('back')" @new="onNew" @open="onOpen" @help="showHelp = true"/>
 
     <div v-if="draftInfo" class="skin-editor-banner flex items-center gap-3 px-3 py-1.5 text-sm">
@@ -285,14 +309,15 @@ onBeforeUnmount(() => {
       <button class="zyn-btn compact darker" @click="discardDraft">{{ t('pages.skineditor.draft.discard') }}</button>
     </div>
 
-    <SkinEditorToolOptions v-show="!editor.panelsHidden" :editor="editor"/>
+    <SkinEditorToolOptions v-show="!editor.panelsHidden" :class="{'skin-editor-inert': editor.home}" :inert="editor.home" :editor="editor"/>
     <div class="flex flex-1 min-h-0">
-      <SkinEditorToolbar v-show="!editor.panelsHidden" :editor="editor"/>
+      <SkinEditorToolbar v-show="!editor.panelsHidden" :class="{'skin-editor-inert': editor.home}" :inert="editor.home" :editor="editor"/>
       <div class="flex flex-col flex-1 min-w-0">
         <SkinEditorTabs :editor="editor" :drop-active="dropZone === 'tab'" @close="closeTab" @new="onNew"/>
-        <div class="skin-editor-views flex flex-1 min-h-0" :class="['mode-' + editor.viewMode, {'drop-target': dropZone === 'layer'}]">
-          <div v-show="editor.viewMode !== '2d'" class="skin-editor-view flex-1 min-w-0">
-            <SkinEditorViewport3D :editor="editor"/>
+        <SkinEditorStartPage v-if="editor.home" :editor="editor" @new="onNew" @open="onOpen"/>
+        <div v-show="!editor.home" class="skin-editor-views flex flex-1 min-h-0" :class="['mode-' + editor.viewMode, {'drop-target': dropZone === 'layer'}]">
+          <div v-if="skinEditorSettings.enable3d" v-show="editor.viewMode !== '2d'" class="skin-editor-view flex-1 min-w-0">
+            <SkinEditorViewport3D :key="viewport3dKey" :editor="editor" :opaque="opaque" @restart="restart3d"/>
           </div>
           <div v-show="editor.viewMode !== '3d'" class="skin-editor-view flex-1 min-w-0">
             <SkinEditorViewport2D :editor="editor"/>
@@ -303,7 +328,7 @@ onBeforeUnmount(() => {
           </div>
         </div>
       </div>
-      <aside v-show="!editor.panelsHidden" class="skin-editor-sidebar flex flex-col overflow-y-auto">
+      <aside v-show="!editor.panelsHidden && !editor.home" class="skin-editor-sidebar flex flex-col overflow-y-auto">
         <SkinEditorParts :editor="editor"/>
         <SkinEditorColors :editor="editor"/>
         <SkinEditorPalette :editor="editor"/>
@@ -332,6 +357,11 @@ onBeforeUnmount(() => {
       <div v-if="editor.message" class="zyn-toast" :class="editor.message.kind">{{ messageText }}</div>
     </transition>
 
+    <ModalDialog v-if="editor.dialog?.kind === 'settings'" wide icon="icon-settings" :title="t('pages.skineditor.menu.settings')" @close="editor.dialog = null">
+      <SkinEditorSettings/>
+    </ModalDialog>
+    <SkinEditorProjectDialog v-if="editor.dialog?.kind === 'project'" :editor="editor" @close="editor.dialog = null"/>
+    <SkinEditorNewDialog v-if="editor.dialog?.kind === 'new'" :editor="editor" @close="editor.dialog = null"/>
     <SkinEditorConvertDialog v-if="editor.dialog?.kind === 'convert'" :editor="editor" @close="editor.dialog = null"/>
     <SkinEditorAdjustDialog v-if="editor.dialog?.kind === 'adjust'" :key="editor.dialog.adjustment" :editor="editor" :kind="editor.dialog.adjustment" :scope="editor.dialog.scope" :colors="editor.dialog.colors" @close="editor.dialog = null"/>
     <SkinEditorAutoShadeDialog v-if="editor.dialog?.kind === 'autoShade'" :editor="editor" @close="editor.dialog = null"/>
