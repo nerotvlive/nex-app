@@ -128,7 +128,7 @@ watch(() => props.editor.home, home => {
       <span class="zyn-subtitle">{{ t('pages.skineditor.start.recent') }}</span>
       <div class="flex flex-col gap-2">
         <p class="text-sm opacity-70">{{ t('pages.skineditor.start.appOnly') }}</p>
-        <router-link to="/download" class="zyn-btn compact accent">
+        <router-link to="/download" class="zyn-btn compact accent w-wit">
           <i class="icon-download"></i>
           <span>{{ t('menu.download') }}</span>
         </router-link>
