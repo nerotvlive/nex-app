@@ -8,14 +8,14 @@ import {alphaOf, bayer, colorDistance, jitter, mix, over, pack, packedToHsv, sha
 import {adjustColor, type Adjustment, type AdjustmentKind} from "./adjust.ts";
 import {combineMasks, maskBounds, polygonMask, rectMask, type SelectionMode, shiftMask} from "./selection.ts";
 import {autoShade, DEFAULT_SHADING, type ShadingOptions} from "./shading.ts";
-import {splitAtlasPixels, convertDocument, detectModel, documentFromImage} from "./convert.ts";
+import {splitAtlasPixels, convertDocument, detectModel, documentFromImage, resamplePixels} from "./convert.ts";
 import {encodePng, decodeImage} from "./png.ts";
 import {isNexSkin, NEXSKIN_EXTENSION, readNexSkin, writeNexSkin} from "./nexskin.ts";
 import {hasNativeSkinLibrary, openSkinFile, saveSkinFile, takePendingFiles, writeLibraryOutfit} from "./bridge.ts";
 import {clearDraft, loadDraft, saveDraft, type DraftTab} from "./draft.ts";
 import {getLogger} from "../logger.ts";
 import {skinEditorSettings, type SkinStorageMode} from "./settings.ts";
-import {readRecentSkin, rememberRecentSkin} from "./recent.ts";
+import {readRecentSkin, rememberHeroSkin, rememberRecentSkin} from "./recent.ts";
 import {frontThumbnail} from "./thumbnail.ts";
 
 /** The tools of the skin editor. */
@@ -101,7 +101,7 @@ export type PressureMode = 'off' | 'opacity' | 'size';
 /** What the magic wand selects: connected pixels of similar colour, one face or one part. */
 export type WandMode = 'color' | 'face' | 'part';
 /** The poses of the player model in the 3D view. */
-export type Pose = 'stand' | 'idle' | 'walk' | 'tpose';
+export type Pose = 'stand' | 'idle' | 'walk' | 'tpose' | 'wave';
 /** What the player model wears on its back in the 3D view. */
 export type BackAccessory = 'none' | 'cape' | 'elytra';
 /** Whether a colour adjustment changes the active layer or the whole image. */
@@ -2136,6 +2136,7 @@ export class SkinEditor {
             this.openTab(doc, null, name.replace(/\.png$/i, NEXSKIN_EXTENSION));
         }
         if (path) this.rememberRecent(path, name);
+        this.rememberHero();
         this.notify('pages.skineditor.messages.opened', 'success', {name});
     }
 
@@ -2158,6 +2159,24 @@ export class SkinEditor {
             getLogger('SkinEditor').error('open recent failed', error);
             this.notify('pages.skineditor.messages.openFailed', 'error', {error: String((error as Error)?.message ?? error)});
             return false;
+        }
+    }
+
+    /**
+     * Keeps the current texture of the open skin for the start page, scaled down to at most 128 pixels width.
+     */
+    private rememberHero() {
+        try {
+            const scale = Math.min(this.doc.scale, 2);
+            let layout = this.layout;
+            let pixels = this.composite;
+            if (scale !== this.doc.scale) {
+                layout = getLayout(this.doc.format, this.doc.model, scale);
+                pixels = resamplePixels(this.composite, ['base', 'overlay'], this.layout, layout);
+            }
+            rememberHeroSkin(encodePng(pixels, layout.width, layout.height), this.doc.model);
+        } catch (error) {
+            getLogger('SkinEditor').warn('Could not keep the skin for the start page', error);
         }
     }
 
@@ -2213,6 +2232,7 @@ export class SkinEditor {
             this.version++;
             this.scheduleDraft();
             if (saved.path) this.rememberRecent(saved.path, saved.name);
+            this.rememberHero();
             this.notify('pages.skineditor.messages.saved', 'success', {name: saved.name});
             return true;
         } catch (error) {

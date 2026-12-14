@@ -1,5 +1,7 @@
 import {forgetRecentFile, hasNativeRecentFiles, listRecentFiles, readRecentFile, touchRecentFile, type OpenedFile} from "./bridge.ts";
 import {hasWebSkinLibrary, isWebLibraryPath, readWebFiles} from "./weblibrary.ts";
+import {base64ToBytes, bytesToBase64} from "./bridge.ts";
+import type {SkinModel} from "./types.ts";
 
 /** A skin the user opened or saved before, shown on the start page of the editor. */
 export interface RecentSkin {
@@ -137,4 +139,37 @@ export async function readRecentSkin(path: string): Promise<OpenedFile> {
         throw new Error('The skin no longer exists in the library');
     }
     return {name: file.name, path: file.path, bytes: file.bytes};
+}
+
+/** The local storage key of the skin shown on the start page. */
+const HERO_KEY = 'nexapp.neo.skineditor.lastSkin';
+
+/** The skin shown big on the start page of the editor: the texture as PNG and its arm model. */
+export interface HeroSkin {
+    png: Uint8Array;
+    model: SkinModel;
+}
+
+/**
+ * Keeps the texture of the last opened or saved skin for the start page.
+ *
+ * @param png the texture, small enough for the local storage (at most 128 pixels wide)
+ */
+export function rememberHeroSkin(png: Uint8Array, model: SkinModel): void {
+    writeJson(HERO_KEY, {model, png: bytesToBase64(png)});
+}
+
+/**
+ * @returns the texture of the last opened or saved skin, `null` if there is none
+ */
+export function loadHeroSkin(): HeroSkin | null {
+    const stored = readJson<{ model?: unknown, png?: unknown } | null>(HERO_KEY, null);
+    if (!stored || typeof stored.png !== 'string' || (stored.model !== 'classic' && stored.model !== 'slim')) {
+        return null;
+    }
+    try {
+        return {png: base64ToBytes(stored.png), model: stored.model};
+    } catch {
+        return null;
+    }
 }

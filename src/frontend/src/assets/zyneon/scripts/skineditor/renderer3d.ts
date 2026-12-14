@@ -32,6 +32,7 @@ import {OrbitControls} from "three/examples/jsm/controls/OrbitControls.js";
 import {PART_IDS, type LayerTarget, type PartId, type Vec3} from "./types.ts";
 import {type BoxDef, buildFaces, inflatedFacePoint, type SkinLayout} from "./layout.ts";
 import type {BackAccessory, HiddenPartMode, Pose} from "./editor.ts";
+import {CLICK_REACTIONS, ENTRANCE_GESTURES, GESTURE_PAUSE, IDLE_GESTURES, type IdleGesture} from "./gestures.ts";
 
 /** An RGBA image used as texture, for example a cape. */
 export interface TextureImage {
@@ -130,6 +131,13 @@ export class SkinRenderer3D {
     private renderQueued = false;
     private disposed = false;
     private contextLost = false;
+    private idleGestures = false;
+    private gesture: IdleGesture | null = null;
+    private gestureStart = 0;
+    private nextGestureAt = 0;
+    private gestureSoon = false;
+    private reaction: IdleGesture | null = null;
+    private reactionStart = 0;
     private turntable = false;
 
     constructor(container: HTMLElement, options: Renderer3DOptions = {}) {
@@ -257,6 +265,22 @@ export class SkinRenderer3D {
         const [x, y, z] = positions[preset];
         this.camera.position.set(x, y, z);
         this.controls.target.set(0, TARGET_Y, 0);
+        this.controls.update();
+        this.requestRender();
+    }
+
+    /**
+     * Places the camera freely, for decorative views that the user doesn't move.
+     *
+     * @param azimuth the angle around the model, `0` looks at its front, positive values move the camera to its left
+     * @param targetY the height in model pixels the camera looks at
+     * @param distance the distance from that point
+     */
+    setFixedView(azimuth: number, targetY: number, distance: number) {
+        this.turntable = false;
+        this.controls.enabled = false;
+        this.camera.position.set(Math.sin(azimuth) * distance, targetY + distance * 0.08, Math.cos(azimuth) * distance);
+        this.controls.target.set(0, targetY, 0);
         this.controls.update();
         this.requestRender();
     }
@@ -394,19 +418,110 @@ export class SkinRenderer3D {
     setPose(pose: Pose) {
         if (this.pose === pose) return;
         this.pose = pose;
+        this.gesture = null;
+        this.nextGestureAt = 0;
         cancelAnimationFrame(this.animationFrame);
         this.animationFrame = 0;
-        if (pose === 'walk' || pose === 'idle') {
+        if (isAnimated(pose)) {
             this.animationStart = performance.now();
             this.startAnimation();
         } else {
             this.applyPose(0);
             this.requestRender();
+            this.startAnimation();
         }
+    }
+
+    /**
+     * Lets the player make a random gesture every 20 to 40 seconds while the pose is `idle`, for the skin library.
+     */
+    setIdleGestures(enabled: boolean, soon: boolean = false) {
+        this.idleGestures = enabled;
+        this.gestureSoon = enabled && soon;
+        this.gesture = null;
+        this.nextGestureAt = 0;
+    }
+
+    /**
+     * Lets the player react to a click with a short startled movement, in every pose.
+     */
+    react() {
+        if (this.disposed) return;
+        const choices = CLICK_REACTIONS.filter(reaction => reaction !== this.reaction);
+        this.reaction = choices[Math.floor(Math.random() * choices.length)] ?? null;
+        this.reactionStart = performance.now() / 1000;
+        this.startAnimation();
+    }
+
+    /**
+     * Lets the player come into the view with a random entrance, for example walking in or falling down, in every pose.
+     * Call it once the skin is shown.
+     */
+    playEntrance() {
+        if (this.disposed) return;
+        this.reaction = ENTRANCE_GESTURES[Math.floor(Math.random() * ENTRANCE_GESTURES.length)] ?? null;
+        this.reactionStart = performance.now() / 1000;
+        this.applyPose(isAnimated(this.pose) ? (performance.now() - this.animationStart) / 1000 : 0);
+        this.gestureStart = 0;
+        this.nextGestureAt = 0;
+        this.gestureSoon = false;
+        this.startAnimation();
+        this.requestRender();
+    }
+
+    private applyReaction() {
+        const reaction = this.reaction;
+        if (!reaction) return;
+        const seconds = performance.now() / 1000 - this.reactionStart;
+        if (seconds >= reaction.duration) {
+            this.reaction = null;
+            return;
+        }
+        reaction.apply(seconds / reaction.duration, seconds, {parts: this.parts, model: this.model});
+    }
+
+    private pickGesture(time: number) {
+        const choices = IDLE_GESTURES.filter(gesture => gesture !== this.gesture);
+        this.gesture = choices[Math.floor(Math.random() * choices.length)] ?? null;
+        this.gestureStart = time;
+    }
+
+    private schedulePause(time: number) {
+        const [shortest, longest] = GESTURE_PAUSE;
+        this.nextGestureAt = time + shortest + Math.random() * (longest - shortest);
+    }
+
+    private applyGesture(time: number) {
+        if (!this.idleGestures || this.pose !== 'idle') return;
+        if (this.nextGestureAt === 0 || time < this.gestureStart) {
+            this.gesture = null;
+            this.gestureStart = time;
+            if (this.gestureSoon) {
+                this.gestureSoon = false;
+                this.nextGestureAt = time + 0.8;
+            } else {
+                this.schedulePause(time);
+            }
+            return;
+        }
+        if (!this.gesture && time >= this.nextGestureAt) this.pickGesture(time);
+        const gesture = this.gesture;
+        if (!gesture) return;
+        const seconds = time - this.gestureStart;
+        if (seconds >= gesture.duration) {
+            this.gesture = null;
+            this.gestureStart = time;
+            this.schedulePause(time);
+            return;
+        }
+        gesture.apply(seconds / gesture.duration, seconds, {parts: this.parts, model: this.model});
     }
 
     private applyPose(time: number) {
         for (const part of PART_IDS) this.parts[part].rotation.set(0, 0, 0);
+        this.model.position.set(0, 0, 0);
+        this.model.rotation.set(0, 0, 0);
+        this.model.scale.set(1, 1, 1);
         this.back.rotation.set(0.12, 0, 0);
         if (this.pose === 'walk') {
             const swing = Math.sin(time * 5.5) * 0.65;
@@ -422,10 +537,20 @@ export class SkinRenderer3D {
             this.parts.rightArm.rotation.set(drift, 0, -sway);
             this.parts.leftArm.rotation.set(-drift, 0, sway);
             this.parts.head.rotation.set(Math.sin(time * 0.45) * 0.05, Math.sin(time * 0.6) * 0.14, 0);
+            this.applyGesture(time);
+        } else if (this.pose === 'wave') {
+            const raise = waveAmount(time);
+            const sway = Math.cos(time * 1.8) * 0.05 + 0.05;
+            const drift = Math.sin(time * 1.34) * 0.05;
+            const shake = Math.sin(time * 14) * 0.3 * raise;
+            this.parts.rightArm.rotation.set(drift * (1 - raise), 0, -sway - raise * 2.8 + shake);
+            this.parts.leftArm.rotation.set(-drift, 0, sway);
+            this.parts.head.rotation.set(Math.sin(time * 0.45) * 0.05 - raise * 0.06, Math.sin(time * 0.6) * 0.14 - raise * 0.18, raise * 0.08);
         } else if (this.pose === 'tpose') {
             this.parts.rightArm.rotation.z = -1.45;
             this.parts.leftArm.rotation.z = 1.45;
         }
+        this.applyReaction();
         this.model.updateMatrixWorld(true);
     }
 
@@ -819,14 +944,16 @@ export class SkinRenderer3D {
     }
 
     private startAnimation() {
-        if (this.animationFrame || this.disposed || (this.pose !== 'walk' && this.pose !== 'idle')) return;
-        const pose = this.pose;
+        if (this.animationFrame || this.disposed || (!isAnimated(this.pose) && !this.reaction)) return;
         const tick = () => {
             this.animationFrame = 0;
-            if (this.disposed || this.pose !== pose || !this.visible) return;
-            this.applyPose((performance.now() - this.animationStart) / 1000);
+            if (this.disposed || !this.visible) return;
+            const animated = isAnimated(this.pose);
+            this.applyPose(animated ? (performance.now() - this.animationStart) / 1000 : 0);
             this.renderer.render(this.scene, this.camera);
-            this.animationFrame = requestAnimationFrame(tick);
+            if (animated || this.reaction) {
+                this.animationFrame = requestAnimationFrame(tick);
+            }
         };
         this.animationFrame = requestAnimationFrame(tick);
     }
@@ -902,6 +1029,24 @@ function buildGridGeometry(box: BoxDef): BufferGeometry {
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
     return geometry;
+}
+
+/**
+ * @returns `true` for poses that move and need a render loop
+ */
+function isAnimated(pose: Pose): boolean {
+    return pose === 'walk' || pose === 'idle' || pose === 'wave';
+}
+
+/**
+ * @returns how far the arm of the wave pose is raised at a time in seconds: it goes up shortly after the start, waves
+ * for a moment and comes down again, then the pose stays like `idle`
+ */
+function waveAmount(time: number): number {
+    const up = Math.min(1, Math.max(0, (time - 0.5) / 0.35));
+    const down = Math.min(1, Math.max(0, (time - 1.8) / 0.4));
+    const value = up * (1 - down);
+    return value * value * (3 - 2 * value);
 }
 
 function clamp(value: number, min: number, max: number): number {

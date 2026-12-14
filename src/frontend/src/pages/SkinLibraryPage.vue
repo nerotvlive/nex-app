@@ -50,6 +50,8 @@ const bundledSkins: string[] = [
 
 const defaultSkin = "/assets/zyneon/img/skins/Mark Mann (Classic).nexskin";
 const characters = ref<SkinCharacter[]>([]);
+/** `false` until the library, the account and its skins are loaded for the first time, so the page doesn't change after it shows. */
+const ready = ref(false);
 const selectedCharacterId = ref<string | null>(null);
 const selectedOutfitId = ref<string | null>(null);
 const search = ref("");
@@ -298,7 +300,13 @@ const selectCape = (id: string | null) => {
 const loadCapes = () => run(async () => {
   const player = account.value;
   if (!player) return;
-  const owned = await fetchPlayerCapes(player.uuid);
+  let owned: PlayerCape[];
+  try {
+    owned = await fetchPlayerCapes(player.uuid);
+  } catch (cause) {
+    getLogger('Skins').warn('Could not load the capes, Mojang may be limiting requests', cause);
+    return;
+  }
   if (account.value !== player) return;
   capes.value = owned;
   activeCapeId.value = owned.find(cape => cape.active)?.id ?? null;
@@ -354,8 +362,9 @@ onMounted(async () => {
   });
   window.addEventListener('focus', onFocus);
   window.addEventListener('keydown', onConfirmKey);
-  await run(() => reload());
-  await refreshAccount();
+  if (isApp) await refreshAccount();
+  if (!characters.value.length) await run(() => reload());
+  ready.value = true;
 });
 
 const authStatus = useAuthenticationStatus();
@@ -400,7 +409,10 @@ if(paramsView) {
 </script>
 
 <template>
-  <div class="flex w-full h-full" v-if="view === 'library'">
+  <div v-if="view === 'library' && !ready" class="flex w-full h-full items-center justify-center">
+    <i class="icon-loader-circle animate-spin text-2xl opacity-60"></i>
+  </div>
+  <div class="flex w-full h-full" v-else-if="view === 'library'">
     <ModalDialog :draggable="false" @close="showAccountCard = false" v-if="showAccountCard" close-on-backdrop :title="t('pages.library.menu.accounts')">
       <AccountManagerCard compact/>
     </ModalDialog>

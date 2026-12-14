@@ -44,6 +44,8 @@ let capeRequest = 0;
 let renderer: SkinRenderer3D | null = null;
 let preview: SkinPreview | null = null;
 let request = 0;
+/** Whether the player already came into the view, the entrance only plays for the first skin. */
+let entered = false;
 
 const load = async () => {
   const current = ++request;
@@ -60,6 +62,10 @@ const load = async () => {
     model.value = loaded.model;
     renderer.setLayout(loaded.layout);
     renderer.updateTexture(loaded.composite);
+    if (!entered) {
+      entered = true;
+      renderer.playEntrance();
+    }
     state.value = 'ready';
   } catch (error) {
     if (current !== request) return;
@@ -113,11 +119,27 @@ onMounted(() => {
   }
   renderer.setShading(true);
   renderer.setTurntable(true);
+  renderer.setIdleGestures(true);
   renderer.setPose(pose.value);
   applyBack();
   void load();
   void loadCape();
 });
+
+let press: { x: number, y: number, time: number } | null = null;
+
+const onPointerDown = (event: PointerEvent) => {
+  press = {x: event.clientX, y: event.clientY, time: performance.now()};
+};
+
+const onPointerUp = (event: PointerEvent) => {
+  const start = press;
+  press = null;
+  if (!start || !renderer || state.value !== 'ready') return;
+  const moved = Math.hypot(event.clientX - start.x, event.clientY - start.y);
+  if (moved > 5 || performance.now() - start.time > 400) return;
+  if (renderer.pickPart(event.clientX, event.clientY)) renderer.react();
+};
 
 onBeforeUnmount(() => {
   request++;
@@ -151,7 +173,7 @@ watch(model, value => {
       </div>
     </div>
     <div class="skin-viewer-stage">
-      <div ref="container" class="skin-viewer-canvas"></div>
+      <div ref="container" class="skin-viewer-canvas" @pointerdown="onPointerDown" @pointerup="onPointerUp"></div>
       <i v-if="state === 'loading'" class="icon-loader-circle skin-viewer-status animate-spin"></i>
       <i v-else-if="state === 'error' || state === 'unsupported'" class="icon-image-off skin-viewer-status"></i>
     </div>

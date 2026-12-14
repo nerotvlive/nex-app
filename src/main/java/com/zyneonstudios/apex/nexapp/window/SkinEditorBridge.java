@@ -51,6 +51,23 @@ public class SkinEditorBridge {
     private static final Duration TEXTURE_CACHE = Duration.ofMinutes(10);
     private static final Duration MISSING_CACHE = Duration.ofMinutes(1);
     private static final Map<String, CachedTexture> textures = new java.util.concurrent.ConcurrentHashMap<>();
+    /** How long answers of the Mojang profile APIs are reused, so reloading the library doesn't ask Mojang again. */
+    private static final Duration PROFILE_CACHE = Duration.ofSeconds(90);
+    /** Answers of the Mojang profile APIs by request, see {@link #cachedProfile(String, Supplier)}. */
+    private static final Map<String, CachedResult> profileResults = new java.util.concurrent.ConcurrentHashMap<>();
+    /** How many texture images of textures.minecraft.net are kept in memory. */
+    private static final int TEXTURE_FILES = 128;
+    /** Texture images by URL; their URLs contain the hash of the image, so they never change. */
+    private static final Map<String, byte[]> textureFiles = Collections.synchronizedMap(new LinkedHashMap<>(16, 0.75f, true) {
+        /**
+         * @param eldest the least recently used image
+         * @return {@code true} to drop it when more than {@link #TEXTURE_FILES} images are kept
+         */
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, byte[]> eldest) {
+            return size() > TEXTURE_FILES;
+        }
+    });
     private static final String CHARACTER_META = "character.json";
     private static final String PROFILE_SERVICE = "https://api.minecraftservices.com/minecraft/profile";
     private static volatile Supplier<String> accessTokenProvider = () -> null;
@@ -798,6 +815,16 @@ public class SkinEditorBridge {
      * @return the {@code name}, the skin {@code url}, {@code model} and Base64 {@code data} and the {@code cape}
      */
     public static Map<String, Object> fetchPlayerSkin(String uuid) {
+        return cachedProfile("skin:" + profileKey(uuid), () -> loadPlayerSkin(uuid));
+    }
+
+    /**
+     * Asks the Mojang session server for the skin and cape of a player, without cache.
+     *
+     * @param uuid the profile id of the player
+     * @return the same as {@link #fetchPlayerSkin(String)}
+     */
+    private static Map<String, Object> loadPlayerSkin(String uuid) {
         try {
             if (uuid == null || !uuid.replace("-", "").matches("[0-9a-fA-F]{32}")) return error("Invalid UUID");
             Map<?, ?> profile = Json.mapper().readValue(new String(download(SESSION_SERVER + uuid.replace("-", "")), StandardCharsets.UTF_8), Map.class);
@@ -828,7 +855,26 @@ public class SkinEditorBridge {
         }
     }
 
+    /**
+     * Loads the capes of a player, reusing an answer of the last {@link #PROFILE_CACHE}.
+     *
+     * @param uuid        the profile id of the player
+     * @param accessToken the token of the active account, {@code null} to only read the visible cape
+     * @return the {@code capes}, see {@link #playerCapes(String)}
+     */
     private static Map<String, Object> fetchPlayerCapes(String uuid, String accessToken) {
+        boolean owner = accessToken != null && !accessToken.isBlank();
+        return cachedProfile("capes:" + profileKey(uuid) + (owner ? ":owner" : ":public"), () -> loadPlayerCapes(uuid, accessToken));
+    }
+
+    /**
+     * Asks Mojang for the capes of a player, without cache.
+     *
+     * @param uuid        the profile id of the player
+     * @param accessToken the token of the active account, {@code null} to only read the visible cape
+     * @return the {@code capes}, see {@link #playerCapes(String)}
+     */
+    private static Map<String, Object> loadPlayerCapes(String uuid, String accessToken) {
         try {
             List<Map<String, Object>> capes = new ArrayList<>();
             if (accessToken != null && !accessToken.isBlank()) {
@@ -878,6 +924,7 @@ public class SkinEditorBridge {
             body.write(("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
             Map<?, ?> profile = profileRequest(accessToken, "/skins", "POST", HttpRequest.BodyPublishers.ofByteArray(body.toByteArray()), "multipart/form-data; boundary=" + boundary);
             if (profile.get("id") instanceof String id && id.matches("[0-9a-fA-F]{32}")) {
+                forgetProfile(id);
                 textures.put(id.toLowerCase(Locale.ROOT), new CachedTexture(png, System.currentTimeMillis() + TEXTURE_CACHE.toMillis()));
                 if (profile.get("name") instanceof String name) textures.remove("name:" + name.toLowerCase(Locale.ROOT));
             }
@@ -933,7 +980,34 @@ public class SkinEditorBridge {
         return cape;
     }
 
+    /**
+     * Downloads a file, texture images of textures.minecraft.net are kept in memory because they never change.
+     *
+     * @param url the address of the file
+     * @return the bytes of the file
+     * @throws IOException          if the server doesn't answer with 200 or the file is too large
+     * @throws InterruptedException if the thread is interrupted while waiting
+     */
     private static byte[] download(String url) throws IOException, InterruptedException {
+        boolean texture = url.startsWith("http://textures.minecraft.net/") || url.startsWith("https://textures.minecraft.net/");
+        if (texture) {
+            byte[] cached = textureFiles.get(url);
+            if (cached != null) return cached;
+        }
+        byte[] bytes = downloadUncached(url);
+        if (texture) textureFiles.put(url, bytes);
+        return bytes;
+    }
+
+    /**
+     * Downloads a file without cache.
+     *
+     * @param url the address of the file
+     * @return the bytes of the file
+     * @throws IOException          if the server doesn't answer with 200 or the file is too large
+     * @throws InterruptedException if the thread is interrupted while waiting
+     */
+    private static byte[] downloadUncached(String url) throws IOException, InterruptedException {
         URI uri = URI.create(url.startsWith("http://textures.minecraft.net") ? "https" + url.substring(4) : url);
         HttpResponse<byte[]> response = HTTP.send(HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(15)).header("User-Agent", "NEX App").GET().build(), HttpResponse.BodyHandlers.ofByteArray());
         if (response.statusCode() != 200) throw new IOException("HTTP " + response.statusCode() + " for " + uri);
@@ -1025,6 +1099,57 @@ public class SkinEditorBridge {
     private static String sanitizeFileName(String name) {
         String clean = name.replaceAll("[\\\\/:*?\"<>|]+", "_").trim();
         return clean.isBlank() ? "skin.nexskin" : clean;
+    }
+
+    /**
+     * An answer of the Mojang profile APIs with the time it may be reused until.
+     *
+     * @param value   the answer as sent to the frontend
+     * @param expires the time in milliseconds since 1970 after which it is asked again
+     */
+    private record CachedResult(Map<String, Object> value, long expires) {
+    }
+
+    /**
+     * Returns a recent answer for a request or loads a new one. If Mojang refuses the request, for example with
+     * {@code 429 Too Many Requests}, the last answer is used even when it is older.
+     *
+     * @param key    identifies the request
+     * @param loader asks Mojang
+     * @return the answer
+     */
+    private static Map<String, Object> cachedProfile(String key, Supplier<Map<String, Object>> loader) {
+        long now = System.currentTimeMillis();
+        CachedResult cached = profileResults.get(key);
+        if (cached != null && cached.expires() > now) return new LinkedHashMap<>(cached.value());
+        Map<String, Object> fresh = loader.get();
+        if ("ok".equals(fresh.get("status"))) {
+            profileResults.put(key, new CachedResult(fresh, now + PROFILE_CACHE.toMillis()));
+            return new LinkedHashMap<>(fresh);
+        }
+        if (cached != null) {
+            LOGGER.warn("Mojang refused a profile request (" + fresh.get("message") + "), using the last answer");
+            return new LinkedHashMap<>(cached.value());
+        }
+        return fresh;
+    }
+
+    /**
+     * Drops the cached answers of a player, after its skin or cape changed.
+     *
+     * @param uuid the profile id of the player
+     */
+    private static void forgetProfile(String uuid) {
+        String key = profileKey(uuid);
+        profileResults.keySet().removeIf(entry -> entry.endsWith(":" + key) || entry.contains(":" + key + ":"));
+    }
+
+    /**
+     * @param uuid a profile id with or without dashes, may be {@code null}
+     * @return the profile id in lower case without dashes, as key of the cache
+     */
+    private static String profileKey(String uuid) {
+        return uuid == null ? "" : uuid.replace("-", "").toLowerCase(Locale.ROOT);
     }
 
     private static Map<String, Object> result(String status) {
