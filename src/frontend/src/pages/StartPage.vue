@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {getApiStatus, useLang, WindowControls} from "../assets/zyneon/scripts";
+import {isApp, useLang, WindowControls} from "../assets/zyneon/scripts";
 import {useRoute, useRouter} from "vue-router";
 import {useI18n} from "vue-i18n";
 import {computed, nextTick, onMounted} from "vue";
@@ -113,7 +113,7 @@ let next = () => {
 }
 
 onMounted( () => {
-  if(getApiStatus().version.build==="web-static") {
+  if(!isApp) {
     localStorage.setItem("nexapp.neo.settings.setup.finished","true");
     if(!localStorage.getItem("nexapp.neo.settings.general.startpage")) {
       localStorage.setItem("nexapp.neo.settings.general.startpage","/dashboard")

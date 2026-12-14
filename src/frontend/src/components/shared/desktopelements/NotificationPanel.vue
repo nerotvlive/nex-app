@@ -2,7 +2,7 @@
 import CardStructured from "./CardStructured.vue";
 import { useI18n } from "vue-i18n";
 import {
-  dismissNotification, getApiStatus,
+  dismissNotification, isApp,
   hasFreshNotifications,
   type NotificationCategoryKey,
   type NotificationItem, showUpdateDialog,
@@ -86,7 +86,7 @@ const hasAnyNotifications = computed(() =>
     <template #content>
       <div v-if="hasAnyNotifications" class="flex flex-col gap-2 py-2">
         <template v-for="category in categories" :key="category.key">
-          <Collapsable v-if="category.items.length > 0" :active="category.key === 'announcements' || category.key === 'news' || getApiStatus().version.build === 'web-static'">
+          <Collapsable v-if="category.items.length > 0" :active="category.key === 'announcements' || category.key === 'news' || !isApp">
             <template #header>
               <span class="zyn-foreground flex gap-1 items-center">
                 {{ t("panels.notifications."+category.key) }}

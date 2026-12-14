@@ -293,7 +293,6 @@ public class WebviewWindow {
             if (Main.usesAppScheme()) builder.assets(FrontendAssets.SCHEME, FrontendAssets::handle);
             this.webview = builder.build();
             if (earlyStart) webview.setHTML(LOADING_PAGE);
-            else loadFirstPage();
 
             initWindowControls();
             initBindings();
@@ -309,6 +308,7 @@ public class WebviewWindow {
             });
 
             if (earlyStart) Main.onReady(this::loadFirstPage);
+            else loadFirstPage();
             created.complete(this.webview);
             this.webview.run();
         } catch (Throwable e) {

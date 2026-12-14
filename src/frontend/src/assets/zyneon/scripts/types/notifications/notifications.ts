@@ -69,7 +69,7 @@ function hasWarning(data: NotificationData, id: string): boolean {
 }
 
 function withLocalWarnings(data: NotificationData): NotificationData {
-    if(applicationStatus.version.build !== "web-static") {
+    if(applicationStatus.status !== "error") {
         if(applicationStatus.version.update) {
             data.announcements.push({
                 header: t("overlay.updater.title"),

@@ -1,6 +1,5 @@
 import {ref} from "vue";
-import {ipcInvoke} from "../api.ts";
-import {getApiStatus} from "../shared.ts";
+import {hasBackend, ipcInvoke} from "../api.ts";
 import {loadSkinPreview} from "./preview.ts";
 
 /** The skin every face and head falls back to: Mark Mann, the own skin of NEX App. */
@@ -71,7 +70,7 @@ async function loadPlayerTexture(key: string): Promise<HTMLCanvasElement> {
  */
 export function playerTexture(player: PlayerRef): Promise<HTMLCanvasElement> {
     const key = playerKey(player);
-    if (!key || getApiStatus().version.build === 'web-static') return fallbackTexture();
+    if (!key || !hasBackend()) return fallbackTexture();
     let texture = textures.get(key);
     if (!texture) {
         texture = loadPlayerTexture(key).catch(() => {

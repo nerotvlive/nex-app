@@ -4,8 +4,8 @@ import {getLogger} from "../logger.ts";
 import {hasBackend, ipcInvoke} from "../api.ts";
 
 /**
- * The status of the backend: system, version and whether an update is available. Without backend `version.build` is
- * `web-static` and `version.type` is `no-backend`.
+ * The status of the backend: system, version and whether an update is available. The offline placeholder has
+ * `status: 'error'`, `version.build: 'web-static'` and `version.type: 'no-backend'`.
  */
 export interface ApplicationStatus {
   service: string

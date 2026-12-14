@@ -2,7 +2,7 @@
 import {useRouter, useRoute} from "vue-router";
 import {onMounted, onUnmounted} from "vue";
 import {useI18n} from "vue-i18n";
-import {getApiStatus} from "../../assets/zyneon/scripts";
+import {isApp} from "../../assets/zyneon/scripts";
 
 const { t } = useI18n();
 const route = useRoute();
@@ -43,7 +43,7 @@ const finishIntro = () => {
 };
 
 onMounted(() => {
-  if(getApiStatus().version.build==="web-static") {
+  if(!isApp) {
     if (!introFinished) {
       introFinished = true;
       router.push({

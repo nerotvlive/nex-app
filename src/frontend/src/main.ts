@@ -5,14 +5,13 @@ import {
     i18n,
     createPrimaryRouter,
     createSecondaryRouter,
-    createWebRouter, getApiStatus, installContextMenu, installLogging, installTooltips, vTooltip, installPointerTracking, startGamepadNavigation, ZyneonSettings
+    createWebRouter, getApiStatus, isApp, installContextMenu, installLogging, installTooltips, vTooltip, installPointerTracking, startGamepadNavigation, ZyneonSettings
 } from './assets/zyneon/scripts'
 import PrimaryFrame from './frames/PrimaryFrame.vue';
 import SecondaryFrame from './frames/SecondaryFrame.vue';
 
 const urlParams = new URLSearchParams(window.location.search)
-const isSecondary = urlParams.get('mode') === 'secondary'
-const isApp:boolean = (navigator as any).userAgent.includes("Zyneon-NEXApp");
+const isSecondary = isApp && urlParams.get('mode') === 'secondary'
 
 installLogging();
 installPointerTracking();

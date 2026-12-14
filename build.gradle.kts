@@ -511,9 +511,9 @@ val commonJavaOptions = listOf(
     "--java-options", "-XX:+UseG1GC",
     "--java-options", "-XX:G1PeriodicGCInterval=5000"
 )
-// Only the modules the app uses (jdeps plus java.xml, which Jackson loads at runtime); no AWT, no JDK tools
+// Jackson loads java.xml at runtime, and app.status uses jdk.management to report physical memory.
 val jlinkOptions = listOf(
-    "--add-modules", "java.base,java.net.http,java.xml,jdk.httpserver",
+    "--add-modules", "java.base,java.net.http,java.xml,jdk.httpserver,jdk.management",
     "--jlink-options", "--strip-debug --no-man-pages --no-header-files --generate-cds-archive"
 )
 
@@ -529,6 +529,8 @@ fun Exec.jpackageAppImage(destination: Provider<Directory>, vararg extra: String
     dependsOn(prepareJpackageInput)
     group = "distribution"
     executable = jpackagePath.get()
+    inputs.dir(jpackageInput)
+    inputs.property("jlinkOptions", jlinkOptions)
     outputs.dir(destination)
     doFirst { destination.get().asFile.resolve(if (isMacOS) "$appName.app" else appName).deleteRecursively() }
     args(

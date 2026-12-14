@@ -6,6 +6,7 @@ import {
     getNotificationData, type NotificationData, useAuthenticationStatus, useNotificationData
 } from "./types";
 import {ref} from "vue";
+import {hasBackend} from "./api";
 
 let applicationStatus:ApplicationStatus = await getApplicationStatus();
 await getAuthenticationStatus();
@@ -41,7 +42,7 @@ export const requestApiStatus = async (): Promise<ApplicationStatus> => {
 }
 
 /**
- * @returns the status of the app loaded at start, `version.build` is `web-static` in the web version
+ * @returns the status loaded at start, or the offline placeholder if unavailable
  */
 export const getApiStatus = (): ApplicationStatus => {
     return applicationStatus;
@@ -132,6 +133,6 @@ export const showUpdateDialog = (value: boolean): void => {
     updateDialog_.value = value;
 }
 
-export const isApp:boolean = (navigator as any).userAgent.includes("Zyneon-NEXApp");
+export const isApp = hasBackend();
 
-export const isWindows:boolean = (navigator as any).userAgent.includes("WINDOWS");
+export const isWindows = getApiStatus().system.os.name.toLowerCase().startsWith("windows");
