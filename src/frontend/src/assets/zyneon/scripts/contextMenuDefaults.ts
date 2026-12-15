@@ -94,16 +94,16 @@ function editEntries(context: ContextMenuContext): ContextMenuEntry[] {
 
 function generalEntries(): ContextMenuEntry[] {
     return [
-        developmentEntries(),
+        ...developmentEntries(),
         {id: "reload", labelKey: "contextMenu.reload", icon: "bi bi-arrow-clockwise", shortcut: ZyneonSettings.isDev ? "F5" : undefined, action: () => location.reload()}
     ];
 }
 
-function developmentEntries(): ContextMenuItem {
+function developmentEntries(): ContextMenuItem[] {
     if (!ZyneonSettings.isDev) {
-        return {};
+        return [];
     }
-    return {
+    return [{
         id: "developmentOptions",
         labelKey: "contextMenu.development",
         icon: "bi bi-code",
@@ -136,7 +136,7 @@ function developmentEntries(): ContextMenuItem {
                 }
             }
         ]
-    }
+    }];
 }
 
 /**
