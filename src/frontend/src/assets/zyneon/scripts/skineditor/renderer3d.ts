@@ -19,6 +19,7 @@ import {
     NearestFilter,
     OrthographicCamera,
     PerspectiveCamera,
+    Plane,
     PlaneGeometry,
     Raycaster,
     RGBAFormat,
@@ -33,8 +34,10 @@ import {OrbitControls} from "three/examples/jsm/controls/OrbitControls.js";
 import {PART_IDS, type LayerTarget, type PartId, type Vec3} from "./types.ts";
 import {type BoxDef, buildFaces, inflatedFacePoint, type SkinLayout} from "./layout.ts";
 import type {BackAccessory, HiddenPartMode, Pose} from "./editor.ts";
-import {type Accessory, CLICK_REACTIONS, type EffectContext, ENTRANCE_GESTURES, GESTURE_PAUSE, HOLIDAY_GESTURES, holidayOf, IDLE_GESTURES, type IdleGesture, SEASONAL_GESTURES, seasonOf} from "./gestures.ts";
+import {type Accessory, CLICK_REACTIONS, type EffectContext, ENTRANCE_GESTURES, GESTURE_PAUSE, GRAB_REACTIONS, HOLIDAY_GESTURES, holidayOf, IDLE_GESTURES, type IdleGesture, SEASONAL_GESTURES, seasonOf, SPIN_FALLS} from "./gestures.ts";
 import {ParticleSystem} from "./particles.ts";
+import {BED_INSIDE, BED_MODEL, buildProp, DOOR_MODEL, DOOR_WIDTH, loadPropModel, propMaterial, type PropModel} from "./props.ts";
+import {getLogger} from "../logger.ts";
 
 /** An RGBA image used as texture, for example a cape. */
 export interface TextureImage {
@@ -73,16 +76,6 @@ const HOLIDAY_CHANCE = 0.5;
 const TURNTABLE_FRAME = {height: 36, width: 22, y: TARGET_Y};
 /** What the turntable camera fits into the view while the player sleeps in the bed. */
 const SLEEP_FRAME = {height: 28, width: 46, y: 9};
-/** The inside length of the bed in model pixels, as long as the lying player. */
-const BED_INSIDE = 32;
-/** The height of the lower edge of the blanket, it hangs down over the sides of the mattress. */
-const BLANKET_BOTTOM = 5;
-/** The height of the blanket when it covers the player. */
-const BLANKET_TOP = 15;
-/** How far the blanket reaches from the foot end, up to the shoulders of the player. */
-const BLANKET_LENGTH = 21;
-/** How far the blanket reaches into the footboard, so the feet of the player (with their outer layer) stay under it. */
-const BLANKET_FOOT_OVERLAP = 0.6;
 /** How high the lying player is lifted, so its back rests on the mattress. */
 const BED_LYING_HEIGHT = 11.5;
 /** How far the bed slides in from the right edge of the view. */
@@ -107,6 +100,64 @@ const SNORE_PIXELS = [
 ];
 const TURNTABLE_POLAR = Math.PI / 2 - 0.18;
 const TURNTABLE_AZIMUTH = 0.6;
+/** How often the player falls over from fast turns before it storms off through a door, picked anew each time. */
+const ANGRY_AFTER: [number, number] = [8, 16];
+/** How much faster the short way of storming off plays, for example after too many clicks. */
+const QUICK_LEAVE = 1.7;
+/** How long the door takes to slide in when the player is still away from last time, in seconds. */
+const DOOR_ARRIVAL = 1.1;
+/** How long storming off takes, from the angry stomping until the door is shut, in seconds. */
+const LEAVE_DURATION = 6.3;
+/** How long coming back through the door takes, in seconds. */
+const RETURN_DURATION = 4.4;
+/** When the player stomps while it is angry, in seconds after it started to storm off. */
+const STOMPS = [0.55, 1.05, 1.55, 2.05];
+/** How long one stomp takes, the foot hits the ground at its end, in seconds. */
+const STOMP_TIME = 0.4;
+/** How far behind the player the door stands, in model pixels. */
+const DOOR_DISTANCE = 11;
+/** How far the player walks through the door until it is gone, in model pixels. */
+const DOOR_WALK = 17;
+/** The shortest and longest pause between two knocks on the door while the player is away, in seconds. */
+const KNOCK_PAUSE: [number, number] = [8, 22];
+/** When the player knocks on the inside of the door, in seconds after the knocking started. */
+const KNOCKS = [0, 0.26, 0.52];
+/** How long knocking takes, in seconds. */
+const KNOCK_DURATION = 0.9;
+/** How much further the camera moves back while the door is there. */
+const AWAY_ZOOM = 1.25;
+/** The direction from the player away from the camera in the default view, on the ground (x, z). */
+const AWAY_DIRECTION: [number, number] = [Math.sin(TURNTABLE_AZIMUTH), -Math.cos(TURNTABLE_AZIMUTH)];
+/** The turn of the player that makes it face the door. */
+const DOOR_FACING = Math.PI - TURNTABLE_AZIMUTH;
+/** The angry mark shown next to the head, one string per row, `#` is a pixel. */
+const ANGER_PIXELS = [
+    '##.##',
+    '#...#',
+    '.....',
+    '#...#',
+    '##.##'
+];
+/** How far the body lags behind a turn of the view per radian per second of turning. */
+const LAG_PER_SPIN = 0.06;
+/** The largest lag of the body behind a turn, in radians. */
+const LAG_LIMIT = 0.45;
+/** How hard the body swings back towards its lag, a spring constant. */
+const LAG_STIFFNESS = 90;
+/** How quickly the swinging of the body calms down. */
+const LAG_DAMPING = 7;
+/** How fast the view may turn before the player gets dizzy, in radians per second. */
+const SPIN_DIZZY = 12;
+/** How much dizziness makes the player fall over: the turning above {@link SPIN_DIZZY}, summed up over time. */
+const DIZZY_FALL = 8;
+/** How close the pointer has to come to the head for the player to look at it, as part of the view height. */
+const LOOK_REACH = 0.45;
+/** How far in front of the head the pointer is placed when the player looks at it, in model pixels. */
+const LOOK_DEPTH = 14;
+/** How far the head turns sideways towards the pointer at most, in radians. */
+const LOOK_YAW = 0.4;
+/** How far the head tilts up or down towards the pointer at most, in radians. */
+const LOOK_PITCH = 0.22;
 
 /**
  * The 3D view of the skin editor and the skin library (three.js): the player model with pose, cape or elytra,
@@ -199,11 +250,108 @@ export class SkinRenderer3D {
     private sleepState: 'awake' | 'entering' | 'asleep' | 'leaving' = 'awake';
     private sleepStart = 0;
     private bed: Bed | null = null;
-    private readonly bedMaterial = new MeshBasicMaterial({vertexColors: true});
+    private readonly accessoryMaterial = new MeshBasicMaterial({vertexColors: true});
+    /** The textured material of the bed, created when the bed is first needed. */
+    private bedMaterial: MeshBasicMaterial | null = null;
+    /** The Blockbench model of the bed, `null` until it is loaded. */
+    private bedModel: PropModel | null = null;
+    /** The Blockbench model of the door, `null` until it is loaded. */
+    private doorModel: PropModel | null = null;
+    /** Whether the models of the bed and the door are being loaded or were loaded. */
+    private propsRequested = false;
+    /** Set when the player should be shown as away as soon as the door is loaded. */
+    private awayPending = false;
+    /** The textured material of the door, created when the door is first needed. */
+    private doorMaterial: MeshBasicMaterial | null = null;
+    /** The timer for the next knocking on the door while the player is away. */
+    private knockTimer: number | null = null;
+    /** When the current knocking started, in seconds, `0` while nobody knocks. */
+    private knockStart = 0;
+    /** How many knocks of the current knocking already made dust. */
+    private knockFired = 0;
     private frameHeight = TURNTABLE_FRAME.height;
     private frameWidth = TURNTABLE_FRAME.width;
     private frameY = TARGET_Y;
     private lastTick = 0;
+    private grab: CursorGrab | null = null;
+    private grabPoint: Vector3 | null = null;
+    private grabStrain = 0;
+    private lastGrabTime = 0;
+    private lastGrabDust = 0;
+    /** Whether the player is here, storms off through a door, is gone, or comes back. */
+    private awayState: 'here' | 'leaving' | 'away' | 'returning' = 'here';
+    /** When the current step of leaving or coming back started, in seconds. */
+    private awayStart = 0;
+    /** How many of the effects of the current step of leaving or coming back already ran. */
+    private awayFired = 0;
+    /** How often the player fell over from fast turns since it last stormed off. */
+    private fallCount = 0;
+    /** Set when the player fell over too often, it storms off once the fall is over. */
+    private leaveSoon = false;
+    /** Whether the player storms off the short way, see {@link QUICK_LEAVE}. */
+    private leaveQuick = false;
+    /** How often the player has to fall over until it storms off, see {@link ANGRY_AFTER}. */
+    private angryAfter = randomBetween(ANGRY_AFTER);
+    /** When the door started to slide in for a player that is still away from last time, in seconds, else `0`. */
+    private doorArrival = 0;
+    /** Told when the player storms off (`true`) or is called back (`false`), so the page can remember it. */
+    private awayListener: ((away: boolean) => void) | null = null;
+    /** The door the player leaves through, built when it is first needed. */
+    private door: Door | null = null;
+    /** Keeps only what is in front of the door while the player walks through it. */
+    private readonly doorClip = new Plane();
+    /** Whether {@link doorClip} is in use. */
+    private doorClipping = false;
+    /** The effects while the player storms off, by time in seconds. */
+    private readonly leaveEvents: AwayEvent[] = [
+        {at: 0.45, run: (fx: EffectContext) => this.angerMark(fx)},
+        ...[0.35, 0.7, 1.05, 1.4, 1.75, 2.1, 2.45].map(at => ({at, run: (fx: EffectContext) => this.steam(fx)})),
+        ...STOMPS.map((at, index) => ({at: at + STOMP_TIME, run: (fx: EffectContext) => this.stompDust(fx, index % 2 === 0 ? 'rightLeg' : 'leftLeg')})),
+        {at: 5.85, run: (fx: EffectContext) => this.doorDust(fx)}
+    ].sort((a, b) => a.at - b.at);
+    /** The effects while the player comes back, by time in seconds. */
+    private readonly returnEvents: AwayEvent[] = [
+        {at: 2.15, run: fx => this.doorDust(fx)}
+    ];
+    /** Set while a frame of the animation loop runs, so nothing inside it starts a second loop. */
+    private ticking = false;
+    /** Set when the camera moved since the last frame, so the player can react to it. */
+    private cameraMoved = false;
+    /** Set when the pointer moved near the view since the last frame. */
+    private pointerMoved = false;
+    /** Whether the player still moves after the camera or the pointer moved: swinging out or turning the head. */
+    private motionSettling = false;
+    /** When the reactions to the camera and the pointer were last updated, in seconds. */
+    private lastMotionTime = 0;
+    /** The angle of the camera around the player in the last frame, `null` before the first one. */
+    private lastAzimuth: number | null = null;
+    /** How fast the camera turns around the player, smoothed, in radians per second. */
+    private spin = 0;
+    /** How far the body lags behind the turn, as an angle around the vertical axis. */
+    private lag = 0;
+    /** How fast {@link lag} changes. */
+    private lagVelocity = 0;
+    /** How dizzy the player is from fast turns, it falls over above {@link DIZZY_FALL}. */
+    private dizziness = 0;
+    /** Where the mouse pointer is on the page, `null` when it left the window. */
+    private pointerClient: { x: number, y: number } | null = null;
+    /** How far the head is turned towards the pointer: `x` sideways, `y` up and down. */
+    private readonly headLook = new Vector2();
+    /** Remembers where the pointer is, so the player can look at it. */
+    private readonly onPointerMove = (event: PointerEvent) => {
+        this.pointerClient = {x: event.clientX, y: event.clientY};
+        if (!this.idleGestures) return;
+        this.pointerMoved = true;
+        this.startAnimation();
+    };
+    /** Forgets the pointer when it leaves the window. */
+    private readonly onPointerLeave = () => {
+        this.pointerClient = null;
+        if (!this.idleGestures) return;
+        this.pointerMoved = true;
+        this.startAnimation();
+    };
+    private gestureZoom = 1;
     private lastSnore = 0;
     private snoreCount = 0;
     private turntable = false;
@@ -246,7 +394,14 @@ export class SkinRenderer3D {
         this.controls.rotateSpeed = 0.9;
         this.controls.zoomSpeed = 1.2;
         this.setLeftMouseNavigation(false);
-        this.controls.addEventListener('change', () => this.requestRender());
+        this.controls.addEventListener('change', () => {
+            this.requestRender();
+            if (!this.idleGestures) return;
+            this.cameraMoved = true;
+            this.startAnimation();
+        });
+        window.addEventListener('pointermove', this.onPointerMove);
+        document.documentElement.addEventListener('pointerleave', this.onPointerLeave);
 
         const lineGeometry = new BufferGeometry();
         lineGeometry.setAttribute('position', new BufferAttribute(new Float32Array(12), 3));
@@ -392,15 +547,477 @@ export class SkinRenderer3D {
      */
     private updateFraming(seconds: number): boolean {
         if (!this.turntable) return false;
-        const goal = this.sleepState === 'awake' ? TURNTABLE_FRAME : SLEEP_FRAME;
+        const base = this.sleepState === 'awake' ? TURNTABLE_FRAME : SLEEP_FRAME;
+        const zoom = this.gestureZoom;
+        const goal = {height: base.height * zoom, width: base.width * zoom, y: base.y};
+        const locked = this.viewLocked;
+        this.controls.enabled = !locked;
+        const turning = locked && this.turnToFront(seconds);
         const done = Math.abs(goal.height - this.frameHeight) < 0.01 && Math.abs(goal.width - this.frameWidth) < 0.01 && Math.abs(goal.y - this.frameY) < 0.01;
-        if (done) return false;
+        if (done) return turning;
         const k = 1 - Math.exp(-seconds * 3);
         this.frameHeight += (goal.height - this.frameHeight) * k;
         this.frameWidth += (goal.width - this.frameWidth) * k;
         this.frameY += (goal.y - this.frameY) * k;
         this.fitTurntable();
         return true;
+    }
+
+    /**
+     * @returns `true` while an entrance, a pointer grab or its ending plays: the camera turns back to the default view
+     * and the user can't turn it
+     */
+    private get viewLocked(): boolean {
+        const reaction = this.reaction;
+        return this.grab !== null || this.awayState !== 'here' || (reaction !== null && (ENTRANCE_GESTURES.includes(reaction) || Object.values(GRAB_REACTIONS).includes(reaction)));
+    }
+
+    /**
+     * Turns the turntable camera smoothly back to the default angle.
+     *
+     * @returns `true` while it still turns
+     */
+    private turnToFront(seconds: number): boolean {
+        const target = this.controls.target;
+        const dx = this.camera.position.x - target.x;
+        const dz = this.camera.position.z - target.z;
+        const angle = Math.atan2(dx, dz);
+        let difference = -TURNTABLE_AZIMUTH - angle;
+        difference = Math.atan2(Math.sin(difference), Math.cos(difference));
+        if (Math.abs(difference) < 0.002) return false;
+        const next = angle + difference * (1 - Math.exp(-seconds * 5));
+        const radius = Math.hypot(dx, dz);
+        this.camera.position.set(target.x + Math.sin(next) * radius, this.camera.position.y, target.z + Math.cos(next) * radius);
+        this.controls.update();
+        this.requestRender();
+        return true;
+    }
+
+    /**
+     * @returns `true` while the player storms off, is gone behind its door or comes back
+     */
+    get away(): boolean {
+        return this.awayState !== 'here';
+    }
+
+    /** `true` while the player storms off or comes back, the animation has to keep running. */
+    private get awayMoving(): boolean {
+        return this.awayState === 'leaving' || this.awayState === 'returning' || this.knockStart > 0 || this.doorArrival > 0;
+    }
+
+    /**
+     * Waits a random time and then lets the player knock on the inside of the door.
+     */
+    private scheduleKnock() {
+        if (this.knockTimer !== null) clearTimeout(this.knockTimer);
+        const pause = KNOCK_PAUSE[0] + Math.random() * (KNOCK_PAUSE[1] - KNOCK_PAUSE[0]);
+        this.knockTimer = window.setTimeout(() => {
+            this.knockTimer = null;
+            if (this.disposed || this.awayState !== 'away') return;
+            this.knockStart = performance.now() / 1000;
+            this.knockFired = 0;
+            this.startAnimation();
+        }, pause * 1000);
+    }
+
+    /**
+     * Shakes the leaf of the door while the player knocks from inside and lets dust trickle down from the frame.
+     *
+     * @param time the current time in seconds
+     * @returns how far the leaf is pushed out towards the camera, in model pixels
+     */
+    private knock(time: number): number {
+        if (this.knockStart <= 0) return 0;
+        const seconds = time - this.knockStart;
+        if (seconds >= KNOCK_DURATION) {
+            this.knockStart = 0;
+            this.scheduleKnock();
+            return 0;
+        }
+        let push = 0;
+        KNOCKS.forEach((at, index) => {
+            const progress = (seconds - at) / 0.12;
+            if (progress > 0 && progress < 1) push += Math.sin(progress * Math.PI) * 0.35;
+            if (seconds >= at && index >= this.knockFired) {
+                this.knockFired = index + 1;
+                this.pendingEffects.push(fx => this.knockDust(fx));
+            }
+        });
+        return push;
+    }
+
+    /**
+     * Lets a little dust trickle down from the top of the door frame, shaken loose by a knock.
+     */
+    private knockDust(fx: EffectContext) {
+        const door = this.door;
+        if (!door) return;
+        const base = door.group.position;
+        for (let i = 0; i < 4; i++) {
+            const across = (Math.random() - 0.5) * DOOR_WIDTH;
+            const position: Vec3 = [base.x - SCREEN_LEFT_XZ[0] * across - AWAY_DIRECTION[0] * 1.6, 36, base.z - SCREEN_LEFT_XZ[1] * across - AWAY_DIRECTION[1] * 1.6];
+            fx.spawn({position, velocity: [0, -1, 0], gravity: 18, drag: 0.6, life: 1.2, size: 0.35, color: 0xb8ab94});
+        }
+    }
+
+    /**
+     * Lets the player get angry, stomp, and leave through a door that slides in. It stays away until the door is
+     * clicked, see {@link comeBack}.
+     */
+    leaveAngrily(quick: boolean = false) {
+        if (this.disposed || this.awayState !== 'here' || this.sleepState !== 'awake' || this.grab || !this.doorModel) return;
+        this.leaveQuick = quick;
+        if (this.reaction) {
+            this.leaveSoon = true;
+            return;
+        }
+        this.startLeaving(performance.now() / 1000);
+        this.startAnimation();
+    }
+
+    /**
+     * Shows the player as still away from last time: nobody is there, only its door slides in and waits to be clicked.
+     */
+    enterAway() {
+        if (this.disposed || this.awayState !== 'here') return;
+        if (!this.doorModel) {
+            this.awayPending = true;
+            this.loadProps();
+            return;
+        }
+        this.startLeaving(performance.now() / 1000);
+        this.awayState = 'away';
+        this.awayFired = 0;
+        this.doorArrival = performance.now() / 1000;
+        this.scheduleKnock();
+        this.startAnimation();
+    }
+
+    /**
+     * Sets who is told when the player storms off or is called back.
+     */
+    setAwayListener(listener: ((away: boolean) => void) | null) {
+        this.awayListener = listener;
+    }
+
+    /**
+     * Lets the player come back through its door.
+     *
+     * @returns `true` if the player was away and comes back now
+     */
+    comeBack(): boolean {
+        if (this.disposed || this.awayState !== 'away') return false;
+        this.awayState = 'returning';
+        this.awayStart = performance.now() / 1000;
+        this.doorArrival = 0;
+        this.leaveQuick = false;
+        this.awayListener?.(false);
+        this.awayFired = 0;
+        this.knockStart = 0;
+        if (this.knockTimer !== null) {
+            clearTimeout(this.knockTimer);
+            this.knockTimer = null;
+        }
+        this.startAnimation();
+        return true;
+    }
+
+    /**
+     * @returns `true` if the door the player left through is at a point of the page
+     */
+    pickDoor(clientX: number, clientY: number): boolean {
+        const door = this.door;
+        if (!door || !door.group.visible) return false;
+        const rect = this.canvas.getBoundingClientRect();
+        if (rect.width < 1 || rect.height < 1) return false;
+        const pointer = new Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+        this.raycaster.setFromCamera(pointer, this.camera);
+        return this.raycaster.intersectObject(door.group, true).length > 0;
+    }
+
+    /**
+     * Starts loading the Blockbench models of the bed and the door, once.
+     */
+    private loadProps() {
+        if (this.propsRequested) return;
+        this.propsRequested = true;
+        loadPropModel(BED_MODEL).then(model => {
+            if (this.disposed) return;
+            this.bedModel = model;
+        }).catch(error => getLogger('SkinRenderer').error('The bed model could not be loaded', error));
+        loadPropModel(DOOR_MODEL).then(model => {
+            if (this.disposed) return;
+            this.doorModel = model;
+            if (this.awayPending) {
+                this.awayPending = false;
+                this.enterAway();
+            }
+        }).catch(error => {
+            getLogger('SkinRenderer').error('The door model could not be loaded', error);
+            if (this.awayPending) {
+                this.awayPending = false;
+                this.awayListener?.(false);
+                this.playEntrance();
+            }
+        });
+    }
+
+    /**
+     * Builds the bed from its model the first time it is needed.
+     *
+     * @returns `false` while the model is not loaded
+     */
+    private ensureBed(): boolean {
+        if (this.bed) return true;
+        const model = this.bedModel;
+        if (!model) return false;
+        this.bedMaterial ??= propMaterial(model.texture, () => this.requestRender());
+        const prop = buildProp(model, this.bedMaterial);
+        this.bed = {group: prop.root, blanket: prop.groups.get('blanket') ?? new Group()};
+        this.bed.group.visible = false;
+        this.scene.add(this.bed.group);
+        return true;
+    }
+
+    /**
+     * Builds the door from its model the first time it is needed.
+     *
+     * @returns `false` while the model is not loaded
+     */
+    private ensureDoor(): boolean {
+        if (this.door) return true;
+        const model = this.doorModel;
+        if (!model) return false;
+        this.doorMaterial ??= propMaterial(model.texture, () => this.requestRender());
+        const prop = buildProp(model, this.doorMaterial);
+        const leaf = prop.groups.get('leaf') ?? new Group();
+        this.door = {group: prop.root, leaf, leafBase: leaf.position.clone()};
+        this.door.group.rotation.y = -TURNTABLE_AZIMUTH;
+        this.door.group.visible = false;
+        this.scene.add(this.door.group);
+        return true;
+    }
+
+    /**
+     * Starts storming off: the door is built if needed and everything else the player does stops.
+     *
+     * @param time the current time in seconds
+     */
+    private startLeaving(time: number) {
+        this.awayState = 'leaving';
+        this.awayStart = time;
+        this.awayFired = 0;
+        this.fallCount = 0;
+        this.angryAfter = randomBetween(ANGRY_AFTER);
+        this.leaveSoon = false;
+        this.awayListener?.(true);
+        this.reaction = null;
+        this.gesture = null;
+        if (this.ensureDoor()) this.door!.group.visible = true;
+    }
+
+    /**
+     * Moves the player and the door while the player storms off, is gone or comes back.
+     */
+    private applyAway() {
+        const door = this.door;
+        if (this.awayState === 'here' || !door) {
+            this.model.visible = true;
+            this.setDoorClip(false);
+            return;
+        }
+        const time = performance.now() / 1000;
+        let seconds = (time - this.awayStart) * (this.awayState === 'leaving' && this.leaveQuick ? QUICK_LEAVE : 1);
+        if (this.awayState === 'leaving' && seconds >= LEAVE_DURATION) {
+            this.runAwayEvents(this.leaveEvents, LEAVE_DURATION);
+            this.awayState = 'away';
+            this.awayStart = time;
+            this.awayFired = 0;
+            seconds = 0;
+            this.scheduleKnock();
+        } else if (this.awayState === 'returning' && seconds >= RETURN_DURATION) {
+            this.runAwayEvents(this.returnEvents, RETURN_DURATION);
+            this.awayState = 'here';
+            door.group.visible = false;
+            this.model.visible = true;
+            this.setDoorClip(false);
+            this.nextGestureAt = 0;
+            return;
+        }
+        let doorIn = 1;
+        if (this.doorArrival > 0) {
+            doorIn = smoothStep((time - this.doorArrival) / DOOR_ARRIVAL);
+            if (time - this.doorArrival >= DOOR_ARRIVAL) this.doorArrival = 0;
+        }
+        let open = 0;
+        let walk = 0;
+        let yaw = 0;
+        let stride = 0;
+        let clip = false;
+        if (this.awayState === 'leaving') {
+            const turn = smoothStep((seconds - 2.8) / 0.8);
+            yaw = -TURNTABLE_AZIMUTH * smoothStep(seconds / 0.35) * (1 - turn) + DOOR_FACING * turn;
+            this.stomp(seconds);
+            doorIn = smoothStep((seconds - 1.6) / 1.1);
+            open = smoothStep((seconds - 3.4) / 0.6) * (1 - smoothStep((seconds - 5.5) / 0.35));
+            walk = DOOR_WALK * Math.min(1, Math.max(0, (seconds - 3.9) / 1.4));
+            stride = smoothStep((seconds - 3.8) / 0.15) * (1 - smoothStep((seconds - 5.15) / 0.2));
+            clip = seconds > 3.9;
+            this.runAwayEvents(this.leaveEvents, seconds);
+        } else if (this.awayState === 'returning') {
+            open = smoothStep(seconds / 0.5) * (1 - smoothStep((seconds - 1.8) / 0.35));
+            walk = DOOR_WALK * (1 - Math.min(1, Math.max(0, (seconds - 0.35) / 1.3)));
+            yaw = -TURNTABLE_AZIMUTH * (1 - smoothStep((seconds - 1.7) / 0.6));
+            stride = smoothStep((seconds - 0.3) / 0.15) * (1 - smoothStep((seconds - 1.5) / 0.2));
+            doorIn = 1 - smoothStep((seconds - 2.3) / 1);
+            clip = seconds < 1.7;
+            this.pout(seconds);
+            this.runAwayEvents(this.returnEvents, seconds);
+        }
+        const swing = Math.sin(seconds * 12) * 0.6 * stride;
+        this.parts.rightLeg.rotation.x += swing;
+        this.parts.leftLeg.rotation.x -= swing;
+        this.parts.rightArm.rotation.x -= swing * 0.8;
+        this.parts.leftArm.rotation.x += swing * 0.8;
+        this.model.rotation.y += yaw;
+        this.model.position.x += AWAY_DIRECTION[0] * walk;
+        this.model.position.z += AWAY_DIRECTION[1] * walk;
+        this.model.visible = this.awayState !== 'away';
+        const out = (1 - doorIn) * BED_TRAVEL;
+        door.group.position.set(AWAY_DIRECTION[0] * DOOR_DISTANCE - SCREEN_LEFT_XZ[0] * out, 0, AWAY_DIRECTION[1] * DOOR_DISTANCE - SCREEN_LEFT_XZ[1] * out);
+        door.leaf.position.x = door.leafBase.x + open * (DOOR_WIDTH + 1.5);
+        door.leaf.position.z = door.leafBase.z + this.knock(time);
+        this.gestureZoom = Math.max(this.gestureZoom, 1 + (AWAY_ZOOM - 1) * doorIn);
+        this.setDoorClip(clip);
+    }
+
+    /**
+     * Queues the effects of leaving or coming back that are due.
+     *
+     * @param events the effects of the current step
+     * @param seconds the seconds since the step started
+     */
+    private runAwayEvents(events: AwayEvent[], seconds: number) {
+        while (this.awayFired < events.length && events[this.awayFired]!.at <= seconds) {
+            this.pendingEffects.push(events[this.awayFired]!.run);
+            this.awayFired++;
+        }
+    }
+
+    /**
+     * Lets the angry player glare into the camera, clench its fists and stomp.
+     *
+     * @param seconds the seconds since the player started to storm off
+     */
+    private stomp(seconds: number) {
+        const angry = smoothStep(seconds / 0.3) * (1 - smoothStep((seconds - 2.6) / 0.3));
+        STOMPS.forEach((at, index) => {
+            const progress = (seconds - at) / STOMP_TIME;
+            if (progress <= 0 || progress >= 1) return;
+            const lift = progress < 0.7 ? smoothStep(progress / 0.7) : 1 - ((progress - 0.7) / 0.3) ** 2;
+            const leg = index % 2 === 0 ? this.parts.rightLeg : this.parts.leftLeg;
+            leg.rotation.x -= 0.95 * lift;
+            this.model.position.y += 0.6 * lift;
+        });
+        const tremble = Math.sin(seconds * 31) * 0.03 * angry;
+        this.parts.rightArm.rotation.z -= 0.18 * angry + tremble;
+        this.parts.leftArm.rotation.z += 0.18 * angry + tremble;
+        this.parts.rightArm.rotation.x += 0.25 * angry;
+        this.parts.leftArm.rotation.x += 0.25 * angry;
+        this.parts.head.rotation.x += 0.18 * angry;
+        this.model.rotation.x += 0.07 * angry;
+    }
+
+    /**
+     * Lets the player cross its arms and look away, still a bit offended, after it came back.
+     *
+     * @param seconds the seconds since the player started to come back
+     */
+    private pout(seconds: number) {
+        const grumpy = smoothStep((seconds - 1.7) / 0.4) * (1 - smoothStep((seconds - 3.8) / 0.5));
+        this.parts.rightArm.rotation.x -= 1.3 * grumpy;
+        this.parts.leftArm.rotation.x -= 1.3 * grumpy;
+        this.parts.rightArm.rotation.z += 0.9 * grumpy;
+        this.parts.leftArm.rotation.z -= 0.9 * grumpy;
+        this.parts.head.rotation.y += 0.45 * grumpy;
+        this.parts.head.rotation.x -= 0.12 * grumpy;
+    }
+
+    /**
+     * Turns the cut behind the door on or off: the player disappears in the dark doorway.
+     */
+    private setDoorClip(on: boolean) {
+        if (on === this.doorClipping) return;
+        this.doorClipping = on;
+        if (on) {
+            const depth = DOOR_DISTANCE + 0.35;
+            this.doorClip.setFromNormalAndCoplanarPoint(new Vector3(-AWAY_DIRECTION[0], 0, -AWAY_DIRECTION[1]), new Vector3(AWAY_DIRECTION[0] * depth, 0, AWAY_DIRECTION[1] * depth));
+        }
+        this.renderer.clippingPlanes = on ? [this.doorClip] : [];
+    }
+
+    /**
+     * Shows a red angry mark next to the head, turned towards the camera.
+     */
+    private angerMark(fx: EffectContext) {
+        const center = fx.point('head', 5, 34, 2);
+        const yaw = Math.atan2(this.camera.position.x - center[0], this.camera.position.z - center[2]);
+        const right: Vec3 = [Math.cos(yaw), 0, -Math.sin(yaw)];
+        const pixel = 0.5;
+        ANGER_PIXELS.forEach((row, y) => {
+            [...row].forEach((value, x) => {
+                if (value !== '#') return;
+                const across = (x - 2) * pixel;
+                const up = (2 - y) * pixel;
+                fx.spawn({
+                    position: center, life: 2, size: pixel, color: 0xe3262b, rotation: [0, yaw, 0], shrink: true,
+                    path: age => {
+                        const pulse = 1 + Math.sin(age * 14) * 0.12;
+                        return [center[0] + right[0] * across * pulse, center[1] + up * pulse, center[2] + right[2] * across * pulse];
+                    }
+                });
+            });
+        });
+    }
+
+    /**
+     * Lets steam puff out on both sides of the head.
+     */
+    private steam(fx: EffectContext) {
+        for (const side of [-1, 1]) {
+            const ear = fx.point('head', side * 4.6, 29, 0);
+            const out = fx.point('head', side * 9, 29, 0);
+            const dx = out[0] - ear[0];
+            const dz = out[2] - ear[2];
+            for (let i = 0; i < 3; i++) {
+                fx.spawn({position: ear, velocity: [dx * (0.8 + Math.random() * 0.5), 5 + Math.random() * 3, dz * (0.8 + Math.random() * 0.5)], gravity: -2, drag: 0.9, life: 0.7, size: 0.6 + Math.random() * 0.3, color: 0xeeeeee, shrink: true});
+            }
+        }
+    }
+
+    /**
+     * Kicks up dust under a foot that stomps on the ground.
+     */
+    private stompDust(fx: EffectContext, leg: 'rightLeg' | 'leftLeg') {
+        const foot = fx.point(leg, leg === 'rightLeg' ? -2 : 2, 0.3, 1);
+        for (let i = 0; i < 9; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            fx.spawn({position: foot, velocity: [Math.cos(angle) * 7, 2 + Math.random() * 3, Math.sin(angle) * 7], gravity: 14, drag: 0.92, life: 0.6, size: 0.6, color: 0xb8ab94});
+        }
+    }
+
+    /**
+     * Kicks up dust in front of the door when it is shut.
+     */
+    private doorDust(fx: EffectContext) {
+        const door = this.door;
+        if (!door) return;
+        const base = door.group.position;
+        for (let i = 0; i < 14; i++) {
+            const across = (Math.random() - 0.5) * DOOR_WIDTH;
+            const position: Vec3 = [base.x - SCREEN_LEFT_XZ[0] * across - AWAY_DIRECTION[0] * 3, 0.4, base.z - SCREEN_LEFT_XZ[1] * across - AWAY_DIRECTION[1] * 3];
+            fx.spawn({position, velocity: [-AWAY_DIRECTION[0] * (2 + Math.random() * 4), 1.5 + Math.random() * 2, -AWAY_DIRECTION[1] * (2 + Math.random() * 4)], gravity: 10, drag: 0.9, life: 0.7, size: 0.6, color: 0xb8ab94});
+        }
     }
 
     /**
@@ -414,18 +1031,15 @@ export class SkinRenderer3D {
      * Lets a bed slide in and the player lie down and sleep, or wakes the player up and the bed slides out again.
      */
     setSleeping(sleeping: boolean) {
-        if (this.disposed) return;
+        if (this.disposed || this.awayState !== 'here') return;
         const now = performance.now() / 1000;
         if (sleeping && (this.sleepState === 'awake' || this.sleepState === 'leaving')) {
+            if (!this.ensureBed()) return;
             this.sleepState = 'entering';
             this.sleepStart = now;
             this.reaction = null;
             this.gesture = null;
-            if (!this.bed) {
-                this.bed = buildBed(this.bedMaterial);
-                this.scene.add(this.bed.group);
-            }
-            this.bed.group.visible = true;
+            this.bed!.group.visible = true;
         } else if (!sleeping && (this.sleepState === 'entering' || this.sleepState === 'asleep')) {
             this.sleepState = 'leaving';
             this.sleepStart = now;
@@ -643,6 +1257,7 @@ export class SkinRenderer3D {
      * Lets the player make a random gesture every 20 to 40 seconds while the pose is `idle`, for the skin library.
      */
     setIdleGestures(enabled: boolean, soon: boolean = false) {
+        if (enabled) this.loadProps();
         this.idleGestures = enabled;
         this.gestureSoon = enabled && soon;
         this.gesture = null;
@@ -653,7 +1268,7 @@ export class SkinRenderer3D {
      * Lets the player react to a click with a short startled movement, in every pose.
      */
     react() {
-        if (this.disposed || this.sleepState !== 'awake') return;
+        if (this.disposed || this.sleepState !== 'awake' || this.awayState !== 'here') return;
         const choices = CLICK_REACTIONS.filter(reaction => reaction !== this.reaction);
         this.reaction = choices[Math.floor(Math.random() * choices.length)] ?? null;
         this.reactionStart = performance.now() / 1000;
@@ -667,7 +1282,7 @@ export class SkinRenderer3D {
      * Call it once the skin is shown.
      */
     playEntrance() {
-        if (this.disposed) return;
+        if (this.disposed || this.awayState !== 'here') return;
         this.reaction = ENTRANCE_GESTURES[Math.floor(Math.random() * ENTRANCE_GESTURES.length)] ?? null;
         this.reactionStart = performance.now() / 1000;
         resetRun(this.reactionRun);
@@ -684,13 +1299,205 @@ export class SkinRenderer3D {
      * Plays one gesture at once, in every pose, for testing the animations.
      */
     playGesture(gesture: IdleGesture) {
-        if (this.disposed) return;
+        if (this.disposed || this.awayState !== 'here') return;
         this.reaction = gesture;
         this.reactionStart = performance.now() / 1000;
         resetRun(this.reactionRun);
         this.reactionAccessory = gesture.accessory ?? null;
         this.startAnimation();
         this.requestRender();
+    }
+
+    /**
+     * Lets the turntable camera move back during gestures that want a wider view.
+     */
+    private zoomFor(gesture: IdleGesture, progress: number) {
+        if (!gesture.zoomOut) return;
+        const rise = Math.min(1, Math.max(0, progress / 0.12));
+        const fall = Math.min(1, Math.max(0, (1 - progress) / 0.12));
+        this.gestureZoom = Math.max(this.gestureZoom, 1 + gesture.zoomOut * Math.min(rise, fall));
+    }
+
+    /**
+     * Lets the player hold on to the mouse pointer: both hands reach for a point of the screen and the player leans
+     * against the pull. `null` lets go.
+     */
+    setGrab(grab: CursorGrab | null) {
+        if (this.disposed) return;
+        const starting = !this.grab && grab;
+        this.grab = grab;
+        if (!grab) {
+            this.grabPoint = null;
+            this.grabStrain = 0;
+        }
+        if (starting) {
+            this.gesture = null;
+            this.startAnimation();
+        }
+        this.requestRender();
+    }
+
+    private applyGrab() {
+        const grab = this.grab;
+        if (!grab || this.sleepState !== 'awake') return;
+        const rect = this.canvas.getBoundingClientRect();
+        if (rect.width < 1 || rect.height < 1) return;
+        const pointer = new Vector2(((grab.x - rect.left) / rect.width) * 2 - 1, -((grab.y - rect.top) / rect.height) * 2 + 1);
+        this.raycaster.setFromCamera(pointer, this.camera);
+        const facing = new Vector3().subVectors(this.camera.position, this.controls.target).setY(0).normalize();
+        const plane = new Plane().setFromNormalAndCoplanarPoint(facing, new Vector3(facing.x * 6, 0, facing.z * 6));
+        const aim = new Vector3();
+        if (!this.raycaster.ray.intersectPlane(plane, aim)) return;
+        const time = performance.now() / 1000;
+        const step = this.grabPoint ? Math.min(0.1, time - this.lastGrabTime) : 0;
+        this.lastGrabTime = time;
+        if (!this.grabPoint) {
+            this.grabPoint = aim.clone();
+        } else {
+            this.grabPoint.lerp(aim, 1 - Math.exp(-step * 40));
+        }
+        const target = this.grabPoint.clone();
+        this.grabStrain += (grab.strain - this.grabStrain) * (1 - Math.exp(-step * 25));
+        const strain = this.grabStrain;
+        const shake = strain * strain;
+        this.model.rotation.z += -grab.pullX * 0.22 * strain + Math.sin(time * 9) * 0.02 * shake;
+        this.model.rotation.x += grab.pullY * 0.12 * strain;
+        this.model.position.x += Math.sin(time * 7) * 0.15 * shake;
+        this.model.updateMatrixWorld(true);
+        const local = this.model.worldToLocal(target.clone());
+        for (const [part, side] of [['rightArm', -1], ['leftArm', 1]] as const) {
+            const pivot = this.pivots[part];
+            const reach = new Vector3(local.x - pivot[0] - side * 1.5, local.y - pivot[1], local.z - pivot[2]).normalize();
+            this.parts[part].rotation.set(Math.atan2(-reach.z, -reach.y), 0, Math.asin(Math.max(-1, Math.min(1, reach.x))));
+        }
+        const head = this.pivots.head;
+        const look = new Vector3(local.x - head[0], local.y - head[1] - 4, local.z - head[2]);
+        this.parts.head.rotation.set(-Math.atan2(look.y, Math.hypot(look.x, look.z)) * 0.6, Math.atan2(look.x, look.z) * 0.6, 0);
+        this.parts.rightLeg.rotation.z -= 0.15 * strain;
+        this.parts.leftLeg.rotation.z += 0.15 * strain;
+        this.parts.rightLeg.rotation.x += grab.pullY * 0.2 * strain;
+        if (strain > 0.6 && time - this.lastGrabDust > 0.3) {
+            this.lastGrabDust = time;
+            this.pendingEffects.push(fx => {
+                for (const foot of [fx.point('rightLeg', -2, 0.3, 0), fx.point('leftLeg', 2, 0.3, 0)]) {
+                    fx.spawn({position: foot, velocity: [(Math.random() - 0.5) * 8, 2 + Math.random() * 3, (Math.random() - 0.5) * 8], gravity: 14, drag: 0.92, life: 0.6, size: 0.6, color: 0xb8ab94});
+                }
+            });
+        }
+    }
+
+    /**
+     * Lets the player react to the user in the skin library: the body swings out when the view is turned, falls over
+     * when it is turned too fast, and the head turns a little towards a pointer close to it.
+     */
+    private applyMotion() {
+        if (!this.idleGestures) {
+            this.motionSettling = false;
+            return;
+        }
+        const time = performance.now() / 1000;
+        const step = this.lastMotionTime > 0 ? Math.min(0.1, time - this.lastMotionTime) : 0;
+        this.lastMotionTime = time;
+        const target = this.controls.target;
+        const azimuth = Math.atan2(this.camera.position.x - target.x, this.camera.position.z - target.z);
+        let turn = 0;
+        if (this.lastAzimuth !== null && step > 0.001) {
+            const delta = azimuth - this.lastAzimuth;
+            turn = Math.atan2(Math.sin(delta), Math.cos(delta)) / step;
+        }
+        if (step > 0.001 || this.lastAzimuth === null) this.lastAzimuth = azimuth;
+        const moved = this.cameraMoved || this.pointerMoved;
+        this.cameraMoved = false;
+        this.pointerMoved = false;
+        const awake = this.sleepState === 'awake' && !this.grab && this.awayState === 'here';
+        if (!awake) {
+            this.spin = 0;
+            this.lag = 0;
+            this.lagVelocity = 0;
+            this.dizziness = 0;
+            this.headLook.set(0, 0);
+            this.motionSettling = false;
+            return;
+        }
+        if (step > 0.001) {
+            this.spin += (turn - this.spin) * (1 - Math.exp(-step * 12));
+            const goal = Math.max(-LAG_LIMIT, Math.min(LAG_LIMIT, this.spin * LAG_PER_SPIN));
+            this.lagVelocity += ((goal - this.lag) * LAG_STIFFNESS - this.lagVelocity * LAG_DAMPING) * step;
+            this.lag += this.lagVelocity * step;
+            const fast = this.controls.enabled ? Math.max(0, Math.abs(this.spin) - SPIN_DIZZY) : 0;
+            this.dizziness = Math.max(0, this.dizziness + fast * step - step * 2);
+        }
+        if (this.leaveSoon && !this.reaction && this.doorModel) {
+            this.leaveSoon = false;
+            this.startLeaving(time);
+            this.motionSettling = false;
+            return;
+        }
+        if (this.dizziness > DIZZY_FALL && !this.reaction) {
+            this.dizziness = 0;
+            this.fallCount++;
+            if (this.fallCount >= this.angryAfter) {
+                this.leaveSoon = true;
+                this.leaveQuick = false;
+            }
+            this.reaction = SPIN_FALLS[Math.floor(Math.random() * SPIN_FALLS.length)] ?? null;
+            this.reactionStart = time;
+            resetRun(this.reactionRun);
+            this.reactionAccessory = null;
+            this.gesture = null;
+        }
+        const fling = Math.min(1, Math.abs(this.spin) / 10);
+        this.model.rotation.y += this.lag * 0.12;
+        this.parts.head.rotation.y += this.lag * 0.7;
+        this.parts.leftArm.rotation.x += this.lag * 0.9;
+        this.parts.rightArm.rotation.x -= this.lag * 0.9;
+        this.parts.rightArm.rotation.z -= 0.5 * fling;
+        this.parts.leftArm.rotation.z += 0.5 * fling;
+        this.back.rotation.x += 0.6 * fling;
+        const goal = this.lookGoal();
+        if (step > 0.001) {
+            this.headLook.x += (goal.x - this.headLook.x) * (1 - Math.exp(-step * 6));
+            this.headLook.y += (goal.y - this.headLook.y) * (1 - Math.exp(-step * 6));
+        }
+        this.parts.head.rotation.y += this.headLook.x;
+        this.parts.head.rotation.x += this.headLook.y;
+        const looking = Math.abs(goal.x - this.headLook.x) > 0.002 || Math.abs(goal.y - this.headLook.y) > 0.002;
+        const swinging = Math.abs(this.spin) > 0.02 || Math.abs(this.lag) > 0.002 || Math.abs(this.lagVelocity) > 0.01;
+        this.motionSettling = moved || looking || swinging || this.dizziness > 0;
+    }
+
+    /**
+     * @returns how far the head should turn towards the pointer: nothing while the player is busy or the pointer is far
+     * from the head, a little more the closer it is
+     */
+    private lookGoal(): Vector2 {
+        const goal = new Vector2();
+        const pointer = this.pointerClient;
+        if (!pointer || this.reaction || this.gesture) return goal;
+        const rect = this.canvas.getBoundingClientRect();
+        if (rect.width < 1 || rect.height < 1) return goal;
+        this.model.updateMatrixWorld(true);
+        const head = this.pivots.head;
+        const center = this.model.localToWorld(new Vector3(head[0], head[1] + 4, head[2]));
+        const screen = center.clone().project(this.camera);
+        const headX = rect.left + (screen.x + 1) / 2 * rect.width;
+        const headY = rect.top + (1 - screen.y) / 2 * rect.height;
+        const reach = rect.height * LOOK_REACH;
+        const distance = Math.hypot(pointer.x - headX, pointer.y - headY);
+        if (distance >= reach) return goal;
+        const weight = smoothStep(1 - distance / reach);
+        const ndc = new Vector2(((pointer.x - rect.left) / rect.width) * 2 - 1, -((pointer.y - rect.top) / rect.height) * 2 + 1);
+        this.raycaster.setFromCamera(ndc, this.camera);
+        const facing = new Vector3().subVectors(this.camera.position, this.controls.target).setY(0).normalize();
+        const plane = new Plane().setFromNormalAndCoplanarPoint(facing, center.clone().addScaledVector(facing, LOOK_DEPTH));
+        const aim = new Vector3();
+        if (!this.raycaster.ray.intersectPlane(plane, aim)) return goal;
+        const local = this.model.worldToLocal(aim);
+        const look = new Vector3(local.x - head[0], local.y - head[1] - 4, local.z - head[2]);
+        const yaw = Math.atan2(look.x, look.z) * 0.5;
+        const pitch = -Math.atan2(look.y, Math.hypot(look.x, look.z)) * 0.5;
+        goal.set(Math.max(-LOOK_YAW, Math.min(LOOK_YAW, yaw)) * weight, Math.max(-LOOK_PITCH, Math.min(LOOK_PITCH, pitch)) * weight);
+        return goal;
     }
 
     private applyReaction() {
@@ -702,6 +1509,7 @@ export class SkinRenderer3D {
             return;
         }
         reaction.apply(seconds / reaction.duration, seconds, {parts: this.parts, model: this.model});
+        this.zoomFor(reaction, seconds / reaction.duration);
         this.queueEffects(reaction, seconds, this.reactionRun);
         this.wear(this.reactionAccessory, seconds / reaction.duration, this.reactionRun);
     }
@@ -766,7 +1574,7 @@ export class SkinRenderer3D {
         if (!kind) return;
         let accessory = this.accessories.get(kind);
         if (!accessory) {
-            accessory = buildAccessory(kind, this.bedMaterial);
+            accessory = buildAccessory(kind, this.accessoryMaterial);
             this.accessories.set(kind, accessory);
             this.parts.head.add(accessory);
         }
@@ -790,7 +1598,12 @@ export class SkinRenderer3D {
     }
 
     private applyGesture(time: number) {
-        if (!this.idleGestures || this.pose !== 'idle' || this.sleepState !== 'awake') return;
+        if (!this.idleGestures || this.pose !== 'idle') return;
+        if (this.reaction || this.grab || this.sleepState !== 'awake' || this.awayState !== 'here') {
+            this.gesture = null;
+            this.nextGestureAt = 0;
+            return;
+        }
         if (this.nextGestureAt === 0 || time < this.gestureStart) {
             this.gesture = null;
             this.gestureStart = time;
@@ -813,6 +1626,7 @@ export class SkinRenderer3D {
             return;
         }
         gesture.apply(seconds / gesture.duration, seconds, {parts: this.parts, model: this.model});
+        this.zoomFor(gesture, seconds / gesture.duration);
         this.queueEffects(gesture, seconds, this.gestureRun);
         this.wear(this.gestureAccessory, seconds / gesture.duration, this.gestureRun);
     }
@@ -823,6 +1637,7 @@ export class SkinRenderer3D {
         this.model.rotation.set(0, 0, 0);
         this.model.scale.set(1, 1, 1);
         this.model.rotation.order = 'XYZ';
+        this.gestureZoom = 1;
         for (const accessory of this.accessories.values()) accessory.visible = false;
         this.back.rotation.set(0.12, 0, 0);
         this.back.scale.set(1, 1, 1);
@@ -856,7 +1671,10 @@ export class SkinRenderer3D {
             this.parts.leftArm.rotation.z = 1.45;
         }
         this.applyReaction();
+        this.applyAway();
         this.applySleep();
+        this.applyGrab();
+        this.applyMotion();
         this.model.updateMatrixWorld(true);
         this.runEffects();
     }
@@ -1210,6 +2028,7 @@ export class SkinRenderer3D {
     }
 
     pickPart(clientX: number, clientY: number): PartId | null {
+        if (!this.model.visible) return null;
         const rect = this.canvas.getBoundingClientRect();
         const pointer = new Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
         this.raycaster.setFromCamera(pointer, this.camera);
@@ -1251,20 +2070,27 @@ export class SkinRenderer3D {
     }
 
     private startAnimation() {
-        if (this.animationFrame || this.disposed || (!isAnimated(this.pose) && !this.reaction && this.sleepState === 'awake' && !this.particles.active)) return;
+        if (this.ticking || this.animationFrame || this.disposed || (!isAnimated(this.pose) && !this.reaction && this.sleepState === 'awake' && !this.awayMoving && !this.particles.active && !this.grab && !this.motionSettling && !this.cameraMoved && !this.pointerMoved)) return;
         this.lastTick = performance.now();
         const tick = () => {
             this.animationFrame = 0;
             if (this.disposed || !this.visible) return;
+            this.ticking = true;
             const now = performance.now();
             const animated = isAnimated(this.pose);
-            this.applyPose(animated ? (now - this.animationStart) / 1000 : 0);
-            const step = Math.min(0.1, (now - this.lastTick) / 1000);
-            const framing = this.updateFraming(step);
-            const particles = this.particles.update(step);
-            this.lastTick = now;
-            this.renderer.render(this.scene, this.camera);
-            if (animated || this.reaction || this.sleepState !== 'awake' || framing || particles) {
+            let framing = false;
+            let particles = false;
+            try {
+                this.applyPose(animated ? (now - this.animationStart) / 1000 : 0);
+                const step = Math.min(0.1, (now - this.lastTick) / 1000);
+                framing = this.updateFraming(step);
+                particles = this.particles.update(step);
+                this.lastTick = now;
+                this.renderer.render(this.scene, this.camera);
+            } finally {
+                this.ticking = false;
+            }
+            if (animated || this.reaction || this.sleepState !== 'awake' || framing || particles || this.grab || this.motionSettling || this.cameraMoved || this.awayMoving) {
                 this.animationFrame = requestAnimationFrame(tick);
             }
         };
@@ -1282,6 +2108,8 @@ export class SkinRenderer3D {
 
     dispose() {
         this.disposed = true;
+        window.removeEventListener('pointermove', this.onPointerMove);
+        document.documentElement.removeEventListener('pointerleave', this.onPointerLeave);
         cancelAnimationFrame(this.animationFrame);
         this.clearVoxels();
         this.setBackAccessory('none', null);
@@ -1289,12 +2117,20 @@ export class SkinRenderer3D {
         this.bed?.group.traverse(object => {
             if (object instanceof Mesh) object.geometry.dispose();
         });
+        this.door?.group.traverse(object => {
+            if (object instanceof Mesh) object.geometry.dispose();
+        });
         for (const accessory of this.accessories.values()) {
             accessory.traverse(object => {
                 if (object instanceof Mesh) object.geometry.dispose();
             });
         }
-        this.bedMaterial.dispose();
+        this.accessoryMaterial.dispose();
+        for (const material of [this.bedMaterial, this.doorMaterial]) {
+            material?.map?.dispose();
+            material?.dispose();
+        }
+        if (this.knockTimer !== null) clearTimeout(this.knockTimer);
         this.particles.dispose();
         this.voxelMaterial.dispose();
         this.gridMaterial.dispose();
@@ -1381,13 +2217,13 @@ function smoothStep(value: number): number {
 }
 
 /**
- * Builds a box of the bed with a plain colour, shaded per side like the player model.
+ * Builds a box of an accessory with a plain colour, shaded per side like the player model.
  *
  * @param size the size in model pixels
  * @param center the centre in model pixels
  * @param color the colour as `0xRRGGBB`
  */
-function bedBox(material: MeshBasicMaterial, size: Vec3, center: Vec3, color: number): Mesh {
+function colorBox(material: MeshBasicMaterial, size: Vec3, center: Vec3, color: number): Mesh {
     const geometry = new BoxGeometry(size[0], size[1], size[2]);
     const shades = [0.78, 0.78, 1, 0.5, 0.9, 0.66];
     const base = new Color(color);
@@ -1412,42 +2248,27 @@ interface Bed {
     blanket: Group;
 }
 
-/**
- * Builds the bed of the sleep animation from boxes: a wooden frame with posts, a headboard and a footboard, a mattress,
- * a pillow and a blanket with a folded sheet. The head end is at negative x, the inside is {@link BED_INSIDE} long.
- */
-function buildBed(material: MeshBasicMaterial): Bed {
-    const group = new Group();
-    const wood = 0x8f5f32, woodDark = 0x6e4524, woodLight = 0xa87344;
-    const half = BED_INSIDE / 2;
-    const add = (size: Vec3, center: Vec3, color: number) => group.add(bedBox(material, size, center, color));
-    for (const z of [-7.5, 7.5]) {
-        add([2, 19, 2], [-half - 1, 9.5, z], wood);
-        add([2.4, 1, 2.4], [-half - 1, 19.5, z], woodLight);
-        add([2, 13, 2], [half + 1, 6.5, z], wood);
-        add([2.4, 1, 2.4], [half + 1, 13.5, z], woodLight);
-        add([BED_INSIDE, 2.5, 1], [0, 4.75, z > 0 ? 8 : -8], woodDark);
-    }
-    add([1.4, 10, 13], [-half - 1, 11, 0], woodDark);
-    add([1.8, 1.2, 13], [-half - 1, 16.4, 0], woodLight);
-    for (const z of [-3.5, 0, 3.5]) add([1.6, 7, 1.2], [-half - 1, 10.5, z], wood);
-    add([1.4, 6, 13], [half + 1, 8, 0], woodDark);
-    add([1.8, 1, 13], [half + 1, 11.4, 0], woodLight);
-    add([BED_INSIDE, 4, 15], [0, 7, 0], 0xe9e6df);
-    add([BED_INSIDE + 0.2, 0.6, 15.2], [0, 5.3, 0], 0xd6d1c6);
-    add([5.5, 2.2, 11], [-half + 3.75, 10.1, 0], 0xf4f1ea);
-    add([4.5, 0.4, 9.5], [-half + 3.75, 11.3, 0], 0xffffff);
+/** The door the player storms off through and the leaf that slides open. */
+interface Door {
+    group: Group;
+    leaf: Group;
+    /** Where the leaf hangs when the door is shut, as in the model. */
+    leafBase: Vector3;
+}
 
-    const blanket = new Group();
-    blanket.position.set(half + BLANKET_FOOT_OVERLAP, BLANKET_BOTTOM, 0);
-    const length = BLANKET_LENGTH + BLANKET_FOOT_OVERLAP, height = BLANKET_TOP - BLANKET_BOTTOM;
-    const part = (size: Vec3, x: number, y: number, color: number) => blanket.add(bedBox(material, size, [x, y, 0], color));
-    part([length, height, 17], -length / 2, height / 2, 0xa8322b);
-    part([1.6, height + 0.1, 17.1], -length + 7, height / 2, 0x8a2621);
-    part([1.6, height + 0.1, 17.1], -length + 13, height / 2, 0x8a2621);
-    part([3, height + 0.5, 17.3], -length + 1.5, height / 2 + 0.25, 0xf4f1ea);
-    group.add(blanket);
-    return {group, blanket};
+/** Something that happens at a moment while the player storms off or comes back. */
+interface AwayEvent {
+    /** When it happens, in seconds. */
+    at: number;
+    /** Runs the effect. */
+    run: (fx: EffectContext) => void;
+}
+
+/**
+ * @returns a random whole number from the first to the second number of the range, both included
+ */
+function randomBetween(range: [number, number]): number {
+    return range[0] + Math.floor(Math.random() * (range[1] - range[0] + 1));
 }
 
 /**
@@ -1456,7 +2277,7 @@ function buildBed(material: MeshBasicMaterial): Bed {
  */
 function buildAccessory(kind: Accessory, material: MeshBasicMaterial): Group {
     const group = new Group();
-    const add = (size: Vec3, center: Vec3, color: number) => group.add(bedBox(material, size, center, color));
+    const add = (size: Vec3, center: Vec3, color: number) => group.add(colorBox(material, size, center, color));
     if (kind === 'santaHat') {
         add([9.6, 2, 9.6], [0, 8.4, 0], 0xf4f1ea);
         add([8.4, 2.6, 8.4], [0, 10.6, 0], 0xc8202a);
@@ -1480,6 +2301,18 @@ function buildAccessory(kind: Accessory, material: MeshBasicMaterial): Group {
     }
     group.visible = false;
     return group;
+}
+
+/** The mouse pointer the player holds on to. */
+export interface CursorGrab {
+    /** Where the pointer is, in screen pixels. */
+    x: number;
+    y: number;
+    /** How hard the user pulls, from 0 to 1. */
+    strain: number;
+    /** The direction of the pull, from -1 to 1 (right and down are positive). */
+    pullX: number;
+    pullY: number;
 }
 
 /** Which effects of a running gesture already happened. */

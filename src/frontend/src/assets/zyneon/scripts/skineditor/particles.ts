@@ -25,6 +25,8 @@ export interface ParticleOptions {
     shrink?: boolean;
     /** A fixed path instead of velocity and gravity: the position at an age. */
     path?: (age: number) => Vec3;
+    /** The rotation at an age, for parts of models that are held or worn; replaces {@link rotation} and {@link spin}. */
+    orient?: (age: number) => Vec3;
 }
 
 /** A living particle. */
@@ -111,7 +113,10 @@ export class ParticleSystem {
                 }
             }
             particle.mesh.position.set(particle.position[0], particle.position[1], particle.position[2]);
-            if (options.spin) {
+            if (options.orient) {
+                const rotation = options.orient(particle.age);
+                particle.mesh.rotation.set(rotation[0], rotation[1], rotation[2]);
+            } else if (options.spin) {
                 particle.mesh.rotation.x += options.spin * seconds;
                 particle.mesh.rotation.y += options.spin * 0.7 * seconds;
             }

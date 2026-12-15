@@ -405,6 +405,18 @@ public class WebviewWindow {
 
         bind("windowPlacementSupported", (_) -> String.valueOf(Webview.isWindowPlacementSupported()));
 
+        bind("pointerPosition", (_) -> NativePointer.position());
+
+        bind("movePointer", (args) -> {
+            String[] values = argument(args).split("\\s*,\\s*");
+            if (values.length < 2) return "false";
+            try {
+                return String.valueOf(NativePointer.move(Double.parseDouble(values[0]), Double.parseDouble(values[1])));
+            } catch (NumberFormatException e) {
+                return "false";
+            }
+        });
+
         bind("unmaximizeWindow", (_) -> {
             unmaximize();
             return null;

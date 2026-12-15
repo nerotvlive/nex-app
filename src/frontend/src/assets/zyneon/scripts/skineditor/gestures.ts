@@ -31,6 +31,8 @@ export interface IdleGesture {
     accessory?: Accessory;
     /** How likely the player wears the {@link accessory}, from 0 to 1, always if not set. */
     accessoryChance?: number;
+    /** How much further the camera moves back during the gesture, `0.5` shows half as much again. */
+    zoomOut?: number;
 }
 
 /** Things the player can wear on the head during a gesture. */
@@ -287,6 +289,129 @@ function beside(fx: EffectContext, offset: number, height: number): Vec3 {
     return [base[0] - SCREEN_LEFT[0] * offset, base[1] + height, base[2] - SCREEN_LEFT[1] * offset];
 }
 
+
+/** The pixels of the digits, 3 wide and 5 high. */
+const DIGITS: Record<string, string[]> = {
+    '0': ['###', '#.#', '#.#', '#.#', '###'], '1': ['.#.', '##.', '.#.', '.#.', '###'], '2': ['###', '..#', '###', '#..', '###'],
+    '3': ['###', '..#', '.##', '..#', '###'], '4': ['#.#', '#.#', '###', '..#', '..#'], '5': ['###', '#..', '###', '..#', '###'],
+    '6': ['###', '#..', '###', '#.#', '###'], '7': ['###', '..#', '.#.', '.#.', '.#.'], '8': ['###', '#.#', '###', '#.#', '###'],
+    '9': ['###', '#.#', '###', '..#', '###'],
+    'G': ['###', '#..', '#.#', '#.#', '###'], 'O': ['###', '#.#', '#.#', '#.#', '###'], 'P': ['###', '#.#', '###', '#..', '#..']
+};
+
+/** A box of a small model held by or fixed to a part, in the coordinates of that part. */
+interface HeldPiece {
+    /** The centre, in model pixels of the standing player. */
+    center: Vec3;
+    size: Vec3;
+    color: number;
+}
+
+/**
+ * @returns a rotation as Euler angles (XYZ order) that turns the axes x, y and z onto the given axes
+ */
+function eulerFromAxes(x: Vec3, y: Vec3, z: Vec3): Vec3 {
+    const m13 = z[0];
+    const pitch = Math.asin(Math.min(1, Math.max(-1, m13)));
+    if (Math.abs(m13) < 0.9999) {
+        return [Math.atan2(-z[1], z[2]), pitch, Math.atan2(-y[0], x[0])];
+    }
+    return [Math.atan2(y[2], y[1]), pitch, 0];
+}
+
+/**
+ * Shows a small model fixed to a part, so it moves and turns with it, for example a gun in the hand or a sign in front
+ * of the body.
+ */
+function holdModel(fx: EffectContext, part: PartId, life: number, pieces: HeldPiece[]): void {
+    const axes = (): { origin: Vec3, x: Vec3, y: Vec3, z: Vec3 } => {
+        const origin = fx.point(part, 0, 0, 0);
+        const along = (point: Vec3): Vec3 => [point[0] - origin[0], point[1] - origin[1], point[2] - origin[2]];
+        return {origin, x: along(fx.point(part, 1, 0, 0)), y: along(fx.point(part, 0, 1, 0)), z: along(fx.point(part, 0, 0, 1))};
+    };
+    for (const piece of pieces) {
+        const place = (): Vec3 => {
+            const {origin, x, y, z} = axes();
+            const [a, b, c] = piece.center;
+            return [origin[0] + x[0] * a + y[0] * b + z[0] * c, origin[1] + x[1] * a + y[1] * b + z[1] * c, origin[2] + x[2] * a + y[2] * b + z[2] * c];
+        };
+        fx.spawn({
+            position: place(), life, size: piece.size, color: piece.color, shrink: false,
+            path: place,
+            orient: () => {
+                const {x, y, z} = axes();
+                return eulerFromAxes(x, y, z);
+            }
+        });
+    }
+}
+
+/**
+ * @returns the boxes of a text from {@link DIGITS} on a plane facing the front of a part
+ *
+ * @param center the middle of the text, in model pixels of the standing player
+ */
+function textPieces(text: string, pixel: number, color: number, center: Vec3): HeldPiece[] {
+    const pieces: HeldPiece[] = [];
+    const width = text.length * 4 - 1;
+    [...text].forEach((character, index) => {
+        (DIGITS[character] ?? []).forEach((row, y) => {
+            [...row].forEach((value, x) => {
+                if (value === '#') {
+                    pieces.push({center: [center[0] + (index * 4 + x - (width - 1) / 2) * pixel, center[1] + (2 - y) * pixel, center[2]], size: [pixel, pixel, pixel * 0.6], color});
+                }
+            });
+        });
+    });
+    return pieces;
+}
+
+
+/**
+ * Writes digits from cubes, facing the front of the player.
+ *
+ * @param anchor where the middle of the text is at the moment, called every frame
+ * @param lift how far above the anchor the text floats
+ */
+function pixelText(fx: EffectContext, text: string, life: number, pixel: number, color: number, anchor: () => Vec3, lift: number): void {
+    const width = text.length * 4 - 1;
+    [...text].forEach((character, index) => {
+        const rows = DIGITS[character];
+        if (!rows) {
+            return;
+        }
+        rows.forEach((row, y) => {
+            [...row].forEach((value, x) => {
+                if (value !== '#') {
+                    return;
+                }
+                const across = (index * 4 + x - (width - 1) / 2) * pixel;
+                const up = (2 - y) * pixel + lift;
+                const start = anchor();
+                fx.spawn({
+                    position: [start[0] + across, start[1] + up, start[2]], life, size: pixel, color, rotation: [0, 0, 0], shrink: false,
+                    path: () => {
+                        const point = anchor();
+                        return [point[0] + across, point[1] + up, point[2]];
+                    }
+                });
+            });
+        });
+    });
+}
+
+/**
+ * Lets a camera flash go off in front of the player.
+ */
+function cameraFlash(fx: EffectContext): void {
+    const front = fx.point('head', 0, 30, 18);
+    for (let i = 0; i < 22; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = between(8, 16);
+        fx.spawn({position: front, velocity: [Math.cos(angle) * speed, Math.sin(angle) * speed, between(-2, 2)], drag: 0.97, life: 0.25, size: between(0.6, 1.2), color: 0xffffff});
+    }
+}
+
 /** The idle gestures, one of them is picked by chance. Right is the player's right side (negative x). */
 export const IDLE_GESTURES: IdleGesture[] = [
     {
@@ -526,6 +651,78 @@ export const IDLE_GESTURES: IdleGesture[] = [
             parts.rightArm.rotation.x -= 2.4 * e;
             parts.rightArm.rotation.z += 0.3 * e;
         }
+    },
+    {
+        id: 'backflip', duration: 1.7, apply: (p, _s, {parts, model}) => {
+            const crouch = arc(p / 0.26);
+            const air = (p - 0.2) / 0.6;
+            const flight = arc(air);
+            const turn = -Math.PI * 2 * smooth(air);
+            const land = arc((p - 0.8) / 0.2);
+            const pivot = 14;
+            model.rotation.x += turn + 0.15 * crouch + 0.1 * land;
+            model.position.y += 7 * flight + pivot * (1 - Math.cos(turn)) - 1.4 * crouch - 1 * land;
+            model.position.z -= pivot * Math.sin(turn);
+            parts.rightArm.rotation.x += 0.7 * crouch;
+            parts.leftArm.rotation.x += 0.7 * crouch;
+            parts.rightArm.rotation.z -= 2.6 * flight;
+            parts.leftArm.rotation.z += 2.6 * flight;
+            parts.rightLeg.rotation.x -= 0.8 * flight;
+            parts.leftLeg.rotation.x -= 0.8 * flight;
+            parts.head.rotation.x -= 0.3 * flight;
+        },
+        effects: [
+            {at: 0.22, run: fx => dust(fx, feet(fx), 6, 0.8)},
+            {at: 0.8, run: fx => dust(fx, feet(fx), 10, 1.2)}
+        ]
+    },
+    {
+        id: 'sixSeven', duration: 2.8, apply: (p, s, {parts, model}) => {
+            const e = envelope(p, 0.1);
+            const beat = Math.sin(s * 9);
+            parts.rightArm.rotation.x -= (1.25 + beat * 0.45) * e;
+            parts.leftArm.rotation.x -= (1.25 - beat * 0.45) * e;
+            parts.rightArm.rotation.z += 0.2 * e;
+            parts.leftArm.rotation.z -= 0.2 * e;
+            parts.head.rotation.z += beat * 0.12 * e;
+            parts.head.rotation.y += Math.sin(s * 4.5) * 0.15 * e;
+            model.position.y += Math.abs(Math.cos(s * 9)) * 0.5 * e;
+        },
+        effects: [{at: 0.12, run: (fx, s) => {
+            const life = 0.84 * 2.8 - s;
+            pixelText(fx, '6', life, 0.45, 0xffffff, () => fx.point('rightArm', -6, 9, 2), 3.5);
+            pixelText(fx, '7', life, 0.45, 0xffe14d, () => fx.point('leftArm', 6, 9, 2), 3.5);
+        }}]
+    },
+    {
+        id: 'mugShot', duration: 4.4, apply: (p, s, {parts, model}) => {
+            const hold = envelope(p, 0.1);
+            parts.rightArm.rotation.x -= 0.95 * hold;
+            parts.leftArm.rotation.x -= 0.95 * hold;
+            parts.rightArm.rotation.z += 0.45 * hold;
+            parts.leftArm.rotation.z -= 0.45 * hold;
+            parts.head.rotation.x += 0.06 * hold;
+            const profile = smooth((p - 0.42) / 0.06) * (1 - smooth((p - 0.68) / 0.06));
+            model.rotation.y -= Math.PI / 2 * profile;
+            parts.head.rotation.z += Math.sin(s * 0.8) * 0.03 * hold;
+        },
+        effects: [
+            {at: 0.04, run: (fx, s) => {
+                const life = 0.94 * 4.4 - s;
+                const base = fx.point('body', 0, 0, 0);
+                for (let height = 4; height <= 36; height += 4) {
+                    const line: Vec3 = [base[0], base[1] + height, base[2] - 7];
+                    fx.spawn({position: line, life, size: [height % 8 === 0 ? 16 : 12, 0.25, 0.2], color: height % 8 === 0 ? 0xbfbfbf : 0x8a8a8a, rotation: [0, 0, 0], path: () => line});
+                }
+                holdModel(fx, 'body', life, [
+                    {center: [0, 13, 5.4], size: [8, 4.2, 0.4], color: 0x1d1d1f},
+                    {center: [0, 13, 5.15], size: [8.4, 4.6, 0.2], color: 0xd9d9d9},
+                    ...textPieces('GOP', 0.42, 0xffffff, [0, 13, 5.7])
+                ]);
+            }},
+            {at: 0.25, run: fx => cameraFlash(fx)},
+            {at: 0.56, run: fx => cameraFlash(fx)}
+        ]
     }
 ];
 
@@ -732,6 +929,96 @@ export const ENTRANCE_GESTURES: IdleGesture[] = [
             parts.leftArm.rotation.z += 2.2 * spread;
             model.rotation.y += Math.PI * 2 * smooth((p - 0.3) / 0.4);
         }
+    },
+    {
+        id: 'moonwalk', duration: 4, apply: (p, s, {parts, model}) => {
+            const gliding = 1 - smooth((p - 0.56) / 0.08);
+            slide(model, OUTSIDE * (1 - smooth(p / 0.62)));
+            const step = Math.sin(s * 5);
+            parts.rightLeg.rotation.x += Math.max(0, step) * 0.35 * gliding;
+            parts.leftLeg.rotation.x += Math.max(0, -step) * 0.35 * gliding;
+            model.position.y += Math.abs(step) * 0.25 * gliding;
+            model.rotation.x -= 0.05 * gliding;
+            parts.rightArm.rotation.x += step * 0.2 * gliding;
+            parts.leftArm.rotation.x -= step * 0.2 * gliding;
+            const spin = smooth((p - 0.6) / 0.16);
+            model.rotation.y += FACE_RIGHT * (1 - spin) + Math.PI * 2 * spin;
+            const pose = arc((p - 0.74) / 0.26);
+            parts.rightArm.rotation.x -= 2.5 * pose;
+            parts.rightArm.rotation.z += 0.7 * pose;
+            parts.leftLeg.rotation.z += 0.25 * pose;
+            parts.leftLeg.rotation.x -= 0.15 * pose;
+            model.rotation.z -= 0.06 * pose;
+        },
+        effects: [{at: 0.74, run: fx => sparkles(fx, fx.point('head', -3, 33, 0), 6, SPARKLE)}]
+    },
+    {
+        id: 'secretAgent', zoomOut: 0.6, duration: 8, apply: (p, s, {parts, model}) => {
+            const hidden = 1 - smooth((p - 0.1) / 0.02);
+            const walking = smooth((p - 0.1) / 0.02) * (1 - smooth((p - 0.46) / 0.05));
+            slide(model, OUTSIDE * 1.3 * (1 - smooth((p - 0.1) / 0.4)) + 60 * hidden);
+            const swing = Math.sin(s * 6) * 0.35 * walking;
+            parts.rightLeg.rotation.x += swing;
+            parts.leftLeg.rotation.x -= swing;
+            parts.leftArm.rotation.x -= swing * 0.5;
+            parts.rightArm.rotation.x -= 0.15 * walking;
+            model.rotation.y += FACE_LEFT * (1 - smooth((p - 0.5) / 0.05));
+            const aim = smooth((p - 0.53) / 0.05) * (1 - smooth((p - 0.8) / 0.06));
+            const recoil = arc((p - 0.66) / 0.04);
+            model.position.y -= 1.2 * aim;
+            model.rotation.y -= 0.25 * aim;
+            parts.rightArm.rotation.x -= (1.55 + 0.35 * recoil) * aim;
+            parts.leftArm.rotation.x -= 1.4 * aim;
+            parts.leftArm.rotation.z -= 0.6 * aim;
+            parts.head.rotation.y += 0.25 * aim;
+            parts.rightLeg.rotation.x -= 0.3 * aim;
+            parts.leftLeg.rotation.x += 0.3 * aim;
+            const collar = arc((p - 0.84) / 0.12);
+            parts.leftArm.rotation.x -= 2.5 * collar;
+            parts.leftArm.rotation.z -= 0.45 * collar;
+            parts.head.rotation.z -= 0.08 * collar;
+        },
+        effects: [
+            {at: 0, run: fx => {
+                for (let i = 0; i < 4; i++) {
+                    const start = beside(fx, -48, 20);
+                    const end = beside(fx, 48, 20);
+                    const delay = i * 0.12;
+                    fx.spawn({position: start, life: 0.75 + delay, size: 2.2, color: 0xffffff, rotation: [0, 0, 0], shrink: false, path: age => {
+                        const t = Math.max(0, Math.min(1, (age - delay) / 0.75));
+                        return [start[0] + (end[0] - start[0]) * t, start[1], start[2] + (end[2] - start[2]) * t];
+                    }});
+                }
+            }},
+            {at: 0.1, run: (fx, s) => {
+                const life = 0.99 * 8 - s;
+                const center = fx.point('body', 0, 0, 0);
+                for (let i = 0; i < 40; i++) {
+                    const angle = i / 40 * Math.PI * 2;
+                    fx.spawn({position: center, life, size: [1.2, 0.3, 1.2], color: i % 2 === 0 ? 0xfff1c4 : 0xffe08a, rotation: [0, -angle, 0], shrink: false, path: age => {
+                        const open = Math.min(1, age / 0.5);
+                        const close = Math.max(0, Math.min(1, (age - (life - 0.7)) / 0.6));
+                        const radius = 2 + 11 * open * (1 - close);
+                        return [center[0] + Math.cos(angle) * radius, 0.15 + Math.sin(age * 3 + i) * 0.05, center[2] + Math.sin(angle) * radius];
+                    }});
+                }
+            }},
+            {at: 0.1, run: (fx, s) => holdModel(fx, 'rightArm', 0.97 * 8 - s, [
+                {center: [-6, 10.4, 0], size: [0.9, 2.4, 1], color: 0x2a2a2e},
+                {center: [-6, 8, 0.2], size: [0.8, 3.6, 0.9], color: 0x3a3a40},
+                {center: [-6, 6.2, 0.2], size: [0.55, 1, 0.55], color: 0x1d1d1f},
+                {center: [-6, 9.6, 1], size: [0.3, 0.5, 0.8], color: 0x2a2a2e}
+            ])},
+            {at: 0.67, run: fx => {
+                const muzzle = fx.point('rightArm', -6, 5.4, 0.2);
+                for (let i = 0; i < 10; i++) {
+                    fx.spawn({position: muzzle, velocity: [between(-3, 3), between(-2, 3), between(6, 12)], drag: 0.9, life: 0.3, size: 0.55, color: pick([0xffd54a, 0xff8a1f, 0xffffff])});
+                }
+                for (let i = 0; i < 6; i++) {
+                    fx.spawn({position: muzzle, velocity: [between(-1, 1), between(2, 4), between(0, 2)], drag: 0.7, life: 1.6, size: between(0.6, 1), color: pick([0xbdbdbd, 0x9e9e9e])});
+                }
+            }}
+        ]
     }
 ];
 
@@ -755,7 +1042,7 @@ export const SEASONAL_GESTURES: IdleGesture[] = [
         effects: [
             {at: 0, run: fx => throwAlong(fx, beside(fx, -40, 34), fx.point('head', -3, 29, 1), 0.48, 0xffffff, 1.6)},
             {at: 0.14, run: fx => sparkles(fx, fx.point('head', -4, 29, 0), 16, [0xffffff, 0xe8f2ff])},
-            {at: 0.78, run: fx => throwAlong(fx, fx.point('rightArm', -6, 11, 2), beside(fx, -42, 26), 0.6, 0xffffff, 1.6)}
+            {at: 0.72, run: fx => throwAlong(fx, fx.point('rightArm', -6, 11, 2), beside(fx, -42, 26), 0.6, 0xffffff, 1.6)}
         ]
     },
     {
@@ -1518,6 +1805,141 @@ const LATER_EFFECTS: Record<string, GestureEffect[]> = {
     peekAndHop: [{at: 0.8, run: fx => dust(fx, feet(fx), 6, 0.9)}],
     bounceUp: [{at: 0.84, run: fx => dust(fx, feet(fx), 8, 1)}]
 };
+
+/**
+ * What the player does after holding on to the mouse pointer: when it slips away, when the user gives up with Escape and
+ * when the player threw it out of the view.
+ */
+export const GRAB_REACTIONS: { escaped: IdleGesture, kept: IdleGesture, thrown: IdleGesture } = {
+    escaped: {
+        id: 'pointerEscaped', duration: 2.6, apply: (p, s, {parts, model}) => {
+            const lurch = arc(p / 0.25);
+            const sit = smooth((p - 0.15) / 0.1) * (1 - smooth((p - 0.6) / 0.25));
+            model.rotation.x += 0.35 * lurch - 0.25 * sit;
+            model.position.y -= 5 * sit;
+            model.position.z -= 2 * sit;
+            parts.rightArm.rotation.x -= 1.6 * lurch;
+            parts.leftArm.rotation.x -= 1.6 * lurch;
+            parts.rightLeg.rotation.x -= 1.4 * sit;
+            parts.leftLeg.rotation.x -= 1.4 * sit;
+            parts.rightArm.rotation.z -= 0.6 * sit;
+            parts.leftArm.rotation.z += 0.6 * sit;
+            parts.head.rotation.y += Math.sin(s * 14) * 0.25 * arc((p - 0.3) / 0.35);
+        },
+        effects: [
+            {at: 0.24, run: fx => dust(fx, feet(fx), 12, 1.3)},
+            {at: 0.3, run: fx => dizzyStars(fx, 1)}
+        ]
+    },
+    kept: {
+        id: 'pointerKept', duration: 2.2, apply: (p, s, {parts, model}) => {
+            const cheer = envelope(p, 0.15);
+            parts.rightArm.rotation.z -= 2.7 * cheer + Math.sin(s * 12) * 0.15 * cheer;
+            parts.leftArm.rotation.z += 1.2 * cheer;
+            parts.head.rotation.x -= 0.25 * cheer;
+            model.position.y += 1.8 * arc((p - 0.2) / 0.3) + 1.8 * arc((p - 0.5) / 0.3);
+        },
+        effects: [{at: 0.2, until: 0.8, every: 0.25, run: fx => sparkles(fx, fx.point('rightArm', -6, 9, 0), 4, SPARKLE)}]
+    },
+    thrown: {
+        id: 'pointerThrown', duration: 2.6, apply: (p, s, {parts, model}) => {
+            const brush = envelope(p, 0.12) * (1 - smooth((p - 0.55) / 0.1));
+            const rub = Math.sin(s * 16) * 0.25 * brush;
+            parts.rightArm.rotation.x -= 1.1 * brush + rub;
+            parts.leftArm.rotation.x -= 1.1 * brush - rub;
+            parts.rightArm.rotation.z += 0.45 * brush;
+            parts.leftArm.rotation.z -= 0.45 * brush;
+            parts.head.rotation.x += 0.2 * brush;
+            const proud = arc((p - 0.55) / 0.42);
+            parts.head.rotation.x -= 0.25 * proud;
+            parts.head.rotation.y += Math.sin(s * 3) * 0.1 * proud;
+            model.rotation.x -= 0.06 * proud;
+            parts.rightArm.rotation.z += 0.35 * proud;
+            parts.leftArm.rotation.z -= 0.35 * proud;
+        },
+        effects: [{at: 0.08, until: 0.5, every: 0.2, run: fx => {
+            const hands = fx.point('body', 0, 13, 7);
+            for (let i = 0; i < 3; i++) {
+                fx.spawn({position: hands, velocity: [between(-4, 4), between(-1, 2), between(1, 4)], gravity: 10, drag: 0.8, life: 0.6, size: 0.4, color: pick(DUST)});
+            }
+        }}]
+    }
+};
+
+/**
+ * The ways the player falls over when the user turns the view too fast. Each one staggers, falls, lies there for a
+ * moment and gets up again.
+ */
+export const SPIN_FALLS: IdleGesture[] = [
+    {
+        id: 'spinFaceplant', duration: 3.4, apply: (p, s, {parts, model}) => {
+            const stagger = arc(p / 0.24);
+            const drop = Math.min(1, Math.max(0, (p - 0.1) / 0.15));
+            const up = smooth((p - 0.72) / 0.22);
+            const down = drop * drop * (1 - up);
+            const lie = smooth((p - 0.25) / 0.08) * (1 - up);
+            model.rotation.z += Math.sin(s * 11) * 0.12 * stagger;
+            model.rotation.x += 1.45 * down;
+            model.position.y += 2 * down;
+            parts.rightArm.rotation.x -= 2.95 * down;
+            parts.leftArm.rotation.x -= 2.95 * down;
+            parts.rightArm.rotation.z -= 0.2 * down;
+            parts.leftArm.rotation.z += 0.2 * down;
+            parts.head.rotation.x -= 0.15 * lie;
+            parts.rightLeg.rotation.x += Math.sin(s * 9) * 0.35 * lie;
+            parts.leftLeg.rotation.x -= Math.sin(s * 9) * 0.35 * lie;
+        },
+        effects: [
+            {at: 0.25, run: fx => dust(fx, [fx.point('head', 0, 28, 4), fx.point('body', 0, 18, 3), fx.point('body', 0, 8, 3)], 16, 1.4)},
+            {at: 0.3, run: fx => dizzyStars(fx, 1.3)}
+        ]
+    },
+    {
+        id: 'spinTopple', duration: 3.4, apply: (p, s, {parts, model}) => {
+            const stagger = arc(p / 0.26);
+            const drop = Math.min(1, Math.max(0, (p - 0.14) / 0.14));
+            const up = smooth((p - 0.7) / 0.24);
+            const down = drop * drop * (1 - up);
+            const lie = smooth((p - 0.28) / 0.08) * (1 - up);
+            model.rotation.y += Math.sin(s * 7) * 0.3 * stagger;
+            model.rotation.x += Math.sin(s * 9) * 0.08 * stagger;
+            model.rotation.z -= Math.PI / 2 * down;
+            model.position.y += 8 * down;
+            parts.leftArm.rotation.x -= 1.4 * down;
+            parts.rightArm.rotation.z -= 0.6 * lie + Math.sin(s * 8) * 0.3 * lie;
+            parts.head.rotation.z -= 0.3 * lie;
+            parts.leftLeg.rotation.z += 0.2 * lie;
+            parts.rightLeg.rotation.z -= 0.3 * lie;
+        },
+        effects: [
+            {at: 0.28, run: fx => dust(fx, [fx.point('head', 0, 28, 0), fx.point('body', 0, 18, 0), fx.point('leftLeg', 2, 4, 0)], 16, 1.4)},
+            {at: 0.32, run: fx => dizzyStars(fx, 1.2)}
+        ]
+    },
+    {
+        id: 'spinSitDown', duration: 3.6, apply: (p, s, {parts, model}) => {
+            const stagger = arc(p / 0.34);
+            const sit = smooth((p - 0.26) / 0.08) * (1 - smooth((p - 0.74) / 0.2));
+            const dizzy = arc((p - 0.2) / 0.6);
+            model.position.x += Math.sin(s * 5) * 1.6 * stagger;
+            model.rotation.z += Math.sin(s * 5 + 1) * 0.14 * stagger;
+            model.rotation.y += Math.sin(s * 3) * 0.4 * stagger;
+            model.rotation.x -= 0.25 * sit;
+            model.position.y -= 5 * sit;
+            model.position.z -= 2 * sit;
+            parts.rightLeg.rotation.x -= 1.4 * sit;
+            parts.leftLeg.rotation.x -= 1.4 * sit;
+            parts.rightArm.rotation.z -= 0.7 * stagger * (1 - sit) + 0.5 * sit;
+            parts.leftArm.rotation.z += 0.7 * stagger * (1 - sit) + 0.5 * sit;
+            parts.head.rotation.z += Math.sin(s * 6) * 0.22 * dizzy;
+            parts.head.rotation.x += Math.cos(s * 6) * 0.12 * dizzy;
+        },
+        effects: [
+            {at: 0.3, run: fx => dust(fx, feet(fx), 12, 1.2)},
+            {at: 0.2, run: fx => dizzyStars(fx, 2)}
+        ]
+    }
+];
 
 /** The shortest and longest pause between two gestures, in seconds. */
 export const GESTURE_PAUSE: [number, number] = [4, 20];

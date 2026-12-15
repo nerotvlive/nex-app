@@ -1,6 +1,6 @@
 import {describe, expect, it} from "vitest";
 import type {Object3D} from "three";
-import {CLICK_REACTIONS, easterSunday, type EffectContext, ENTRANCE_GESTURES, GESTURE_PAUSE, HOLIDAY_GESTURES, holidayOf, IDLE_GESTURES, type GestureRig, SEASONAL_GESTURES, seasonOf} from "./gestures.ts";
+import {CLICK_REACTIONS, easterSunday, GRAB_REACTIONS, SPIN_FALLS, type EffectContext, ENTRANCE_GESTURES, GESTURE_PAUSE, HOLIDAY_GESTURES, holidayOf, IDLE_GESTURES, type GestureRig, SEASONAL_GESTURES, seasonOf} from "./gestures.ts";
 import type {ParticleOptions} from "./particles.ts";
 import {PART_IDS, type PartId} from "./types.ts";
 
@@ -28,7 +28,7 @@ describe('idle gestures', () => {
     });
 
     it('starts and ends every gesture in the idle pose, so nothing jumps', () => {
-        for (const gesture of [...IDLE_GESTURES, ...CLICK_REACTIONS, ...SEASONAL_GESTURES, ...HOLIDAY_GESTURES]) {
+        for (const gesture of [...IDLE_GESTURES, ...CLICK_REACTIONS, ...SEASONAL_GESTURES, ...HOLIDAY_GESTURES, GRAB_REACTIONS.escaped, GRAB_REACTIONS.kept, GRAB_REACTIONS.thrown, ...SPIN_FALLS]) {
             for (const progress of [0, 1]) {
                 const value = rig();
                 gesture.apply(progress, progress * gesture.duration, value);
@@ -54,7 +54,7 @@ describe('idle gestures', () => {
     });
 
     it('moves something in the middle of every gesture', () => {
-        for (const gesture of [...IDLE_GESTURES, ...CLICK_REACTIONS, ...ENTRANCE_GESTURES, ...SEASONAL_GESTURES, ...HOLIDAY_GESTURES]) {
+        for (const gesture of [...IDLE_GESTURES, ...CLICK_REACTIONS, ...ENTRANCE_GESTURES, ...SEASONAL_GESTURES, ...HOLIDAY_GESTURES, GRAB_REACTIONS.escaped, GRAB_REACTIONS.kept, GRAB_REACTIONS.thrown, ...SPIN_FALLS]) {
             let largest = 0;
             for (let step = 1; step < 20; step++) {
                 const value = rig();
@@ -80,7 +80,7 @@ describe('idle gestures', () => {
     it('runs every effect and only makes finite particles', () => {
         const spawned: ParticleOptions[] = [];
         const fx: EffectContext = {spawn: options => spawned.push(options), point: (_part, x, y, z) => [x, y, z]};
-        for (const gesture of [...IDLE_GESTURES, ...CLICK_REACTIONS, ...ENTRANCE_GESTURES, ...SEASONAL_GESTURES, ...HOLIDAY_GESTURES]) {
+        for (const gesture of [...IDLE_GESTURES, ...CLICK_REACTIONS, ...ENTRANCE_GESTURES, ...SEASONAL_GESTURES, ...HOLIDAY_GESTURES, GRAB_REACTIONS.escaped, GRAB_REACTIONS.kept, GRAB_REACTIONS.thrown, ...SPIN_FALLS]) {
             for (const effect of gesture.effects ?? []) {
                 expect(effect.at, gesture.id).toBeGreaterThanOrEqual(0);
                 expect(effect.at, gesture.id).toBeLessThan(1);
