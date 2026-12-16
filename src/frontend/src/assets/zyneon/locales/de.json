@@ -68,7 +68,34 @@
       "new": "Neuer Tab",
       "duplicate": "Tab duplizieren",
       "close": "Tab schließen",
-      "closeOthers": "Andere Tabs schließen"
+      "closeOthers": "Andere Tabs schließen",
+      "pin": "Tab anheften",
+      "unpin": "Tab lösen",
+      "newGroup": "Zu neuer Gruppe hinzufügen",
+      "addToGroup": "Zu Gruppe hinzufügen",
+      "removeFromGroup": "Aus Gruppe entfernen",
+      "group": {
+        "rename": "Gruppe umbenennen",
+        "color": "Farbe",
+        "collapse": "Gruppe einklappen",
+        "expand": "Gruppe ausklappen",
+        "newTab": "Neuer Tab in der Gruppe",
+        "ungroup": "Gruppe auflösen",
+        "close": "Gruppe schließen",
+        "namePlaceholder": "Gruppenname",
+        "count": "{count} Tabs"
+      },
+      "colors": {
+        "grey": "Grau",
+        "blue": "Blau",
+        "red": "Rot",
+        "yellow": "Gelb",
+        "green": "Grün",
+        "pink": "Rosa",
+        "purple": "Lila",
+        "cyan": "Türkis",
+        "orange": "Orange"
+      }
     }
   },
   "tooltips": {

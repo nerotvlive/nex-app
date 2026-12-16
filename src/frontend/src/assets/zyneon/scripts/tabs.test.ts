@@ -78,6 +78,63 @@ describe('tabs', () => {
         expect(new Set(tabs.appTabs.value.map(tab => tab.id)).size).toBe(503);
     });
 
+    it('keeps pinned tabs in front and groups together', () => {
+        tabs.followPage('/library');
+        const library = tabs.activeTabId.value;
+        const skins = tabs.openTab('/skins');
+        const settings = tabs.openTab('/settings');
+        tabs.setPinned(settings.id, true);
+        expect(paths()).toEqual(['/settings', '/library', '/skins']);
+        tabs.moveTab(settings.id, 2);
+        expect(paths()[0]).toBe('/settings');
+        const group = tabs.groupTab(library)!;
+        tabs.activateTab(skins.id);
+        const tools = tabs.openTab('/tools', null);
+        tabs.addToGroup(skins.id, group.id);
+        expect(paths()).toEqual(['/settings', '/library', '/skins', '/tools']);
+        expect(tabs.appTabs.value.filter(tab => tab.group === group.id).length).toBe(2);
+        tabs.moveTab(tools.id, 2);
+        expect(tabs.appTabs.value.find(tab => tab.id === tools.id)?.group).toBe(group.id);
+        tabs.moveTab(tools.id, 0);
+        expect(tabs.appTabs.value.find(tab => tab.id === tools.id)?.group ?? null).toBeNull();
+        expect(paths()).toEqual(['/settings', '/tools', '/library', '/skins']);
+    });
+
+    it('places dropped tabs into and out of groups', () => {
+        tabs.followPage('/library');
+        const library = tabs.activeTabId.value;
+        const group = tabs.groupTab(library)!;
+        const skins = tabs.openTab('/skins', null);
+        tabs.placeTab(skins.id, 1, group.id);
+        expect(tabs.appTabs.value.map(tab => tab.group ?? null)).toEqual([group.id, group.id]);
+        tabs.placeTab(skins.id, 0, null);
+        expect(paths()).toEqual(['/skins', '/library']);
+        expect(tabs.appTabs.value[0]!.group ?? null).toBeNull();
+        tabs.setPinned(skins.id, true);
+        tabs.placeTab(skins.id, 1, group.id);
+        expect(paths()).toEqual(['/skins', '/library']);
+        expect(tabs.appTabs.value[0]!.group ?? null).toBeNull();
+    });
+
+    it('renames, colours, dissolves and closes groups', () => {
+        tabs.followPage('/library');
+        const first = tabs.activeTabId.value;
+        const group = tabs.groupTab(first, 'red')!;
+        const second = tabs.openTab('/skins');
+        expect(second.group).toBe(group.id);
+        tabs.renameGroup(group.id, '  Work  ');
+        tabs.setGroupColor(group.id, 'green');
+        tabs.toggleGroupCollapsed(group.id);
+        expect(tabs.groupOf(group.id)).toMatchObject({name: 'Work', color: 'green', collapsed: true});
+        tabs.ungroup(group.id);
+        expect(tabs.tabGroups.value).toEqual([]);
+        const again = tabs.groupTab(first)!;
+        tabs.addToGroup(second.id, again.id);
+        expect(tabs.closeGroup(again.id)?.path).toBe('/dashboard');
+        expect(paths()).toEqual(['/dashboard']);
+        expect(tabs.tabGroups.value).toEqual([]);
+    });
+
     it('keeps pages per tab and path, without query', () => {
         expect(tabs.pageKey(3, '/settings?view=java#top')).toBe('tab-3:/settings');
         expect(tabs.pageKey(3, '/settings')).not.toBe(tabs.pageKey(4, '/settings'));

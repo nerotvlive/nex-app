@@ -68,7 +68,34 @@
       "new": "Nouvel onglet",
       "duplicate": "Dupliquer l'onglet",
       "close": "Fermer l'onglet",
-      "closeOthers": "Fermer les autres onglets"
+      "closeOthers": "Fermer les autres onglets",
+      "pin": "Épingler l'onglet",
+      "unpin": "Détacher l'onglet",
+      "newGroup": "Ajouter à un nouveau groupe",
+      "addToGroup": "Ajouter au groupe",
+      "removeFromGroup": "Retirer du groupe",
+      "group": {
+        "rename": "Renommer le groupe",
+        "color": "Couleur",
+        "collapse": "Réduire le groupe",
+        "expand": "Développer le groupe",
+        "newTab": "Nouvel onglet dans le groupe",
+        "ungroup": "Dissocier le groupe",
+        "close": "Fermer le groupe",
+        "namePlaceholder": "Nom du groupe",
+        "count": "{count} onglets"
+      },
+      "colors": {
+        "grey": "Gris",
+        "blue": "Bleu",
+        "red": "Rouge",
+        "yellow": "Jaune",
+        "green": "Vert",
+        "pink": "Rose",
+        "purple": "Violet",
+        "cyan": "Cyan",
+        "orange": "Orange"
+      }
     }
   },
   "tooltips": {

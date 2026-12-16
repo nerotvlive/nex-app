@@ -68,7 +68,34 @@
       "new": "New tab",
       "duplicate": "Duplicate tab",
       "close": "Close tab",
-      "closeOthers": "Close other tabs"
+      "closeOthers": "Close other tabs",
+      "pin": "Pin tab",
+      "unpin": "Unpin tab",
+      "newGroup": "Add to new group",
+      "addToGroup": "Add to group",
+      "removeFromGroup": "Remove from group",
+      "group": {
+        "rename": "Rename group",
+        "color": "Color",
+        "collapse": "Collapse group",
+        "expand": "Expand group",
+        "newTab": "New tab in group",
+        "ungroup": "Ungroup",
+        "close": "Close group",
+        "namePlaceholder": "Group name",
+        "count": "{count} tabs"
+      },
+      "colors": {
+        "grey": "Gray",
+        "blue": "Blue",
+        "red": "Red",
+        "yellow": "Yellow",
+        "green": "Green",
+        "pink": "Pink",
+        "purple": "Purple",
+        "cyan": "Cyan",
+        "orange": "Orange"
+      }
     }
   },
   "tooltips": {

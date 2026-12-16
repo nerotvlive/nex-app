@@ -18,7 +18,7 @@
   import ContextMenuHost from "../components/shared/desktopelements/ContextMenuHost.vue";
   import TooltipHost from "../components/shared/desktopelements/TooltipHost.vue";
   import TitlebarTabs from "../components/shared/TitlebarTabs.vue";
-  import {activeTab, activeTabId, appTabs, pageKey, TAB_PAGE, tabsEnabled} from "../assets/zyneon/scripts/tabs.ts";
+  import {activeTab, activeTabId, appTabs, pageKey, pagePath, TAB_PAGE, tabsEnabled} from "../assets/zyneon/scripts/tabs.ts";
 
   const notifications = ref(false);
   const route = useRoute();
@@ -80,12 +80,17 @@
   });
 
   /**
-   * The tab whose page is shown. It follows the shown tab only once the router shows its page, so a page is never kept
-   * under the wrong tab while the router is still on the way.
+   * The tab whose page is shown. Every change of the page belongs to the shown tab; when another tab is chosen, it
+   * follows only once the router shows the page of that tab, so a page is never kept under the wrong tab while the
+   * router is still on the way.
    */
   const shownTabId = ref(activeTabId.value);
-  watch([activeTabId, () => route.fullPath], () => {
-    if (activeTab()?.path === route.fullPath) shownTabId.value = activeTabId.value;
+  watch(() => route.fullPath, () => {
+    shownTabId.value = activeTabId.value;
+  });
+  watch(activeTabId, id => {
+    const tab = activeTab();
+    if (tab && pagePath(tab.path) === route.path) shownTabId.value = id;
   }, {immediate: true});
 
   /** The name under which the shown page is kept. */

@@ -2,8 +2,24 @@ import {inject, type InjectionKey, onActivated, onBeforeUnmount, onDeactivated, 
 
 /** Where the tabs experiment is switched on or off. */
 const ENABLED_KEY = "nexapp.neo.settings.experiments.tabs";
-/** Where the open tabs are kept between starts of the app. */
+/** Where the open tabs and groups are kept between starts of the app. */
 const TABS_KEY = "nexapp.neo.tabs.open";
+
+/** The colours a tab group can have, as CSS colours. */
+export const TAB_GROUP_COLORS = {
+    grey: "#8a8f98",
+    blue: "#4c8bf5",
+    red: "#e8554e",
+    yellow: "#f2b43a",
+    green: "#3fb36b",
+    pink: "#e86aa6",
+    purple: "#9b6cf0",
+    cyan: "#3cc4d4",
+    orange: "#f08a3c"
+} as const;
+
+/** The name of a colour of a tab group. */
+export type TabGroupColor = keyof typeof TAB_GROUP_COLORS;
 
 /** A tab of the main window: a page of the app that the user can switch back to. */
 export interface AppTab {
@@ -11,22 +27,50 @@ export interface AppTab {
     id: number;
     /** The page of the tab, with its query. */
     path: string;
+    /** Pinned tabs stand at the front, only show their icon and can't be in a group. */
+    pinned?: boolean;
+    /** The group the tab belongs to, see {@link TabGroup}. */
+    group?: number | null;
+}
+
+/** Tabs that belong together, shown next to each other behind a coloured label. */
+export interface TabGroup {
+    /** Tells the groups apart, unique while the app runs. */
+    id: number;
+    /** The name on the label, may be empty. */
+    name: string;
+    /** The colour of the label and of the line under its tabs. */
+    color: TabGroupColor;
+    /** Hides the tabs of the group, except the shown one. */
+    collapsed: boolean;
 }
 
 /** What is kept of the tabs between starts of the app. */
 interface StoredTabs {
     tabs: AppTab[];
+    groups?: TabGroup[];
     active: number;
 }
 
 /** Whether the tabs experiment is on. Tabs are only shown while the own title bar is shown. */
 export const tabsEnabled = ref(localStorage.getItem(ENABLED_KEY) === "true");
-/** The open tabs, in their order in the title bar. */
+/** The open tabs, in their order in the title bar: pinned tabs first, the tabs of a group next to each other. */
 export const appTabs = ref<AppTab[]>([]);
+/** The tab groups. */
+export const tabGroups = ref<TabGroup[]>([]);
 /** The id of the tab that is shown. */
 export const activeTabId = ref(0);
 /** The id the next tab gets. */
 let nextId = 1;
+/** The id the next group gets. */
+let nextGroupId = 1;
+
+/**
+ * @returns `true` if the value is the name of a colour of tab groups
+ */
+function isGroupColor(value: unknown): value is TabGroupColor {
+    return typeof value === "string" && value in TAB_GROUP_COLORS;
+}
 
 /**
  * Restores the tabs of the last start of the app.
@@ -36,14 +80,30 @@ function restore() {
         const raw = localStorage.getItem(TABS_KEY);
         if (!raw) return;
         const stored = JSON.parse(raw) as StoredTabs;
+        const groups = (stored.groups ?? []).filter(group => typeof group.id === "number").map((group, index) => ({
+            id: index + 1,
+            old: group.id,
+            name: typeof group.name === "string" ? group.name : "",
+            color: isGroupColor(group.color) ? group.color : "grey" as TabGroupColor,
+            collapsed: group.collapsed === true
+        }));
         const valid = (stored.tabs ?? []).filter(tab => typeof tab.path === "string" && tab.path.startsWith("/"));
         const active = valid.findIndex(tab => tab.id === stored.active);
-        const tabs = valid.map((tab, index) => ({id: index + 1, path: tab.path}));
+        const tabs: AppTab[] = valid.map((tab, index) => ({
+            id: index + 1,
+            path: tab.path,
+            pinned: tab.pinned === true,
+            group: tab.pinned ? null : groups.find(group => group.old === tab.group)?.id ?? null
+        }));
+        tabGroups.value = groups.map(({old: _old, ...group}) => group);
         appTabs.value = tabs;
         nextId = tabs.length + 1;
+        nextGroupId = groups.length + 1;
         activeTabId.value = tabs[Math.max(0, active)]?.id ?? 0;
+        tidy();
     } catch {
         appTabs.value = [];
+        tabGroups.value = [];
     }
 }
 
@@ -51,20 +111,57 @@ function restore() {
  * Keeps the tabs for the next start of the app.
  */
 function store() {
-    const stored: StoredTabs = {tabs: appTabs.value, active: activeTabId.value};
+    const stored: StoredTabs = {tabs: appTabs.value, groups: tabGroups.value, active: activeTabId.value};
     localStorage.setItem(TABS_KEY, JSON.stringify(stored));
+}
+
+/**
+ * Puts the tabs in order: pinned tabs first, then the others with the tabs of each group next to each other where the
+ * group starts. Forgets groups without tabs.
+ */
+function tidy() {
+    const tabs = appTabs.value;
+    const pinned = tabs.filter(tab => tab.pinned);
+    const rest: AppTab[] = [];
+    const placed = new Set<number>();
+    for (const tab of tabs) {
+        if (tab.pinned) {
+            tab.group = null;
+            continue;
+        }
+        const group = tab.group ?? null;
+        if (group === null || !tabGroups.value.some(entry => entry.id === group)) {
+            tab.group = null;
+            rest.push(tab);
+            continue;
+        }
+        if (placed.has(group)) continue;
+        placed.add(group);
+        rest.push(...tabs.filter(entry => !entry.pinned && entry.group === group));
+    }
+    appTabs.value = [...pinned, ...rest];
+    tabGroups.value = tabGroups.value.filter(group => placed.has(group.id));
+}
+
+/**
+ * Puts the tabs in order and keeps them.
+ */
+function changed() {
+    tidy();
+    store();
 }
 
 restore();
 
 /**
- * Switches the tabs experiment on or off. Switching it off forgets the open tabs.
+ * Switches the tabs experiment on or off. Switching it off forgets the open tabs and groups.
  */
 export function setTabsEnabled(enabled: boolean) {
     tabsEnabled.value = enabled;
     localStorage.setItem(ENABLED_KEY, String(enabled));
     if (!enabled) {
         appTabs.value = [];
+        tabGroups.value = [];
         activeTabId.value = 0;
         localStorage.removeItem(TABS_KEY);
     }
@@ -78,18 +175,62 @@ export function activeTab(): AppTab | null {
 }
 
 /**
- * Opens a new tab after the shown one and shows it. There is no limit, the title bar scrolls.
+ * @returns the group with the id, `null` if there is none
+ */
+export function groupOf(id: number | null | undefined): TabGroup | null {
+    if (id === null || id === undefined) return null;
+    return tabGroups.value.find(group => group.id === id) ?? null;
+}
+
+/**
+ * Opens a new tab after the shown one and shows it. There is no limit, the title bar scrolls. Next to a grouped tab
+ * the new tab joins its group.
  *
  * @param path the page of the new tab
+ * @param group the group of the new tab, the one of the shown tab if omitted
  * @returns the new tab
  */
-export function openTab(path: string): AppTab {
-    const tab: AppTab = {id: nextId++, path};
-    const index = appTabs.value.findIndex(entry => entry.id === activeTabId.value);
-    appTabs.value.splice(index < 0 ? appTabs.value.length : index + 1, 0, tab);
+export function openTab(path: string, group?: number | null): AppTab {
+    const current = activeTab();
+    const tab: AppTab = {id: nextId++, path, pinned: false, group: group === undefined ? current?.group ?? null : group};
+    const tabs = appTabs.value;
+    let index = tabs.findIndex(entry => entry.id === activeTabId.value);
+    if (tab.group !== null && tab.group !== undefined) {
+        const last = tabs.map(entry => entry.group).lastIndexOf(tab.group);
+        if (last >= 0 && (index < 0 || tabs[index]?.group !== tab.group)) index = last;
+    }
+    tabs.splice(index < 0 ? tabs.length : index + 1, 0, tab);
     activeTabId.value = tab.id;
-    store();
+    changed();
     return tab;
+}
+
+/**
+ * Closes tabs. If no tab would be left, a new one with the dashboard is opened instead.
+ *
+ * @returns the tab that is shown now if the shown tab was closed, else `null`
+ */
+export function closeTabs(ids: number[]): AppTab | null {
+    const tabs = appTabs.value;
+    const closing = new Set(ids);
+    const index = tabs.findIndex(tab => tab.id === activeTabId.value);
+    if (tabs.every(tab => closing.has(tab.id))) {
+        const fresh: AppTab = {id: nextId++, path: "/dashboard", pinned: false, group: null};
+        appTabs.value = [fresh];
+        activeTabId.value = fresh.id;
+        changed();
+        return fresh;
+    }
+    let shown: AppTab | null = null;
+    if (closing.has(activeTabId.value)) {
+        const after = tabs.slice(index + 1).find(tab => !closing.has(tab.id));
+        const before = tabs.slice(0, Math.max(0, index)).reverse().find(tab => !closing.has(tab.id));
+        shown = after ?? before ?? null;
+        if (shown) activeTabId.value = shown.id;
+    }
+    appTabs.value = tabs.filter(tab => !closing.has(tab.id));
+    changed();
+    return shown;
 }
 
 /**
@@ -98,28 +239,19 @@ export function openTab(path: string): AppTab {
  * @returns the tab that is shown now if the shown tab was closed, else `null`
  */
 export function closeTab(id: number): AppTab | null {
-    const tabs = appTabs.value;
-    const index = tabs.findIndex(tab => tab.id === id);
-    if (index < 0 || tabs.length <= 1) return null;
-    tabs.splice(index, 1);
-    let shown: AppTab | null = null;
-    if (id === activeTabId.value) {
-        shown = tabs[Math.min(index, tabs.length - 1)]!;
-        activeTabId.value = shown.id;
-    }
-    store();
-    return shown;
+    if (appTabs.value.length <= 1) return null;
+    return closeTabs([id]);
 }
 
 /**
- * Closes all tabs but one and shows it.
+ * Closes all tabs but one and the pinned ones, and shows it.
  */
 export function closeOtherTabs(id: number) {
     const tab = appTabs.value.find(entry => entry.id === id);
     if (!tab) return;
-    appTabs.value = [tab];
+    appTabs.value = appTabs.value.filter(entry => entry.id === id || entry.pinned);
     activeTabId.value = tab.id;
-    store();
+    changed();
 }
 
 /**
@@ -136,7 +268,8 @@ export function activateTab(id: number): AppTab | null {
 }
 
 /**
- * Moves a tab to another place in the title bar.
+ * Moves a tab to another place in the title bar. Dropped between two tabs of a group it joins the group, dropped
+ * away from its group it leaves it. Pinned tabs stay in front.
  *
  * @param to the index the tab gets
  */
@@ -145,8 +278,147 @@ export function moveTab(id: number, to: number) {
     const from = tabs.findIndex(tab => tab.id === id);
     if (from < 0) return;
     const [tab] = tabs.splice(from, 1);
+    const index = Math.max(0, Math.min(to, tabs.length));
+    tabs.splice(index, 0, tab!);
+    if (!tab!.pinned) {
+        const before = tabs[index - 1]?.group ?? null;
+        const after = tabs[index + 1]?.group ?? null;
+        if (before !== null && before === after) {
+            tab!.group = before;
+        } else if (tab!.group !== null && tab!.group !== undefined && before !== tab!.group && after !== tab!.group) {
+            tab!.group = null;
+        }
+    }
+    changed();
+}
+
+/**
+ * Puts a dragged tab where it was dropped, with the group it was dropped into. Pinned tabs stay in front and never
+ * join a group.
+ *
+ * @param to the index the tab gets among the other tabs
+ * @param group the group the tab joins, `null` for none
+ */
+export function placeTab(id: number, to: number, group: number | null) {
+    const tabs = appTabs.value;
+    const from = tabs.findIndex(tab => tab.id === id);
+    if (from < 0) return;
+    const [tab] = tabs.splice(from, 1);
     tabs.splice(Math.max(0, Math.min(to, tabs.length)), 0, tab!);
+    tab!.group = tab!.pinned || !groupOf(group) ? null : group;
+    changed();
+}
+
+/**
+ * Pins a tab to the front or lets it go again. Pinned tabs leave their group.
+ */
+export function setPinned(id: number, pinned: boolean) {
+    const tab = appTabs.value.find(entry => entry.id === id);
+    if (!tab) return;
+    const tabs = appTabs.value;
+    tabs.splice(tabs.indexOf(tab), 1);
+    const pinnedCount = tabs.filter(entry => entry.pinned).length;
+    tab.pinned = pinned;
+    tab.group = null;
+    tabs.splice(pinnedCount, 0, tab);
+    changed();
+}
+
+/**
+ * Puts a tab into a new group.
+ *
+ * @returns the new group
+ */
+export function groupTab(id: number, color?: TabGroupColor): TabGroup | null {
+    const tab = appTabs.value.find(entry => entry.id === id);
+    if (!tab) return null;
+    const used = new Set(tabGroups.value.map(group => group.color));
+    const free = (Object.keys(TAB_GROUP_COLORS) as TabGroupColor[]).find(name => !used.has(name)) ?? "grey";
+    const group: TabGroup = {id: nextGroupId++, name: "", color: color ?? free, collapsed: false};
+    tabGroups.value.push(group);
+    tab.pinned = false;
+    tab.group = group.id;
+    changed();
+    return group;
+}
+
+/**
+ * Puts a tab into an existing group, behind its last tab.
+ */
+export function addToGroup(id: number, groupId: number) {
+    const tabs = appTabs.value;
+    const tab = tabs.find(entry => entry.id === id);
+    if (!tab || !groupOf(groupId)) return;
+    tabs.splice(tabs.indexOf(tab), 1);
+    const last = tabs.map(entry => entry.group).lastIndexOf(groupId);
+    tab.pinned = false;
+    tab.group = groupId;
+    tabs.splice(last + 1, 0, tab);
+    changed();
+}
+
+/**
+ * Takes a tab out of its group, it is placed behind the group.
+ */
+export function removeFromGroup(id: number) {
+    const tabs = appTabs.value;
+    const tab = tabs.find(entry => entry.id === id);
+    if (!tab || tab.group === null || tab.group === undefined) return;
+    const group = tab.group;
+    tabs.splice(tabs.indexOf(tab), 1);
+    const last = tabs.map(entry => entry.group).lastIndexOf(group);
+    tab.group = null;
+    tabs.splice(last + 1, 0, tab);
+    changed();
+}
+
+/**
+ * Renames a group.
+ */
+export function renameGroup(id: number, name: string) {
+    const group = groupOf(id);
+    if (!group) return;
+    group.name = name.trim();
     store();
+}
+
+/**
+ * Gives a group another colour.
+ */
+export function setGroupColor(id: number, color: TabGroupColor) {
+    const group = groupOf(id);
+    if (!group) return;
+    group.color = color;
+    store();
+}
+
+/**
+ * Collapses a group or opens it again.
+ */
+export function toggleGroupCollapsed(id: number) {
+    const group = groupOf(id);
+    if (!group) return;
+    group.collapsed = !group.collapsed;
+    store();
+}
+
+/**
+ * Dissolves a group, its tabs stay open.
+ */
+export function ungroup(id: number) {
+    for (const tab of appTabs.value) {
+        if (tab.group === id) tab.group = null;
+    }
+    changed();
+}
+
+/**
+ * Closes all tabs of a group.
+ *
+ * @returns the tab that is shown now if the shown tab was closed, else `null`
+ */
+export function closeGroup(id: number): AppTab | null {
+    return closeTabs(appTabs.value.filter(tab => tab.group === id).map(tab => tab.id));
 }
 
 /**
@@ -155,7 +427,7 @@ export function moveTab(id: number, to: number) {
 export function followPage(path: string) {
     const tab = activeTab();
     if (!tab) {
-        appTabs.value = [{id: nextId, path}];
+        appTabs.value = [{id: nextId, path, pinned: false, group: null}];
         activeTabId.value = nextId++;
     } else if (tab.path === path) {
         return;
