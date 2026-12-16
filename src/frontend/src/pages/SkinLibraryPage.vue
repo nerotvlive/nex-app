@@ -6,7 +6,7 @@ import SkinThumbnail from "../components/skineditor/SkinThumbnail.vue";
 import type {SkinCharacter, SkinOutfit, SkinSource} from "../assets/zyneon/scripts/skineditor";
 import {setWebSkinEditorOpener} from "../assets/zyneon/scripts/skineditor/bridge.ts";
 import {applyPlayerSkin, hdOutfitSize, canOpenLibraryFolders, canUploadSkin, capeThumbnail, canUseLibraryFiles, fetchPlayerCapes, type PlayerCape, type PlayerSkinState, createCharacter, createOutfitFrom, deleteEntry, editOutfits, importOutfit, isLinkedOutfit, loadLibrary, loadPlayerSkin, openLibraryFolder, openSkinFile, openSkinFolder, outfitNameOf, outfitSource, outfitTarget, rememberCharacterNames, renameEntry, renameOutfit, savePlayerSkin, uuidKey, wearOutfit} from "../assets/zyneon/scripts/skineditor";
-import {computed, nextTick, onBeforeUnmount, onMounted, ref, watch} from "vue";
+import {computed, nextTick, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch} from "vue";
 import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
 import ModalDialog from "../components/shared/desktopelements/ModalDialog.vue";
 import {useI18n} from "vue-i18n";
@@ -379,6 +379,16 @@ onBeforeUnmount(() => {
   if (!isApp) setWebSkinEditorOpener(null);
   window.removeEventListener('focus', onFocus);
   window.removeEventListener('keydown', onConfirmKey);
+});
+
+onDeactivated(() => {
+  window.removeEventListener('focus', onFocus);
+  window.removeEventListener('keydown', onConfirmKey);
+});
+
+onActivated(() => {
+  window.addEventListener('focus', onFocus);
+  window.addEventListener('keydown', onConfirmKey);
 });
 
 const showAccountCard = ref(false);

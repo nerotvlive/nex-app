@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, onBeforeUnmount, onMounted, ref} from "vue";
+import {computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import type {AdjustmentKind, AdjustScope, SkinEditor} from "../../assets/zyneon/scripts/skineditor";
 import {hasNativeFileAccess, hasParameters, openSkinFolder, skinEditorSettings} from "../../assets/zyneon/scripts/skineditor";
@@ -207,6 +207,16 @@ onMounted(() => {
 onBeforeUnmount(() => {
   window.removeEventListener('pointerdown', close, true);
   window.removeEventListener('keydown', onKey, true);
+});
+
+onDeactivated(() => {
+  window.removeEventListener('pointerdown', close, true);
+  window.removeEventListener('keydown', onKey, true);
+});
+
+onActivated(() => {
+  window.addEventListener('pointerdown', close, true);
+  window.addEventListener('keydown', onKey, true);
 });
 </script>
 

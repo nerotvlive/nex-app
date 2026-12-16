@@ -62,7 +62,14 @@
     "forward": "Vor",
     "minimize": "Minimieren",
     "maximize": "Maximieren",
-    "close": "Schließen"
+    "close": "Schließen",
+    "tabs": {
+      "title": "Tabs",
+      "new": "Neuer Tab",
+      "duplicate": "Tab duplizieren",
+      "close": "Tab schließen",
+      "closeOthers": "Andere Tabs schließen"
+    }
   },
   "tooltips": {
     "close": "Schließen",
@@ -362,6 +369,15 @@
         "expired": "Abgelaufen",
         "expired-hint": "Die Anmeldung ist abgelaufen. Füge den Account erneut hinzu, um ihn wieder anzumelden.",
         "failed": "Die Anmeldung ist fehlgeschlagen."
+      },
+      "switch": {
+        "on": "An",
+        "off": "Aus"
+      },
+      "tabs": {
+        "title": "Tabs",
+        "description": "Öffnet mehrere Seiten der App als Tabs in der Titelleiste. Mit Strg+T öffnest du einen neuen Tab, mit Strg+W schließt du ihn, mit Strg+Tab wechselst du. Tabs lassen sich mit der Maus verschieben, ein Klick mit dem Mausrad schließt sie.",
+        "unavailable": "Nur verfügbar, wenn die eigene Titelleiste der App angezeigt wird (Erscheinungsbild)."
       }
     },
     "settings": {

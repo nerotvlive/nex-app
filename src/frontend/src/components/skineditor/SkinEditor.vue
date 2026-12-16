@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import '../../assets/zyneon/css/skineditor.css';
-import {computed, onBeforeUnmount, onMounted, ref, watch} from "vue";
+import {computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {ZyneonSettings} from "../../assets/zyneon/scripts";
 import {colorAt, createSkinEditor, type ViewMode} from "../../assets/zyneon/scripts/skineditor";
@@ -295,6 +295,20 @@ onBeforeUnmount(() => {
   window.removeEventListener('keyup', onKeyUp);
   window.removeEventListener('blur', onBlur);
   editor.dispose();
+});
+
+onDeactivated(() => {
+  delete window.nexSkinEditorFilesAvailable;
+  window.removeEventListener('keydown', onKeyDown);
+  window.removeEventListener('keyup', onKeyUp);
+  window.removeEventListener('blur', onBlur);
+});
+
+onActivated(() => {
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keyup', onKeyUp);
+  window.addEventListener('blur', onBlur);
+  window.nexSkinEditorFilesAvailable = () => void editor.openPendingFiles();
 });
 </script>
 
