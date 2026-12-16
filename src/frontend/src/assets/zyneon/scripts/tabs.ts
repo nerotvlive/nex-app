@@ -52,8 +52,8 @@ interface StoredTabs {
     active: number;
 }
 
-/** Whether the tabs experiment is on. Tabs are only shown while the own title bar is shown. */
-export const tabsEnabled = ref(localStorage.getItem(ENABLED_KEY) === "true");
+/** Whether the tabs experiment is on, it is on unless the user switched it off. Tabs are only shown while the own title bar is shown. */
+export const tabsEnabled = ref(localStorage.getItem(ENABLED_KEY) !== "false");
 /** The open tabs, in their order in the title bar: pinned tabs first, the tabs of a group next to each other. */
 export const appTabs = ref<AppTab[]>([]);
 /** The tab groups. */
