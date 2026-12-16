@@ -3,7 +3,7 @@
   import DesktopRootView from "../components/shared/DesktopRootView.vue";
   import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
   import Badge from "../components/shared/desktopelements/Badge.vue";
-  import {computed, onMounted, ref, watch} from 'vue'
+  import {type Component, computed, defineComponent, h, KeepAlive, nextTick, onMounted, provide, ref, watch} from 'vue'
   import {isApp, openExternal, showUpdateDialog, ZyneonSettings} from "../assets/zyneon/scripts";
   import {clearFreshNotifications, getApiStatus, getNotifications, markNotificationsSeen, unseenNotificationCategory} from "../assets/zyneon/scripts";
   import {useI18n} from "vue-i18n";
@@ -11,10 +11,14 @@
   import { useRoute, useRouter } from 'vue-router';
   import titleImage from "../assets/zyneon/img/nex-app-title.png";
   import titleImageInvert from "../assets/zyneon/img/nex-app-title-invert.png";
+  import titleIcon from "../assets/zyneon/img/nex-app-title-icon.png";
+  import titleIconInvert from "../assets/zyneon/img/nex-app-title-icon-invert.png";
   import NotificationPanel from "../components/shared/desktopelements/NotificationPanel.vue";
   import UpdateDialog from "../components/shared/desktopelements/UpdateDialog.vue";
   import ContextMenuHost from "../components/shared/desktopelements/ContextMenuHost.vue";
   import TooltipHost from "../components/shared/desktopelements/TooltipHost.vue";
+  import TitlebarTabs from "../components/shared/TitlebarTabs.vue";
+  import {activeTab, activeTabId, appTabs, pageKey, pagePath, TAB_PAGE, tabsEnabled} from "../assets/zyneon/scripts/tabs.ts";
 
   const notifications = ref(false);
   const route = useRoute();
@@ -63,6 +67,73 @@
 
   const withTitlebar = computed(() => {
     return ((withNavigation.value && ZyneonSettings.showTitlebar) || forceTitlebar) && !hideTitlebar;
+  });
+
+  /** Tabs are an experiment and only shown in the own title bar of the app. */
+  const withTabs = computed(() => isApp && tabsEnabled.value && withTitlebar.value);
+
+  /** The logo in the title bar, the small icon while tabs need the space. */
+  const titleLogo = computed(() => {
+    const light = ZyneonSettings.appearance.light;
+    if (withTabs.value) return light ? titleIconInvert : titleIcon;
+    return light ? titleImageInvert : titleImage;
+  });
+
+  /**
+   * The tab whose page is shown. Every change of the page belongs to the shown tab; when another tab is chosen, it
+   * follows only once the router shows the page of that tab, so a page is never kept under the wrong tab while the
+   * router is still on the way.
+   */
+  const shownTabId = ref(activeTabId.value);
+  watch(() => route.fullPath, () => {
+    shownTabId.value = activeTabId.value;
+  });
+  watch(activeTabId, id => {
+    const tab = activeTab();
+    if (tab && pagePath(tab.path) === route.path) shownTabId.value = id;
+  }, {immediate: true});
+
+  /** The name under which the shown page is kept. */
+  const shownPage = computed(() => pageKey(shownTabId.value, route.path));
+  /** The pages that are kept while the app runs: the page of every tab, and the shown one. */
+  const keptPages = computed(() => [...appTabs.value.map(tab => pageKey(tab.id, tab.path)), shownPage.value]);
+  /** A named wrapper per kept page, the cache of kept pages drops pages by the name of their component. */
+  const pageWrappers = new Map<string, Component>();
+  /** How far each kept page was scrolled. */
+  const pageScroll = new Map<string, number>();
+  const pagesElement = ref<HTMLElement | null>(null);
+
+  /**
+   * @returns the page in a wrapper named after the page and its tab
+   */
+  const keptPage = (page: Component, key: string): Component => {
+    let wrapper = pageWrappers.get(key);
+    if (!wrapper) {
+      wrapper = defineComponent({
+        name: key,
+        setup: () => {
+          provide(TAB_PAGE, key);
+          return () => h(page);
+        }
+      });
+      pageWrappers.set(key, wrapper);
+    }
+    return wrapper;
+  };
+
+  watch(keptPages, keys => {
+    for (const key of [...pageWrappers.keys()]) {
+      if (keys.includes(key)) continue;
+      pageWrappers.delete(key);
+      pageScroll.delete(key);
+    }
+  });
+
+  watch(() => withTabs.value ? shownPage.value : '', (key, previous) => {
+    const element = pagesElement.value;
+    if (!element) return;
+    if (previous) pageScroll.set(previous, element.scrollTop);
+    void nextTick(() => element.scrollTop = key ? pageScroll.get(key) ?? 0 : 0);
   });
 
   const unseenColors = {
@@ -128,14 +199,15 @@
 
 <template>
   <div class="zyneon-desktop zyn-background-body" id="main" v-if="!isMobile">
-    <DesktopTitlebar class="zyneon-desktop-titlebar" id="titlebar" :class="withTitlebar ? '' : 'hidden'">
+    <DesktopTitlebar class="zyneon-desktop-titlebar" id="titlebar" :class="{'hidden': !withTitlebar, 'with-tabs': withTabs}">
       <template #start>
-        <div class="w-full h-full gap-2 flex justify-start items-center">
-          <img alt="" class="z-n1 h-4 ml-3" :src="ZyneonSettings.appearance.light ? titleImageInvert : titleImage">
-          <div class="flex gap-1">
-            <button v-if="canGoBack" type="button" class="bi bi-chevron-left opacity-50 hover:opacity-100 px-1 cursor-pointer transition" v-tooltip="t('titlebar.back')" :aria-label="t('titlebar.back')" @click="router.back()"></button>
-            <button v-if="canGoForward" type="button" class="bi bi-chevron-right opacity-50 hover:opacity-100 px-1 cursor-pointer transition" v-tooltip="t('titlebar.forward')" :aria-label="t('titlebar.forward')" @click="router.forward()"></button>
+        <div class="w-full h-full gap-2 flex justify-start items-center min-w-0">
+          <img alt="" class="z-n1 h-4 ml-3 shrink-0" :src="titleLogo">
+          <div class="flex gap-1 shrink-0">
+            <button type="button" class="bi bi-chevron-left px-1 transition" :class="canGoBack ? 'opacity-50 hover:opacity-100 cursor-pointer' : 'opacity-25 cursor-default'" :disabled="!canGoBack" v-tooltip="t('titlebar.back')" :aria-label="t('titlebar.back')" @click="router.back()"></button>
+            <button type="button" class="bi bi-chevron-right px-1 transition" :class="canGoForward ? 'opacity-50 hover:opacity-100 cursor-pointer' : 'opacity-25 cursor-default'" :disabled="!canGoForward" v-tooltip="t('titlebar.forward')" :aria-label="t('titlebar.forward')" @click="router.forward()"></button>
           </div>
+          <TitlebarTabs v-if="withTabs"/>
         </div>
       </template>
       <template #title>
@@ -223,8 +295,13 @@
       <template #center>
         <div class="zyneon-desktop-content" :class="{'rounded-border': withTitlebar,'border-none': !withNavigation}">
           <div class="zyneon-desktop-content-background" />
-          <div class="zyneon-desktop-content-pages" data-gamepad-zone="content">
-            <router-view />
+          <div ref="pagesElement" class="zyneon-desktop-content-pages" data-gamepad-zone="content">
+            <router-view v-slot="{ Component }">
+              <KeepAlive v-if="withTabs && Component" :include="keptPages">
+                <component :is="keptPage(Component, shownPage)" :key="shownPage"/>
+              </KeepAlive>
+              <component v-else :is="Component"/>
+            </router-view>
           </div>
         </div>
       </template>

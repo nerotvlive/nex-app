@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {getLogger} from "../../assets/zyneon/scripts";
-import {onBeforeUnmount, onMounted, ref, watch} from "vue";
+import {onBeforeUnmount, onDeactivated, onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import type {BackAccessory, Pose, SkinModel, SkinPreview, SkinSource} from "../../assets/zyneon/scripts/skineditor";
 import {getLayout, loadCapeImage, loadSkinPreview} from "../../assets/zyneon/scripts/skineditor";
@@ -611,6 +611,8 @@ const onContextMenu = (event: MouseEvent) => {
     sleeping.value ? {id: 'wakeUp', label: 'wakeUp', icon: 'icon-sun', action: () => void activity()} : {id: 'sleep', label: 'sleep', icon: 'icon-moon', action: fallAsleep}
   ]);
 };
+
+onDeactivated(() => endGrab('none'));
 
 onBeforeUnmount(() => {
   endGrab('none');

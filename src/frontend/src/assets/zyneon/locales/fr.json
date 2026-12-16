@@ -62,7 +62,41 @@
     "forward": "Suivant",
     "minimize": "Réduire",
     "maximize": "Agrandir",
-    "close": "Fermer"
+    "close": "Fermer",
+    "tabs": {
+      "title": "Onglets",
+      "new": "Nouvel onglet",
+      "duplicate": "Dupliquer l'onglet",
+      "close": "Fermer l'onglet",
+      "closeOthers": "Fermer les autres onglets",
+      "pin": "Épingler l'onglet",
+      "unpin": "Détacher l'onglet",
+      "newGroup": "Ajouter à un nouveau groupe",
+      "addToGroup": "Ajouter au groupe",
+      "removeFromGroup": "Retirer du groupe",
+      "group": {
+        "rename": "Renommer le groupe",
+        "color": "Couleur",
+        "collapse": "Réduire le groupe",
+        "expand": "Développer le groupe",
+        "newTab": "Nouvel onglet dans le groupe",
+        "ungroup": "Dissocier le groupe",
+        "close": "Fermer le groupe",
+        "namePlaceholder": "Nom du groupe",
+        "count": "{count} onglets"
+      },
+      "colors": {
+        "grey": "Gris",
+        "blue": "Bleu",
+        "red": "Rouge",
+        "yellow": "Jaune",
+        "green": "Vert",
+        "pink": "Rose",
+        "purple": "Violet",
+        "cyan": "Cyan",
+        "orange": "Orange"
+      }
+    }
   },
   "tooltips": {
     "close": "Fermer",
@@ -362,6 +396,15 @@
         "expired": "Expiré",
         "expired-hint": "La connexion a expiré. Ajoutez à nouveau le compte pour le reconnecter.",
         "failed": "La connexion a échoué."
+      },
+      "switch": {
+        "on": "Activé",
+        "off": "Désactivé"
+      },
+      "tabs": {
+        "title": "Onglets",
+        "description": "Ouvre plusieurs pages de l'application sous forme d'onglets dans la barre de titre. Ctrl+T ouvre un nouvel onglet, Ctrl+W le ferme, Ctrl+Tab permet de passer de l'un à l'autre. Faites glisser les onglets pour les réorganiser, un clic avec la molette les ferme.",
+        "unavailable": "Disponible uniquement lorsque l'application affiche sa propre barre de titre (Apparence)."
       }
     },
     "settings": {

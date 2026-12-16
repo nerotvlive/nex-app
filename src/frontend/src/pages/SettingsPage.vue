@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import '../assets/zyneon/css/settings.css';
-import {getApiStatus, isApp, reportIssue, useAuthenticationStatus, ZyneonSettings} from "../assets/zyneon/scripts";
+import {getApiStatus, isApp, reportIssue, useAuthenticationStatus, useTabTitle, ZyneonSettings} from "../assets/zyneon/scripts";
 import {computed, onMounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
@@ -20,6 +20,26 @@ const { t } = useI18n();
 
 
 const view = ref("general");
+
+/** The name in the menu and the icon of each section, a tab of the app is named after the open section. */
+const SECTIONS: Record<string, { labelKey: string, icon: string }> = {
+  general: {labelKey: 'pages.settings.menu.general', icon: 'bi bi-gear-wide-connected'},
+  appearance: {labelKey: 'pages.settings.menu.appearance', icon: 'bi bi-palette'},
+  search: {labelKey: 'pages.settings.menu.search', icon: 'bi bi-search'},
+  skineditor: {labelKey: 'pages.settings.menu.skineditor', icon: 'bi bi-brush'},
+  account: {labelKey: 'pages.settings.menu.account', icon: 'bi bi-person-circle'},
+  java: {labelKey: 'pages.settings.menu.java', icon: 'bi bi-cup-hot'},
+  instance: {labelKey: 'pages.settings.menu.instance', icon: 'bi bi-controller'},
+  experimental: {labelKey: 'pages.settings.menu.tools', icon: 'bi bi-wrench'},
+  about: {labelKey: 'pages.settings.menu.about', icon: 'bi bi-question-circle'},
+  install: {labelKey: 'pages.settings.menu.update', icon: 'bi bi-download'},
+  setup: {labelKey: 'pages.settings.menu.setup', icon: 'bi bi-wrench-adjustable'}
+};
+
+useTabTitle(() => {
+  const section = SECTIONS[view.value];
+  return section ? t(section.labelKey) : null;
+}, () => SECTIONS[view.value]?.icon ?? null);
 
 const setView = (id:string) => {
   localStorage.setItem("nexapp.neo.settings.lastView", id);

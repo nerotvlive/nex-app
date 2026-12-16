@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, computed } from 'vue'
+import { ref, onActivated, onDeactivated, onMounted, onUnmounted, computed } from 'vue'
 import {useI18n} from "vue-i18n";
 const { t } = useI18n()
 const canvasRef = ref<HTMLCanvasElement | null>(null)
@@ -311,6 +311,18 @@ onUnmounted(() => {
   window.removeEventListener('keydown', onKeyDown)
   window.removeEventListener('keyup', onKeyUp)
   cancelAnimationFrame(animationFrameId)
+})
+
+onDeactivated(() => {
+  window.removeEventListener('resize', handleResizeGameOver)
+  window.removeEventListener('keydown', onKeyDown)
+  window.removeEventListener('keyup', onKeyUp)
+})
+
+onActivated(() => {
+  window.addEventListener('resize', handleResizeGameOver)
+  window.addEventListener('keydown', onKeyDown)
+  window.addEventListener('keyup', onKeyUp)
 })
 </script>
 

@@ -62,7 +62,41 @@
     "forward": "Forward",
     "minimize": "Minimize",
     "maximize": "Maximize",
-    "close": "Close"
+    "close": "Close",
+    "tabs": {
+      "title": "Tabs",
+      "new": "New tab",
+      "duplicate": "Duplicate tab",
+      "close": "Close tab",
+      "closeOthers": "Close other tabs",
+      "pin": "Pin tab",
+      "unpin": "Unpin tab",
+      "newGroup": "Add to new group",
+      "addToGroup": "Add to group",
+      "removeFromGroup": "Remove from group",
+      "group": {
+        "rename": "Rename group",
+        "color": "Color",
+        "collapse": "Collapse group",
+        "expand": "Expand group",
+        "newTab": "New tab in group",
+        "ungroup": "Ungroup",
+        "close": "Close group",
+        "namePlaceholder": "Group name",
+        "count": "{count} tabs"
+      },
+      "colors": {
+        "grey": "Gray",
+        "blue": "Blue",
+        "red": "Red",
+        "yellow": "Yellow",
+        "green": "Green",
+        "pink": "Pink",
+        "purple": "Purple",
+        "cyan": "Cyan",
+        "orange": "Orange"
+      }
+    }
   },
   "tooltips": {
     "close": "Close",
@@ -359,6 +393,15 @@
         "expired": "Expired",
         "expired-hint": "The sign-in expired. Add the account again to sign it back in.",
         "failed": "Sign-in failed."
+      },
+      "switch": {
+        "on": "On",
+        "off": "Off"
+      },
+      "tabs": {
+        "title": "Tabs",
+        "description": "Opens several pages of the app as tabs in the title bar. Ctrl+T opens a new tab, Ctrl+W closes it, Ctrl+Tab switches between them. Drag tabs to reorder them, a middle click closes them.",
+        "unavailable": "Only available while the app shows its own title bar (Appearance)."
       }
     },
     "settings": {

@@ -37,3 +37,54 @@
         }
     }
 }
+
+.titlebar.with-tabs {
+    .content {
+        .start {
+            flex: 1 1 0%;
+            min-width: 0;
+        }
+
+        .end {
+            flex: 0 0 auto;
+        }
+    }
+}
+
+/* The colours of tab groups, also used by the icons in the context menu, which lives outside the title bar. They win
+   over the accent colour the menu gives the icon of a checked entry. */
+.titlebar-group-color-grey {
+    color: #8a8f98 !important;
+}
+
+.titlebar-group-color-blue {
+    color: #4c8bf5 !important;
+}
+
+.titlebar-group-color-red {
+    color: #e8554e !important;
+}
+
+.titlebar-group-color-yellow {
+    color: #f2b43a !important;
+}
+
+.titlebar-group-color-green {
+    color: #3fb36b !important;
+}
+
+.titlebar-group-color-pink {
+    color: #e86aa6 !important;
+}
+
+.titlebar-group-color-purple {
+    color: #9b6cf0 !important;
+}
+
+.titlebar-group-color-cyan {
+    color: #3cc4d4 !important;
+}
+
+.titlebar-group-color-orange {
+    color: #f08a3c !important;
+}
