@@ -2,7 +2,7 @@
 import '../../assets/zyneon/css/skineditor.css';
 import {computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
-import {ZyneonSettings} from "../../assets/zyneon/scripts";
+import {useOwnTabShortcuts, useTabTitle, ZyneonSettings} from "../../assets/zyneon/scripts";
 import {colorAt, createSkinEditor, type ViewMode} from "../../assets/zyneon/scripts/skineditor";
 import {loadDraft} from "../../assets/zyneon/scripts/skineditor/draft.ts";
 import {PART_IDS} from "../../assets/zyneon/scripts/skineditor";
@@ -36,6 +36,9 @@ const {t} = useI18n();
 
 const editor = createSkinEditor();
 editor.translate = (key, params) => t(key, params ?? {});
+
+useTabTitle(() => editor.home ? 'Skin Editor' : editor.tabList.find(tab => tab.active)?.name || 'Skin Editor', () => 'icon-paintbrush');
+useOwnTabShortcuts(() => editor.tabs.length > 0);
 
 /** Changes when the 3D view has to be created again, its graphics context can't change while it runs. */
 const restarts = ref(0);

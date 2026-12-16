@@ -1,4 +1,4 @@
-import {ref} from "vue";
+import {inject, type InjectionKey, onActivated, onBeforeUnmount, onDeactivated, onMounted, reactive, ref, watchEffect} from "vue";
 
 /** Where the tabs experiment is switched on or off. */
 const ENABLED_KEY = "nexapp.neo.settings.experiments.tabs";
@@ -177,4 +177,106 @@ export function pagePath(path: string): string {
  */
 export function pageKey(tabId: number, path: string): string {
     return 'tab-' + tabId + ':' + pagePath(path);
+}
+
+/** Given to every page that is kept for a tab: the name under which it is kept, see {@link pageKey}. */
+export const TAB_PAGE: InjectionKey<string> = Symbol('tabPage');
+
+/** A name a page or a part of it wants its tab to show. */
+interface TitleEntry {
+    /** The name, `null` lets the page show its usual name. */
+    title: string | null;
+    /** The CSS classes of the icon, `null` keeps the usual icon. */
+    icon: string | null;
+}
+
+/** The names pages want their tabs to show, by kept page, the latest registered entry with a name wins. */
+const pageTitles = reactive(new Map<string, TitleEntry[]>());
+/** The checks of the pages that use Ctrl+W and Ctrl+Tab for their own tabs, by kept page. */
+const shortcutOwners = reactive(new Map<string, () => boolean>());
+/** The kept pages that are shown right now, only their checks count. */
+const shownPages = reactive(new Set<string>());
+
+/**
+ * Lets a page, or a part of it, name its tab while tabs are on, for example after the section that is open. Nested
+ * parts win over their page while they are there. Does nothing without tabs.
+ *
+ * @param title the name, `null` for the usual name of the page
+ * @param icon the CSS classes of the icon, `null` for the usual icon
+ */
+export function useTabTitle(title: () => string | null, icon: () => string | null = () => null) {
+    const key = inject(TAB_PAGE, null);
+    if (!key) return;
+    const entry = reactive<TitleEntry>({title: null, icon: null});
+    if (!pageTitles.has(key)) pageTitles.set(key, []);
+    pageTitles.get(key)!.push(entry);
+    watchEffect(() => {
+        entry.title = title();
+        entry.icon = icon();
+    });
+    onBeforeUnmount(() => {
+        const entries = pageTitles.get(key);
+        if (!entries) return;
+        const index = entries.indexOf(entry);
+        if (index >= 0) entries.splice(index, 1);
+        if (!entries.length) pageTitles.delete(key);
+    });
+}
+
+/**
+ * @returns the name and icon a kept page wants its tab to show, `null` for its usual ones. `context` is the name of
+ * the next outer part that names the tab differently, `null` if there is none and the usual name of the page fits.
+ */
+export function tabTitle(key: string): { title: string, icon: string | null, context: string | null } | null {
+    const entries = pageTitles.get(key);
+    if (!entries) return null;
+    for (let index = entries.length - 1; index >= 0; index--) {
+        const entry = entries[index]!;
+        if (!entry.title) continue;
+        let context: string | null = null;
+        for (let outer = index - 1; outer >= 0; outer--) {
+            const name = entries[outer]!.title;
+            if (name && name !== entry.title) {
+                context = name;
+                break;
+            }
+        }
+        return {title: entry.title, icon: entry.icon, context};
+    }
+    return null;
+}
+
+/**
+ * Lets a page use Ctrl+W and Ctrl+Tab for tabs of its own while it is shown and the check says so; the tabs of the
+ * app leave these keys to it then. Does nothing without tabs.
+ *
+ * @param owns whether the page wants the keys right now, for example only while it has tabs of its own open
+ */
+export function useOwnTabShortcuts(owns: () => boolean) {
+    const key = inject(TAB_PAGE, null);
+    if (!key) return;
+    shortcutOwners.set(key, owns);
+    const show = () => {
+        shownPages.add(key);
+    };
+    const hide = () => {
+        shownPages.delete(key);
+    };
+    onMounted(show);
+    onActivated(show);
+    onDeactivated(hide);
+    onBeforeUnmount(() => {
+        hide();
+        if (shortcutOwners.get(key) === owns) shortcutOwners.delete(key);
+    });
+}
+
+/**
+ * @returns `true` if the shown page uses Ctrl+W and Ctrl+Tab for tabs of its own right now
+ */
+export function pageOwnsTabShortcuts(): boolean {
+    for (const key of shownPages) {
+        if (shortcutOwners.get(key)?.()) return true;
+    }
+    return false;
 }

@@ -5,6 +5,7 @@ import SkinViewer3D from "../components/skineditor/SkinViewer3D.vue";
 import SkinThumbnail from "../components/skineditor/SkinThumbnail.vue";
 import type {SkinCharacter, SkinOutfit, SkinSource} from "../assets/zyneon/scripts/skineditor";
 import {setWebSkinEditorOpener} from "../assets/zyneon/scripts/skineditor/bridge.ts";
+import {useTabTitle} from "../assets/zyneon/scripts/tabs.ts";
 import {applyPlayerSkin, hdOutfitSize, canOpenLibraryFolders, canUploadSkin, capeThumbnail, canUseLibraryFiles, fetchPlayerCapes, type PlayerCape, type PlayerSkinState, createCharacter, createOutfitFrom, deleteEntry, editOutfits, importOutfit, isLinkedOutfit, loadLibrary, loadPlayerSkin, openLibraryFolder, openSkinFile, openSkinFolder, outfitNameOf, outfitSource, outfitTarget, rememberCharacterNames, renameEntry, renameOutfit, savePlayerSkin, uuidKey, wearOutfit} from "../assets/zyneon/scripts/skineditor";
 import {computed, nextTick, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch} from "vue";
 import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
@@ -21,6 +22,8 @@ import AccountManagerCard from "../components/shared/desktopelements/AccountMana
 import SkinFace from "../components/shared/desktopelements/SkinFace.vue";
 const { t } = useI18n();
 const view = ref("library");
+
+useTabTitle(() => view.value === "editor" ? "Skin Editor" : null, () => view.value === "editor" ? "icon-paintbrush" : null);
 const skinSource = ref<SkinSource | null>(null);
 const bundledSkins: string[] = [
   "/assets/zyneon/img/skins/Alex (Slim).nexskin",

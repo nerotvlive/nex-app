@@ -3,7 +3,7 @@
   import DesktopRootView from "../components/shared/DesktopRootView.vue";
   import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
   import Badge from "../components/shared/desktopelements/Badge.vue";
-  import {type Component, computed, defineComponent, h, KeepAlive, nextTick, onMounted, ref, watch} from 'vue'
+  import {type Component, computed, defineComponent, h, KeepAlive, nextTick, onMounted, provide, ref, watch} from 'vue'
   import {isApp, openExternal, showUpdateDialog, ZyneonSettings} from "../assets/zyneon/scripts";
   import {clearFreshNotifications, getApiStatus, getNotifications, markNotificationsSeen, unseenNotificationCategory} from "../assets/zyneon/scripts";
   import {useI18n} from "vue-i18n";
@@ -18,7 +18,7 @@
   import ContextMenuHost from "../components/shared/desktopelements/ContextMenuHost.vue";
   import TooltipHost from "../components/shared/desktopelements/TooltipHost.vue";
   import TitlebarTabs from "../components/shared/TitlebarTabs.vue";
-  import {activeTab, activeTabId, appTabs, pageKey, tabsEnabled} from "../assets/zyneon/scripts/tabs.ts";
+  import {activeTab, activeTabId, appTabs, pageKey, TAB_PAGE, tabsEnabled} from "../assets/zyneon/scripts/tabs.ts";
 
   const notifications = ref(false);
   const route = useRoute();
@@ -104,7 +104,13 @@
   const keptPage = (page: Component, key: string): Component => {
     let wrapper = pageWrappers.get(key);
     if (!wrapper) {
-      wrapper = defineComponent({name: key, setup: () => () => h(page)});
+      wrapper = defineComponent({
+        name: key,
+        setup: () => {
+          provide(TAB_PAGE, key);
+          return () => h(page);
+        }
+      });
       pageWrappers.set(key, wrapper);
     }
     return wrapper;

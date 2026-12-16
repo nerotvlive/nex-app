@@ -2,7 +2,7 @@
 import {nextTick, onBeforeUnmount, onMounted, ref, watch} from "vue";
 import {useRoute, useRouter} from "vue-router";
 import {useI18n} from "vue-i18n";
-import {activateTab, activeTab, activeTabId, appTabs, type AppTab, closeOtherTabs, closeTab, followPage, moveTab, openTab, pagePath} from "../../assets/zyneon/scripts/tabs.ts";
+import {activateTab, activeTab, activeTabId, appTabs, type AppTab, closeOtherTabs, closeTab, followPage, moveTab, openTab, pageKey, pageOwnsTabShortcuts, pagePath, tabTitle} from "../../assets/zyneon/scripts/tabs.ts";
 import {type ContextMenuEntry, vContextMenu} from "../../assets/zyneon/scripts";
 
 const route = useRoute();
@@ -51,12 +51,29 @@ const pageOf = (path: string): PageInfo => {
 };
 
 /**
- * @returns the translated name of the page at a path
+ * @returns the translated usual name of the page of a tab
  */
-const labelOf = (path: string): string => {
-  const info = pageOf(path);
-  return info.labelKey ? t(info.labelKey) : info.label ?? path;
+const pageNameOf = (tab: AppTab): string => {
+  const info = pageOf(tab.path);
+  return info.labelKey ? t(info.labelKey) : info.label ?? tab.path;
 };
+
+/**
+ * @returns the name of a tab: what its page asks for with the page, or the part around it, in brackets behind it,
+ * else the usual name of the page
+ */
+const labelOf = (tab: AppTab): string => {
+  const page = pageNameOf(tab);
+  const own = tabTitle(pageKey(tab.id, tab.path));
+  if (!own) return page;
+  const context = own.context ?? (own.title !== page ? page : null);
+  return context ? own.title + ' (' + context + ')' : own.title;
+};
+
+/**
+ * @returns the icon of a tab: what its page asks for, else the icon of the page
+ */
+const iconOf = (tab: AppTab): string => tabTitle(pageKey(tab.id, tab.path))?.icon ?? pageOf(tab.path).icon;
 
 /**
  * Shows the page of a tab, if it is not shown already.
@@ -171,11 +188,13 @@ const onKey = (event: KeyboardEvent) => {
     event.preventDefault();
     newTab();
   } else if (key === 'w' && !event.shiftKey) {
+    if (pageOwnsTabShortcuts()) return;
     const tab = activeTab();
     if (!tab || appTabs.value.length <= 1) return;
     event.preventDefault();
     show(closeTab(tab.id));
   } else if (key === 'tab' && appTabs.value.length > 1) {
+    if (pageOwnsTabShortcuts()) return;
     event.preventDefault();
     const tabs = appTabs.value;
     const index = tabs.findIndex(tab => tab.id === activeTabId.value);
@@ -214,10 +233,10 @@ onBeforeUnmount(() => {
   <div class="titlebar-tabs">
     <div ref="strip" class="titlebar-tabs-strip" role="tablist" :aria-label="t('titlebar.tabs.title')" @wheel="onWheel">
       <div v-for="tab in appTabs" :key="tab.id" class="titlebar-tab" :data-tab="tab.id" :class="{'active': tab.id === activeTabId, 'closable': appTabs.length > 1}" v-context-menu="() => tabMenu(tab)">
-        <button type="button" role="tab" class="titlebar-tab-main" :aria-selected="tab.id === activeTabId" v-tooltip="labelOf(tab.path)"
+        <button type="button" role="tab" class="titlebar-tab-main" :aria-selected="tab.id === activeTabId" v-tooltip="labelOf(tab)"
                 @pointerdown="onTabDown($event, tab)" @pointermove="onTabMove" @pointerup="onTabUp" @pointercancel="onTabUp" @click="onTabClick(tab)" @auxclick.prevent="onTabAux($event, tab)" @mousedown.middle.prevent>
-          <i :class="pageOf(tab.path).icon" aria-hidden="true"></i>
-          <span class="titlebar-tab-label">{{ labelOf(tab.path) }}</span>
+          <i :class="iconOf(tab)" aria-hidden="true"></i>
+          <span class="titlebar-tab-label">{{ labelOf(tab) }}</span>
         </button>
         <button v-if="appTabs.length > 1" type="button" class="titlebar-tab-close" v-tooltip="t('titlebar.tabs.close')" :aria-label="t('titlebar.tabs.close')" @click="show(closeTab(tab.id))">
           <i class="icon-x" aria-hidden="true"></i>
