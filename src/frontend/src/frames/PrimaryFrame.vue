@@ -18,7 +18,7 @@
   import ContextMenuHost from "../components/shared/desktopelements/ContextMenuHost.vue";
   import TooltipHost from "../components/shared/desktopelements/TooltipHost.vue";
   import TitlebarTabs from "../components/shared/TitlebarTabs.vue";
-  import {activeTab, activeTabId, appTabs, pageKey, pagePath, TAB_PAGE, tabsEnabled} from "../assets/zyneon/scripts/tabs.ts";
+  import {activeTab, activeTabId, appTabs, pageKey, pagePath, TAB_PAGE} from "../assets/zyneon/scripts/tabs.ts";
 
   const notifications = ref(false);
   const route = useRoute();
@@ -69,8 +69,8 @@
     return ((withNavigation.value && ZyneonSettings.showTitlebar) || forceTitlebar) && !hideTitlebar;
   });
 
-  /** Tabs are an experiment and only shown in the own title bar of the app. */
-  const withTabs = computed(() => isApp && tabsEnabled.value && withTitlebar.value);
+  /** The app works with tabs, they are shown in its own title bar. */
+  const withTabs = computed(() => isApp && withTitlebar.value);
 
   /** The logo in the title bar, the small icon while tabs need the space. */
   const titleLogo = computed(() => {

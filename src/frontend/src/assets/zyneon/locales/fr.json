@@ -396,15 +396,6 @@
         "expired": "Expiré",
         "expired-hint": "La connexion a expiré. Ajoutez à nouveau le compte pour le reconnecter.",
         "failed": "La connexion a échoué."
-      },
-      "switch": {
-        "on": "Activé",
-        "off": "Désactivé"
-      },
-      "tabs": {
-        "title": "Onglets",
-        "description": "Ouvre plusieurs pages de l'application sous forme d'onglets dans la barre de titre. Ctrl+T ouvre un nouvel onglet, Ctrl+W le ferme, Ctrl+Tab permet de passer de l'un à l'autre. Faites glisser les onglets pour les réorganiser, un clic avec la molette les ferme.",
-        "unavailable": "Disponible uniquement lorsque l'application affiche sa propre barre de titre (Apparence)."
       }
     },
     "settings": {
@@ -532,8 +523,8 @@
           "title": "Général",
           "description": "Modifiez la page d'accueil et d'autres paramètres de base.",
           "landingPage": {
-            "title": "Page d'accueil",
-            "description": "Modifiez la page d'accueil de l'application."
+            "title": "Page du nouvel onglet",
+            "description": "La page avec laquelle s'ouvrent les nouveaux onglets. S'il n'y a pas encore d'onglets, l'application démarre aussi avec elle."
           }
         },
         "install": {
@@ -677,10 +668,6 @@
           "nativeFrame": {
             "title": "Cadre de fenêtre natif",
             "description": "Utilise la barre de titre de ton système au lieu de celle de NEX App. Les fenêtres se rouvrent lors du changement."
-          },
-          "nativeFrameTitlebar": {
-            "title": "Afficher la barre de titre de NEX App",
-            "description": "Conserve la barre de titre de NEX App sous le cadre de fenêtre natif, sans ses boutons de fenêtre."
           },
           "rememberWindow": {
             "title": "Mémoriser la fenêtre",

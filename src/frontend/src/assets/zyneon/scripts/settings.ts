@@ -164,7 +164,6 @@ const CUSTOM_THEMES_KEY = "nexapp.neo.settings.theme.custom";
 const THEME_FILES_KEY = "nexapp.neo.settings.theme.files";
 const SELECTED_THEME_KEY = "nexapp.neo.settings.theme.selected";
 const RECENT_THEMES_KEY = "nexapp.neo.settings.theme.recent";
-const NATIVE_FRAME_TITLEBAR_KEY = "nexapp.neo.settings.view.nativeFrameTitlebar";
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 
 function clamp(value: number, range: {min: number, max: number}): number {
@@ -302,7 +301,6 @@ export class settings {
 
     private readonly selectedTheme = ref(localStorage.getItem(SELECTED_THEME_KEY));
     private appliedTitlebar: string | null = null;
-    private readonly nativeFrameTitlebar = ref(localStorage.getItem(NATIVE_FRAME_TITLEBAR_KEY) !== "false");
     private readonly recent: RecentThemes = reactive(loadRecentThemes());
 
     private menuExpanded = false;
@@ -366,14 +364,12 @@ export class settings {
         return this.borderless;
     }
 
-    /** `true` if the own title bar is shown below the native window frame, see {@link setNativeFrameTitlebar}. */
-    public get isNativeFrameTitlebar(): boolean {
-        return this.nativeFrameTitlebar.value;
-    }
-
-    /** `true` if the own title bar is shown, with the own window frame or by choice with the native one. */
+    /**
+     * `true` if the own title bar is shown. It always is, it carries the tabs: with the own window frame together with
+     * the window buttons, with the native frame below it.
+     */
     public get showTitlebar(): boolean {
-        return this.borderless || this.nativeFrameTitlebar.value;
+        return true;
     }
 
     /** `true` if the window frame can be switched, only in windows of the app. */
@@ -586,17 +582,6 @@ export class settings {
         if (nativeFrame === this.borderless) {
             WindowControls.toggleNative();
         }
-    }
-
-    /**
-     * Shows or hides the own title bar below the native window frame. Its window controls stay hidden. It has no
-     * effect while the own window frame is used.
-     *
-     * @param visible `true` to show the own title bar
-     */
-    public setNativeFrameTitlebar(visible: boolean) {
-        this.nativeFrameTitlebar.value = visible;
-        localStorage.setItem(NATIVE_FRAME_TITLEBAR_KEY, String(visible));
     }
 
     public setSecondaryFrame(value: boolean) {

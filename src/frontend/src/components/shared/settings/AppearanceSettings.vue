@@ -449,15 +449,6 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
               <input type="checkbox" class="zyn-switch" :checked="nativeFrame" @change="ZyneonSettings.setNativeFrame(inputChecked($event))">
             </div>
           </div>
-          <div v-if="canChangeFrame && nativeFrame" class="flex flex-col lg:justify-between border-t lg:flex-row py-2">
-            <p>
-              <span class="text-base">{{ t("pages.settings.appearance.display.nativeFrameTitlebar.title") }}</span><br>
-              <span class="opacity-50">{{ t("pages.settings.appearance.display.nativeFrameTitlebar.description") }}</span>
-            </p>
-            <div class="flex items-center justify-center">
-              <input type="checkbox" class="zyn-switch" :checked="ZyneonSettings.isNativeFrameTitlebar" @change="ZyneonSettings.setNativeFrameTitlebar(inputChecked($event))">
-            </div>
-          </div>
           <div v-if="canRememberWindow" class="flex flex-col lg:justify-between border-t lg:flex-row py-2">
             <p>
               <span class="text-base">{{ t("pages.settings.appearance.display.rememberWindow.title") }}</span><br>

@@ -393,15 +393,6 @@
         "expired": "Expired",
         "expired-hint": "The sign-in expired. Add the account again to sign it back in.",
         "failed": "Sign-in failed."
-      },
-      "switch": {
-        "on": "On",
-        "off": "Off"
-      },
-      "tabs": {
-        "title": "Tabs",
-        "description": "Opens several pages of the app as tabs in the title bar. Ctrl+T opens a new tab, Ctrl+W closes it, Ctrl+Tab switches between them. Drag tabs to reorder them, a middle click closes them.",
-        "unavailable": "Only available while the app shows its own title bar (Appearance)."
       }
     },
     "settings": {
@@ -529,8 +520,8 @@
           "title": "Basics",
           "description": "Change the start page and other basic settings.",
           "landingPage": {
-            "title": "Start Page",
-            "description": "Change the app's start page."
+            "title": "New Tab Page",
+            "description": "The page new tabs open with. When there are no tabs yet, the app also starts with it."
           }
         },
         "install": {
@@ -674,10 +665,6 @@
           "nativeFrame": {
             "title": "Native window frame",
             "description": "Uses the title bar of your operating system instead of the one of NEX App. The windows open again when you change this."
-          },
-          "nativeFrameTitlebar": {
-            "title": "Show NEX App title bar",
-            "description": "Keeps the title bar of NEX App below the native window frame, without its window buttons."
           },
           "rememberWindow": {
             "title": "Remember window",

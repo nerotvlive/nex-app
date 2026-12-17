@@ -33,8 +33,7 @@ describe('tabs', () => {
     });
 
     beforeEach(() => {
-        tabs.setTabsEnabled(false);
-        tabs.setTabsEnabled(true);
+        tabs.forgetTabs();
     });
 
     it('creates the first tab from the shown page and follows it', () => {
@@ -140,11 +139,11 @@ describe('tabs', () => {
         expect(tabs.pageKey(3, '/settings')).not.toBe(tabs.pageKey(4, '/settings'));
     });
 
-    it('keeps the tabs and forgets them when the experiment is switched off', () => {
+    it('keeps the tabs and can forget them', () => {
         tabs.followPage('/library');
         tabs.openTab('/skins');
         expect(JSON.parse(localStorage.getItem('nexapp.neo.tabs.open')!).tabs.length).toBe(2);
-        tabs.setTabsEnabled(false);
+        tabs.forgetTabs();
         expect(tabs.appTabs.value).toEqual([]);
         expect(localStorage.getItem('nexapp.neo.tabs.open')).toBeNull();
     });

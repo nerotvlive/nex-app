@@ -396,15 +396,6 @@
         "expired": "Abgelaufen",
         "expired-hint": "Die Anmeldung ist abgelaufen. Füge den Account erneut hinzu, um ihn wieder anzumelden.",
         "failed": "Die Anmeldung ist fehlgeschlagen."
-      },
-      "switch": {
-        "on": "An",
-        "off": "Aus"
-      },
-      "tabs": {
-        "title": "Tabs",
-        "description": "Öffnet mehrere Seiten der App als Tabs in der Titelleiste. Mit Strg+T öffnest du einen neuen Tab, mit Strg+W schließt du ihn, mit Strg+Tab wechselst du. Tabs lassen sich mit der Maus verschieben, ein Klick mit dem Mausrad schließt sie.",
-        "unavailable": "Nur verfügbar, wenn die eigene Titelleiste der App angezeigt wird (Erscheinungsbild)."
       }
     },
     "settings": {
@@ -532,8 +523,8 @@
           "title": "Grundlagen",
           "description": "Ändere die Startseite und andere grundlegende Einstellungen.",
           "landingPage": {
-            "title": "Startseite",
-            "description": "Ändere die Startseite der App."
+            "title": "Neuer-Tab-Seite",
+            "description": "Die Seite, mit der neue Tabs öffnen. Gibt es noch keine Tabs, startet die App auch mit ihr."
           }
         },
         "install": {
@@ -677,10 +668,6 @@
           "nativeFrame": {
             "title": "Nativer Fensterrahmen",
             "description": "Nutzt die Titelleiste deines Betriebssystems statt der von NEX App. Die Fenster öffnen sich dabei neu."
-          },
-          "nativeFrameTitlebar": {
-            "title": "NEX App-Titelleiste anzeigen",
-            "description": "Behält die Titelleiste von NEX App unter dem nativen Fensterrahmen, ohne deren Fenster-Buttons."
           },
           "rememberWindow": {
             "title": "Fenster merken",

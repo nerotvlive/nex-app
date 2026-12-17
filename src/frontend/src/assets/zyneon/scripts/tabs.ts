@@ -1,7 +1,11 @@
 import {inject, type InjectionKey, onActivated, onBeforeUnmount, onDeactivated, onMounted, reactive, ref, watchEffect} from "vue";
 
-/** Where the tabs experiment is switched on or off. */
-const ENABLED_KEY = "nexapp.neo.settings.experiments.tabs";
+/** Where the tabs could be switched off while they were an experiment, removed on start. */
+const OLD_ENABLED_KEY = "nexapp.neo.settings.experiments.tabs";
+/** Where the page of new tabs is chosen, in the general settings. */
+export const NEW_TAB_PAGE_KEY = "nexapp.neo.settings.general.startpage";
+/** The page of new tabs if none is chosen. */
+export const DEFAULT_NEW_TAB_PAGE = "/dashboard";
 /** Where the open tabs and groups are kept between starts of the app. */
 const TABS_KEY = "nexapp.neo.tabs.open";
 
@@ -52,8 +56,6 @@ interface StoredTabs {
     active: number;
 }
 
-/** Whether the tabs experiment is on, it is on unless the user switched it off. Tabs are only shown while the own title bar is shown. */
-export const tabsEnabled = ref(localStorage.getItem(ENABLED_KEY) !== "false");
 /** The open tabs, in their order in the title bar: pinned tabs first, the tabs of a group next to each other. */
 export const appTabs = ref<AppTab[]>([]);
 /** The tab groups. */
@@ -151,20 +153,26 @@ function changed() {
     store();
 }
 
+localStorage.removeItem(OLD_ENABLED_KEY);
 restore();
 
 /**
- * Switches the tabs experiment on or off. Switching it off forgets the open tabs and groups.
+ * @returns the page new tabs open with, chosen in the general settings
  */
-export function setTabsEnabled(enabled: boolean) {
-    tabsEnabled.value = enabled;
-    localStorage.setItem(ENABLED_KEY, String(enabled));
-    if (!enabled) {
-        appTabs.value = [];
-        tabGroups.value = [];
-        activeTabId.value = 0;
-        localStorage.removeItem(TABS_KEY);
-    }
+export function newTabPage(): string {
+    const page = localStorage.getItem(NEW_TAB_PAGE_KEY);
+    if (!page || page === "/" || page.startsWith("/intro")) return DEFAULT_NEW_TAB_PAGE;
+    return page;
+}
+
+/**
+ * Closes all tabs and groups and forgets them, the next page opens the first tab again.
+ */
+export function forgetTabs() {
+    appTabs.value = [];
+    tabGroups.value = [];
+    activeTabId.value = 0;
+    localStorage.removeItem(TABS_KEY);
 }
 
 /**
@@ -206,7 +214,7 @@ export function openTab(path: string, group?: number | null): AppTab {
 }
 
 /**
- * Closes tabs. If no tab would be left, a new one with the dashboard is opened instead.
+ * Closes tabs. If no tab would be left, a new one with the page of new tabs is opened instead.
  *
  * @returns the tab that is shown now if the shown tab was closed, else `null`
  */
@@ -215,7 +223,7 @@ export function closeTabs(ids: number[]): AppTab | null {
     const closing = new Set(ids);
     const index = tabs.findIndex(tab => tab.id === activeTabId.value);
     if (tabs.every(tab => closing.has(tab.id))) {
-        const fresh: AppTab = {id: nextId++, path: "/dashboard", pinned: false, group: null};
+        const fresh: AppTab = {id: nextId++, path: newTabPage(), pinned: false, group: null};
         appTabs.value = [fresh];
         activeTabId.value = fresh.id;
         changed();

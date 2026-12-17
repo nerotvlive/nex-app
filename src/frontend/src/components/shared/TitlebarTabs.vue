@@ -3,7 +3,7 @@ import {computed, nextTick, onBeforeUnmount, onMounted, ref, watch} from "vue";
 import {useRoute, useRouter} from "vue-router";
 import {useI18n} from "vue-i18n";
 import {
-  activateTab, activeTab, activeTabId, addToGroup, appTabs, type AppTab, closeGroup, closeOtherTabs, closeTab, followPage, groupOf, groupTab, openTab, pageKey, placeTab,
+  activateTab, activeTab, activeTabId, addToGroup, newTabPage, appTabs, type AppTab, closeGroup, closeOtherTabs, closeTab, followPage, groupOf, groupTab, openTab, pageKey, placeTab,
   pageOwnsTabShortcuts, pagePath, removeFromGroup, renameGroup, setGroupColor, setPinned, TAB_GROUP_COLORS, type TabGroup, type TabGroupColor, tabGroups, tabTitle,
   toggleGroupCollapsed, ungroup
 } from "../../assets/zyneon/scripts/tabs.ts";
@@ -39,8 +39,6 @@ const PAGES: { path: string, info: PageInfo }[] = [
   {path: '/tools', info: {labelKey: 'pages.tools.title', icon: 'icon-wrench'}}
 ];
 
-/** The page a new tab opens with. */
-const NEW_TAB_PAGE = '/dashboard';
 /** How far the pointer has to move on a tab before the tab is dragged instead of clicked, in pixels. */
 const DRAG_DISTANCE = 6;
 /** How close to an edge of the tabs the pointer has to be while dragging to scroll them, in pixels. */
@@ -112,7 +110,7 @@ const show = (tab: AppTab | null) => {
   if (tab && tab.path !== route.fullPath) void router.push(tab.path);
 };
 
-const newTab = (group: number | null = null) => show(openTab(NEW_TAB_PAGE, group));
+const newTab = (group: number | null = null) => show(openTab(newTabPage(), group));
 
 const duplicateTab = (tab: AppTab) => show(openTab(tab.path, tab.group ?? null));
 
