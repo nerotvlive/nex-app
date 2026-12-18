@@ -587,12 +587,29 @@ tasks.register<Exec>("buildWindowsBinary") {
     jpackageAppImage(windowsDir, "--icon", file("src/main/resources/icon.ico").absolutePath)
 }
 
+// The WiX sources and the installer images (src/main/packaging/windows) go through build/windows/resources: the WiX
+// sources get the absolute path of that folder for @NEX_PACKAGING_DIR@, so WiX finds the images wherever jpackage runs it.
+val windowsResources = layout.buildDirectory.dir("windows/resources")
+
+val prepareWindowsResources = tasks.register<Sync>("prepareWindowsResources") {
+    description = "Copies the WiX sources and installer images for jpackage, with the path of the images filled in"
+    group = "distribution"
+    val packagingDir = windowsResources.get().asFile.absolutePath
+    from("src/main/packaging/windows")
+    into(windowsResources)
+    inputs.property("packagingDir", packagingDir)
+    filesMatching("*.wxs") {
+        filter { line: String -> line.replace("@NEX_PACKAGING_DIR@", packagingDir) }
+    }
+}
+
 val installerTasks = listOf("exe").map { type ->
     tasks.register<Exec>("buildWindowsInstaller${type.uppercase()}") {
         description = "Builds a native Windows .$type installer using jpackage"
         onlyIf { isWindows }
         dependsOn("buildWindowsBinary")
         dependsOn("signWindowsBinary")
+        dependsOn(prepareWindowsResources)
         val associations = windowsDir.get().file("nexskin.properties").asFile
         doFirst {
             associations.parentFile.mkdirs()
@@ -603,7 +620,7 @@ val installerTasks = listOf("exe").map { type ->
         }
         jpackageInstaller(
             type, windowsDir, appName, windowsDir.map { it.dir("installers") },
-            "--resource-dir", file("src/main/packaging/windows").absolutePath,
+            "--resource-dir", windowsResources.get().asFile.absolutePath,
             "--icon", file("src/main/resources/setup.ico").absolutePath,
             "--file-associations", associations.absolutePath,
             "--win-dir-chooser",

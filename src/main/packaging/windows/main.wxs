@@ -16,7 +16,8 @@
 
   <!--
     NEX App: copy of the main.wxs of jpackage (JDK 25) with additions, marked with "NEX App" below: the install
-    folder is remembered in the registry and reused by later installers, the dir chooser doesn't warn about the
+    folder is remembered in the registry and reused by later installers, the installer shows NEX App images (dialog
+    and banner bitmaps) instead of the WiX ones, the dir chooser doesn't warn about the
     existing folder when updating in place, the finish page can start the app and silent updates (/passive, as the
     updater of the app runs them) start the app again when they are done. The app is started through explorer.exe,
     so it runs as the signed in user without admin rights even though the installer is elevated.
@@ -133,6 +134,10 @@
     <Property Id="ARPPRODUCTICON" Value="JpARPPRODUCTICON"/>
     <Icon Id="JpARPPRODUCTICON" SourceFile="$(var.JpIcon)"/>
     <?endif?>
+
+    <!-- NEX App: own images instead of the red WiX ones; the build fills in the folder (see prepareWindowsResources) -->
+    <WixVariable Id="WixUIDialogBmp" Value="@NEX_PACKAGING_DIR@\nex-installer-dialog.bmp"/>
+    <WixVariable Id="WixUIBannerBmp" Value="@NEX_PACKAGING_DIR@\nex-installer-banner.bmp"/>
 
     <UIRef Id="JpUI"/>
 
