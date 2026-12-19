@@ -10,6 +10,7 @@ import com.zyneonstudios.apex.nexapp.logging.LogEntry;
 import com.zyneonstudios.apex.nexapp.logging.LogLevel;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
 import com.zyneonstudios.apex.nexapp.notifications.NotificationService;
+import com.zyneonstudios.apex.nexapp.updater.Updater;
 import com.zyneonstudios.apex.nexapp.utils.Json;
 import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 import io.avaje.webview.Backdrop;
@@ -637,6 +638,16 @@ public class WebviewWindow {
      */
     public static void forwardToWindows(AccountManager accounts) {
         accounts.addListener(() -> callAll("nexAuthChanged"));
+    }
+
+    /**
+     * Tells the open windows whenever the update state changes, for example when a new build was released while the
+     * app runs or a downloaded update is ready, so they can reload the app status.
+     *
+     * @param updater the updater
+     */
+    public static void forwardToWindows(Updater updater) {
+        updater.addListener(() -> callAll("nexStatusChanged"));
     }
 
     /**

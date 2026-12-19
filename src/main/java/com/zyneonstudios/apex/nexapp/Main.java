@@ -12,6 +12,7 @@ import com.zyneonstudios.apex.nexapp.window.SkinEditorBridge;
 import io.avaje.webview.Webview;
 
 import java.nio.file.Path;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -269,6 +270,14 @@ public class Main {
     public static String linuxApplicationId() {
         String flatpakId = System.getenv("FLATPAK_ID");
         return flatpakId != null && !flatpakId.isBlank() ? flatpakId : "nex-app";
+    }
+
+    /**
+     * @return the arguments a restarted NEX App needs to run like this one: the app directory, if one was given with
+     * {@code -p/--path}
+     */
+    public static List<String> restartArguments() {
+        return appDirectory == null ? List.of() : List.of("-p", appDirectory.toString());
     }
 
     /**

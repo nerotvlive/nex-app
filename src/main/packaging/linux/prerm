@@ -1,0 +1,21 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+    remove|upgrade|deconfigure)
+        rm -f /usr/share/applications/@APP_PACKAGE@.desktop /usr/share/icons/hicolor/256x256/apps/@APP_PACKAGE@.png /usr/share/mime/packages/@APP_PACKAGE@.xml
+        command -v update-desktop-database > /dev/null && update-desktop-database -q /usr/share/applications || true
+        command -v gtk-update-icon-cache > /dev/null && gtk-update-icon-cache -q -f -t /usr/share/icons/hicolor || true
+        command -v update-mime-database > /dev/null && update-mime-database /usr/share/mime || true
+    ;;
+
+    failed-upgrade)
+    ;;
+
+    *)
+        echo "prerm called with unknown argument \`$1'" >&2
+        exit 1
+    ;;
+esac
+
+exit 0

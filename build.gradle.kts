@@ -1,16 +1,17 @@
 import com.github.gradle.node.pnpm.task.PnpmTask
+import org.apache.tools.ant.filters.FixCrLfFilter
 import org.apache.tools.ant.filters.ReplaceTokens
-import java.io.RandomAccessFile
-import java.security.MessageDigest
-import java.util.UUID
 import java.io.IOException
+import java.io.RandomAccessFile
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.nio.file.Files
 import java.nio.file.Path
-import java.nio.file.WatchKey
 import java.nio.file.StandardWatchEventKinds
+import java.nio.file.WatchKey
+import java.security.MessageDigest
+import java.util.UUID
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 
@@ -28,23 +29,9 @@ java {
     }
 }
 
-// ---------------------------------------------------------------------------------------------------------------------
-// Build information
-// ---------------------------------------------------------------------------------------------------------------------
-
-val jsign = configurations.create("jsign")
-val certFile = file("cert.pfx")
-val certPassword = providers.gradleProperty("sign.cert.password").orElse("UNSET").get()
-val curseforgeToken = providers.gradleProperty("curseforge.token").orElse("UNSET").get()
-val discordAppId = providers.gradleProperty("nexapp.discord.appid").orElse("UNSET").get()
-val discordAppDevId = providers.gradleProperty("nexapp.discord.appdevid").orElse("UNSET").get()
-val microsoftClientId = providers.gradleProperty("nexapp.microsoft.clientid").orElse("UNSET").get()
-val installerUUID = providers.gradleProperty("nexapp.installer.neo").orElse(UUID.randomUUID().toString()).get()
-val apexName = "Reditus Magnificus"
-val apexType = "alpha"
-val apexVendor = "Zyneon Apex"
-val buildNumber: String = providers.gradleProperty("nexapp.build").orNull?.takeIf { it.matches(Regex("\\d+")) }
-    ?: System.currentTimeMillis().toString()
+// =====================================================================================================================
+// Project information
+// =====================================================================================================================
 
 val appName = "NEX App"
 val appId = "com.zyneonstudios.apex.NEXApp"
@@ -52,13 +39,29 @@ val appPackage = "nex-app"
 val appDescription = "NEX App by Zyneon Apex"
 val appMainClass = "com.zyneonstudios.apex.nexapp.Main"
 val appVersion = project.version.toString()
+val apexName = "Reditus Magnificus"
+val apexType = "alpha"
+val apexVendor = "Zyneon Apex"
+val buildNumber: String = providers.gradleProperty("nexapp.build").orNull?.takeIf { it.matches(Regex("\\d+")) }
+    ?: System.currentTimeMillis().toString()
 
+// Secrets and ids come from gradle.properties (never from the repository), "UNSET" when missing
+fun secret(name: String): String = providers.gradleProperty(name).orElse("UNSET").get()
+val certFile = file("cert.pfx")
+val certPassword = secret("sign.cert.password")
+val curseforgeToken = secret("curseforge.token")
+val discordAppId = secret("nexapp.discord.appid")
+val discordAppDevId = secret("nexapp.discord.appdevid")
+val microsoftClientId = secret("nexapp.microsoft.clientid")
+// The upgrade code of the Windows installer: it must stay the same for all releases, so updates replace the installed app
+val installerUUID = providers.gradleProperty("nexapp.installer.neo").orElse(UUID.randomUUID().toString()).get()
+
+// The system Gradle runs on, jpackage only builds packages for it
 val hostOs = System.getProperty("os.name").lowercase()
 val isWindows = hostOs.contains("win")
 val isMacOS = hostOs.contains("mac")
 val isLinux = hostOs.contains("linux")
 val hostArch = System.getProperty("os.arch").lowercase().let { if (it == "aarch64" || it == "arm64") "arm64" else "amd64" }
-
 val releaseOs = when {
     isWindows -> "windows"
     isMacOS -> "macos"
@@ -70,9 +73,9 @@ val releaseBase = "NEX-App-$appVersion-$releaseOs-$releaseArch"
 val frontendDir = file("src/frontend")
 val packageJson = frontendDir.resolve("package.json")
 
-// ---------------------------------------------------------------------------------------------------------------------
+// =====================================================================================================================
 // Frontend
-// ---------------------------------------------------------------------------------------------------------------------
+// =====================================================================================================================
 
 node {
     version = "24.20.0"
@@ -101,9 +104,11 @@ val buildFrontend = tasks.register<PnpmTask>("buildFrontend") {
     outputs.dir(frontendDir.resolve("dist"))
 }
 
-// ---------------------------------------------------------------------------------------------------------------------
+// =====================================================================================================================
 // Java
-// ---------------------------------------------------------------------------------------------------------------------
+// =====================================================================================================================
+
+val jsign = configurations.create("jsign")
 
 repositories {
     mavenCentral()
@@ -211,6 +216,10 @@ tasks.processResources {
         filter<ReplaceTokens>("tokens" to tokens)
     }
 }
+
+// =====================================================================================================================
+// Development: vite dev server, dev and devWatch
+// =====================================================================================================================
 
 val viteProcess = AtomicReference<Process?>(null)
 val vitePidFile = layout.buildDirectory.file("vite.pid").get().asFile
@@ -442,9 +451,9 @@ val devWatch = tasks.register("devWatch") {
     }
 }
 
-// ---------------------------------------------------------------------------------------------------------------------
+// =====================================================================================================================
 // JavaDoc, published to docs/ for GitHub Pages
-// ---------------------------------------------------------------------------------------------------------------------
+// =====================================================================================================================
 
 val docsDir = layout.projectDirectory.dir("docs")
 
@@ -483,9 +492,9 @@ tasks.build {
     dependsOn(publishJavadoc)
 }
 
-// ---------------------------------------------------------------------------------------------------------------------
-// Native packages (jpackage only builds for the system it runs on)
-// ---------------------------------------------------------------------------------------------------------------------
+// =====================================================================================================================
+// Native packages, shared by all systems
+// =====================================================================================================================
 
 fun jdkTool(name: String): Provider<String> = javaToolchains.compilerFor {
     languageVersion = JavaLanguageVersion.of(25)
@@ -579,75 +588,19 @@ fun nexskinMimeInfo(icon: String) = """
     </mime-info>
 """.trimIndent() + "\n"
 
-// Windows -------------------------------------------------------------------------------------------------------------
+/**
+ * @return the SHA-256 of a file as lower case hex
+ */
+fun sha256(file: File): String = MessageDigest.getInstance("SHA-256").digest(file.readBytes()).joinToString("") { "%02x".format(it) }
+
+// =====================================================================================================================
+// Windows: signed app, .exe installer (jpackage with our WiX sources) and portable .zip
+// =====================================================================================================================
 
 tasks.register<Exec>("buildWindowsBinary") {
     description = "Builds the native Windows application using jpackage"
     onlyIf { isWindows }
     jpackageAppImage(windowsDir, "--icon", file("src/main/resources/icon.ico").absolutePath)
-}
-
-// The WiX sources and the installer images (src/main/packaging/windows) go through build/windows/resources: the WiX
-// sources get the absolute path of that folder for @NEX_PACKAGING_DIR@, so WiX finds the images wherever jpackage runs it.
-val windowsResources = layout.buildDirectory.dir("windows/resources")
-
-val prepareWindowsResources = tasks.register<Sync>("prepareWindowsResources") {
-    description = "Copies the WiX sources and installer images for jpackage, with the path of the images filled in"
-    group = "distribution"
-    val packagingDir = windowsResources.get().asFile.absolutePath
-    from("src/main/packaging/windows")
-    into(windowsResources)
-    inputs.property("packagingDir", packagingDir)
-    filesMatching("*.wxs") {
-        filter { line: String -> line.replace("@NEX_PACKAGING_DIR@", packagingDir) }
-    }
-}
-
-val installerTasks = listOf("exe").map { type ->
-    tasks.register<Exec>("buildWindowsInstaller${type.uppercase()}") {
-        description = "Builds a native Windows .$type installer using jpackage"
-        onlyIf { isWindows }
-        dependsOn("buildWindowsBinary")
-        dependsOn("signWindowsBinary")
-        dependsOn(prepareWindowsResources)
-        val associations = windowsDir.get().file("nexskin.properties").asFile
-        doFirst {
-            associations.parentFile.mkdirs()
-            associations.writeText(
-                "extension=nexskin\nmime-type=$nexskinMimeType\ndescription=$nexskinDescription\n" +
-                "icon=${file("src/main/resources/icon.ico").absolutePath.replace("\\", "/")}\n"
-            )
-        }
-        jpackageInstaller(
-            type, windowsDir, appName, windowsDir.map { it.dir("installers") },
-            "--resource-dir", windowsResources.get().asFile.absolutePath,
-            "--icon", file("src/main/resources/setup.ico").absolutePath,
-            "--file-associations", associations.absolutePath,
-            "--win-dir-chooser",
-            "--win-shortcut",
-            "--win-menu",
-            "--win-menu-group", apexVendor,
-            "--win-upgrade-uuid", installerUUID
-        )
-    }
-}
-
-tasks.register("buildWindowsInstallers") {
-    group = "distribution"
-    description = "Builds the native Windows installers using jpackage"
-    dependsOn(installerTasks)
-}
-
-tasks.register<Zip>("buildWindowsZip") {
-    description = "Packs the signed Windows application into a portable .zip"
-    group = "distribution"
-    onlyIf { isWindows }
-    dependsOn("buildWindowsBinary", "signWindowsBinary")
-    archiveFileName = "$releaseBase.zip"
-    destinationDirectory = windowsDir.map { it.dir("installers") }
-    from(windowsDir.map { it.dir(appName) }) {
-        into(appName)
-    }
 }
 
 // The arm64 launcher of jpackage points to an empty certificate table, which Jsign can't replace. Clearing the
@@ -681,10 +634,10 @@ fun clearEmptyCertificateTable(file: File) {
     }
 }
 
-fun registerSignTask(taskName: String, dependsOnTask: Any, targetFiles: () -> List<File>) =
+fun registerSignTask(taskName: String, what: String, dependsOnTask: Any, targetFiles: () -> List<File>) =
     tasks.register<JavaExec>(taskName) {
         group = "distribution"
-        description = "Signs specified binaries using Jsign"
+        description = "Signs $what with Jsign (needs cert.pfx and sign.cert.password)"
         dependsOn(dependsOnTask)
         classpath = jsign
         mainClass = "net.jsign.JsignCLI"
@@ -706,16 +659,70 @@ fun registerSignTask(taskName: String, dependsOnTask: Any, targetFiles: () -> Li
         }
     }
 
-val signWindowsBinary = registerSignTask("signWindowsBinary", "buildWindowsBinary") {
+val signWindowsBinary = registerSignTask("signWindowsBinary", "the Windows launcher", "buildWindowsBinary") {
     listOf(windowsDir.get().file("$appName/$appName.exe").asFile)
 }
 
-val signWindowsInstallers = registerSignTask("signWindowsInstallers", installerTasks) {
-    windowsDir.get().dir("installers").asFile
-        .listFiles { _, name -> name.endsWith(".msi") || name.endsWith(".exe") }?.toList() ?: emptyList()
+// The WiX sources and the installer images (src/main/packaging/windows) go through build/windows/resources: the WiX
+// sources get the absolute path of that folder for @NEX_PACKAGING_DIR@, so WiX finds the images wherever jpackage runs it.
+val windowsResources = layout.buildDirectory.dir("windows/resources")
+
+val prepareWindowsResources = tasks.register<Sync>("prepareWindowsResources") {
+    description = "Copies the WiX sources and installer images for jpackage, with the path of the images filled in"
+    group = "distribution"
+    val packagingDir = windowsResources.get().asFile.absolutePath
+    from("src/main/packaging/windows")
+    into(windowsResources)
+    inputs.property("packagingDir", packagingDir)
+    filesMatching("*.wxs") {
+        filter { line: String -> line.replace("@NEX_PACKAGING_DIR@", packagingDir) }
+    }
 }
 
-// macOS ---------------------------------------------------------------------------------------------------------------
+val buildWindowsInstaller = tasks.register<Exec>("buildWindowsInstaller") {
+    description = "Builds the Windows .exe installer using jpackage and WiX"
+    onlyIf { isWindows }
+    dependsOn("buildWindowsBinary", signWindowsBinary, prepareWindowsResources)
+    val associations = windowsDir.get().file("nexskin.properties").asFile
+    doFirst {
+        associations.parentFile.mkdirs()
+        associations.writeText(
+            "extension=nexskin\nmime-type=$nexskinMimeType\ndescription=$nexskinDescription\n" +
+            "icon=${file("src/main/resources/icon.ico").absolutePath.replace("\\", "/")}\n"
+        )
+    }
+    jpackageInstaller(
+        "exe", windowsDir, appName, windowsDir.map { it.dir("installers") },
+        "--resource-dir", windowsResources.get().asFile.absolutePath,
+        "--icon", file("src/main/resources/setup.ico").absolutePath,
+        "--file-associations", associations.absolutePath,
+        "--win-dir-chooser",
+        "--win-shortcut",
+        "--win-menu",
+        "--win-menu-group", apexVendor,
+        "--win-upgrade-uuid", installerUUID
+    )
+}
+
+val signWindowsInstaller = registerSignTask("signWindowsInstaller", "the Windows installer", buildWindowsInstaller) {
+    windowsDir.get().dir("installers").asFile.listFiles { _, name -> name.endsWith(".exe") }?.toList() ?: emptyList()
+}
+
+tasks.register<Zip>("buildWindowsZip") {
+    description = "Packs the signed Windows application into a portable .zip"
+    group = "distribution"
+    onlyIf { isWindows }
+    dependsOn("buildWindowsBinary", signWindowsBinary)
+    archiveFileName = "$releaseBase.zip"
+    destinationDirectory = windowsDir.map { it.dir("installers") }
+    from(windowsDir.map { it.dir(appName) }) {
+        into(appName)
+    }
+}
+
+// =====================================================================================================================
+// macOS: .app, .dmg and .pkg
+// =====================================================================================================================
 
 tasks.register<Exec>("buildMacBinary") {
     description = "Builds the native macOS app bundle (.app) using jpackage"
@@ -752,10 +759,11 @@ tasks.register("buildMacInstallers") {
     dependsOn("buildMacInstaller", "buildMacPkg")
 }
 
-// Linux ---------------------------------------------------------------------------------------------------------------
+// =====================================================================================================================
+// Linux: .deb, .rpm, .tar.gz, AppImage and Flatpak
+// =====================================================================================================================
 
 val linuxIcon = file("src/main/resources/icon.png")
-val linuxArchive = releaseBase
 val linuxInstallers = linuxDir.map { it.dir("installers") }
 
 tasks.register<Exec>("buildLinuxBinary") {
@@ -765,148 +773,35 @@ tasks.register<Exec>("buildLinuxBinary") {
 }
 
 val linuxResources = layout.buildDirectory.dir("linux/resources")
+// Filled into the templates in src/main/packaging/linux (@NAME@)
+val linuxTokens = mapOf(
+    "APP_PACKAGE" to appPackage,
+    "APP_FILE_NAME" to appName.replace(" ", "_"),
+    "MIME_TYPE" to nexskinMimeType,
+    "MIME_DESCRIPTION" to nexskinDescription
+)
 
-val prepareLinuxResources = tasks.register("prepareLinuxResources") {
-    description = "Writes the jpackage desktop entry template, icon, deb scripts and rpm spec, which link the window to the menu entry and its icon"
+// jpackage resources for .deb and .rpm (src/main/packaging/linux): the desktop entry template, the deb scripts and the
+// rpm spec install the menu entry, the icon and the .nexskin file type, which link the window to its menu entry and icon
+val prepareLinuxResources = tasks.register<Sync>("prepareLinuxResources") {
+    description = "Fills in the jpackage desktop entry template, deb scripts and rpm spec and adds the icon"
     group = "distribution"
     onlyIf { isLinux }
-    inputs.file(linuxIcon)
-    outputs.dir(linuxResources)
-    doLast {
-        val dir = linuxResources.get().asFile.apply { mkdirs() }
-        linuxIcon.copyTo(dir.resolve("$appName.png"), overwrite = true)
-        dir.resolve("$appName.desktop").writeText(
-            """
-            [Desktop Entry]
-            Name=APPLICATION_NAME
-            Comment=APPLICATION_DESCRIPTION
-            Exec=APPLICATION_LAUNCHER %F
-            Icon=APPLICATION_ICON
-            Terminal=false
-            Type=Application
-            Categories=DEPLOY_BUNDLE_CATEGORY;
-            MimeType=$nexskinMimeType;
-            StartupWMClass=$appPackage
-            """.trimIndent() + "\n"
-        )
-        val desktopFile = "/opt/$appPackage/lib/$appPackage-${appName.replace(" ", "_")}.desktop"
-        val iconFile = "/opt/$appPackage/lib/${appName.replace(" ", "_")}.png"
-        val menuEntry = "/usr/share/applications/$appPackage.desktop"
-        val themeIcon = "/usr/share/icons/hicolor/256x256/apps/$appPackage.png"
-        val mimePackage = "/usr/share/mime/packages/$appPackage.xml"
-        val refreshCaches = """
-                command -v update-desktop-database > /dev/null && update-desktop-database -q /usr/share/applications || true
-                command -v gtk-update-icon-cache > /dev/null && gtk-update-icon-cache -q -f -t /usr/share/icons/hicolor || true
-                command -v update-mime-database > /dev/null && update-mime-database /usr/share/mime || true
-        """.trimIndent().prependIndent("        ")
-        dir.resolve("postinst").apply {
-            writeText(
-                "#!/bin/sh\nset -e\n\ncase \"\$1\" in\n" +
-                "    configure)\n" +
-                "        install -Dm644 \"$desktopFile\" $menuEntry\n" +
-                "        sed -i 's|^Icon=.*|Icon=$appPackage|' $menuEntry\n" +
-                "        install -Dm644 \"$iconFile\" $themeIcon\n" +
-                "        mkdir -p /usr/share/mime/packages\n" +
-                "        cat > $mimePackage << 'EOF'\n" + nexskinMimeInfo(appPackage) + "EOF\n" +
-                "$refreshCaches\n" +
-                "    ;;\n\n" +
-                "    abort-upgrade|abort-remove|abort-deconfigure)\n    ;;\n\n" +
-                "    *)\n        echo \"postinst called with unknown argument \\`\$1'\" >&2\n        exit 1\n    ;;\n" +
-                "esac\n\nexit 0\n"
-            )
-            setExecutable(true, false)
+    inputs.properties(linuxTokens)
+    from("src/main/packaging/linux") {
+        filter<FixCrLfFilter>("eol" to FixCrLfFilter.CrLf.newInstance("lf"))
+        filter<ReplaceTokens>("tokens" to linuxTokens)
+        rename("app.desktop", "$appName.desktop")
+        rename("app.spec", "$appPackage.spec")
+        filesMatching(listOf("postinst", "prerm")) {
+            permissions { unix("rwxr-xr-x") }
         }
-        dir.resolve("prerm").apply {
-            writeText(
-                "#!/bin/sh\nset -e\n\ncase \"\$1\" in\n" +
-                "    remove|upgrade|deconfigure)\n" +
-                "        rm -f $menuEntry $themeIcon $mimePackage\n" +
-                "$refreshCaches\n" +
-                "    ;;\n\n" +
-                "    failed-upgrade)\n    ;;\n\n" +
-                "    *)\n        echo \"prerm called with unknown argument \\`\$1'\" >&2\n        exit 1\n    ;;\n" +
-                "esac\n\nexit 0\n"
-            )
-            setExecutable(true, false)
-        }
-        val rpmRefreshCaches = listOf(
-            "update-desktop-database -q /usr/share/applications",
-            "gtk-update-icon-cache -q -f -t /usr/share/icons/hicolor",
-            "update-mime-database /usr/share/mime"
-        ).joinToString("\n            ") { "command -v ${it.substringBefore(' ')} > /dev/null && $it || :" }
-        dir.resolve("$appPackage.spec").writeText(
-            """
-            Summary: APPLICATION_SUMMARY
-            Name: APPLICATION_PACKAGE
-            Version: APPLICATION_VERSION
-            Release: APPLICATION_RELEASE
-            License: APPLICATION_LICENSE_TYPE
-            Vendor: APPLICATION_VENDOR
-
-            %if "xAPPLICATION_URL" != "x"
-            URL: APPLICATION_URL
-            %endif
-
-            Provides: APPLICATION_PACKAGE
-
-            %if "xAPPLICATION_GROUP" != "x"
-            Group: APPLICATION_GROUP
-            %endif
-
-            Autoprov: 0
-            Autoreq: 0
-            %if "xPACKAGE_DEFAULT_DEPENDENCIES" != "x" || "xPACKAGE_CUSTOM_DEPENDENCIES" != "x"
-            Requires: PACKAGE_DEFAULT_DEPENDENCIES PACKAGE_CUSTOM_DEPENDENCIES
-            %endif
-
-            %define __jar_repack %{nil}
-            %define _build_id_links none
-
-            %define package_filelist %{_builddir}/%{name}.files
-            %define app_filelist %{_builddir}/%{name}.app.files
-            %define filesystem_filelist %{_builddir}/%{name}.filesystem.files
-
-            %define default_filesystem / /opt /usr /usr/bin /usr/lib /usr/local /usr/local/bin /usr/local/lib
-
-            %description
-            APPLICATION_DESCRIPTION
-
-            %global __os_install_post %{nil}
-
-            %prep
-
-            %build
-
-            %install
-            rm -rf %{buildroot}
-            install -d -m 755 %{buildroot}APPLICATION_DIRECTORY
-            cp -r %{_sourcedir}APPLICATION_DIRECTORY/* %{buildroot}APPLICATION_DIRECTORY
-            (cd %{buildroot} && find . -type d -print) | sed -e 's/^\.//' -e '/^$/d' | sort > %{app_filelist}
-            { rpm -ql filesystem || echo %{default_filesystem}; } | sort > %{filesystem_filelist}
-            comm -23 %{app_filelist} %{filesystem_filelist} > %{package_filelist}
-            sed -i -e 's/.*/%dir "&"/' %{package_filelist}
-            (cd %{buildroot} && find . -not -type d) | sed -e 's/^\.//' -e 's/.*/"&"/' >> %{package_filelist}
-            install -Dm644 "%{buildroot}$desktopFile" %{buildroot}$menuEntry
-            sed -i 's|^Icon=.*|Icon=$appPackage|' %{buildroot}$menuEntry
-            install -Dm644 "%{buildroot}$iconFile" %{buildroot}$themeIcon
-            mkdir -p %{buildroot}/usr/share/mime/packages
-            cat > %{buildroot}$mimePackage << 'EOF'
-            ${nexskinMimeInfo(appPackage).trimEnd().replace("\n", "\n            ")}
-            EOF
-            printf '"%%s"\n' $menuEntry $themeIcon $mimePackage >> %{package_filelist}
-
-            %files -f %{package_filelist}
-
-            %post
-            ${rpmRefreshCaches}
-
-            %postun
-            ${rpmRefreshCaches}
-
-            %clean
-            """.trimIndent() + "\n"
-        )
     }
+    from(linuxIcon) {
+        rename { "$appName.png" }
+        filePermissions { unix("rw-r--r--") }
+    }
+    into(linuxResources)
 }
 
 tasks.register<Exec>("buildLinuxDeb") {
@@ -944,7 +839,7 @@ tasks.register<Tar>("buildLinuxTar") {
     group = "distribution"
     onlyIf { isLinux }
     dependsOn("buildLinuxBinary")
-    archiveFileName = "$linuxArchive.tar.gz"
+    archiveFileName = "$releaseBase.tar.gz"
     destinationDirectory = linuxInstallers
     compression = Compression.GZIP
     useFileSystemPermissions()
@@ -1004,7 +899,7 @@ tasks.register<Exec>("buildLinuxAppImage") {
     executable = commandPath("appimagetool")
     val runtimeFile = providers.gradleProperty("nexapp.appimage.runtime").orNull
     if (runtimeFile != null) args("--runtime-file", file(runtimeFile).absolutePath)
-    args(appImageDir.get().asFile.absolutePath, linuxInstallers.get().file("$linuxArchive.AppImage").asFile.absolutePath)
+    args(appImageDir.get().asFile.absolutePath, linuxInstallers.get().file("$releaseBase.AppImage").asFile.absolutePath)
 }
 
 val flatpakDir = layout.buildDirectory.dir("linux/flatpak")
@@ -1014,7 +909,7 @@ val prepareLinuxFlatpak = tasks.register("prepareLinuxFlatpak") {
     group = "distribution"
     onlyIf { isLinux }
     dependsOn("buildLinuxTar")
-    val archive = linuxInstallers.map { it.file("$linuxArchive.tar.gz") }
+    val archive = linuxInstallers.map { it.file("$releaseBase.tar.gz") }
     outputs.dir(flatpakDir)
     doLast {
         val dir = flatpakDir.get().asFile.apply { mkdirs() }
@@ -1068,7 +963,7 @@ tasks.register<Exec>("buildLinuxFlatpak") {
     dependsOn(prepareLinuxFlatpak)
     workingDir(flatpakDir)
     doFirst { linuxInstallers.get().asFile.mkdirs() }
-    val bundle = linuxInstallers.get().file("$linuxArchive.flatpak").asFile.absolutePath
+    val bundle = linuxInstallers.get().file("$releaseBase.flatpak").asFile.absolutePath
     commandLine(
         "sh", "-c",
         "${commandPath("flatpak-builder")} --user --install-deps-from=flathub --force-clean --repo=repo build $appId.yml && flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo repo '$bundle' $appId"
@@ -1081,13 +976,15 @@ tasks.register("buildLinuxInstallers") {
     dependsOn("buildLinuxDeb", "buildLinuxRpm", "buildLinuxTar", "buildLinuxAppImage", "buildLinuxFlatpak")
 }
 
-// All platforms -------------------------------------------------------------------------------------------------------
+// =====================================================================================================================
+// Release: all packages of this system, renamed and listed in a manifest for the release workflow
+// =====================================================================================================================
 
 tasks.register("buildDistribution") {
     group = "distribution"
     description = "Builds all packages for the system Gradle runs on"
     when {
-        isWindows -> dependsOn("buildWindowsInstallers", "signWindowsInstallers", "buildWindowsZip")
+        isWindows -> dependsOn(signWindowsInstaller, "buildWindowsZip")
         isMacOS -> dependsOn("buildMacInstallers")
         isLinux -> dependsOn("buildLinuxInstallers")
     }
@@ -1095,55 +992,69 @@ tasks.register("buildDistribution") {
 
 val releaseDir = layout.buildDirectory.dir("release")
 
+/** The release name and the manifest type of each kind of package, by the end of its file name. */
+val releaseTypes = listOf(
+    ".exe" to ("exe" to "-installer.exe"),
+    ".dmg" to ("dmg" to "-installer.dmg"),
+    ".pkg" to ("pkg" to "-installer.pkg"),
+    ".deb" to ("deb" to "-installer.deb"),
+    ".rpm" to ("rpm" to "-installer.rpm"),
+    ".zip" to ("zip" to ".zip"),
+    ".tar.gz" to ("tar" to ".tar.gz"),
+    ".AppImage" to ("appimage" to ".AppImage"),
+    ".flatpak" to ("flatpak" to ".flatpak")
+)
+
+/**
+ * Copies a package into the release folder under its release name.
+ *
+ * @return its entry in the manifest
+ */
+fun releaseEntry(target: File, file: File, type: String, name: String): String {
+    val copy = file.copyTo(target.resolve(name), overwrite = true)
+    return """    {"type": "$type", "name": "$name", "size": ${copy.length()}, "sha256": "${sha256(copy)}"}"""
+}
+
+/**
+ * Writes the manifest of a release file set, read by the release workflow.
+ */
+fun writeReleaseManifest(file: File, os: String, arch: String, updaterArch: String, entries: List<String>) {
+    file.writeText(
+        """
+        |{
+        |  "name": "$appName",
+        |  "version": "$appVersion",
+        |  "type": "$apexType",
+        |  "build": "$buildNumber",
+        |  "os": "$os",
+        |  "arch": "$arch",
+        |  "updaterArch": "$updaterArch",
+        |  "files": [
+        |${entries.joinToString(",\n")}
+        |  ]
+        |}
+        """.trimMargin() + "\n"
+    )
+}
+
 tasks.register("collectRelease") {
     group = "distribution"
     description = "Copies the packages of this system into build/release with their release names and writes a manifest"
-    mustRunAfter("buildDistribution", "buildLinuxFlatpak", "buildLinuxRpm", "signWindowsInstallers", "buildWindowsZip")
+    mustRunAfter("buildDistribution", "buildLinuxFlatpak", "buildLinuxRpm", signWindowsInstaller, "buildWindowsZip")
     doLast {
         val target = releaseDir.get().asFile.apply {
             deleteRecursively()
             mkdirs()
         }
-        val types = listOf(
-            ".exe" to ("exe" to "-installer.exe"),
-            ".msi" to ("msi" to "-installer.msi"),
-            ".dmg" to ("dmg" to "-installer.dmg"),
-            ".pkg" to ("pkg" to "-installer.pkg"),
-            ".deb" to ("deb" to "-installer.deb"),
-            ".rpm" to ("rpm" to "-installer.rpm"),
-            ".zip" to ("zip" to ".zip"),
-            ".tar.gz" to ("tar" to ".tar.gz"),
-            ".AppImage" to ("appimage" to ".AppImage"),
-            ".flatpak" to ("flatpak" to ".flatpak")
-        )
         val entries = listOf(windowsDir, macosDir, linuxDir)
             .map { it.get().asFile.resolve("installers") }
             .flatMap { it.listFiles()?.filter(File::isFile) ?: emptyList() }
             .mapNotNull { file ->
-                val (type, suffix) = types.firstOrNull { file.name.endsWith(it.first) }?.second ?: return@mapNotNull null
-                val name = releaseBase + suffix
-                val copy = file.copyTo(target.resolve(name), overwrite = true)
-                val sha256 = MessageDigest.getInstance("SHA-256")
-                    .digest(copy.readBytes()).joinToString("") { byte -> "%02x".format(byte) }
-                """    {"type": "$type", "name": "$name", "size": ${copy.length()}, "sha256": "$sha256"}"""
+                val (type, suffix) = releaseTypes.firstOrNull { file.name.endsWith(it.first) }?.second ?: return@mapNotNull null
+                releaseEntry(target, file, type, releaseBase + suffix)
             }
         if (entries.isEmpty()) throw GradleException("No packages found, run buildDistribution first")
-        target.resolve("$releaseBase.json").writeText(
-            """
-            |{
-            |  "name": "$appName",
-            |  "version": "$appVersion",
-            |  "type": "$apexType",
-            |  "build": "$buildNumber",
-            |  "os": "$releaseOs",
-            |  "arch": "$releaseArch",
-            |  "updaterArch": "$hostArch",
-            |  "files": [
-            |${entries.joinToString(",\n")}
-            |  ]
-            |}
-            """.trimMargin() + "\n"
-        )
+        writeReleaseManifest(target.resolve("$releaseBase.json"), releaseOs, releaseArch, hostArch, entries)
         entries.forEach { logger.lifecycle(it.trim()) }
     }
 }
@@ -1153,29 +1064,11 @@ tasks.register("collectReleaseJar") {
     description = "Copies the platform independent jar into build/release with its release name and writes a manifest"
     dependsOn(fatJar)
     mustRunAfter("collectRelease")
-    val bootJarFile = fatJar.flatMap { it.archiveFile }
+    val jarFile = fatJar.flatMap { it.archiveFile }
     doLast {
         val target = releaseDir.get().asFile.apply { mkdirs() }
-        val name = "NEX-App-$appVersion.jar"
-        val copy = bootJarFile.get().asFile.copyTo(target.resolve(name), overwrite = true)
-        val sha256 = MessageDigest.getInstance("SHA-256")
-            .digest(copy.readBytes()).joinToString("") { byte -> "%02x".format(byte) }
-        target.resolve("NEX-App-$appVersion-jar.json").writeText(
-            """
-            |{
-            |  "name": "$appName",
-            |  "version": "$appVersion",
-            |  "type": "$apexType",
-            |  "build": "$buildNumber",
-            |  "os": "any",
-            |  "arch": "any",
-            |  "updaterArch": "",
-            |  "files": [
-            |    {"type": "jar", "name": "$name", "size": ${copy.length()}, "sha256": "$sha256"}
-            |  ]
-            |}
-            """.trimMargin() + "\n"
-        )
-        logger.lifecycle("$name $sha256")
+        val entry = releaseEntry(target, jarFile.get().asFile, "jar", "NEX-App-$appVersion.jar")
+        writeReleaseManifest(target.resolve("NEX-App-$appVersion-jar.json"), "any", "any", "", listOf(entry))
+        logger.lifecycle(entry.trim())
     }
 }

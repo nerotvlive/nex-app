@@ -44,6 +44,12 @@ public final class DownloadManager {
     /** The highest allowed bandwidth limit in bytes per second. */
     private static final long MAX_LIMIT = 1_000_000_000_000L;
 
+    /**
+     * The kind of groups that download in the background (app updates): a group the user starts goes in front of
+     * them, so a background download never holds up a download the user waits for.
+     */
+    public static final String BACKGROUND_KIND = "update";
+
     /** The size of one transfer chunk. */
     private static final int CHUNK = 32 * 1024;
 
@@ -238,7 +244,9 @@ public final class DownloadManager {
     }
 
     /**
-     * Adds a group to the end of the queue.
+     * Adds a group to the end of the queue, but in front of background groups ({@link #BACKGROUND_KIND}). If a
+     * background group transfers right now, the new group takes over the transfer slot and the background group
+     * continues afterwards.
      *
      * @param kind    what is downloaded
      * @param version the version or build
@@ -247,7 +255,16 @@ public final class DownloadManager {
      */
     public synchronized Job enqueue(String kind, String version, boolean replace) {
         Job job = new Job(new Saved(UUID.randomUUID(), kind, version, replace, false, false, null, -1));
-        queue.add(job);
+        int index = queue.size();
+        if (!BACKGROUND_KIND.equals(kind)) {
+            for (int i = 0; i < queue.size(); i++) {
+                if (BACKGROUND_KIND.equals(queue.get(i).kind)) {
+                    index = i;
+                    break;
+                }
+            }
+        }
+        queue.add(index, job);
         queueChanged();
         return job;
     }

@@ -110,6 +110,7 @@ public class NEXApp {
         initResourceData();
         initSettings();
         updater = new Updater(versionChannel, versionBuild);
+        WebviewWindow.forwardToWindows(updater);
         CurseforgeCommands.setApiKey(curseforgeToken);
         registerMainWindow(new WebviewWindow());
         initDiscord();
@@ -306,7 +307,7 @@ public class NEXApp {
             accountManager.load();
             accountManager.prepareActiveAccount();
         });
-        updater.refresh();
+        updater.start();
         notificationsLoaded = CompletableFuture.supplyAsync(notifications::refresh, runnable -> Thread.ofPlatform().daemon().name("nex-notifications").start(runnable));
 
         addSetupEvent(new AppSetupEvent() {

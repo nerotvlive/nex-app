@@ -5,10 +5,11 @@ import com.zyneonstudios.apex.nexapp.app.NEXApp;
 import com.zyneonstudios.apex.nexapp.ipc.IpcRouter;
 
 import java.lang.management.ManagementFactory;
+import java.util.Locale;
 import java.util.Map;
 
 /**
- * The command {@code app.status}: version, system and development mode of the app.
+ * The command {@code app.status}: version, update state, system and development mode of the app.
  */
 public final class AppCommands {
 
@@ -41,7 +42,10 @@ public final class AppCommands {
                 "latest", app.getVersionLatest(),
                 "name", app.getVersionName(),
                 "type", app.getVersionType(),
-                "update", app.isUpdateAvailable()
+                "update", app.isUpdateAvailable(),
+                "updateState", app.getUpdater().getState().name().toLowerCase(Locale.ROOT),
+                "updateQueued", app.getUpdater().isInstallQueued(),
+                "updateMethod", app.getUpdater().getUpdatePackage().method().name().toLowerCase(Locale.ROOT)
         );
         return Map.of(
                 "service", "NEX App API by Zyneon Apex, a Zyneon Studios Division",

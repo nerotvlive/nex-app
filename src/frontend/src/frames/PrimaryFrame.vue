@@ -189,11 +189,17 @@
     if (localStorage.getItem("nexapp.neo.settings.view.notifications") === "true") {
       showNotifications();
     }
+  })
 
-    if(getApiStatus().version.update) {
+  /** The build the update dialog was last shown for, so every new build asks only once per session. */
+  let announcedBuild = "";
+
+  watch(() => [getApiStatus().version.update, getApiStatus().version.latest] as const, ([update, latest]) => {
+    if (update && latest !== announcedBuild) {
+      announcedBuild = latest;
       showUpdateDialog(true);
     }
-  })
+  }, {immediate: true});
 
 </script>
 

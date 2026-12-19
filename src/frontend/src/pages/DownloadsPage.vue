@@ -5,6 +5,7 @@ import Card from "../components/shared/desktopelements/Card.vue";
 import DownloadCard from "../components/shared/desktopelements/DownloadCard.vue";
 import DownloadSettingsCard from "../components/shared/desktopelements/DownloadSettingsCard.vue";
 import {controlDownload, unitFactor, useDownloads, type DownloadEntry, type RateSample} from "../assets/zyneon/scripts/downloads";
+import {useApplicationStatus} from "../assets/zyneon/scripts/types/status";
 
 /** A pointer that pressed on a queued card and may start dragging it. */
 interface PendingDrag {
@@ -17,6 +18,11 @@ interface PendingDrag {
 
 const {t, n} = useI18n();
 const {state, unavailable} = useDownloads();
+
+/** The status of the app, it tells whether a downloading update installs when it is done. */
+const applicationStatus = useApplicationStatus();
+/** `true` if the downloading update installs as soon as it is done. */
+const updateQueued = computed(() => applicationStatus.value.version.updateQueued === true);
 
 const showSettings = ref(false);
 const failed = ref(false);
@@ -248,7 +254,7 @@ function drop(target?: string) {
           <polyline :points="diskPoints" class="disk" stroke-dasharray="4 3"/>
         </svg>
       </Card>
-      <DownloadCard v-if="active" :job="active" active @pause="toggle(active)" @cancel="control(active.id, 'CANCEL')"/>
+      <DownloadCard v-if="active" :job="active" active :update-queued="updateQueued" @pause="toggle(active)" @cancel="control(active.id, 'CANCEL')"/>
       <p v-else-if="state" class="empty"><i class="bi bi-check2-circle"/> {{ t('pages.downloads.empty') }}</p>
     </section>
     <section v-if="waiting.length" class="queue">
@@ -258,6 +264,7 @@ function drop(target?: string) {
            :class="{target: over === job.id && dragging !== job.id, dragging: dragging === job.id}"
            @pointerdown="startDrag($event, job.id)">
         <DownloadCard :job="job"
+                      :update-queued="updateQueued"
                       :can-move-up="index > 0"
                       :can-move-down="index + 1 < waiting.length"
                       @pause="toggle(job)"

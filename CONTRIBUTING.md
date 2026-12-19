@@ -14,7 +14,8 @@ Once `pnpm --version` works in your terminal, run the following command from the
 ./gradlew dev
 ```
 
-In Windows PowerShell, use `.\gradlew.bat dev`. This starts the Vite development server, shows its log in the
+The commands in this guide use `./gradlew`; on Windows, run `gradlew.bat` instead (`.\gradlew.bat` in PowerShell).
+`./gradlew dev` starts the Vite development server, shows its log in the
 Gradle output with a `[vite]` prefix, waits until it answers on port 5278 and then starts the desktop app in
 development mode (`-v -d`). With the app open, edits to Vue components appear as you save them. When the app closes,
 the build stops Vite again. If a Vite server already answers on port 5278, for example after you cancelled a run
@@ -35,7 +36,8 @@ started yourself. To run next to an installed NEX App, give your build its own d
 `-p <dir>`. Every application directory has its own single instance. `--help` lists all options.
 
 You can work on the interface or skin editor without service credentials. To try Microsoft sign-in, set
-`nexapp.microsoft.clientid` in your user-level `~/.gradle/gradle.properties`. CurseForge search uses
+`nexapp.microsoft.clientid` in the `gradle.properties` of your Gradle user home (`~/.gradle`, on Windows
+`%USERPROFILE%\.gradle`). CurseForge search uses
 `curseforge.token`, and Discord Rich Presence in development uses `nexapp.discord.appdevid`. Keep credentials
 and signing files out of the repository.
 
@@ -59,9 +61,9 @@ Pass the instance's game directory to the launcher so worlds, mods and settings 
 For changes specific to those clients, see the [legacy patches](src/main/java/com/zyneonstudios/apex/nexapp/minecraft/LegacyPatches.java).
 
 To test the download queue, start a Java install from Settings, pause it and reopen the app. The card should
-keep its place and resume from the saved bytes when the server supports ranges. Java installs and native Windows
-updates keep pending jobs and partial files in the hidden `.downloads/` folder next to `data/`. A failed card lets you retry or cancel while
-the next queued download runs. [Download manager](src/main/java/com/zyneonstudios/apex/nexapp/downloads)
+keep its place and resume from the saved bytes when the server supports ranges. Java installs and app updates
+keep pending jobs and partial files in the hidden `.downloads/` folder next to `data/`. A failed card lets you retry or cancel while
+the next queued download runs. App updates download in the background and always queue behind the downloads you start. [Download manager](src/main/java/com/zyneonstudios/apex/nexapp/downloads)
 
 ## Working on a change
 
@@ -93,11 +95,40 @@ the problem. For a game launch issue, include the Minecraft version and loader a
 
 ## Building packages
 
-Use `./gradlew fatJar` for a runnable JAR or `./gradlew buildDistribution` for native packages on your
-operating system. Windows installers require WiX. On Linux, Gradle builds the formats for which tools such as
-`rpmbuild`, `appimagetool` or `flatpak-builder` are installed. The [release workflow](.github/workflows/release.yml)
-shows how the project builds packages for each platform.
+Use `./gradlew fatJar` for the runnable JAR, which works on every system. `./gradlew buildDistribution` builds the
+native packages, always for the system it runs on, because jpackage can't build for other systems. Formats whose
+tools are missing are skipped. The [release workflow](.github/workflows/release.yml) shows how the project builds
+the packages of every system.
 
-If you change the Windows installer, test an update from an older installation. Existing versions start the
-installer with `/passive /norestart` and exit. After installation, the installer relaunches the app through
-`explorer.exe` so it runs with the user's usual permissions. [Windows installer sources](src/main/packaging/windows)
+| System | Packages | Needs |
+| --- | --- | --- |
+| Windows | Installer (`.exe`) and portable `.zip` | WiX Toolset 3 on the PATH |
+| macOS | `.dmg` and `.pkg` | — |
+| Linux | `.deb`, `.rpm`, `.tar.gz`, AppImage and Flatpak | `dpkg-deb` and `fakeroot`, `rpmbuild`, `appimagetool`, `flatpak-builder` for the respective format |
+
+The Windows launcher and installer are signed with Jsign when `cert.pfx` and `sign.cert.password` are available;
+without them they are built unsigned. The other systems' packages are not signed by the build.
+
+The package sources live in [src/main/packaging](src/main/packaging). The [Windows installer](src/main/packaging/windows)
+consists of WiX sources and two images you can replace: `nex-installer-dialog.bmp` (493 × 312 px, start and finish
+page) and `nex-installer-banner.bmp` (493 × 58 px, the other pages), both 24-bit BMP. The
+[Linux templates](src/main/packaging/linux) hold the desktop entry, the `.deb` scripts and the `.rpm` spec; Gradle
+fills in placeholders such as `@APP_PACKAGE@` when it builds the packages.
+
+If you change how a package installs or updates the app, test an update from an older version on that system.
+Outside the development mode, the app checks for a newer build every 30 minutes and downloads it into `updates/`
+in the app data directory. It is only installed when the user starts the update. How it is installed depends on the
+package:
+
+| Package | Update |
+| --- | --- |
+| Windows installer | Starts the installer with `/passive /norestart` and exits; the installer relaunches the app through `explorer.exe` so it runs with the user's usual permissions. |
+| `.deb`, `.rpm` | Installs the package with `pkexec` and the system package manager, which asks for the password. Without `pkexec`, the package opens in the system's software installer. |
+| AppImage | Replaces the AppImage file and starts it again. |
+| `.tar.gz` | Extracts the archive next to the installed folder and swaps the folders after the app quit. |
+| macOS app | Copies the app out of the `.dmg` and swaps the bundles after the app quit. If the app runs from the disk image or a folder it can't write to, the `.dmg` opens instead. |
+| `.jar` | Puts the new jar next to the old one, removes the old one after the app quit and starts the new one with the same Java. |
+| Flatpak | No automatic update yet; the download page opens in the browser. |
+
+If an update can't be installed, the download page opens in the browser. The restart step and its log
+(`restart.log`) live in `updates/` as well. [Updater](src/main/java/com/zyneonstudios/apex/nexapp/updater)

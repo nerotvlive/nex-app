@@ -110,13 +110,13 @@ flatpak install --user ./NEX-App-<version>-linux-<arch>.flatpak
 
 ### Building from source
 
-You need a Java 25 JDK; Gradle downloads Node.js and pnpm itself.
+You need a Java 25 JDK; Gradle downloads Node.js and pnpm itself. On Windows, use `gradlew.bat` instead of `./gradlew`.
 
 ```bash
 ./gradlew dev                 # starts the Vite dev server (log prefixed with [vite]) and the app in development mode
 ./gradlew devWatch            # like dev, but restarts the app whenever a Java source file changes
 ./gradlew fatJar              # builds the jar
-./gradlew buildDistribution   # builds the native packages for your system
+./gradlew buildDistribution   # builds the native packages for the system it runs on
 ```
 
 #### Command line options

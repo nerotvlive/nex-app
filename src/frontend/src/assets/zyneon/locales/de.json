@@ -1392,7 +1392,18 @@
       "update": "Aktualisierung starten",
       "wait": "Wird heruntergeladen... Dies kann eine Weile dauern.",
       "hint": "Die App wird automatisch neu gestartet, wenn der Download abgeschlossen ist.",
-      "updating": "Aktualisiere..."
+      "updating": "Aktualisiere...",
+      "openBrowser": "Im Browser öffnen",
+      "background": "Wird im Hintergrund vorbereitet. Installiert wird erst, wenn du die Aktualisierung startest.",
+      "package": "Für die Installation fragt dein System nach deinem Passwort.",
+      "flatpak": "Für die Flatpak-Version gibt es noch keine automatische Aktualisierung. Die Download-Seite öffnet sich in deinem Browser.",
+      "states": {
+        "available": "Die Aktualisierung wird zuerst heruntergeladen und danach installiert. Die NEX App startet anschließend neu.",
+        "downloading": "Die Aktualisierung wird gerade im Hintergrund heruntergeladen. Startest du sie jetzt, wird sie installiert, sobald der Download fertig ist.",
+        "queued": "Die Aktualisierung wird installiert, sobald der Download fertig ist.",
+        "ready": "Die Aktualisierung ist bereits heruntergeladen und wird sofort installiert. Die NEX App startet anschließend neu.",
+        "installing": "Die Aktualisierung wird gerade installiert..."
+      }
     }
   }
 }

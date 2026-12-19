@@ -1,0 +1,35 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+    configure)
+        install -Dm644 "/opt/@APP_PACKAGE@/lib/@APP_PACKAGE@-@APP_FILE_NAME@.desktop" /usr/share/applications/@APP_PACKAGE@.desktop
+        sed -i 's|^Icon=.*|Icon=@APP_PACKAGE@|' /usr/share/applications/@APP_PACKAGE@.desktop
+        install -Dm644 "/opt/@APP_PACKAGE@/lib/@APP_FILE_NAME@.png" /usr/share/icons/hicolor/256x256/apps/@APP_PACKAGE@.png
+        mkdir -p /usr/share/mime/packages
+        cat > /usr/share/mime/packages/@APP_PACKAGE@.xml << 'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="@MIME_TYPE@">
+    <comment>@MIME_DESCRIPTION@</comment>
+    <sub-class-of type="application/zip"/>
+    <icon name="@APP_PACKAGE@"/>
+    <glob pattern="*.nexskin"/>
+  </mime-type>
+</mime-info>
+EOF
+        command -v update-desktop-database > /dev/null && update-desktop-database -q /usr/share/applications || true
+        command -v gtk-update-icon-cache > /dev/null && gtk-update-icon-cache -q -f -t /usr/share/icons/hicolor || true
+        command -v update-mime-database > /dev/null && update-mime-database /usr/share/mime || true
+    ;;
+
+    abort-upgrade|abort-remove|abort-deconfigure)
+    ;;
+
+    *)
+        echo "postinst called with unknown argument \`$1'" >&2
+        exit 1
+    ;;
+esac
+
+exit 0

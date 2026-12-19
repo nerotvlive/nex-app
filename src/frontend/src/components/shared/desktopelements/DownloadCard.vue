@@ -17,6 +17,8 @@ const props = defineProps<{
   canMoveUp?: boolean;
   /** Shows the button to move the group down in the queue. */
   canMoveDown?: boolean;
+  /** For an update: `true` if it installs as soon as its download is done, otherwise it only downloads. */
+  updateQueued?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -54,6 +56,9 @@ const statusLabel = computed(() => {
   }
   return t("pages.downloads.states." + status.value);
 });
+
+/** Tells whether the update installs when its download is done or only waits in the background for the user. */
+const updateHint = computed(() => t(props.updateQueued ? "overlay.updater.hint" : "overlay.updater.background"));
 
 const progress = computed(() => downloadProgress(props.job));
 const showProgress = computed(() => !props.finished && progress.value !== undefined);
@@ -99,7 +104,7 @@ const sizeLabel = computed(() => {
       <div class="details flex flex-col gap-1 grow">
         <span class="font-bold">{{ t('pages.downloads.kinds.' + job.kind, {version: job.version}) }}</span>
         <span class="text-sm" :class="failed ? 'zyn-text-danger-alt' : 'opacity-50'">{{ statusLabel }} · {{ sizeLabel }}</span>
-        <span v-if="active && job.kind === 'update'" class="text-sm opacity-50">{{ t('overlay.updater.hint') }}</span>
+        <span v-if="job.kind === 'update' && !finished && !failed" class="text-sm opacity-50">{{ updateHint }}</span>
         <div v-if="showProgress" class="flex items-center gap-2">
           <progress class="zyn-progress grow" :value="progress" :aria-label="t('pages.downloads.progress')"></progress>
           <span class="text-sm opacity-50 tabular-nums whitespace-nowrap shrink-0">{{ n(progress!, {style: 'percent'}) }}</span>

@@ -3,12 +3,14 @@ import {
     type AuthenticationStatus,
     getApplicationStatus,
     getAuthenticationStatus,
+    useApplicationStatus,
     getNotificationData, type NotificationData, useAuthenticationStatus, useNotificationData
 } from "./types";
 import {ref} from "vue";
 import {hasBackend} from "./api";
 
-let applicationStatus:ApplicationStatus = await getApplicationStatus();
+await getApplicationStatus();
+const applicationStatus = useApplicationStatus();
 await getAuthenticationStatus();
 await getNotificationData();
 
@@ -37,15 +39,15 @@ export const openExternal = (url: string) => {
  * @returns the new status
  */
 export const requestApiStatus = async (): Promise<ApplicationStatus> => {
-    applicationStatus = await getApplicationStatus();
-    return applicationStatus;
+    return await getApplicationStatus(true);
 }
 
 /**
- * @returns the status loaded at start, or the offline placeholder if unavailable
+ * @returns the current status, or the offline placeholder if unavailable; read in a template or computed it updates
+ * when the backend reports a new update state
  */
 export const getApiStatus = (): ApplicationStatus => {
-    return applicationStatus;
+    return applicationStatus.value;
 }
 
 /**
@@ -88,13 +90,13 @@ export const getAuthStatus = (): AuthenticationStatus => {
  * @param issue the description
  */
 export const reportIssue = async (title:string, issue:string) => {
-    const version = applicationStatus.version.number;
-    const versionBuild = applicationStatus.version.build;
-    const versionType = applicationStatus.version.type;
-    const versionName = applicationStatus.version.name;
+    const version = applicationStatus.value.version.number;
+    const versionBuild = applicationStatus.value.version.build;
+    const versionType = applicationStatus.value.version.type;
+    const versionName = applicationStatus.value.version.name;
 
-    const os = applicationStatus.system.os.name + " (" + applicationStatus.system.os.version + ")";
-    const arch = applicationStatus.system.os.arch;
+    const os = applicationStatus.value.system.os.name + " (" + applicationStatus.value.system.os.version + ")";
+    const arch = applicationStatus.value.system.os.arch;
 
     const issueTitle = title;
     const issueBody = `##### NEX App information

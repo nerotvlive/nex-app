@@ -1392,7 +1392,18 @@
       "update": "Mettre à jour",
       "wait": "Téléchargement en cours... Cela peut prendre un certain temps",
       "hint": "L'application redémarrera automatiquement lorsque le téléchargement sera terminé.",
-      "updating": "Mise à jour..."
+      "updating": "Mise à jour...",
+      "openBrowser": "Ouvrir dans le navigateur",
+      "background": "Préparation en arrière-plan. La mise à jour n'est installée que lorsque vous la lancez.",
+      "package": "Votre système vous demandera votre mot de passe pour l'installer.",
+      "flatpak": "La version Flatpak ne dispose pas encore de mises à jour automatiques. La page de téléchargement s'ouvre dans votre navigateur.",
+      "states": {
+        "available": "La mise à jour est d'abord téléchargée, puis installée. NEX App redémarre ensuite.",
+        "downloading": "La mise à jour est en cours de téléchargement en arrière-plan. Si vous la lancez maintenant, elle sera installée dès la fin du téléchargement.",
+        "queued": "La mise à jour sera installée dès la fin du téléchargement.",
+        "ready": "La mise à jour est déjà téléchargée et s'installe immédiatement. NEX App redémarre ensuite.",
+        "installing": "La mise à jour est en cours d'installation..."
+      }
     }
   }
 }

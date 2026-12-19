@@ -1393,7 +1393,18 @@
       "update": "Update",
       "wait": "Downloading... This can take a while",
       "hint": "Updating... The app will automatically restart when the download is complete.",
-      "updating": "Updating..."
+      "updating": "Updating...",
+      "openBrowser": "Open in browser",
+      "background": "Being prepared in the background. It is only installed when you start the update.",
+      "package": "Your system will ask for your password to install it.",
+      "flatpak": "The Flatpak version has no automatic updates yet. The download page opens in your browser.",
+      "states": {
+        "available": "The update is downloaded first and installed afterwards. The NEX App restarts when it is done.",
+        "downloading": "The update is being downloaded in the background. If you start it now, it is installed as soon as the download is done.",
+        "queued": "The update is installed as soon as the download is done.",
+        "ready": "The update is already downloaded and installs right away. The NEX App restarts when it is done.",
+        "installing": "The update is being installed..."
+      }
     }
   }
 }

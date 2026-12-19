@@ -1,5 +1,5 @@
-import { ref } from "vue";
-import { getApplicationStatus } from "../status.ts";
+import { ref, watch } from "vue";
+import { getApplicationStatus, useApplicationStatus } from "../status.ts";
 import { ZyneonSettings } from "../../settings.ts";
 import {i18n} from "../../lang";
 import {getLogger} from "../../logger.ts";
@@ -60,7 +60,8 @@ export const NOTIFICATION_REFRESH_INTERVAL = 3 * 60 * 1000;
 /** How soon loading is tried again while the backend can't be reached, in milliseconds. */
 export const NOTIFICATION_RETRY_INTERVAL = 60 * 1000;
 
-const applicationStatus = await getApplicationStatus();
+await getApplicationStatus();
+const status = useApplicationStatus();
 const notificationData = ref<NotificationData>(dummyNotificationData);
 let refreshTimer: number | undefined;
 
@@ -69,6 +70,7 @@ function hasWarning(data: NotificationData, id: string): boolean {
 }
 
 function withLocalWarnings(data: NotificationData): NotificationData {
+    const applicationStatus = status.value;
     if(applicationStatus.status !== "error") {
         if(applicationStatus.version.update) {
             data.announcements.push({
@@ -175,6 +177,10 @@ export async function reloadNotificationData(): Promise<NotificationData> {
 }
 
 let reloadQueued = false;
+
+watch(() => [status.value.version.update, status.value.version.latest], () => {
+    if (notificationData.value.scheme !== "dummy") void reloadNotificationData();
+});
 
 window.nexNotificationsChanged = () => {
     if (reloadQueued) return;
