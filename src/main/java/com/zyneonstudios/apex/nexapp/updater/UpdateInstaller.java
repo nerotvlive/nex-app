@@ -8,10 +8,12 @@ import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.lang.management.ManagementFactory;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -44,8 +46,62 @@ final class UpdateInstaller {
     /** The exit code of pkexec when the user dismissed the password prompt. */
     private static final int PKEXEC_DISMISSED = 126;
 
-    /** The exit code of pkexec when the user is not allowed to run the command. */
-    private static final int PKEXEC_NOT_AUTHORIZED = 127;
+    /**
+     * The exit code of pkexec when no permission could be obtained: the user isn't allowed, no authentication agent
+     * runs (for example under WSL) or polkit isn't available.
+     */
+    private static final int PKEXEC_FAILED = 127;
+
+    /** How long a terminal window may take to install the package, in minutes. */
+    private static final long TERMINAL_TIMEOUT_MINUTES = 30;
+
+    /** The status the terminal script writes when the user closed the window or cancelled with Ctrl+C. */
+    private static final int TERMINAL_CANCELLED = 130;
+
+    /** The status of sudo when the password was wrong three times or the user may not use sudo. */
+    private static final int SUDO_FAILED = 1;
+
+    /**
+     * The script that installs a package with sudo in a terminal window. It gets the status file and the install
+     * command and writes the exit code to the status file, also when the window is closed.
+     */
+    static final String TERMINAL_SCRIPT = """
+            #!/bin/sh
+            status="$1"
+            shift
+            trap 'echo 130 > "$status"; exit 130' HUP INT TERM
+            echo "NEX App update"
+            echo
+            sudo "$@"
+            code=$?
+            echo "$code" > "$status"
+            if [ "$code" -ne 0 ]; then
+                echo
+                printf '%s' "Exit code $code. Press Enter to close this window. "
+                read -r _
+            fi
+            exit "$code"
+            """;
+
+    /**
+     * Terminal emulators that can run the install command, best first, each with the option that runs a command (empty
+     * if the command simply follows).
+     */
+    private static final List<List<String>> TERMINALS = List.of(
+            List.of("x-terminal-emulator", "-e"),
+            List.of("gnome-terminal", "--"),
+            List.of("ptyxis", "--"),
+            List.of("kgx", "--"),
+            List.of("konsole", "-e"),
+            List.of("xfce4-terminal", "-x"),
+            List.of("mate-terminal", "-x"),
+            List.of("tilix", "-e"),
+            List.of("alacritty", "-e"),
+            List.of("kitty"),
+            List.of("foot"),
+            List.of("wezterm", "start", "--"),
+            List.of("xterm", "-e")
+    );
 
     /** How long {@code tar} and {@code hdiutil} may take, in minutes. */
     private static final long TOOL_TIMEOUT_MINUTES = 10;
@@ -122,28 +178,102 @@ final class UpdateInstaller {
     }
 
     /**
-     * Installs a {@code .deb} or {@code .rpm} through the package manager with root rights, asked for with pkexec, and
-     * starts the new version. Without pkexec the package is opened with the system, usually the software center.
+     * Installs a {@code .deb} or {@code .rpm} through the package manager with root rights and starts the new version.
+     * The rights are asked for with pkexec. If pkexec is missing or can't ask (no authentication agent, as under WSL),
+     * a terminal window asks with sudo instead.
      *
      * @param file the package
-     * @return {@link Outcome#QUIT} after the installation, {@link Outcome#DECLINED} if the user dismissed the prompt,
-     * {@link Outcome#HANDED_OVER} without pkexec
-     * @throws IOException if the installation failed
+     * @return {@link Outcome#QUIT} after the installation, {@link Outcome#DECLINED} if the user dismissed the prompt
+     * @throws IOException if the installation failed or no way to get root rights is available
      */
     private Outcome linuxPackage(Path file) throws IOException {
+        List<String> install = packageCommand(target, file, UpdateInstaller::findCommand);
         Path pkexec = findCommand("pkexec");
-        if (pkexec == null) {
-            OperatingSystem.open(file.toString());
-            return Outcome.HANDED_OVER;
+        if (pkexec != null) {
+            List<String> command = new ArrayList<>();
+            command.add(pkexec.toString());
+            command.addAll(install);
+            int exit = runWithTerminalInput(command);
+            if (exit == PKEXEC_DISMISSED) return Outcome.DECLINED;
+            if (exit == 0) {
+                relaunch(Relauncher.start(), launcher(executable));
+                return Outcome.QUIT;
+            }
+            if (exit != PKEXEC_FAILED) throw new IOException("The package manager failed with exit code " + exit);
+            LOGGER.info("pkexec could not get permission, trying sudo in a terminal");
         }
-        List<String> command = new ArrayList<>();
-        command.add(pkexec.toString());
-        command.addAll(packageCommand(target, file, UpdateInstaller::findCommand));
-        int exit = run(command, 0);
-        if (exit == PKEXEC_DISMISSED || exit == PKEXEC_NOT_AUTHORIZED) return Outcome.DECLINED;
+        List<String> terminal = terminalCommand(UpdateInstaller::findCommand,
+                List.of("/bin/sh", file.resolveSibling("install.sh").toString(), file.resolveSibling("install.status").toString()));
+        if (terminal == null) {
+            throw new IOException("Neither pkexec nor a terminal is available to get administrator rights");
+        }
+        int exit = installInTerminal(terminal, install, file);
+        if (exit == TERMINAL_CANCELLED || exit == SUDO_FAILED) return Outcome.DECLINED;
         if (exit != 0) throw new IOException("The package manager failed with exit code " + exit);
         relaunch(Relauncher.start(), launcher(executable));
         return Outcome.QUIT;
+    }
+
+    /**
+     * Installs a package with sudo in a terminal window and waits until the script reports its result. Terminals
+     * often hand the window to a server process and return at once, so the result comes from a status file.
+     *
+     * @param terminal the command that opens the terminal with the script, see {@link #terminalCommand}
+     * @param install  the install command without sudo
+     * @param file     the package file, the script and the status file are written next to it
+     * @return the exit code of the install command, {@link #TERMINAL_CANCELLED} if the window was closed
+     * @throws IOException if the terminal can't be started or no result arrives in time
+     */
+    private static int installInTerminal(List<String> terminal, List<String> install, Path file) throws IOException {
+        Path script = file.resolveSibling("install.sh");
+        Path status = file.resolveSibling("install.status");
+        Files.deleteIfExists(status);
+        Files.writeString(script, TERMINAL_SCRIPT, StandardCharsets.UTF_8);
+        Files.setPosixFilePermissions(script, PosixFilePermissions.fromString("rwx------"));
+        List<String> command = new ArrayList<>(terminal);
+        command.addAll(install);
+        Process process = new ProcessBuilder(command)
+                .redirectInput(ProcessBuilder.Redirect.from(new File("/dev/null")))
+                .redirectErrorStream(true)
+                .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                .start();
+        long deadline = System.nanoTime() + TimeUnit.MINUTES.toNanos(TERMINAL_TIMEOUT_MINUTES);
+        try {
+            while (System.nanoTime() < deadline) {
+                if (Files.isRegularFile(status)) {
+                    String value = Files.readString(status).strip();
+                    if (value.matches("[0-9]{1,3}")) return Integer.parseInt(value);
+                }
+                if (!process.isAlive() && process.exitValue() != 0 && !Files.exists(status)) {
+                    throw new IOException(terminal.getFirst() + " failed with exit code " + process.exitValue());
+                }
+                Thread.sleep(500);
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IOException("Interrupted while waiting for the terminal", e);
+        }
+        throw new IOException("The terminal did not report a result in time");
+    }
+
+    /**
+     * Finds a terminal emulator and builds the command that runs a program in it.
+     *
+     * @param finder  looks up a program on the PATH, {@code null} if it is missing
+     * @param program the program and its first arguments; more arguments may follow the returned command
+     * @return the command, {@code null} if no known terminal is installed
+     */
+    static List<String> terminalCommand(CommandFinder finder, List<String> program) {
+        for (List<String> terminal : TERMINALS) {
+            Path path = finder.find(terminal.getFirst());
+            if (path == null) continue;
+            List<String> command = new ArrayList<>();
+            command.add(path.toString());
+            command.addAll(terminal.subList(1, terminal.size()));
+            command.addAll(program);
+            return command;
+        }
+        return null;
     }
 
     /**
@@ -373,6 +503,29 @@ final class UpdateInstaller {
         if (!Files.exists(path, LinkOption.NOFOLLOW_LINKS)) return;
         try (Stream<Path> files = Files.walk(path)) {
             for (Path file : files.sorted(Comparator.reverseOrder()).toList()) Files.deleteIfExists(file);
+        }
+    }
+
+    /**
+     * Runs a program with the input of NEX App, so pkexec can ask for the password in the terminal NEX App was started
+     * from when no graphical authentication agent runs, and waits for it without a time limit.
+     *
+     * @param command the program and its arguments
+     * @return the exit code
+     * @throws IOException if the program can't be started or the wait is interrupted
+     */
+    private static int runWithTerminalInput(List<String> command) throws IOException {
+        Process process = new ProcessBuilder(command)
+                .redirectInput(ProcessBuilder.Redirect.INHERIT)
+                .redirectOutput(ProcessBuilder.Redirect.INHERIT)
+                .redirectError(ProcessBuilder.Redirect.INHERIT)
+                .start();
+        try {
+            return process.waitFor();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            process.destroy();
+            throw new IOException("Interrupted while waiting for " + command.getFirst(), e);
         }
     }
 

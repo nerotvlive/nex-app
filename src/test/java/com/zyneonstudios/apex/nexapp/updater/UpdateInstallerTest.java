@@ -8,9 +8,10 @@ import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Checks the package manager commands of deb and rpm updates. */
+/** Checks the package manager and terminal commands of deb and rpm updates. */
 class UpdateInstallerTest {
 
     /** A package file. */
@@ -41,6 +42,19 @@ class UpdateInstallerTest {
     void failsWithoutPackageManager() {
         assertThrows(IOException.class, () -> UpdateInstaller.packageCommand(UpdatePackage.DEB, FILE, finder()));
         assertThrows(IOException.class, () -> UpdateInstaller.packageCommand(UpdatePackage.RPM, FILE, finder("apt-get")));
+    }
+
+    /** The first known terminal runs the program, with the option it needs to run a command. */
+    @Test
+    void findsTerminal() {
+        List<String> program = List.of("/bin/sh", "install.sh", "install.status");
+        assertEquals(List.of("/usr/bin/gnome-terminal", "--", "/bin/sh", "install.sh", "install.status"),
+                UpdateInstaller.terminalCommand(finder("xterm", "gnome-terminal"), program));
+        assertEquals(List.of("/usr/bin/xterm", "-e", "/bin/sh", "install.sh", "install.status"),
+                UpdateInstaller.terminalCommand(finder("xterm"), program));
+        assertEquals(List.of("/usr/bin/kitty", "/bin/sh", "install.sh", "install.status"),
+                UpdateInstaller.terminalCommand(finder("kitty"), program));
+        assertNull(UpdateInstaller.terminalCommand(finder(), program));
     }
 
     /**

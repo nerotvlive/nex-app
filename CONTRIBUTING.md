@@ -123,7 +123,7 @@ package:
 | Package | Update |
 | --- | --- |
 | Windows installer | Starts the installer with `/passive /norestart` and exits; the installer relaunches the app through `explorer.exe` so it runs with the user's usual permissions. |
-| `.deb`, `.rpm` | Installs the package with `pkexec` and the system package manager, which asks for the password. Without `pkexec`, the package opens in the system's software installer. |
+| `.deb`, `.rpm` | Installs the package with the system package manager and asks for the password with `pkexec`. If that isn't possible (no `pkexec` or no authentication agent, as under WSL), a terminal window asks with `sudo`. |
 | AppImage | Replaces the AppImage file and starts it again. |
 | `.tar.gz` | Extracts the archive next to the installed folder and swaps the folders after the app quit. |
 | macOS app | Copies the app out of the `.dmg` and swaps the bundles after the app quit. If the app runs from the disk image or a folder it can't write to, the `.dmg` opens instead. |
@@ -131,4 +131,5 @@ package:
 | Flatpak | No automatic update yet; the download page opens in the browser. |
 
 If an update can't be installed, the download page opens in the browser. The restart step and its log
-(`restart.log`) live in `updates/` as well. [Updater](src/main/java/com/zyneonstudios/apex/nexapp/updater)
+(`restart.log`) live in `updates/` as well; the log stays until the next update, so look there first when the app
+doesn't start again after an update. [Updater](src/main/java/com/zyneonstudios/apex/nexapp/updater)

@@ -637,13 +637,14 @@ public final class Updater {
 
     /**
      * Deletes the downloads of builds that aren't newer than the running one, they are installed or outdated, and the
-     * files the restart script left behind.
+     * restart script. Its log stays until the next restart.
      */
     private void removeOldDownloads() {
         if (!Files.isDirectory(updatesDirectory)) return;
         try (Stream<Path> entries = Files.list(updatesDirectory)) {
             for (Path entry : entries.toList()) {
                 if (Files.isDirectory(entry) && isNewer(entry.getFileName().toString(), currentBuild)) continue;
+                if (entry.getFileName().toString().equals(Relauncher.LOG_FILE)) continue;
                 UpdateInstaller.deleteRecursively(entry);
             }
         } catch (IOException e) {
