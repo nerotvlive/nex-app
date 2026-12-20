@@ -290,9 +290,10 @@ const STYLE_FIELDS: Record<InstanceImageKind, keyof ZyndexStyle> = {
  * The pictures of an instance to show: a picture chosen in the app wins over the address in its metadata.
  *
  * @param instance gives the instance, undefined while there is none
+ * @param kinds the kinds of pictures to load, all of them by default; the others stay null
  * @returns a reactive address per kind of picture, null where there is none
  */
-export function useInstanceImages(instance: () => LocalInstance | undefined) {
+export function useInstanceImages(instance: () => LocalInstance | undefined, kinds: readonly InstanceImageKind[] = INSTANCE_IMAGE_KINDS) {
     const images = ref<Record<InstanceImageKind, string | null>>({icon: null, logo: null, thumbnail: null, background: null});
     let request = 0;
 
@@ -301,7 +302,7 @@ export function useInstanceImages(instance: () => LocalInstance | undefined) {
         const mine = ++request;
         const result: Record<InstanceImageKind, string | null> = {icon: null, logo: null, thumbnail: null, background: null};
         if (current) {
-            await Promise.all(INSTANCE_IMAGE_KINDS.map(async kind => {
+            await Promise.all(kinds.map(async kind => {
                 const changed = current.localStyle?.[kind];
                 const local = changed !== undefined ? await localImage(current.id, kind, changed) : null;
                 const url = current.style?.[STYLE_FIELDS[kind]] ?? null;

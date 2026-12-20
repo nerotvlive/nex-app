@@ -132,7 +132,8 @@ nex-app [options] [skin files]
 -v, --vite          Load the frontend from the Vite dev server at http://localhost:5278
 ```
 
-Skin files (`.png`, `.nexskin`) open in the skin editor. Only one NEX App runs per application directory: starting
+Skin files (`.png`, `.nexskin`) open in the skin editor, and its settings can create Start menu and desktop shortcuts for it
+(Windows, Linux and macOS). Only one NEX App runs per application directory: starting
 it again, for example by opening a skin file, hands the files to the running instance. With `-p` you can run a
 second, separate instance, for example a development build next to your installed app.
 

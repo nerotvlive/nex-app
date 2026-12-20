@@ -11,7 +11,8 @@ import LibraryHome from "../components/shared/library/LibraryHome.vue";
 import LibraryOverview from "../components/shared/library/LibraryOverview.vue";
 import LibraryInstanceView from "../components/shared/library/LibraryInstanceView.vue";
 import LibraryInstanceCreator from "../components/shared/library/LibraryInstanceCreator.vue";
-import {loaderNames, useInstances, useInstanceSync, type LocalInstance} from "../assets/zyneon/scripts/instances";
+import LibraryInstanceIcon from "../components/shared/library/LibraryInstanceIcon.vue";
+import {useInstances, useInstanceSync, type LocalInstance} from "../assets/zyneon/scripts/instances";
 
 const authStatus = useAuthenticationStatus();
 const loggedIn = computed(() => authStatus.value.authenticated);
@@ -109,16 +110,11 @@ onMounted(()=>{
         <div style="border-bottom: 1px solid var(--zyn-ov-brighter-200);">
           <input type="text" class="zyn-btn darker compact outline-none w-full" v-model="search" :placeholder="t('pages.library.menu.search')">
         </div>
-        <div class="flex flex-col h-full w-full overflow-hidden overflow-y-auto pt-1">
-          <button v-for="entry in visibleInstances" :key="entry.id"
-                  class="zyn-btn compact transparent w-full"
-                  :class="{'active-darker': view === 'instance' && instance === entry.id}"
-                  v-tooltip="entry.name"
-                  @click="openInstance(entry.id)">
-            <i class="bi bi-box"></i>
+        <div class="slim-scroll flex flex-col h-full w-full overflow-hidden overflow-y-auto py-2">
+          <button v-for="entry in visibleInstances" :key="entry.id" class="zyn-btn compact transparent w-full" :class="{'active-darker': view === 'instance' && instance === entry.id}" v-tooltip="entry.name" @click="openInstance(entry.id)">
+            <LibraryInstanceIcon :instance="entry"/>
             <span class="grow flex flex-col items-start min-w-0 text-start">
               <span class="truncate w-full">{{ entry.name }}</span>
-              <span class="text-xs opacity-50 truncate w-full">{{ entry.minecraftVersion }} · {{ loaderNames[entry.loader] }}</span>
             </span>
           </button>
         </div>

@@ -2,6 +2,7 @@ import {ref} from "vue";
 import {ZyneonSettings} from "../settings.ts";
 import {getLogger} from "../logger.ts";
 import {hasBackend, ipcInvoke} from "../api.ts";
+import {stopDebug} from '../debug';
 
 /**
  * The status of the backend: system, version and whether an update is available. The offline placeholder has
@@ -128,6 +129,8 @@ async function fetchApplicationStatus(): Promise<ApplicationStatus> {
   }
   if(applicationStatus_.dev) {
     ZyneonSettings.setDev(true);
+  } else if (applicationStatus_ !== dummyApplicationStatus && !ZyneonSettings.isDev) {
+    stopDebug();
   }
   return applicationStatus_;
 }

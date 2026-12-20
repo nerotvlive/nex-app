@@ -17,6 +17,18 @@
       "name": "French (Français)"
     }
   },
+  "debugOverlay": {
+    "title": "Debug",
+    "pause": "Pause",
+    "resume": "Resume",
+    "copy": "Copy shown entries",
+    "copied": "Copied",
+    "clear": "Clear",
+    "collapse": "Collapse",
+    "expand": "Expand",
+    "close": "Close (context menu → Development to open again)",
+    "empty": "No entries yet."
+  },
   "contextMenu": {
     "cut": "Cut",
     "copy": "Copy",
@@ -30,6 +42,7 @@
       "storageReload": "Clear and reload"
     },
     "devTools": "Open web inspector",
+    "debugOverlay": "Debug overlay",
     "windowOptions": {
       "title": "Window options",
       "center": "Center window",
@@ -518,6 +531,12 @@
       "title": "Tools & Experiments",
       "tools": "Tools",
       "experiments": "Experiments",
+      "devMode": {
+        "title": "Development mode",
+        "description": "Switches the development mode while the app runs: web inspector (F12), debug logging, the Development entries of the context menu with the debug overlay, and no automatic updates. Every window reloads to take it over. It isn't saved, the next start uses the start arguments (-d) again; values read at startup, such as the Discord application, change only after a restart.",
+        "toggle": "Development mode",
+        "restarting": "Windows restart…"
+      },
       "secondary": {
         "title": "Launch Secondary Frame",
         "description": "Launches a secondary frame to debug and test features. You can select the page you want to pop out from the dropdown menu.",
@@ -961,9 +980,100 @@
         }
       }
     },
+    "resource": {
+      "switchSource": "Show at {source}",
+      "tabs": {
+        "description": "Description",
+        "versions": "Versions"
+      },
+      "versions": {
+        "loading": "Loading versions…",
+        "failed": "The versions could not be loaded from {source}.",
+        "empty": "No version matches the filters.",
+        "more": "Show more",
+        "allGameVersions": "All Minecraft versions",
+        "allLoaders": "All loaders",
+        "release": "Release",
+        "beta": "Beta",
+        "alpha": "Alpha"
+      },
+      "title": "Project",
+      "missing": "No project selected.",
+      "loading": "Loading project…",
+      "failed": "{source} could not be reached.",
+      "retry": "Retry",
+      "noDescription": "This project has no description.",
+      "gameVersions": "Minecraft versions",
+      "loaders": "Mod loaders",
+      "categories": "Categories",
+      "linksTitle": "Links",
+      "details": "Details",
+      "created": "Created",
+      "updated": "Updated",
+      "gallery": "Gallery",
+      "previous": "Previous picture",
+      "next": "Next picture",
+      "links": {
+        "website": "Website",
+        "source": "Source code",
+        "issues": "Issues",
+        "wiki": "Wiki",
+        "discord": "Discord",
+        "donation": "Donate"
+      }
+    },
     "search": {
       "title": "Search",
-      "placeholder": "Search..."
+      "placeholder": "Search...",
+      "menu": {
+        "mod": "Mods",
+        "modpack": "Modpacks",
+        "resourcepack": "Resource packs",
+        "shader": "Shaders",
+        "world": "Worlds",
+        "searchFilters": "Search filters…",
+        "sources": "Sources",
+        "clearFilters": "Clear filters ({count})"
+      },
+      "sort": {
+        "relevance": "Relevance",
+        "downloads": "Downloads",
+        "updated": "Recently updated",
+        "newest": "Newest"
+      },
+      "cards": {
+        "versionsStable": "Game versions",
+        "versionsUnstable": "Unstable versions",
+        "loaders": "Loaders",
+        "environments": "Environment",
+        "categories": "Categories",
+        "features": "Features",
+        "resolutions": "Resolutions",
+        "performance": "Performance impact"
+      },
+      "sources": {
+        "soon": "Coming soon",
+        "unsupported": "This source has no projects of this type"
+      },
+      "states": {
+        "loading": "Loading…",
+        "loadingFilters": "Loading filters…",
+        "empty": "No projects found",
+        "noSources": "Turn on at least one source that has projects of this type",
+        "sourceFailed": "{source} could not be reached, its results are missing."
+      },
+      "results": {
+        "by": "by {author}",
+        "openAt": "Open at {source}",
+        "showAt": "Show at {source}",
+        "openTab": "Open in new tab",
+        "install": "Install",
+        "installSoon": "Installing is not available yet"
+      },
+      "view": {
+        "list": "List",
+        "grid": "Grid"
+      }
     },
     "skineditor": {
       "document": {

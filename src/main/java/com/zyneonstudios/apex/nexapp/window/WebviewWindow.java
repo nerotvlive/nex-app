@@ -490,6 +490,17 @@ public class WebviewWindow {
             return null;
         });
 
+        bind("setDevMode", (args) -> {
+            boolean enabled = Boolean.parseBoolean(Json.argument(Json.arguments(args), 0));
+            if (enabled == Main.isDev()) return null;
+            Main.setDev(enabled);
+            LOGGER.info("Development mode switched " + (enabled ? "on" : "off") + " while running");
+            for (WebviewWindow window : new ArrayList<>(windows.values())) {
+                window.restart();
+            }
+            return null;
+        });
+
         bind("toggleNativeWindow", (_) -> {
             Main.setUseNativeFrame(!Main.useNativeFrame());
             if (Main.getNEXApp() != null) Main.getNEXApp().getSettings().set(NEXApp.NATIVE_FRAME_SETTING, Main.useNativeFrame());

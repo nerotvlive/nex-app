@@ -21,8 +21,7 @@ const active = defineModel<string>({required: true});
 <template>
   <div class="shrink-0 border-b" style="border-bottom-color: var(--zyn-border)">
     <div class="zyn-library-tabs text-sm" role="tablist">
-      <button v-for="tab in tabs" :key="tab.id" role="tab" :class="{active: active === tab.id}"
-              :aria-selected="active === tab.id" :aria-label="tab.label" @click="active = tab.id">
+      <button v-for="tab in tabs" :key="tab.id" role="tab" :class="{active: active === tab.id}" :aria-selected="active === tab.id" :aria-label="tab.label" @click="active = tab.id">
         <i class="bi" :class="tab.icon"/>
         <span class="hidden xl:block">{{ tab.label }}</span>
       </button>
@@ -51,7 +50,7 @@ const active = defineModel<string>({required: true});
     &.active {
       background: var(--zyn-ov-brighter-100);
       color: var(--zyn-foreground-alt);
-      border-bottom: 2px solid var(--zyn-accent);
+      border-bottom: 2px solid var(--zyn-accent-alt);
       cursor: unset;
     }
   }

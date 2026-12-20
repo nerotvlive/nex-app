@@ -17,6 +17,18 @@
       "name": "Französisch (Français)"
     }
   },
+  "debugOverlay": {
+    "title": "Debug",
+    "pause": "Anhalten",
+    "resume": "Fortsetzen",
+    "copy": "Angezeigte Einträge kopieren",
+    "copied": "Kopiert",
+    "clear": "Leeren",
+    "collapse": "Einklappen",
+    "expand": "Ausklappen",
+    "close": "Schließen (über Kontextmenü → Entwicklung wieder öffnen)",
+    "empty": "Noch keine Einträge."
+  },
   "contextMenu": {
     "cut": "Ausschneiden",
     "copy": "Kopieren",
@@ -30,6 +42,7 @@
       "storageReload": "Löschen und neu laden"
     },
     "devTools": "Web Inspector öffnen",
+    "debugOverlay": "Debug-Anzeige",
     "windowOptions": {
       "title": "Fensteroptionen",
       "center": "Position zentrieren",
@@ -167,9 +180,100 @@
     "discover": {
       "title": "Entdecken"
     },
+    "resource": {
+      "switchSource": "Auf {source} anzeigen",
+      "tabs": {
+        "description": "Beschreibung",
+        "versions": "Versionen"
+      },
+      "versions": {
+        "loading": "Versionen werden geladen…",
+        "failed": "Die Versionen konnten nicht von {source} geladen werden.",
+        "empty": "Keine Version passt zu den Filtern.",
+        "more": "Mehr anzeigen",
+        "allGameVersions": "Alle Minecraft-Versionen",
+        "allLoaders": "Alle Loader",
+        "release": "Release",
+        "beta": "Beta",
+        "alpha": "Alpha"
+      },
+      "title": "Projekt",
+      "missing": "Kein Projekt ausgewählt.",
+      "loading": "Projekt wird geladen…",
+      "failed": "{source} ist nicht erreichbar.",
+      "retry": "Erneut versuchen",
+      "noDescription": "Dieses Projekt hat keine Beschreibung.",
+      "gameVersions": "Minecraft-Versionen",
+      "loaders": "Mod-Loader",
+      "categories": "Kategorien",
+      "linksTitle": "Links",
+      "details": "Details",
+      "created": "Erstellt",
+      "updated": "Aktualisiert",
+      "gallery": "Galerie",
+      "previous": "Vorheriges Bild",
+      "next": "Nächstes Bild",
+      "links": {
+        "website": "Webseite",
+        "source": "Quellcode",
+        "issues": "Probleme",
+        "wiki": "Wiki",
+        "discord": "Discord",
+        "donation": "Spenden"
+      }
+    },
     "search": {
       "title": "Suche",
-      "placeholder": "Suchen..."
+      "placeholder": "Suchen...",
+      "menu": {
+        "mod": "Mods",
+        "modpack": "Modpacks",
+        "resourcepack": "Ressourcenpakete",
+        "shader": "Shader",
+        "world": "Welten",
+        "searchFilters": "Filter durchsuchen…",
+        "sources": "Quellen",
+        "clearFilters": "Filter zurücksetzen ({count})"
+      },
+      "sort": {
+        "relevance": "Relevanz",
+        "downloads": "Downloads",
+        "updated": "Zuletzt aktualisiert",
+        "newest": "Neueste"
+      },
+      "cards": {
+        "versionsStable": "Spielversionen",
+        "versionsUnstable": "Instabile Versionen",
+        "loaders": "Loader",
+        "environments": "Umgebung",
+        "categories": "Kategorien",
+        "features": "Features",
+        "resolutions": "Auflösungen",
+        "performance": "Leistungseinfluss"
+      },
+      "sources": {
+        "soon": "Bald verfügbar",
+        "unsupported": "Diese Quelle hat keine Projekte dieses Typs"
+      },
+      "states": {
+        "loading": "Lädt…",
+        "loadingFilters": "Filter werden geladen…",
+        "empty": "Keine Projekte gefunden",
+        "noSources": "Aktiviere mindestens eine Quelle, die Projekte dieses Typs hat",
+        "sourceFailed": "{source} war nicht erreichbar, seine Ergebnisse fehlen."
+      },
+      "results": {
+        "by": "von {author}",
+        "openAt": "Bei {source} öffnen",
+        "showAt": "Auf {source} anzeigen",
+        "openTab": "In neuem Tab öffnen",
+        "install": "Installieren",
+        "installSoon": "Installieren ist noch nicht verfügbar"
+      },
+      "view": {
+        "list": "Liste",
+        "grid": "Raster"
+      }
     },
     "download": {
       "title": "Installiere die",
@@ -522,6 +626,12 @@
       "title": "Tools & Experimente",
       "tools": "Tools",
       "experiments": "Experimente",
+      "devMode": {
+        "title": "Entwicklermodus",
+        "description": "Schaltet den Entwicklermodus um, während die App läuft: Web-Inspektor (F12), Debug-Protokoll, die Entwicklungs-Einträge im Kontextmenü mit der Debug-Anzeige und keine automatischen Updates. Alle Fenster laden dafür neu. Der Modus wird nicht gespeichert, beim nächsten Start zählen wieder die Startparameter (-d); Werte, die beim Start gelesen werden, etwa die Discord-Anwendung, ändern sich erst nach einem Neustart.",
+        "toggle": "Entwicklermodus",
+        "restarting": "Fenster starten neu…"
+      },
       "secondary": {
         "title": "Sekundäres Fenster Öffnen",
         "description": "Startet ein sekundäres Fenster zu Testzwecken. Du kannst die Seite aus dem Dropdown-Menü auswählen, die du herausziehen möchtest.",

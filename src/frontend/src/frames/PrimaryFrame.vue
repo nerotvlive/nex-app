@@ -17,6 +17,7 @@
   import UpdateDialog from "../components/shared/desktopelements/UpdateDialog.vue";
   import ContextMenuHost from "../components/shared/desktopelements/ContextMenuHost.vue";
   import TooltipHost from "../components/shared/desktopelements/TooltipHost.vue";
+  import DebugOverlay from "../components/shared/desktopelements/DebugOverlay.vue";
   import TitlebarTabs from "../components/shared/TitlebarTabs.vue";
   import {activeTab, activeTabId, appTabs, pageKey, pagePath, TAB_PAGE} from "../assets/zyneon/scripts/tabs.ts";
 
@@ -237,6 +238,7 @@
     <UpdateDialog v-if="withNavigation"/>
     <ContextMenuHost/>
     <TooltipHost/>
+    <DebugOverlay/>
     <DesktopRootView class="zyneon-desktop-view">
       <template #left>
        <DesktopSideMenu data-tauri-drag-region id="navigation" data-gamepad-zone="menu" data-gamepad-tabs="main" class="desktop-side-menu flex-col" :class="{'rounded-border': withTitlebar,'hidden': !withNavigation}">

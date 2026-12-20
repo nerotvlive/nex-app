@@ -1,6 +1,7 @@
 import {ContextMenu, type ContextMenuContext, type ContextMenuEntry, type ContextMenuItem} from "./contextMenu";
 import {isApp} from "./shared";
 import {ZyneonSettings} from "./settings";
+import {debugState, setDebugOverlay} from "./debug";
 import {refreshBackendSettings, settingsEntries} from "./contextMenuSettings";
 
 type TextField = HTMLInputElement | HTMLTextAreaElement;
@@ -116,6 +117,13 @@ function developmentEntries(): ContextMenuItem[] {
                 shortcut: "F12",
                 visible: () => typeof window.openDevTools === "function",
                 action: () => void window.openDevTools?.()
+            },
+            {
+                id: "debugOverlay",
+                labelKey: "contextMenu.debugOverlay",
+                icon: "bi bi-activity",
+                checked: () => debugState.enabled,
+                action: () => setDebugOverlay(!debugState.enabled)
             },
             settingsEntries(),
             {

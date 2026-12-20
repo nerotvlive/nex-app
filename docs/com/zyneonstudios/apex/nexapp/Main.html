@@ -74,6 +74,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#linuxApplicationId()" tabindex="0">linuxApplicationId()</a></li>
 <li><a href="#restartArguments()" tabindex="0">restartArguments()</a></li>
 <li><a href="#isDev()" tabindex="0">isDev()</a></li>
+<li><a href="#setDev(boolean)" tabindex="0">setDev(boolean)</a></li>
 <li><a href="#setUseNativeFrame(boolean)" tabindex="0">setUseNativeFrame(boolean)</a></li>
 <li><a href="#useNativeFrame()" tabindex="0">useNativeFrame()</a></li>
 </ol>
@@ -165,19 +166,24 @@ hands the first window over with <a href="#runOnFirstThread(java.lang.Runnable)"
 <div class="block">Runs a task on the first thread of the process.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setUseNativeFrame(boolean)" class="member-name-link">setUseNativeFrame</a><wbr>(boolean&nbsp;useNativeFrame)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setDev(boolean)" class="member-name-link">setDev</a><wbr>(boolean&nbsp;dev)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Switches the development mode while the app runs.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#stop(int)" class="member-name-link">stop</a><wbr>(int&nbsp;exitCode)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setUseNativeFrame(boolean)" class="member-name-link">setUseNativeFrame</a><wbr>(boolean&nbsp;useNativeFrame)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#stop(int)" class="member-name-link">stop</a><wbr>(int&nbsp;exitCode)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Stops the background services and the modules and exits the process.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#useNativeFrame()" class="member-name-link">useNativeFrame</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#usesAppScheme()" class="member-name-link">usesAppScheme</a>()</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#useNativeFrame()" class="member-name-link">useNativeFrame</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#usesAppScheme()" class="member-name-link">usesAppScheme</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -349,6 +355,21 @@ Flatpak, otherwise <code>nex-app</code></dd>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd><code>true</code> if NEX App runs in development mode (<code>-d</code>)</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="setDev(boolean)">
+<h3>setDev</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setDev</span><wbr><span class="parameters">(boolean&nbsp;dev)</span></div>
+<div class="block">Switches the development mode while the app runs. Debug logging and the updater follow at once; the developer
+tools of a window follow when the window is restarted, and values read once at startup (such as the Discord
+application) stay until the next start. The mode isn't saved: the next start uses <code>-d</code> again.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>dev</code> - <code>true</code> for the development mode</dd>
 </dl>
 </div>
 </section>

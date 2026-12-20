@@ -16,6 +16,7 @@ declare global {
         reloadAll?: () => void;
         openMain?: () => void;
         toggleNativeWindow?: () => void;
+        setDevMode?: (enabled: boolean) => void;
         resetWindowSize?: () => void;
         centerWindow?: () => void;
         windowPlacementSupported?: () => Promise<boolean>;
@@ -126,6 +127,22 @@ export class windowControls {
 
     async toggleFullscreen(): Promise<void> {
 
+    }
+
+    /** @returns `true` if the window can switch the development mode while the app runs */
+    canSetDevMode(): boolean {
+        return typeof window.setDevMode === "function";
+    }
+
+    /**
+     * Switches the development mode of the app while it runs. Every window restarts to take it over.
+     *
+     * @param enabled `true` for the development mode
+     */
+    setDevMode(enabled: boolean): void {
+        if (window.setDevMode) {
+            window.setDevMode(enabled);
+        }
     }
 
     async toggleNative(): Promise<void> {

@@ -17,6 +17,18 @@
       "name": "Français"
     }
   },
+  "debugOverlay": {
+    "title": "Débogage",
+    "pause": "Mettre en pause",
+    "resume": "Reprendre",
+    "copy": "Copier les entrées affichées",
+    "copied": "Copié",
+    "clear": "Vider",
+    "collapse": "Réduire",
+    "expand": "Développer",
+    "close": "Fermer (menu contextuel → Développement pour rouvrir)",
+    "empty": "Aucune entrée pour le moment."
+  },
   "contextMenu": {
     "cut": "Couper",
     "copy": "Copier",
@@ -30,6 +42,7 @@
       "storageReload": "Vider et recharger"
     },
     "devTools": "Ouvrir l'inspecteur web",
+    "debugOverlay": "Superposition de débogage",
     "windowOptions": {
       "title": "Options de la fenêtre",
       "center": "Centrer la fenêtre",
@@ -167,9 +180,100 @@
     "discover": {
       "title": "Découvrir"
     },
+    "resource": {
+      "switchSource": "Afficher sur {source}",
+      "tabs": {
+        "description": "Description",
+        "versions": "Versions"
+      },
+      "versions": {
+        "loading": "Chargement des versions…",
+        "failed": "Les versions n'ont pas pu être chargées depuis {source}.",
+        "empty": "Aucune version ne correspond aux filtres.",
+        "more": "Afficher plus",
+        "allGameVersions": "Toutes les versions de Minecraft",
+        "allLoaders": "Tous les chargeurs",
+        "release": "Version stable",
+        "beta": "Bêta",
+        "alpha": "Alpha"
+      },
+      "title": "Projet",
+      "missing": "Aucun projet sélectionné.",
+      "loading": "Chargement du projet…",
+      "failed": "{source} est injoignable.",
+      "retry": "Réessayer",
+      "noDescription": "Ce projet n'a pas de description.",
+      "gameVersions": "Versions de Minecraft",
+      "loaders": "Chargeurs de mods",
+      "categories": "Catégories",
+      "linksTitle": "Liens",
+      "details": "Détails",
+      "created": "Créé",
+      "updated": "Mis à jour",
+      "gallery": "Galerie",
+      "previous": "Image précédente",
+      "next": "Image suivante",
+      "links": {
+        "website": "Site web",
+        "source": "Code source",
+        "issues": "Problèmes",
+        "wiki": "Wiki",
+        "discord": "Discord",
+        "donation": "Faire un don"
+      }
+    },
     "search": {
       "title": "Recherche",
-      "placeholder": "Rechercher..."
+      "placeholder": "Rechercher...",
+      "menu": {
+        "mod": "Mods",
+        "modpack": "Modpacks",
+        "resourcepack": "Packs de ressources",
+        "shader": "Shaders",
+        "world": "Mondes",
+        "searchFilters": "Rechercher dans les filtres…",
+        "sources": "Sources",
+        "clearFilters": "Réinitialiser les filtres ({count})"
+      },
+      "sort": {
+        "relevance": "Pertinence",
+        "downloads": "Téléchargements",
+        "updated": "Mis à jour récemment",
+        "newest": "Plus récents"
+      },
+      "cards": {
+        "versionsStable": "Versions du jeu",
+        "versionsUnstable": "Versions instables",
+        "loaders": "Loaders",
+        "environments": "Environnement",
+        "categories": "Catégories",
+        "features": "Fonctionnalités",
+        "resolutions": "Résolutions",
+        "performance": "Impact sur les performances"
+      },
+      "sources": {
+        "soon": "Bientôt disponible",
+        "unsupported": "Cette source n’a pas de projets de ce type"
+      },
+      "states": {
+        "loading": "Chargement…",
+        "loadingFilters": "Chargement des filtres…",
+        "empty": "Aucun projet trouvé",
+        "noSources": "Activez au moins une source qui propose des projets de ce type",
+        "sourceFailed": "{source} est injoignable, ses résultats manquent."
+      },
+      "results": {
+        "by": "par {author}",
+        "openAt": "Ouvrir sur {source}",
+        "showAt": "Afficher sur {source}",
+        "openTab": "Ouvrir dans un nouvel onglet",
+        "install": "Installer",
+        "installSoon": "L'installation n'est pas encore disponible"
+      },
+      "view": {
+        "list": "Liste",
+        "grid": "Grille"
+      }
     },
     "download": {
       "title": "Installer",
@@ -522,6 +626,12 @@
       "title": "Outils & Expériences",
       "tools": "Outils",
       "experiments": "Expériences",
+      "devMode": {
+        "title": "Mode développeur",
+        "description": "Active ou désactive le mode développeur pendant que l'application tourne : inspecteur web (F12), journal de débogage, les entrées Développement du menu contextuel avec la superposition de débogage, et pas de mises à jour automatiques. Toutes les fenêtres se rechargent pour l'appliquer. Il n'est pas enregistré : au prochain démarrage, les arguments de lancement (-d) s'appliquent de nouveau ; les valeurs lues au démarrage, comme l'application Discord, ne changent qu'après un redémarrage.",
+        "toggle": "Mode développeur",
+        "restarting": "Redémarrage des fenêtres…"
+      },
       "secondary": {
         "title": "Lancer une fenêtre secondaire",
         "description": "Lance une fenêtre secondaire pour déboguer et tester des fonctionnalités. Vous pouvez sélectionner la page que vous souhaitez détacher dans le menu déroulant.",
