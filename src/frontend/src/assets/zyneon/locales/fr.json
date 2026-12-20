@@ -169,7 +169,52 @@
     },
     "search": {
       "title": "Recherche",
-      "placeholder": "Rechercher..."
+      "placeholder": "Rechercher...",
+      "menu": {
+        "mod": "Mods",
+        "modpack": "Modpacks",
+        "resourcepack": "Packs de ressources",
+        "shader": "Shaders",
+        "world": "Mondes",
+        "searchFilters": "Rechercher dans les filtres…",
+        "sources": "Sources",
+        "clearFilters": "Réinitialiser les filtres ({count})"
+      },
+      "sort": {
+        "relevance": "Pertinence",
+        "downloads": "Téléchargements",
+        "updated": "Mis à jour récemment",
+        "newest": "Plus récents"
+      },
+      "cards": {
+        "versionsStable": "Versions du jeu",
+        "versionsUnstable": "Versions instables",
+        "loaders": "Loaders",
+        "environments": "Environnement",
+        "categories": "Catégories",
+        "features": "Fonctionnalités",
+        "resolutions": "Résolutions",
+        "performance": "Impact sur les performances"
+      },
+      "sources": {
+        "soon": "Bientôt disponible",
+        "unsupported": "Cette source n’a pas de projets de ce type"
+      },
+      "states": {
+        "loading": "Chargement…",
+        "loadingFilters": "Chargement des filtres…",
+        "empty": "Aucun projet trouvé",
+        "noSources": "Activez au moins une source qui propose des projets de ce type",
+        "sourceFailed": "{source} est injoignable, ses résultats manquent."
+      },
+      "results": {
+        "by": "par {author}",
+        "openAt": "Ouvrir sur {source}"
+      },
+      "view": {
+        "list": "Liste",
+        "grid": "Grille"
+      }
     },
     "download": {
       "title": "Installer",

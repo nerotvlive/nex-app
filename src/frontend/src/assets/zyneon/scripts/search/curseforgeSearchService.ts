@@ -1,169 +1,224 @@
-import type { SearchService } from "./searchService";
-import type { SearchResultItem, GameVersion, LoaderTag, CategoryTag } from "./searchResult";
-import {ipcInvoke} from "../api.ts";
+import {ipcInvoke} from '../api';
+import {isReleaseVersion, normalizeKey, resolveSelection} from './searchMerge';
+import {emptyPage, type SearchSource, type SourcePage, type SourceQuery} from './searchService';
+import type {FilterGroup, ProjectKind, SearchHit, Selection, SortKey} from './searchResult';
+import {loaderLabel, SUPPORTED_LOADERS} from './modrinthSearchService';
 
-interface CurseforgeAuthor {
-    id: number;
-    name: string;
-    url: string;
-}
+/** The class ids of CurseForge for the kinds of projects. */
+export const CURSEFORGE_CLASSES: Record<ProjectKind, number> = {
+    mod: 6,
+    modpack: 4471,
+    resourcepack: 12,
+    shader: 6552,
+    world: 17,
+};
 
-interface CurseforgeAttachment {
-    id: number;
-    modId: number;
-    title: string;
-    thumbnailUrl: string;
-    url: string;
-}
+/** The ids of CurseForge for the loaders the app supports. */
+export const CURSEFORGE_LOADERS: Record<string, number> = {forge: 1, fabric: 4, quilt: 5, neoforge: 6};
 
-interface CurseforgeMod {
+/** How many versions CurseForge filters by at most in one request; more are filtered here. */
+export const MAX_VERSION_FILTER = 4;
+
+/** The most results of one sort that can be loaded. */
+const RESULT_WINDOW = 10_000;
+
+/** How many pages are loaded additionally if filtering here left an empty page. */
+const MAX_EXTRA_PAGES = 3;
+
+/** What the backend sends about a project. */
+export interface CurseforgeProject {
     id: number;
-    gameId: number;
     name: string;
     slug: string;
     summary: string;
     downloadCount: number;
-    authors: CurseforgeAuthor[];
-    logo?: CurseforgeAttachment;
-    links: {
-        websiteUrl: string;
-    };
+    dateCreated: string;
+    dateModified: string;
+    websiteUrl: string;
+    logo: { thumbnailUrl: string; url: string };
+    authors: string[];
+    gameVersions: string[];
+    modLoaders: number[];
 }
 
-interface CurseforgeSearchResponse {
-    data: CurseforgeMod[];
-    pagination: {
-        index: number;
-        pageSize: number;
-        resultCount: number;
-        totalCount: number;
-    };
+/** What the backend sends about a category. */
+export interface CurseforgeCategory {
+    id: number;
+    name: string;
 }
 
-/** Searches CurseForge for projects through the app, which holds the API token. */
-export class CurseForgeSearchService implements SearchService {
-    public query: string = '';
-    public projectType: string = 'modpack';
-    public selectedLoaders: string[] = [];
-    public selectedVersions: string[] = [];
-    public selectedCategories: string[] = [];
-    public selectedEnvironments: string[] = [];
-    public sort: string = 'desc';
+/** What the backend sends about a Minecraft version. */
+export interface CurseforgeVersion {
+    version: string;
+    date: string;
+}
 
-    public loading: boolean = false;
-    public hasMore: boolean = true;
-    public error: string | null = null;
-    public results: SearchResultItem[] = [];
+/**
+ * Builds the cards of CurseForge.
+ *
+ * @param kind the kind of project
+ * @param categories the categories of the kind
+ * @param versions the Minecraft versions
+ * @returns the cards, without empty ones
+ */
+export const buildCurseforgeGroups = (kind: ProjectKind, categories: CurseforgeCategory[], versions: CurseforgeVersion[]): FilterGroup[] => {
+    const groups: FilterGroup[] = [{
+        id: 'categories',
+        title: 'Categories',
+        options: categories.map((category: CurseforgeCategory) => ({
+            key: normalizeKey(category.name),
+            label: category.name,
+            values: {curseforge: String(category.id)},
+        })),
+    }];
+    if (kind === 'mod' || kind === 'modpack') {
+        groups.push({
+            id: 'loaders',
+            title: 'Loaders',
+            options: SUPPORTED_LOADERS.map((loader: string) => ({
+                key: loader,
+                label: loaderLabel(loader),
+                values: {curseforge: String(CURSEFORGE_LOADERS[loader])},
+            })),
+        });
+    }
+    groups.push({
+        id: 'versionsStable',
+        title: 'Game versions',
+        options: versions.filter((v: CurseforgeVersion) => isReleaseVersion(v.version))
+            .map((v: CurseforgeVersion) => ({key: v.version, label: v.version, values: {curseforge: v.version}, date: v.date})),
+    }, {
+        id: 'versionsUnstable',
+        title: 'Unstable versions',
+        options: versions.filter((v: CurseforgeVersion) => !isReleaseVersion(v.version))
+            .map((v: CurseforgeVersion) => ({key: v.version, label: v.version, values: {curseforge: v.version}, date: v.date})),
+    });
+    return groups.filter((group: FilterGroup) => group.options.length > 0);
+};
 
-    public gameVersions: GameVersion[] = [];
-    public categories: CategoryTag[] = [];
-    public loaders: LoaderTag[] = [];
+/**
+ * @param sort the sort of the page
+ * @param hasText `true` if there is a search text
+ * @returns the sort field of CurseForge
+ */
+export const curseforgeSortField = (sort: SortKey, hasText: boolean): number => {
+    switch (sort) {
+        case 'downloads':
+            return 6;
+        case 'updated':
+            return 3;
+        case 'newest':
+            return 11;
+        default:
+            return hasText ? 1 : 2;
+    }
+};
 
-    public limit: number = 24;
-    public offset: number = 0;
+/**
+ * @param project a project of the backend
+ * @returns the hit of the search
+ */
+export const mapCurseforgeHit = (project: CurseforgeProject): SearchHit => ({
+    key: `curseforge:${project.id}`,
+    title: project.name,
+    slug: project.slug,
+    authors: project.authors ?? [],
+    summary: project.summary ?? '',
+    iconUrl: project.logo?.thumbnailUrl || project.logo?.url || null,
+    downloads: project.downloadCount ?? 0,
+    updated: project.dateModified ?? '',
+    created: project.dateCreated ?? '',
+    sources: [{id: 'curseforge', projectId: String(project.id), url: project.websiteUrl}],
+});
 
-    async loadFilterOptions(): Promise<void> {
-        try {
-            const [loaderRes, versionRes, categories] = await Promise.all([
-                fetch('https://api.modrinth.com/v2/tag/loader'),
-                fetch('https://api.modrinth.com/v2/tag/game_version'),
-                ipcInvoke<CategoryTag[]>('curseforge.categories'),
-            ]);
+/** What is filtered here because CurseForge can't do it. */
+export interface CurseforgePostFilter {
+    /** Loaders of which a project has one, empty for no filter. */
+    loaders: number[];
+    /** Versions of which a project has one, empty for no filter. */
+    versions: string[];
+}
 
-            this.loaders = await loaderRes.json();
-            this.categories = categories;
-            const versions: GameVersion[] = await versionRes.json();
-            this.gameVersions = versions.sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
-        } catch (err: any) {
-            this.error = err.message;
+/**
+ * Splits the selection into what CurseForge filters and what is filtered here: CurseForge only filters by loader
+ * together with a version, and by a few versions at most.
+ *
+ * @param values the values per card, see `resolveSelection`
+ * @returns the payload for the backend without paging, and the filter to apply to the answer
+ */
+export const buildCurseforgeFilter = (values: Selection): { payload: Record<string, unknown>; post: CurseforgePostFilter } => {
+    const versions: string[] = [...(values.versionsStable ?? []), ...(values.versionsUnstable ?? [])];
+    const loaders: number[] = (values.loaders ?? []).map(Number);
+    const payload: Record<string, unknown> = {};
+    const post: CurseforgePostFilter = {loaders: [], versions: []};
+    if (values.categories) {
+        payload.categoryIds = values.categories.map(Number);
+    }
+    if (versions.length > 0) {
+        payload.gameVersions = versions.slice(0, MAX_VERSION_FILTER);
+        if (versions.length > MAX_VERSION_FILTER) {
+            post.versions = versions;
         }
     }
-
-    setProjectType(type: string): void {
-        this.projectType = type;
-        this.selectedLoaders = [];
-        this.selectedCategories = [];
-    }
-
-    resetFilters(): void {
-        this.selectedLoaders = [];
-        this.selectedVersions = [];
-        this.selectedCategories = [];
-        this.selectedEnvironments = [];
-    }
-
-    setLimit(limit: number) {
-        this.limit = limit;
-    }
-
-    setOffset(offset: number) {
-        this.offset = offset;
-    }
-
-    private mapCurseforgeToSearchResult(mod: CurseforgeMod): SearchResultItem {
-        return {
-            project_id: String(mod.id),
-            slug: mod.slug,
-            title: mod.name,
-            description: mod.summary,
-            author: mod.authors && mod.authors.length > 0
-                ? mod.authors.map(a => a.name).join(', ')
-                : 'Unknown',
-            icon_url: mod.logo?.thumbnailUrl || mod.logo?.url || '',
-            downloads: mod.downloadCount,
-        } as SearchResultItem;
-    }
-
-    async search(loadMore: boolean = false): Promise<void> {
-        if (this.loading || (loadMore && !this.hasMore)) return;
-
-        if (!loadMore) {
-            this.offset = 0;
-            this.results = [];
-            this.hasMore = true;
+    if (loaders.length > 0) {
+        if (versions.length > 0) {
+            payload.modLoaders = loaders;
+        } else {
+            post.loaders = loaders;
         }
+    }
+    return {payload, post};
+};
 
-        this.loading = true;
-        this.error = null;
+/**
+ * @param projects projects of the backend
+ * @param post what to filter
+ * @returns the projects that have one of the loaders and one of the versions
+ */
+export const applyPostFilter = (projects: CurseforgeProject[], post: CurseforgePostFilter): CurseforgeProject[] =>
+    projects.filter((project: CurseforgeProject) =>
+        (post.loaders.length === 0 || post.loaders.some((loader: number) => project.modLoaders?.includes(loader)))
+        && (post.versions.length === 0 || post.versions.some((version: string) => project.gameVersions?.includes(version))));
 
-        try {
-            const facets: string[][] = [];
-
-            if (this.projectType) facets.push([`project_type:${this.projectType}`]);
-
-            if (this.selectedLoaders.length > 0) facets.push(this.selectedLoaders.map(l => `modLoaderTypes:${l}`));
-
-            if (this.selectedCategories.length > 0) facets.push(this.selectedCategories.map(c => `categoryIds:${c}`));
-
-            if (this.selectedVersions.length > 0) facets.push(this.selectedVersions.map(v => `gameVersions:${v}`));
-
-            if (this.selectedEnvironments.length > 0) facets.push(this.selectedEnvironments.map(e => `categoryIds:${e}`));
-
-
-            const params = new URLSearchParams({
-                searchFilter: this.query.trim(),
-                pageSize: String(this.limit),
-                index: String(this.offset),
-                sortOrder: this.sort,
-                modLoaderTypes: JSON.stringify(this.selectedLoaders),
-                facets: JSON.stringify(facets)
+/** The source CurseForge. The backend calls the API, the key stays there. */
+export const curseforgeSource: SearchSource = {
+    id: 'curseforge',
+    name: 'CurseForge',
+    color: '#f16436',
+    textColor: '#2b0d03',
+    supports: (): boolean => true,
+    async loadFilters(kind: ProjectKind): Promise<FilterGroup[]> {
+        const classId: number = CURSEFORGE_CLASSES[kind];
+        const [categories, versions] = await Promise.all([
+            ipcInvoke<CurseforgeCategory[]>('curseforge.categories', {classId}),
+            ipcInvoke<CurseforgeVersion[]>('curseforge.versions'),
+        ]);
+        return buildCurseforgeGroups(kind, categories, versions);
+    },
+    async search(query: SourceQuery): Promise<SourcePage> {
+        const values: Selection | null = resolveSelection(query.groups, query.selection, 'curseforge');
+        if (!values) {
+            return emptyPage(query.offset);
+        }
+        const {payload, post} = buildCurseforgeFilter(values);
+        const text: string = query.text.trim();
+        let offset: number = query.offset;
+        let hasMore = true;
+        let hits: SearchHit[] = [];
+        for (let round = 0; round <= MAX_EXTRA_PAGES && hasMore && hits.length === 0; round++) {
+            const answer = await ipcInvoke<{ data: CurseforgeProject[]; pagination: { totalCount: number } }>('curseforge.search', {
+                ...payload,
+                searchFilter: text,
+                classId: CURSEFORGE_CLASSES[query.kind],
+                sortField: curseforgeSortField(query.sort, text.length > 0),
+                descending: true,
+                index: offset,
+                pageSize: query.limit,
             });
-
-            const data = await ipcInvoke<CurseforgeSearchResponse>('curseforge.search', Object.fromEntries(params));
-            const mappedResults = (data.data || []).map(mod => this.mapCurseforgeToSearchResult(mod));
-
-            this.results.push(...mappedResults);
-            this.offset += data.data ? data.data.length : 0;
-
-            if (data.pagination) {
-                this.hasMore = this.offset < data.pagination.totalCount;
-            } else {
-                this.hasMore = false;
-            }
-        } catch (e: any) {
-            this.error = e.message;
-        } finally {
-            this.loading = false;
+            offset += query.limit;
+            hasMore = offset < Math.min(answer.pagination.totalCount, RESULT_WINDOW) && offset + query.limit <= RESULT_WINDOW;
+            hits = applyPostFilter(answer.data, post).map(mapCurseforgeHit);
         }
-    }
-}
+        return {hits, nextOffset: offset, hasMore};
+    },
+};

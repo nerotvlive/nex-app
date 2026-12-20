@@ -1,9 +1,21 @@
 <script setup lang="ts">
 import {useI18n} from "vue-i18n";
-import { onBeforeUnmount, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from "vue";
 import DesktopSideMenu from "../DesktopSideMenu.vue";
 import {useTabTitle} from "../../../assets/zyneon/scripts/tabs";
-const { t } = useI18n();
+import Card from "../desktopelements/Card.vue";
+import SearchFilterCard from "./SearchFilterCard.vue";
+import SearchResult from "./SearchResult.vue";
+import {
+  PROJECT_KINDS,
+  SEARCH_SOURCES,
+  SORT_KEYS,
+  type FilterGroup,
+  type FilterOption,
+  type SearchSource,
+  useSearch,
+} from "../../../assets/zyneon/scripts/search";
+const { t, te } = useI18n();
 
 const props = withDefaults(defineProps<{
   transition?: boolean
@@ -33,6 +45,62 @@ const setViewType = (type_: ViewType) => {
 };
 
 
+const {
+  kind, query, sort, enabled, groups, selection, hits, loading, loadingFilters, hasMore, errors, activeSources,
+  activate, setEnabled, toggleOption, clearSelection, searchNow, loadMore,
+} = useSearch();
+
+/** The text the filters are searched for. */
+const filterText = ref("");
+
+/** Which cards the user folded or unfolded, cards that aren't in here use their default. */
+const openState = reactive<Record<string, boolean>>({});
+
+/** @returns `true` if the card is unfolded: all cards but the Minecraft versions start unfolded */
+const isOpen = (id: string): boolean => openState[id] ?? !id.startsWith("versions");
+
+/** @returns the cards with the options that match the filter text, without cards that have none */
+const visibleGroups = computed<FilterGroup[]>(() => {
+  const needle: string = filterText.value.trim().toLowerCase();
+  return groups.value
+      .map((group: FilterGroup): FilterGroup => ({
+        ...group,
+        options: needle ? group.options.filter((option: FilterOption) => option.label.toLowerCase().includes(needle)) : group.options,
+      }))
+      .filter((group: FilterGroup): boolean => group.options.length > 0);
+});
+
+/**
+ * @param group a card
+ * @returns its title in the language of the app
+ */
+const groupTitle = (group: FilterGroup): string => te(`pages.search.cards.${group.id}`) ? t(`pages.search.cards.${group.id}`) : group.title;
+
+/** @returns the active sources as the cards need them for their dots */
+const dotSources = computed(() => activeSources.value.map((source: SearchSource) => ({id: source.id, name: source.name, color: source.color})));
+
+/** @returns the number of selected options */
+const selectedCount = computed<number>(() => Object.values(selection.value).reduce((sum: number, keys: string[]) => sum + keys.length, 0));
+
+/** @returns the sources that failed, with what they said */
+const failedSources = computed(() => SEARCH_SOURCES.filter((source: SearchSource) => errors[source.id] !== null));
+
+/** The scrolling area of the results. */
+const scroller = ref<HTMLElement | null>(null);
+
+/** How close to the end of the results the next page is loaded, in pixels. */
+const LOAD_DISTANCE = 300;
+
+/** Loads the next page if the end of the results is near, or if they don't fill the area. */
+const loadIfNear = (): void => {
+  const area: HTMLElement | null = scroller.value;
+  if (area && area.scrollHeight - area.scrollTop - area.clientHeight < LOAD_DISTANCE) {
+    void loadMore();
+  }
+};
+
+watch([hits, hasMore], () => void nextTick(loadIfNear));
+
 const closable = ref(!props.fix);
 const animate = ref(props.transition);
 const show = ref(props.opened);
@@ -56,6 +124,12 @@ watch(show, (now, before) => {
   }
 });
 
+watch(show, (now: boolean) => {
+  if (now) {
+    activate();
+  }
+}, {immediate: true});
+
 onBeforeUnmount(() => window.clearTimeout(closeTimer));
 
 const namesTab = () => show.value && !props.fix;
@@ -76,9 +150,9 @@ watch(() => props.fix, () => {
 </script>
 
 <template>
-  <div class="absolute z-2 flex justify" :class="[show ? 'search-header' : 'search-input', {animate, closing}]">
-    <input type="text" class="zyn-input" :class="closable ? 'mr-8' : ''" @click="showSearch(true)" @input="showSearch(true)" :placeholder="t('pages.search.placeholder')">
-    <button class="zyn-btn compact absolute right-0 hover-danger" v-if="show && closable" @click="showSearch(false)"><i class="bi bi-x-lg"/></button>
+  <div class="search-bar absolute z-2 flex justify" :class="[show ? 'search-header' : 'search-input', {animate, closing}]">
+    <input type="text" class="zyn-input" :class="closable ? 'mr-8' : ''" v-model="query" @keydown.enter="searchNow()" @click="showSearch(true)" @input="showSearch(true)" :placeholder="t('pages.search.placeholder')">
+    <button class="zyn-btn compact transparent absolute right-0 hover-danger" v-if="show && closable" @click="showSearch(false)"><i class="bi bi-x-lg"/></button>
   </div>
   <div v-if="show || closing" class="search absolute left-0 top-0 w-full h-full z-1" :class="[animate ? 'animate' : '', {closing: closing && !show}]">
     <div class="search-layer"></div>
@@ -93,20 +167,42 @@ watch(() => props.fix, () => {
         </template>
         <template #center>
           <div class="flex flex-col h-full w-full pt-2 overflow-hidden overflow-y-auto" data-gamepad-zone="settings-menu" data-gamepad-tabs="page">
-
-          </div>
-        </template>
-        <template #bottom>
-          <div class="pt-2 pb-1">
-
-          </div>
-          <div class="py-2 pb-0" style="border-top: 1px solid var(--zyn-ov-brighter-200);">
-
+            <div style="border-bottom: 1px solid var(--zyn-ov-brighter-200);">
+              <input type="text" v-model="filterText" class="zyn-btn darker compact outline-none w-full search-filter" :placeholder="t('pages.search.menu.searchFilters')">
+              <select v-model="kind" class="zyn-select search-select">
+                <option v-for="type_ in PROJECT_KINDS" :key="type_" :value="type_">
+                  {{ t("pages.search.menu." + type_) }}
+                </option>
+              </select>
+              <select v-model="sort" class="zyn-select search-select">
+                <option v-for="key in SORT_KEYS" :key="key" :value="key">{{ t("pages.search.sort." + key) }}</option>
+              </select>
+            </div>
+            <div class="search-menu-scroll flex flex-col gap-2 h-full w-full overflow-hidden overflow-y-auto p-2">
+              <Card style="flex-shrink: 0;" class="zyn-br-md">
+                <div class="flex flex-col gap-1 p-2 pt-0.75">
+                  <strong>{{ t("pages.search.menu.sources") }}</strong>
+                  <div v-for="source in SEARCH_SOURCES" :key="source.id" class="zyn-ov-darker-200 zyn-br-md p-1 px-2 flex justify-between items-center">
+                    <span class="flex items-center gap-2"><i class="source-dot" :style="{background: source.color}"/>{{ source.name }}</span>
+                    <input type="checkbox" class="zyn-switch" :checked="enabled[source.id] && source.supports(kind)" :disabled="!source.supports(kind)" :title="source.supports(kind) ? '' : t('pages.search.sources.unsupported')" @change="setEnabled(source.id, ($event.target as HTMLInputElement).checked)">
+                  </div>
+                  <div class="zyn-ov-darker-200 zyn-br-md p-1 px-2 flex justify-between items-center" style="opacity: 0.5;" :title="t('pages.search.sources.soon')">
+                    <span class="flex items-center gap-2"><i class="source-dot" style="background: var(--zyn-accent);"/>NEX (Official)</span>
+                    <input type="checkbox" class="zyn-switch" disabled>
+                  </div>
+                </div>
+              </Card>
+              <button v-if="selectedCount > 0" type="button" class="zyn-btn compact darker" style="flex-shrink: 0;" @click="clearSelection()">
+                {{ t("pages.search.menu.clearFilters", {count: selectedCount}) }}
+              </button>
+              <SearchFilterCard class="zyn-br-md" v-for="group in visibleGroups" :key="group.id" :title="groupTitle(group)" :options="group.options" :selected="selection[group.id] ?? []" :open="isOpen(group.id)" :force-open="filterText.trim() !== ''" :sources="dotSources" :max-height="group.id.startsWith('versions') ? 14 : 0" @update:open="openState[group.id] = $event" @toggle="toggleOption(group.id, $event)"/>
+              <div v-if="loadingFilters" class="search-note">{{ t("pages.search.states.loadingFilters") }}</div>
+            </div>
           </div>
         </template>
       </DesktopSideMenu>
-      <div class="w-full h-full overflow-hidden overflow-y-auto" data-gamepad-zone="search-results" data-gamepad-tabs="page">
-        <div class="search-menu" :class="animate ? 'animate' : ''">
+      <div class="flex flex-col w-full h-full overflow-hidden">
+        <div class="search-menu">
           <div class="zyn-segmented">
             <button :class="viewType === 'list' ? 'active' : ''" @click="setViewType('list')">
               <i class="bi bi-list-ul"/>
@@ -115,6 +211,14 @@ watch(() => props.fix, () => {
               <i class="bi bi-grid"/>
             </button>
           </div>
+        </div>
+        <div ref="scroller" class="flex-1 min-h-0 overflow-hidden overflow-y-auto" data-gamepad-zone="search-results" data-gamepad-tabs="page" @scroll.passive="loadIfNear">
+        <div v-for="source in failedSources" :key="source.id" class="search-error">
+          <i class="bi bi-exclamation-triangle"/> {{ t("pages.search.states.sourceFailed", {source: source.name}) }} </div>
+        <SearchResult :hits="hits" :view-type="viewType"/>
+        <div v-if="loading || loadingFilters" class="search-note">{{ t("pages.search.states.loading") }}</div>
+        <div v-else-if="activeSources.length === 0" class="search-note">{{ t("pages.search.states.noSources") }}</div>
+        <div v-else-if="hits.length === 0 && failedSources.length === 0" class="search-note">{{ t("pages.search.states.empty") }}</div>
         </div>
       </div>
     </div>
@@ -129,13 +233,79 @@ watch(() => props.fix, () => {
 }
 
 .search-menu {
+  flex-shrink: 0;
   background: var(--zyn-background-bright);
   border-bottom: 1px solid var(--zyn-border);
   padding: 0.275rem;
 }
 
-.search.animate, .search-menu.animate {
+.search-select.zyn-select {
+  width: calc(100% - 1rem);
+  margin: 0 0.5rem 0.5rem;
+  border: none;
+  height: 2rem;
+  padding: 0 2rem 0 1rem;
+  background-color: var(--zyn-ov-brighter-100);
+  transition: background-color 0.15s ease;
+}
+
+body .side-menu .search-filter.zyn-btn.compact {
+  width: calc(100% - 1rem);
+  margin: 0 0.5rem 0.5rem;
+  padding: 0.4rem 1rem;
+  justify-content: flex-start;
+}
+
+.search-select.zyn-select:hover {
+  background-color: var(--zyn-ov-brighter-200);
+}
+
+.search-menu-scroll {
+  scrollbar-gutter: stable;
+  padding-right: 3px;
+}
+
+.search-menu-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.search-menu-scroll::-webkit-scrollbar-thumb {
+  border-width: 1px;
+}
+
+.search-note {
+  padding: 1rem;
+  text-align: center;
+  opacity: 0.65;
+  font-size: 0.85rem;
+}
+
+.search-error {
+  margin: 0.5rem 0.5rem 0;
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--zyn-br-md);
+  background: var(--zyn-danger-trans);
+  font-size: 0.85rem;
+}
+
+.source-dot {
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.search.animate {
   animation: fadeIn 0.25s ease forwards;
+}
+
+.search-bar {
+  pointer-events: none;
+}
+
+.search-bar > * {
+  pointer-events: auto;
 }
 
 .search.closing {

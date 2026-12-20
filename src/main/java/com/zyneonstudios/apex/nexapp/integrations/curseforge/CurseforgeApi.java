@@ -1,0 +1,375 @@
+package com.zyneonstudios.apex.nexapp.integrations.curseforge;
+
+import com.zyneonstudios.apex.nexapp.utils.Http;
+import com.zyneonstudios.apex.nexapp.utils.Json;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
+
+import java.io.IOException;
+import java.net.URLEncoder;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.LongSupplier;
+import java.util.function.Supplier;
+
+/**
+ * A client of the CurseForge API for Minecraft. It sends the API key, checks and limits what the page may ask for and
+ * trims the answers to what the search shows, a project of the full answer is several kilobytes. The lists of
+ * categories and Minecraft versions rarely change and are kept in memory for {@link #CACHE_TTL}.
+ */
+public final class CurseforgeApi {
+
+    /** The base URL of the CurseForge API. */
+    public static final String DEFAULT_URL = "https://api.curseforge.com/v1";
+
+    /** The game id of Minecraft at CurseForge. */
+    public static final int MINECRAFT_GAME_ID = 432;
+
+    /** The largest page the API serves. */
+    public static final int MAX_PAGE_SIZE = 50;
+
+    /** The API only reaches the first results: the index plus the page size may not exceed this. */
+    public static final int MAX_RESULT_WINDOW = 10_000;
+
+    /** The longest search text that is passed on. */
+    public static final int MAX_SEARCH_LENGTH = 128;
+
+    /** The most values a list parameter may have. */
+    public static final int MAX_LIST_SIZE = 50;
+
+    /** How long the lists of categories and versions are reused. */
+    private static final Duration CACHE_TTL = Duration.ofHours(12);
+
+    /** How long a request may take. */
+    private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(15);
+
+    /** The largest sort field the API knows. */
+    private static final int MAX_SORT_FIELD = 12;
+
+    /** The base URL below which the endpoints are. */
+    private final String baseUrl;
+
+    /** Gives the API key, an empty text without one. */
+    private final Supplier<String> apiKey;
+
+    /** Gives the current time in milliseconds, replaced in tests. */
+    private final LongSupplier clock;
+
+    /** The answers that are reused, by path. */
+    private final Map<String, Cached> cache = new ConcurrentHashMap<>();
+
+    /**
+     * An answer that is kept.
+     *
+     * @param time   when it was loaded, in milliseconds
+     * @param answer the answer
+     */
+    private record Cached(long time, JsonNode answer) {
+    }
+
+    /**
+     * A search of projects. Every value is checked when the query is created.
+     *
+     * @param searchFilter the text to search for in names and authors, {@code null} or empty for none
+     * @param classId      the kind of project: {@code 6} mods, {@code 4471} modpacks, {@code 12} resource packs,
+     *                     {@code 6552} shaders, {@code 17} worlds; {@code null} for all
+     * @param categoryIds  the categories a project has one of, may be empty
+     * @param gameVersions the Minecraft versions a project supports one of, may be empty
+     * @param modLoaders   the mod loaders ({@code 1} Forge, {@code 4} Fabric, {@code 5} Quilt, {@code 6} NeoForge) a
+     *                     project supports one of, may be empty
+     * @param sortField    the sort field of the API ({@code 1} to {@code 12}), {@code null} for its default
+     * @param descending   {@code true} to sort the highest value first
+     * @param index        the number of results to skip
+     * @param pageSize     the number of results to load, {@code 1} to {@code 50}
+     */
+    public record Search(String searchFilter, Integer classId, List<Integer> categoryIds, List<String> gameVersions,
+                         List<Integer> modLoaders, Integer sortField, boolean descending, int index, int pageSize) {
+
+        /**
+         * Checks the values.
+         *
+         * @throws IllegalArgumentException if a value is out of its range
+         */
+        public Search {
+            if (searchFilter != null && searchFilter.length() > MAX_SEARCH_LENGTH) {
+                throw new IllegalArgumentException("The search text is too long");
+            }
+            categoryIds = checked(categoryIds);
+            gameVersions = checked(gameVersions);
+            modLoaders = checked(modLoaders);
+            if (classId != null && classId <= 0) {
+                throw new IllegalArgumentException("Invalid classId");
+            }
+            if (sortField != null && (sortField < 1 || sortField > MAX_SORT_FIELD)) {
+                throw new IllegalArgumentException("Invalid sortField");
+            }
+            if (index < 0 || pageSize < 1 || pageSize > MAX_PAGE_SIZE || index + pageSize > MAX_RESULT_WINDOW) {
+                throw new IllegalArgumentException("Invalid index or pageSize");
+            }
+        }
+
+        /**
+         * @param values a list parameter, may be {@code null}
+         * @param <T>    the type of the values
+         * @return the list, empty for {@code null}
+         * @throws IllegalArgumentException if it has too many values
+         */
+        private static <T> List<T> checked(List<T> values) {
+            if (values == null) {
+                return List.of();
+            }
+            if (values.size() > MAX_LIST_SIZE) {
+                throw new IllegalArgumentException("Too many values");
+            }
+            return List.copyOf(values);
+        }
+    }
+
+    /** A request to CurseForge that failed. */
+    public static final class CurseforgeException extends IOException {
+
+        /** The HTTP status of the answer, {@code 0} if there was none. */
+        private final int status;
+
+        /**
+         * @param status  the HTTP status of the answer, {@code 0} if there was none
+         * @param message what went wrong
+         */
+        public CurseforgeException(int status, String message) {
+            super(message);
+            this.status = status;
+        }
+
+        /**
+         * @return the HTTP status of the answer, {@code 0} if there was none; {@code 401} stands for a missing API key
+         */
+        public int status() {
+            return status;
+        }
+    }
+
+    /**
+     * @param baseUrl the base URL of the API
+     * @param apiKey  gives the API key, an empty text without one
+     */
+    public CurseforgeApi(String baseUrl, Supplier<String> apiKey) {
+        this(baseUrl, apiKey, System::currentTimeMillis);
+    }
+
+    /**
+     * @param baseUrl the base URL of the API
+     * @param apiKey  gives the API key, an empty text without one
+     * @param clock   gives the current time in milliseconds
+     */
+    CurseforgeApi(String baseUrl, Supplier<String> apiKey, LongSupplier clock) {
+        this.baseUrl = baseUrl;
+        this.apiKey = apiKey;
+        this.clock = clock;
+    }
+
+    /**
+     * Searches projects.
+     *
+     * @param search the search
+     * @return {@code data}: the trimmed projects, {@code pagination}: where the page is and how many projects match
+     * @throws CurseforgeException if the request failed
+     * @throws InterruptedException if the thread is interrupted while it waits
+     */
+    public ObjectNode search(Search search) throws IOException, InterruptedException {
+        StringBuilder path = new StringBuilder("/mods/search?gameId=" + MINECRAFT_GAME_ID);
+        if (search.classId() != null) {
+            path.append("&classId=").append(search.classId());
+        }
+        if (search.searchFilter() != null && !search.searchFilter().isBlank()) {
+            path.append("&searchFilter=").append(encode(search.searchFilter().strip()));
+        }
+        if (!search.categoryIds().isEmpty()) {
+            path.append("&categoryIds=").append(encode(Json.mapper().writeValueAsString(search.categoryIds())));
+        }
+        if (!search.gameVersions().isEmpty()) {
+            path.append("&gameVersions=").append(encode(Json.mapper().writeValueAsString(search.gameVersions())));
+        }
+        if (!search.modLoaders().isEmpty()) {
+            path.append("&modLoaderTypes=").append(encode(Json.mapper().writeValueAsString(search.modLoaders())));
+        }
+        if (search.sortField() != null) {
+            path.append("&sortField=").append(search.sortField());
+            path.append("&sortOrder=").append(search.descending() ? "desc" : "asc");
+        }
+        path.append("&index=").append(search.index()).append("&pageSize=").append(search.pageSize());
+
+        JsonNode answer = send(path.toString());
+        ObjectNode result = Json.object();
+        ArrayNode projects = result.putArray("data");
+        for (JsonNode project : answer.path("data")) {
+            projects.add(trimmed(project));
+        }
+        ObjectNode pagination = result.putObject("pagination");
+        pagination.put("index", answer.path("pagination").path("index").asInt(search.index()));
+        pagination.put("pageSize", answer.path("pagination").path("pageSize").asInt(search.pageSize()));
+        pagination.put("resultCount", answer.path("pagination").path("resultCount").asInt(projects.size()));
+        pagination.put("totalCount", answer.path("pagination").path("totalCount").asInt(0));
+        return result;
+    }
+
+    /**
+     * Loads the categories of a kind of project. The answer is kept for {@link #CACHE_TTL}.
+     *
+     * @param classId the kind of project, see {@link Search#classId()}
+     * @return the categories directly below the kind of project, each with {@code id}, {@code name}, {@code slug} and
+     * {@code iconUrl}
+     * @throws CurseforgeException if the request failed
+     * @throws InterruptedException if the thread is interrupted while it waits
+     */
+    public ArrayNode categories(int classId) throws IOException, InterruptedException {
+        if (classId <= 0) {
+            throw new IllegalArgumentException("Invalid classId");
+        }
+        JsonNode answer = cached("/categories?gameId=" + MINECRAFT_GAME_ID + "&classId=" + classId);
+        ArrayNode categories = Json.array();
+        for (JsonNode category : answer.path("data")) {
+            if (category.path("isClass").asBoolean(false) || category.path("parentCategoryId").asInt(classId) != classId) {
+                continue;
+            }
+            ObjectNode node = categories.addObject();
+            node.put("id", category.path("id").asInt());
+            node.put("name", category.path("name").asString(""));
+            node.put("slug", category.path("slug").asString(""));
+            node.put("iconUrl", category.path("iconUrl").asString(""));
+        }
+        return categories;
+    }
+
+    /**
+     * Loads the Minecraft versions. The answer is kept for {@link #CACHE_TTL}.
+     *
+     * @return the versions, each with {@code version} and {@code date}
+     * @throws CurseforgeException if the request failed
+     * @throws InterruptedException if the thread is interrupted while it waits
+     */
+    public ArrayNode versions() throws IOException, InterruptedException {
+        JsonNode answer = cached("/minecraft/version");
+        ArrayNode versions = Json.array();
+        Set<String> seen = new LinkedHashSet<>();
+        for (JsonNode version : answer.path("data")) {
+            String name = version.path("versionString").asString("");
+            if (name.isEmpty() || !seen.add(name)) {
+                continue;
+            }
+            ObjectNode node = versions.addObject();
+            node.put("version", name);
+            node.put("date", version.path("dateModified").asString(""));
+        }
+        return versions;
+    }
+
+    /**
+     * @param project a project of the API
+     * @return the fields of it the search shows
+     */
+    static ObjectNode trimmed(JsonNode project) {
+        ObjectNode node = Json.object();
+        node.put("id", project.path("id").asLong());
+        node.put("name", project.path("name").asString(""));
+        node.put("slug", project.path("slug").asString(""));
+        node.put("summary", project.path("summary").asString(""));
+        node.put("downloadCount", project.path("downloadCount").asLong());
+        node.put("classId", project.path("classId").asInt());
+        node.put("dateCreated", project.path("dateCreated").asString(""));
+        node.put("dateModified", project.path("dateModified").asString(""));
+        node.put("websiteUrl", project.path("links").path("websiteUrl").asString(""));
+        ObjectNode logo = node.putObject("logo");
+        logo.put("thumbnailUrl", project.path("logo").path("thumbnailUrl").asString(""));
+        logo.put("url", project.path("logo").path("url").asString(""));
+        ArrayNode authors = node.putArray("authors");
+        for (JsonNode author : project.path("authors")) {
+            authors.add(author.path("name").asString(""));
+        }
+        ArrayNode categories = node.putArray("categories");
+        for (JsonNode category : project.path("categories")) {
+            ObjectNode entry = categories.addObject();
+            entry.put("id", category.path("id").asInt());
+            entry.put("name", category.path("name").asString(""));
+        }
+        Set<String> versions = new LinkedHashSet<>();
+        Set<Integer> loaders = new LinkedHashSet<>();
+        for (JsonNode file : project.path("latestFilesIndexes")) {
+            String version = file.path("gameVersion").asString("");
+            if (!version.isEmpty()) {
+                versions.add(version);
+            }
+            if (file.hasNonNull("modLoader")) {
+                loaders.add(file.path("modLoader").asInt());
+            }
+        }
+        ArrayNode versionNodes = node.putArray("gameVersions");
+        versions.forEach(versionNodes::add);
+        ArrayNode loaderNodes = node.putArray("modLoaders");
+        loaders.forEach(loaderNodes::add);
+        return node;
+    }
+
+    /**
+     * @param path the path with query of an answer that changes rarely
+     * @return the answer, from memory if it is younger than {@link #CACHE_TTL}
+     * @throws CurseforgeException if the request failed
+     * @throws InterruptedException if the thread is interrupted while it waits
+     */
+    private JsonNode cached(String path) throws IOException, InterruptedException {
+        Cached kept = cache.get(path);
+        long now = clock.getAsLong();
+        if (kept != null && now - kept.time() < CACHE_TTL.toMillis()) {
+            return kept.answer();
+        }
+        JsonNode answer = send(path);
+        cache.put(path, new Cached(now, answer));
+        return answer;
+    }
+
+    /**
+     * Sends a request to the API.
+     *
+     * @param path the path with query below the base URL
+     * @return the JSON answer
+     * @throws CurseforgeException if there is no API key, the request failed or the API answered with an error
+     * @throws InterruptedException if the thread is interrupted while it waits
+     */
+    private JsonNode send(String path) throws IOException, InterruptedException {
+        String key = apiKey.get();
+        if (key == null || key.isBlank()) {
+            throw new CurseforgeException(401, "This build has no CurseForge API key");
+        }
+        try {
+            HttpRequest request = Http.request(baseUrl + path)
+                    .timeout(REQUEST_TIMEOUT)
+                    .header("Accept", "application/json")
+                    .header("x-api-key", key)
+                    .GET()
+                    .build();
+            HttpResponse<String> response = Http.client().send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() < 200 || response.statusCode() >= 300) {
+                throw new CurseforgeException(response.statusCode(), "CurseForge answered with status " + response.statusCode());
+            }
+            return Json.mapper().readTree(response.body());
+        } catch (JacksonException e) {
+            throw new CurseforgeException(0, "CurseForge sent an invalid answer");
+        }
+    }
+
+    /**
+     * @param value a value of a query parameter
+     * @return the value, encoded for a URL
+     */
+    private static String encode(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
+    }
+}

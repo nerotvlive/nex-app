@@ -169,7 +169,52 @@
     },
     "search": {
       "title": "Suche",
-      "placeholder": "Suchen..."
+      "placeholder": "Suchen...",
+      "menu": {
+        "mod": "Mods",
+        "modpack": "Modpacks",
+        "resourcepack": "Ressourcenpakete",
+        "shader": "Shader",
+        "world": "Welten",
+        "searchFilters": "Filter durchsuchen…",
+        "sources": "Quellen",
+        "clearFilters": "Filter zurücksetzen ({count})"
+      },
+      "sort": {
+        "relevance": "Relevanz",
+        "downloads": "Downloads",
+        "updated": "Zuletzt aktualisiert",
+        "newest": "Neueste"
+      },
+      "cards": {
+        "versionsStable": "Spielversionen",
+        "versionsUnstable": "Instabile Versionen",
+        "loaders": "Loader",
+        "environments": "Umgebung",
+        "categories": "Kategorien",
+        "features": "Features",
+        "resolutions": "Auflösungen",
+        "performance": "Leistungseinfluss"
+      },
+      "sources": {
+        "soon": "Bald verfügbar",
+        "unsupported": "Diese Quelle hat keine Projekte dieses Typs"
+      },
+      "states": {
+        "loading": "Lädt…",
+        "loadingFilters": "Filter werden geladen…",
+        "empty": "Keine Projekte gefunden",
+        "noSources": "Aktiviere mindestens eine Quelle, die Projekte dieses Typs hat",
+        "sourceFailed": "{source} war nicht erreichbar, seine Ergebnisse fehlen."
+      },
+      "results": {
+        "by": "von {author}",
+        "openAt": "Bei {source} öffnen"
+      },
+      "view": {
+        "list": "Liste",
+        "grid": "Raster"
+      }
     },
     "download": {
       "title": "Installiere die",

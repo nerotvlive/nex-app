@@ -75,8 +75,9 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">CurseforgeCommands</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">The CurseForge commands <code>curseforge.categories</code> and <code>curseforge.search</code>. The app calls the CurseForge
-API itself, so the API key never reaches the page. The payload is a flat object of query parameters.</div>
+<div class="block">The CurseForge commands <code>curseforge.search</code>, <code>curseforge.categories</code> and <code>curseforge.versions</code>. The
+app calls the CurseForge API itself, so the API key never reaches the page, see <a href="../../integrations/curseforge/CurseforgeApi.html" title="class in com.zyneonstudios.apex.nexapp.integrations.curseforge"><code>CurseforgeApi</code></a>. A build
+without an API key answers with status <code>503</code>, so the page can switch the source off.</div>
 </div>
 </section>
 <section class="summary">
@@ -95,7 +96,7 @@ API itself, so the API key never reaches the page. The payload is a flat object 
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setApiKey(java.lang.String)" class="member-name-link">setApiKey</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;key)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Sets the API key used for authorized requests.</div>
+<div class="block">Sets the API key used for requests.</div>
 </div>
 </div>
 </div>
@@ -119,7 +120,7 @@ API itself, so the API key never reaches the page. The payload is a flat object 
 <h3>setApiKey</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setApiKey</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;key)</span></div>
-<div class="block">Sets the API key used for authorized requests.</div>
+<div class="block">Sets the API key used for requests.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>key</code> - the key, <code>null</code> for none</dd>

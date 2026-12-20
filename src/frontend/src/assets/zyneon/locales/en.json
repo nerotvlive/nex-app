@@ -963,7 +963,52 @@
     },
     "search": {
       "title": "Search",
-      "placeholder": "Search..."
+      "placeholder": "Search...",
+      "menu": {
+        "mod": "Mods",
+        "modpack": "Modpacks",
+        "resourcepack": "Resource packs",
+        "shader": "Shaders",
+        "world": "Worlds",
+        "searchFilters": "Search filters…",
+        "sources": "Sources",
+        "clearFilters": "Clear filters ({count})"
+      },
+      "sort": {
+        "relevance": "Relevance",
+        "downloads": "Downloads",
+        "updated": "Recently updated",
+        "newest": "Newest"
+      },
+      "cards": {
+        "versionsStable": "Game versions",
+        "versionsUnstable": "Unstable versions",
+        "loaders": "Loaders",
+        "environments": "Environment",
+        "categories": "Categories",
+        "features": "Features",
+        "resolutions": "Resolutions",
+        "performance": "Performance impact"
+      },
+      "sources": {
+        "soon": "Coming soon",
+        "unsupported": "This source has no projects of this type"
+      },
+      "states": {
+        "loading": "Loading…",
+        "loadingFilters": "Loading filters…",
+        "empty": "No projects found",
+        "noSources": "Turn on at least one source that has projects of this type",
+        "sourceFailed": "{source} could not be reached, its results are missing."
+      },
+      "results": {
+        "by": "by {author}",
+        "openAt": "Open at {source}"
+      },
+      "view": {
+        "list": "List",
+        "grid": "Grid"
+      }
     },
     "skineditor": {
       "document": {
