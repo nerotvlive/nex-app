@@ -26,6 +26,7 @@ import tools.jackson.databind.node.ObjectNode;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.Duration;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
@@ -44,6 +45,12 @@ public class NEXApp {
 
     private static final Logger LOGGER = Logger.get("NEX App");
 
+    /**
+     * How long a forwarded launch waits for a new window before bringing it to the front: a window opened for another
+     * process doesn't come to the front by itself, so it would stay behind the main window.
+     */
+    private static final Duration LAUNCH_WINDOW_TIMEOUT = Duration.ofSeconds(10);
+
     private static final String DISCORD_ICON = "icon";
 
     /** The settings path of the window frame choice, {@code true} for the frame of the operating system. */
@@ -51,6 +58,9 @@ public class NEXApp {
 
     /** The setting that lets the main window come back with its size, position and maximized state. */
     public static final String REMEMBER_WINDOW_SETTING = "settings.window.remember";
+
+    /** The setting that lets the skin editor window come back with its size, position and maximized state. */
+    public static final String REMEMBER_SKIN_EDITOR_WINDOW_SETTING = "settings.window.skinEditor.remember";
 
     /** The settings path of the Discord Rich Presence switch, {@code true} to show the activity in Discord. */
     public static final String DISCORD_SETTING = "settings.privacy.discordRichPresence";
@@ -191,6 +201,7 @@ public class NEXApp {
         settings.ensure(REMEMBER_ACCOUNTS_SETTING, true);
         settings.ensure(NATIVE_FRAME_SETTING, false);
         settings.ensure(REMEMBER_WINDOW_SETTING, true);
+        settings.ensure(REMEMBER_SKIN_EDITOR_WINDOW_SETTING, true);
         if (settings.getBool(NATIVE_FRAME_SETTING)) Main.setUseNativeFrame(true);
         settings.ensure("settings.application.updater.autoUpdate", true);
         settings.ensure("settings.application.updater.channel", versionChannel);
@@ -367,12 +378,16 @@ public class NEXApp {
      * @param request the forwarded launch
      */
     public void handleLaunchRequest(LaunchRequest request) {
+        WebviewWindow window;
         if (request.skinEditor()) {
             SkinEditorBridge.queueFiles(request.files());
-            WebviewWindow.openSecondary(SkinEditorBridge.WINDOW_ID);
+            window = WebviewWindow.openSecondary(SkinEditorBridge.WINDOW_ID);
             SkinEditorBridge.notifyPendingFiles();
         } else {
-            WebviewWindow.openMain();
+            window = WebviewWindow.openMain();
+        }
+        if (window.awaitCreated(LAUNCH_WINDOW_TIMEOUT)) {
+            window.focus();
         }
     }
 

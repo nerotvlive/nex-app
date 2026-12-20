@@ -28,7 +28,7 @@ public record LaunchRequest(boolean skinEditor, List<Path> files) {
         for (int i = 0; i < args.length; i++) {
             String arg = args[i];
             if (arg == null || arg.isBlank()) continue;
-            switch (arg) {
+            switch (arg.toLowerCase(Locale.ROOT)) {
                 case "-se", "--skineditor" -> skinEditor = true;
                 case "-p", "--path" -> i++;
                 default -> {

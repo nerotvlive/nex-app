@@ -589,6 +589,11 @@ Forge and NeoForge.</div>
 <div class="block">Hands the bundled frontend to the native windows: through the app scheme <code>nex://</code> of the webview
 (<a href="com/zyneonstudios/apex/nexapp/server/FrontendAssets.html" title="class in com.zyneonstudios.apex.nexapp.server"><code>FrontendAssets</code></a>), without any server.</div>
 </dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/shortcuts/package-summary.html">com.zyneonstudios.apex.nexapp.shortcuts</a> - package com.zyneonstudios.apex.nexapp.shortcuts</dt>
+<dd>
+<div class="block">Shortcuts of NEX App in the start menu and on the desktop, see
+<a href="com/zyneonstudios/apex/nexapp/shortcuts/DesktopShortcuts.html" title="class in com.zyneonstudios.apex.nexapp.shortcuts"><code>DesktopShortcuts</code></a>.</div>
+</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/updater/package-summary.html">com.zyneonstudios.apex.nexapp.updater</a> - package com.zyneonstudios.apex.nexapp.updater</dt>
 <dd>
 <div class="block">Update checks, background downloads and installation.</div>
@@ -704,6 +709,10 @@ address (descriptions of instances and resources show pictures and videos from a
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.FileTransfer.html#copy(java.io.InputStream,java.io.OutputStream,long)" class="member-name-link">copy(InputStream, OutputStream, long)</a> - Method in class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.FileTransfer.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job.FileTransfer</a></dt>
 <dd>
 <div class="block">Copies the whole file.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/shortcuts/DesktopShortcuts.html#create(com.zyneonstudios.apex.nexapp.shortcuts.DesktopShortcuts.Place)" class="member-name-link">create(DesktopShortcuts.Place)</a> - Method in class com.zyneonstudios.apex.nexapp.shortcuts.<a href="com/zyneonstudios/apex/nexapp/shortcuts/DesktopShortcuts.html" title="class in com.zyneonstudios.apex.nexapp.shortcuts">DesktopShortcuts</a></dt>
+<dd>
+<div class="block">Creates a shortcut, an existing one is replaced, so it points to the current installation again.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/instance/LocalInstances.html#create(java.lang.String,java.lang.String,java.lang.String,com.zyneonstudios.apex.nexapp.minecraft.ModLoader,java.lang.String)" class="member-name-link">create(String, String, String, ModLoader, String)</a> - Method in class com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.<a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/instance/LocalInstances.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstances</a></dt>
 <dd>
@@ -848,6 +857,23 @@ address (descriptions of instances and resources show pictures and videos from a
 <dt><a href="com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.InstanceInfo.html#description()" class="member-name-link">description()</a> - Method in record class com.zyneonstudios.apex.nexapp.ipc.commands.<a href="com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.InstanceInfo.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">InstanceCommands.InstanceInfo</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.InstanceInfo.html#param-description"><code>description</code></a> record component.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/ipc/commands/ShortcutCommands.ShortcutStatus.html#desktop()" class="member-name-link">desktop()</a> - Method in record class com.zyneonstudios.apex.nexapp.ipc.commands.<a href="com/zyneonstudios/apex/nexapp/ipc/commands/ShortcutCommands.ShortcutStatus.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">ShortcutCommands.ShortcutStatus</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/ipc/commands/ShortcutCommands.ShortcutStatus.html#param-desktop"><code>desktop</code></a> record component.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/shortcuts/DesktopShortcuts.Place.html#DESKTOP" class="member-name-link">DESKTOP</a> - Enum constant in enum class com.zyneonstudios.apex.nexapp.shortcuts.<a href="com/zyneonstudios/apex/nexapp/shortcuts/DesktopShortcuts.Place.html" title="enum class in com.zyneonstudios.apex.nexapp.shortcuts">DesktopShortcuts.Place</a></dt>
+<dd>
+<div class="block">The desktop.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/shortcuts/DesktopShortcuts.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.shortcuts">DesktopShortcuts</a> - Class in <a href="com/zyneonstudios/apex/nexapp/shortcuts/package-summary.html">com.zyneonstudios.apex.nexapp.shortcuts</a></dt>
+<dd>
+<div class="block">Creates and removes shortcuts that open the skin editor directly (<code>--skinEditor</code>): an entry in the start menu
+and one on the desktop.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/shortcuts/DesktopShortcuts.Place.html" class="type-name-link" title="enum class in com.zyneonstudios.apex.nexapp.shortcuts">DesktopShortcuts.Place</a> - Enum Class in <a href="com/zyneonstudios/apex/nexapp/shortcuts/package-summary.html">com.zyneonstudios.apex.nexapp.shortcuts</a></dt>
+<dd>
+<div class="block">Where a shortcut is placed.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.html#details()" class="member-name-link">details()</a> - Method in record class com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordActivity</a></dt>
 <dd>
@@ -1223,6 +1249,10 @@ address (descriptions of instances and resources show pictures and videos from a
 <dd>
 <div class="block">Indicates whether some other object is "equal to" this one.</div>
 </dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.PickedImage.html#equals(java.lang.Object)" class="member-name-link">equals(Object)</a> - Method in record class com.zyneonstudios.apex.nexapp.ipc.commands.<a href="com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.PickedImage.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">InstanceCommands.PickedImage</a></dt>
+<dd>
+<div class="block">Indicates whether some other object is "equal to" this one.</div>
+</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.SettingsInfo.html#equals(java.lang.Object)" class="member-name-link">equals(Object)</a> - Method in record class com.zyneonstudios.apex.nexapp.ipc.commands.<a href="com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.SettingsInfo.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">InstanceCommands.SettingsInfo</a></dt>
 <dd>
 <div class="block">Indicates whether some other object is "equal to" this one.</div>
@@ -1232,6 +1262,10 @@ address (descriptions of instances and resources show pictures and videos from a
 <div class="block">Indicates whether some other object is "equal to" this one.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/ipc/commands/JavaRuntimeCommands.RuntimeInfo.html#equals(java.lang.Object)" class="member-name-link">equals(Object)</a> - Method in record class com.zyneonstudios.apex.nexapp.ipc.commands.<a href="com/zyneonstudios/apex/nexapp/ipc/commands/JavaRuntimeCommands.RuntimeInfo.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">JavaRuntimeCommands.RuntimeInfo</a></dt>
+<dd>
+<div class="block">Indicates whether some other object is "equal to" this one.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/ipc/commands/ShortcutCommands.ShortcutStatus.html#equals(java.lang.Object)" class="member-name-link">equals(Object)</a> - Method in record class com.zyneonstudios.apex.nexapp.ipc.commands.<a href="com/zyneonstudios/apex/nexapp/ipc/commands/ShortcutCommands.ShortcutStatus.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">ShortcutCommands.ShortcutStatus</a></dt>
 <dd>
 <div class="block">Indicates whether some other object is "equal to" this one.</div>
 </dd>
@@ -1315,6 +1349,8 @@ address (descriptions of instances and resources show pictures and videos from a
 <dd>
 <div class="block">Runs the work of the producer.</div>
 </dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/shortcuts/DesktopShortcuts.html#exists(com.zyneonstudios.apex.nexapp.shortcuts.DesktopShortcuts.Place)" class="member-name-link">exists(DesktopShortcuts.Place)</a> - Method in class com.zyneonstudios.apex.nexapp.shortcuts.<a href="com/zyneonstudios/apex/nexapp/shortcuts/DesktopShortcuts.html" title="class in com.zyneonstudios.apex.nexapp.shortcuts">DesktopShortcuts</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/auth/MinecraftAccount.html#expiresAt()" class="member-name-link">expiresAt()</a> - Method in record class com.zyneonstudios.apex.nexapp.auth.<a href="com/zyneonstudios/apex/nexapp/auth/MinecraftAccount.html" title="class in com.zyneonstudios.apex.nexapp.auth">MinecraftAccount</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/auth/MinecraftAccount.html#param-expiresAt"><code>expiresAt</code></a> record component.</div>
@@ -1468,6 +1504,8 @@ address (descriptions of instances and resources show pictures and videos from a
 <dd>
 <div class="block">Minecraft Forge, installed by running its installer profile.</div>
 </dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/shortcuts/DesktopShortcuts.html#forRunningApp()" class="member-name-link">forRunningApp()</a> - Static method in class com.zyneonstudios.apex.nexapp.shortcuts.<a href="com/zyneonstudios/apex/nexapp/shortcuts/DesktopShortcuts.html" title="class in com.zyneonstudios.apex.nexapp.shortcuts">DesktopShortcuts</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html#forwardToWindows(com.zyneonstudios.apex.nexapp.auth.AccountManager)" class="member-name-link">forwardToWindows(AccountManager)</a> - Static method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html" title="class in com.zyneonstudios.apex.nexapp.window">WebviewWindow</a></dt>
 <dd>
 <div class="block">Tells the open windows whenever the accounts, the active account or the sign in state change, so they can reload
@@ -1891,6 +1929,10 @@ expired, see <a href="com/zyneonstudios/apex/nexapp/auth/AccountManager.html#get
 <dd>
 <div class="block">Returns a hash code value for this object.</div>
 </dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.PickedImage.html#hashCode()" class="member-name-link">hashCode()</a> - Method in record class com.zyneonstudios.apex.nexapp.ipc.commands.<a href="com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.PickedImage.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">InstanceCommands.PickedImage</a></dt>
+<dd>
+<div class="block">Returns a hash code value for this object.</div>
+</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.SettingsInfo.html#hashCode()" class="member-name-link">hashCode()</a> - Method in record class com.zyneonstudios.apex.nexapp.ipc.commands.<a href="com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.SettingsInfo.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">InstanceCommands.SettingsInfo</a></dt>
 <dd>
 <div class="block">Returns a hash code value for this object.</div>
@@ -1900,6 +1942,10 @@ expired, see <a href="com/zyneonstudios/apex/nexapp/auth/AccountManager.html#get
 <div class="block">Returns a hash code value for this object.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/ipc/commands/JavaRuntimeCommands.RuntimeInfo.html#hashCode()" class="member-name-link">hashCode()</a> - Method in record class com.zyneonstudios.apex.nexapp.ipc.commands.<a href="com/zyneonstudios/apex/nexapp/ipc/commands/JavaRuntimeCommands.RuntimeInfo.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">JavaRuntimeCommands.RuntimeInfo</a></dt>
+<dd>
+<div class="block">Returns a hash code value for this object.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/ipc/commands/ShortcutCommands.ShortcutStatus.html#hashCode()" class="member-name-link">hashCode()</a> - Method in record class com.zyneonstudios.apex.nexapp.ipc.commands.<a href="com/zyneonstudios/apex/nexapp/ipc/commands/ShortcutCommands.ShortcutStatus.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">ShortcutCommands.ShortcutStatus</a></dt>
 <dd>
 <div class="block">Returns a hash code value for this object.</div>
 </dd>
@@ -2158,7 +2204,8 @@ expired, see <a href="com/zyneonstudios/apex/nexapp/auth/AccountManager.html#get
 <code>instances.setting</code>, <code>instances.choosePath</code>, <code>instances.resetPath</code>, <code>instances.launch</code>, <code>instances.restart</code>,
 <code>instances.stop</code>, <code>instances.games</code>, <code>instances.about</code>, <code>instances.saveAbout</code>,
 <code>instances.update</code>,
-<code>instances.chooseImage</code>, <code>instances.removeImage</code>, <code>instances.image</code>, <code>instances.status</code> and
+<code>instances.chooseImage</code>, <code>instances.removeImage</code>, <code>instances.image</code>, <code>instances.pickImage</code>,
+<code>instances.useImage</code>, <code>instances.status</code> and
 <code>instances.folder</code>.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.AboutInfo.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">InstanceCommands.AboutInfo</a> - Record Class in <a href="com/zyneonstudios/apex/nexapp/ipc/commands/package-summary.html">com.zyneonstudios.apex.nexapp.ipc.commands</a></dt>
@@ -2173,6 +2220,10 @@ extends and of its <a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/re
 <dt><a href="com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.LoaderVersionsInfo.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">InstanceCommands.LoaderVersionsInfo</a> - Record Class in <a href="com/zyneonstudios/apex/nexapp/ipc/commands/package-summary.html">com.zyneonstudios.apex.nexapp.ipc.commands</a></dt>
 <dd>
 <div class="block">The versions of a mod loader for one Minecraft version.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.PickedImage.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">InstanceCommands.PickedImage</a> - Record Class in <a href="com/zyneonstudios/apex/nexapp/ipc/commands/package-summary.html">com.zyneonstudios.apex.nexapp.ipc.commands</a></dt>
+<dd>
+<div class="block">A picture the user chose before the instance exists, for example in the instance creator.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.SettingsInfo.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">InstanceCommands.SettingsInfo</a> - Record Class in <a href="com/zyneonstudios/apex/nexapp/ipc/commands/package-summary.html">com.zyneonstudios.apex.nexapp.ipc.commands</a></dt>
 <dd>
@@ -2989,6 +3040,10 @@ when the pack accepts any minor version of the given major version.</div>
 <dd>
 <div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.InstanceInfo.html#param-name"><code>name</code></a> record component.</div>
 </dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/shortcuts/DesktopShortcuts.html#NAME" class="member-name-link">NAME</a> - Static variable in class com.zyneonstudios.apex.nexapp.shortcuts.<a href="com/zyneonstudios/apex/nexapp/shortcuts/DesktopShortcuts.html" title="class in com.zyneonstudios.apex.nexapp.shortcuts">DesktopShortcuts</a></dt>
+<dd>
+<div class="block">The name of the shortcuts, a product name, so it isn't translated.</div>
+</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/updater/Updater.Installation.html#NATIVE" class="member-name-link">NATIVE</a> - Enum constant in enum class com.zyneonstudios.apex.nexapp.updater.<a href="com/zyneonstudios/apex/nexapp/updater/Updater.Installation.html" title="enum class in com.zyneonstudios.apex.nexapp.updater">Updater.Installation</a></dt>
 <dd>
 <div class="block">A native installation created by jpackage (installer, app bundle, AppImage, ...).</div>
@@ -3308,6 +3363,10 @@ the metadata server).</div>
 <dd>
 <div class="block">An editable index with a persistence lifecycle.</div>
 </dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.PickedImage.html#%3Cinit%3E(java.lang.String,java.lang.String)" class="member-name-link">PickedImage(String, String)</a> - Constructor for record class com.zyneonstudios.apex.nexapp.ipc.commands.<a href="com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.PickedImage.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">InstanceCommands.PickedImage</a></dt>
+<dd>
+<div class="block">Creates an instance of a <code>PickedImage</code> record class.</div>
+</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordOpcode.html#PING" class="member-name-link">PING</a> - Enum constant in enum class com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordOpcode.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordOpcode</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.html#planFile(long)" class="member-name-link">planFile(long)</a> - Method in class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job</a></dt>
@@ -3347,6 +3406,10 @@ the metadata server).</div>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/instance/InstanceRunner.State.html#PREPARING" class="member-name-link">PREPARING</a> - Enum constant in enum class com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.<a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/instance/InstanceRunner.State.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">InstanceRunner.State</a></dt>
 <dd>
 <div class="block">The game is being installed.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.PickedImage.html#preview()" class="member-name-link">preview()</a> - Method in record class com.zyneonstudios.apex.nexapp.ipc.commands.<a href="com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.PickedImage.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">InstanceCommands.PickedImage</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.PickedImage.html#param-preview"><code>preview</code></a> record component.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.html#progress(long,long)" class="member-name-link">progress(long, long)</a> - Method in class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job</a></dt>
 <dd>
@@ -3492,6 +3555,10 @@ milliseconds.</div>
 <dd>
 <div class="block">The settings path of the switch that keeps sign-ins across restarts.</div>
 </dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/app/NEXApp.html#REMEMBER_SKIN_EDITOR_WINDOW_SETTING" class="member-name-link">REMEMBER_SKIN_EDITOR_WINDOW_SETTING</a> - Static variable in class com.zyneonstudios.apex.nexapp.app.<a href="com/zyneonstudios/apex/nexapp/app/NEXApp.html" title="class in com.zyneonstudios.apex.nexapp.app">NEXApp</a></dt>
+<dd>
+<div class="block">The setting that lets the skin editor window come back with its size, position and maximized state.</div>
+</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/app/NEXApp.html#REMEMBER_WINDOW_SETTING" class="member-name-link">REMEMBER_WINDOW_SETTING</a> - Static variable in class com.zyneonstudios.apex.nexapp.app.<a href="com/zyneonstudios/apex/nexapp/app/NEXApp.html" title="class in com.zyneonstudios.apex.nexapp.app">NEXApp</a></dt>
 <dd>
 <div class="block">The setting that lets the main window come back with its size, position and maximized state.</div>
@@ -3499,6 +3566,10 @@ milliseconds.</div>
 <dt><a href="com/zyneonstudios/apex/nexapp/minecraft/JavaRuntimes.html#remove(com.zyneonstudios.apex.nexapp.minecraft.JavaRuntimes.Slot)" class="member-name-link">remove(JavaRuntimes.Slot)</a> - Method in class com.zyneonstudios.apex.nexapp.minecraft.<a href="com/zyneonstudios/apex/nexapp/minecraft/JavaRuntimes.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">JavaRuntimes</a></dt>
 <dd>
 <div class="block">Removes the managed copy and keeps any separately configured installation.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/shortcuts/DesktopShortcuts.html#remove(com.zyneonstudios.apex.nexapp.shortcuts.DesktopShortcuts.Place)" class="member-name-link">remove(DesktopShortcuts.Place)</a> - Method in class com.zyneonstudios.apex.nexapp.shortcuts.<a href="com/zyneonstudios/apex/nexapp/shortcuts/DesktopShortcuts.html" title="class in com.zyneonstudios.apex.nexapp.shortcuts">DesktopShortcuts</a></dt>
+<dd>
+<div class="block">Removes a shortcut.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/EditableZyndex.html#removeContributor(java.lang.String)" class="member-name-link">removeContributor(String)</a> - Method in interface com.zyneonstudios.apex.nexapp.integrations.zyndex.<a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></dt>
 <dd>
@@ -3975,6 +4046,19 @@ milliseconds.</div>
 <dd>
 <div class="block">Returns the declared version requirements by shader loader ID, or an empty map if unspecified.</div>
 </dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/ipc/commands/ShortcutCommands.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">ShortcutCommands</a> - Class in <a href="com/zyneonstudios/apex/nexapp/ipc/commands/package-summary.html">com.zyneonstudios.apex.nexapp.ipc.commands</a></dt>
+<dd>
+<div class="block">The commands of the skin editor shortcuts: <code>shortcuts.status</code>, <code>shortcuts.create</code> and
+<code>shortcuts.remove</code>.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/ipc/commands/ShortcutCommands.ShortcutStatus.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">ShortcutCommands.ShortcutStatus</a> - Record Class in <a href="com/zyneonstudios/apex/nexapp/ipc/commands/package-summary.html">com.zyneonstudios.apex.nexapp.ipc.commands</a></dt>
+<dd>
+<div class="block">Which shortcuts of the skin editor exist.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/ipc/commands/ShortcutCommands.ShortcutStatus.html#%3Cinit%3E(boolean,java.lang.String,boolean,boolean)" class="member-name-link">ShortcutStatus(boolean, String, boolean, boolean)</a> - Constructor for record class com.zyneonstudios.apex.nexapp.ipc.commands.<a href="com/zyneonstudios/apex/nexapp/ipc/commands/ShortcutCommands.ShortcutStatus.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">ShortcutCommands.ShortcutStatus</a></dt>
+<dd>
+<div class="block">Creates an instance of a <code>ShortcutStatus</code> record class.</div>
+</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html#show()" class="member-name-link">show()</a> - Method in class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/WebviewWindow.html" title="class in com.zyneonstudios.apex.nexapp.window">WebviewWindow</a></dt>
 <dd>
 <div class="block">Shows the window.</div>
@@ -4112,9 +4196,17 @@ checks again every <a href="com/zyneonstudios/apex/nexapp/updater/Updater.html#C
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.Builder.html#start(java.time.Instant)" class="member-name-link">start(Instant)</a> - Method in class com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.Builder.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordActivity.Builder</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/shortcuts/DesktopShortcuts.Place.html#START_MENU" class="member-name-link">START_MENU</a> - Enum constant in enum class com.zyneonstudios.apex.nexapp.shortcuts.<a href="com/zyneonstudios/apex/nexapp/shortcuts/DesktopShortcuts.Place.html" title="enum class in com.zyneonstudios.apex.nexapp.shortcuts">DesktopShortcuts.Place</a></dt>
+<dd>
+<div class="block">The start menu on Windows, the application menu on Linux, the applications folder on macOS.</div>
+</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/instance/InstanceRunner.html#startAgain(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.minecraft.MinecraftSession,boolean)" class="member-name-link">startAgain(LocalInstance, MinecraftSession, boolean)</a> - Method in class com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.<a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/instance/InstanceRunner.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">InstanceRunner</a></dt>
 <dd>
 <div class="block">Starts one more game of a running instance in the background, the running ones keep running.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/ipc/commands/ShortcutCommands.ShortcutStatus.html#startMenu()" class="member-name-link">startMenu()</a> - Method in record class com.zyneonstudios.apex.nexapp.ipc.commands.<a href="com/zyneonstudios/apex/nexapp/ipc/commands/ShortcutCommands.ShortcutStatus.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">ShortcutCommands.ShortcutStatus</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/ipc/commands/ShortcutCommands.ShortcutStatus.html#param-startMenu"><code>startMenu</code></a> record component.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.Builder.html#startNow()" class="member-name-link">startNow()</a> - Method in class com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.Builder.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordActivity.Builder</a></dt>
 <dd>&nbsp;</dd>
@@ -4206,6 +4298,12 @@ checks again every <a href="com/zyneonstudios/apex/nexapp/updater/Updater.html#C
 <dd>
 <div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.InstanceInfo.html#param-summary"><code>summary</code></a> record component.</div>
 </dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/ipc/commands/ShortcutCommands.ShortcutStatus.html#supported()" class="member-name-link">supported()</a> - Method in record class com.zyneonstudios.apex.nexapp.ipc.commands.<a href="com/zyneonstudios/apex/nexapp/ipc/commands/ShortcutCommands.ShortcutStatus.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">ShortcutCommands.ShortcutStatus</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/ipc/commands/ShortcutCommands.ShortcutStatus.html#param-supported"><code>supported</code></a> record component.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/shortcuts/DesktopShortcuts.html#supported()" class="member-name-link">supported()</a> - Method in class com.zyneonstudios.apex.nexapp.shortcuts.<a href="com/zyneonstudios/apex/nexapp/shortcuts/DesktopShortcuts.html" title="class in com.zyneonstudios.apex.nexapp.shortcuts">DesktopShortcuts</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/minecraft/JavaRuntimes.html#SUPPORTED" class="member-name-link">SUPPORTED</a> - Static variable in class com.zyneonstudios.apex.nexapp.minecraft.<a href="com/zyneonstudios/apex/nexapp/minecraft/JavaRuntimes.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">JavaRuntimes</a></dt>
 <dd>
 <div class="block">Runtime targets available for manual management on this machine.</div>
@@ -4213,6 +4311,10 @@ checks again every <a href="com/zyneonstudios/apex/nexapp/updater/Updater.html#C
 <dt><a href="com/zyneonstudios/apex/nexapp/auth/AccountManager.html#switchAccount(java.lang.String)" class="member-name-link">switchAccount(String)</a> - Method in class com.zyneonstudios.apex.nexapp.auth.<a href="com/zyneonstudios/apex/nexapp/auth/AccountManager.html" title="class in com.zyneonstudios.apex.nexapp.auth">AccountManager</a></dt>
 <dd>
 <div class="block">Makes an account the active one.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/ipc/commands/ShortcutCommands.ShortcutStatus.html#system()" class="member-name-link">system()</a> - Method in record class com.zyneonstudios.apex.nexapp.ipc.commands.<a href="com/zyneonstudios/apex/nexapp/ipc/commands/ShortcutCommands.ShortcutStatus.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">ShortcutCommands.ShortcutStatus</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/ipc/commands/ShortcutCommands.ShortcutStatus.html#param-system"><code>system</code></a> record component.</div>
 </dd>
 </dl>
 <h2 class="title" id="I:T">T</h2>
@@ -4307,6 +4409,10 @@ operating system.</div>
 <dd>
 <div class="block">Minimizes or restores the window.</div>
 </dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.PickedImage.html#token()" class="member-name-link">token()</a> - Method in record class com.zyneonstudios.apex.nexapp.ipc.commands.<a href="com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.PickedImage.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">InstanceCommands.PickedImage</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.PickedImage.html#param-token"><code>token</code></a> record component.</div>
+</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/auth/MinecraftAccount.html#toSession()" class="member-name-link">toSession()</a> - Method in record class com.zyneonstudios.apex.nexapp.auth.<a href="com/zyneonstudios/apex/nexapp/auth/MinecraftAccount.html" title="class in com.zyneonstudios.apex.nexapp.auth">MinecraftAccount</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/app/instance/LaunchRequest.html#toString()" class="member-name-link">toString()</a> - Method in record class com.zyneonstudios.apex.nexapp.app.instance.<a href="com/zyneonstudios/apex/nexapp/app/instance/LaunchRequest.html" title="class in com.zyneonstudios.apex.nexapp.app.instance">LaunchRequest</a></dt>
@@ -4389,6 +4495,10 @@ operating system.</div>
 <dd>
 <div class="block">Returns a string representation of this record class.</div>
 </dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.PickedImage.html#toString()" class="member-name-link">toString()</a> - Method in record class com.zyneonstudios.apex.nexapp.ipc.commands.<a href="com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.PickedImage.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">InstanceCommands.PickedImage</a></dt>
+<dd>
+<div class="block">Returns a string representation of this record class.</div>
+</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.SettingsInfo.html#toString()" class="member-name-link">toString()</a> - Method in record class com.zyneonstudios.apex.nexapp.ipc.commands.<a href="com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.SettingsInfo.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">InstanceCommands.SettingsInfo</a></dt>
 <dd>
 <div class="block">Returns a string representation of this record class.</div>
@@ -4398,6 +4508,10 @@ operating system.</div>
 <div class="block">Returns a string representation of this record class.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/ipc/commands/JavaRuntimeCommands.RuntimeInfo.html#toString()" class="member-name-link">toString()</a> - Method in record class com.zyneonstudios.apex.nexapp.ipc.commands.<a href="com/zyneonstudios/apex/nexapp/ipc/commands/JavaRuntimeCommands.RuntimeInfo.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">JavaRuntimeCommands.RuntimeInfo</a></dt>
+<dd>
+<div class="block">Returns a string representation of this record class.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/ipc/commands/ShortcutCommands.ShortcutStatus.html#toString()" class="member-name-link">toString()</a> - Method in record class com.zyneonstudios.apex.nexapp.ipc.commands.<a href="com/zyneonstudios/apex/nexapp/ipc/commands/ShortcutCommands.ShortcutStatus.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">ShortcutCommands.ShortcutStatus</a></dt>
 <dd>
 <div class="block">Returns a string representation of this record class.</div>
 </dd>
@@ -4725,6 +4839,10 @@ operating system.</div>
 <dd>
 <div class="block">Returns the enum constant of this class with the specified name.</div>
 </dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/shortcuts/DesktopShortcuts.Place.html#valueOf(java.lang.String)" class="member-name-link">valueOf(String)</a> - Static method in enum class com.zyneonstudios.apex.nexapp.shortcuts.<a href="com/zyneonstudios/apex/nexapp/shortcuts/DesktopShortcuts.Place.html" title="enum class in com.zyneonstudios.apex.nexapp.shortcuts">DesktopShortcuts.Place</a></dt>
+<dd>
+<div class="block">Returns the enum constant of this class with the specified name.</div>
+</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/updater/UpdatePackage.Method.html#valueOf(java.lang.String)" class="member-name-link">valueOf(String)</a> - Static method in enum class com.zyneonstudios.apex.nexapp.updater.<a href="com/zyneonstudios/apex/nexapp/updater/UpdatePackage.Method.html" title="enum class in com.zyneonstudios.apex.nexapp.updater">UpdatePackage.Method</a></dt>
 <dd>
 <div class="block">Returns the enum constant of this class with the specified name.</div>
@@ -4811,6 +4929,11 @@ the order they are declared.</div>
 the order they are declared.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/minecraft/ModLoader.html#values()" class="member-name-link">values()</a> - Static method in enum class com.zyneonstudios.apex.nexapp.minecraft.<a href="com/zyneonstudios/apex/nexapp/minecraft/ModLoader.html" title="enum class in com.zyneonstudios.apex.nexapp.minecraft">ModLoader</a></dt>
+<dd>
+<div class="block">Returns an array containing the constants of this enum class, in
+the order they are declared.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/shortcuts/DesktopShortcuts.Place.html#values()" class="member-name-link">values()</a> - Static method in enum class com.zyneonstudios.apex.nexapp.shortcuts.<a href="com/zyneonstudios/apex/nexapp/shortcuts/DesktopShortcuts.Place.html" title="enum class in com.zyneonstudios.apex.nexapp.shortcuts">DesktopShortcuts.Place</a></dt>
 <dd>
 <div class="block">Returns an array containing the constants of this enum class, in
 the order they are declared.</div>

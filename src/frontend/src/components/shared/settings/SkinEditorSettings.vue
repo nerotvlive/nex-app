@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import {computed} from "vue";
+import {computed, onMounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import {isApp} from "../../../assets/zyneon/scripts";
+import {ipcInvoke} from "../../../assets/zyneon/scripts/api";
 import {
   describeWebgl,
   isSkinEditorSettingChanged,
@@ -117,10 +118,124 @@ const selectValue = (row: Row, raw: string): string | number => {
 };
 
 const webgl = describeWebgl();
+
+// the backend keeps this choice in its settings, it counts from the next time the skin editor window opens
+const windowBridge = window as unknown as {
+  getRememberSkinEditorWindow?: () => Promise<unknown>;
+  setRememberSkinEditorWindow?: (remember: boolean) => Promise<unknown>;
+};
+const canRememberWindow = ref(false);
+const rememberWindow = ref(true);
+
+const setRememberWindow = (remember: boolean) => {
+  rememberWindow.value = remember;
+  void windowBridge.setRememberSkinEditorWindow?.(remember);
+};
+
+/** Which shortcuts of the skin editor exist, as the backend reports them. */
+interface ShortcutStatus {
+  supported: boolean;
+  system: string;
+  startMenu: boolean;
+  desktop: boolean;
+}
+
+/** Where a shortcut is placed. */
+type ShortcutPlace = 'startMenu' | 'desktop';
+
+const SHORTCUT_PLACES: ShortcutPlace[] = ['startMenu', 'desktop'];
+
+const shortcuts = ref<ShortcutStatus | null>(null);
+const shortcutBusy = ref<ShortcutPlace | null>(null);
+const shortcutError = ref(false);
+
+const shortcutTitle = (place: ShortcutPlace): string => {
+  if (place === 'desktop') {
+    return t('pages.settings.skineditor.shortcuts.desktop');
+  }
+  const system = shortcuts.value?.system;
+  return t('pages.settings.skineditor.shortcuts.startMenu.' + (system === 'macos' || system === 'linux' ? system : 'windows'));
+};
+
+const changeShortcut = async (place: ShortcutPlace, create: boolean) => {
+  shortcutBusy.value = place;
+  shortcutError.value = false;
+  try {
+    shortcuts.value = await ipcInvoke<ShortcutStatus>(create ? 'shortcuts.create' : 'shortcuts.remove', {place});
+  } catch {
+    shortcutError.value = true;
+  } finally {
+    shortcutBusy.value = null;
+  }
+};
+
+onMounted(async () => {
+  if (typeof windowBridge.getRememberSkinEditorWindow === "function") {
+    try {
+      rememberWindow.value = await windowBridge.getRememberSkinEditorWindow() === true;
+      canRememberWindow.value = true;
+    } catch {
+      canRememberWindow.value = false;
+    }
+  }
+  if (isApp) {
+    try {
+      shortcuts.value = await ipcInvoke<ShortcutStatus>('shortcuts.status');
+    } catch {
+      shortcuts.value = null;
+    }
+  }
+});
 </script>
 
 <template>
   <div class="p-4 flex flex-col gap-4 w-full">
+    <Card v-if="canRememberWindow || shortcuts" border-override="none" background-override="var(--zyn-ov-brighter-100)">
+      <div class="flex flex-col gap-2 p-4">
+        <div class="flex gap-4 items-center">
+          <i class="icon-app-window flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+          <span class="font-bold grow">{{ t('pages.settings.skineditor.window.title') }}</span>
+        </div>
+        <div class="flex flex-col px-2 text-sm">
+          <div v-if="canRememberWindow" class="flex justify-between py-2 gap-4">
+            <p>
+              <span class="text-base">{{ t('pages.settings.skineditor.rememberWindow.title') }}</span><br>
+              <span class="opacity-50">{{ t('pages.settings.skineditor.rememberWindow.description') }}</span>
+            </p>
+            <div class="flex items-center justify-center shrink-0">
+              <input type="checkbox" class="zyn-switch" :checked="rememberWindow" @change="setRememberWindow(($event.target as HTMLInputElement).checked)">
+            </div>
+          </div>
+          <template v-if="shortcuts">
+            <div v-if="!shortcuts.supported" class="flex justify-between py-2 gap-4" :class="{'border-t': canRememberWindow}">
+              <p>
+                <span class="text-base">{{ t('pages.settings.skineditor.shortcuts.title') }}</span><br>
+                <span class="opacity-50">{{ t('pages.settings.skineditor.shortcuts.unsupported') }}</span>
+              </p>
+            </div>
+            <template v-else>
+              <div v-for="(place, index) in SHORTCUT_PLACES" :key="place" class="flex justify-between py-2 gap-4" :class="{'border-t': canRememberWindow || index > 0}">
+                <p>
+                  <span class="text-base">{{ shortcutTitle(place) }}</span><br>
+                  <span class="opacity-50">{{ t(shortcuts[place] ? 'pages.settings.skineditor.shortcuts.exists' : 'pages.settings.skineditor.shortcuts.missing') }}</span>
+                </p>
+                <div class="flex items-center justify-center gap-2 shrink-0">
+                  <button v-if="shortcuts[place]" class="zyn-btn compact transparent" :disabled="shortcutBusy !== null" @click="changeShortcut(place, false)">
+                    <i class="bi bi-trash"></i>
+                    <span>{{ t('pages.settings.skineditor.shortcuts.remove') }}</span>
+                  </button>
+                  <button class="zyn-btn compact" :disabled="shortcutBusy !== null" @click="changeShortcut(place, true)">
+                    <i :class="shortcuts[place] ? 'bi bi-arrow-repeat' : 'bi bi-plus-lg'"></i>
+                    <span>{{ t(shortcuts[place] ? 'pages.settings.skineditor.shortcuts.recreate' : 'pages.settings.skineditor.shortcuts.create') }}</span>
+                  </button>
+                </div>
+              </div>
+              <p v-if="shortcutError" class="py-2 zyn-text-danger">{{ t('pages.settings.skineditor.shortcuts.failed') }}</p>
+            </template>
+          </template>
+        </div>
+      </div>
+    </Card>
     <Card v-for="section in sections" :key="section.id" border-override="none" background-override="var(--zyn-ov-brighter-100)">
       <div class="flex flex-col gap-2 p-4">
         <div class="flex gap-4 items-center">

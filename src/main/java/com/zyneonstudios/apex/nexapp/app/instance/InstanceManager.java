@@ -22,6 +22,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 /**
@@ -37,6 +39,13 @@ public class InstanceManager {
 
     private static final int MAX_MESSAGE_SIZE = 1024 * 1024;
     private static final long LAUNCH_TIMEOUT = 60_000;
+
+    /**
+     * How long a forwarding process is kept waiting for its launch to be handled, in milliseconds. While it waits, the
+     * running instance may bring a new window to the front with the foreground rights the forwarding process passed on;
+     * on Windows they expire with that process.
+     */
+    private static final long ANSWER_TIMEOUT = 15_000;
     private static final int MAX_SOCKET_PATH = 100;
     private static final int FORWARD_ATTEMPTS = 25;
     private static final long FORWARD_DELAY = 200;
@@ -165,16 +174,40 @@ public class InstanceManager {
         }
     }
 
+    /**
+     * Accepts the launches of later instances, each one is answered on its own thread.
+     */
     private static void listen() {
         while (server != null && server.isOpen()) {
-            try (SocketChannel client = server.accept()) {
-                String message = read(client);
-                client.write(ByteBuffer.wrap("ok".getBytes(StandardCharsets.UTF_8)));
-                LaunchRequest request = parse(message);
-                if (request != null) Thread.ofPlatform().name("nex-instance-request").start(() -> dispatch(request));
+            try {
+                SocketChannel client = server.accept();
+                Thread.ofPlatform().name("nex-instance-request").start(() -> answer(client));
             } catch (Exception e) {
                 if (server != null && server.isOpen()) LOGGER.warn("Failed to receive launch request: " + e.getMessage());
             }
+        }
+    }
+
+    /**
+     * Reads a forwarded launch, handles it and answers only then (at most after {@link #ANSWER_TIMEOUT}), so the
+     * forwarding process and its foreground rights stay alive until the requested window exists and is in front.
+     *
+     * @param client the connection of the forwarding process
+     */
+    private static void answer(SocketChannel client) {
+        try (client) {
+            LaunchRequest request = parse(read(client));
+            if (request != null) {
+                CompletableFuture<Void> handled = CompletableFuture.runAsync(() -> dispatch(request), runnable -> Thread.ofPlatform().name("nex-instance-dispatch").start(runnable));
+                try {
+                    handled.get(ANSWER_TIMEOUT, TimeUnit.MILLISECONDS);
+                } catch (Exception e) {
+                    LOGGER.debug("Answering the launch request before it was handled: " + e.getMessage());
+                }
+            }
+            client.write(ByteBuffer.wrap("ok".getBytes(StandardCharsets.UTF_8)));
+        } catch (Exception e) {
+            LOGGER.warn("Failed to answer launch request: " + e.getMessage());
         }
     }
 

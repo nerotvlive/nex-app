@@ -19,6 +19,7 @@ com.zyneonstudios.apex.nexapp.minecraft
 com.zyneonstudios.apex.nexapp.modules
 com.zyneonstudios.apex.nexapp.notifications
 com.zyneonstudios.apex.nexapp.server
+com.zyneonstudios.apex.nexapp.shortcuts
 com.zyneonstudios.apex.nexapp.updater
 com.zyneonstudios.apex.nexapp.utils
 com.zyneonstudios.apex.nexapp.window

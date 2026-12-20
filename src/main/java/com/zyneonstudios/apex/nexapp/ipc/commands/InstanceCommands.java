@@ -32,9 +32,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * The commands of the game instances: {@code instances.list}, {@code instances.get}, {@code instances.create},
@@ -42,7 +44,8 @@ import java.util.Map;
  * {@code instances.setting}, {@code instances.choosePath}, {@code instances.resetPath}, {@code instances.launch}, {@code instances.restart},
  * {@code instances.stop}, {@code instances.games}, {@code instances.about}, {@code instances.saveAbout},
  * {@code instances.update},
- * {@code instances.chooseImage}, {@code instances.removeImage}, {@code instances.image}, {@code instances.status} and
+ * {@code instances.chooseImage}, {@code instances.removeImage}, {@code instances.image}, {@code instances.pickImage},
+ * {@code instances.useImage}, {@code instances.status} and
  * {@code instances.folder}.
  */
 public final class InstanceCommands {
@@ -134,6 +137,24 @@ public final class InstanceCommands {
     }
 
     /**
+     * A picture the user chose before the instance exists, for example in the instance creator.
+     *
+     * @param token   identifies the choice for {@code instances.useImage}
+     * @param preview the picture as a {@code data:} address
+     */
+    public record PickedImage(String token, String preview) {
+    }
+
+    /** The most pictures that are remembered between {@code instances.pickImage} and {@code instances.useImage}. */
+    private static final int MAX_PICKED_IMAGES = 16;
+
+    /**
+     * The pictures chosen with {@code instances.pickImage}, by token. The frontend only gets the token, so it can't
+     * make the app copy a file the user didn't choose in the dialog.
+     */
+    private static final Map<String, Path> PICKED_IMAGES = new LinkedHashMap<>();
+
+    /**
      * A Minecraft version that can be chosen for an instance.
      *
      * @param id   the version id, for example {@code 1.21.4}
@@ -188,6 +209,8 @@ public final class InstanceCommands {
         router.registerNative("instances.chooseImage", InstanceCommands::chooseImage);
         router.register("instances.removeImage", InstanceCommands::removeImage);
         router.register("instances.image", InstanceCommands::image);
+        router.registerNative("instances.pickImage", _ -> pickImage());
+        router.register("instances.useImage", InstanceCommands::useImage);
         router.register("instances.status", _ -> status());
         router.register("instances.folder", InstanceCommands::folder);
     }
@@ -629,6 +652,78 @@ public final class InstanceCommands {
         }
         try {
             instances().setStyleImage(instance.id(), kind, dialog.path());
+            return info(require(request));
+        } catch (IllegalArgumentException e) {
+            throw IpcException.badRequest(e.getMessage());
+        } catch (IOException e) {
+            LOGGER.error("Couldn't copy the picture: " + e.getMessage());
+            throw IpcException.internal("Couldn't copy the picture");
+        }
+    }
+
+    /**
+     * Lets the user choose a picture with the native file dialog before an instance exists. The picture is only
+     * remembered; {@code instances.useImage} copies it into an instance.
+     *
+     * @return the token and a preview of the picture, {@code null} if the dialog was cancelled
+     * @throws IpcException with status {@code 400} if the file isn't a picture of an accepted type and size and
+     *                      {@code 503} if there is no file dialog
+     */
+    private static PickedImage pickImage() {
+        NativeFileDialog.Options options = new NativeFileDialog.Options("Picture", "Pictures",
+                new ArrayList<>(LocalInstances.IMAGE_TYPES.keySet()), null, null);
+        NativeFileDialog.Result dialog = NativeFileDialog.open(options, Main.getNEXApp().getWindow().getWebview());
+        if (!dialog.available()) {
+            throw IpcException.unavailable("File dialog unavailable");
+        }
+        if (dialog.cancelled()) {
+            return null;
+        }
+        Path file = dialog.path();
+        String type = LocalInstances.IMAGE_TYPES.get(LocalInstances.extension(file));
+        try {
+            if (type == null || !Files.isRegularFile(file) || Files.size(file) > LocalInstances.MAX_IMAGE_SIZE) {
+                throw IpcException.badRequest("Only PNG, JPG, GIF and WebP pictures up to "
+                        + (LocalInstances.MAX_IMAGE_SIZE / 1024 / 1024) + " MB are supported");
+            }
+            String preview = "data:" + type + ";base64," + Base64.getEncoder().encodeToString(Files.readAllBytes(file));
+            String token = UUID.randomUUID().toString();
+            synchronized (PICKED_IMAGES) {
+                PICKED_IMAGES.put(token, file);
+                while (PICKED_IMAGES.size() > MAX_PICKED_IMAGES) {
+                    PICKED_IMAGES.remove(PICKED_IMAGES.keySet().iterator().next());
+                }
+            }
+            return new PickedImage(token, preview);
+        } catch (IOException e) {
+            LOGGER.warn("Couldn't read the picture: " + e.getMessage());
+            throw IpcException.badRequest("The picture can't be read");
+        }
+    }
+
+    /**
+     * Copies a picture chosen with {@code instances.pickImage} into an instance.
+     *
+     * @param request the payload contains {@code id}, {@code kind} and {@code token}
+     * @return the changed instance
+     * @throws IpcException with status {@code 400} if the kind or the token is unknown, {@code 403} if the instance
+     *                      isn't editable and {@code 404} if it doesn't exist
+     */
+    private static InstanceInfo useImage(IpcRequest request) {
+        LocalInstance instance = requireEditable(request);
+        String kind = request.string("kind");
+        if (!LocalInstances.STYLE_KINDS.contains(kind)) {
+            throw IpcException.badRequest("Unknown picture");
+        }
+        Path file;
+        synchronized (PICKED_IMAGES) {
+            file = PICKED_IMAGES.remove(request.string("token"));
+        }
+        if (file == null) {
+            throw IpcException.badRequest("Unknown picture token");
+        }
+        try {
+            instances().setStyleImage(instance.id(), kind, file);
             return info(require(request));
         } catch (IllegalArgumentException e) {
             throw IpcException.badRequest(e.getMessage());

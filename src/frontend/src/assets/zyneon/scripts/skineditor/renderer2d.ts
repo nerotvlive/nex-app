@@ -12,6 +12,31 @@ const MAX_ZOOM = 64;
  * Draws the texture of the skin editor as flat image on a canvas: zoom, pan, grid, guides, selection, hover and
  * problem pixels.
  */
+/** A canvas of one pixel that turns any CSS color into its red, green and blue values. */
+let colorProbe: CanvasRenderingContext2D | null = null;
+
+/**
+ * Turns a CSS color into `rgb()`. Theme colors can be `color-mix()` expressions, which not every canvas accepts as a
+ * stroke color, so the color is painted once and read back.
+ *
+ * @param color a CSS color
+ * @returns the color as `rgb()`, `null` if it is empty or not understood
+ */
+function resolveColor(color: string): string | null {
+    if (!color) return null;
+    colorProbe ??= document.createElement('canvas').getContext('2d', {willReadFrequently: true});
+    if (!colorProbe) return null;
+    colorProbe.canvas.width = 1;
+    colorProbe.canvas.height = 1;
+    colorProbe.fillStyle = '#010203';
+    colorProbe.fillStyle = color;
+    if (colorProbe.fillStyle === '#010203') return null;
+    colorProbe.clearRect(0, 0, 1, 1);
+    colorProbe.fillRect(0, 0, 1, 1);
+    const [red, green, blue] = colorProbe.getImageData(0, 0, 1, 1).data;
+    return 'rgb(' + red + ',' + green + ',' + blue + ')';
+}
+
 export class SkinRenderer2D {
 
     readonly canvas: HTMLCanvasElement;
@@ -28,6 +53,10 @@ export class SkinRenderer2D {
     private selectionOutline: number[] | null = null;
     private lasso: { x: number, y: number }[] = [];
     private problems: Uint8Array | null = null;
+    /** The value of `--zyn-accent-alt` the outline color was last resolved from. */
+    private guideSource: string | null = null;
+    /** The outline color as `rgb()`, see {@link guideColor}. */
+    private guideResolved = 'rgb(160,120,255)';
     private grid = true;
     private guides = true;
     private renderQueued = false;
@@ -37,6 +66,19 @@ export class SkinRenderer2D {
     zoom = 8;
     panX = 0;
     panY = 0;
+
+    /**
+     * @returns the color of the outlines of the skin parts: the alternative accent color of the theme, read on every
+     * frame so a theme change shows at once
+     */
+    private guideColor(): string {
+        const accent = getComputedStyle(this.canvas).getPropertyValue('--zyn-accent-alt').trim();
+        if (accent !== this.guideSource) {
+            this.guideSource = accent;
+            this.guideResolved = resolveColor(accent) ?? 'rgb(160,120,255)';
+        }
+        return this.guideResolved;
+    }
 
     constructor(container: HTMLElement) {
         this.canvas = document.createElement('canvas');
@@ -283,9 +325,12 @@ export class SkinRenderer2D {
                     context.rect(x0 + r.x * zoom + 0.5, y0 + r.y * zoom + 0.5, r.w * zoom - 1, r.h * zoom - 1);
                 }
             }
-            context.strokeStyle = 'rgba(160,120,255,0.35)';
+            context.save();
+            context.strokeStyle = this.guideColor();
+            context.globalAlpha = 0.35;
             context.lineWidth = 1;
             context.stroke();
+            context.restore();
         }
 
         context.strokeStyle = 'rgba(255,255,255,0.25)';

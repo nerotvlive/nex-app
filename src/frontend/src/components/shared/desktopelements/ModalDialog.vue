@@ -122,7 +122,7 @@ onMounted(async () => {
 <template>
   <div ref="backdrop" class="zyn-modal-backdrop settings" :class="{floating, fixed}" @pointerdown.self="closeOnBackdrop && emit('close')">
     <Card ref="card" v-draggable="draggable" background-override="var(--zyn-surface)" class="zyn-modal" :class="{wide}" :style="cardStyle" role="dialog" aria-modal="true" border-override="none">
-      <div class="p-2 px-4">
+      <div class="zyn-modal-body p-2 px-4">
         <div v-if="title || $slots.header || closable">
           <div class="zyn-modal-header">
             <i v-if="icon" :class="icon"></i>
@@ -131,7 +131,7 @@ onMounted(async () => {
             <button v-if="closable" class="zyn-icon-btn small" v-tooltip="t('tooltips.close')" @click="emit('close')"><i class="icon-x"></i></button>
           </div>
         </div>
-        <div>
+        <div class="zyn-modal-scroll">
           <div class="zyn-modal-content">
             <slot></slot>
           </div>

@@ -121,7 +121,8 @@ commands from the pages of the native windows through a webview binding and answ
 <code>instances.setting</code>, <code>instances.choosePath</code>, <code>instances.resetPath</code>, <code>instances.launch</code>, <code>instances.restart</code>,
 <code>instances.stop</code>, <code>instances.games</code>, <code>instances.about</code>, <code>instances.saveAbout</code>,
 <code>instances.update</code>,
-<code>instances.chooseImage</code>, <code>instances.removeImage</code>, <code>instances.image</code>, <code>instances.status</code> and
+<code>instances.chooseImage</code>, <code>instances.removeImage</code>, <code>instances.image</code>, <code>instances.pickImage</code>,
+<code>instances.useImage</code>, <code>instances.status</code> and
 <code>instances.folder</code>.</div>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab4"><a href="InstanceCommands.AboutInfo.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">InstanceCommands.AboutInfo</a></div>
@@ -137,46 +138,59 @@ extends and of its <a href="../../integrations/zyndex/resource/ZyndexResource.ht
 <div class="col-last even-row-color class-summary class-summary-tab4">
 <div class="block">The versions of a mod loader for one Minecraft version.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab4"><a href="InstanceCommands.SettingsInfo.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">InstanceCommands.SettingsInfo</a></div>
+<div class="col-first odd-row-color class-summary class-summary-tab4"><a href="InstanceCommands.PickedImage.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">InstanceCommands.PickedImage</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab4">
+<div class="block">A picture the user chose before the instance exists, for example in the instance creator.</div>
+</div>
+<div class="col-first even-row-color class-summary class-summary-tab4"><a href="InstanceCommands.SettingsInfo.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">InstanceCommands.SettingsInfo</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab4">
 <div class="block">The settings of all instances or of one instance.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab4"><a href="InstanceCommands.VersionInfo.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">InstanceCommands.VersionInfo</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab4">
+<div class="col-first odd-row-color class-summary class-summary-tab4"><a href="InstanceCommands.VersionInfo.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">InstanceCommands.VersionInfo</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab4">
 <div class="block">A Minecraft version that can be chosen for an instance.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="IpcCommands.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">IpcCommands</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="IpcCommands.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">IpcCommands</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">Registers the built-in commands of the app.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="JavaRuntimeCommands.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">JavaRuntimeCommands</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="JavaRuntimeCommands.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">JavaRuntimeCommands</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">The Java runtime commands of the settings: <code>java.list</code>, <code>java.install</code>, <code>java.remove</code>,
 <code>java.choose</code>, <code>java.folder</code> and <code>java.reset</code>.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab4"><a href="JavaRuntimeCommands.RuntimeInfo.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">JavaRuntimeCommands.RuntimeInfo</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab4">
+<div class="col-first even-row-color class-summary class-summary-tab4"><a href="JavaRuntimeCommands.RuntimeInfo.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">JavaRuntimeCommands.RuntimeInfo</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab4">
 <div class="block">A runtime as the settings show it.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab3"><a href="JavaRuntimeCommands.State.html" title="enum class in com.zyneonstudios.apex.nexapp.ipc.commands">JavaRuntimeCommands.State</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab3">
+<div class="col-first odd-row-color class-summary class-summary-tab3"><a href="JavaRuntimeCommands.State.html" title="enum class in com.zyneonstudios.apex.nexapp.ipc.commands">JavaRuntimeCommands.State</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab3">
 <div class="block">The state of a runtime install.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="LogCommands.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">LogCommands</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="LogCommands.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">LogCommands</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">The command <code>logs.list</code>: the recent entries of the backend logger.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="NotificationCommands.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">NotificationCommands</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="NotificationCommands.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">NotificationCommands</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">The commands <code>notifications.get</code> (cached notifications) and <code>notifications.fetch</code> (loads them again from
 the metadata server).</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="SkinCommands.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">SkinCommands</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="ShortcutCommands.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">ShortcutCommands</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">The commands of the skin editor shortcuts: <code>shortcuts.status</code>, <code>shortcuts.create</code> and
+<code>shortcuts.remove</code>.</div>
+</div>
+<div class="col-first odd-row-color class-summary class-summary-tab4"><a href="ShortcutCommands.ShortcutStatus.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">ShortcutCommands.ShortcutStatus</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab4">
+<div class="block">Which shortcuts of the skin editor exist.</div>
+</div>
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="SkinCommands.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">SkinCommands</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">The command <code>skins.texture</code>: the skin texture of a player, loaded by the app from Mojang.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="ZyndexCommands.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">ZyndexCommands</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="ZyndexCommands.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">ZyndexCommands</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">The registry of the content indexes (Zyndexes) and its commands <code>zyndex.list</code>, <code>zyndex.get</code> and
 <code>zyndex.instances</code>.</div>
 </div>

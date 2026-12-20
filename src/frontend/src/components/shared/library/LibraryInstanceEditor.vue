@@ -431,7 +431,7 @@ const lastPlayed = computed(() => {
             </p>
             <input class="zyn-input compact shadowless w-64" :value="listText(selected.additionalTags)" :disabled="saving || locked" @change="saveList('additionalTags', $event)">
           </div>
-          <div class="flex justify-between border-b py-2 gap-2">
+          <div v-if="selected.origin !== 'local'" class="flex justify-between border-b py-2 gap-2">
             <p>
               <span class="text-base">{{ t('pages.library.instance.edit.autoUpdate.title') }}</span><br>
               <span class="opacity-50">{{ t('pages.library.instance.edit.autoUpdate.description') }}</span>

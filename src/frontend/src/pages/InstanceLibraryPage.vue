@@ -135,7 +135,7 @@ onMounted(()=>{
       </template>
     </DesktopSideMenu>
     <div class="library-content w-full overflow-hidden overflow-y-auto">
-      <ModalDialog v-if="instanceCreator" @close="instanceCreator = false" :title="t('pages.library.menu.add')" width="fit-content" :draggable="false">
+      <ModalDialog v-if="instanceCreator" class="zyn-solid" @close="instanceCreator = false" :title="t('pages.library.menu.add')" width="fit-content" :draggable="false">
         <LibraryInstanceCreator @created="onCreated"/>
       </ModalDialog>
       <LibraryHome v-if="view === 'home'"/>

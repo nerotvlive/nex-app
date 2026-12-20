@@ -395,6 +395,7 @@ async function openFolder() {
   background: v-bind(headerBackground) center;
   background-size: cover;
   border-bottom-color: var(--zyn-border);
+  isolation: isolate;
 
   .library-header-overlay {
     position: absolute;

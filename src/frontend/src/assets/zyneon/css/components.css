@@ -490,14 +490,37 @@ body {
     }
   }
 
+  /*only the content scrolls, inside the card: header and footer stay, the scroll bar keeps clear of the rounded edge*/
   .zyn-modal {
+    display: flex;
+    flex-direction: column;
     width: min(26rem, 90%);
     max-height: calc(100% - 2rem);
-    overflow-y: auto;
+    overflow: hidden;
 
     &.wide {
       width: min(54rem, 94%);
     }
+
+    > div {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+  }
+
+  .zyn-modal-body {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    max-height: 100%;
+  }
+
+  .zyn-modal-scroll {
+    min-height: 0;
+    overflow-y: auto;
+    margin-right: -0.5rem;
+    padding-right: 0.5rem;
   }
 
   .zyn-modal-header {

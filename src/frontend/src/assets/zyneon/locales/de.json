@@ -271,13 +271,26 @@
             "stable": "Stabil",
             "experimental": "Experimentell"
           },
-          "icon": "Instanz-Symbol (folgt bald)",
           "minecraftVersion": "Minecraft-Version",
           "loading": "Versionen werden geladen …",
           "noVersions": "Keine Versionen verfügbar",
           "retry": "Erneut versuchen",
           "versionsError": "Die Minecraft-Versionen konnten nicht geladen werden. Prüfe deine Internetverbindung.",
-          "error": "Die Instanz konnte nicht erstellt werden."
+          "error": "Die Instanz konnte nicht erstellt werden.",
+          "iconChoose": "Icon wählen (PNG, JPG, GIF oder WebP)",
+          "loaderVersion": "Modloader-Version",
+          "advanced": "Erweitert",
+          "channel": "Kanal",
+          "descriptionHint": "Wird im Bereich „Über“ angezeigt und unterstützt Markdown.",
+          "gameHint": "Leere Felder nutzen die Standardwerte aus den Einstellungen.",
+          "windowSize": "Fenstergröße",
+          "options": "Optionen",
+          "partialError": "Die Instanz wurde erstellt, aber einige Angaben konnten nicht gespeichert werden. Du kannst sie in den Instanzeinstellungen nachtragen.",
+          "open": "Zur Instanz",
+          "channelDescription": "Der Kanal der Instanzversion.",
+          "ownerDescription": "Wer die Instanz erstellt hat oder betreut.",
+          "memoryDescription": "Leer lassen für den Standardwert.",
+          "windowSizeDescription": "Breite × Höhe in Pixeln, leer für die Größe des Spiels."
         },
         "noInstance": {
           "title": "Du hast keine Instanz ausgewählt!",
@@ -925,6 +938,29 @@
           "title": "3D-Grafik",
           "description": "Was die App über die 3D-Unterstützung dieses Geräts meldet.",
           "unavailable": "WebGL nicht verfügbar"
+        },
+        "window": {
+          "title": "Fenster & Verknüpfungen"
+        },
+        "rememberWindow": {
+          "title": "Fenster merken",
+          "description": "Öffnet das Skin-Editor-Fenster wieder in der zuletzt genutzten Größe und Position. Gilt ab dem nächsten Öffnen."
+        },
+        "shortcuts": {
+          "title": "Verknüpfungen",
+          "unsupported": "Diese Installation kann keine Verknüpfungen haben (Entwicklungsversion oder Flatpak).",
+          "startMenu": {
+            "windows": "Startmenü-Verknüpfung",
+            "linux": "Eintrag im Anwendungsmenü",
+            "macos": "App im Programme-Ordner"
+          },
+          "desktop": "Desktop-Verknüpfung",
+          "exists": "Öffnet direkt den Skin-Editor.",
+          "missing": "Noch nicht erstellt.",
+          "create": "Erstellen",
+          "recreate": "Erneuern",
+          "remove": "Entfernen",
+          "failed": "Die Verknüpfung konnte nicht geändert werden, Details stehen im Log."
         }
       }
     },

@@ -268,13 +268,26 @@
             "stable": "Stable",
             "experimental": "Experimental"
           },
-          "icon": "Instance icon (coming soon)",
           "minecraftVersion": "Minecraft version",
           "loading": "Loading versions…",
           "noVersions": "No versions available",
           "retry": "Try again",
           "versionsError": "The Minecraft versions could not be loaded. Check your internet connection.",
-          "error": "The instance could not be created."
+          "error": "The instance could not be created.",
+          "iconChoose": "Choose an icon (PNG, JPG, GIF or WebP)",
+          "loaderVersion": "Mod loader version",
+          "advanced": "Advanced",
+          "channel": "Channel",
+          "descriptionHint": "Shown in the About section and supports Markdown.",
+          "gameHint": "Empty fields use the defaults from the settings.",
+          "windowSize": "Window size",
+          "options": "Options",
+          "partialError": "The instance was created, but some details could not be saved. You can add them in the instance settings.",
+          "open": "Open instance",
+          "channelDescription": "The channel of the instance version.",
+          "ownerDescription": "Who made or looks after the instance.",
+          "memoryDescription": "Leave it empty for the default.",
+          "windowSizeDescription": "Width × height in pixels, empty for the game's size."
         },
         "noInstance": {
           "title": "You have not selected an instance!",
@@ -922,6 +935,29 @@
           "title": "3D graphics",
           "description": "What the app reports about the 3D support of this device.",
           "unavailable": "WebGL not available"
+        },
+        "window": {
+          "title": "Window & shortcuts"
+        },
+        "rememberWindow": {
+          "title": "Remember window",
+          "description": "Opens the skin editor window again with its last size and position. Applies the next time the window opens."
+        },
+        "shortcuts": {
+          "title": "Shortcuts",
+          "unsupported": "This installation can't have shortcuts (development build or Flatpak).",
+          "startMenu": {
+            "windows": "Start menu shortcut",
+            "linux": "Application menu entry",
+            "macos": "App in the Applications folder"
+          },
+          "desktop": "Desktop shortcut",
+          "exists": "Opens the skin editor directly.",
+          "missing": "Not created yet.",
+          "create": "Create",
+          "recreate": "Renew",
+          "remove": "Remove",
+          "failed": "The shortcut couldn't be changed, the log has the details."
         }
       }
     },

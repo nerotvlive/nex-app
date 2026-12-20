@@ -76,7 +76,8 @@ loadScripts(document, 'script');</script>
 <code>instances.setting</code>, <code>instances.choosePath</code>, <code>instances.resetPath</code>, <code>instances.launch</code>, <code>instances.restart</code>,
 <code>instances.stop</code>, <code>instances.games</code>, <code>instances.about</code>, <code>instances.saveAbout</code>,
 <code>instances.update</code>,
-<code>instances.chooseImage</code>, <code>instances.removeImage</code>, <code>instances.image</code>, <code>instances.status</code> and
+<code>instances.chooseImage</code>, <code>instances.removeImage</code>, <code>instances.image</code>, <code>instances.pickImage</code>,
+<code>instances.useImage</code>, <code>instances.status</code> and
 <code>instances.folder</code>.</div>
 </div>
 </section>
@@ -108,13 +109,18 @@ extends and of its <a href="../../integrations/zyndex/resource/ZyndexResource.ht
 <div class="block">The versions of a mod loader for one Minecraft version.</div>
 </div>
 <div class="col-first odd-row-color"><code>static final record&nbsp;</code></div>
-<div class="col-second odd-row-color"><code><a href="InstanceCommands.SettingsInfo.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">InstanceCommands.SettingsInfo</a></code></div>
+<div class="col-second odd-row-color"><code><a href="InstanceCommands.PickedImage.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">InstanceCommands.PickedImage</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">The settings of all instances or of one instance.</div>
+<div class="block">A picture the user chose before the instance exists, for example in the instance creator.</div>
 </div>
 <div class="col-first even-row-color"><code>static final record&nbsp;</code></div>
-<div class="col-second even-row-color"><code><a href="InstanceCommands.VersionInfo.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">InstanceCommands.VersionInfo</a></code></div>
+<div class="col-second even-row-color"><code><a href="InstanceCommands.SettingsInfo.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">InstanceCommands.SettingsInfo</a></code></div>
 <div class="col-last even-row-color">
+<div class="block">The settings of all instances or of one instance.</div>
+</div>
+<div class="col-first odd-row-color"><code>static final record&nbsp;</code></div>
+<div class="col-second odd-row-color"><code><a href="InstanceCommands.VersionInfo.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">InstanceCommands.VersionInfo</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">A Minecraft version that can be chosen for an instance.</div>
 </div>
 </div>

@@ -271,13 +271,26 @@
             "stable": "Stables",
             "experimental": "Expérimentales"
           },
-          "icon": "Icône de l'instance (bientôt disponible)",
           "minecraftVersion": "Version de Minecraft",
           "loading": "Chargement des versions…",
           "noVersions": "Aucune version disponible",
           "retry": "Réessayer",
           "versionsError": "Impossible de charger les versions de Minecraft. Vérifiez votre connexion Internet.",
-          "error": "Impossible de créer l'instance."
+          "error": "Impossible de créer l'instance.",
+          "iconChoose": "Choisir une icône (PNG, JPG, GIF ou WebP)",
+          "loaderVersion": "Version du chargeur de mods",
+          "advanced": "Avancé",
+          "channel": "Canal",
+          "descriptionHint": "Affichée dans la section « À propos » et prend en charge le Markdown.",
+          "gameHint": "Les champs vides utilisent les valeurs par défaut des paramètres.",
+          "windowSize": "Taille de la fenêtre",
+          "options": "Options",
+          "partialError": "L'instance a été créée, mais certaines informations n'ont pas pu être enregistrées. Vous pouvez les compléter dans les paramètres de l'instance.",
+          "open": "Ouvrir l'instance",
+          "channelDescription": "Le canal de la version de l'instance.",
+          "ownerDescription": "Qui a créé l'instance ou s'en occupe.",
+          "memoryDescription": "Laissez vide pour la valeur par défaut.",
+          "windowSizeDescription": "Largeur × hauteur en pixels, vide pour la taille du jeu."
         },
         "noInstance": {
           "title": "Vous n'avez sélectionné aucune instance !",
@@ -925,6 +938,29 @@
           "title": "Graphismes 3D",
           "description": "Ce que l'application indique sur la prise en charge 3D de cet appareil.",
           "unavailable": "WebGL non disponible"
+        },
+        "window": {
+          "title": "Fenêtre et raccourcis"
+        },
+        "rememberWindow": {
+          "title": "Mémoriser la fenêtre",
+          "description": "Rouvre la fenêtre de l'éditeur de skin avec sa dernière taille et position. S'applique à la prochaine ouverture."
+        },
+        "shortcuts": {
+          "title": "Raccourcis",
+          "unsupported": "Cette installation ne peut pas avoir de raccourcis (version de développement ou Flatpak).",
+          "startMenu": {
+            "windows": "Raccourci dans le menu Démarrer",
+            "linux": "Entrée dans le menu des applications",
+            "macos": "App dans le dossier Applications"
+          },
+          "desktop": "Raccourci sur le bureau",
+          "exists": "Ouvre directement l'éditeur de skin.",
+          "missing": "Pas encore créé.",
+          "create": "Créer",
+          "recreate": "Renouveler",
+          "remove": "Supprimer",
+          "failed": "Le raccourci n'a pas pu être modifié, vous trouverez les détails dans le journal."
         }
       }
     },

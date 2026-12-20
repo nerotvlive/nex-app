@@ -186,6 +186,32 @@ export async function chooseInstanceImage(id: string, kind: InstanceImageKind) {
     return instance;
 }
 
+/** A picture chosen before the instance exists, see {@link pickInstanceImage}. */
+export interface PickedImage {
+    /** Identifies the choice for {@link applyPickedImage}. */
+    token: string;
+    /** The picture as a `data:` address. */
+    preview: string;
+}
+
+/**
+ * Lets the user choose a picture with the file dialog before the instance exists, for example in the creator.
+ * Resolves with null if the dialog was cancelled.
+ */
+export function pickInstanceImage() {
+    return ipcInvoke<PickedImage | null>("instances.pickImage");
+}
+
+/** Copies a picture chosen with {@link pickInstanceImage} into an instance. */
+export function applyPickedImage(id: string, kind: InstanceImageKind, token: string) {
+    return ipcInvoke<LocalInstance>("instances.useImage", {id, kind, token});
+}
+
+/** Changes one game setting of an instance, null uses the default again. */
+export function saveInstanceSetting(id: string, field: InstanceField, value: unknown) {
+    return ipcInvoke<InstanceSettingsData>("instances.setting", {id, field, value});
+}
+
 /** Removes a picture chosen in the app, the address in the metadata is used again. */
 export async function removeInstanceImage(id: string, kind: InstanceImageKind) {
     const instance = await ipcInvoke<LocalInstance>("instances.removeImage", {id, kind});

@@ -177,6 +177,15 @@ public class WebviewWindow {
     }
 
     /**
+     * @return {@code true} if the skin editor window comes back with its size, position and maximized state, which the
+     * skin editor settings control; it counts from the next start of the window
+     */
+    private static boolean isRememberSkinEditorWindow() {
+        NEXApp app = Main.getNEXApp();
+        return app == null || app.getSettings().getBool(NEXApp.REMEMBER_SKIN_EDITOR_WINDOW_SETTING);
+    }
+
+    /**
      * Decides what a page may do on its own: only the app itself may read the clipboard, everything else (camera,
      * microphone, location, notifications and so on) is denied without asking.
      *
@@ -290,7 +299,11 @@ public class WebviewWindow {
                     .borderless(isBorderless, isBorderless)
                     .userAgent("Zyneon-NEXApp/"+Main.getNEXApp().getVersion()+" ("+OperatingSystem.current()+")");
 
-            if (!secondary && isRememberWindow()) builder.rememberWindow("main");
+            if (!secondary && isRememberWindow()) {
+                builder.rememberWindow("main");
+            } else if (SkinEditorBridge.WINDOW_ID.equals(id) && isRememberSkinEditorWindow()) {
+                builder.rememberWindow("skinEditor");
+            }
             if (Main.usesAppScheme()) builder.assets(FrontendAssets.SCHEME, FrontendAssets::handle);
             this.webview = builder.build();
             if (earlyStart) webview.setHTML(LOADING_PAGE);
@@ -556,6 +569,14 @@ public class WebviewWindow {
         bind("setRememberWindow", (args) -> {
             NEXApp app = Main.getNEXApp();
             if (app != null) app.getSettings().set(NEXApp.REMEMBER_WINDOW_SETTING, Boolean.parseBoolean(argument(args)));
+            return null;
+        });
+
+        bind("getRememberSkinEditorWindow", (_) -> String.valueOf(isRememberSkinEditorWindow()));
+
+        bind("setRememberSkinEditorWindow", (args) -> {
+            NEXApp app = Main.getNEXApp();
+            if (app != null) app.getSettings().set(NEXApp.REMEMBER_SKIN_EDITOR_WINDOW_SETTING, Boolean.parseBoolean(argument(args)));
             return null;
         });
 
