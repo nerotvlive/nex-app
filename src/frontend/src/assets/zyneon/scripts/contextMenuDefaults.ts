@@ -1,6 +1,7 @@
 import {ContextMenu, type ContextMenuContext, type ContextMenuEntry, type ContextMenuItem} from "./contextMenu";
 import {isApp} from "./shared";
 import {ZyneonSettings} from "./settings";
+import {refreshBackendSettings, settingsEntries} from "./contextMenuSettings";
 
 type TextField = HTMLInputElement | HTMLTextAreaElement;
 
@@ -116,6 +117,7 @@ function developmentEntries(): ContextMenuItem[] {
                 visible: () => typeof window.openDevTools === "function",
                 action: () => void window.openDevTools?.()
             },
+            settingsEntries(),
             {
                 headingKey: "contextMenu.clearCache.title"
             },
@@ -154,4 +156,7 @@ export function installContextMenu(): void {
     ContextMenu.install();
     ContextMenu.register(editEntries);
     ContextMenu.register(generalEntries);
+    if (ZyneonSettings.isDev) {
+        void refreshBackendSettings();
+    }
 }

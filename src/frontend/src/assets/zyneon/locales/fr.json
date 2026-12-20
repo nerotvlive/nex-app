@@ -54,6 +54,14 @@
       "valentine": "Saint-Valentin",
       "easter": "Pâques",
       "halloween": "Halloween"
+    },
+    "settings": {
+      "title": "Paramètres",
+      "open": "Ouvrir dans les paramètres",
+      "openAll": "Ouvrir tous les paramètres",
+      "menuExpanded": "Menu déplié",
+      "resolution": "Taille de la fenêtre",
+      "resolutionDefault": "Par défaut du jeu"
     }
   },
   "titlebar": {
@@ -300,7 +308,120 @@
           "again": "Exécuter à nouveau",
           "restart": "Redémarrer",
           "defaults": "Lancer avec les paramètres par défaut",
-          "more": "Plus d'options de lancement"
+          "more": "Plus d'options de lancement",
+          "stop": "Arrêter #{game}"
+        },
+        "stopAll": "Tout arrêter",
+        "noAbout": "Il n'y a pas encore de description pour cette instance.",
+        "aboutError": "La description n'a pas pu être chargée.",
+        "contents": {
+          "about": "À propos",
+          "mods": "Mods",
+          "worlds": "Mondes",
+          "servers": "Serveurs",
+          "resourcepacks": "Packs de ressources",
+          "shaders": "Shaders",
+          "gallery": "Galerie",
+          "wip": "Cette section arrive bientôt."
+        },
+        "settingsTabs": {
+          "instance": "Instance",
+          "design": "Apparence",
+          "game": "Jeu"
+        },
+        "edit": {
+          "installed": "Version du jeu installée",
+          "directory": "Dossier du jeu",
+          "general": {
+            "title": "Général"
+          },
+          "name": {
+            "title": "Nom",
+            "description": "Affiché dans la bibliothèque."
+          },
+          "id": {
+            "title": "ID",
+            "description": "Nom du dossier du jeu : uniquement a-z, 0-9 et des tirets simples. Un nouvel ID renomme le dossier."
+          },
+          "version": {
+            "title": "Version",
+            "description": "Version de l'instance et son canal."
+          },
+          "versionTypes": {
+            "RELEASE": "Version stable",
+            "BETA": "Bêta",
+            "ALPHA": "Alpha"
+          },
+          "summary": {
+            "title": "Résumé",
+            "description": "Une phrase qui décrit l'instance."
+          },
+          "description": {
+            "title": "Description",
+            "description": "Affichée dans la section « À propos » et prend en charge le Markdown. Si un fichier nexAbout.md se trouve dans le dossier du jeu, c'est lui qui est affiché.",
+            "file": "Modifie le fichier nexAbout.md du dossier du jeu. Il est affiché à la place de la description des métadonnées."
+          },
+          "game": {
+            "title": "Version et chargeur de mods",
+            "description": "Si la version de Minecraft ou le chargeur de mods change, le jeu est réinstallé au prochain lancement."
+          },
+          "loaderVersion": {
+            "title": "Version du chargeur de mods",
+            "description": "Sans choix, la version recommandée est installée.",
+            "recommended": "Recommandée ({version})"
+          },
+          "listError": "La liste n'a pas pu être chargée.",
+          "publishing": {
+            "title": "Publication",
+            "description": "Informations pour le cas où l'instance est partagée ou publiée."
+          },
+          "owner": "Propriétaire",
+          "listHint": "Séparez plusieurs entrées par des virgules.",
+          "tags": {
+            "title": "Tags"
+          },
+          "autoUpdate": {
+            "title": "Mises à jour automatiques",
+            "description": "Le modpack peut se mettre à jour lui-même."
+          },
+          "editable": {
+            "title": "Modifiable",
+            "description": "Désactivé, les métadonnées, la description et les images ne peuvent pas être modifiées."
+          },
+          "hidden": {
+            "title": "Masquée",
+            "description": "L'instance n'apparaît pas dans la liste de la bibliothèque, seulement lors d'une recherche ou tant qu'elle est ouverte."
+          },
+          "error": "La modification n'a pas pu être enregistrée.",
+          "errorRunning": "Ce n'est pas possible pendant que l'instance est lancée ou en cours d'installation.",
+          "locked": "Cette instance est marquée comme non modifiable. Activez « Modifiable » pour la modifier."
+        },
+        "design": {
+          "title": "Images",
+          "description": "Choisissez vos propres images ou GIF depuis votre ordinateur ou indiquez une adresse. Votre propre image a priorité sur l'adresse.",
+          "kinds": {
+            "icon": {
+              "title": "Icône",
+              "description": "Carrée, dans la bibliothèque et l'en-tête."
+            },
+            "logo": {
+              "title": "Logo",
+              "description": "Le logotype de l'instance."
+            },
+            "thumbnail": {
+              "title": "Miniature",
+              "description": "Pour les cartes et les listes, également utilisée s'il n'y a pas d'icône."
+            },
+            "background": {
+              "title": "Arrière-plan",
+              "description": "Derrière l'en-tête de l'instance."
+            }
+          },
+          "local": "Image personnelle",
+          "remove": "Supprimer",
+          "choose": "Choisir un fichier",
+          "url": "Adresse",
+          "error": "L'image n'a pas pu être enregistrée."
         }
       },
       "overview": {

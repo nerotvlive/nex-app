@@ -54,6 +54,14 @@
       "valentine": "Valentine's Day",
       "easter": "Easter",
       "halloween": "Halloween"
+    },
+    "settings": {
+      "title": "Settings",
+      "open": "Open on the settings page",
+      "openAll": "Open all settings",
+      "menuExpanded": "Menu expanded",
+      "resolution": "Window size",
+      "resolutionDefault": "Game default"
     }
   },
   "titlebar": {
@@ -297,7 +305,120 @@
           "again": "Run again",
           "restart": "Restart",
           "defaults": "Launch with default settings",
-          "more": "More launch options"
+          "more": "More launch options",
+          "stop": "Stop #{game}"
+        },
+        "stopAll": "Stop all",
+        "noAbout": "There is no description for this instance yet.",
+        "aboutError": "The description could not be loaded.",
+        "contents": {
+          "about": "About",
+          "mods": "Mods",
+          "worlds": "Worlds",
+          "servers": "Servers",
+          "resourcepacks": "Resource packs",
+          "shaders": "Shaders",
+          "gallery": "Gallery",
+          "wip": "This section is coming soon."
+        },
+        "settingsTabs": {
+          "instance": "Instance",
+          "design": "Design",
+          "game": "Game"
+        },
+        "edit": {
+          "installed": "Installed game version",
+          "directory": "Game folder",
+          "general": {
+            "title": "General"
+          },
+          "name": {
+            "title": "Name",
+            "description": "Shown in the library."
+          },
+          "id": {
+            "title": "ID",
+            "description": "Name of the game folder: only a-z, 0-9 and single hyphens. A new ID renames the folder."
+          },
+          "version": {
+            "title": "Version",
+            "description": "Version of the instance and its channel."
+          },
+          "versionTypes": {
+            "RELEASE": "Release",
+            "BETA": "Beta",
+            "ALPHA": "Alpha"
+          },
+          "summary": {
+            "title": "Summary",
+            "description": "One sentence that describes the instance."
+          },
+          "description": {
+            "title": "Description",
+            "description": "Shown in the About section and supports Markdown. If there is a nexAbout.md in the game folder, that one is shown instead.",
+            "file": "Edits the nexAbout.md in the game folder. It is shown instead of the description from the metadata."
+          },
+          "game": {
+            "title": "Version and mod loader",
+            "description": "If the Minecraft version or the mod loader changes, the game is installed again on the next launch."
+          },
+          "loaderVersion": {
+            "title": "Mod loader version",
+            "description": "Without a choice, the recommended version is installed.",
+            "recommended": "Recommended ({version})"
+          },
+          "listError": "The list could not be loaded.",
+          "publishing": {
+            "title": "Publishing",
+            "description": "Details for when the instance is shared or published."
+          },
+          "owner": "Owner",
+          "listHint": "Separate several entries with commas.",
+          "tags": {
+            "title": "Tags"
+          },
+          "autoUpdate": {
+            "title": "Automatic updates",
+            "description": "The modpack may update itself."
+          },
+          "editable": {
+            "title": "Editable",
+            "description": "When it is off, the metadata, the description and the pictures can't be changed."
+          },
+          "hidden": {
+            "title": "Hidden",
+            "description": "The instance doesn't appear in the library list, only when searched for or while it is open."
+          },
+          "error": "The change could not be saved.",
+          "errorRunning": "This is not possible while the instance is running or being installed.",
+          "locked": "This instance is marked as not editable. Turn on “Editable” to change it."
+        },
+        "design": {
+          "title": "Pictures",
+          "description": "Choose your own pictures or GIFs from your computer or enter an address. Your own picture wins over the address.",
+          "kinds": {
+            "icon": {
+              "title": "Icon",
+              "description": "Square, in the library and the header."
+            },
+            "logo": {
+              "title": "Logo",
+              "description": "The lettering of the instance."
+            },
+            "thumbnail": {
+              "title": "Thumbnail",
+              "description": "For cards and lists, also used when there is no icon."
+            },
+            "background": {
+              "title": "Background",
+              "description": "Behind the header of the instance."
+            }
+          },
+          "local": "Own picture",
+          "remove": "Remove",
+          "choose": "Choose file",
+          "url": "Address",
+          "error": "The picture could not be saved."
         }
       },
       "overview": {

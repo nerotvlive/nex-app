@@ -12,6 +12,7 @@ import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
@@ -26,7 +27,9 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
@@ -51,6 +54,32 @@ public final class LocalInstances {
 
     /** The name of the file with the settings of an instance that differ from the defaults. */
     public static final String SETTINGS_FILE = "nexSettings.json";
+
+    /** The name of the Markdown file with the description of an instance, it replaces the one of the metadata. */
+    public static final String ABOUT_FILE = "nexAbout.md";
+
+    /** The name the description file had in the old Zyneon launcher, it is renamed to {@link #ABOUT_FILE}. */
+    public static final String LEGACY_ABOUT_FILE = "zyneonAbout.md";
+
+    /** The largest description file that is read, in bytes. */
+    public static final long MAX_ABOUT_SIZE = 1024 * 1024;
+
+    /** The folder in the game directory with the pictures the user chose in the app. */
+    public static final String STYLE_FOLDER = "nexStyle";
+
+    /** The pictures an instance can have, they are named like this in the {@value #STYLE_FOLDER} folder. */
+    public static final List<String> STYLE_KINDS = List.of("icon", "logo", "thumbnail", "background");
+
+    /** The file types a picture may have, with their media types. */
+    public static final Map<String, String> IMAGE_TYPES = Map.of(
+            "png", "image/png",
+            "jpg", "image/jpeg",
+            "jpeg", "image/jpeg",
+            "gif", "image/gif",
+            "webp", "image/webp");
+
+    /** The largest picture that is accepted, in bytes. */
+    public static final long MAX_IMAGE_SIZE = 25L * 1024 * 1024;
 
     /** The longest allowed name and version of an instance. */
     public static final int MAX_LENGTH = 64;
@@ -190,6 +219,286 @@ public final class LocalInstances {
     }
 
     /**
+     * Changes the metadata of an instance, see {@link InstanceChanges} for the fields. If the Minecraft version or the
+     * mod loader changes, the game is installed again on the next start.
+     *
+     * @param id      the id of the instance
+     * @param changes the changes
+     * @return the changed instance, {@code null} if it doesn't exist
+     * @throws IllegalArgumentException if a field is unknown or a value is invalid
+     * @throws IOException              if the file can't be written
+     */
+    public synchronized LocalInstance update(String id, JsonNode changes) throws IOException {
+        LocalInstance instance = get(id);
+        if (instance == null) {
+            return null;
+        }
+        Path file = instance.directory().resolve(INSTANCE_FILE);
+        ObjectNode resource = readObject(file);
+        if (resource == null) {
+            throw new IOException("Could not read the instance file");
+        }
+        InstanceChanges.apply(resource, changes);
+        writeObject(file, resource);
+        sync();
+        LOGGER.info("Changed instance " + id);
+        return known(id);
+    }
+
+    /**
+     * Gives an instance a new id: its game directory is renamed. The caller has to make sure the instance doesn't run.
+     *
+     * @param id    the id of the instance
+     * @param newId the new id, see {@link #isId}
+     * @return the renamed instance, {@code null} if it doesn't exist
+     * @throws IllegalArgumentException if the new id is invalid or already taken
+     * @throws IOException              if the folder can't be renamed
+     */
+    public synchronized LocalInstance rename(String id, String newId) throws IOException {
+        LocalInstance instance = get(id);
+        if (instance == null) {
+            return null;
+        }
+        if (id.equals(newId)) {
+            return instance;
+        }
+        if (!isId(newId) || RESERVED.matcher(newId).matches()) {
+            throw new IllegalArgumentException("The id may only contain a-z, 0-9 and single hyphens");
+        }
+        Path parent = instance.directory().getParent();
+        if (isTaken(newId, parent)) {
+            throw new IllegalArgumentException("The id is already taken");
+        }
+        Path target = parent.resolve(newId);
+        Files.move(instance.directory(), target);
+        List<String> paths = new ArrayList<>();
+        for (Path folder : rememberedFolders()) {
+            paths.add(folder.equals(instance.directory()) ? target.toString() : folder.toString());
+        }
+        registry.set("folders", paths);
+        sync();
+        LOGGER.info("Renamed instance " + id + " to " + newId);
+        return known(newId);
+    }
+
+    /**
+     * @param id the id of the instance
+     * @return the pictures the user chose in the app, by kind (see {@link #STYLE_KINDS}), each with the time it was
+     * changed in milliseconds; empty if there are none or the instance doesn't exist
+     */
+    public synchronized Map<String, Long> localStyle(String id) {
+        LocalInstance instance = known(id);
+        if (instance == null) {
+            return new TreeMap<>();
+        }
+        return localStyle(instance.directory());
+    }
+
+    /**
+     * @param directory the game directory of an instance
+     * @return the pictures the user chose in the app, by kind (see {@link #STYLE_KINDS}), each with the time it was
+     * changed in milliseconds
+     */
+    public static Map<String, Long> localStyle(Path directory) {
+        Map<String, Long> style = new TreeMap<>();
+        for (String kind : STYLE_KINDS) {
+            Path file = styleImage(directory, kind);
+            if (file != null) {
+                try {
+                    style.put(kind, Files.getLastModifiedTime(file).toMillis());
+                } catch (IOException e) {
+                    continue;
+                }
+            }
+        }
+        return style;
+    }
+
+    /**
+     * @param id   the id of the instance
+     * @param kind the kind of picture, see {@link #STYLE_KINDS}
+     * @return the picture the user chose in the app, {@code null} if there is none
+     */
+    public synchronized Path styleImage(String id, String kind) {
+        LocalInstance instance = known(id);
+        if (instance == null || !STYLE_KINDS.contains(kind)) {
+            return null;
+        }
+        return styleImage(instance.directory(), kind);
+    }
+
+    /**
+     * Copies a picture into the {@value #STYLE_FOLDER} folder of an instance. It replaces the picture of that kind,
+     * and on screen also the address of the same picture in the metadata.
+     *
+     * @param id     the id of the instance
+     * @param kind   the kind of picture, see {@link #STYLE_KINDS}
+     * @param source the picture to copy
+     * @return {@code true} if the instance exists and the picture was copied
+     * @throws IllegalArgumentException if the kind is unknown or the file isn't a picture of an accepted type and size
+     * @throws IOException              if the picture can't be copied
+     */
+    public synchronized boolean setStyleImage(String id, String kind, Path source) throws IOException {
+        LocalInstance instance = get(id);
+        if (instance == null) {
+            return false;
+        }
+        if (!STYLE_KINDS.contains(kind)) {
+            throw new IllegalArgumentException("Unknown picture " + kind);
+        }
+        String extension = extension(source);
+        if (!IMAGE_TYPES.containsKey(extension) || !Files.isRegularFile(source)) {
+            throw new IllegalArgumentException("Only PNG, JPG, GIF and WebP pictures are supported");
+        }
+        if (Files.size(source) > MAX_IMAGE_SIZE) {
+            throw new IllegalArgumentException("The picture is larger than " + (MAX_IMAGE_SIZE / 1024 / 1024) + " MB");
+        }
+        Path folder = Files.createDirectories(instance.directory().resolve(STYLE_FOLDER));
+        Path target = folder.resolve(kind + "." + extension);
+        Path temp = folder.resolve(kind + "." + extension + ".tmp");
+        Files.copy(source, temp, StandardCopyOption.REPLACE_EXISTING);
+        Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
+        for (String other : IMAGE_TYPES.keySet()) {
+            if (!other.equals(extension)) {
+                Files.deleteIfExists(folder.resolve(kind + "." + other));
+            }
+        }
+        LOGGER.info("Changed the " + kind + " of instance " + id);
+        return true;
+    }
+
+    /**
+     * Removes the picture of a kind the user chose in the app, the address in the metadata is used again.
+     *
+     * @param id   the id of the instance
+     * @param kind the kind of picture, see {@link #STYLE_KINDS}
+     * @return {@code true} if the instance exists
+     * @throws IOException if the picture can't be deleted
+     */
+    public synchronized boolean removeStyleImage(String id, String kind) throws IOException {
+        LocalInstance instance = get(id);
+        if (instance == null || !STYLE_KINDS.contains(kind)) {
+            return false;
+        }
+        Path folder = instance.directory().resolve(STYLE_FOLDER);
+        for (String extension : IMAGE_TYPES.keySet()) {
+            Files.deleteIfExists(folder.resolve(kind + "." + extension));
+        }
+        return true;
+    }
+
+    /**
+     * @param directory the game directory of an instance
+     * @param kind      the kind of picture
+     * @return the picture of that kind in its {@value #STYLE_FOLDER} folder, {@code null} if there is none
+     */
+    private static Path styleImage(Path directory, String kind) {
+        Path folder = directory.resolve(STYLE_FOLDER);
+        for (String extension : IMAGE_TYPES.keySet()) {
+            Path file = folder.resolve(kind + "." + extension);
+            if (Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) {
+                return file;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * @param file a file
+     * @return the lowercase extension of its name, empty if it has none
+     */
+    public static String extension(Path file) {
+        Path name = file.getFileName();
+        if (name == null) {
+            return "";
+        }
+        String text = name.toString();
+        int dot = text.lastIndexOf('.');
+        return dot < 0 ? "" : text.substring(dot + 1).toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * Reads the description file of an instance, see {@link #ABOUT_FILE}.
+     *
+     * @param id the id of the instance
+     * @return the Markdown text, {@code null} if the instance has no description file or it can't be read or is larger
+     * than {@link #MAX_ABOUT_SIZE}
+     */
+    public synchronized String about(String id) {
+        LocalInstance instance = get(id);
+        if (instance == null) {
+            return null;
+        }
+        Path file = instance.directory().resolve(ABOUT_FILE);
+        try {
+            if (!Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) {
+                return null;
+            }
+            if (Files.size(file) > MAX_ABOUT_SIZE) {
+                LOGGER.warn("The description of instance " + id + " is too large to show");
+                return null;
+            }
+            return Files.readString(file);
+        } catch (IOException e) {
+            LOGGER.warn("Could not read the description of instance " + id + ": " + e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * Writes the description file of an instance, see {@link #ABOUT_FILE}. A temporary file is replaced, so a crash
+     * never leaves half a file.
+     *
+     * @param id       the id of the instance
+     * @param markdown the Markdown text
+     * @return {@code true} if the instance exists and the file was written
+     * @throws IllegalArgumentException if the text is larger than {@link #MAX_ABOUT_SIZE}
+     * @throws IOException              if the file can't be written
+     */
+    public synchronized boolean writeAbout(String id, String markdown) throws IOException {
+        LocalInstance instance = get(id);
+        if (instance == null) {
+            return false;
+        }
+        byte[] content = markdown.getBytes(StandardCharsets.UTF_8);
+        if (content.length > MAX_ABOUT_SIZE) {
+            throw new IllegalArgumentException("The description is too large");
+        }
+        Path file = instance.directory().resolve(ABOUT_FILE);
+        Path temp = file.resolveSibling(ABOUT_FILE + ".tmp");
+        Files.write(temp, content);
+        Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        LOGGER.info("Changed the description file of instance " + id);
+        return true;
+    }
+
+    /**
+     * Renames the {@link #LEGACY_ABOUT_FILE} of an instance to {@link #ABOUT_FILE}. An existing {@link #ABOUT_FILE}
+     * that is older is deleted first; if it is as new or newer, it is kept and the old file stays as it is.
+     *
+     * @param folder the game directory of the instance
+     */
+    static void migrateAbout(Path folder) {
+        Path legacy = folder.resolve(LEGACY_ABOUT_FILE);
+        if (!Files.isRegularFile(legacy, LinkOption.NOFOLLOW_LINKS)) {
+            return;
+        }
+        Path about = folder.resolve(ABOUT_FILE);
+        try {
+            if (Files.exists(about, LinkOption.NOFOLLOW_LINKS)) {
+                if (!Files.getLastModifiedTime(about).toInstant().isBefore(Files.getLastModifiedTime(legacy).toInstant())) {
+                    return;
+                }
+                Files.delete(about);
+            }
+            Files.move(legacy, about);
+            LOGGER.info("Renamed " + LEGACY_ABOUT_FILE + " to " + ABOUT_FILE + " in " + folder.getFileName());
+        } catch (IOException e) {
+            LOGGER.warn("Could not rename " + LEGACY_ABOUT_FILE + " in " + folder.getFileName() + ": " + e.getMessage());
+        }
+    }
+
+    /**
      * Remembers which game version an instance started with, so the next start can skip the installation.
      *
      * @param id      the id of the instance
@@ -310,6 +619,7 @@ public final class LocalInstances {
                 report(folder, "another instance already uses the id " + resource.id());
                 continue;
             }
+            migrateAbout(folder);
             found.add(resource);
             usable.add(folder);
         }

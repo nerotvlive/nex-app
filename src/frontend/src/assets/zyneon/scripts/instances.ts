@@ -108,6 +108,149 @@ export interface LocalInstance extends ZyndexModpack, ZyndexResource {
     installedVersion: string | null;
     /** The settings that differ from the defaults, see `instances.settings`. */
     settings: Record<string, unknown>;
+    /**
+     * The pictures chosen in the app by kind, each with the time it was changed. They win over the addresses in
+     * `style`, see {@link useInstanceImages}.
+     */
+    localStyle: Partial<Record<InstanceImageKind, number>>;
+}
+
+/** The pictures of an instance. */
+export type InstanceImageKind = "icon" | "logo" | "thumbnail" | "background";
+
+/** The kinds of pictures, in the order they are shown. */
+export const INSTANCE_IMAGE_KINDS: readonly InstanceImageKind[] = ["icon", "logo", "thumbnail", "background"];
+
+/**
+ * The metadata that can be changed, see `InstanceChanges` in the backend: a field that is there is changed, `null`
+ * removes an optional value. A new `id` renames the game directory.
+ */
+export interface InstanceChanges {
+    id?: string;
+    name?: string;
+    owner?: string | null;
+    contributors?: string[];
+    summary?: string | null;
+    description?: string | null;
+    additionalTags?: string[];
+    environment?: ZyndexEnvironment | null;
+    hidden?: boolean;
+    style?: Partial<Record<"iconUrl" | "logoUrl" | "thumbnailUrl" | "backgroundUrl", string | null>> | null;
+    version?: string;
+    versionType?: ZyndexVersionType;
+    publisher?: string | null;
+    downloadUrl?: string | null;
+    minimumJavaVersion?: number | null;
+    archiveFormat?: string | null;
+    autoUpdate?: boolean;
+    editable?: boolean;
+    minecraftVersion?: string;
+    loader?: ModLoader;
+    loaderVersion?: string | null;
+}
+
+/** The versions of a mod loader for one Minecraft version. */
+export interface LoaderVersions {
+    /** Newest first. */
+    versions: string[];
+    /** The version installed when none is chosen, null for Vanilla or if unknown. */
+    recommended: string | null;
+}
+
+/**
+ * Changes the metadata of an instance. The shared list shows the changed instance at once and is loaded again in the
+ * background. Rejects with status 400 for an invalid value.
+ *
+ * @param id        the id of the instance
+ * @param changes   the changes
+ * @param onUpdated called right when the list shows the changed instance, before the page is drawn again; a component
+ *                  that follows a new id has to switch to it here, otherwise it shows no instance for a moment
+ */
+export async function updateInstance(id: string, changes: InstanceChanges, onUpdated?: (instance: LocalInstance) => void) {
+    const instance = await ipcInvoke<LocalInstance>("instances.update", {id, values: changes});
+    instances.value = instances.value.map(entry => entry.id === id ? instance : entry);
+    onUpdated?.(instance);
+    void refreshInstances();
+    return instance;
+}
+
+/** Returns the versions of a mod loader for a Minecraft version, newest first, and the recommended one. */
+export function loaderVersions(loader: ModLoader, minecraftVersion: string) {
+    return ipcInvoke<LoaderVersions>("instances.loaderVersions", {loader, minecraftVersion});
+}
+
+/** Lets the user choose a picture of an instance with the file dialog. Resolves with null if it was cancelled. */
+export async function chooseInstanceImage(id: string, kind: InstanceImageKind) {
+    const instance = await ipcInvoke<LocalInstance | null>("instances.chooseImage", {id, kind});
+    await refreshInstances();
+    return instance;
+}
+
+/** Removes a picture chosen in the app, the address in the metadata is used again. */
+export async function removeInstanceImage(id: string, kind: InstanceImageKind) {
+    const instance = await ipcInvoke<LocalInstance>("instances.removeImage", {id, kind});
+    await refreshInstances();
+    return instance;
+}
+
+/** The pictures chosen in the app as `data:` addresses, by `id|kind|changed`. */
+const imageCache = new Map<string, Promise<string | null>>();
+
+/**
+ * @param id      the id of the instance
+ * @param kind    the kind of picture
+ * @param changed when the picture was changed, a new time loads it again
+ * @returns the picture as a `data:` address, null if there is none
+ */
+function localImage(id: string, kind: InstanceImageKind, changed: number): Promise<string | null> {
+    const key = id + "|" + kind + "|" + changed;
+    let image = imageCache.get(key);
+    if (!image) {
+        image = ipcInvoke<string | null>("instances.image", {id, kind}).catch(() => null);
+        imageCache.set(key, image);
+    }
+    return image;
+}
+
+/** The address field of the style for each kind of picture. */
+const STYLE_FIELDS: Record<InstanceImageKind, keyof ZyndexStyle> = {
+    icon: "iconUrl",
+    logo: "logoUrl",
+    thumbnail: "thumbnailUrl",
+    background: "backgroundUrl"
+};
+
+/**
+ * The pictures of an instance to show: a picture chosen in the app wins over the address in its metadata.
+ *
+ * @param instance gives the instance, undefined while there is none
+ * @returns a reactive address per kind of picture, null where there is none
+ */
+export function useInstanceImages(instance: () => LocalInstance | undefined) {
+    const images = ref<Record<InstanceImageKind, string | null>>({icon: null, logo: null, thumbnail: null, background: null});
+    let request = 0;
+
+    async function load() {
+        const current = instance();
+        const mine = ++request;
+        const result: Record<InstanceImageKind, string | null> = {icon: null, logo: null, thumbnail: null, background: null};
+        if (current) {
+            await Promise.all(INSTANCE_IMAGE_KINDS.map(async kind => {
+                const changed = current.localStyle?.[kind];
+                const local = changed !== undefined ? await localImage(current.id, kind, changed) : null;
+                result[kind] = local ?? current.style?.[STYLE_FIELDS[kind]] ?? null;
+            }));
+        }
+        if (mine === request) {
+            images.value = result;
+        }
+    }
+
+    watch(() => {
+        const current = instance();
+        return current ? JSON.stringify([current.id, current.localStyle, current.style]) : "";
+    }, () => void load(), {immediate: true});
+    return images;
 }
 
 /** A Minecraft version from the version manifest. */
@@ -312,6 +455,9 @@ export type InstanceState = "PREPARING" | "RUNNING" | "FAILED";
 
 const states = ref<Record<string, InstanceState>>({});
 
+/** The numbers of the running games by instance id, ascending. An instance can run more than once. */
+const games = ref<Record<string, number[]>>({});
+
 /** How an instance is started. */
 export interface LaunchOptions {
     /** `true` to start with the default settings instead of the ones of the instance. */
@@ -333,9 +479,33 @@ export function restartInstance(id: string, defaults = false) {
     return ipcInvoke("instances.restart", {id, defaults});
 }
 
-/** Stops all running games of an instance. They get some seconds to quit, then they are killed. */
-export function stopInstance(id: string) {
-    return ipcInvoke("instances.stop", {id});
+/**
+ * Stops one or all running games of an instance. They get some seconds to quit, then they are killed.
+ *
+ * @param id   the id of the instance
+ * @param game the number of one game, see {@link useInstanceStates}; all games without it
+ */
+export function stopInstance(id: string, game?: number) {
+    return ipcInvoke("instances.stop", {id, game});
+}
+
+/**
+ * The description of an instance as Markdown: `file` is the `nexAbout.md` in its game directory, `description` and
+ * `summary` come from its metadata, `none` means there is no text.
+ */
+export interface InstanceAbout {
+    source: "file" | "description" | "summary" | "none";
+    markdown: string;
+}
+
+/** Loads the description of an instance: its `nexAbout.md`, otherwise the description, otherwise the summary. */
+export function instanceAbout(id: string) {
+    return ipcInvoke<InstanceAbout>("instances.about", {id});
+}
+
+/** Writes the `nexAbout.md` of an instance, it is shown instead of the description of the metadata. */
+export function saveInstanceAbout(id: string, markdown: string) {
+    return ipcInvoke<InstanceAbout>("instances.saveAbout", {id, markdown});
 }
 
 /** Opens the game directory of an instance in the file manager, or the folder for new instances without an id. */
@@ -346,7 +516,12 @@ export function openInstanceFolder(id?: string) {
 async function refreshStates() {
     if (!hasBackend()) return;
     try {
-        states.value = await ipcInvoke<Record<string, InstanceState>>("instances.status");
+        const [status, running] = await Promise.all([
+            ipcInvoke<Record<string, InstanceState>>("instances.status"),
+            ipcInvoke<Record<string, number[]>>("instances.games")
+        ]);
+        states.value = status;
+        games.value = running;
     } catch {
         // The next poll tries again
     }
@@ -390,5 +565,5 @@ export function useInstanceStates() {
         active = false;
         clearTimeout(timer);
     });
-    return {states, refresh};
+    return {states, games, refresh};
 }

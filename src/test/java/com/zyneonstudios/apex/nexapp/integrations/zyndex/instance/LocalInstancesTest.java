@@ -9,6 +9,7 @@ import tools.jackson.databind.node.ObjectNode;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -246,5 +247,103 @@ class LocalInstancesTest {
         assertEquals("1.21.4-54.0.0", stored.loaderVersion());
         assertEquals("1.21.4-54.0.0", stored.modLoaderVersions().get("forge"));
         assertFalse(instances.setLoaderVersion("missing", "1"));
+    }
+
+    /**
+     * The old description file is renamed, an older new one is replaced and a newer one is kept.
+     *
+     * @throws IOException if the files can't be written
+     */
+    @Test
+    void migratesAboutFile() throws IOException {
+        Path renamed = Files.createDirectories(folder.resolve("renamed"));
+        Files.writeString(renamed.resolve(LocalInstances.LEGACY_ABOUT_FILE), "old launcher");
+        LocalInstances.migrateAbout(renamed);
+        assertEquals("old launcher", Files.readString(renamed.resolve(LocalInstances.ABOUT_FILE)));
+        assertFalse(Files.exists(renamed.resolve(LocalInstances.LEGACY_ABOUT_FILE)));
+
+        Path replaced = Files.createDirectories(folder.resolve("replaced"));
+        Files.writeString(replaced.resolve(LocalInstances.ABOUT_FILE), "older");
+        Files.setLastModifiedTime(replaced.resolve(LocalInstances.ABOUT_FILE), FileTime.fromMillis(1_000_000));
+        Files.writeString(replaced.resolve(LocalInstances.LEGACY_ABOUT_FILE), "newer");
+        LocalInstances.migrateAbout(replaced);
+        assertEquals("newer", Files.readString(replaced.resolve(LocalInstances.ABOUT_FILE)));
+        assertFalse(Files.exists(replaced.resolve(LocalInstances.LEGACY_ABOUT_FILE)));
+
+        Path kept = Files.createDirectories(folder.resolve("kept"));
+        Files.writeString(kept.resolve(LocalInstances.LEGACY_ABOUT_FILE), "older");
+        Files.setLastModifiedTime(kept.resolve(LocalInstances.LEGACY_ABOUT_FILE), FileTime.fromMillis(1_000_000));
+        Files.writeString(kept.resolve(LocalInstances.ABOUT_FILE), "newer");
+        LocalInstances.migrateAbout(kept);
+        assertEquals("newer", Files.readString(kept.resolve(LocalInstances.ABOUT_FILE)));
+        assertTrue(Files.exists(kept.resolve(LocalInstances.LEGACY_ABOUT_FILE)));
+    }
+
+    /**
+     * The description file of an instance is read, an instance without one has none.
+     *
+     * @throws IOException if the instance can't be created
+     */
+    @Test
+    void readsAboutFile() throws IOException {
+        LocalInstances instances = open();
+        LocalInstance created = instances.create("About", "1.0", "1.21.4", ModLoader.VANILLA, null);
+        assertNull(instances.about(created.id()));
+        Files.writeString(created.directory().resolve(LocalInstances.ABOUT_FILE), "# Hello");
+        assertEquals("# Hello", instances.about(created.id()));
+        assertTrue(instances.writeAbout(created.id(), "# Changed ä"));
+        assertEquals("# Changed ä", instances.about(created.id()));
+        assertFalse(instances.writeAbout("missing", "x"));
+    }
+
+    /**
+     * Changes are written to the instance file, a new id renames the game directory.
+     *
+     * @throws IOException if the instance can't be created or changed
+     */
+    @Test
+    void updatesAndRenames() throws IOException {
+        LocalInstances instances = open();
+        LocalInstance created = instances.create("Old", "1.0", "1.21.4", ModLoader.VANILLA, null);
+        LocalInstance changed = instances.update(created.id(), Json.mapper().readTree("{\"name\": \"New\", \"summary\": \"Short\"}"));
+        assertEquals("New", changed.name());
+        assertEquals("Short", changed.resource().summary());
+
+        LocalInstance renamed = instances.rename(created.id(), "renamed");
+        assertEquals("renamed", renamed.id());
+        assertEquals("New", renamed.name());
+        assertTrue(Files.isDirectory(folder.resolve("games").resolve("renamed")));
+        assertFalse(Files.exists(folder.resolve("games").resolve(created.id())));
+        assertNull(instances.get(created.id()));
+
+        LocalInstance other = instances.create("Other", "1.0", "1.21.4", ModLoader.VANILLA, null);
+        assertThrows(IllegalArgumentException.class, () -> instances.rename(other.id(), "renamed"));
+        assertThrows(IllegalArgumentException.class, () -> instances.rename(other.id(), "Not Valid"));
+    }
+
+    /**
+     * Pictures are copied into the style folder, replace one of another type and can be removed.
+     *
+     * @throws IOException if the files can't be written
+     */
+    @Test
+    void storesStyleImages() throws IOException {
+        LocalInstances instances = open();
+        LocalInstance created = instances.create("Style", "1.0", "1.21.4", ModLoader.VANILLA, null);
+        Path png = Files.write(folder.resolve("icon.PNG"), new byte[]{1, 2, 3});
+        Path gif = Files.write(folder.resolve("icon.gif"), new byte[]{4, 5});
+        Path text = Files.writeString(folder.resolve("icon.txt"), "no");
+
+        assertTrue(instances.setStyleImage(created.id(), "icon", png));
+        assertTrue(instances.localStyle(created.id()).containsKey("icon"));
+        assertTrue(instances.setStyleImage(created.id(), "icon", gif));
+        assertEquals("icon.gif", instances.styleImage(created.id(), "icon").getFileName().toString());
+        assertFalse(Files.exists(created.directory().resolve(LocalInstances.STYLE_FOLDER).resolve("icon.png")));
+        assertThrows(IllegalArgumentException.class, () -> instances.setStyleImage(created.id(), "icon", text));
+        assertThrows(IllegalArgumentException.class, () -> instances.setStyleImage(created.id(), "cursor", png));
+
+        assertTrue(instances.removeStyleImage(created.id(), "icon"));
+        assertTrue(instances.localStyle(created.id()).isEmpty());
+        assertNull(instances.styleImage(created.id(), "icon"));
     }
 }

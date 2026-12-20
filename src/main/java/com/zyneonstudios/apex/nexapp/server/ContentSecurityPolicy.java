@@ -9,8 +9,10 @@ import java.util.concurrent.CopyOnWriteArraySet;
 
 /**
  * The strict Content Security Policy of the bundled frontend: scripts only from the bundled app, no inline scripts
- * and no {@code eval}, images only from the app, {@code data:} and {@code blob:} URLs and the hosts added with
- * {@link #addImageSource(String)}, network requests only to the app and {@link #CONNECT_SOURCES}. Styles only come
+ * and no {@code eval}, images and videos from the app, {@code data:} and {@code blob:} URLs and any {@code https}
+ * address (descriptions of instances and resources show pictures and videos from anywhere), frames only from
+ * {@link #FRAME_SOURCES} (embedded YouTube and Vimeo videos), network requests only to the app and
+ * {@link #CONNECT_SOURCES}. Styles only come
  * from the bundled stylesheets: no {@code <style>} elements and no {@code style} attributes in HTML. Styles that Vue
  * sets through {@code :style} use the CSSOM and are not affected. Pages may not be framed
  * ({@code frame-ancestors 'none'}) and have no base URL ({@code base-uri 'none'}). The IPC bridge uses webview
@@ -19,7 +21,13 @@ import java.util.concurrent.CopyOnWriteArraySet;
 public final class ContentSecurityPolicy {
 
     /** The image sources every page may use. */
-    private static final List<String> IMAGE_SOURCES = List.of("'self'", "data:", "blob:");
+    private static final List<String> IMAGE_SOURCES = List.of("'self'", "data:", "blob:", "https:");
+
+    /** The sources of videos and sounds. */
+    private static final List<String> MEDIA_SOURCES = List.of("'self'", "data:", "blob:", "https:");
+
+    /** The pages that may be embedded in frames: video players. Keep in line with {@code markdown.ts}. */
+    public static final List<String> FRAME_SOURCES = List.of("https://www.youtube.com", "https://www.youtube-nocookie.com", "https://player.vimeo.com");
 
     /** The hosts the frontend calls directly, besides the app itself. */
     public static final List<String> CONNECT_SOURCES = List.of("'self'", "data:", "blob:", "https://api.modrinth.com", "https://zyneonapex.github.io");
@@ -55,9 +63,9 @@ public final class ContentSecurityPolicy {
                 + "img-src " + String.join(" ", images) + "; "
                 + "font-src 'self' data:; "
                 + "connect-src " + String.join(" ", CONNECT_SOURCES) + "; "
-                + "media-src 'self' data: blob:; "
+                + "media-src " + String.join(" ", MEDIA_SOURCES) + "; "
                 + "worker-src 'self' blob:; "
-                + "frame-src 'none'; "
+                + "frame-src " + String.join(" ", FRAME_SOURCES) + "; "
                 + "object-src 'none'; "
                 + "base-uri 'none'; "
                 + "form-action 'none'; "

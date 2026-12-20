@@ -37,10 +37,14 @@ const setInstance = (id: string) => localStorage.setItem(instanceKEY, (instance.
 const {instances} = useInstances();
 useInstanceSync();
 const search = ref("");
+/**
+ * The instances in the list. Hidden instances only show up when they are searched for or open, so they can still be
+ * found and shown again.
+ */
 const visibleInstances = computed(() => {
   const query = search.value.trim().toLowerCase();
   if (!query) {
-    return instances.value;
+    return instances.value.filter(entry => !entry.hidden || (view.value === "instance" && instance.value === entry.id));
   }
   return instances.value.filter(entry => entry.name.toLowerCase().includes(query));
 });
@@ -75,7 +79,7 @@ onMounted(()=>{
 </script>
 
 <template>
-  <div class="flex w-full h-full relative">
+  <div class="flex w-full h-full relative settings">
     <DesktopSideMenu class="h-full library-menu small zyn-ov-brighter" style="border-right: 1px solid var(--zyn-ov-brighter-200);">
       <template #top>
         <div class="flex items-center justify-between">
@@ -136,7 +140,7 @@ onMounted(()=>{
       </ModalDialog>
       <LibraryHome v-if="view === 'home'"/>
       <LibraryOverview v-if="view === 'overview'" @open="openInstance" @newInstance="showInstanceCreator()"/>
-      <LibraryInstanceView v-if="view === 'instance'" :instance="instance" @newInstance="showInstanceCreator()" @seeInstances="setView('overview')" @deleted="setInstance('')" @loginRequired="showAccountCard = true"/>
+      <LibraryInstanceView v-if="view === 'instance'" :instance="instance" @newInstance="showInstanceCreator()" @seeInstances="setView('overview')" @deleted="setInstance('')" @renamed="setInstance" @loginRequired="showAccountCard = true"/>
     </div>
   </div>
   <ModalDialog :draggable="false" @close="showAccountCard = !loggedIn" v-if="showAccountCard" close-on-backdrop :title="t('pages.library.menu.accounts')" :closable="loggedIn">

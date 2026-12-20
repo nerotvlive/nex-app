@@ -1,6 +1,7 @@
 package com.zyneonstudios.apex.nexapp.ipc.commands;
 
 import com.zyneonstudios.apex.nexapp.Main;
+import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.InstanceChanges;
 import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.InstanceRunner;
 import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.InstanceSettings;
 import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance;
@@ -30,15 +31,19 @@ import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
 /**
  * The commands of the game instances: {@code instances.list}, {@code instances.get}, {@code instances.create},
- * {@code instances.delete}, {@code instances.versions}, {@code instances.settings}, {@code instances.setting},
- * {@code instances.choosePath}, {@code instances.resetPath}, {@code instances.launch}, {@code instances.restart},
- * {@code instances.stop}, {@code instances.status} and {@code instances.folder}.
+ * {@code instances.delete}, {@code instances.versions}, {@code instances.loaderVersions}, {@code instances.settings},
+ * {@code instances.setting}, {@code instances.choosePath}, {@code instances.resetPath}, {@code instances.launch}, {@code instances.restart},
+ * {@code instances.stop}, {@code instances.games}, {@code instances.about}, {@code instances.saveAbout},
+ * {@code instances.update},
+ * {@code instances.chooseImage}, {@code instances.removeImage}, {@code instances.image}, {@code instances.status} and
+ * {@code instances.folder}.
  */
 public final class InstanceCommands {
 
@@ -99,6 +104,9 @@ public final class InstanceCommands {
      * @param versions           the release versions as stored
      * @param betaVersions       the beta versions as stored
      * @param alphaVersions      the alpha versions as stored
+     * @param localStyle         the pictures the user chose in the app by kind ({@code icon}, {@code logo},
+     *                           {@code thumbnail}, {@code background}), each with the time it was changed; they win
+     *                           over the addresses in {@code style}, load them with {@code instances.image}
      */
     public record InstanceInfo(String id, String version, ZyndexResourceVersionType versionType, ZyndexResourceType type,
                                String downloadUrl, String publisher, String[] gameVersions,
@@ -111,7 +119,18 @@ public final class InstanceCommands {
                                String origin, String owner, String[] contributors, boolean hidden, String summary,
                                String description, JsonNode categories, String[] additionalTags,
                                ZyndexResourceEnvironment environment, JsonNode style, JsonNode latestVersion,
-                               JsonNode versions, JsonNode betaVersions, JsonNode alphaVersions) {
+                               JsonNode versions, JsonNode betaVersions, JsonNode alphaVersions,
+                               Map<String, Long> localStyle) {
+    }
+
+    /**
+     * The description of an instance as Markdown.
+     *
+     * @param source   where the text comes from: {@code file} (the {@code nexAbout.md} in the game directory),
+     *                 {@code description} or {@code summary} (the metadata), {@code none} if there is no text
+     * @param markdown the text, empty for {@code none}
+     */
+    public record AboutInfo(String source, String markdown) {
     }
 
     /**
@@ -121,6 +140,15 @@ public final class InstanceCommands {
      * @param type the type from the version manifest, for example {@code release} or {@code snapshot}
      */
     public record VersionInfo(String id, String type) {
+    }
+
+    /**
+     * The versions of a mod loader for one Minecraft version.
+     *
+     * @param versions    the versions, newest first
+     * @param recommended the version installed when none is chosen, {@code null} for Vanilla or if unknown
+     */
+    public record LoaderVersionsInfo(List<String> versions, String recommended) {
     }
 
     /**
@@ -145,6 +173,7 @@ public final class InstanceCommands {
         router.register("instances.create", InstanceCommands::create);
         router.register("instances.delete", InstanceCommands::delete);
         router.register("instances.versions", InstanceCommands::versions);
+        router.register("instances.loaderVersions", InstanceCommands::loaderVersions);
         router.register("instances.settings", InstanceCommands::settings);
         router.register("instances.setting", InstanceCommands::setting);
         router.registerNative("instances.choosePath", InstanceCommands::choosePath);
@@ -152,6 +181,13 @@ public final class InstanceCommands {
         router.register("instances.launch", InstanceCommands::launch);
         router.register("instances.restart", InstanceCommands::restart);
         router.register("instances.stop", InstanceCommands::stop);
+        router.register("instances.games", _ -> games());
+        router.register("instances.about", InstanceCommands::about);
+        router.register("instances.saveAbout", InstanceCommands::saveAbout);
+        router.register("instances.update", InstanceCommands::update);
+        router.registerNative("instances.chooseImage", InstanceCommands::chooseImage);
+        router.register("instances.removeImage", InstanceCommands::removeImage);
+        router.register("instances.image", InstanceCommands::image);
         router.register("instances.status", _ -> status());
         router.register("instances.folder", InstanceCommands::folder);
     }
@@ -268,6 +304,33 @@ public final class InstanceCommands {
         } catch (IOException e) {
             LOGGER.warn("Couldn't load the Minecraft versions: " + e.getMessage());
             throw IpcException.unavailable("Couldn't load the Minecraft versions");
+        }
+    }
+
+    /**
+     * @param request the payload contains {@code loader} and {@code minecraftVersion}
+     * @return the versions of the mod loader for that Minecraft version, newest first, and the recommended one
+     * @throws IpcException with status {@code 400} if the Minecraft version is missing and {@code 503} if the list
+     *                      can't be loaded
+     */
+    private static LoaderVersionsInfo loaderVersions(IpcRequest request) {
+        ModLoader loader = loader(request);
+        String minecraftVersion = requireText(request, "minecraftVersion");
+        if (loader == ModLoader.VANILLA) {
+            return new LoaderVersionsInfo(List.of(), null);
+        }
+        try {
+            List<String> versions = Main.getNEXApp().getMinecraftLauncher().loaderVersions(loader, minecraftVersion);
+            String recommended = null;
+            try {
+                recommended = Main.getNEXApp().getMinecraftLauncher().recommendedLoaderVersion(loader, minecraftVersion);
+            } catch (IOException e) {
+                LOGGER.debug("No recommended " + loader + " version: " + e.getMessage());
+            }
+            return new LoaderVersionsInfo(versions, recommended);
+        } catch (IOException e) {
+            LOGGER.warn("Couldn't load the " + loader + " versions: " + e.getMessage());
+            throw IpcException.unavailable("Couldn't load the loader versions");
         }
     }
 
@@ -408,18 +471,276 @@ public final class InstanceCommands {
     }
 
     /**
-     * Stops all running games of an instance.
+     * Stops one or all running games of an instance.
      *
-     * @param request the payload contains {@code id}
+     * @param request the payload contains {@code id} and optionally {@code game}, the number of one game from
+     *                {@code instances.games}; without it all games are stopped
      * @return {@code null}
-     * @throws IpcException with status {@code 404} if the instance doesn't exist and {@code 409} if it doesn't run
+     * @throws IpcException with status {@code 404} if the instance doesn't exist and {@code 409} if no matching game
+     *                      runs
      */
     private static Object stop(IpcRequest request) {
         LocalInstance instance = require(request);
-        if (!Main.getNEXApp().getInstanceRunner().stop(instance.id())) {
+        int game = request.integer("game", 0);
+        if (!Main.getNEXApp().getInstanceRunner().stop(instance.id(), game > 0 ? game : null)) {
             throw IpcException.conflict("The instance is not running");
         }
         return null;
+    }
+
+    /**
+     * Changes the metadata of an instance. The Minecraft version is checked against the versions the mod loader
+     * supports, unless the list can't be loaded. A new {@code id} renames the game directory.
+     *
+     * @param request the payload contains {@code id} and {@code values}: the fields to change as described in
+     *                {@link InstanceChanges}, and optionally {@code id} for a new id
+     * @return the changed instance
+     * @throws IpcException with status {@code 400} if a value is invalid, {@code 403} if the instance isn't editable and
+     *                      the change is anything but making it editable again, {@code 404} if the instance doesn't exist
+     *                      and {@code 409} if the id, the Minecraft version or the mod loader changes while it runs
+     */
+    private static InstanceInfo update(IpcRequest request) {
+        LocalInstance instance = require(request);
+        if (!(request.field("values") instanceof ObjectNode values)) {
+            throw IpcException.badRequest("values must be an object");
+        }
+        ObjectNode changes = values.deepCopy();
+        String newId = null;
+        if (changes.has("id")) {
+            newId = changes.path("id").asString("").strip();
+            changes.remove("id");
+            if (newId.equals(instance.id())) {
+                newId = null;
+            } else if (!LocalInstances.isId(newId)) {
+                throw IpcException.badRequest("The id may only contain a-z, 0-9 and single hyphens");
+            } else if (instances().get(newId) != null) {
+                throw IpcException.badRequest("The id is already taken");
+            }
+        }
+
+        boolean onlyEditable = changes.size() == 1 && changes.has("editable");
+        if (!instance.editable() && (newId != null || !(changes.isEmpty() || onlyEditable))) {
+            throw notEditable();
+        }
+
+        boolean gameChanges = changes.has("minecraftVersion") || changes.has("loader") || changes.has("loaderVersion");
+        if ((newId != null || gameChanges) && Main.getNEXApp().getInstanceRunner().isActive(instance.id())) {
+            throw IpcException.conflict("The instance is starting or running");
+        }
+        if (changes.has("minecraftVersion") || changes.has("loader")) {
+            checkGameVersion(changes, instance);
+        }
+
+        try {
+            LocalInstance updated = instance;
+            if (!changes.isEmpty()) {
+                updated = instances().update(instance.id(), changes);
+            }
+            if (newId != null && updated != null) {
+                updated = instances().rename(updated.id(), newId);
+            }
+            if (updated == null) {
+                throw IpcException.notFound("Instance not found");
+            }
+            return info(updated);
+        } catch (IllegalArgumentException e) {
+            throw IpcException.badRequest(e.getMessage());
+        } catch (IOException e) {
+            LOGGER.error("Couldn't change instance " + instance.id() + ": " + e.getMessage());
+            throw IpcException.internal("Couldn't change the instance");
+        }
+    }
+
+    /**
+     * Checks that the Minecraft version of changed values is one the mod loader supports. If the list can't be loaded,
+     * for example offline, the version is accepted.
+     *
+     * @param changes  the changes, with {@code minecraftVersion} and/or {@code loader}
+     * @param instance the instance before the changes
+     * @throws IpcException with status {@code 400} if the loader is unknown or doesn't support the version
+     */
+    private static void checkGameVersion(ObjectNode changes, LocalInstance instance) {
+        String minecraftVersion = changes.has("minecraftVersion")
+                ? changes.path("minecraftVersion").asString("").strip() : instance.minecraftVersion();
+        ModLoader loader = instance.loader();
+        if (changes.has("loader")) {
+            try {
+                loader = ModLoader.valueOf(changes.path("loader").asString("").toUpperCase(Locale.ROOT));
+            } catch (IllegalArgumentException e) {
+                throw IpcException.badRequest("Unknown loader");
+            }
+        }
+        try {
+            for (GameVersion game : Main.getNEXApp().getMinecraftLauncher().compatibleVersions(loader)) {
+                if (game.id().equals(minecraftVersion)) {
+                    return;
+                }
+            }
+        } catch (IOException e) {
+            LOGGER.warn("Couldn't check the Minecraft version, it is accepted: " + e.getMessage());
+            return;
+        }
+        throw IpcException.badRequest("Unknown Minecraft version for this loader");
+    }
+
+    /**
+     * @param request the payload contains {@code id}
+     * @return the instance
+     * @throws IpcException with status {@code 403} if the instance isn't editable and {@code 404} if it doesn't exist
+     */
+    private static LocalInstance requireEditable(IpcRequest request) {
+        LocalInstance instance = require(request);
+        if (!instance.editable()) {
+            throw notEditable();
+        }
+        return instance;
+    }
+
+    /**
+     * @return the error for a change of an instance that is marked as not editable
+     */
+    private static IpcException notEditable() {
+        return new IpcException(403, "The instance is not editable");
+    }
+
+    /**
+     * Lets the user choose a picture for an instance with the native file dialog and copies it into the instance.
+     *
+     * @param request the payload contains {@code id} and {@code kind} ({@code icon}, {@code logo}, {@code thumbnail} or
+     *                {@code background})
+     * @return the changed instance, {@code null} if the dialog was cancelled
+     * @throws IpcException with status {@code 400} if the kind or the file is invalid, {@code 403} if the instance
+     *                      isn't editable, {@code 404} if it doesn't exist and {@code 503} if there is no file dialog
+     */
+    private static InstanceInfo chooseImage(IpcRequest request) {
+        LocalInstance instance = requireEditable(request);
+        String kind = request.string("kind");
+        if (!LocalInstances.STYLE_KINDS.contains(kind)) {
+            throw IpcException.badRequest("Unknown picture");
+        }
+        NativeFileDialog.Options options = new NativeFileDialog.Options("Picture", "Pictures",
+                new ArrayList<>(LocalInstances.IMAGE_TYPES.keySet()), null, null);
+        NativeFileDialog.Result dialog = NativeFileDialog.open(options, Main.getNEXApp().getWindow().getWebview());
+        if (!dialog.available()) {
+            throw IpcException.unavailable("File dialog unavailable");
+        }
+        if (dialog.cancelled()) {
+            return null;
+        }
+        try {
+            instances().setStyleImage(instance.id(), kind, dialog.path());
+            return info(require(request));
+        } catch (IllegalArgumentException e) {
+            throw IpcException.badRequest(e.getMessage());
+        } catch (IOException e) {
+            LOGGER.error("Couldn't copy the picture: " + e.getMessage());
+            throw IpcException.internal("Couldn't copy the picture");
+        }
+    }
+
+    /**
+     * Removes a picture the user chose in the app, the address in the metadata is used again.
+     *
+     * @param request the payload contains {@code id} and {@code kind}
+     * @return the changed instance
+     * @throws IpcException with status {@code 400} if the kind is unknown, {@code 403} if the instance isn't editable and
+     *                      {@code 404} if it doesn't exist
+     */
+    private static InstanceInfo removeImage(IpcRequest request) {
+        LocalInstance instance = requireEditable(request);
+        String kind = request.string("kind");
+        if (!LocalInstances.STYLE_KINDS.contains(kind)) {
+            throw IpcException.badRequest("Unknown picture");
+        }
+        try {
+            instances().removeStyleImage(instance.id(), kind);
+            return info(instance);
+        } catch (IOException e) {
+            LOGGER.error("Couldn't remove the picture: " + e.getMessage());
+            throw IpcException.internal("Couldn't remove the picture");
+        }
+    }
+
+    /**
+     * Loads a picture the user chose in the app as a {@code data:} address, which the page may show.
+     *
+     * @param request the payload contains {@code id} and {@code kind}
+     * @return the picture as a {@code data:} address, {@code null} if the instance has no picture of that kind
+     * @throws IpcException with status {@code 404} if the instance doesn't exist
+     */
+    private static String image(IpcRequest request) {
+        LocalInstance instance = require(request);
+        Path file = instances().styleImage(instance.id(), request.string("kind"));
+        if (file == null) {
+            return null;
+        }
+        try {
+            if (Files.size(file) > LocalInstances.MAX_IMAGE_SIZE) {
+                return null;
+            }
+            String type = LocalInstances.IMAGE_TYPES.get(LocalInstances.extension(file));
+            return "data:" + type + ";base64," + Base64.getEncoder().encodeToString(Files.readAllBytes(file));
+        } catch (IOException e) {
+            LOGGER.warn("Couldn't read the picture: " + e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * Writes the {@code nexAbout.md} of an instance, it is shown instead of the description of the metadata.
+     *
+     * @param request the payload contains {@code id} and {@code markdown}
+     * @return the description as {@code instances.about} gives it now
+     * @throws IpcException with status {@code 400} if the text is missing or too large, {@code 403} if the instance isn't
+     *                      editable and {@code 404} if it doesn't exist
+     */
+    private static AboutInfo saveAbout(IpcRequest request) {
+        LocalInstance instance = requireEditable(request);
+        String markdown = request.string("markdown");
+        if (markdown == null) {
+            throw IpcException.badRequest("markdown is required");
+        }
+        try {
+            instances().writeAbout(instance.id(), markdown);
+        } catch (IllegalArgumentException e) {
+            throw IpcException.badRequest(e.getMessage());
+        } catch (IOException e) {
+            LOGGER.error("Couldn't write the description file: " + e.getMessage());
+            throw IpcException.internal("Couldn't write the description file");
+        }
+        return about(request);
+    }
+
+    /**
+     * The description of an instance: its {@code nexAbout.md} if there is one, otherwise the description of its
+     * metadata, otherwise the summary.
+     *
+     * @param request the payload contains {@code id}
+     * @return the text and where it comes from
+     * @throws IpcException with status {@code 404} if the instance doesn't exist
+     */
+    private static AboutInfo about(IpcRequest request) {
+        LocalInstance instance = require(request);
+        String file = instances().about(instance.id());
+        if (file != null && !file.isBlank()) {
+            return new AboutInfo("file", file);
+        }
+        ZyndexResource resource = instance.resource();
+        if (resource.description() != null && !resource.description().isBlank()) {
+            return new AboutInfo("description", resource.description());
+        }
+        if (resource.summary() != null && !resource.summary().isBlank()) {
+            return new AboutInfo("summary", resource.summary());
+        }
+        return new AboutInfo("none", "");
+    }
+
+    /**
+     * @return the numbers of the running games by instance id, ascending; instances without a running game are
+     * missing
+     */
+    private static Map<String, List<Integer>> games() {
+        return Main.getNEXApp().getInstanceRunner().games();
     }
 
     /**
@@ -502,7 +823,7 @@ public final class InstanceCommands {
                 resource.owner(), resource.contributors(), resource.hidden(), resource.summary(),
                 resource.description(), json.get("categories"), resource.additionalTags(), resource.environment(),
                 json.get("style"), json.get("latestVersion"), json.get("versions"), json.get("betaVersions"),
-                json.get("alphaVersions"));
+                json.get("alphaVersions"), LocalInstances.localStyle(directory));
     }
 
     /**

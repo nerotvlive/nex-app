@@ -1,11 +1,8 @@
 <script setup lang="ts">
 import {computed, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
-import Card from "../desktopelements/Card.vue";
-import InstanceSettings from "../settings/InstanceSettings.vue";
 import {ContextMenu, type ContextMenuEntry, IpcError, vContextMenu} from "../../../assets/zyneon/scripts";
 import {
-  deleteInstance,
   launchInstance,
   type LaunchOptions,
   loaderNames,
@@ -13,10 +10,13 @@ import {
   refreshInstances,
   restartInstance,
   stopInstance,
+  useInstanceImages,
   useInstances,
   useInstanceStates
 } from "../../../assets/zyneon/scripts/instances";
 import Badge from "../desktopelements/Badge.vue";
+import LibraryInstanceContents from "./LibraryInstanceContents.vue";
+import LibraryInstanceSettings from "./LibraryInstanceSettings.vue";
 
 const props = withDefaults(
     defineProps<{
@@ -31,12 +31,13 @@ const emit = defineEmits<{
   newInstance: [];
   seeInstances: [];
   deleted: [];
+  renamed: [id: string];
   loginRequired: [];
 }>();
 
-const {t, locale} = useI18n();
+const {t} = useI18n();
 const {instances, loaded} = useInstances();
-const {states, refresh} = useInstanceStates();
+const {states, games, refresh} = useInstanceStates();
 
 const selected = computed(() => instances.value.find(entry => entry.id === props.instance));
 const state = computed(() => {
@@ -49,19 +50,18 @@ const starting = ref(false);
 const launchFailed = ref(false);
 const folderFailed = ref(false);
 const view = ref("contents");
-const confirmDelete = ref(false);
-const deleting = ref(false);
-const deleteFailed = ref(false);
 
-const backgroundImage = computed(() => selected.value?.style?.backgroundUrl ?? null);
-const iconImage = computed(() => selected.value?.style?.iconUrl ?? null);
-const thumbnailImage = computed(() => selected.value?.style?.thumbnailUrl ?? null);
+/** The pictures of the instance: chosen in the app, otherwise from its metadata. */
+const images = useInstanceImages(() => selected.value);
+const backgroundImage = computed(() => images.value.background);
+const iconImage = computed(() => images.value.icon);
+const thumbnailImage = computed(() => images.value.thumbnail);
 /** The icon of the header: the icon of the instance, its thumbnail if it has none, `null` without either. */
 const viewIcon = computed(() => iconImage.value ?? thumbnailImage.value);
 
 /** The background of the header as a CSS value, `none` without an image. */
 const headerBackground = computed(() =>
-    backgroundImage.value ? `url("${backgroundImage.value}")` : "var(--zyn-ov-darker-200)"
+    backgroundImage.value ? `url("${backgroundImage.value}")` : "var(--zyn-background-body)"
 );
 
 const busy = computed(() => starting.value || state.value === "PREPARING" || state.value === "RUNNING");
@@ -69,12 +69,20 @@ const busy = computed(() => starting.value || state.value === "PREPARING" || sta
 /** `true` while a game of the instance runs, the play button stops it then. */
 const running = computed(() => state.value === "RUNNING");
 
+/** The numbers of the running games of the instance, ascending. */
+const runningGames = computed(() => {
+  if (!selected.value) {
+    return [];
+  }
+  return games.value[selected.value.id] ?? [];
+});
+
 /** `true` while the play button can't be used: the game is being installed or a start or stop is under way. */
 const playDisabled = computed(() => starting.value || state.value === "PREPARING");
 
 const playLabel = computed(() => {
   if (state.value === "RUNNING") {
-    return t("pages.library.instance.running");
+    return runningGames.value.length > 1 ? t("pages.library.instance.stopAll") : t("pages.library.instance.running");
   }
   if (busy.value) {
     return t("pages.library.instance.preparing");
@@ -129,25 +137,29 @@ watch(state, (now, before) => {
   }
 });
 
-watch(() => props.instance, () => {
+/** The id the instance was just renamed to, the view stays open then. */
+let renamedTo: string | null = null;
+
+/**
+ * Passes a new id on, so the library follows the renamed instance.
+ *
+ * @param id the new id
+ */
+function onRenamed(id: string) {
+  renamedTo = id;
+  emit("renamed", id);
+}
+
+watch(() => props.instance, now => {
   launchFailed.value = false;
   folderFailed.value = false;
-  view.value = "contents";
-  confirmDelete.value = false;
-  deleteFailed.value = false;
-});
-
-const lastPlayed = computed(() => {
-  const time = selected.value?.lastPlayed;
-  if (!time) {
-    return t("pages.library.instance.never");
+  if (now === renamedTo) {
+    renamedTo = null;
+    return;
   }
-  return formatDate(time);
+  renamedTo = null;
+  view.value = "contents";
 });
-
-function formatDate(time: number) {
-  return new Date(time).toLocaleString(locale.value, {dateStyle: "medium", timeStyle: "short"});
-}
 
 /**
  * Runs a start, a restart or a stop and shows the outcome: a missing account opens the login, a conflict (the state
@@ -187,11 +199,15 @@ function restart() {
   void runAction(() => restartInstance(instance.id));
 }
 
-/** Stops all running games of the instance. */
-function stop() {
+/**
+ * Stops one or all running games of the instance.
+ *
+ * @param game the number of the game, all games without it
+ */
+function stop(game?: number) {
   const instance = selected.value;
   if (!instance) return;
-  void runAction(() => stopInstance(instance.id));
+  void runAction(() => stopInstance(instance.id, game));
 }
 
 /** The play button: starts the instance, or stops it while it runs. */
@@ -202,6 +218,21 @@ function play() {
   } else {
     launch();
   }
+}
+
+/** One entry per running game to stop just that game, only when more than one runs. */
+function stopEntries(): ContextMenuEntry[] {
+  if (runningGames.value.length < 2) {
+    return [];
+  }
+  return runningGames.value.map(game => ({
+    id: "stop-" + game,
+    labelKey: "pages.library.instance.launchMenu.stop",
+    labelParams: {game},
+    icon: "bi bi-stop-circle",
+    danger: true,
+    action: () => stop(game)
+  }));
 }
 
 /** The entries of the menu of the play button. */
@@ -220,6 +251,8 @@ const launchMenu = (): ContextMenuEntry[] => [
     visible: running.value,
     action: restart
   },
+  {separator: true},
+  ...stopEntries(),
   {separator: true},
   {
     id: "defaults",
@@ -254,80 +287,63 @@ async function openFolder() {
   }
 }
 
-/** The first click asks for confirmation, the second one deletes the instance. */
-async function remove() {
-  const instance = selected.value;
-  if (!instance || deleting.value) return;
-  if (!confirmDelete.value) {
-    confirmDelete.value = true;
-    return;
-  }
-  deleting.value = true;
-  deleteFailed.value = false;
-  try {
-    await deleteInstance(instance.id);
-    emit("deleted");
-  } catch {
-    deleteFailed.value = true;
-  } finally {
-    deleting.value = false;
-    confirmDelete.value = false;
-  }
-}
 </script>
 
 <template>
   <div v-if="selected" class="flex flex-col w-full h-full overflow-hidden">
-    <div class="library-header min-h-48 p-4 max-h-48 border-b relative flex">
-      <div class="w-full flex flex-col">
-        <div class="flex gap-1 justify-start items-start grow">
-          <div class="icon w-12 h-12 shrink-0 zyn-br flex justify-center items-center text-3xl overflow-hidden">
-            <i v-if="!viewIcon" class="bi bi-box opacity-50"></i>
-            <img v-else :src="viewIcon" class="w-full h-full object-cover" alt="Instance icon">
+    <div class="library-header min-h-48 p-4 max-h-48 border-b relative">
+      <div class="library-header-overlay"></div>
+      <div class="library-header-content flex h-full">
+        <div class="w-full max-w-[50%] flex flex-col">
+          <div class="flex gap-1 justify-start items-start grow">
+            <div class="icon w-12 h-12 shrink-0 zyn-br flex justify-center items-center text-3xl overflow-hidden">
+              <i v-if="!viewIcon" class="bi bi-box opacity-50"></i>
+              <img v-else :src="viewIcon" class="w-full h-full object-cover" alt="Instance icon">
+            </div>
+            <strong class="text-xl truncate p-2">{{ selected.name }}</strong>
           </div>
-          <strong class="text-xl truncate p-2">{{ selected.name }}</strong>
-        </div>
-        <div class="flex gap-2 justify-start items-end opacity-85">
-          <Badge background="var(--zyn-background)">
-            Minecraft {{ selected.minecraftVersion }}
-          </Badge>
-          <Badge v-if="selected.loader !== 'VANILLA'" background="var(--zyn-background)">
-            {{ loaderNames[selected.loader] }} {{ selected.loaderVersion }}
-          </Badge>
-          <Badge background="var(--zyn-background)">
-            {{ selected.version }}
-          </Badge>
-        </div>
-      </div>
-      <div class="flex flex-col">
-        <div class="flex gap-2 justify-end items-start grow">
-          <button class="zyn-btn compact transparent disabled" disabled>
-            <i class="bi bi-three-dots" />
-          </button>
-          <button class="zyn-btn compact transparent" v-tooltip="t('pages.library.instance.folder')" :aria-label="t('pages.library.instance.folder')" @click="openFolder">
-            <i class="bi bi-folder2-open"></i>
-          </button>
-          <div class="zyn-segmented">
-            <button :class="{active: view === 'contents'}" @click="view = 'contents'" v-tooltip="t('pages.library.instance.overview')">
-              <i class="bi bi-grid"/>
-            </button>
-            <button :class="{active: view === 'logs'}" @click="view = 'logs'" v-tooltip="t('pages.library.instance.logs')">
-              <i class="bi bi-terminal"/>
-            </button>
-            <button :class="{active: view === 'settings'}" @click="view = 'settings'" v-tooltip="t('pages.library.instance.settings')">
-              <i class="bi bi-gear"/>
-            </button>
+          <div class="flex gap-2 justify-start items-end opacity-85">
+            <Badge background="var(--zyn-background)">
+              Minecraft {{ selected.minecraftVersion }}
+            </Badge>
+            <Badge v-if="selected.loader !== 'VANILLA'" background="var(--zyn-background)">
+              {{ loaderNames[selected.loader] }} {{ selected.loaderVersion }}
+            </Badge>
+            <Badge background="var(--zyn-background)">
+              {{ selected.version }}
+            </Badge>
           </div>
         </div>
-        <div class="flex gap-2 justify-end items-end">
-          <div class="zyn-playbutton whitespace-nowrap" v-context-menu="playButtonMenu">
-            <button class="zyn-playbutton-left" :disabled="playDisabled" @click="play" :class="playColor">
-              <i class="bi" :class="playIcon"></i>
-              <span>{{ playLabel }}</span>
+        <div class="flex flex-col grow">
+          <div class="flex gap-2 justify-end items-start grow">
+            <button class="zyn-btn compact transparent disabled" disabled>
+              <i class="bi bi-three-dots"/>
             </button>
-            <button class="zyn-playbutton-right" :class="playColor" :disabled="playDisabled" :aria-label="t('pages.library.instance.launchMenu.more')" v-tooltip="t('pages.library.instance.launchMenu.more')" @click="openLaunchMenu">
-              <i class="bi bi-chevron-down"></i>
+            <button class="zyn-btn transparent compact" v-tooltip="t('pages.library.instance.folder')" :aria-label="t('pages.library.instance.folder')" @click="openFolder">
+              <i class="bi bi-folder2-open"/>
             </button>
+            <div class="zyn-segmented">
+              <button :class="{active: view === 'contents'}" @click="view = 'contents'" v-tooltip="t('pages.library.instance.overview')">
+                <i class="bi bi-grid"/>
+              </button>
+              <button :class="{active: view === 'logs'}" @click="view = 'logs'" v-tooltip="t('pages.library.instance.logs')">
+                <i class="bi bi-terminal"/>
+              </button>
+              <button :class="{active: view === 'settings'}" @click="view = 'settings'" v-tooltip="t('pages.library.instance.settings')">
+                <i class="bi bi-gear"/>
+              </button>
+            </div>
+          </div>
+          <div class="flex gap-2 justify-end items-end">
+            <div class="zyn-playbutton whitespace-nowrap" v-context-menu="playButtonMenu">
+              <button class="zyn-playbutton-left" :disabled="playDisabled" @click="play" :class="playColor">
+                <i class="bi" :class="playIcon"></i>
+                <span>{{ playLabel }}</span>
+              </button>
+              <button class="zyn-playbutton-right" :class="playColor" :disabled="playDisabled" :aria-label="t('pages.library.instance.launchMenu.more')" v-tooltip="t('pages.library.instance.launchMenu.more')" @click="openLaunchMenu">
+                <i class="bi bi-chevron-down"></i>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -344,11 +360,7 @@ async function remove() {
 
 
     <!--OVERVIEW + CONTENTS-->
-    <div class="library-contents library-segment h-full" v-if="view === 'contents'">
-      <div class="flex flex-col gap-2 p-4 w-full h-full text-center justify-center items-center zyn-text-danger-alt text-6xl">
-        <i class="bi bi-exclamation-triangle-fill"></i> W.I.P.
-      </div>
-    </div>
+    <LibraryInstanceContents v-if="view === 'contents'" :instance="selected.id"/>
 
     <!--//LOGS-->
     <div class="library-logs library-segment h-full" v-if="view === 'logs'">
@@ -358,45 +370,7 @@ async function remove() {
     </div>
 
     <!--//SETTINGS-->
-    <div class="library-settings library-segment" v-if="view === 'settings'">
-      <div class="p-4 pb-0">
-        <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
-          <div class="flex flex-col gap-2 p-4 settings">
-            <div class="flex gap-4 items-center">
-              <i class="bi bi-info-circle flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
-              <span class="font-bold grow">{{ t('pages.library.instance.details') }}</span>
-            </div>
-            <div class="flex flex-col px-2 text-sm">
-              <div class="flex justify-between border-b py-2">
-                <span class="opacity-50">{{ t('pages.library.instance.minecraftVersion') }}</span>
-                <span>{{ selected.minecraftVersion }}</span>
-              </div>
-              <div class="flex justify-between border-b py-2">
-                <span class="opacity-50">{{ t('pages.library.instance.loader') }}</span>
-                <span>{{ loaderNames[selected.loader] }} {{ selected.loaderVersion ?? '' }}</span>
-              </div>
-              <div class="flex justify-between border-b py-2">
-                <span class="opacity-50">{{ t('pages.library.instance.created') }}</span>
-                <span>{{ formatDate(selected.created) }}</span>
-              </div>
-              <div class="flex justify-between py-2">
-                <span class="opacity-50">{{ t('pages.library.instance.lastPlayed') }}</span>
-                <span>{{ lastPlayed }}</span>
-              </div>
-            </div>
-          </div>
-        </Card>
-      </div>
-      <InstanceSettings :instance="selected.id"/>
-      <div class="flex items-center justify-end gap-2 p-4 pt-0">
-        <p v-if="deleteFailed" class="text-sm zyn-text-danger-alt grow" role="alert">{{ t('pages.library.instance.deleteError') }}</p>
-        <button class="zyn-btn compact hover-danger" :class="{danger: confirmDelete}" :disabled="deleting" @click="remove" @blur="confirmDelete = false">
-          <i class="bi bi-trash"></i>
-          <span v-if="confirmDelete">{{ t('pages.library.instance.confirmDelete') }}</span>
-          <span v-else>{{ t('pages.library.instance.delete') }}</span>
-        </button>
-      </div>
-    </div>
+    <LibraryInstanceSettings v-if="view === 'settings'" :instance="selected.id" @deleted="emit('deleted')" @renamed="onRenamed"/>
   </div>
 
   <div v-else-if="loaded" class="flex flex-col justify-center items-center h-full p-4 text-center">
@@ -421,6 +395,28 @@ async function remove() {
   background: v-bind(headerBackground) center;
   background-size: cover;
   border-bottom-color: var(--zyn-border);
+
+  .library-header-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    background: var(--zyn-background);
+    opacity: 0.3;
+    z-index: 0;
+  }
+
+  .library-header-content {
+    position: absolute;
+    bottom: 0; top: 0; left: 0; right: 0;
+    padding: 1rem;
+    z-index: 100;
+
+    * {
+      white-space: nowrap;
+    }
+  }
 }
 
 .library-segment {
@@ -454,12 +450,11 @@ async function remove() {
 
     &.zyn-playbutton-right {
       border-radius: 0 var(--zyn-br-md) var(--zyn-br-md) 0;
-      border-left: none;
+      border-left: v-bind(playBorder);
       padding-left: 0;
 
       i {
         padding-left: 1.08rem;
-        border-left: 1px solid var(--zyn-foreground);
       }
     }
   }

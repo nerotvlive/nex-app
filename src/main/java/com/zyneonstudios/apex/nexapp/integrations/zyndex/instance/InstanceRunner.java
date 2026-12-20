@@ -20,6 +20,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
@@ -67,11 +68,14 @@ public final class InstanceRunner {
     /** What the instances are doing, by id. Instances that do nothing are missing. */
     private final Map<String, State> states = new HashMap<>();
 
-    /** The running game processes of the instances, by id. An instance can run more than once. */
-    private final Map<String, List<Process>> processes = new HashMap<>();
+    /**
+     * The running games of the instances by id, each by its number. An instance can run more than once; a new game
+     * gets the lowest free number starting at 1.
+     */
+    private final Map<String, TreeMap<Integer, Process>> processes = new HashMap<>();
 
-    /** The instances the user stopped, their games ending isn't a failure. */
-    private final Set<String> stopping = new HashSet<>();
+    /** The games the user stopped, their ending isn't a failure. */
+    private final Set<Process> stopping = new HashSet<>();
 
     /**
      * @param instances the instances
@@ -105,8 +109,18 @@ public final class InstanceRunner {
      * @return {@code true} if a game of the instance is running
      */
     public synchronized boolean isRunning(String id) {
-        List<Process> running = processes.get(id);
+        TreeMap<Integer, Process> running = processes.get(id);
         return running != null && !running.isEmpty();
+    }
+
+    /**
+     * @return the numbers of the running games by instance id, ascending; instances without a running game are
+     * missing
+     */
+    public synchronized Map<String, List<Integer>> games() {
+        Map<String, List<Integer>> games = new HashMap<>();
+        processes.forEach((id, running) -> games.put(id, new ArrayList<>(running.keySet())));
+        return games;
     }
 
     /**
@@ -188,16 +202,35 @@ public final class InstanceRunner {
      * @return {@code true} if a game was running
      */
     public boolean stop(String id) {
-        List<Process> running;
+        return stop(id, null);
+    }
+
+    /**
+     * Stops one or all running games of an instance. They get {@value #STOP_TIMEOUT_SECONDS} seconds to quit, then
+     * they are killed.
+     *
+     * @param id   the id of the instance
+     * @param game the number of the game, {@code null} for all games
+     * @return {@code true} if a matching game was running
+     */
+    public boolean stop(String id, Integer game) {
+        List<Process> running = new ArrayList<>();
         synchronized (this) {
-            List<Process> list = processes.get(id);
-            if (list == null || list.isEmpty()) {
+            TreeMap<Integer, Process> games = processes.get(id);
+            if (games == null) {
                 return false;
             }
-            running = new ArrayList<>(list);
-            stopping.add(id);
+            if (game == null) {
+                running.addAll(games.values());
+            } else if (games.containsKey(game)) {
+                running.add(games.get(game));
+            }
+            if (running.isEmpty()) {
+                return false;
+            }
+            stopping.addAll(running);
         }
-        LOGGER.info("Stopping instance " + id);
+        LOGGER.info("Stopping instance " + id + (game == null ? "" : " #" + game));
         for (Process process : running) {
             process.descendants().forEach(ProcessHandle::destroy);
             process.destroy();
@@ -355,7 +388,12 @@ public final class InstanceRunner {
 
         Process process = launcher.launch(versionId, builder.build());
         synchronized (this) {
-            processes.computeIfAbsent(id, _ -> new ArrayList<>()).add(process);
+            TreeMap<Integer, Process> games = processes.computeIfAbsent(id, _ -> new TreeMap<>());
+            int number = 1;
+            while (games.containsKey(number)) {
+                number++;
+            }
+            games.put(number, process);
             setState(id, State.RUNNING);
         }
         instances.markPlayed(id);
@@ -382,23 +420,23 @@ public final class InstanceRunner {
     }
 
     /**
-     * Forgets a game that ended. When it was the last game of the instance, the state follows its exit code, unless
-     * the user stopped the instance. Wakes up a waiting restart.
+     * Forgets a game that ended, its number is free again. When it was the last game of the instance, the state
+     * follows its exit code, unless the user stopped it. Wakes up a waiting restart.
      *
      * @param id       the id of the instance
      * @param process  the game that ended
      * @param exitCode its exit code
      */
     private synchronized void ended(String id, Process process, int exitCode) {
-        List<Process> running = processes.get(id);
+        TreeMap<Integer, Process> running = processes.get(id);
         if (running != null) {
-            running.remove(process);
+            running.values().remove(process);
             if (running.isEmpty()) {
                 processes.remove(id);
             }
         }
+        boolean stopped = stopping.remove(process);
         if (!isRunning(id)) {
-            boolean stopped = stopping.remove(id);
             if (stopped || exitCode == 0) {
                 setState(id, null);
             } else {

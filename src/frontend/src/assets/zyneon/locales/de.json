@@ -54,6 +54,14 @@
       "valentine": "Valentinstag",
       "easter": "Ostern",
       "halloween": "Halloween"
+    },
+    "settings": {
+      "title": "Einstellungen",
+      "open": "Auf der Einstellungsseite öffnen",
+      "openAll": "Alle Einstellungen öffnen",
+      "menuExpanded": "Menü ausgeklappt",
+      "resolution": "Fenstergröße",
+      "resolutionDefault": "Standard des Spiels"
     }
   },
   "titlebar": {
@@ -300,7 +308,120 @@
           "again": "Nochmal ausführen",
           "restart": "Neustarten",
           "defaults": "Mit Standard-Einstellungen starten",
-          "more": "Weitere Startoptionen"
+          "more": "Weitere Startoptionen",
+          "stop": "#{game} beenden"
+        },
+        "stopAll": "Alle beenden",
+        "noAbout": "Es gibt noch keine Beschreibung für diese Instanz.",
+        "aboutError": "Die Beschreibung konnte nicht geladen werden.",
+        "contents": {
+          "about": "Über",
+          "mods": "Mods",
+          "worlds": "Welten",
+          "servers": "Server",
+          "resourcepacks": "Ressourcenpakete",
+          "shaders": "Shader",
+          "gallery": "Galerie",
+          "wip": "Dieser Bereich kommt bald."
+        },
+        "settingsTabs": {
+          "instance": "Instanz",
+          "design": "Design",
+          "game": "Spiel"
+        },
+        "edit": {
+          "installed": "Installierte Spielversion",
+          "directory": "Spielordner",
+          "general": {
+            "title": "Allgemein"
+          },
+          "name": {
+            "title": "Name",
+            "description": "Wird in der Bibliothek angezeigt."
+          },
+          "id": {
+            "title": "ID",
+            "description": "Name des Spielordners: nur a-z, 0-9 und einzelne Bindestriche. Eine neue ID benennt den Ordner um."
+          },
+          "version": {
+            "title": "Version",
+            "description": "Version der Instanz und ihr Kanal."
+          },
+          "versionTypes": {
+            "RELEASE": "Release",
+            "BETA": "Beta",
+            "ALPHA": "Alpha"
+          },
+          "summary": {
+            "title": "Kurzbeschreibung",
+            "description": "Ein Satz, der die Instanz beschreibt."
+          },
+          "description": {
+            "title": "Beschreibung",
+            "description": "Wird im Bereich „Über“ angezeigt und unterstützt Markdown. Liegt eine nexAbout.md im Spielordner, wird stattdessen diese angezeigt.",
+            "file": "Bearbeitet die nexAbout.md im Spielordner. Sie wird statt der Beschreibung aus den Metadaten angezeigt."
+          },
+          "game": {
+            "title": "Version und Modloader",
+            "description": "Ändert sich die Minecraft-Version oder der Modloader, wird das Spiel beim nächsten Start neu installiert."
+          },
+          "loaderVersion": {
+            "title": "Modloader-Version",
+            "description": "Ohne Auswahl wird die empfohlene Version installiert.",
+            "recommended": "Empfohlen ({version})"
+          },
+          "listError": "Die Liste konnte nicht geladen werden.",
+          "publishing": {
+            "title": "Veröffentlichung",
+            "description": "Angaben für den Fall, dass die Instanz geteilt oder veröffentlicht wird."
+          },
+          "owner": "Besitzer",
+          "listHint": "Mehrere Einträge mit Komma trennen.",
+          "tags": {
+            "title": "Tags"
+          },
+          "autoUpdate": {
+            "title": "Automatische Updates",
+            "description": "Das Modpack darf sich selbst aktualisieren."
+          },
+          "editable": {
+            "title": "Bearbeitbar",
+            "description": "Ist es aus, lassen sich Metadaten, Beschreibung und Bilder nicht ändern."
+          },
+          "hidden": {
+            "title": "Versteckt",
+            "description": "Die Instanz erscheint nicht in der Liste der Bibliothek, nur bei einer Suche oder solange sie geöffnet ist."
+          },
+          "error": "Die Änderung konnte nicht gespeichert werden.",
+          "errorRunning": "Das geht nicht, während die Instanz läuft oder installiert wird.",
+          "locked": "Diese Instanz ist als nicht bearbeitbar markiert. Schalte „Bearbeitbar“ ein, um sie zu ändern."
+        },
+        "design": {
+          "title": "Bilder",
+          "description": "Wähle eigene Bilder oder GIFs von deinem Computer oder gib eine Adresse an. Ein eigenes Bild hat Vorrang vor der Adresse.",
+          "kinds": {
+            "icon": {
+              "title": "Icon",
+              "description": "Quadratisch, in der Bibliothek und im Kopfbereich."
+            },
+            "logo": {
+              "title": "Logo",
+              "description": "Der Schriftzug der Instanz."
+            },
+            "thumbnail": {
+              "title": "Vorschaubild",
+              "description": "Für Karten und Listen, wird auch genutzt, wenn kein Icon da ist."
+            },
+            "background": {
+              "title": "Hintergrund",
+              "description": "Hinter dem Kopfbereich der Instanz."
+            }
+          },
+          "local": "Eigenes Bild",
+          "remove": "Entfernen",
+          "choose": "Datei wählen",
+          "url": "Adresse",
+          "error": "Das Bild konnte nicht gespeichert werden."
         }
       },
       "overview": {
