@@ -1,11 +1,14 @@
 package com.zyneonstudios.apex.nexapp.ipc.commands;
 
 import com.zyneonstudios.apex.nexapp.Main;
+import com.zyneonstudios.apex.nexapp.auth.AccountManager;
 import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.InstanceChanges;
 import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.InstanceRunner;
 import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.InstanceSettings;
 import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance;
 import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstances;
+import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.StyleImageCache;
+import com.zyneonstudios.apex.nexapp.integrations.zyndex.local.StoredInstance;
 import com.zyneonstudios.apex.nexapp.integrations.zyndex.local.ZyndexResourceJson;
 import com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource;
 import com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResourceDependency;
@@ -209,6 +212,8 @@ public final class InstanceCommands {
         router.registerNative("instances.chooseImage", InstanceCommands::chooseImage);
         router.register("instances.removeImage", InstanceCommands::removeImage);
         router.register("instances.image", InstanceCommands::image);
+        router.register("instances.cachedImage", InstanceCommands::cachedImage);
+        router.register("instances.refreshImage", InstanceCommands::refreshImage);
         router.registerNative("instances.pickImage", _ -> pickImage());
         router.register("instances.useImage", InstanceCommands::useImage);
         router.register("instances.status", _ -> status());
@@ -240,7 +245,8 @@ public final class InstanceCommands {
      * recommended one is stored.
      *
      * @param request the payload contains {@code name}, {@code version}, {@code minecraftVersion}, {@code loader}
-     *                and optionally {@code loaderVersion}
+     *                and optionally {@code loaderVersion} and {@code owner}; without an owner the
+     *                name of the active account is used, {@code Anonymous} if nobody is signed in
      * @return the new instance
      * @throws IpcException with status {@code 400} if a value is missing or invalid
      */
@@ -268,11 +274,28 @@ public final class InstanceCommands {
             if (loaderVersion == null && loader != ModLoader.VANILLA) {
                 loaderVersion = recommendedLoaderVersion(loader, minecraftVersion);
             }
-            return info(instances().create(name, version, minecraftVersion, loader, loaderVersion));
+            String owner = request.string("owner");
+            if (owner == null || owner.isBlank()) {
+                owner = defaultOwner();
+            }
+            return info(instances().create(name, version, minecraftVersion, loader, loaderVersion, owner));
         } catch (IOException e) {
             LOGGER.error("Couldn't create the instance: " + e.getMessage());
             throw IpcException.internal("Couldn't create the instance");
         }
+    }
+
+    /**
+     * @return the owner of a new instance: the name of the active account, {@link StoredInstance#ANONYMOUS_OWNER}
+     * if nobody is signed in or the accounts aren't loaded yet
+     */
+    private static String defaultOwner() {
+        AccountManager accounts = Main.getNEXApp().getAccountManager();
+        AccountManager.AccountInfo active = accounts == null ? null : accounts.getActive();
+        if (active == null || active.username() == null || active.username().isBlank()) {
+            return StoredInstance.ANONYMOUS_OWNER;
+        }
+        return active.username();
     }
 
     /**
@@ -779,6 +802,50 @@ public final class InstanceCommands {
             LOGGER.warn("Couldn't read the picture: " + e.getMessage());
             return null;
         }
+    }
+
+    /**
+     * @param request the payload contains {@code url}
+     * @return the picture of that address from the cache as a {@code data:} address, {@code null} if it isn't cached
+     * @throws IpcException with status {@code 400} if the address is missing or isn't a web address
+     */
+    private static String cachedImage(IpcRequest request) {
+        return StyleImageCache.shared().cached(imageUrl(request));
+    }
+
+    /**
+     * Loads a picture of the metadata of an instance from its address into the cache. A server that can't be reached
+     * is no error: the picture of the cache, if there is one, stays.
+     *
+     * @param request the payload contains {@code url}
+     * @return {@code changed}: {@code true} if the cache has a new picture, {@code image}: the cached picture as a
+     * {@code data:} address or {@code null}
+     * @throws IpcException with status {@code 400} if the address is missing or isn't a web address
+     */
+    private static StyleImageCache.Refresh refreshImage(IpcRequest request) {
+        String url = imageUrl(request);
+        try {
+            return StyleImageCache.shared().refresh(url);
+        } catch (IOException e) {
+            LOGGER.debug("Couldn't refresh a picture: " + e.getMessage());
+            return new StyleImageCache.Refresh(false, StyleImageCache.shared().cached(url));
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return new StyleImageCache.Refresh(false, null);
+        }
+    }
+
+    /**
+     * @param request the payload contains {@code url}
+     * @return the address
+     * @throws IpcException with status {@code 400} if it is missing or isn't a web address
+     */
+    private static String imageUrl(IpcRequest request) {
+        String url = request.string("url");
+        if (!StyleImageCache.cacheable(url)) {
+            throw IpcException.badRequest("url has to be a web address");
+        }
+        return url;
     }
 
     /**

@@ -21,6 +21,9 @@ public final class StoredInstance extends StoredVersion.StoredModpack implements
     /** The origin of resources that were created by this app. */
     public static final String ORIGIN = "local";
 
+    /** The owner of a new instance when nobody is signed in. */
+    public static final String ANONYMOUS_OWNER = "Anonymous";
+
     /** The resource object of the index. */
     private final ObjectNode resource;
 
@@ -74,16 +77,37 @@ public final class StoredInstance extends StoredVersion.StoredModpack implements
      * @param loader           the mod loader
      * @param loaderVersion    the version of the mod loader, {@code null} for the recommended one
      * @param created          the creation time in milliseconds since the epoch
-     * @return the resource object
+     * @return the resource object, owned by {@link #ANONYMOUS_OWNER}
      */
     public static ObjectNode create(String id, String name, String version, String minecraftVersion,
                                     ModLoader loader, String loaderVersion, long created) {
+        return create(id, name, version, minecraftVersion, loader, loaderVersion, ANONYMOUS_OWNER, created);
+    }
+
+    /**
+     * Builds the content of the {@code nexInstance.json} of a new instance, see
+     * {@link #create(String, String, String, String, ModLoader, String, long)}.
+     *
+     * @param id               the id, also used as slug and as name of the folder, see {@code LocalInstances}
+     * @param name             the name shown in the library
+     * @param version          the version of the instance
+     * @param minecraftVersion the Minecraft version
+     * @param loader           the mod loader
+     * @param loaderVersion    the version of the mod loader, {@code null} for the recommended one
+     * @param owner            the owner, also the publisher of the version; {@link #ANONYMOUS_OWNER} if blank
+     * @param created          the creation time in milliseconds since the epoch
+     * @return the resource object
+     */
+    public static ObjectNode create(String id, String name, String version, String minecraftVersion,
+                                    ModLoader loader, String loaderVersion, String owner, long created) {
+        String ownerName = owner == null || owner.isBlank() ? ANONYMOUS_OWNER : owner.strip();
         String loaderName = loader.name().toLowerCase(Locale.ROOT);
 
         ObjectNode versionNode = Json.object();
         versionNode.put("id", id);
         versionNode.put("version", version);
         versionNode.put("versionType", "RELEASE");
+        versionNode.put("publisher", ownerName);
         versionNode.put("type", "MOD_PACK");
         versionNode.putArray("gameVersions").add(minecraftVersion);
         versionNode.putArray("dependencies");
@@ -102,6 +126,7 @@ public final class StoredInstance extends StoredVersion.StoredModpack implements
         resourceNode.put("id", id);
         resourceNode.put("slug", id);
         resourceNode.put("origin", ORIGIN);
+        resourceNode.put("owner", ownerName);
         resourceNode.put("hidden", false);
         resourceNode.put("type", "MOD_PACK");
         resourceNode.set("latestVersion", versionNode);

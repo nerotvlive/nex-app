@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import {computed, reactive, ref, watch} from "vue";
+import {computed, onMounted, reactive, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import Card from "../desktopelements/Card.vue";
+import {ipcInvoke} from "../../../assets/zyneon/scripts/api";
 import {
   applyPickedImage,
   createInstance,
@@ -75,6 +76,20 @@ const advanced = ref(false);
 /** The pictures chosen so far, by kind. */
 const images = reactive<Partial<Record<InstanceImageKind, PickedImage>>>({});
 const imageFailed = ref(false);
+
+/** The owner a new instance gets without one: the active account, `Anonymous` if nobody is signed in. */
+const defaultOwner = ref("Anonymous");
+
+onMounted(async () => {
+  try {
+    const active = await ipcInvoke<{ username: string | null }>("auth.active");
+    if (active.username) {
+      defaultOwner.value = active.username;
+    }
+  } catch {
+    defaultOwner.value = "Anonymous";
+  }
+});
 
 /** The metadata of the advanced options, empty values are left out. */
 const details = reactive({
@@ -456,7 +471,7 @@ watch([modloader, minecraftVersion], loadLoaderVersions, {immediate: true});
                 <span class="opacity-50">{{ t('pages.library.instance.creator.ownerDescription') }}</span>
               </p>
               <div class="flex items-center justify-center">
-                <input class="zyn-input compact shadowless w-64" maxlength="256" v-model="details.owner">
+                <input class="zyn-input compact shadowless w-64" maxlength="256" :placeholder="defaultOwner" v-model="details.owner">
               </div>
             </div>
             <div class="flex flex-col lg:justify-between border-b lg:flex-row py-2 gap-2">
@@ -662,7 +677,8 @@ watch([modloader, minecraftVersion], loadLoaderVersions, {immediate: true});
 
 <style scoped>
 .creator {
-  width: min(46rem, 100%);
+  width: 46rem;
+  max-width: 100%;
 }
 
 .icon {

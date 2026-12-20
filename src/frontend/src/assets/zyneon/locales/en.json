@@ -285,7 +285,7 @@
           "partialError": "The instance was created, but some details could not be saved. You can add them in the instance settings.",
           "open": "Open instance",
           "channelDescription": "The channel of the instance version.",
-          "ownerDescription": "Who made or looks after the instance.",
+          "ownerDescription": "Who made or maintains the instance. Left empty: the active account, \"Anonymous\" when nobody is signed in.",
           "memoryDescription": "Leave it empty for the default.",
           "windowSizeDescription": "Width × height in pixels, empty for the game's size."
         },

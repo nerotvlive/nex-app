@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, ref, watch} from "vue";
+import {computed, reactive, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import Card from "../desktopelements/Card.vue";
 import {IpcError} from "../../../assets/zyneon/scripts";
@@ -48,8 +48,59 @@ const error = ref<string | null>(null);
 /** The message of the backend for the last error, shown with it. */
 const errorDetail = ref("");
 
-/** `true` while a change is saved. */
-const saving = ref(false);
+/**
+ * Text typed into a field and not saved yet, by field. The fields show it instead of the saved value, so a refresh of
+ * the list (it reloads every few seconds) or the save of another field doesn't throw away what is being typed.
+ */
+const drafts = reactive<Record<string, string>>({});
+
+/**
+ * @param field the field
+ * @param saved the saved value
+ * @returns what the field shows: the text typed into it, the saved value otherwise
+ */
+function shown(field: string, saved: string | null | undefined): string {
+  return drafts[field] ?? saved ?? "";
+}
+
+/**
+ * Keeps the text typed into a field until it is saved.
+ *
+ * @param field the field
+ * @param event the input event
+ */
+function keepDraft(field: string, event: Event) {
+  drafts[field] = fieldValue(event);
+}
+
+/** Forgets the typed texts, the fields show the saved values again. */
+function clearDrafts() {
+  for (const field of Object.keys(drafts)) {
+    delete drafts[field];
+  }
+}
+
+/** The changes waiting to be saved; they are saved one after the other, a rename has to be done before the next. */
+let queue: Promise<void> = Promise.resolve();
+
+/** The id the next change is saved under, it follows renames before the view does. */
+let editedId = props.instance;
+
+/**
+ * Saves after the changes before.
+ *
+ * @param task   saves the change
+ * @param fields the fields whose typed text is saved by it, they show the saved value afterwards
+ */
+function enqueue(task: () => Promise<void>, fields: string[]) {
+  const run = queue.then(task).finally(() => {
+    for (const field of fields) {
+      delete drafts[field];
+    }
+  });
+  queue = run.catch(() => undefined);
+  return run;
+}
 
 /** `true` if the instance may not be changed; only the switch that allows it again stays usable. */
 const locked = computed(() => selected.value?.editable === false);
@@ -86,6 +137,11 @@ async function loadAbout() {
 
 watch(() => props.instance, () => void loadAbout(), {immediate: true});
 
+watch(() => props.instance, id => {
+  editedId = id;
+  clearDrafts();
+});
+
 /** The text shown in the description field: the `nexAbout.md` if there is one, the description otherwise. */
 const descriptionText = computed(() => aboutFile.value ? aboutText.value : selected.value?.description ?? "");
 
@@ -96,20 +152,22 @@ async function saveDescription(event: Event) {
     return;
   }
   const value = fieldValue(event);
-  const instance = selected.value;
-  if (!instance || value === aboutText.value) return;
-  saving.value = true;
-  error.value = null;
-  try {
-    const about = await saveInstanceAbout(instance.id, value);
-    aboutText.value = about.source === "file" ? about.markdown : value;
-  } catch (reason) {
-    error.value = "pages.library.instance.edit.error";
-    errorDetail.value = reason instanceof IpcError ? reason.message : "";
-    revision.value++;
-  } finally {
-    saving.value = false;
+  if (!selected.value || value === aboutText.value) {
+    delete drafts.description;
+    return;
   }
+  await enqueue(async () => {
+    error.value = null;
+    try {
+      const about = await saveInstanceAbout(editedId, value);
+      aboutText.value = about.source === "file" ? about.markdown : value;
+    } catch (reason) {
+      error.value = "pages.library.instance.edit.error";
+      errorDetail.value = reason instanceof IpcError ? reason.message : "";
+      clearDrafts();
+      revision.value++;
+    }
+  }, ["description"]);
 }
 
 /** `true` to offer snapshots and other experimental versions of Minecraft as well. */
@@ -158,18 +216,28 @@ watch(() => props.instance, () => {
 });
 
 /**
- * Saves changes of the metadata. A rejected value shows an error and the field shows the saved value again.
+ * Saves changes of the metadata after the changes before. A rejected value shows an error and the fields show the
+ * saved values again.
  *
  * @param changes the changes
  */
-async function save(changes: InstanceChanges) {
-  const instance = selected.value;
-  if (!instance) return;
-  saving.value = true;
+function save(changes: InstanceChanges) {
+  if (!selected.value) return Promise.resolve();
+  return enqueue(() => persist(changes), Object.keys(changes));
+}
+
+/**
+ * Saves changes of the metadata now.
+ *
+ * @param changes the changes
+ */
+async function persist(changes: InstanceChanges) {
+  const id = editedId;
   error.value = null;
   try {
-    await updateInstance(instance.id, changes, updated => {
-      if (updated.id !== instance.id) {
+    await updateInstance(id, changes, updated => {
+      if (updated.id !== id) {
+        editedId = updated.id;
         emit("renamed", updated.id);
       }
     });
@@ -184,9 +252,8 @@ async function save(changes: InstanceChanges) {
       error.value = "pages.library.instance.edit.error";
       errorDetail.value = reason instanceof IpcError ? reason.message : "";
     }
+    clearDrafts();
     revision.value++;
-  } finally {
-    saving.value = false;
   }
 }
 
@@ -208,9 +275,9 @@ function fieldValue(event: Event): string {
 function saveText(field: keyof InstanceChanges, event: Event, required = false) {
   const value = fieldValue(event).trim();
   const current = (selected.value as unknown as Record<string, unknown> | undefined)?.[field];
-  if (value === (current ?? "")) return;
-  if (required && value === "") {
-    (event.target as HTMLInputElement).value = String(current ?? "");
+  if (value === (current ?? "") || (required && value === "")) {
+    delete drafts[field];
+    (event.target as HTMLInputElement | HTMLTextAreaElement).value = String(current ?? "");
     return;
   }
   void save({[field]: value === "" ? null : value} as InstanceChanges);
@@ -238,8 +305,9 @@ function listText(values: string[] | null | undefined): string {
 /** Saves a new id. It renames the game directory, so it isn't saved while the instance runs. */
 function saveId(event: Event) {
   const value = fieldValue(event).trim();
-  if (!selected.value || value === selected.value.id) return;
-  if (value === "") {
+  if (!selected.value) return;
+  if (value === "" || value === selected.value.id) {
+    delete drafts.id;
     (event.target as HTMLInputElement).value = selected.value.id;
     return;
   }
@@ -315,7 +383,7 @@ const lastPlayed = computed(() => {
               <span class="opacity-50">{{ t('pages.library.instance.edit.name.description') }}</span>
             </p>
             <div class="flex items-center justify-center">
-              <input class="zyn-input compact shadowless w-64" maxlength="64" :value="selected.name" :disabled="saving || locked" @change="saveText('name', $event, true)">
+              <input class="zyn-input compact shadowless w-64" maxlength="64" :value="shown('name', selected.name)" :disabled="locked" @input="keepDraft('name', $event)" @change="saveText('name', $event, true)">
             </div>
           </div>
           <div class="flex flex-col lg:justify-between border-b lg:flex-row py-2 gap-2">
@@ -324,7 +392,7 @@ const lastPlayed = computed(() => {
               <span class="opacity-50">{{ t('pages.library.instance.edit.id.description') }}</span>
             </p>
             <div class="flex items-center justify-center">
-              <input class="zyn-input compact shadowless w-64" maxlength="64" pattern="[a-z0-9]+(-[a-z0-9]+)*" spellcheck="false" :value="selected.id" :disabled="saving || locked" @change="saveId">
+              <input class="zyn-input compact shadowless w-64" maxlength="64" pattern="[a-z0-9]+(-[a-z0-9]+)*" spellcheck="false" :value="shown('id', selected.id)" :disabled="locked" @input="keepDraft('id', $event)" @change="saveId">
             </div>
           </div>
           <div class="flex flex-col lg:justify-between border-b lg:flex-row py-2 gap-2">
@@ -333,8 +401,8 @@ const lastPlayed = computed(() => {
               <span class="opacity-50">{{ t('pages.library.instance.edit.version.description') }}</span>
             </p>
             <div class="flex items-center justify-center gap-2">
-              <input class="zyn-input compact shadowless w-40" maxlength="64" :value="selected.version" :disabled="saving || locked" @change="saveText('version', $event, true)">
-              <select class="zyn-select" :value="selected.versionType" :disabled="saving || locked" @change="save({versionType: fieldValue($event) as ZyndexVersionType})">
+              <input class="zyn-input compact shadowless w-40" maxlength="64" :value="shown('version', selected.version)" :disabled="locked" @input="keepDraft('version', $event)" @change="saveText('version', $event, true)">
+              <select class="zyn-select" :value="selected.versionType" :disabled="locked" @change="save({versionType: fieldValue($event) as ZyndexVersionType})">
                 <option v-for="type in VERSION_TYPES" :key="type" :value="type">{{ t('pages.library.instance.edit.versionTypes.' + type) }}</option>
               </select>
             </div>
@@ -345,7 +413,7 @@ const lastPlayed = computed(() => {
               <span class="opacity-50">{{ t('pages.library.instance.edit.summary.description') }}</span>
             </p>
             <div class="flex items-center justify-center">
-              <input class="zyn-input compact shadowless w-64" maxlength="256" :value="selected.summary ?? ''" :disabled="saving || locked" @change="saveText('summary', $event)">
+              <input class="zyn-input compact shadowless w-64" maxlength="256" :value="shown('summary', selected.summary)" :disabled="locked" @input="keepDraft('summary', $event)" @change="saveText('summary', $event)">
             </div>
           </div>
           <div class="flex flex-col py-2 gap-2">
@@ -354,7 +422,7 @@ const lastPlayed = computed(() => {
               <span v-if="aboutFile" class="opacity-75"><i class="bi bi-file-earmark-text"></i> {{ t('pages.library.instance.edit.description.file') }}</span>
               <span v-else class="opacity-50">{{ t('pages.library.instance.edit.description.description') }}</span>
             </p>
-            <textarea class="zyn-input zyn-textarea w-full compact shadowless" rows="8" :maxlength="aboutFile ? 1048576 : 100000" :value="descriptionText" :disabled="saving || locked" @change="saveDescription"></textarea>
+            <textarea class="zyn-input zyn-textarea w-full compact shadowless" rows="8" :maxlength="aboutFile ? 1048576 : 100000" :value="shown('description', descriptionText)" :disabled="locked" @input="keepDraft('description', $event)" @change="saveDescription"></textarea>
           </div>
         </div>
       </div>
@@ -373,7 +441,7 @@ const lastPlayed = computed(() => {
               <span class="text-base">{{ t('pages.library.instance.loader') }}</span>
             </p>
             <div class="flex items-center justify-center">
-              <select class="zyn-select" :value="selected.loader" :disabled="saving || locked" @change="saveLoader">
+              <select class="zyn-select" :value="selected.loader" :disabled="locked" @change="saveLoader">
                 <option v-for="loader in LOADERS" :key="loader" :value="loader">{{ loaderNames[loader] }}</option>
               </select>
             </div>
@@ -388,7 +456,7 @@ const lastPlayed = computed(() => {
                 <span class="opacity-75">{{ t('pages.library.instance.creator.versions.experimental') }}</span>
                 <input type="checkbox" class="zyn-switch" v-model="showAllGames">
               </label>
-              <select class="zyn-select" :value="selected.minecraftVersion" :disabled="saving || locked || games.length === 0" @change="save({minecraftVersion: fieldValue($event)})">
+              <select class="zyn-select" :value="selected.minecraftVersion" :disabled="locked || games.length === 0" @change="save({minecraftVersion: fieldValue($event)})">
                 <option v-if="!games.some(game => game.id === selected?.minecraftVersion)" :value="selected.minecraftVersion">{{ selected.minecraftVersion }}</option>
                 <option v-for="game in offeredGames" :key="game.id" :value="game.id">{{ game.id }}</option>
               </select>
@@ -401,7 +469,7 @@ const lastPlayed = computed(() => {
               <span v-else class="opacity-50">{{ t('pages.library.instance.edit.loaderVersion.description') }}</span>
             </p>
             <div class="flex items-center justify-center">
-              <select class="zyn-select" :value="selected.loaderVersion ?? ''" :disabled="saving || locked" @change="save({loaderVersion: fieldValue($event) || null})">
+              <select class="zyn-select" :value="selected.loaderVersion ?? ''" :disabled="locked" @change="save({loaderVersion: fieldValue($event) || null})">
                 <option value="">{{ t('pages.library.instance.edit.loaderVersion.recommended', {version: loaders?.recommended ?? '?'}) }}</option>
                 <option v-if="selected.loaderVersion && !loaders?.versions.includes(selected.loaderVersion)" :value="selected.loaderVersion">{{ selected.loaderVersion }}</option>
                 <option v-for="version in loaders?.versions ?? []" :key="version" :value="version">{{ version }}</option>
@@ -422,35 +490,35 @@ const lastPlayed = computed(() => {
         <div class="flex flex-col px-2 text-sm">
           <div class="flex flex-col lg:justify-between border-b lg:flex-row py-2 gap-2">
             <p><span class="text-base">{{ t('pages.library.instance.edit.owner') }}</span></p>
-            <input class="zyn-input compact shadowless w-64" maxlength="256" :value="selected.owner ?? ''" :disabled="saving || locked" @change="saveText('owner', $event)">
+            <input class="zyn-input compact shadowless w-64" maxlength="256" :value="shown('owner', selected.owner)" :disabled="locked" @input="keepDraft('owner', $event)" @change="saveText('owner', $event)">
           </div>
           <div class="flex flex-col lg:justify-between border-b lg:flex-row py-2 gap-2">
             <p>
               <span class="text-base">{{ t('pages.library.instance.edit.tags.title') }}</span><br>
               <span class="opacity-50">{{ t('pages.library.instance.edit.listHint') }}</span>
             </p>
-            <input class="zyn-input compact shadowless w-64" :value="listText(selected.additionalTags)" :disabled="saving || locked" @change="saveList('additionalTags', $event)">
+            <input class="zyn-input compact shadowless w-64" :value="shown('additionalTags', listText(selected.additionalTags))" :disabled="locked" @input="keepDraft('additionalTags', $event)" @change="saveList('additionalTags', $event)">
           </div>
           <div v-if="selected.origin !== 'local'" class="flex justify-between border-b py-2 gap-2">
             <p>
               <span class="text-base">{{ t('pages.library.instance.edit.autoUpdate.title') }}</span><br>
               <span class="opacity-50">{{ t('pages.library.instance.edit.autoUpdate.description') }}</span>
             </p>
-            <input type="checkbox" class="zyn-switch" :checked="selected.autoUpdate" :disabled="saving || locked" @change="save({autoUpdate: ($event.target as HTMLInputElement).checked})">
+            <input type="checkbox" class="zyn-switch" :checked="selected.autoUpdate" :disabled="locked" @change="save({autoUpdate: ($event.target as HTMLInputElement).checked})">
           </div>
           <div class="flex justify-between border-b py-2 gap-2">
             <p>
               <span class="text-base">{{ t('pages.library.instance.edit.editable.title') }}</span><br>
               <span class="opacity-50">{{ t('pages.library.instance.edit.editable.description') }}</span>
             </p>
-            <input type="checkbox" class="zyn-switch" :checked="selected.editable" :disabled="saving" @change="save({editable: ($event.target as HTMLInputElement).checked})">
+            <input type="checkbox" class="zyn-switch" :checked="selected.editable" @change="save({editable: ($event.target as HTMLInputElement).checked})">
           </div>
           <div class="flex justify-between py-2 gap-2">
             <p>
               <span class="text-base">{{ t('pages.library.instance.edit.hidden.title') }}</span><br>
               <span class="opacity-50">{{ t('pages.library.instance.edit.hidden.description') }}</span>
             </p>
-            <input type="checkbox" class="zyn-switch" :checked="selected.hidden" :disabled="saving || locked" @change="save({hidden: ($event.target as HTMLInputElement).checked})">
+            <input type="checkbox" class="zyn-switch" :checked="selected.hidden" :disabled="locked" @change="save({hidden: ($event.target as HTMLInputElement).checked})">
           </div>
         </div>
       </div>

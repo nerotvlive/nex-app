@@ -288,7 +288,7 @@
           "partialError": "Die Instanz wurde erstellt, aber einige Angaben konnten nicht gespeichert werden. Du kannst sie in den Instanzeinstellungen nachtragen.",
           "open": "Zur Instanz",
           "channelDescription": "Der Kanal der Instanzversion.",
-          "ownerDescription": "Wer die Instanz erstellt hat oder betreut.",
+          "ownerDescription": "Wer die Instanz erstellt hat oder betreut. Leer gelassen: der aktive Account, ohne Anmeldung „Anonymous“.",
           "memoryDescription": "Leer lassen für den Standardwert.",
           "windowSizeDescription": "Breite × Höhe in Pixeln, leer für die Größe des Spiels."
         },

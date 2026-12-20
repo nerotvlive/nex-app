@@ -168,11 +168,28 @@ public final class LocalInstances {
      * @param minecraftVersion the Minecraft version
      * @param loader           the mod loader
      * @param loaderVersion    the version of the mod loader, {@code null} for the recommended one
+     * @return the new instance, owned by {@link StoredInstance#ANONYMOUS_OWNER}
+     * @throws IOException if the folder or the files can't be written
+     */
+    public LocalInstance create(String name, String version, String minecraftVersion, ModLoader loader,
+                                String loaderVersion) throws IOException {
+        return create(name, version, minecraftVersion, loader, loaderVersion, null);
+    }
+
+    /**
+     * Creates the game directory with the two instance files.
+     *
+     * @param name             the name shown in the library
+     * @param version          the version of the instance
+     * @param minecraftVersion the Minecraft version
+     * @param loader           the mod loader
+     * @param loaderVersion    the version of the mod loader, {@code null} for the recommended one
+     * @param owner            the owner, {@link StoredInstance#ANONYMOUS_OWNER} if {@code null} or blank
      * @return the new instance
      * @throws IOException if the folder or the files can't be written
      */
     public synchronized LocalInstance create(String name, String version, String minecraftVersion, ModLoader loader,
-                                             String loaderVersion) throws IOException {
+                                             String loaderVersion, String owner) throws IOException {
         sync();
         Path folder = root.get().toAbsolutePath().normalize();
         String id = uniqueId(name, folder);
@@ -180,7 +197,7 @@ public final class LocalInstances {
         Files.createDirectories(directory);
 
         try {
-            ObjectNode file = StoredInstance.create(id, name, version, minecraftVersion, loader, loaderVersion,
+            ObjectNode file = StoredInstance.create(id, name, version, minecraftVersion, loader, loaderVersion, owner,
                     System.currentTimeMillis());
             writeObject(directory.resolve(INSTANCE_FILE), file);
             writeObject(directory.resolve(SETTINGS_FILE), Json.object());

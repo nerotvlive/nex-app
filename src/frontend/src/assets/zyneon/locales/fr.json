@@ -288,7 +288,7 @@
           "partialError": "L'instance a été créée, mais certaines informations n'ont pas pu être enregistrées. Vous pouvez les compléter dans les paramètres de l'instance.",
           "open": "Ouvrir l'instance",
           "channelDescription": "Le canal de la version de l'instance.",
-          "ownerDescription": "Qui a créé l'instance ou s'en occupe.",
+          "ownerDescription": "Qui a créé ou maintient l'instance. Laissé vide : le compte actif, « Anonymous » si vous n'êtes pas connecté.",
           "memoryDescription": "Laissez vide pour la valeur par défaut.",
           "windowSizeDescription": "Largeur × hauteur en pixels, vide pour la taille du jeu."
         },

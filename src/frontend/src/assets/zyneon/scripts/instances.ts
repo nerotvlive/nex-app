@@ -167,7 +167,9 @@ export interface LoaderVersions {
  *                  that follows a new id has to switch to it here, otherwise it shows no instance for a moment
  */
 export async function updateInstance(id: string, changes: InstanceChanges, onUpdated?: (instance: LocalInstance) => void) {
+    listGeneration++;
     const instance = await ipcInvoke<LocalInstance>("instances.update", {id, values: changes});
+    listGeneration++;
     instances.value = instances.value.map(entry => entry.id === id ? instance : entry);
     onUpdated?.(instance);
     void refreshInstances();
@@ -238,6 +240,44 @@ function localImage(id: string, kind: InstanceImageKind, changed: number): Promi
     return image;
 }
 
+/** How long a picture address isn't asked from its server again, in milliseconds. An unreachable server is retried then. */
+const IMAGE_REFRESH_INTERVAL = 10 * 60 * 1000;
+
+/** When the picture of an address was last asked from its server. */
+const refreshedImages = new Map<string, number>();
+
+/** Counts the pictures that came new from a server; the instances reload their pictures then. */
+const imageRevision = ref(0);
+
+/**
+ * @param url a picture address of the metadata
+ * @returns the picture from the cache as a `data:` address, null if it isn't cached or the address can't be cached
+ */
+function cachedImage(url: string): Promise<string | null> {
+    return ipcInvoke<string | null>("instances.cachedImage", {url}).catch(() => null);
+}
+
+/**
+ * Loads a picture address into the cache in the background, at most every ten minutes. If the server has a different
+ * picture than the cache, the instances show it afterwards. An unreachable server changes nothing.
+ *
+ * @param url a picture address of the metadata
+ */
+function refreshImage(url: string) {
+    const last = refreshedImages.get(url);
+    if (!hasBackend() || (last !== undefined && Date.now() - last < IMAGE_REFRESH_INTERVAL)) {
+        return;
+    }
+    refreshedImages.set(url, Date.now());
+    ipcInvoke<{ changed: boolean }>("instances.refreshImage", {url})
+        .then(result => {
+            if (result.changed) {
+                imageRevision.value++;
+            }
+        })
+        .catch(() => refreshedImages.delete(url));
+}
+
 /** The address field of the style for each kind of picture. */
 const STYLE_FIELDS: Record<InstanceImageKind, keyof ZyndexStyle> = {
     icon: "iconUrl",
@@ -264,7 +304,14 @@ export function useInstanceImages(instance: () => LocalInstance | undefined) {
             await Promise.all(INSTANCE_IMAGE_KINDS.map(async kind => {
                 const changed = current.localStyle?.[kind];
                 const local = changed !== undefined ? await localImage(current.id, kind, changed) : null;
-                result[kind] = local ?? current.style?.[STYLE_FIELDS[kind]] ?? null;
+                const url = current.style?.[STYLE_FIELDS[kind]] ?? null;
+                if (local !== null || !url) {
+                    result[kind] = local;
+                    return;
+                }
+                const cached = await cachedImage(url);
+                result[kind] = cached ?? url;
+                refreshImage(url);
             }));
         }
         if (mine === request) {
@@ -274,7 +321,7 @@ export function useInstanceImages(instance: () => LocalInstance | undefined) {
 
     watch(() => {
         const current = instance();
-        return current ? JSON.stringify([current.id, current.localStyle, current.style]) : "";
+        return current ? JSON.stringify([current.id, current.localStyle, current.style, imageRevision.value]) : "";
     }, () => void load(), {immediate: true});
     return images;
 }
@@ -309,14 +356,25 @@ const instances = ref<LocalInstance[]>([]);
 const loaded = ref(false);
 const failed = ref(false);
 
+/**
+ * Counts the loads of the list and the changes made in the app. A load only shows its result if nothing happened since
+ * it started, so a slow load from before a change can't bring back the old values.
+ */
+let listGeneration = 0;
+
 /** Loads the instances again from the backend. */
 export async function refreshInstances() {
     if (!hasBackend()) {
         loaded.value = true;
         return;
     }
+    const generation = ++listGeneration;
     try {
-        instances.value = await ipcInvoke<LocalInstance[]>("instances.list");
+        const list = await ipcInvoke<LocalInstance[]>("instances.list");
+        if (generation !== listGeneration) {
+            return;
+        }
+        instances.value = list;
         failed.value = false;
     } catch {
         failed.value = true;
