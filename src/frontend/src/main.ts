@@ -5,7 +5,8 @@ import {
     i18n,
     createPrimaryRouter,
     createSecondaryRouter,
-    createWebRouter, getApiStatus, isApp, installContextMenu, installLogging, installTooltips, vTooltip, installPointerTracking, startGamepadNavigation, ZyneonSettings
+    createWebRouter, getApiStatus, isApp, installContextMenu, installLogging, installTooltips, vTooltip, installPointerTracking, startGamepadNavigation, ZyneonSettings,
+    debugLog, installDebug, onLog
 } from './assets/zyneon/scripts'
 import PrimaryFrame from './frames/PrimaryFrame.vue';
 import SecondaryFrame from './frames/SecondaryFrame.vue';
@@ -27,6 +28,8 @@ if(!isApp) {
 } else {
     app.use(createPrimaryRouter())
 }
+installDebug(app.config.globalProperties.$router ?? null);
+onLog((entry) => debugLog('log', `${entry.source}: ${entry.message}`, entry.level === 'ERROR' ? 'error' : entry.level === 'WARN' ? 'warn' : 'info'));
 app.mount('#app');
 startGamepadNavigation();
 void ZyneonSettings.loadThemeFiles();

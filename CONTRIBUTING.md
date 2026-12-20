@@ -30,6 +30,14 @@ app ends `devWatch` and stops Vite. Only Java sources are watched, so changes to
 restart, the debugger's "Reload Changed Classes" in your IDE also works for small changes to method bodies.
 
 You can also run `Main` from your IDE with the program arguments `-v -d` while Vite runs in a terminal.
+
+In development mode the context menu has a **Development** submenu with the web inspector (F12) and a **Debug overlay**.
+The overlay sits in the bottom right corner and shows, with the time since the page loaded: how the page was loaded (a
+`reload` there means the whole UI restarted), route changes with their duration, IPC calls with duration and status,
+network requests, tasks over 50 ms, errors and log entries. The head shows frames per second, JavaScript memory and
+the number of elements. Sources can be filtered by clicking their chips; the entries can be paused, copied and cleared.
+Add your own lines anywhere with `debugLog('source', 'message')` from `scripts/debug.ts`; outside development mode the
+call does nothing.
 `-d` enables browser shortcuts such as F5 to reload and Ctrl/Cmd + Plus or Minus to zoom, `-v` loads the interface
 from `http://localhost:5278`. The page loaded this way gets the full IPC bridge, so only use it with a Vite server you
 started yourself. To run next to an installed NEX App, give your build its own data directory with

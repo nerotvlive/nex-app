@@ -1,3 +1,5 @@
+import {debugLog} from './debug';
+
 declare global {
     interface Window {
         /** The IPC binding of native windows, see `IpcRouter` in the backend. */
@@ -50,9 +52,14 @@ export function hasBackend(): boolean {
  */
 export async function ipcInvoke<T = unknown>(command: string, payload?: unknown): Promise<T> {
     if (!hasBackend()) throw new IpcError(503, 'No backend available');
+    const started = performance.now();
     try {
-        return await window.nexIpc!(command, payload ?? null) as T;
+        const result = await window.nexIpc!(command, payload ?? null) as T;
+        debugLog('ipc', `${command} ${Math.round(performance.now() - started)} ms`);
+        return result;
     } catch (reason) {
-        throw toIpcError(reason);
+        const error = toIpcError(reason);
+        debugLog('ipc', `${command} failed ${error.status} after ${Math.round(performance.now() - started)} ms`, 'warn');
+        throw error;
     }
 }

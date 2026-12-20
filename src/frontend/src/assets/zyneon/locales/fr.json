@@ -17,6 +17,18 @@
       "name": "Français"
     }
   },
+  "debugOverlay": {
+    "title": "Débogage",
+    "pause": "Mettre en pause",
+    "resume": "Reprendre",
+    "copy": "Copier les entrées affichées",
+    "copied": "Copié",
+    "clear": "Vider",
+    "collapse": "Réduire",
+    "expand": "Développer",
+    "close": "Fermer (menu contextuel → Développement pour rouvrir)",
+    "empty": "Aucune entrée pour le moment."
+  },
   "contextMenu": {
     "cut": "Couper",
     "copy": "Copier",
@@ -30,6 +42,7 @@
       "storageReload": "Vider et recharger"
     },
     "devTools": "Ouvrir l'inspecteur web",
+    "debugOverlay": "Superposition de débogage",
     "windowOptions": {
       "title": "Options de la fenêtre",
       "center": "Centrer la fenêtre",

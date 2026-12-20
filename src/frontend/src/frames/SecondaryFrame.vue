@@ -2,6 +2,7 @@
 import DesktopTitlebar from "../components/shared/DesktopTitlebar.vue";
 import ContextMenuHost from "../components/shared/desktopelements/ContextMenuHost.vue";
 import TooltipHost from "../components/shared/desktopelements/TooltipHost.vue";
+import DebugOverlay from "../components/shared/desktopelements/DebugOverlay.vue";
 import {computed, onMounted} from 'vue'
 import {WindowControls, ZyneonSettings} from "../assets/zyneon/scripts";
 import {useI18n} from "vue-i18n";
@@ -46,6 +47,7 @@ const back = () => {
     </div>
     <ContextMenuHost/>
     <TooltipHost/>
+    <DebugOverlay/>
   </div>
 </template>
 

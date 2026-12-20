@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, onBeforeUnmount, ref, shallowRef, watch} from "vue";
+import {computed, inject, onActivated, onBeforeUnmount, ref, shallowRef, watch} from "vue";
 import {useRoute, useRouter} from "vue-router";
 import {useI18n} from "vue-i18n";
 import Card from "../components/shared/desktopelements/Card.vue";
@@ -7,12 +7,18 @@ import MarkdownView from "../components/shared/desktopelements/MarkdownView.vue"
 import ModalDialog from "../components/shared/desktopelements/ModalDialog.vue";
 import LibraryTabs, {type LibraryTab} from "../components/shared/library/LibraryTabs.vue";
 import {openExternal} from "../assets/zyneon/scripts/shared";
-import {useTabTitle} from "../assets/zyneon/scripts/tabs";
+import {activeTabId, TAB_PAGE, useTabTitle} from "../assets/zyneon/scripts/tabs";
 import {cachedResource, cachedVersions, loadResource, loadVersions, prefetchResource, resourcePreview, SEARCH_SOURCES, type ResourceDetails, type ResourceLink, type ResourcePreview, type ResourceVersion, type ResourceVersionPage, type SearchSource, type SourceId} from "../assets/zyneon/scripts/search";
 
 const {t, n, te} = useI18n();
 const route = useRoute();
 const router = useRouter();
+
+/** The tab this page is kept for, `null` without tabs; see `pageKey` in `tabs.ts` (`tab-<id>:<path>`). */
+const ownTab: number | null = ((): number | null => {
+  const match: RegExpExecArray | null = /^tab-(\d+):/.exec(inject(TAB_PAGE, null) ?? "");
+  return match ? Number(match[1]) : null;
+})();
 
 /** The source of the shown project, `null` if the address named none that exists. */
 const source = shallowRef<SearchSource | null>(null);
@@ -88,12 +94,13 @@ const prefetchOthers = (): void => {
 };
 
 /**
- * Takes the project from the address. The page is kept while other tabs are shown, so only the address of its own
- * page counts, and the same project is not loaded again. The address names the project per source
+ * Takes the project from the address. The page is kept while other tabs are shown, so the address only counts while
+ * the own tab is the shown one (another project page in another tab must not change this one), and the same project is
+ * not loaded again. The address names the project per source
  * (`?source=modrinth&modrinth=<id>&curseforge=<id>`), `id` is the project at `source` for older links.
  */
 const follow = (): void => {
-  if (route.path !== "/resource") {
+  if (route.path !== "/resource" || (ownTab !== null && activeTabId.value !== ownTab)) {
     return;
   }
   const entries: AvailableSource[] = [];
@@ -243,6 +250,8 @@ const showMoreVersions = (): void => {
 const gameVersionSummary = (versionsOfFile: string[]): string => versionsOfFile.length > 3 ? `${versionsOfFile.slice(0, 3).join(", ")} +${versionsOfFile.length - 3}` : versionsOfFile.join(", ");
 
 watch(() => route.fullPath, follow, {immediate: true});
+
+onActivated(follow);
 
 useTabTitle(() => head.value?.title ?? null, () => "icon-package");
 

@@ -17,6 +17,18 @@
       "name": "Französisch (Français)"
     }
   },
+  "debugOverlay": {
+    "title": "Debug",
+    "pause": "Anhalten",
+    "resume": "Fortsetzen",
+    "copy": "Angezeigte Einträge kopieren",
+    "copied": "Kopiert",
+    "clear": "Leeren",
+    "collapse": "Einklappen",
+    "expand": "Ausklappen",
+    "close": "Schließen (über Kontextmenü → Entwicklung wieder öffnen)",
+    "empty": "Noch keine Einträge."
+  },
   "contextMenu": {
     "cut": "Ausschneiden",
     "copy": "Kopieren",
@@ -30,6 +42,7 @@
       "storageReload": "Löschen und neu laden"
     },
     "devTools": "Web Inspector öffnen",
+    "debugOverlay": "Debug-Anzeige",
     "windowOptions": {
       "title": "Fensteroptionen",
       "center": "Position zentrieren",
