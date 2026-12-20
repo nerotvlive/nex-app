@@ -38,6 +38,9 @@ network requests, tasks over 50 ms, errors and log entries. The head shows frame
 the number of elements. Sources can be filtered by clicking their chips; the entries can be paused, copied and cleared.
 Add your own lines anywhere with `debugLog('source', 'message')` from `scripts/debug.ts`; outside development mode the
 call does nothing.
+
+The development mode can also be switched while the app runs, in Settings → Tools & experiments. Every window restarts
+to take it over. The switch isn't saved: the next start uses the start arguments again.
 `-d` enables browser shortcuts such as F5 to reload and Ctrl/Cmd + Plus or Minus to zoom, `-v` loads the interface
 from `http://localhost:5278`. The page loaded this way gets the full IPC bridge, so only use it with a Vite server you
 started yourself. To run next to an installed NEX App, give your build its own data directory with

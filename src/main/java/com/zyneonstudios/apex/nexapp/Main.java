@@ -288,6 +288,18 @@ public class Main {
     }
 
     /**
+     * Switches the development mode while the app runs. Debug logging and the updater follow at once; the developer
+     * tools of a window follow when the window is restarted, and values read once at startup (such as the Discord
+     * application) stay until the next start. The mode isn't saved: the next start uses {@code -d} again.
+     *
+     * @param dev {@code true} for the development mode
+     */
+    public static void setDev(boolean dev) {
+        Main.dev = dev;
+        Logger.setDebug(dev);
+    }
+
+    /**
      * @param useNativeFrame {@code true} to use the window frame of the operating system for new windows
      */
     public static void setUseNativeFrame(boolean useNativeFrame) {

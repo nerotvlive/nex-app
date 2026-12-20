@@ -1,11 +1,28 @@
 <script setup lang="ts">
 import {onMounted, ref} from "vue";
-import {WindowControls, ZyneonSettings} from "../../../assets/zyneon/scripts";
+import {getApplicationStatus, WindowControls, ZyneonSettings} from "../../../assets/zyneon/scripts";
 import {useI18n} from "vue-i18n";
 import Card from "../desktopelements/Card.vue";
 const { t } = useI18n();
 
 const secondarySelect = ref<HTMLSelectElement | null>(null);
+
+/** `true` while the development mode is on, the switch shows it. */
+const devMode = ref(ZyneonSettings.isDev);
+/** `true` after the switch was used, until the windows restart. */
+const switching = ref(false);
+
+/**
+ * Switches the development mode; the windows restart to take it over.
+ *
+ * @param event the change of the switch
+ */
+const toggleDevMode = (event: Event) => {
+  const enabled = (event.target as HTMLInputElement).checked;
+  devMode.value = enabled;
+  switching.value = true;
+  WindowControls.setDevMode(enabled);
+}
 
 const launchSecondary = () => {
   const path = secondarySelect.value?.value || "/";
@@ -13,6 +30,8 @@ const launchSecondary = () => {
 }
 
 onMounted(()=>{
+  devMode.value = ZyneonSettings.isDev;
+  void getApplicationStatus().then((status) => devMode.value = status.dev);
   ZyneonSettings.setMenuExpanded(localStorage.getItem("nexapp.neo.settings.view.menu") === "true");
   if (secondarySelect.value) {
     secondarySelect.value.value = "/settings";
@@ -43,6 +62,21 @@ onMounted(()=>{
             <i class="bi bi-play"/>
             {{ t('pages.tools.secondary.launch') }}
           </a>
+        </div>
+      </div>
+    </Card>
+    <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
+      <div class="flex flex-col gap-2 p-4">
+        <div class="flex gap-4 items-center">
+          <i class="bi bi-code-slash flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+          <span class="font-bold">{{ t('pages.tools.devMode.title') }}</span>
+        </div>
+        <p class="p-2">{{ t('pages.tools.devMode.description') }}</p>
+        <div class="p-2">
+          <label class="zyn-ov-darker-200 zyn-br-md p-1 px-2 flex justify-between items-center gap-2" :class="{'opacity-50': !WindowControls.canSetDevMode()}">
+            <span>{{ switching ? t('pages.tools.devMode.restarting') : t('pages.tools.devMode.toggle') }}</span>
+            <input type="checkbox" class="zyn-switch" :checked="devMode" :disabled="switching || !WindowControls.canSetDevMode()" @change="toggleDevMode">
+          </label>
         </div>
       </div>
     </Card>

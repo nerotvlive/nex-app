@@ -626,6 +626,12 @@
       "title": "Tools & Experimente",
       "tools": "Tools",
       "experiments": "Experimente",
+      "devMode": {
+        "title": "Entwicklermodus",
+        "description": "Schaltet den Entwicklermodus um, während die App läuft: Web-Inspektor (F12), Debug-Protokoll, die Entwicklungs-Einträge im Kontextmenü mit der Debug-Anzeige und keine automatischen Updates. Alle Fenster laden dafür neu. Der Modus wird nicht gespeichert, beim nächsten Start zählen wieder die Startparameter (-d); Werte, die beim Start gelesen werden, etwa die Discord-Anwendung, ändern sich erst nach einem Neustart.",
+        "toggle": "Entwicklermodus",
+        "restarting": "Fenster starten neu…"
+      },
       "secondary": {
         "title": "Sekundäres Fenster Öffnen",
         "description": "Startet ein sekundäres Fenster zu Testzwecken. Du kannst die Seite aus dem Dropdown-Menü auswählen, die du herausziehen möchtest.",

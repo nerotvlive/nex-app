@@ -626,6 +626,12 @@
       "title": "Outils & Expériences",
       "tools": "Outils",
       "experiments": "Expériences",
+      "devMode": {
+        "title": "Mode développeur",
+        "description": "Active ou désactive le mode développeur pendant que l'application tourne : inspecteur web (F12), journal de débogage, les entrées Développement du menu contextuel avec la superposition de débogage, et pas de mises à jour automatiques. Toutes les fenêtres se rechargent pour l'appliquer. Il n'est pas enregistré : au prochain démarrage, les arguments de lancement (-d) s'appliquent de nouveau ; les valeurs lues au démarrage, comme l'application Discord, ne changent qu'après un redémarrage.",
+        "toggle": "Mode développeur",
+        "restarting": "Redémarrage des fenêtres…"
+      },
       "secondary": {
         "title": "Lancer une fenêtre secondaire",
         "description": "Lance une fenêtre secondaire pour déboguer et tester des fonctionnalités. Vous pouvez sélectionner la page que vous souhaitez détacher dans le menu déroulant.",

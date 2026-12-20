@@ -531,6 +531,12 @@
       "title": "Tools & Experiments",
       "tools": "Tools",
       "experiments": "Experiments",
+      "devMode": {
+        "title": "Development mode",
+        "description": "Switches the development mode while the app runs: web inspector (F12), debug logging, the Development entries of the context menu with the debug overlay, and no automatic updates. Every window reloads to take it over. It isn't saved, the next start uses the start arguments (-d) again; values read at startup, such as the Discord application, change only after a restart.",
+        "toggle": "Development mode",
+        "restarting": "Windows restart…"
+      },
       "secondary": {
         "title": "Launch Secondary Frame",
         "description": "Launches a secondary frame to debug and test features. You can select the page you want to pop out from the dropdown menu.",
