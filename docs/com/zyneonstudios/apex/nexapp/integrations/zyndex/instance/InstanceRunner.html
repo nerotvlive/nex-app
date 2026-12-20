@@ -67,10 +67,12 @@ loadScripts(document, 'script');</script>
 <li><a href="#states()" tabindex="0">states()</a></li>
 <li><a href="#isActive(java.lang.String)" tabindex="0">isActive(String)</a></li>
 <li><a href="#isRunning(java.lang.String)" tabindex="0">isRunning(String)</a></li>
+<li><a href="#games()" tabindex="0">games()</a></li>
 <li><a href="#start(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.minecraft.MinecraftSession,boolean)" tabindex="0">start(LocalInstance, MinecraftSession, boolean)</a></li>
 <li><a href="#startAgain(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.minecraft.MinecraftSession,boolean)" tabindex="0">startAgain(LocalInstance, MinecraftSession, boolean)</a></li>
 <li><a href="#restart(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.minecraft.MinecraftSession,boolean)" tabindex="0">restart(LocalInstance, MinecraftSession, boolean)</a></li>
 <li><a href="#stop(java.lang.String)" tabindex="0">stop(String)</a></li>
+<li><a href="#stop(java.lang.String,java.lang.Integer)" tabindex="0">stop(String, Integer)</a></li>
 </ol>
 </li>
 </ol>
@@ -138,40 +140,49 @@ than once; it counts as running while one of its games runs.</div>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isActive(java.lang.String)" class="member-name-link">isActive</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html" title="class or interface in java.lang" class="external-link">Integer</a>&gt;&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#games()" class="member-name-link">games</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isRunning(java.lang.String)" class="member-name-link">isRunning</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isActive(java.lang.String)" class="member-name-link">isActive</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#restart(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.minecraft.MinecraftSession,boolean)" class="member-name-link">restart</a><wbr>(<a href="LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a>&nbsp;instance,
- <a href="../../../minecraft/MinecraftSession.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">MinecraftSession</a>&nbsp;session,
- boolean&nbsp;defaultSettings)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Stops all games of an instance, then starts it again in the background.</div>
-</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isRunning(java.lang.String)" class="member-name-link">isRunning</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#start(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.minecraft.MinecraftSession,boolean)" class="member-name-link">start</a><wbr>(<a href="LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a>&nbsp;instance,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#restart(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.minecraft.MinecraftSession,boolean)" class="member-name-link">restart</a><wbr>(<a href="LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a>&nbsp;instance,
  <a href="../../../minecraft/MinecraftSession.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">MinecraftSession</a>&nbsp;session,
  boolean&nbsp;defaultSettings)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Prepares and starts an instance in the background.</div>
+<div class="block">Stops all games of an instance, then starts it again in the background.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#startAgain(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.minecraft.MinecraftSession,boolean)" class="member-name-link">startAgain</a><wbr>(<a href="LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a>&nbsp;instance,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#start(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.minecraft.MinecraftSession,boolean)" class="member-name-link">start</a><wbr>(<a href="LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a>&nbsp;instance,
  <a href="../../../minecraft/MinecraftSession.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">MinecraftSession</a>&nbsp;session,
  boolean&nbsp;defaultSettings)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Prepares and starts an instance in the background.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#startAgain(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.minecraft.MinecraftSession,boolean)" class="member-name-link">startAgain</a><wbr>(<a href="LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a>&nbsp;instance,
+ <a href="../../../minecraft/MinecraftSession.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">MinecraftSession</a>&nbsp;session,
+ boolean&nbsp;defaultSettings)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Starts one more game of a running instance in the background, the running ones keep running.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>, <a href="InstanceRunner.State.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">InstanceRunner.State</a>&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#states()" class="member-name-link">states</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#stop(java.lang.String)" class="member-name-link">stop</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>, <a href="InstanceRunner.State.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">InstanceRunner.State</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#states()" class="member-name-link">states</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#stop(java.lang.String)" class="member-name-link">stop</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Stops all running games of an instance.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#stop(java.lang.String,java.lang.Integer)" class="member-name-link">stop</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html" title="class or interface in java.lang" class="external-link">Integer</a>&nbsp;game)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Stops one or all running games of an instance.</div>
 </div>
 </div>
 </div>
@@ -255,6 +266,19 @@ than once; it counts as running while one of its games runs.</div>
 </section>
 </li>
 <li>
+<section class="detail" id="games()">
+<h3>games</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html" title="class or interface in java.lang" class="external-link">Integer</a>&gt;&gt;</span>&nbsp;<span class="element-name">games</span>()</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the numbers of the running games by instance id, ascending; instances without a running game are
+missing</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="start(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.minecraft.MinecraftSession,boolean)">
 <h3>start</h3>
 <div class="horizontal-scroll">
@@ -323,6 +347,24 @@ are killed.</div>
 <dd><code>id</code> - the id of the instance</dd>
 <dt>Returns:</dt>
 <dd><code>true</code> if a game was running</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="stop(java.lang.String,java.lang.Integer)">
+<h3>stop</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">stop</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html" title="class or interface in java.lang" class="external-link">Integer</a>&nbsp;game)</span></div>
+<div class="block">Stops one or all running games of an instance. They get 10L seconds to quit, then
+they are killed.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>id</code> - the id of the instance</dd>
+<dd><code>game</code> - the number of the game, <code>null</code> for all games</dd>
+<dt>Returns:</dt>
+<dd><code>true</code> if a matching game was running</dd>
 </dl>
 </div>
 </section>

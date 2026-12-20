@@ -61,6 +61,13 @@ loadScripts(document, 'script');</script>
 <ol class="toc-list">
 <li><a href="#INSTANCE_FILE" tabindex="0">INSTANCE_FILE</a></li>
 <li><a href="#SETTINGS_FILE" tabindex="0">SETTINGS_FILE</a></li>
+<li><a href="#ABOUT_FILE" tabindex="0">ABOUT_FILE</a></li>
+<li><a href="#LEGACY_ABOUT_FILE" tabindex="0">LEGACY_ABOUT_FILE</a></li>
+<li><a href="#MAX_ABOUT_SIZE" tabindex="0">MAX_ABOUT_SIZE</a></li>
+<li><a href="#STYLE_FOLDER" tabindex="0">STYLE_FOLDER</a></li>
+<li><a href="#STYLE_KINDS" tabindex="0">STYLE_KINDS</a></li>
+<li><a href="#IMAGE_TYPES" tabindex="0">IMAGE_TYPES</a></li>
+<li><a href="#MAX_IMAGE_SIZE" tabindex="0">MAX_IMAGE_SIZE</a></li>
 <li><a href="#MAX_LENGTH" tabindex="0">MAX_LENGTH</a></li>
 </ol>
 </li>
@@ -75,6 +82,16 @@ loadScripts(document, 'script');</script>
 <li><a href="#get(java.lang.String)" tabindex="0">get(String)</a></li>
 <li><a href="#create(java.lang.String,java.lang.String,java.lang.String,com.zyneonstudios.apex.nexapp.minecraft.ModLoader,java.lang.String)" tabindex="0">create(String, String, String, ModLoader, String)</a></li>
 <li><a href="#delete(java.lang.String)" tabindex="0">delete(String)</a></li>
+<li><a href="#update(java.lang.String,tools.jackson.databind.JsonNode)" tabindex="0">update(String, JsonNode)</a></li>
+<li><a href="#rename(java.lang.String,java.lang.String)" tabindex="0">rename(String, String)</a></li>
+<li><a href="#localStyle(java.lang.String)" tabindex="0">localStyle(String)</a></li>
+<li><a href="#localStyle(java.nio.file.Path)" tabindex="0">localStyle(Path)</a></li>
+<li><a href="#styleImage(java.lang.String,java.lang.String)" tabindex="0">styleImage(String, String)</a></li>
+<li><a href="#setStyleImage(java.lang.String,java.lang.String,java.nio.file.Path)" tabindex="0">setStyleImage(String, String, Path)</a></li>
+<li><a href="#removeStyleImage(java.lang.String,java.lang.String)" tabindex="0">removeStyleImage(String, String)</a></li>
+<li><a href="#extension(java.nio.file.Path)" tabindex="0">extension(Path)</a></li>
+<li><a href="#about(java.lang.String)" tabindex="0">about(String)</a></li>
+<li><a href="#writeAbout(java.lang.String,java.lang.String)" tabindex="0">writeAbout(String, String)</a></li>
 <li><a href="#setInstalledVersion(java.lang.String,java.lang.String)" tabindex="0">setInstalledVersion(String, String)</a></li>
 <li><a href="#setLoaderVersion(java.lang.String,java.lang.String)" tabindex="0">setLoaderVersion(String, String)</a></li>
 <li><a href="#markPlayed(java.lang.String)" tabindex="0">markPlayed(String)</a></li>
@@ -121,19 +138,54 @@ folder are still found after the user chose another one.</div>
 <div class="table-header col-second">Field</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#ABOUT_FILE" class="member-name-link">ABOUT_FILE</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">The name of the Markdown file with the description of an instance, it replaces the one of the metadata.</div>
+</div>
+<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
+<div class="col-second odd-row-color"><code><a href="#IMAGE_TYPES" class="member-name-link">IMAGE_TYPES</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">The file types a picture may have, with their media types.</div>
+</div>
+<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color"><code><a href="#INSTANCE_FILE" class="member-name-link">INSTANCE_FILE</a></code></div>
 <div class="col-last even-row-color">
 <div class="block">The name of the file that describes an instance.</div>
 </div>
-<div class="col-first odd-row-color"><code>static final int</code></div>
-<div class="col-second odd-row-color"><code><a href="#MAX_LENGTH" class="member-name-link">MAX_LENGTH</a></code></div>
+<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#LEGACY_ABOUT_FILE" class="member-name-link">LEGACY_ABOUT_FILE</a></code></div>
 <div class="col-last odd-row-color">
+<div class="block">The name the description file had in the old Zyneon launcher, it is renamed to <a href="#ABOUT_FILE"><code>ABOUT_FILE</code></a>.</div>
+</div>
+<div class="col-first even-row-color"><code>static final long</code></div>
+<div class="col-second even-row-color"><code><a href="#MAX_ABOUT_SIZE" class="member-name-link">MAX_ABOUT_SIZE</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">The largest description file that is read, in bytes.</div>
+</div>
+<div class="col-first odd-row-color"><code>static final long</code></div>
+<div class="col-second odd-row-color"><code><a href="#MAX_IMAGE_SIZE" class="member-name-link">MAX_IMAGE_SIZE</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">The largest picture that is accepted, in bytes.</div>
+</div>
+<div class="col-first even-row-color"><code>static final int</code></div>
+<div class="col-second even-row-color"><code><a href="#MAX_LENGTH" class="member-name-link">MAX_LENGTH</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">The longest allowed name and version of an instance.</div>
 </div>
-<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color"><code><a href="#SETTINGS_FILE" class="member-name-link">SETTINGS_FILE</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#SETTINGS_FILE" class="member-name-link">SETTINGS_FILE</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">The name of the file with the settings of an instance that differ from the defaults.</div>
+</div>
+<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#STYLE_FOLDER" class="member-name-link">STYLE_FOLDER</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">The folder in the game directory with the pictures the user chose in the app.</div>
+</div>
+<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
+<div class="col-second odd-row-color"><code><a href="#STYLE_KINDS" class="member-name-link">STYLE_KINDS</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">The pictures an instance can have, they are named like this in the <a href="#STYLE_FOLDER">"nexStyle"</a> folder.</div>
 </div>
 </div>
 </section>
@@ -163,20 +215,28 @@ folder are still found after the user chose another one.</div>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#create(java.lang.String,java.lang.String,java.lang.String,com.zyneonstudios.apex.nexapp.minecraft.ModLoader,java.lang.String)" class="member-name-link">create</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#about(java.lang.String)" class="member-name-link">about</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Reads the description file of an instance, see <a href="#ABOUT_FILE"><code>ABOUT_FILE</code></a>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#create(java.lang.String,java.lang.String,java.lang.String,com.zyneonstudios.apex.nexapp.minecraft.ModLoader,java.lang.String)" class="member-name-link">create</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;version,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;minecraftVersion,
  <a href="../../../minecraft/ModLoader.html" title="enum class in com.zyneonstudios.apex.nexapp.minecraft">ModLoader</a>&nbsp;loader,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;loaderVersion)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Creates the game directory with the two instance files.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#delete(java.lang.String)" class="member-name-link">delete</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#delete(java.lang.String)" class="member-name-link">delete</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Deletes an instance with all its files, including worlds and mods.</div>
 </div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#extension(java.nio.file.Path)" class="member-name-link">extension</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;file)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#get(java.lang.String)" class="member-name-link">get</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
@@ -188,10 +248,28 @@ folder are still found after the user chose another one.</div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Looks for new and removed instances and returns all of them.</div>
 </div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#localStyle(java.lang.String)" class="member-name-link">localStyle</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#localStyle(java.nio.file.Path)" class="member-name-link">localStyle</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;directory)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#markPlayed(java.lang.String)" class="member-name-link">markPlayed</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Remembers that an instance was started now.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#removeStyleImage(java.lang.String,java.lang.String)" class="member-name-link">removeStyleImage</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;kind)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Removes the picture of a kind the user chose in the app, the address in the metadata is used again.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#rename(java.lang.String,java.lang.String)" class="member-name-link">rename</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;newId)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Gives an instance a new id: its game directory is renamed.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setInstalledVersion(java.lang.String,java.lang.String)" class="member-name-link">setInstalledVersion</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
@@ -211,6 +289,29 @@ folder are still found after the user chose another one.</div>
  tools.jackson.databind.JsonNode&nbsp;value)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Changes one setting of an instance in its <a href="#SETTINGS_FILE">"nexSettings.json"</a>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setStyleImage(java.lang.String,java.lang.String,java.nio.file.Path)" class="member-name-link">setStyleImage</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;kind,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;source)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Copies a picture into the <a href="#STYLE_FOLDER">"nexStyle"</a> folder of an instance.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#styleImage(java.lang.String,java.lang.String)" class="member-name-link">styleImage</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;kind)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#update(java.lang.String,tools.jackson.databind.JsonNode)" class="member-name-link">update</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
+ tools.jackson.databind.JsonNode&nbsp;changes)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Changes the metadata of an instance, see <a href="InstanceChanges.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance"><code>InstanceChanges</code></a> for the fields.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#writeAbout(java.lang.String,java.lang.String)" class="member-name-link">writeAbout</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;markdown)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Writes the description file of an instance, see <a href="#ABOUT_FILE"><code>ABOUT_FILE</code></a>.</div>
 </div>
 </div>
 </div>
@@ -257,6 +358,109 @@ folder are still found after the user chose another one.</div>
 <dd>
 <ul class="tag-list">
 <li><a href="../../../../../../../constant-values.html#com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstances.SETTINGS_FILE">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="ABOUT_FILE">
+<h3>ABOUT_FILE</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">ABOUT_FILE</span></div>
+<div class="block">The name of the Markdown file with the description of an instance, it replaces the one of the metadata.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../../../constant-values.html#com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstances.ABOUT_FILE">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="LEGACY_ABOUT_FILE">
+<h3>LEGACY_ABOUT_FILE</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">LEGACY_ABOUT_FILE</span></div>
+<div class="block">The name the description file had in the old Zyneon launcher, it is renamed to <a href="#ABOUT_FILE"><code>ABOUT_FILE</code></a>.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../../../constant-values.html#com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstances.LEGACY_ABOUT_FILE">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="MAX_ABOUT_SIZE">
+<h3>MAX_ABOUT_SIZE</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name">MAX_ABOUT_SIZE</span></div>
+<div class="block">The largest description file that is read, in bytes.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../../../constant-values.html#com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstances.MAX_ABOUT_SIZE">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="STYLE_FOLDER">
+<h3>STYLE_FOLDER</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">STYLE_FOLDER</span></div>
+<div class="block">The folder in the game directory with the pictures the user chose in the app.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../../../constant-values.html#com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstances.STYLE_FOLDER">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="STYLE_KINDS">
+<h3>STYLE_KINDS</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">STYLE_KINDS</span></div>
+<div class="block">The pictures an instance can have, they are named like this in the <a href="#STYLE_FOLDER">"nexStyle"</a> folder.</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="IMAGE_TYPES">
+<h3>IMAGE_TYPES</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">IMAGE_TYPES</span></div>
+<div class="block">The file types a picture may have, with their media types.</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="MAX_IMAGE_SIZE">
+<h3>MAX_IMAGE_SIZE</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name">MAX_IMAGE_SIZE</span></div>
+<div class="block">The largest picture that is accepted, in bytes.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../../../constant-values.html#com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstances.MAX_IMAGE_SIZE">Constant Field Values</a></li>
 </ul>
 </dd>
 </dl>
@@ -377,6 +581,191 @@ folder are still found after the user chose another one.</div>
 <dd><code>true</code> if the instance existed</dd>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if a file can't be deleted</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="update(java.lang.String,tools.jackson.databind.JsonNode)">
+<h3>update</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a></span>&nbsp;<span class="element-name">update</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
+ tools.jackson.databind.JsonNode&nbsp;changes)</span>
+                     throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
+<div class="block">Changes the metadata of an instance, see <a href="InstanceChanges.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance"><code>InstanceChanges</code></a> for the fields. If the Minecraft version or the
+mod loader changes, the game is installed again on the next start.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>id</code> - the id of the instance</dd>
+<dd><code>changes</code> - the changes</dd>
+<dt>Returns:</dt>
+<dd>the changed instance, <code>null</code> if it doesn't exist</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if a field is unknown or a value is invalid</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if the file can't be written</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="rename(java.lang.String,java.lang.String)">
+<h3>rename</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a></span>&nbsp;<span class="element-name">rename</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;newId)</span>
+                     throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
+<div class="block">Gives an instance a new id: its game directory is renamed. The caller has to make sure the instance doesn't run.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>id</code> - the id of the instance</dd>
+<dd><code>newId</code> - the new id, see <a href="#isId(java.lang.String)"><code>isId(String)</code></a></dd>
+<dt>Returns:</dt>
+<dd>the renamed instance, <code>null</code> if it doesn't exist</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the new id is invalid or already taken</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if the folder can't be renamed</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="localStyle(java.lang.String)">
+<h3>localStyle</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&gt;</span>&nbsp;<span class="element-name">localStyle</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>id</code> - the id of the instance</dd>
+<dt>Returns:</dt>
+<dd>the pictures the user chose in the app, by kind (see <a href="#STYLE_KINDS"><code>STYLE_KINDS</code></a>), each with the time it was
+changed in milliseconds; empty if there are none or the instance doesn't exist</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="localStyle(java.nio.file.Path)">
+<h3>localStyle</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&gt;</span>&nbsp;<span class="element-name">localStyle</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;directory)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>directory</code> - the game directory of an instance</dd>
+<dt>Returns:</dt>
+<dd>the pictures the user chose in the app, by kind (see <a href="#STYLE_KINDS"><code>STYLE_KINDS</code></a>), each with the time it was
+changed in milliseconds</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="styleImage(java.lang.String,java.lang.String)">
+<h3>styleImage</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name">styleImage</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;kind)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>id</code> - the id of the instance</dd>
+<dd><code>kind</code> - the kind of picture, see <a href="#STYLE_KINDS"><code>STYLE_KINDS</code></a></dd>
+<dt>Returns:</dt>
+<dd>the picture the user chose in the app, <code>null</code> if there is none</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="setStyleImage(java.lang.String,java.lang.String,java.nio.file.Path)">
+<h3>setStyleImage</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">setStyleImage</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;kind,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;source)</span>
+                      throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
+<div class="block">Copies a picture into the <a href="#STYLE_FOLDER">"nexStyle"</a> folder of an instance. It replaces the picture of that kind,
+and on screen also the address of the same picture in the metadata.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>id</code> - the id of the instance</dd>
+<dd><code>kind</code> - the kind of picture, see <a href="#STYLE_KINDS"><code>STYLE_KINDS</code></a></dd>
+<dd><code>source</code> - the picture to copy</dd>
+<dt>Returns:</dt>
+<dd><code>true</code> if the instance exists and the picture was copied</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the kind is unknown or the file isn't a picture of an accepted type and size</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if the picture can't be copied</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="removeStyleImage(java.lang.String,java.lang.String)">
+<h3>removeStyleImage</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">removeStyleImage</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;kind)</span>
+                         throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
+<div class="block">Removes the picture of a kind the user chose in the app, the address in the metadata is used again.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>id</code> - the id of the instance</dd>
+<dd><code>kind</code> - the kind of picture, see <a href="#STYLE_KINDS"><code>STYLE_KINDS</code></a></dd>
+<dt>Returns:</dt>
+<dd><code>true</code> if the instance exists</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if the picture can't be deleted</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="extension(java.nio.file.Path)">
+<h3>extension</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">extension</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;file)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>file</code> - a file</dd>
+<dt>Returns:</dt>
+<dd>the lowercase extension of its name, empty if it has none</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="about(java.lang.String)">
+<h3>about</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">about</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id)</span></div>
+<div class="block">Reads the description file of an instance, see <a href="#ABOUT_FILE"><code>ABOUT_FILE</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>id</code> - the id of the instance</dd>
+<dt>Returns:</dt>
+<dd>the Markdown text, <code>null</code> if the instance has no description file or it can't be read or is larger
+than <a href="#MAX_ABOUT_SIZE"><code>MAX_ABOUT_SIZE</code></a></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="writeAbout(java.lang.String,java.lang.String)">
+<h3>writeAbout</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">writeAbout</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;markdown)</span>
+                   throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
+<div class="block">Writes the description file of an instance, see <a href="#ABOUT_FILE"><code>ABOUT_FILE</code></a>. A temporary file is replaced, so a crash
+never leaves half a file.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>id</code> - the id of the instance</dd>
+<dd><code>markdown</code> - the Markdown text</dd>
+<dt>Returns:</dt>
+<dd><code>true</code> if the instance exists and the file was written</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the text is larger than <a href="#MAX_ABOUT_SIZE"><code>MAX_ABOUT_SIZE</code></a></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if the file can't be written</dd>
 </dl>
 </div>
 </section>

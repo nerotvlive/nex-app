@@ -94,8 +94,10 @@ bridge in <a href="../ipc/package-summary.html"><code>com.zyneonstudios.apex.nex
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="ContentSecurityPolicy.html" title="class in com.zyneonstudios.apex.nexapp.server">ContentSecurityPolicy</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">The strict Content Security Policy of the bundled frontend: scripts only from the bundled app, no inline scripts
-and no <code>eval</code>, images only from the app, <code>data:</code> and <code>blob:</code> URLs and the hosts added with
-<a href="ContentSecurityPolicy.html#addImageSource(java.lang.String)"><code>ContentSecurityPolicy.addImageSource(String)</code></a>, network requests only to the app and <a href="ContentSecurityPolicy.html#CONNECT_SOURCES"><code>ContentSecurityPolicy.CONNECT_SOURCES</code></a>.</div>
+and no <code>eval</code>, images and videos from the app, <code>data:</code> and <code>blob:</code> URLs and any <code>https</code>
+address (descriptions of instances and resources show pictures and videos from anywhere), frames only from
+<a href="ContentSecurityPolicy.html#FRAME_SOURCES"><code>ContentSecurityPolicy.FRAME_SOURCES</code></a> (embedded YouTube and Vimeo videos), network requests only to the app and
+<a href="ContentSecurityPolicy.html#CONNECT_SOURCES"><code>ContentSecurityPolicy.CONNECT_SOURCES</code></a>.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="FrontendAssets.html" title="class in com.zyneonstudios.apex.nexapp.server">FrontendAssets</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
