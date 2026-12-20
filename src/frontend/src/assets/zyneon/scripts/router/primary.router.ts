@@ -15,6 +15,7 @@ import DesktopIntro from "../../../../components/shared/DesktopIntro.vue";
 import {ZyneonSettings} from "../settings.ts";
 import SkinEditor from "../../../../components/skineditor/SkinEditor.vue";
 import DownloadsPage from "../../../../pages/DownloadsPage.vue";
+import SearchPage from "../../../../pages/SearchPage.vue";
 
 const routes: Array<RouteRecordRaw> = [
     {
@@ -38,7 +39,6 @@ const routes: Array<RouteRecordRaw> = [
     },
     {
         path: '/discover',
-        alias: '/search',
         name: 'Discover',
         meta: { title: 'Discover' },
         component: DiscoverPage
@@ -66,6 +66,12 @@ const routes: Array<RouteRecordRaw> = [
         name: 'Skin Editor',
         meta: { title: 'Skin Editor' },
         component: SkinEditor
+    },
+    {
+        path: '/search',
+        name: 'Search',
+        meta: { title: 'Search' },
+        component: SearchPage
     },
     {
         path: '/downloads',

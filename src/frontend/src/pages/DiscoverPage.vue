@@ -6,6 +6,7 @@ import ModalDialog from "../components/shared/desktopelements/ModalDialog.vue";
 import {useI18n} from "vue-i18n";
 import MenuBar from "../components/shared/desktopelements/MenuBar.vue";
 import SkinSkull from "../components/shared/desktopelements/SkinSkull.vue";
+import Search from "../components/shared/search/Search.vue";
 
 const { t } = useI18n();
 
@@ -23,6 +24,7 @@ onMounted(() => {
 <template>
   <div class="flex w-full h-full relative">
     <div class="discover-content w-full overflow-hidden overflow-y-auto">
+      <Search transition/>
       <div class="p-4 h-full">
         <MenuBar>
           <template #start>
@@ -37,7 +39,6 @@ onMounted(() => {
           </template>
           <template #end>
             <div class="flex justify-end gap-2">
-              <input type="text" class="zyn-input" :placeholder="t('pages.search.placeholder')">
               <button class="w-8 h-8 flex justify-center items-center opacity-70 hover:opacity-100 transition cursor-pointer zyn-foreground-alt" @click="showAccountCard = true" :aria-describedby="username">
                 <SkinSkull v-if="loggedIn" :uuid="uuid" :rotation="-15"/>
                 <i v-else class="bi bi-person-circle text-lg"></i>
