@@ -212,7 +212,7 @@ watch(() => props.fix, () => {
             </button>
           </div>
         </div>
-        <div ref="scroller" class="flex-1 min-h-0 overflow-hidden overflow-y-auto" data-gamepad-zone="search-results" data-gamepad-tabs="page" @scroll.passive="loadIfNear">
+        <div ref="scroller" class="search-results-scroll flex-1 min-h-0 overflow-hidden overflow-y-auto" data-gamepad-zone="search-results" data-gamepad-tabs="page" @scroll.passive="loadIfNear">
         <div v-for="source in failedSources" :key="source.id" class="search-error">
           <i class="bi bi-exclamation-triangle"/> {{ t("pages.search.states.sourceFailed", {source: source.name}) }} </div>
         <SearchResult :hits="hits" :view-type="viewType"/>
@@ -271,6 +271,26 @@ body .side-menu .search-filter.zyn-btn.compact {
 
 .search-menu-scroll::-webkit-scrollbar-thumb {
   border-width: 1px;
+}
+
+.search-results-scroll {
+  scrollbar-gutter: stable;
+}
+
+.search-results-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.search-results-scroll::-webkit-scrollbar-thumb {
+  border-width: 1px;
+}
+
+.search-results-scroll :deep(.results) {
+  padding-right: 3px;
+}
+
+.search-results-scroll .search-error {
+  margin-right: 3px;
 }
 
 .search-note {

@@ -34,6 +34,7 @@ const PAGES: { path: string, info: PageInfo }[] = [
   {path: '/library', info: {labelKey: 'menu.library', icon: 'icon-library'}},
   {path: '/skins', info: {labelKey: 'menu.skins', icon: 'icon-shirt'}},
   {path: '/skineditor', info: {label: 'Skin Editor', icon: 'icon-paintbrush'}},
+  {path: '/resource', info: {labelKey: 'pages.resource.title', icon: 'icon-package'}},
   {path: '/downloads', info: {labelKey: 'menu.downloads', icon: 'icon-download'}},
   {path: '/settings', info: {labelKey: 'menu.settings', icon: 'icon-bolt'}},
   {path: '/tools', info: {labelKey: 'pages.tools.title', icon: 'icon-wrench'}}

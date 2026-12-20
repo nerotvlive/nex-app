@@ -52,6 +52,8 @@ public final class CurseforgeCommands {
      */
     static void register(IpcRouter router) {
         router.register("curseforge.search", CurseforgeCommands::search);
+        router.register("curseforge.project", CurseforgeCommands::project);
+        router.register("curseforge.files", CurseforgeCommands::files);
         router.register("curseforge.categories", CurseforgeCommands::categories);
         router.register("curseforge.versions", _ -> versions());
     }
@@ -78,6 +80,35 @@ public final class CurseforgeCommands {
             throw IpcException.badRequest(e.getMessage());
         }
         return call(() -> API.search(search));
+    }
+
+    /**
+     * @param request the payload contains the {@code id} of the project
+     * @return the project with its description, see {@link CurseforgeApi#project(long)}
+     * @throws IpcException with status {@code 400} for an invalid id, {@code 503} without an API key and {@code 502} if
+     *                      the request failed
+     */
+    private static Object project(IpcRequest request) {
+        int id = request.requireInteger("id");
+        if (id <= 0) {
+            throw IpcException.badRequest("Invalid id");
+        }
+        return call(() -> API.project(id));
+    }
+
+    /**
+     * @param request the payload contains the {@code id} of the project and the {@code index} of the first file
+     * @return one page of files, see {@link CurseforgeApi#files(long, int)}
+     * @throws IpcException with status {@code 400} for an invalid id or index, {@code 503} without an API key and
+     *                      {@code 502} if the request failed
+     */
+    private static Object files(IpcRequest request) {
+        int id = request.requireInteger("id");
+        int index = request.integer("index", 0);
+        if (id <= 0 || index < 0 || index + CurseforgeApi.MAX_PAGE_SIZE > CurseforgeApi.MAX_RESULT_WINDOW) {
+            throw IpcException.badRequest("Invalid id or index");
+        }
+        return call(() -> API.files(id, index));
     }
 
     /**

@@ -1,0 +1,510 @@
+import {ipcInvoke} from '../api';
+import {CURSEFORGE_LOADERS} from './curseforgeSearchService';
+import {loaderLabel} from './modrinthSearchService';
+import {compareVersions, isReleaseVersion, prettifyLabel} from './searchMerge';
+import type {SourceId, SourceRef} from './searchResult';
+
+/** The API of Modrinth. */
+const MODRINTH_API = 'https://api.modrinth.com/v2';
+
+/** The kinds of links a project can have. */
+export type ResourceLinkKind = 'website' | 'source' | 'issues' | 'wiki' | 'discord' | 'donation';
+
+/** A link of a project. */
+export interface ResourceLink {
+    /** What the link leads to. */
+    kind: ResourceLinkKind;
+    /** The address. */
+    url: string;
+}
+
+/** A picture of a project. */
+export interface ResourcePicture {
+    /** The address of the picture. */
+    url: string;
+    /** The title, may be empty. */
+    title: string;
+}
+
+/** A project of a source with everything the page of a project shows. */
+export interface ResourceDetails {
+    /** The source the project was loaded from. */
+    source: SourceId;
+    /** The id of the project at the source. */
+    id: string;
+    /** The name. */
+    title: string;
+    /** The short description. */
+    summary: string;
+    /** The long description as Markdown or HTML, empty if there is none. */
+    body: string;
+    /** The icon, `null` without one. */
+    iconUrl: string | null;
+    /** The downloads. */
+    downloads: number;
+    /** The followers, `null` if the source doesn't count them. */
+    followers: number | null;
+    /** When the project was last updated, as ISO text, empty if unknown. */
+    updated: string;
+    /** When the project was created, as ISO text, empty if unknown. */
+    created: string;
+    /** The authors, the owner first. */
+    authors: string[];
+    /** The categories, as they are written. */
+    categories: string[];
+    /** The Minecraft versions, the newest releases first. */
+    gameVersions: string[];
+    /** The mod loaders. */
+    loaders: string[];
+    /** The pictures of the gallery. */
+    gallery: ResourcePicture[];
+    /** The links. */
+    links: ResourceLink[];
+    /** The page of the project at the source. */
+    url: string;
+}
+
+/** The names of the CurseForge loader ids the app knows. */
+const CURSEFORGE_LOADER_NAMES: Record<number, string> = Object.fromEntries(
+    Object.entries(CURSEFORGE_LOADERS).map(([name, id]: [string, number]): [number, string] => [id, loaderLabel(name)]));
+
+/**
+ * @param versions Minecraft versions in any order, without duplicates
+ * @returns the releases with the newest first, then the other versions by name
+ */
+export const sortGameVersions = (versions: string[]): string[] => {
+    const unique: string[] = [...new Set(versions)];
+    const releases: string[] = unique.filter((v: string) => isReleaseVersion(v)).sort((a: string, b: string) => compareVersions(b, a));
+    const others: string[] = unique.filter((v: string) => !isReleaseVersion(v)).sort((a: string, b: string) => b.localeCompare(a));
+    return [...releases, ...others];
+};
+
+/** What Modrinth sends about a project. */
+export interface ModrinthProject {
+    id: string;
+    slug: string;
+    project_type: string;
+    title: string;
+    description: string;
+    body: string;
+    icon_url: string | null;
+    downloads: number;
+    followers: number;
+    updated: string;
+    published: string;
+    categories: string[];
+    additional_categories: string[];
+    game_versions: string[];
+    loaders: string[];
+    gallery: { url: string; title: string | null }[] | null;
+    issues_url: string | null;
+    source_url: string | null;
+    wiki_url: string | null;
+    discord_url: string | null;
+    donation_urls: { url: string }[] | null;
+}
+
+/** What Modrinth sends about a member of the team of a project. */
+export interface ModrinthMember {
+    role: string;
+    user: { username: string };
+}
+
+/**
+ * @param project a project of Modrinth
+ * @param members the team of the project, may be empty
+ * @returns the details to show
+ */
+export const mapModrinthProject = (project: ModrinthProject, members: ModrinthMember[]): ResourceDetails => {
+    const links: ResourceLink[] = [];
+    const add = (kind: ResourceLinkKind, url: string | null | undefined): void => {
+        if (url) {
+            links.push({kind, url});
+        }
+    };
+    add('source', project.source_url);
+    add('issues', project.issues_url);
+    add('wiki', project.wiki_url);
+    add('discord', project.discord_url);
+    for (const donation of project.donation_urls ?? []) {
+        add('donation', donation.url);
+    }
+    const owners: ModrinthMember[] = members.filter((m: ModrinthMember) => m.role === 'Owner');
+    const others: ModrinthMember[] = members.filter((m: ModrinthMember) => m.role !== 'Owner');
+    return {
+        source: 'modrinth',
+        id: project.id,
+        title: project.title,
+        summary: project.description ?? '',
+        body: project.body ?? '',
+        iconUrl: project.icon_url || null,
+        downloads: project.downloads ?? 0,
+        followers: project.followers ?? null,
+        updated: project.updated ?? '',
+        created: project.published ?? '',
+        authors: [...owners, ...others].map((m: ModrinthMember) => m.user.username),
+        categories: [...new Set([...(project.categories ?? []), ...(project.additional_categories ?? [])])].map(prettifyLabel),
+        gameVersions: sortGameVersions(project.game_versions ?? []),
+        loaders: (project.loaders ?? []).map(loaderLabel),
+        gallery: (project.gallery ?? []).map((g): ResourcePicture => ({url: g.url, title: g.title ?? ''})),
+        links,
+        url: `https://modrinth.com/${project.project_type}/${project.slug}`,
+    };
+};
+
+/** What the backend sends about a CurseForge project. */
+export interface CurseforgeDetailsProject {
+    id: number;
+    name: string;
+    summary: string;
+    description: string;
+    downloadCount: number;
+    dateCreated: string;
+    dateModified: string;
+    logo: { thumbnailUrl: string; url: string };
+    authors: string[];
+    categories: { id: number; name: string }[];
+    gameVersions: string[];
+    modLoaders: number[];
+    screenshots: { title: string; url: string }[];
+    links: { websiteUrl: string; wikiUrl: string; issuesUrl: string; sourceUrl: string };
+}
+
+/**
+ * @param project a project of the backend
+ * @returns the details to show
+ */
+export const mapCurseforgeProject = (project: CurseforgeDetailsProject): ResourceDetails => {
+    const links: ResourceLink[] = [];
+    const add = (kind: ResourceLinkKind, url: string | undefined): void => {
+        if (url) {
+            links.push({kind, url});
+        }
+    };
+    add('source', project.links?.sourceUrl);
+    add('issues', project.links?.issuesUrl);
+    add('wiki', project.links?.wikiUrl);
+    return {
+        source: 'curseforge',
+        id: String(project.id),
+        title: project.name,
+        summary: project.summary ?? '',
+        body: project.description ?? '',
+        iconUrl: project.logo?.url || project.logo?.thumbnailUrl || null,
+        downloads: project.downloadCount ?? 0,
+        followers: null,
+        updated: project.dateModified ?? '',
+        created: project.dateCreated ?? '',
+        authors: project.authors ?? [],
+        categories: (project.categories ?? []).map((c) => c.name),
+        gameVersions: sortGameVersions(project.gameVersions ?? []),
+        loaders: (project.modLoaders ?? []).map((id: number) => CURSEFORGE_LOADER_NAMES[id]).filter((name: string | undefined): name is string => name !== undefined),
+        gallery: (project.screenshots ?? []).map((s): ResourcePicture => ({url: s.url, title: s.title ?? ''})),
+        links,
+        url: project.links?.websiteUrl ?? '',
+    };
+};
+
+/**
+ * Loads a JSON answer of Modrinth.
+ *
+ * @param path the path below the API
+ * @returns the answer
+ * @throws Error if Modrinth can't be reached or answers with an error
+ */
+const getModrinth = async <T>(path: string): Promise<T> => {
+    const response: Response = await fetch(`${MODRINTH_API}${path}`);
+    if (!response.ok) {
+        throw new Error(`Modrinth answered with status ${response.status}`);
+    }
+    return await response.json() as T;
+};
+
+/** What the page of a project can show at once, before the details are loaded. */
+export type ResourcePreview = Pick<ResourceDetails, 'title' | 'summary' | 'iconUrl' | 'downloads' | 'authors' | 'updated' | 'url'>;
+
+/** How long loaded details are kept, in milliseconds. */
+const CACHE_TIME: number = 10 * 60 * 1000;
+
+/** Loaded details by source and id, with the time they were loaded. */
+const loaded = new Map<string, { at: number; details: ResourceDetails }>();
+
+/** Loads that are still running, by source and id, so a project is never loaded twice at the same time. */
+const running = new Map<string, Promise<ResourceDetails>>();
+
+/** Previews by source and id, as the search gave them. */
+const previews = new Map<string, ResourcePreview>();
+
+/**
+ * @param source a source
+ * @param id the id of a project at the source
+ * @returns the key of the project in the caches
+ */
+const cacheKey = (source: SourceId, id: string): string => `${source}:${id}`;
+
+/**
+ * Remembers what the search knows about a project, so its page can show it before the details are loaded.
+ *
+ * @param source the source of the project
+ * @param id the id of the project at the source
+ * @param preview what the search knows
+ */
+export const rememberPreview = (source: SourceId, id: string, preview: ResourcePreview): void => {
+    previews.set(cacheKey(source, id), preview);
+};
+
+/**
+ * @param source the source of a project
+ * @param id the id of the project at the source
+ * @returns what the search knew about the project, `null` if it was not found by a search
+ */
+export const resourcePreview = (source: SourceId, id: string): ResourcePreview | null => previews.get(cacheKey(source, id)) ?? null;
+
+/**
+ * @param source the source of a project
+ * @param id the id of the project at the source
+ * @returns the details if they were loaded a short while ago, else `null`
+ */
+export const cachedResource = (source: SourceId, id: string): ResourceDetails | null => {
+    const entry = loaded.get(cacheKey(source, id));
+    return entry && Date.now() - entry.at < CACHE_TIME ? entry.details : null;
+};
+
+/**
+ * Loads a project with everything its page shows. Details that were loaded a short while ago are used again.
+ *
+ * @param source the source of the project
+ * @param id the id (Modrinth: id or slug) of the project at the source
+ * @returns the details
+ * @throws Error if the project can't be loaded
+ */
+export const loadResource = async (source: SourceId, id: string): Promise<ResourceDetails> => {
+    const cached: ResourceDetails | null = cachedResource(source, id);
+    if (cached) {
+        return cached;
+    }
+    const key: string = cacheKey(source, id);
+    let load: Promise<ResourceDetails> | undefined = running.get(key);
+    if (!load) {
+        load = fetchResource(source, id).then((details: ResourceDetails): ResourceDetails => {
+            loaded.set(key, {at: Date.now(), details});
+            return details;
+        }).finally((): void => {
+            running.delete(key);
+        });
+        running.set(key, load);
+    }
+    return await load;
+};
+
+/**
+ * Loads a project from its source.
+ *
+ * @param source the source of the project
+ * @param id the id of the project at the source
+ * @returns the details
+ * @throws Error if the project can't be loaded
+ */
+const fetchResource = async (source: SourceId, id: string): Promise<ResourceDetails> => {
+    if (source === 'modrinth') {
+        const key: string = encodeURIComponent(id);
+        const [project, members] = await Promise.all([
+            getModrinth<ModrinthProject>(`/project/${key}`),
+            getModrinth<ModrinthMember[]>(`/project/${key}/members`).catch((): ModrinthMember[] => []),
+        ]);
+        return mapModrinthProject(project, members);
+    }
+    return mapCurseforgeProject(await ipcInvoke<CurseforgeDetailsProject>('curseforge.project', {id: Number(id)}));
+};
+
+/** How many projects are prefetched at the same time at most. */
+const MAX_PREFETCHES: number = 2;
+
+/** How many prefetches are running. */
+let prefetching: number = 0;
+
+/** The project to prefetch next once a running prefetch ends, only the latest wish is kept. */
+let nextPrefetch: { source: SourceId; id: string } | null = null;
+
+/**
+ * Starts loading a project in the background, so its page can show it at once. At most two prefetches run at a time;
+ * further wishes replace each other, so moving over many rows never piles up requests. Failures are ignored, the page
+ * tries again.
+ *
+ * @param source the source of the project
+ * @param id the id of the project at the source
+ */
+export const prefetchResource = (source: SourceId, id: string): void => {
+    const key: string = cacheKey(source, id);
+    if (cachedResource(source, id) || running.has(key)) {
+        return;
+    }
+    if (prefetching >= MAX_PREFETCHES) {
+        nextPrefetch = {source, id};
+        return;
+    }
+    prefetching++;
+    loadResource(source, id).catch((): void => undefined).finally((): void => {
+        prefetching--;
+        const next = nextPrefetch;
+        nextPrefetch = null;
+        if (next) {
+            prefetchResource(next.source, next.id);
+        }
+    });
+};
+
+/**
+ * @param sources the sources that have a project, the first one is shown
+ * @returns the address of the page of the project, it names the project at every source so the page can switch
+ */
+export const resourcePath = (sources: SourceRef[]): string => {
+    const query: URLSearchParams = new URLSearchParams();
+    query.set('source', sources[0]?.id ?? '');
+    for (const ref of sources) {
+        query.set(ref.id, ref.projectId);
+    }
+    return `/resource?${query.toString()}`;
+};
+
+/** How stable a version is. */
+export type ResourceVersionType = 'release' | 'beta' | 'alpha';
+
+/** A version (a file) of a project. */
+export interface ResourceVersion {
+    /** The id of the version at the source. */
+    id: string;
+    /** The name. */
+    name: string;
+    /** The version number, empty if the source has none apart from the name. */
+    number: string;
+    /** How stable it is. */
+    type: ResourceVersionType;
+    /** When it was published, as ISO text. */
+    date: string;
+    /** The downloads. */
+    downloads: number;
+    /** The Minecraft versions, the newest first. */
+    gameVersions: string[];
+    /** The mod loaders. */
+    loaders: string[];
+}
+
+/** The versions of a project that are loaded so far. */
+export interface ResourceVersionPage {
+    /** The versions, the newest first. */
+    versions: ResourceVersion[];
+    /** How many versions the project has. */
+    total: number;
+}
+
+/** What Modrinth sends about a version. */
+export interface ModrinthProjectVersion {
+    id: string;
+    name: string;
+    version_number: string;
+    version_type: string;
+    date_published: string;
+    downloads: number;
+    game_versions: string[];
+    loaders: string[];
+}
+
+/**
+ * @param type the type as a source writes it
+ * @returns the type, `release` if it is unknown
+ */
+const versionType = (type: string): ResourceVersionType => type === 'beta' || type === 'alpha' ? type : 'release';
+
+/**
+ * @param version a version of Modrinth
+ * @returns the version to show
+ */
+export const mapModrinthVersion = (version: ModrinthProjectVersion): ResourceVersion => ({
+    id: version.id,
+    name: version.name || version.version_number,
+    number: version.name && version.name !== version.version_number ? version.version_number : '',
+    type: versionType(version.version_type),
+    date: version.date_published ?? '',
+    downloads: version.downloads ?? 0,
+    gameVersions: sortGameVersions(version.game_versions ?? []),
+    loaders: (version.loaders ?? []).filter((loader: string) => loader !== 'minecraft').map(loaderLabel),
+});
+
+/** What the backend sends about a CurseForge file. */
+export interface CurseforgeFile {
+    id: number;
+    displayName: string;
+    fileName: string;
+    releaseType: number;
+    fileDate: string;
+    downloadCount: number;
+    gameVersions: string[];
+}
+
+/** The loader names CurseForge mixes into the game versions of a file, in lower case. */
+const CURSEFORGE_FILE_LOADERS: Set<string> = new Set(Object.keys(CURSEFORGE_LOADERS));
+
+/** Matches Minecraft versions such as `1.20.1`, `1.21` or `1.21-Snapshot`. */
+const MINECRAFT_VERSION: RegExp = /^\d+\.\d+(\.\d+)?(-[\w.]+)?$/;
+
+/**
+ * @param file a file of CurseForge
+ * @returns the version to show; CurseForge mixes Minecraft versions, loaders and sides in one list, sides are dropped
+ */
+export const mapCurseforgeFile = (file: CurseforgeFile): ResourceVersion => {
+    const names: string[] = file.gameVersions ?? [];
+    return {
+        id: String(file.id),
+        name: file.displayName || file.fileName,
+        number: file.displayName && file.displayName !== file.fileName ? file.fileName : '',
+        type: file.releaseType === 3 ? 'alpha' : file.releaseType === 2 ? 'beta' : 'release',
+        date: file.fileDate ?? '',
+        downloads: file.downloadCount ?? 0,
+        gameVersions: sortGameVersions(names.filter((name: string) => MINECRAFT_VERSION.test(name))),
+        loaders: names.filter((name: string) => CURSEFORGE_FILE_LOADERS.has(name.toLowerCase())).map((name: string) => loaderLabel(name.toLowerCase())),
+    };
+};
+
+/** Versions loaded so far, by source and id. */
+const versionPages = new Map<string, { at: number; page: ResourceVersionPage }>();
+
+/**
+ * @param source the source of a project
+ * @param id the id of the project at the source
+ * @returns the versions loaded a short while ago, `null` if there are none
+ */
+export const cachedVersions = (source: SourceId, id: string): ResourceVersionPage | null => {
+    const entry = versionPages.get(cacheKey(source, id));
+    return entry && Date.now() - entry.at < CACHE_TIME ? entry.page : null;
+};
+
+/**
+ * Loads the versions of a project. Modrinth sends all at once, CurseForge in pages of 50; asking again with `more`
+ * adds the next page.
+ *
+ * @param source the source of the project
+ * @param id the id of the project at the source
+ * @param more `true` to add the next page to the versions loaded so far
+ * @returns all versions loaded so far
+ * @throws Error if the versions can't be loaded
+ */
+export const loadVersions = async (source: SourceId, id: string, more: boolean = false): Promise<ResourceVersionPage> => {
+    const key: string = cacheKey(source, id);
+    const known: ResourceVersionPage | null = cachedVersions(source, id);
+    if (known && !more) {
+        return known;
+    }
+    let page: ResourceVersionPage;
+    if (source === 'modrinth') {
+        const versions: ModrinthProjectVersion[] = await getModrinth<ModrinthProjectVersion[]>(`/project/${encodeURIComponent(id)}/version?include_changelog=false`);
+        page = {versions: versions.map(mapModrinthVersion), total: versions.length};
+    } else {
+        const index: number = more && known ? known.versions.length : 0;
+        const answer = await ipcInvoke<{ files: CurseforgeFile[]; totalCount: number }>('curseforge.files', {id: Number(id), index});
+        const loadedVersions: ResourceVersion[] = answer.files.map(mapCurseforgeFile);
+        page = {versions: index > 0 && known ? [...known.versions, ...loadedVersions] : loadedVersions, total: answer.totalCount};
+    }
+    versionPages.set(key, {at: Date.now(), page});
+    return page;
+};

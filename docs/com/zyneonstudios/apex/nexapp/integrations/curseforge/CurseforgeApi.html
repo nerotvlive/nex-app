@@ -76,6 +76,8 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
 <li><a href="#search(com.zyneonstudios.apex.nexapp.integrations.curseforge.CurseforgeApi.Search)" tabindex="0">search(CurseforgeApi.Search)</a></li>
+<li><a href="#project(long)" tabindex="0">project(long)</a></li>
+<li><a href="#files(long,int)" tabindex="0">files(long, int)</a></li>
 <li><a href="#categories(int)" tabindex="0">categories(int)</a></li>
 <li><a href="#versions()" tabindex="0">versions()</a></li>
 </ol>
@@ -195,6 +197,17 @@ categories and Minecraft versions rarely change and are kept in memory for <code
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#categories(int)" class="member-name-link">categories</a><wbr>(int&nbsp;classId)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Loads the categories of a kind of project.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>tools.jackson.databind.node.ObjectNode</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#files(long,int)" class="member-name-link">files</a><wbr>(long&nbsp;id,
+ int&nbsp;index)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Loads one page of the files (versions) of a project, the newest first.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>tools.jackson.databind.node.ObjectNode</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#project(long)" class="member-name-link">project</a><wbr>(long&nbsp;id)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Loads one project with its description.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>tools.jackson.databind.node.ObjectNode</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#search(com.zyneonstudios.apex.nexapp.integrations.curseforge.CurseforgeApi.Search)" class="member-name-link">search</a><wbr>(<a href="CurseforgeApi.Search.html" title="class in com.zyneonstudios.apex.nexapp.integrations.curseforge">CurseforgeApi.Search</a>&nbsp;search)</code></div>
@@ -370,6 +383,54 @@ categories and Minecraft versions rarely change and are kept in memory for <code
 <dd><code>data</code>: the trimmed projects, <code>pagination</code>: where the page is and how many projects match</dd>
 <dt>Throws:</dt>
 <dd><code><a href="CurseforgeApi.CurseforgeException.html" title="class in com.zyneonstudios.apex.nexapp.integrations.curseforge">CurseforgeApi.CurseforgeException</a></code> - if the request failed</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/InterruptedException.html" title="class or interface in java.lang" class="external-link">InterruptedException</a></code> - if the thread is interrupted while it waits</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="project(long)">
+<h3>project</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">tools.jackson.databind.node.ObjectNode</span>&nbsp;<span class="element-name">project</span><wbr><span class="parameters">(long&nbsp;id)</span>
+                                               throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a>,
+<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/InterruptedException.html" title="class or interface in java.lang" class="external-link">InterruptedException</a></span></div>
+<div class="block">Loads one project with its description. A project loaded within <code>PROJECT_TTL</code> is reused, and callers that
+ask for a project that is loading wait for that load instead of starting another one.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>id</code> - the id of the project</dd>
+<dt>Returns:</dt>
+<dd>the trimmed project as <code>trimmed(JsonNode)</code> gives it, with <code>screenshots</code>, <code>links</code> and
+<code>description</code> (HTML, empty if CurseForge has none); a copy the caller may change</dd>
+<dt>Throws:</dt>
+<dd><code><a href="CurseforgeApi.CurseforgeException.html" title="class in com.zyneonstudios.apex.nexapp.integrations.curseforge">CurseforgeApi.CurseforgeException</a></code> - if the project can't be loaded</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/InterruptedException.html" title="class or interface in java.lang" class="external-link">InterruptedException</a></code> - if the thread is interrupted while it waits</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="files(long,int)">
+<h3>files</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">tools.jackson.databind.node.ObjectNode</span>&nbsp;<span class="element-name">files</span><wbr><span class="parameters">(long&nbsp;id,
+ int&nbsp;index)</span>
+                                             throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a>,
+<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/InterruptedException.html" title="class or interface in java.lang" class="external-link">InterruptedException</a></span></div>
+<div class="block">Loads one page of the files (versions) of a project, the newest first.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>id</code> - the id of the project</dd>
+<dd><code>index</code> - the index of the first file</dd>
+<dt>Returns:</dt>
+<dd><code>files</code> (each with id, displayName, fileName, releaseType 1 release / 2 beta / 3 alpha, fileDate,
+downloadCount, fileLength and gameVersions, which mixes Minecraft versions and loader names), <code>index</code> and
+<code>totalCount</code></dd>
+<dt>Throws:</dt>
+<dd><code><a href="CurseforgeApi.CurseforgeException.html" title="class in com.zyneonstudios.apex.nexapp.integrations.curseforge">CurseforgeApi.CurseforgeException</a></code> - if the files can't be loaded</dd>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/InterruptedException.html" title="class or interface in java.lang" class="external-link">InterruptedException</a></code> - if the thread is interrupted while it waits</dd>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code></dd>
 </dl>

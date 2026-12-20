@@ -295,21 +295,28 @@ async function openFolder() {
       <div class="library-header-overlay"></div>
       <div class="library-header-content flex h-full">
         <div class="w-full max-w-[50%] flex flex-col">
-          <div class="flex gap-1 justify-start items-start grow">
-            <div class="icon w-12 h-12 shrink-0 zyn-br flex justify-center items-center text-3xl overflow-hidden">
-              <i v-if="!viewIcon" class="bi bi-box opacity-50"></i>
-              <img v-else :src="viewIcon" class="w-full h-full object-cover" alt="Instance icon">
+          <div class="flex flex-col gap-2 justify-start items-start grow">
+            <div class="flex gap-2 justify-start items-center">
+              <div class="icon w-12 h-12 shrink-0 zyn-br flex justify-center items-center text-3xl overflow-hidden">
+                <i v-if="!viewIcon" class="bi bi-box opacity-50"></i>
+                <img v-else :src="viewIcon" class="w-full h-full object-cover" alt="Instance icon">
+              </div>
+              <span class="flex flex-col">
+                <strong class="truncate whitespace-nowrap">{{ selected.name }}</strong>
+                <span class="text-sm opacity-85 truncate font-mono whitespace-nowrap">ID: {{ selected.id }}</span>
+              </span>
             </div>
-            <strong class="text-xl truncate p-2">{{ selected.name }}</strong>
+
+            <span class="p-2 text-sm w-full max-h-19 overflow-hidden overflow-y-auto">{{ selected.summary }}</span>
           </div>
-          <div class="flex gap-2 justify-start items-end opacity-85">
-            <Badge background="var(--zyn-background)">
+          <div class="flex gap-2 justify-start items-end opacity-85 whitespace-nowrap">
+            <Badge background="var(--zyn-background)" class="whitespace-nowrap">
               Minecraft {{ selected.minecraftVersion }}
             </Badge>
-            <Badge v-if="selected.loader !== 'VANILLA'" background="var(--zyn-background)">
+            <Badge v-if="selected.loader !== 'VANILLA'" background="var(--zyn-background)" class="whitespace-nowrap">
               {{ loaderNames[selected.loader] }} {{ selected.loaderVersion }}
             </Badge>
-            <Badge background="var(--zyn-background)">
+            <Badge background="var(--zyn-background)" class="whitespace-nowrap">
               {{ selected.version }}
             </Badge>
           </div>
@@ -413,10 +420,6 @@ async function openFolder() {
     bottom: 0; top: 0; left: 0; right: 0;
     padding: 1rem;
     z-index: 100;
-
-    * {
-      white-space: nowrap;
-    }
   }
 }
 

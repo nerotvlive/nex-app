@@ -8,6 +8,7 @@ import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -30,7 +31,7 @@ class CurseforgeApiTest {
             """;
 
     /** The requests the test server got: path with decoded query. */
-    private final List<String> requests = new ArrayList<>();
+    private final List<String> requests = Collections.synchronizedList(new ArrayList<>());
 
     /** The API keys the test server got. */
     private final List<String> keys = new ArrayList<>();
@@ -48,6 +49,11 @@ class CurseforgeApiTest {
             String path = exchange.getRequestURI().getPath();
             String body = switch (path) {
                 case "/mods/search" -> "{\"data\":[" + PROJECT + "],\"pagination\":{\"index\":24,\"pageSize\":24,\"resultCount\":1,\"totalCount\":77}}";
+                case "/mods/238222" -> "{\"data\":" + PROJECT + "}";
+                case "/mods/238222/files" -> "{\"data\":[{\"id\":5,\"displayName\":\"JEI 1.0\",\"fileName\":\"jei.jar\",\"releaseType\":2,"
+                        + "\"fileDate\":\"2024-01-01T00:00:00Z\",\"downloadCount\":3,\"fileLength\":10,\"gameVersions\":[\"1.20.1\",\"Forge\"]}],"
+                        + "\"pagination\":{\"index\":0,\"pageSize\":50,\"resultCount\":1,\"totalCount\":61}}";
+                case "/mods/238222/description" -> "{\"data\":\"<p>Hello</p>\"}";
                 case "/categories" -> "{\"data\":[{\"id\":6,\"name\":\"Mods\",\"slug\":\"mc-mods\",\"isClass\":true,\"parentCategoryId\":0},"
                         + "{\"id\":409,\"name\":\"Technology\",\"slug\":\"technology\",\"iconUrl\":\"i\",\"parentCategoryId\":6},"
                         + "{\"id\":999,\"name\":\"Deep\",\"slug\":\"deep\",\"parentCategoryId\":409}]}";
@@ -126,6 +132,52 @@ class CurseforgeApiTest {
             now.addAndGet(13L * 60 * 60 * 1000);
             api.categories(6);
             assertEquals(3, requests.size());
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    /**
+     * A project comes with its description and links.
+     *
+     * @throws Exception if the server or the client fails
+     */
+    @Test
+    void loadsProject() throws Exception {
+        HttpServer server = server();
+        try {
+            CurseforgeApi api = new CurseforgeApi("http://127.0.0.1:" + server.getAddress().getPort(), () -> "secret");
+            JsonNode project = api.project(238222);
+            assertEquals("Just Enough Items", project.path("name").asString());
+            assertEquals("<p>Hello</p>", project.path("description").asString());
+            assertEquals("https://www.curseforge.com/minecraft/mc-mods/jei", project.path("links").path("websiteUrl").asString());
+            assertTrue(project.path("screenshots").isArray());
+            assertTrue(requests.contains("/mods/238222/description"));
+            assertThrows(IllegalArgumentException.class, () -> api.project(0));
+            api.project(238222);
+            assertEquals(1, requests.stream().filter("/mods/238222"::equals).count());
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    /**
+     * The files of a project come trimmed, with the total count.
+     *
+     * @throws Exception if the server or the client fails
+     */
+    @Test
+    void loadsFiles() throws Exception {
+        HttpServer server = server();
+        try {
+            CurseforgeApi api = new CurseforgeApi("http://127.0.0.1:" + server.getAddress().getPort(), () -> "secret");
+            JsonNode files = api.files(238222, 0);
+            assertEquals(61, files.path("totalCount").asInt());
+            assertEquals("JEI 1.0", files.path("files").path(0).path("displayName").asString());
+            assertEquals(2, files.path("files").path(0).path("releaseType").asInt());
+            assertEquals("Forge", files.path("files").path(0).path("gameVersions").path(1).asString());
+            assertTrue(requests.contains("/mods/238222/files?index=0&pageSize=50"));
+            assertThrows(IllegalArgumentException.class, () -> api.files(238222, -1));
         } finally {
             server.stop(0);
         }

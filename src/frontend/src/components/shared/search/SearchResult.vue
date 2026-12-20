@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import {useI18n} from "vue-i18n";
 import {openExternal} from "../../../assets/zyneon/scripts/shared";
-import {SEARCH_SOURCES, type SearchHit, type SearchSource, type SourceId, type SourceRef} from "../../../assets/zyneon/scripts/search";
+import {onBeforeUnmount} from "vue";
+import {useRouter} from "vue-router";
+import {openTab} from "../../../assets/zyneon/scripts/tabs";
+import {prefetchResource, rememberPreview, resourcePath, SEARCH_SOURCES, type SearchHit, type SearchSource, type SourceId, type SourceRef} from "../../../assets/zyneon/scripts/search";
 
 const {t, n} = useI18n();
+const router = useRouter();
 
 defineProps<{
   /** The projects to show. */
@@ -21,40 +25,84 @@ const COMPACT = new Intl.NumberFormat(undefined, {notation: "compact", maximumFr
 const sourceOf = (id: SourceId): SearchSource => SEARCH_SOURCES.find((source: SearchSource) => source.id === id)!;
 
 /**
+ * Opens the project in an own tab of the app.
+ *
  * @param hit a project
- * @returns the page of the project at its first source
  */
-const firstUrl = (hit: SearchHit): string => hit.sources[0]?.url ?? "";
+const openInApp = (hit: SearchHit): void => {
+  const first: SourceRef | undefined = hit.sources[0];
+  if (!first) {
+    return;
+  }
+  for (const ref of hit.sources) {
+    rememberPreview(ref.id, ref.projectId, {title: hit.title, summary: hit.summary, iconUrl: hit.iconUrl, downloads: hit.downloads, authors: hit.authors, updated: hit.updated, url: ref.url});
+  }
+  void router.push(openTab(resourcePath(hit.sources)).path);
+};
+
+/** How long the pointer has to rest on a row before its project is prefetched, in milliseconds. */
+const PREFETCH_DELAY = 250;
+
+/** The timer of the row the pointer rests on, `null` if there is none. */
+let prefetchTimer: ReturnType<typeof setTimeout> | null = null;
 
 /**
- * @param ref where the project can be opened
- * @param event the click, it must not open the project as well
+ * Prefetches the project of a row once the pointer rests on it, so its page opens without waiting. Passing over rows
+ * loads nothing.
+ *
+ * @param hit a project
  */
-const openSource = (ref: SourceRef, event: Event): void => {
-  event.stopPropagation();
-  openExternal(ref.url);
+const prefetch = (hit: SearchHit): void => {
+  cancelPrefetch();
+  const first: SourceRef | undefined = hit.sources[0];
+  if (first) {
+    prefetchTimer = setTimeout(() => {
+      prefetchTimer = null;
+      prefetchResource(first.id, first.projectId);
+    }, PREFETCH_DELAY);
+  }
 };
+
+/** Stops waiting to prefetch the row the pointer left. */
+const cancelPrefetch = (): void => {
+  if (prefetchTimer !== null) {
+    clearTimeout(prefetchTimer);
+    prefetchTimer = null;
+  }
+};
+
+/**
+ * @param hit a project
+ * @returns the source whose colour the install button wears
+ */
+const installSource = (hit: SearchHit): SearchSource => sourceOf(hit.sources[0]!.id);
+onBeforeUnmount(cancelPrefetch);
 </script>
 
 <template>
   <div class="results" :class="viewType">
-    <article v-for="hit in hits" :key="hit.key" class="result zyn-br-md" tabindex="0" @click="openExternal(firstUrl(hit))" @keydown.enter="openExternal(firstUrl(hit))">
-      <div class="result-icon zyn-br-md">
-        <img v-if="hit.iconUrl" :src="hit.iconUrl" alt="" loading="lazy">
-        <i v-else class="bi bi-box-seam"/>
+    <article v-for="hit in hits" :key="hit.key" class="result zyn-br-md" @pointerenter="prefetch(hit)" @pointerleave="cancelPrefetch()">
+      <div class="result-main">
+        <div class="result-icon zyn-br-md">
+          <img v-if="hit.iconUrl" :src="hit.iconUrl" alt="" loading="lazy">
+          <i v-else class="bi bi-box-seam"/>
+        </div>
+        <div class="result-body">
+          <div class="result-title">
+            <strong>{{ hit.title }}</strong>
+            <span v-if="hit.authors.length > 0" class="result-author">{{ t("pages.search.results.by", {author: hit.authors.join(", ")}) }}</span>
+          </div>
+          <p class="result-summary">{{ hit.summary }}</p>
+          <div class="result-meta">
+            <span class="result-downloads" :title="n(hit.downloads)"><i class="bi bi-download"/> {{ COMPACT.format(hit.downloads) }}</span>
+            <span v-for="source in hit.sources" :key="source.id" class="result-badge" :style="{background: sourceOf(source.id).color, color: sourceOf(source.id).textColor}">{{ sourceOf(source.id).name }}</span>
+          </div>
+        </div>
       </div>
-      <div class="result-body">
-        <div class="result-title">
-          <strong>{{ hit.title }}</strong>
-          <span v-if="hit.authors.length > 0" class="result-author">{{ t("pages.search.results.by", {author: hit.authors.join(", ")}) }}</span>
-        </div>
-        <p class="result-summary">{{ hit.summary }}</p>
-        <div class="result-meta">
-          <span class="result-downloads" :title="n(hit.downloads)"><i class="bi bi-download"/> {{ COMPACT.format(hit.downloads) }}</span>
-          <button v-for="source in hit.sources" :key="source.id" type="button" class="result-badge" :style="{background: sourceOf(source.id).color, color: sourceOf(source.id).textColor}" :title="t('pages.search.results.openAt', {source: sourceOf(source.id).name})" @click="openSource(source, $event)">
-            {{ sourceOf(source.id).name }}
-          </button>
-        </div>
+      <div class="result-actions">
+        <button v-for="source in hit.sources" :key="source.id" type="button" class="result-action" v-tooltip="t('pages.search.results.showAt', {source: sourceOf(source.id).name})" @click="openExternal(source.url)"><i class="bi bi-box-arrow-up-right"/></button>
+        <button type="button" class="result-action" v-tooltip="t('pages.search.results.openTab')" @click="openInApp(hit)"><i class="bi bi-window-plus"/></button>
+        <button type="button" class="result-action result-install" :style="{'--install-bg': installSource(hit).color, '--install-fg': installSource(hit).textColor}" v-tooltip="t('pages.search.results.installSoon')" disabled><i class="bi bi-download"/>{{ t("pages.search.results.install") }}</button>
       </div>
     </article>
   </div>
@@ -74,20 +122,69 @@ const openSource = (ref: SourceRef, event: Event): void => {
 .result {
   display: flex;
   gap: 0.75rem;
+  align-items: center;
   padding: 0.75rem;
-  cursor: pointer;
   background: var(--zyn-ov-brighter-100);
   transition: var(--zyn-transition);
 }
 
-.result:hover,
-.result:focus-visible {
+.result:hover {
   background: var(--zyn-ov-brighter-200);
-  outline: none;
+}
+
+.result-main {
+  display: flex;
+  gap: 0.75rem;
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+}
+
+.result-actions {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.result-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 1.5rem;
+  padding: 0 0.5rem;
+  border: none;
+  border-radius: var(--zyn-br-xs, 0.375rem);
+  background: var(--zyn-ov-darker-200);
+  color: inherit;
+  font-size: 0.75rem;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: var(--zyn-transition);
+}
+
+.result-action:hover:not(:disabled) {
+  background: var(--zyn-ov-brighter-200);
+}
+
+.result-install:disabled {
+  background: var(--install-bg);
+  color: var(--install-fg);
+  font-weight: 600;
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .results.grid .result {
   flex-direction: column;
+  align-items: stretch;
+}
+
+.results.grid .result-actions {
+  justify-content: flex-start;
 }
 
 .result-icon {
@@ -154,15 +251,9 @@ const openSource = (ref: SourceRef, event: Event): void => {
 
 .result-badge {
   padding: 0 0.5rem;
-  border: none;
   border-radius: 999px;
   font-size: 0.7rem;
   font-weight: 600;
   line-height: 1.25rem;
-  cursor: pointer;
-}
-
-.result-badge:hover {
-  filter: brightness(1.1);
 }
 </style>

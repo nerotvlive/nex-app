@@ -167,6 +167,48 @@
     "discover": {
       "title": "Découvrir"
     },
+    "resource": {
+      "switchSource": "Afficher sur {source}",
+      "tabs": {
+        "description": "Description",
+        "versions": "Versions"
+      },
+      "versions": {
+        "loading": "Chargement des versions…",
+        "failed": "Les versions n'ont pas pu être chargées depuis {source}.",
+        "empty": "Aucune version ne correspond aux filtres.",
+        "more": "Afficher plus",
+        "allGameVersions": "Toutes les versions de Minecraft",
+        "allLoaders": "Tous les chargeurs",
+        "release": "Version stable",
+        "beta": "Bêta",
+        "alpha": "Alpha"
+      },
+      "title": "Projet",
+      "missing": "Aucun projet sélectionné.",
+      "loading": "Chargement du projet…",
+      "failed": "{source} est injoignable.",
+      "retry": "Réessayer",
+      "noDescription": "Ce projet n'a pas de description.",
+      "gameVersions": "Versions de Minecraft",
+      "loaders": "Chargeurs de mods",
+      "categories": "Catégories",
+      "linksTitle": "Liens",
+      "details": "Détails",
+      "created": "Créé",
+      "updated": "Mis à jour",
+      "gallery": "Galerie",
+      "previous": "Image précédente",
+      "next": "Image suivante",
+      "links": {
+        "website": "Site web",
+        "source": "Code source",
+        "issues": "Problèmes",
+        "wiki": "Wiki",
+        "discord": "Discord",
+        "donation": "Faire un don"
+      }
+    },
     "search": {
       "title": "Recherche",
       "placeholder": "Rechercher...",
@@ -209,7 +251,11 @@
       },
       "results": {
         "by": "par {author}",
-        "openAt": "Ouvrir sur {source}"
+        "openAt": "Ouvrir sur {source}",
+        "showAt": "Afficher sur {source}",
+        "openTab": "Ouvrir dans un nouvel onglet",
+        "install": "Installer",
+        "installSoon": "L'installation n'est pas encore disponible"
       },
       "view": {
         "list": "Liste",

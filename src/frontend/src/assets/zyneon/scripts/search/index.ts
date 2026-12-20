@@ -1,5 +1,6 @@
 export * from './curseforgeSearchService';
 export * from './modrinthSearchService';
+export * from './resourceDetails';
 export * from './searchMerge';
 export * from './searchParams';
 export * from './searchResult';

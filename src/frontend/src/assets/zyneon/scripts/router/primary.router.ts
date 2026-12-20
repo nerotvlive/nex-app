@@ -16,6 +16,7 @@ import {ZyneonSettings} from "../settings.ts";
 import SkinEditor from "../../../../components/skineditor/SkinEditor.vue";
 import DownloadsPage from "../../../../pages/DownloadsPage.vue";
 import SearchPage from "../../../../pages/SearchPage.vue";
+import ResourcePage from "../../../../pages/ResourcePage.vue";
 
 const routes: Array<RouteRecordRaw> = [
     {
@@ -68,6 +69,12 @@ const routes: Array<RouteRecordRaw> = [
         component: SkinEditor
     },
     {
+        path: '/resource',
+        name: 'Resource',
+        meta: { title: 'Resource' },
+        component: ResourcePage
+    },
+    {
         path: '/search',
         name: 'Search',
         meta: { title: 'Search' },
@@ -111,6 +118,12 @@ const START_PAGE_KEY = "nexapp.neo.settings.general.startpage";
 const DEFAULT_START_PAGE = "/dashboard";
 
 /**
+ * Parameters the window puts into the address of its page. The backend loads the page again if one is missing
+ * (`WebviewWindow`, page load event), so every navigation keeps them, also one to an address with a query of its own.
+ */
+const WINDOW_PARAMS = ['borderless', 'mode'];
+
+/**
  * The page NEX App opens with: the start page chosen in the settings, if it exists.
  */
 function startPage(router: ReturnType<typeof createRouter>): string {
@@ -134,6 +147,13 @@ export function createPrimaryRouter() {
             return {
                 ...to,
                 query: { ...from.query, ...to.query }
+            }
+        }
+        const missing = WINDOW_PARAMS.filter(key => from.query[key] !== undefined && to.query[key] === undefined);
+        if (missing.length > 0) {
+            return {
+                ...to,
+                query: { ...to.query, ...Object.fromEntries(missing.map(key => [key, from.query[key]])) }
             }
         }
     });

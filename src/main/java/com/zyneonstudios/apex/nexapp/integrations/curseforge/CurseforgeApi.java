@@ -17,7 +17,9 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
@@ -49,6 +51,9 @@ public final class CurseforgeApi {
     /** How long the lists of categories and versions are reused. */
     private static final Duration CACHE_TTL = Duration.ofHours(12);
 
+    /** How long a loaded project with its description is reused. */
+    private static final Duration PROJECT_TTL = Duration.ofMinutes(10);
+
     /** How long a request may take. */
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(15);
 
@@ -66,6 +71,12 @@ public final class CurseforgeApi {
 
     /** The answers that are reused, by path. */
     private final Map<String, Cached> cache = new ConcurrentHashMap<>();
+
+    /** The projects that are reused, by id, see {@link #PROJECT_TTL}. */
+    private final Map<Long, Cached> projects = new ConcurrentHashMap<>();
+
+    /** The projects that are loading, by id, so a project is never loaded twice at the same time. */
+    private final Map<Long, CompletableFuture<ObjectNode>> loadingProjects = new ConcurrentHashMap<>();
 
     /**
      * An answer that is kept.
@@ -219,6 +230,159 @@ public final class CurseforgeApi {
         pagination.put("resultCount", answer.path("pagination").path("resultCount").asInt(projects.size()));
         pagination.put("totalCount", answer.path("pagination").path("totalCount").asInt(0));
         return result;
+    }
+
+    /**
+     * Loads one project with its description. A project loaded within {@link #PROJECT_TTL} is reused, and callers that
+     * ask for a project that is loading wait for that load instead of starting another one.
+     *
+     * @param id the id of the project
+     * @return the trimmed project as {@link #trimmed(JsonNode)} gives it, with {@code screenshots}, {@code links} and
+     * {@code description} (HTML, empty if CurseForge has none); a copy the caller may change
+     * @throws CurseforgeException if the project can't be loaded
+     * @throws InterruptedException if the thread is interrupted while it waits
+     */
+    public ObjectNode project(long id) throws IOException, InterruptedException {
+        if (id <= 0) {
+            throw new IllegalArgumentException("Invalid id");
+        }
+        Cached kept = projects.get(id);
+        if (kept != null && clock.getAsLong() - kept.time() < PROJECT_TTL.toMillis()) {
+            return (ObjectNode) kept.answer().deepCopy();
+        }
+        CompletableFuture<ObjectNode> mine = new CompletableFuture<>();
+        CompletableFuture<ObjectNode> running = loadingProjects.putIfAbsent(id, mine);
+        if (running != null) {
+            return (ObjectNode) await(running).deepCopy();
+        }
+        try {
+            ObjectNode node = loadProject(id);
+            projects.put(id, new Cached(clock.getAsLong(), node));
+            mine.complete(node);
+            return (ObjectNode) node.deepCopy();
+        } catch (IOException | InterruptedException | RuntimeException e) {
+            mine.completeExceptionally(e);
+            throw e;
+        } finally {
+            loadingProjects.remove(id);
+        }
+    }
+
+    /**
+     * Waits for a load that runs on another thread.
+     *
+     * @param future the load
+     * @param <T>    the type of the result
+     * @return the result
+     * @throws IOException if the load failed with it, other failures are wrapped in one
+     * @throws InterruptedException if the load or the waiting thread was interrupted
+     */
+    private static <T> T await(CompletableFuture<T> future) throws IOException, InterruptedException {
+        try {
+            return future.get();
+        } catch (ExecutionException e) {
+            if (e.getCause() instanceof IOException io) {
+                throw io;
+            }
+            if (e.getCause() instanceof InterruptedException interrupted) {
+                throw interrupted;
+            }
+            if (e.getCause() instanceof RuntimeException runtime) {
+                throw runtime;
+            }
+            throw new IOException("Loading failed", e.getCause());
+        }
+    }
+
+    /**
+     * Loads one project and, at the same time, its description from CurseForge.
+     *
+     * @param id the id of the project
+     * @return the project, see {@link #project(long)}
+     * @throws CurseforgeException if the project can't be loaded
+     * @throws InterruptedException if the thread is interrupted while it waits
+     */
+    private ObjectNode loadProject(long id) throws IOException, InterruptedException {
+        CompletableFuture<String> description = new CompletableFuture<>();
+        Thread.ofVirtual().name("curseforge-description-" + id).start(() -> {
+            try {
+                description.complete(description(id));
+            } catch (Throwable e) {
+                description.completeExceptionally(e);
+            }
+        });
+        JsonNode project = send("/mods/" + id).path("data");
+        ObjectNode node = trimmed(project);
+        ArrayNode screenshots = node.putArray("screenshots");
+        for (JsonNode screenshot : project.path("screenshots")) {
+            ObjectNode entry = screenshots.addObject();
+            entry.put("title", screenshot.path("title").asString(""));
+            entry.put("thumbnailUrl", screenshot.path("thumbnailUrl").asString(""));
+            entry.put("url", screenshot.path("url").asString(""));
+        }
+        ObjectNode links = node.putObject("links");
+        for (String name : List.of("websiteUrl", "wikiUrl", "issuesUrl", "sourceUrl")) {
+            links.put(name, project.path("links").path(name).asString(""));
+        }
+        node.put("description", await(description));
+        return node;
+    }
+
+    /**
+     * Loads one page of the files (versions) of a project, the newest first.
+     *
+     * @param id    the id of the project
+     * @param index the index of the first file
+     * @return {@code files} (each with id, displayName, fileName, releaseType 1 release / 2 beta / 3 alpha, fileDate,
+     * downloadCount, fileLength and gameVersions, which mixes Minecraft versions and loader names), {@code index} and
+     * {@code totalCount}
+     * @throws CurseforgeException if the files can't be loaded
+     * @throws InterruptedException if the thread is interrupted while it waits
+     */
+    public ObjectNode files(long id, int index) throws IOException, InterruptedException {
+        if (id <= 0 || index < 0 || index + MAX_PAGE_SIZE > MAX_RESULT_WINDOW) {
+            throw new IllegalArgumentException("Invalid id or index");
+        }
+        JsonNode answer = send("/mods/" + id + "/files?index=" + index + "&pageSize=" + MAX_PAGE_SIZE);
+        ObjectNode node = Json.mapper().createObjectNode();
+        ArrayNode files = node.putArray("files");
+        for (JsonNode file : answer.path("data")) {
+            ObjectNode entry = files.addObject();
+            entry.put("id", file.path("id").asLong());
+            entry.put("displayName", file.path("displayName").asString(""));
+            entry.put("fileName", file.path("fileName").asString(""));
+            entry.put("releaseType", file.path("releaseType").asInt(1));
+            entry.put("fileDate", file.path("fileDate").asString(""));
+            entry.put("downloadCount", file.path("downloadCount").asLong());
+            entry.put("fileLength", file.path("fileLength").asLong());
+            ArrayNode versions = entry.putArray("gameVersions");
+            for (JsonNode version : file.path("gameVersions")) {
+                versions.add(version.asString(""));
+            }
+        }
+        node.put("index", index);
+        node.put("totalCount", answer.path("pagination").path("totalCount").asInt(files.size()));
+        return node;
+    }
+
+    /**
+     * Loads the description of a project.
+     *
+     * @param id the id of the project
+     * @return the description as HTML, empty if CurseForge has none or answers with an error other than a missing key
+     * @throws CurseforgeException if the API key is missing or wrong
+     * @throws IOException if CurseForge can't be reached
+     * @throws InterruptedException if the thread is interrupted while it waits
+     */
+    private String description(long id) throws IOException, InterruptedException {
+        try {
+            return send("/mods/" + id + "/description").path("data").asString("");
+        } catch (CurseforgeException e) {
+            if (e.status() == 401) {
+                throw e;
+            }
+            return "";
+        }
     }
 
     /**

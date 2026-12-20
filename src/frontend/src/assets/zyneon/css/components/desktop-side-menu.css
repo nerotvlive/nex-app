@@ -115,3 +115,21 @@ body.classic-menu {
         }
     }
 }
+
+/*slim scrollbar in an open menu: half as wide, and the gap to the scrollbar is small enough that the space at the right edge equals the 0.5rem at the left*/
+.side-menu.active .slim-scroll {
+    scrollbar-gutter: stable;
+
+    &::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        border-width: 1px;
+    }
+
+    a, .zyn-btn {
+        width: calc(100% - 0.5rem - 3px);
+        margin-right: 3px;
+    }
+}

@@ -961,6 +961,48 @@
         }
       }
     },
+    "resource": {
+      "switchSource": "Show at {source}",
+      "tabs": {
+        "description": "Description",
+        "versions": "Versions"
+      },
+      "versions": {
+        "loading": "Loading versions…",
+        "failed": "The versions could not be loaded from {source}.",
+        "empty": "No version matches the filters.",
+        "more": "Show more",
+        "allGameVersions": "All Minecraft versions",
+        "allLoaders": "All loaders",
+        "release": "Release",
+        "beta": "Beta",
+        "alpha": "Alpha"
+      },
+      "title": "Project",
+      "missing": "No project selected.",
+      "loading": "Loading project…",
+      "failed": "{source} could not be reached.",
+      "retry": "Retry",
+      "noDescription": "This project has no description.",
+      "gameVersions": "Minecraft versions",
+      "loaders": "Mod loaders",
+      "categories": "Categories",
+      "linksTitle": "Links",
+      "details": "Details",
+      "created": "Created",
+      "updated": "Updated",
+      "gallery": "Gallery",
+      "previous": "Previous picture",
+      "next": "Next picture",
+      "links": {
+        "website": "Website",
+        "source": "Source code",
+        "issues": "Issues",
+        "wiki": "Wiki",
+        "discord": "Discord",
+        "donation": "Donate"
+      }
+    },
     "search": {
       "title": "Search",
       "placeholder": "Search...",
@@ -1003,7 +1045,11 @@
       },
       "results": {
         "by": "by {author}",
-        "openAt": "Open at {source}"
+        "openAt": "Open at {source}",
+        "showAt": "Show at {source}",
+        "openTab": "Open in new tab",
+        "install": "Install",
+        "installSoon": "Installing is not available yet"
       },
       "view": {
         "list": "List",

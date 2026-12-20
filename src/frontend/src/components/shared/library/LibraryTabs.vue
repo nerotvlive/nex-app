@@ -51,7 +51,7 @@ const active = defineModel<string>({required: true});
     &.active {
       background: var(--zyn-ov-brighter-100);
       color: var(--zyn-foreground-alt);
-      border-bottom: 2px solid var(--zyn-accent);
+      border-bottom: 2px solid var(--zyn-accent-alt);
       cursor: unset;
     }
   }
