@@ -280,7 +280,9 @@
         "summary": "Version {version} · Minecraft {minecraft} · {loader}",
         "folder": "Ordner öffnen",
         "settings": "Instanz-Einstellungen",
-        "play": "Spielen",
+        "overview": "Instanz-Übersicht",
+        "logs": "Instanz-Logs",
+        "play": "Starten",
         "details": "Details",
         "minecraftVersion": "Minecraft-Version",
         "loader": "Mod-Loader",
@@ -290,10 +292,16 @@
         "delete": "Instanz löschen",
         "confirmDelete": "Erneut klicken, um alles zu löschen",
         "deleteError": "Die Instanz konnte nicht gelöscht werden.",
-        "running": "Läuft",
-        "preparing": "Wird vorbereitet …",
+        "running": "Beenden",
+        "preparing": "Vorbereiten…",
         "launchError": "Das Spiel konnte nicht gestartet werden oder wurde mit einem Fehler beendet. Details stehen im Log und auf der Download-Seite.",
-        "folderError": "Der Ordner konnte nicht geöffnet werden."
+        "folderError": "Der Ordner konnte nicht geöffnet werden.",
+        "launchMenu": {
+          "again": "Nochmal ausführen",
+          "restart": "Neustarten",
+          "defaults": "Mit Standard-Einstellungen starten",
+          "more": "Weitere Startoptionen"
+        }
       },
       "overview": {
         "title": "Alle Instanzen",

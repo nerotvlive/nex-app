@@ -201,6 +201,29 @@ public final class LocalInstances {
     }
 
     /**
+     * Stores the version of the mod loader of an instance in {@code modLoaderVersions}, under its first mod loader.
+     *
+     * @param id      the id of the instance
+     * @param version the loader version
+     * @return {@code true} if the instance exists, has a mod loader and the value was saved
+     */
+    public synchronized boolean setLoaderVersion(String id, String version) {
+        return editInstanceFile(id, node -> {
+            String loader = node.path("modLoaders").path(0).asString(null);
+            if (loader == null || loader.isBlank()) {
+                return;
+            }
+            ObjectNode versions;
+            if (node.get("modLoaderVersions") instanceof ObjectNode existing) {
+                versions = existing;
+            } else {
+                versions = node.putObject("modLoaderVersions");
+            }
+            versions.put(loader, version);
+        });
+    }
+
+    /**
      * Remembers that an instance was started now.
      *
      * @param id the id of the instance

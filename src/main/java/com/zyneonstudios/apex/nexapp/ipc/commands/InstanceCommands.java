@@ -5,6 +5,13 @@ import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.InstanceRunner
 import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.InstanceSettings;
 import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance;
 import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstances;
+import com.zyneonstudios.apex.nexapp.integrations.zyndex.local.ZyndexResourceJson;
+import com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource;
+import com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResourceDependency;
+import com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResourceEnvironment;
+import com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResourceType;
+import com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResourceVersionType;
+import com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.types.ZyndexModpack;
 import com.zyneonstudios.apex.nexapp.ipc.IpcException;
 import com.zyneonstudios.apex.nexapp.ipc.IpcRequest;
 import com.zyneonstudios.apex.nexapp.ipc.IpcRouter;
@@ -19,6 +26,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
 import java.io.IOException;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -29,8 +37,8 @@ import java.util.Map;
 /**
  * The commands of the game instances: {@code instances.list}, {@code instances.get}, {@code instances.create},
  * {@code instances.delete}, {@code instances.versions}, {@code instances.settings}, {@code instances.setting},
- * {@code instances.choosePath}, {@code instances.resetPath}, {@code instances.launch}, {@code instances.status} and
- * {@code instances.folder}.
+ * {@code instances.choosePath}, {@code instances.resetPath}, {@code instances.launch}, {@code instances.restart},
+ * {@code instances.stop}, {@code instances.status} and {@code instances.folder}.
  */
 public final class InstanceCommands {
 
@@ -42,19 +50,68 @@ public final class InstanceCommands {
     }
 
     /**
-     * An instance as the frontend sees it.
+     * An instance as the frontend sees it: every value of {@link LocalInstance}, of the {@link ZyndexModpack} it
+     * extends and of its {@link ZyndexResource}, so the frontend type mirrors the schema. {@code id} and {@code type}
+     * are the same in the resource and the version.
      *
-     * @param id               the id
-     * @param name             the name shown in the library
-     * @param version          the version of the instance
-     * @param minecraftVersion the Minecraft version
-     * @param loader           the mod loader
-     * @param loaderVersion    the version of the mod loader, {@code null} for the recommended one
-     * @param created          when the instance was created, in milliseconds since the epoch
-     * @param lastPlayed       when the instance was last started, {@code null} if never
+     * @param id                 the id, also the name of the game directory
+     * @param version            the version of the instance
+     * @param versionType        the release channel
+     * @param type               the resource type, always {@link ZyndexResourceType#MOD_PACK}
+     * @param downloadUrl        where the modpack can be downloaded, {@code null} for instances created in the app
+     * @param publisher          who published this version, {@code null} if unknown
+     * @param gameVersions       the Minecraft versions, the first one is played
+     * @param dependencies       the dependencies and incompatibilities of this version
+     * @param fileName           the name of the game directory
+     * @param filePath           the path of the game directory
+     * @param fileHash           the hash of the modpack file, {@code null} if unknown
+     * @param fileHashAlgorithm  the algorithm of {@code fileHash}, {@code null} if unknown
+     * @param fileSize           the size of the modpack file in bytes, {@code -1} if unknown
+     * @param modLoaders         the mod loader ids, the first one is used
+     * @param modLoaderVersions  the version requirements by mod loader id
+     * @param archiveFormat      the archive or manifest format, {@code null} if unspecified
+     * @param minimumJavaVersion the minimum Java major version, {@code null} if unspecified
+     * @param autoUpdate         whether the modpack updates itself
+     * @param editable           whether the instance may be edited
+     * @param name               the name shown in the library
+     * @param minecraftVersion   the Minecraft version
+     * @param loader             the mod loader
+     * @param loaderVersion      the version of the mod loader, {@code null} for the recommended one
+     * @param directory          the game directory
+     * @param created            when the instance was created, in milliseconds since the epoch
+     * @param lastPlayed         when the instance was last started, {@code null} if never
+     * @param installedVersion   the id of the installed game version it started with last time, {@code null} if never
+     * @param settings           the settings that differ from the defaults
+     * @param title              the title of the resource, the same as {@code name}
+     * @param slug               the slug of the resource
+     * @param origin             where the resource comes from, {@code local} for instances created in the app
+     * @param owner              the owner, {@code null} if unknown
+     * @param contributors       the contributors
+     * @param hidden             whether the resource is hidden
+     * @param summary            the short summary, {@code null} if none
+     * @param description        the full description, {@code null} if none
+     * @param categories         the categories with {@code title}, {@code id}, {@code slug} and {@code type}
+     * @param additionalTags     the additional tags
+     * @param environment        the supported environment, {@code null} if unspecified
+     * @param style              the style with {@code backgroundUrl}, {@code iconUrl}, {@code logoUrl} and
+     *                           {@code thumbnailUrl}, {@code null} if none
+     * @param latestVersion      the latest version as stored, the values above come from it
+     * @param versions           the release versions as stored
+     * @param betaVersions       the beta versions as stored
+     * @param alphaVersions      the alpha versions as stored
      */
-    public record InstanceInfo(String id, String name, String version, String minecraftVersion, ModLoader loader,
-                               String loaderVersion, long created, Long lastPlayed) {
+    public record InstanceInfo(String id, String version, ZyndexResourceVersionType versionType, ZyndexResourceType type,
+                               String downloadUrl, String publisher, String[] gameVersions,
+                               ZyndexResourceDependency[] dependencies, String fileName, String filePath,
+                               String fileHash, String fileHashAlgorithm, long fileSize, String[] modLoaders,
+                               Map<String, String> modLoaderVersions, String archiveFormat, Integer minimumJavaVersion,
+                               boolean autoUpdate, boolean editable, String name, String minecraftVersion,
+                               ModLoader loader, String loaderVersion, String directory, long created, Long lastPlayed,
+                               String installedVersion, ObjectNode settings, String title, String slug,
+                               String origin, String owner, String[] contributors, boolean hidden, String summary,
+                               String description, JsonNode categories, String[] additionalTags,
+                               ZyndexResourceEnvironment environment, JsonNode style, JsonNode latestVersion,
+                               JsonNode versions, JsonNode betaVersions, JsonNode alphaVersions) {
     }
 
     /**
@@ -93,6 +150,8 @@ public final class InstanceCommands {
         router.registerNative("instances.choosePath", InstanceCommands::choosePath);
         router.register("instances.resetPath", InstanceCommands::resetPath);
         router.register("instances.launch", InstanceCommands::launch);
+        router.register("instances.restart", InstanceCommands::restart);
+        router.register("instances.stop", InstanceCommands::stop);
         router.register("instances.status", _ -> status());
         router.register("instances.folder", InstanceCommands::folder);
     }
@@ -118,7 +177,8 @@ public final class InstanceCommands {
     }
 
     /**
-     * Creates an instance. Nothing is downloaded yet, that happens on the first launch.
+     * Creates an instance. Nothing is downloaded yet, that happens on the first launch. Without a loader version the
+     * recommended one is stored.
      *
      * @param request the payload contains {@code name}, {@code version}, {@code minecraftVersion}, {@code loader}
      *                and optionally {@code loaderVersion}
@@ -146,10 +206,30 @@ public final class InstanceCommands {
             if (!known) {
                 throw IpcException.badRequest("Unknown Minecraft version for this loader");
             }
+            if (loaderVersion == null && loader != ModLoader.VANILLA) {
+                loaderVersion = recommendedLoaderVersion(loader, minecraftVersion);
+            }
             return info(instances().create(name, version, minecraftVersion, loader, loaderVersion));
         } catch (IOException e) {
             LOGGER.error("Couldn't create the instance: " + e.getMessage());
             throw IpcException.internal("Couldn't create the instance");
+        }
+    }
+
+    /**
+     * Looks up the loader version a new instance gets when none was chosen, so it is stored in the instance right
+     * away. If the list can't be loaded (offline), the instance is created without one and gets it on its first start.
+     *
+     * @param loader           the mod loader
+     * @param minecraftVersion the Minecraft version
+     * @return the recommended loader version, {@code null} if it can't be loaded
+     */
+    private static String recommendedLoaderVersion(ModLoader loader, String minecraftVersion) {
+        try {
+            return Main.getNEXApp().getMinecraftLauncher().recommendedLoaderVersion(loader, minecraftVersion);
+        } catch (IOException e) {
+            LOGGER.warn("Couldn't look up the recommended " + loader + " version: " + e.getMessage());
+            return null;
         }
     }
 
@@ -278,28 +358,80 @@ public final class InstanceCommands {
      * the game. Only the account check is done before the command returns, the rest runs in the background, see
      * {@code instances.status}.
      *
-     * @param request the payload contains {@code id}
+     * @param request the payload contains {@code id}, optionally {@code defaults} ({@code true} to start with the
+     *                default settings instead of the ones of the instance) and {@code again} ({@code true} to start
+     *                one more game of a running instance)
      * @return {@code null}
      * @throws IpcException with status {@code 401} if no account is signed in, {@code 404} if the instance doesn't
-     *                      exist and {@code 409} if it is already starting or running
+     *                      exist and {@code 409} if it is already starting or running, or with {@code again} if it
+     *                      doesn't run
      */
     private static Object launch(IpcRequest request) {
         LocalInstance instance = require(request);
         InstanceRunner runner = Main.getNEXApp().getInstanceRunner();
-        if (runner.isActive(instance.id())) {
-            throw IpcException.conflict("The instance is already starting or running");
+        boolean defaults = request.bool("defaults", false);
+        boolean again = request.bool("again", false);
+        if (again ? !runner.isRunning(instance.id()) : runner.isActive(instance.id())) {
+            throw IpcException.conflict(again ? "The instance is not running" : "The instance is already starting or running");
         }
 
-        MinecraftSession session = Main.getNEXApp().getAccountManager().getSessionOrReauthenticate();
-        if (session == null) {
-            throw new IpcException(401, "Sign in with a Minecraft account first");
-        }
+        MinecraftSession session = session();
         try {
-            runner.start(instance, session);
+            if (again) {
+                runner.startAgain(instance, session, defaults);
+            } else {
+                runner.start(instance, session, defaults);
+            }
         } catch (IllegalStateException e) {
             throw IpcException.conflict(e.getMessage());
         }
         return null;
+    }
+
+    /**
+     * Stops all games of an instance and starts it again, or starts it if it doesn't run.
+     *
+     * @param request the payload contains {@code id} and optionally {@code defaults}, see {@code instances.launch}
+     * @return {@code null}
+     * @throws IpcException with status {@code 401} if no account is signed in, {@code 404} if the instance doesn't
+     *                      exist and {@code 409} if it is being installed
+     */
+    private static Object restart(IpcRequest request) {
+        LocalInstance instance = require(request);
+        MinecraftSession session = session();
+        try {
+            Main.getNEXApp().getInstanceRunner().restart(instance, session, request.bool("defaults", false));
+        } catch (IllegalStateException e) {
+            throw IpcException.conflict(e.getMessage());
+        }
+        return null;
+    }
+
+    /**
+     * Stops all running games of an instance.
+     *
+     * @param request the payload contains {@code id}
+     * @return {@code null}
+     * @throws IpcException with status {@code 404} if the instance doesn't exist and {@code 409} if it doesn't run
+     */
+    private static Object stop(IpcRequest request) {
+        LocalInstance instance = require(request);
+        if (!Main.getNEXApp().getInstanceRunner().stop(instance.id())) {
+            throw IpcException.conflict("The instance is not running");
+        }
+        return null;
+    }
+
+    /**
+     * @return the session of the signed in account, refreshed if needed
+     * @throws IpcException with status {@code 401} if no account is signed in
+     */
+    private static MinecraftSession session() {
+        MinecraftSession session = Main.getNEXApp().getAccountManager().getSessionOrReauthenticate();
+        if (session == null) {
+            throw new IpcException(401, "Sign in with a Minecraft account first");
+        }
+        return session;
     }
 
     /**
@@ -354,9 +486,23 @@ public final class InstanceCommands {
      * @param instance an instance
      * @return the instance as the frontend sees it
      */
-    private static InstanceInfo info(LocalInstance instance) {
-        return new InstanceInfo(instance.id(), instance.name(), instance.version(), instance.minecraftVersion(),
-                instance.loader(), instance.loaderVersion(), instance.created(), instance.lastPlayed());
+    static InstanceInfo info(LocalInstance instance) {
+        URL downloadUrl = instance.downloadUrl();
+        Path directory = instance.directory();
+        ZyndexResource resource = instance.resource();
+        ObjectNode json = ZyndexResourceJson.write(resource);
+        return new InstanceInfo(instance.id(), instance.version(), instance.versionType(), instance.type(),
+                downloadUrl == null ? null : downloadUrl.toString(), instance.publisher(), instance.gameVersions(),
+                instance.dependencies(), instance.fileName(), instance.filePath(), instance.fileHash(),
+                instance.fileHashAlgorithm(), instance.fileSize(), instance.modLoaders(), instance.modLoaderVersions(),
+                instance.archiveFormat(), instance.minimumJavaVersion(), instance.autoUpdate(), instance.editable(),
+                instance.name(), instance.minecraftVersion(), instance.loader(), instance.loaderVersion(),
+                directory == null ? null : directory.toString(), instance.created(), instance.lastPlayed(),
+                instance.installedVersion(), instance.settings(), resource.title(), resource.slug(), resource.origin(),
+                resource.owner(), resource.contributors(), resource.hidden(), resource.summary(),
+                resource.description(), json.get("categories"), resource.additionalTags(), resource.environment(),
+                json.get("style"), json.get("latestVersion"), json.get("versions"), json.get("betaVersions"),
+                json.get("alphaVersions"));
     }
 
     /**

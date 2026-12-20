@@ -3,24 +3,30 @@ package com.zyneonstudios.apex.nexapp.integrations.zyndex.instance;
 import com.zyneonstudios.apex.nexapp.Main;
 import com.zyneonstudios.apex.nexapp.downloads.DownloadManager;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
+import com.zyneonstudios.apex.nexapp.minecraft.GameTarget;
 import com.zyneonstudios.apex.nexapp.minecraft.InstallListener;
 import com.zyneonstudios.apex.nexapp.minecraft.LaunchOptions;
 import com.zyneonstudios.apex.nexapp.minecraft.MinecraftLauncher;
 import com.zyneonstudios.apex.nexapp.minecraft.MinecraftSession;
 import com.zyneonstudios.apex.nexapp.minecraft.ModLoader;
+import com.zyneonstudios.apex.nexapp.utils.Json;
 import com.zyneonstudios.apex.nexapp.window.WebviewWindow;
 import tools.jackson.databind.node.ObjectNode;
 
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
 /**
- * Prepares and starts instances. Preparing installs the Minecraft version, the mod loader and the Java runtime,
- * as one group of the download manager, and is skipped when everything is already there.
+ * Prepares, starts and stops instances. Preparing installs the Minecraft version, the mod loader and the Java runtime,
+ * as one group of the download manager, and is skipped when everything is already there. An instance can run more
+ * than once; it counts as running while one of its games runs.
  */
 public final class InstanceRunner {
 
@@ -52,8 +58,20 @@ public final class InstanceRunner {
     /** The launcher that installs and starts the game. */
     private final MinecraftLauncher launcher;
 
+    /** How long a stopped game may take to quit before it is killed, in seconds. */
+    private static final long STOP_TIMEOUT_SECONDS = 10;
+
+    /** How long a restart waits for the old game to quit, in seconds. */
+    private static final long RESTART_TIMEOUT_SECONDS = 30;
+
     /** What the instances are doing, by id. Instances that do nothing are missing. */
     private final Map<String, State> states = new HashMap<>();
+
+    /** The running game processes of the instances, by id. An instance can run more than once. */
+    private final Map<String, List<Process>> processes = new HashMap<>();
+
+    /** The instances the user stopped, their games ending isn't a failure. */
+    private final Set<String> stopping = new HashSet<>();
 
     /**
      * @param instances the instances
@@ -83,13 +101,23 @@ public final class InstanceRunner {
     }
 
     /**
+     * @param id the id of an instance
+     * @return {@code true} if a game of the instance is running
+     */
+    public synchronized boolean isRunning(String id) {
+        List<Process> running = processes.get(id);
+        return running != null && !running.isEmpty();
+    }
+
+    /**
      * Prepares and starts an instance in the background.
      *
-     * @param instance the instance
-     * @param session  the player
+     * @param instance        the instance
+     * @param session         the player
+     * @param defaultSettings {@code true} to start with the default settings instead of the ones of the instance
      * @throws IllegalStateException if the instance is already starting or running
      */
-    public void start(LocalInstance instance, MinecraftSession session) {
+    public void start(LocalInstance instance, MinecraftSession session, boolean defaultSettings) {
         String id = instance.id();
         synchronized (this) {
             if (isActive(id)) {
@@ -97,27 +125,150 @@ public final class InstanceRunner {
             }
             states.put(id, State.PREPARING);
         }
-        Thread.ofVirtual().name("instance-" + id).start(() -> run(instance, session));
+        Thread.ofVirtual().name("instance-" + id).start(() -> run(instance, session, defaultSettings));
     }
 
     /**
-     * Installs and starts the game, runs on its own thread.
+     * Starts one more game of a running instance in the background, the running ones keep running.
      *
-     * @param instance the instance
-     * @param session  the player
+     * @param instance        the instance
+     * @param session         the player
+     * @param defaultSettings {@code true} to start with the default settings instead of the ones of the instance
+     * @throws IllegalStateException if no game of the instance is running
      */
-    private void run(LocalInstance instance, MinecraftSession session) {
+    public void startAgain(LocalInstance instance, MinecraftSession session, boolean defaultSettings) {
+        String id = instance.id();
+        if (!isRunning(id)) {
+            throw new IllegalStateException("The instance is not running");
+        }
+        Thread.ofVirtual().name("instance-" + id).start(() -> run(instance, session, defaultSettings));
+    }
+
+    /**
+     * Stops all games of an instance, then starts it again in the background. Starts it right away if it doesn't run.
+     *
+     * @param instance        the instance
+     * @param session         the player
+     * @param defaultSettings {@code true} to start with the default settings instead of the ones of the instance
+     * @throws IllegalStateException if the instance is being installed
+     */
+    public void restart(LocalInstance instance, MinecraftSession session, boolean defaultSettings) {
+        String id = instance.id();
+        synchronized (this) {
+            if (states.get(id) == State.PREPARING) {
+                throw new IllegalStateException("The instance is being installed");
+            }
+            if (!isRunning(id)) {
+                states.put(id, State.PREPARING);
+                Thread.ofVirtual().name("instance-" + id).start(() -> run(instance, session, defaultSettings));
+                return;
+            }
+        }
+        stop(id);
+        Thread.ofVirtual().name("instance-" + id).start(() -> {
+            if (!awaitStopped(id)) {
+                LOGGER.warn("Instance " + id + " did not quit, it is not started again");
+                return;
+            }
+            synchronized (this) {
+                if (isActive(id)) {
+                    return;
+                }
+                states.put(id, State.PREPARING);
+            }
+            run(instance, session, defaultSettings);
+        });
+    }
+
+    /**
+     * Stops all running games of an instance. They get {@value #STOP_TIMEOUT_SECONDS} seconds to quit, then they
+     * are killed.
+     *
+     * @param id the id of the instance
+     * @return {@code true} if a game was running
+     */
+    public boolean stop(String id) {
+        List<Process> running;
+        synchronized (this) {
+            List<Process> list = processes.get(id);
+            if (list == null || list.isEmpty()) {
+                return false;
+            }
+            running = new ArrayList<>(list);
+            stopping.add(id);
+        }
+        LOGGER.info("Stopping instance " + id);
+        for (Process process : running) {
+            process.descendants().forEach(ProcessHandle::destroy);
+            process.destroy();
+            process.onExit()
+                    .completeOnTimeout(null, STOP_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                    .thenRun(() -> {
+                        if (process.isAlive()) {
+                            process.descendants().forEach(ProcessHandle::destroyForcibly);
+                            process.destroyForcibly();
+                        }
+                    });
+        }
+        return true;
+    }
+
+    /**
+     * Waits until no game of an instance runs any more.
+     *
+     * @param id the id of the instance
+     * @return {@code true} if the games quit within {@value #RESTART_TIMEOUT_SECONDS} seconds
+     */
+    private synchronized boolean awaitStopped(String id) {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(RESTART_TIMEOUT_SECONDS);
+        try {
+            while (isRunning(id)) {
+                long remaining = TimeUnit.NANOSECONDS.toMillis(deadline - System.nanoTime());
+                if (remaining <= 0) {
+                    return false;
+                }
+                wait(remaining);
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Installs and starts the game, runs on its own thread. If other games of the instance run, a failure only ends
+     * this start and the instance stays running.
+     *
+     * @param instance        the instance
+     * @param session         the player
+     * @param defaultSettings {@code true} to start with the default settings instead of the ones of the instance
+     */
+    private void run(LocalInstance instance, MinecraftSession session, boolean defaultSettings) {
         String id = instance.id();
         try {
             String versionId = prepare(instance);
-            launch(instance, versionId, session);
+            launch(instance, versionId, session, defaultSettings);
         } catch (DownloadManager.Cancelled e) {
             LOGGER.info("Preparing instance " + id + " was cancelled");
-            setState(id, null);
+            endStart(id, null);
         } catch (IOException | RuntimeException e) {
             LOGGER.warn("Could not start instance " + id + ": " + e.getMessage());
-            setState(id, State.FAILED);
+            endStart(id, State.FAILED);
         }
+    }
+
+    /**
+     * Sets the state after a start that didn't lead to a game, unless another game of the instance runs.
+     *
+     * @param id    the id of the instance
+     * @param state the new state, {@code null} when the instance does nothing
+     */
+    private synchronized void endStart(String id, State state) {
+        if (isRunning(id)) {
+            return;
+        }
+        setState(id, state);
     }
 
     /**
@@ -129,6 +280,7 @@ public final class InstanceRunner {
      * @throws IOException if something can't be installed or the download group is cancelled
      */
     private String prepare(LocalInstance instance) throws IOException {
+        GameTarget target = pinLoaderVersion(instance);
         String known = instance.installedVersion();
         if (known != null && launcher.isReady(known)) {
             return known;
@@ -143,7 +295,7 @@ public final class InstanceRunner {
             }
         };
         String versionId = job.execute(() -> {
-            String installed = launcher.install(instance.target(), listener);
+            String installed = launcher.install(target, listener);
             launcher.ensureJava(installed, listener);
             return installed;
         });
@@ -152,16 +304,43 @@ public final class InstanceRunner {
     }
 
     /**
+     * Stores the recommended loader version in an instance that has none yet (created offline or by an older
+     * version), so it keeps that version instead of following newer recommendations.
+     *
+     * @param instance the instance
+     * @return the target to install, with the stored loader version if one could be looked up
+     */
+    private GameTarget pinLoaderVersion(LocalInstance instance) {
+        GameTarget target = instance.target();
+        if (target.loader() == ModLoader.VANILLA || target.loaderVersion() != null) {
+            return target;
+        }
+        try {
+            String version = launcher.recommendedLoaderVersion(target.loader(), target.minecraftVersion());
+            if (version == null) {
+                return target;
+            }
+            instances.setLoaderVersion(instance.id(), version);
+            return new GameTarget(target.minecraftVersion(), target.loader(), version);
+        } catch (IOException e) {
+            LOGGER.warn("Couldn't look up the recommended " + target.loader() + " version: " + e.getMessage());
+            return target;
+        }
+    }
+
+    /**
      * Starts the game with the settings of the instance and watches it until it ends.
      *
-     * @param instance  the instance
-     * @param versionId the id of the game version to start
-     * @param session   the player
+     * @param instance        the instance
+     * @param versionId       the id of the game version to start
+     * @param session         the player
+     * @param defaultSettings {@code true} to use the default settings instead of the ones of the instance
      * @throws IOException if the game can't be started
      */
-    private void launch(LocalInstance instance, String versionId, MinecraftSession session) throws IOException {
+    private void launch(LocalInstance instance, String versionId, MinecraftSession session, boolean defaultSettings)
+            throws IOException {
         String id = instance.id();
-        ObjectNode values = settings.effective(instance.settings());
+        ObjectNode values = settings.effective(defaultSettings ? Json.object() : instance.settings());
 
         LaunchOptions.Builder builder = LaunchOptions.builder(session, instance.directory())
                 .memory(0, values.path("memory").asInt(0))
@@ -175,8 +354,11 @@ public final class InstanceRunner {
         }
 
         Process process = launcher.launch(versionId, builder.build());
+        synchronized (this) {
+            processes.computeIfAbsent(id, _ -> new ArrayList<>()).add(process);
+            setState(id, State.RUNNING);
+        }
         instances.markPlayed(id);
-        setState(id, State.RUNNING);
 
         if (values.path("minimizeOnStart").asBoolean(false)) {
             WebviewWindow window = Main.getNEXApp().getWindow();
@@ -189,11 +371,7 @@ public final class InstanceRunner {
         process.onExit().thenRun(() -> {
             int exitCode = process.exitValue();
             LOGGER.info("Instance " + id + " ended with exit code " + exitCode);
-            if (exitCode == 0) {
-                setState(id, null);
-            } else {
-                setState(id, State.FAILED);
-            }
+            ended(id, process, exitCode);
             if (restore) {
                 WebviewWindow window = Main.getNEXApp().getWindow();
                 if (window != null) {
@@ -201,6 +379,33 @@ public final class InstanceRunner {
                 }
             }
         });
+    }
+
+    /**
+     * Forgets a game that ended. When it was the last game of the instance, the state follows its exit code, unless
+     * the user stopped the instance. Wakes up a waiting restart.
+     *
+     * @param id       the id of the instance
+     * @param process  the game that ended
+     * @param exitCode its exit code
+     */
+    private synchronized void ended(String id, Process process, int exitCode) {
+        List<Process> running = processes.get(id);
+        if (running != null) {
+            running.remove(process);
+            if (running.isEmpty()) {
+                processes.remove(id);
+            }
+        }
+        if (!isRunning(id)) {
+            boolean stopped = stopping.remove(id);
+            if (stopped || exitCode == 0) {
+                setState(id, null);
+            } else {
+                setState(id, State.FAILED);
+            }
+        }
+        notifyAll();
     }
 
     /**

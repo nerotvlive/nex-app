@@ -1,5 +1,6 @@
 package com.zyneonstudios.apex.nexapp.integrations.zyndex.instance;
 
+import com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource;
 import com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.types.ZyndexModpack;
 import com.zyneonstudios.apex.nexapp.minecraft.GameTarget;
 import com.zyneonstudios.apex.nexapp.minecraft.ModLoader;
@@ -63,6 +64,12 @@ public interface LocalInstance extends ZyndexModpack {
      * see {@link InstanceSettings}
      */
     ObjectNode settings();
+
+    /**
+     * @return the modpack resource this instance is the latest version of: title, summary, description, style,
+     * categories and the other values of the index entry
+     */
+    ZyndexResource resource();
 
     /**
      * @return the Minecraft version and mod loader to install for this instance

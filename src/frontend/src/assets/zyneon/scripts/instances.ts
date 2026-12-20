@@ -4,18 +4,110 @@ import {hasBackend, ipcInvoke} from "./api";
 /** The mod loaders an instance can use, as the backend names them. */
 export type ModLoader = "VANILLA" | "FABRIC" | "QUILT" | "FORGE" | "NEOFORGE";
 
-/** A game instance on this computer. */
-export interface LocalInstance {
+/** The release channel of a Zyndex resource version. */
+export type ZyndexVersionType = "RELEASE" | "BETA" | "ALPHA";
+
+/** A dependency or incompatibility of a Zyndex resource version. */
+export interface ZyndexDependency {
+    resourceId: string;
+    /** A specific version, null for any version. */
+    versionId: string | null;
+    type: "REQUIRED" | "OPTIONAL" | "INCOMPATIBLE" | "EMBEDDED";
+}
+
+/** The values of a Zyndex modpack version (`ZyndexModpack` and the interfaces it extends in the backend). */
+export interface ZyndexModpack {
     id: string;
-    name: string;
     version: string;
+    versionType: ZyndexVersionType;
+    /** Always "MOD_PACK". */
+    type: string;
+    /** Null for instances created in the app. */
+    downloadUrl: string | null;
+    publisher: string | null;
+    /** The Minecraft versions, the first one is played. */
+    gameVersions: string[];
+    dependencies: ZyndexDependency[];
+    fileName: string;
+    filePath: string;
+    fileHash: string | null;
+    fileHashAlgorithm: string | null;
+    /** In bytes, -1 if unknown. */
+    fileSize: number;
+    /** Lower case mod loader ids, the first one is used. */
+    modLoaders: string[];
+    /** Version requirements by mod loader id. */
+    modLoaderVersions: Record<string, string>;
+    archiveFormat: string | null;
+    minimumJavaVersion: number | null;
+    autoUpdate: boolean;
+    editable: boolean;
+}
+
+/** A category of a Zyndex resource. */
+export interface ZyndexCategory {
+    title: string;
+    id: string;
+    slug: string;
+    type: string | null;
+}
+
+/** The images of a Zyndex resource, each null if not set. */
+export interface ZyndexStyle {
+    backgroundUrl: string | null;
+    iconUrl: string | null;
+    logoUrl: string | null;
+    thumbnailUrl: string | null;
+}
+
+/** The supported environment of a Zyndex resource. */
+export type ZyndexEnvironment = "CLIENT_AND_SERVER" | "CLIENT_AND_SERVER_OPTIONAL" | "CLIENT_OPTIONAL_AND_SERVER"
+    | "CLIENT_ONLY" | "SERVER_ONLY" | "UNKNOWN";
+
+/**
+ * The values of a Zyndex resource (`ZyndexResource` in the backend). `id` and `type` are shared with the version.
+ * The version lists are the stored JSON of each version.
+ */
+export interface ZyndexResource {
+    id: string;
+    type: string;
+    title: string;
+    slug: string;
+    origin: string;
+    owner: string | null;
+    contributors: string[];
+    hidden: boolean;
+    summary: string | null;
+    description: string | null;
+    categories: ZyndexCategory[];
+    additionalTags: string[];
+    environment: ZyndexEnvironment | null;
+    style: ZyndexStyle | null;
+    latestVersion: Record<string, unknown> | null;
+    versions: Record<string, unknown>[];
+    betaVersions: Record<string, unknown>[];
+    alphaVersions: Record<string, unknown>[];
+}
+
+/**
+ * A game instance on this computer: every value of `LocalInstance` in the backend, of the `ZyndexModpack` version it
+ * is and of its `ZyndexResource`.
+ */
+export interface LocalInstance extends ZyndexModpack, ZyndexResource {
+    name: string;
     minecraftVersion: string;
     loader: ModLoader;
     loaderVersion: string | null;
+    /** The game directory, the same as `filePath`. */
+    directory: string;
     /** Milliseconds since the epoch. */
     created: number;
     /** Milliseconds since the epoch, null if the instance was never started. */
     lastPlayed: number | null;
+    /** The game version id it started with last time, null if it never started. */
+    installedVersion: string | null;
+    /** The settings that differ from the defaults, see `instances.settings`. */
+    settings: Record<string, unknown>;
 }
 
 /** A Minecraft version from the version manifest. */
@@ -220,9 +312,30 @@ export type InstanceState = "PREPARING" | "RUNNING" | "FAILED";
 
 const states = ref<Record<string, InstanceState>>({});
 
+/** How an instance is started. */
+export interface LaunchOptions {
+    /** `true` to start with the default settings instead of the ones of the instance. */
+    defaults?: boolean;
+    /** `true` to start one more game of a running instance, the running ones keep running. */
+    again?: boolean;
+}
+
 /** Starts an instance. Checks the account first and rejects with status 401 if no account is signed in. */
-export function launchInstance(id: string) {
-    return ipcInvoke("instances.launch", {id});
+export function launchInstance(id: string, options: LaunchOptions = {}) {
+    return ipcInvoke("instances.launch", {id, ...options});
+}
+
+/**
+ * Stops all games of an instance and starts it again, or starts it if it doesn't run. Rejects with status 401 if no
+ * account is signed in.
+ */
+export function restartInstance(id: string, defaults = false) {
+    return ipcInvoke("instances.restart", {id, defaults});
+}
+
+/** Stops all running games of an instance. They get some seconds to quit, then they are killed. */
+export function stopInstance(id: string) {
+    return ipcInvoke("instances.stop", {id});
 }
 
 /** Opens the game directory of an instance in the file manager, or the folder for new instances without an id. */

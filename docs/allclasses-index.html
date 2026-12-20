@@ -233,12 +233,13 @@ missing.</div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">The commands of the game instances: <code>instances.list</code>, <code>instances.get</code>, <code>instances.create</code>,
 <code>instances.delete</code>, <code>instances.versions</code>, <code>instances.settings</code>, <code>instances.setting</code>,
-<code>instances.choosePath</code>, <code>instances.resetPath</code>, <code>instances.launch</code>, <code>instances.status</code> and
-<code>instances.folder</code>.</div>
+<code>instances.choosePath</code>, <code>instances.resetPath</code>, <code>instances.launch</code>, <code>instances.restart</code>,
+<code>instances.stop</code>, <code>instances.status</code> and <code>instances.folder</code>.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.InstanceInfo.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">InstanceCommands.InstanceInfo</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
-<div class="block">An instance as the frontend sees it.</div>
+<div class="block">An instance as the frontend sees it: every value of <a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/instance/LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance"><code>LocalInstance</code></a>, of the <a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/types/ZyndexModpack.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.types"><code>ZyndexModpack</code></a> it
+extends and of its <a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource"><code>ZyndexResource</code></a>, so the frontend type mirrors the schema.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.SettingsInfo.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">InstanceCommands.SettingsInfo</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab4">
@@ -254,7 +255,7 @@ missing.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/instance/InstanceRunner.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">InstanceRunner</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Prepares and starts instances.</div>
+<div class="block">Prepares, starts and stops instances.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab3"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/instance/InstanceRunner.State.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">InstanceRunner.State</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab3">
@@ -585,32 +586,36 @@ operating system.</div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab3">
 <div class="block">Client and server compatibility of a resource.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/types/ZyndexResourcepack.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.types">ZyndexResourcepack</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/local/ZyndexResourceJson.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.local">ZyndexResourceJson</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Converts the Zyndex resource interfaces to JSON and back into typed, detached resource views.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/types/ZyndexResourcepack.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.types">ZyndexResourcepack</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
 <div class="block">A resource pack that changes Minecraft assets such as textures, sounds and models.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/ZyndexResourceStyle.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceStyle</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/ZyndexResourceStyle.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceStyle</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
 <div class="block">Artwork displayed with a resource.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab3"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/ZyndexResourceType.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceType</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab3">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab3"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/ZyndexResourceType.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceType</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">
 <div class="block">Supported resource types.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/ZyndexResourceVersion.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceVersion</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/ZyndexResourceVersion.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceVersion</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
 <div class="block">Metadata for a specific published version of a resource.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab3"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/ZyndexResourceVersionType.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceVersionType</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab3">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab3"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/ZyndexResourceVersionType.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceVersionType</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">
 <div class="block">The release channel of a published resource version.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/types/ZyndexShaderpack.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.types">ZyndexShaderpack</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/types/ZyndexShaderpack.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.types">ZyndexShaderpack</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
 <div class="block">A shader pack for Minecraft's rendering pipeline.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/types/ZyndexWorld.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.types">ZyndexWorld</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/resource/types/ZyndexWorld.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.types">ZyndexWorld</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
 <div class="block">A distributable Minecraft world save.</div>
 </div>
 </div>

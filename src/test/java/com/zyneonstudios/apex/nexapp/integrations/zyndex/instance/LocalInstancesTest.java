@@ -230,4 +230,21 @@ class LocalInstancesTest {
 
         assertEquals(1, instances.list().size());
     }
+
+    /**
+     * A loader version stored later goes under the first mod loader of the instance and is used from then on.
+     *
+     * @throws IOException if the instance can't be created
+     */
+    @Test
+    void storesLoaderVersion() throws IOException {
+        LocalInstances instances = open();
+        LocalInstance created = instances.create("Forge", "1.0", "1.21.4", ModLoader.FORGE, null);
+        assertNull(created.loaderVersion());
+        assertTrue(instances.setLoaderVersion(created.id(), "1.21.4-54.0.0"));
+        LocalInstance stored = instances.get(created.id());
+        assertEquals("1.21.4-54.0.0", stored.loaderVersion());
+        assertEquals("1.21.4-54.0.0", stored.modLoaderVersions().get("forge"));
+        assertFalse(instances.setLoaderVersion("missing", "1"));
+    }
 }

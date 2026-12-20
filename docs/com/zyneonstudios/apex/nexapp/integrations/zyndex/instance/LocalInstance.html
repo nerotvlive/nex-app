@@ -66,6 +66,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#lastPlayed()" tabindex="0">lastPlayed()</a></li>
 <li><a href="#installedVersion()" tabindex="0">installedVersion()</a></li>
 <li><a href="#settings()" tabindex="0">settings()</a></li>
+<li><a href="#resource()" tabindex="0">resource()</a></li>
 <li><a href="#target()" tabindex="0">target()</a></li>
 </ol>
 </li>
@@ -134,12 +135,15 @@ the creation time, the last start and the settings that differ from the defaults
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#name()" class="member-name-link">name</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>tools.jackson.databind.node.ObjectNode</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#settings()" class="member-name-link">settings</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="../resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#resource()" class="member-name-link">resource</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../../../minecraft/GameTarget.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">GameTarget</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#target()" class="member-name-link">target</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>tools.jackson.databind.node.ObjectNode</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#settings()" class="member-name-link">settings</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../../../minecraft/GameTarget.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">GameTarget</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#target()" class="member-name-link">target</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -272,6 +276,19 @@ started with last time, <code>null</code> if it never started</dd>
 <dt>Returns:</dt>
 <dd>a copy of the settings of this instance that differ from the defaults, from its <code>nexSettings.json</code>,
 see <a href="InstanceSettings.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance"><code>InstanceSettings</code></a></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="resource()">
+<h3>resource</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="../resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResource</a></span>&nbsp;<span class="element-name">resource</span>()</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the modpack resource this instance is the latest version of: title, summary, description, style,
+categories and the other values of the index entry</dd>
 </dl>
 </div>
 </section>

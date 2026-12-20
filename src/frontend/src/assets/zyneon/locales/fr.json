@@ -280,7 +280,11 @@
         "summary": "Version {version} · Minecraft {minecraft} · {loader}",
         "folder": "Ouvrir le dossier",
         "settings": "Paramètres de l'instance",
-        "play": "Jouer",
+        "logs": "Journal de l'instance",
+        "overview": "Vue d'ensemble de l'instance",
+        "play": "Lancer",
+        "running": "Arrêter",
+        "preparing": "Préparation…",
         "details": "Détails",
         "minecraftVersion": "Version de Minecraft",
         "loader": "Mod loader",
@@ -290,10 +294,14 @@
         "delete": "Supprimer l'instance",
         "confirmDelete": "Cliquez à nouveau pour tout supprimer",
         "deleteError": "Impossible de supprimer l'instance.",
-        "running": "En cours",
-        "preparing": "Préparation…",
         "launchError": "Le jeu n'a pas pu démarrer ou s'est terminé avec une erreur. Les détails se trouvent dans le journal et sur la page des téléchargements.",
-        "folderError": "Le dossier n'a pas pu être ouvert."
+        "folderError": "Le dossier n'a pas pu être ouvert.",
+        "launchMenu": {
+          "again": "Exécuter à nouveau",
+          "restart": "Redémarrer",
+          "defaults": "Lancer avec les paramètres par défaut",
+          "more": "Plus d'options de lancement"
+        }
       },
       "overview": {
         "title": "Toutes les instances",

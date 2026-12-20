@@ -59,7 +59,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
 <li><a href="#constructor-detail" tabindex="0">Constructor Details</a>
 <ol class="toc-list">
-<li><a href="#%3Cinit%3E(java.lang.String,java.lang.String,java.lang.String,java.lang.String,com.zyneonstudios.apex.nexapp.minecraft.ModLoader,java.lang.String,long,java.lang.Long)" tabindex="0">InstanceInfo(String, String, String, String, ModLoader, String, long, Long)</a></li>
+<li><a href="#%3Cinit%3E(java.lang.String,java.lang.String,com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResourceVersionType,com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResourceType,java.lang.String,java.lang.String,java.lang.String%5B%5D,com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResourceDependency%5B%5D,java.lang.String,java.lang.String,java.lang.String,java.lang.String,long,java.lang.String%5B%5D,java.util.Map,java.lang.String,java.lang.Integer,boolean,boolean,java.lang.String,java.lang.String,com.zyneonstudios.apex.nexapp.minecraft.ModLoader,java.lang.String,java.lang.String,long,java.lang.Long,java.lang.String,tools.jackson.databind.node.ObjectNode,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String%5B%5D,boolean,java.lang.String,java.lang.String,tools.jackson.databind.JsonNode,java.lang.String%5B%5D,com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResourceEnvironment,tools.jackson.databind.JsonNode,tools.jackson.databind.JsonNode,tools.jackson.databind.JsonNode,tools.jackson.databind.JsonNode,tools.jackson.databind.JsonNode)" tabindex="0">InstanceInfo(String, String, ZyndexResourceVersionType, ZyndexResourceType, String, String, String[], ZyndexResourceDependency[], String, String, String, String, long, String[], Map, String, Integer, boolean, boolean, String, String, ModLoader, String, String, long, Long, String, ObjectNode, String, String, String, String, String[], boolean, String, String, JsonNode, String[], ZyndexResourceEnvironment, JsonNode, JsonNode, JsonNode, JsonNode, JsonNode)</a></li>
 </ol>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
@@ -68,13 +68,49 @@ loadScripts(document, 'script');</script>
 <li><a href="#hashCode()" tabindex="0">hashCode()</a></li>
 <li><a href="#equals(java.lang.Object)" tabindex="0">equals(Object)</a></li>
 <li><a href="#id()" tabindex="0">id()</a></li>
-<li><a href="#name()" tabindex="0">name()</a></li>
 <li><a href="#version()" tabindex="0">version()</a></li>
+<li><a href="#versionType()" tabindex="0">versionType()</a></li>
+<li><a href="#type()" tabindex="0">type()</a></li>
+<li><a href="#downloadUrl()" tabindex="0">downloadUrl()</a></li>
+<li><a href="#publisher()" tabindex="0">publisher()</a></li>
+<li><a href="#gameVersions()" tabindex="0">gameVersions()</a></li>
+<li><a href="#dependencies()" tabindex="0">dependencies()</a></li>
+<li><a href="#fileName()" tabindex="0">fileName()</a></li>
+<li><a href="#filePath()" tabindex="0">filePath()</a></li>
+<li><a href="#fileHash()" tabindex="0">fileHash()</a></li>
+<li><a href="#fileHashAlgorithm()" tabindex="0">fileHashAlgorithm()</a></li>
+<li><a href="#fileSize()" tabindex="0">fileSize()</a></li>
+<li><a href="#modLoaders()" tabindex="0">modLoaders()</a></li>
+<li><a href="#modLoaderVersions()" tabindex="0">modLoaderVersions()</a></li>
+<li><a href="#archiveFormat()" tabindex="0">archiveFormat()</a></li>
+<li><a href="#minimumJavaVersion()" tabindex="0">minimumJavaVersion()</a></li>
+<li><a href="#autoUpdate()" tabindex="0">autoUpdate()</a></li>
+<li><a href="#editable()" tabindex="0">editable()</a></li>
+<li><a href="#name()" tabindex="0">name()</a></li>
 <li><a href="#minecraftVersion()" tabindex="0">minecraftVersion()</a></li>
 <li><a href="#loader()" tabindex="0">loader()</a></li>
 <li><a href="#loaderVersion()" tabindex="0">loaderVersion()</a></li>
+<li><a href="#directory()" tabindex="0">directory()</a></li>
 <li><a href="#created()" tabindex="0">created()</a></li>
 <li><a href="#lastPlayed()" tabindex="0">lastPlayed()</a></li>
+<li><a href="#installedVersion()" tabindex="0">installedVersion()</a></li>
+<li><a href="#settings()" tabindex="0">settings()</a></li>
+<li><a href="#title()" tabindex="0">title()</a></li>
+<li><a href="#slug()" tabindex="0">slug()</a></li>
+<li><a href="#origin()" tabindex="0">origin()</a></li>
+<li><a href="#owner()" tabindex="0">owner()</a></li>
+<li><a href="#contributors()" tabindex="0">contributors()</a></li>
+<li><a href="#hidden()" tabindex="0">hidden()</a></li>
+<li><a href="#summary()" tabindex="0">summary()</a></li>
+<li><a href="#description()" tabindex="0">description()</a></li>
+<li><a href="#categories()" tabindex="0">categories()</a></li>
+<li><a href="#additionalTags()" tabindex="0">additionalTags()</a></li>
+<li><a href="#environment()" tabindex="0">environment()</a></li>
+<li><a href="#style()" tabindex="0">style()</a></li>
+<li><a href="#latestVersion()" tabindex="0">latestVersion()</a></li>
+<li><a href="#versions()" tabindex="0">versions()</a></li>
+<li><a href="#betaVersions()" tabindex="0">betaVersions()</a></li>
+<li><a href="#alphaVersions()" tabindex="0">alphaVersions()</a></li>
 </ol>
 </li>
 </ol>
@@ -92,14 +128,51 @@ loadScripts(document, 'script');</script>
 <section class="class-description" id="class-description">
 <dl class="notes">
 <dt>Record Components:</dt>
-<dd><code><span id="param-id">id</span></code> - the id</dd>
-<dd><code><span id="param-name">name</span></code> - the name shown in the library</dd>
+<dd><code><span id="param-id">id</span></code> - the id, also the name of the game directory</dd>
 <dd><code><span id="param-version">version</span></code> - the version of the instance</dd>
+<dd><code><span id="param-versionType">versionType</span></code> - the release channel</dd>
+<dd><code><span id="param-type">type</span></code> - the resource type, always <a href="../../integrations/zyndex/resource/ZyndexResourceType.html#MOD_PACK"><code>ZyndexResourceType.MOD_PACK</code></a></dd>
+<dd><code><span id="param-downloadUrl">downloadUrl</span></code> - where the modpack can be downloaded, <code>null</code> for instances created in the app</dd>
+<dd><code><span id="param-publisher">publisher</span></code> - who published this version, <code>null</code> if unknown</dd>
+<dd><code><span id="param-gameVersions">gameVersions</span></code> - the Minecraft versions, the first one is played</dd>
+<dd><code><span id="param-dependencies">dependencies</span></code> - the dependencies and incompatibilities of this version</dd>
+<dd><code><span id="param-fileName">fileName</span></code> - the name of the game directory</dd>
+<dd><code><span id="param-filePath">filePath</span></code> - the path of the game directory</dd>
+<dd><code><span id="param-fileHash">fileHash</span></code> - the hash of the modpack file, <code>null</code> if unknown</dd>
+<dd><code><span id="param-fileHashAlgorithm">fileHashAlgorithm</span></code> - the algorithm of <code>fileHash</code>, <code>null</code> if unknown</dd>
+<dd><code><span id="param-fileSize">fileSize</span></code> - the size of the modpack file in bytes, <code>-1</code> if unknown</dd>
+<dd><code><span id="param-modLoaders">modLoaders</span></code> - the mod loader ids, the first one is used</dd>
+<dd><code><span id="param-modLoaderVersions">modLoaderVersions</span></code> - the version requirements by mod loader id</dd>
+<dd><code><span id="param-archiveFormat">archiveFormat</span></code> - the archive or manifest format, <code>null</code> if unspecified</dd>
+<dd><code><span id="param-minimumJavaVersion">minimumJavaVersion</span></code> - the minimum Java major version, <code>null</code> if unspecified</dd>
+<dd><code><span id="param-autoUpdate">autoUpdate</span></code> - whether the modpack updates itself</dd>
+<dd><code><span id="param-editable">editable</span></code> - whether the instance may be edited</dd>
+<dd><code><span id="param-name">name</span></code> - the name shown in the library</dd>
 <dd><code><span id="param-minecraftVersion">minecraftVersion</span></code> - the Minecraft version</dd>
 <dd><code><span id="param-loader">loader</span></code> - the mod loader</dd>
 <dd><code><span id="param-loaderVersion">loaderVersion</span></code> - the version of the mod loader, <code>null</code> for the recommended one</dd>
+<dd><code><span id="param-directory">directory</span></code> - the game directory</dd>
 <dd><code><span id="param-created">created</span></code> - when the instance was created, in milliseconds since the epoch</dd>
 <dd><code><span id="param-lastPlayed">lastPlayed</span></code> - when the instance was last started, <code>null</code> if never</dd>
+<dd><code><span id="param-installedVersion">installedVersion</span></code> - the id of the installed game version it started with last time, <code>null</code> if never</dd>
+<dd><code><span id="param-settings">settings</span></code> - the settings that differ from the defaults</dd>
+<dd><code><span id="param-title">title</span></code> - the title of the resource, the same as <code>name</code></dd>
+<dd><code><span id="param-slug">slug</span></code> - the slug of the resource</dd>
+<dd><code><span id="param-origin">origin</span></code> - where the resource comes from, <code>local</code> for instances created in the app</dd>
+<dd><code><span id="param-owner">owner</span></code> - the owner, <code>null</code> if unknown</dd>
+<dd><code><span id="param-contributors">contributors</span></code> - the contributors</dd>
+<dd><code><span id="param-hidden">hidden</span></code> - whether the resource is hidden</dd>
+<dd><code><span id="param-summary">summary</span></code> - the short summary, <code>null</code> if none</dd>
+<dd><code><span id="param-description">description</span></code> - the full description, <code>null</code> if none</dd>
+<dd><code><span id="param-categories">categories</span></code> - the categories with <code>title</code>, <code>id</code>, <code>slug</code> and <code>type</code></dd>
+<dd><code><span id="param-additionalTags">additionalTags</span></code> - the additional tags</dd>
+<dd><code><span id="param-environment">environment</span></code> - the supported environment, <code>null</code> if unspecified</dd>
+<dd><code><span id="param-style">style</span></code> - the style with <code>backgroundUrl</code>, <code>iconUrl</code>, <code>logoUrl</code> and
+                          <code>thumbnailUrl</code>, <code>null</code> if none</dd>
+<dd><code><span id="param-latestVersion">latestVersion</span></code> - the latest version as stored, the values above come from it</dd>
+<dd><code><span id="param-versions">versions</span></code> - the release versions as stored</dd>
+<dd><code><span id="param-betaVersions">betaVersions</span></code> - the beta versions as stored</dd>
+<dd><code><span id="param-alphaVersions">alphaVersions</span></code> - the alpha versions as stored</dd>
 </dl>
 <dl class="notes">
 <dt>Enclosing class:</dt>
@@ -107,9 +180,11 @@ loadScripts(document, 'script');</script>
 </dl>
 <hr>
 <div class="horizontal-scroll">
-<div class="type-signature"><span class="modifiers">public static record </span><span class="element-name type-name-label">InstanceCommands.InstanceInfo</span>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;version, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;minecraftVersion, <a href="../../minecraft/ModLoader.html" title="enum class in com.zyneonstudios.apex.nexapp.minecraft">ModLoader</a>&nbsp;loader, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;loaderVersion, long&nbsp;created, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&nbsp;lastPlayed)
+<div class="type-signature"><span class="modifiers">public static record </span><span class="element-name type-name-label">InstanceCommands.InstanceInfo</span>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;version, <a href="../../integrations/zyndex/resource/ZyndexResourceVersionType.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceVersionType</a>&nbsp;versionType, <a href="../../integrations/zyndex/resource/ZyndexResourceType.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceType</a>&nbsp;type, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;downloadUrl, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;publisher, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]&nbsp;gameVersions, <a href="../../integrations/zyndex/resource/ZyndexResourceDependency.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceDependency</a>[]&nbsp;dependencies, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;fileName, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;filePath, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;fileHash, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;fileHashAlgorithm, long&nbsp;fileSize, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]&nbsp;modLoaders, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;modLoaderVersions, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;archiveFormat, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html" title="class or interface in java.lang" class="external-link">Integer</a>&nbsp;minimumJavaVersion, boolean&nbsp;autoUpdate, boolean&nbsp;editable, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;minecraftVersion, <a href="../../minecraft/ModLoader.html" title="enum class in com.zyneonstudios.apex.nexapp.minecraft">ModLoader</a>&nbsp;loader, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;loaderVersion, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;directory, long&nbsp;created, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&nbsp;lastPlayed, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;installedVersion, tools.jackson.databind.node.ObjectNode&nbsp;settings, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;slug, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;origin, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;owner, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]&nbsp;contributors, boolean&nbsp;hidden, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;summary, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;description, tools.jackson.databind.JsonNode&nbsp;categories, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]&nbsp;additionalTags, <a href="../../integrations/zyndex/resource/ZyndexResourceEnvironment.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceEnvironment</a>&nbsp;environment, tools.jackson.databind.JsonNode&nbsp;style, tools.jackson.databind.JsonNode&nbsp;latestVersion, tools.jackson.databind.JsonNode&nbsp;versions, tools.jackson.databind.JsonNode&nbsp;betaVersions, tools.jackson.databind.JsonNode&nbsp;alphaVersions)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
-<div class="block">An instance as the frontend sees it.</div>
+<div class="block">An instance as the frontend sees it: every value of <a href="../../integrations/zyndex/instance/LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance"><code>LocalInstance</code></a>, of the <a href="../../integrations/zyndex/resource/types/ZyndexModpack.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.types"><code>ZyndexModpack</code></a> it
+extends and of its <a href="../../integrations/zyndex/resource/ZyndexResource.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource"><code>ZyndexResource</code></a>, so the frontend type mirrors the schema. <code>id</code> and <code>type</code>
+are the same in the resource and the version.</div>
 </div>
 </section>
 <section class="summary">
@@ -122,14 +197,50 @@ loadScripts(document, 'script');</script>
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
-<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.lang.String,java.lang.String,java.lang.String,java.lang.String,com.zyneonstudios.apex.nexapp.minecraft.ModLoader,java.lang.String,long,java.lang.Long)" class="member-name-link">InstanceInfo</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
+<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.lang.String,java.lang.String,com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResourceVersionType,com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResourceType,java.lang.String,java.lang.String,java.lang.String%5B%5D,com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResourceDependency%5B%5D,java.lang.String,java.lang.String,java.lang.String,java.lang.String,long,java.lang.String%5B%5D,java.util.Map,java.lang.String,java.lang.Integer,boolean,boolean,java.lang.String,java.lang.String,com.zyneonstudios.apex.nexapp.minecraft.ModLoader,java.lang.String,java.lang.String,long,java.lang.Long,java.lang.String,tools.jackson.databind.node.ObjectNode,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String%5B%5D,boolean,java.lang.String,java.lang.String,tools.jackson.databind.JsonNode,java.lang.String%5B%5D,com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResourceEnvironment,tools.jackson.databind.JsonNode,tools.jackson.databind.JsonNode,tools.jackson.databind.JsonNode,tools.jackson.databind.JsonNode,tools.jackson.databind.JsonNode)" class="member-name-link">InstanceInfo</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;version,
+ <a href="../../integrations/zyndex/resource/ZyndexResourceVersionType.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceVersionType</a>&nbsp;versionType,
+ <a href="../../integrations/zyndex/resource/ZyndexResourceType.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceType</a>&nbsp;type,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;downloadUrl,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;publisher,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]&nbsp;gameVersions,
+ <a href="../../integrations/zyndex/resource/ZyndexResourceDependency.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceDependency</a>[]&nbsp;dependencies,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;fileName,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;filePath,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;fileHash,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;fileHashAlgorithm,
+ long&nbsp;fileSize,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]&nbsp;modLoaders,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;modLoaderVersions,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;archiveFormat,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html" title="class or interface in java.lang" class="external-link">Integer</a>&nbsp;minimumJavaVersion,
+ boolean&nbsp;autoUpdate,
+ boolean&nbsp;editable,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;minecraftVersion,
  <a href="../../minecraft/ModLoader.html" title="enum class in com.zyneonstudios.apex.nexapp.minecraft">ModLoader</a>&nbsp;loader,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;loaderVersion,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;directory,
  long&nbsp;created,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&nbsp;lastPlayed)</code></div>
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&nbsp;lastPlayed,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;installedVersion,
+ tools.jackson.databind.node.ObjectNode&nbsp;settings,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;slug,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;origin,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;owner,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]&nbsp;contributors,
+ boolean&nbsp;hidden,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;summary,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;description,
+ tools.jackson.databind.JsonNode&nbsp;categories,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]&nbsp;additionalTags,
+ <a href="../../integrations/zyndex/resource/ZyndexResourceEnvironment.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceEnvironment</a>&nbsp;environment,
+ tools.jackson.databind.JsonNode&nbsp;style,
+ tools.jackson.databind.JsonNode&nbsp;latestVersion,
+ tools.jackson.databind.JsonNode&nbsp;versions,
+ tools.jackson.databind.JsonNode&nbsp;betaVersions,
+ tools.jackson.databind.JsonNode&nbsp;alphaVersions)</code></div>
 <div class="col-last even-row-color">
 <div class="block">Creates an instance of a <code>InstanceInfo</code> record class.</div>
 </div>
@@ -147,30 +258,140 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>long</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#created()" class="member-name-link">created</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#additionalTags()" class="member-name-link">additionalTags</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-additionalTags"><code>additionalTags</code></a> record component.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>tools.jackson.databind.JsonNode</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#alphaVersions()" class="member-name-link">alphaVersions</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-alphaVersions"><code>alphaVersions</code></a> record component.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#archiveFormat()" class="member-name-link">archiveFormat</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-archiveFormat"><code>archiveFormat</code></a> record component.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#autoUpdate()" class="member-name-link">autoUpdate</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-autoUpdate"><code>autoUpdate</code></a> record component.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>tools.jackson.databind.JsonNode</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#betaVersions()" class="member-name-link">betaVersions</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-betaVersions"><code>betaVersions</code></a> record component.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>tools.jackson.databind.JsonNode</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#categories()" class="member-name-link">categories</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-categories"><code>categories</code></a> record component.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#contributors()" class="member-name-link">contributors</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-contributors"><code>contributors</code></a> record component.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>long</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#created()" class="member-name-link">created</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the value of the <a href="#param-created"><code>created</code></a> record component.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#equals(java.lang.Object)" class="member-name-link">equals</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../integrations/zyndex/resource/ZyndexResourceDependency.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceDependency</a>[]</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#dependencies()" class="member-name-link">dependencies</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-dependencies"><code>dependencies</code></a> record component.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#description()" class="member-name-link">description</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-description"><code>description</code></a> record component.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#directory()" class="member-name-link">directory</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-directory"><code>directory</code></a> record component.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#downloadUrl()" class="member-name-link">downloadUrl</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-downloadUrl"><code>downloadUrl</code></a> record component.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#editable()" class="member-name-link">editable</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-editable"><code>editable</code></a> record component.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../integrations/zyndex/resource/ZyndexResourceEnvironment.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceEnvironment</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#environment()" class="member-name-link">environment</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-environment"><code>environment</code></a> record component.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#equals(java.lang.Object)" class="member-name-link">equals</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Indicates whether some other object is "equal to" this one.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hashCode()" class="member-name-link">hashCode</a>()</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#fileHash()" class="member-name-link">fileHash</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-fileHash"><code>fileHash</code></a> record component.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#fileHashAlgorithm()" class="member-name-link">fileHashAlgorithm</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-fileHashAlgorithm"><code>fileHashAlgorithm</code></a> record component.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#fileName()" class="member-name-link">fileName</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-fileName"><code>fileName</code></a> record component.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#filePath()" class="member-name-link">filePath</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-filePath"><code>filePath</code></a> record component.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>long</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#fileSize()" class="member-name-link">fileSize</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-fileSize"><code>fileSize</code></a> record component.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#gameVersions()" class="member-name-link">gameVersions</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-gameVersions"><code>gameVersions</code></a> record component.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hashCode()" class="member-name-link">hashCode</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns a hash code value for this object.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hidden()" class="member-name-link">hidden</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-hidden"><code>hidden</code></a> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#id()" class="member-name-link">id</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the value of the <a href="#param-id"><code>id</code></a> record component.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#lastPlayed()" class="member-name-link">lastPlayed</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#installedVersion()" class="member-name-link">installedVersion</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-installedVersion"><code>installedVersion</code></a> record component.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#lastPlayed()" class="member-name-link">lastPlayed</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the value of the <a href="#param-lastPlayed"><code>lastPlayed</code></a> record component.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>tools.jackson.databind.JsonNode</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#latestVersion()" class="member-name-link">latestVersion</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-latestVersion"><code>latestVersion</code></a> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../minecraft/ModLoader.html" title="enum class in com.zyneonstudios.apex.nexapp.minecraft">ModLoader</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#loader()" class="member-name-link">loader</a>()</code></div>
@@ -187,20 +408,90 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the value of the <a href="#param-minecraftVersion"><code>minecraftVersion</code></a> record component.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#name()" class="member-name-link">name</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html" title="class or interface in java.lang" class="external-link">Integer</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#minimumJavaVersion()" class="member-name-link">minimumJavaVersion</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-minimumJavaVersion"><code>minimumJavaVersion</code></a> record component.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#modLoaders()" class="member-name-link">modLoaders</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-modLoaders"><code>modLoaders</code></a> record component.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#modLoaderVersions()" class="member-name-link">modLoaderVersions</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-modLoaderVersions"><code>modLoaderVersions</code></a> record component.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#name()" class="member-name-link">name</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the value of the <a href="#param-name"><code>name</code></a> record component.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#origin()" class="member-name-link">origin</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-origin"><code>origin</code></a> record component.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#owner()" class="member-name-link">owner</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-owner"><code>owner</code></a> record component.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#publisher()" class="member-name-link">publisher</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-publisher"><code>publisher</code></a> record component.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>tools.jackson.databind.node.ObjectNode</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#settings()" class="member-name-link">settings</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-settings"><code>settings</code></a> record component.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#slug()" class="member-name-link">slug</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-slug"><code>slug</code></a> record component.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>tools.jackson.databind.JsonNode</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#style()" class="member-name-link">style</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-style"><code>style</code></a> record component.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#summary()" class="member-name-link">summary</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-summary"><code>summary</code></a> record component.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#title()" class="member-name-link">title</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-title"><code>title</code></a> record component.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns a string representation of this record class.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../integrations/zyndex/resource/ZyndexResourceType.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceType</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#type()" class="member-name-link">type</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-type"><code>type</code></a> record component.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#version()" class="member-name-link">version</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the value of the <a href="#param-version"><code>version</code></a> record component.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>tools.jackson.databind.JsonNode</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#versions()" class="member-name-link">versions</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-versions"><code>versions</code></a> record component.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../integrations/zyndex/resource/ZyndexResourceVersionType.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceVersionType</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#versionType()" class="member-name-link">versionType</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-versionType"><code>versionType</code></a> record component.</div>
 </div>
 </div>
 </div>
@@ -220,28 +511,100 @@ loadScripts(document, 'script');</script>
 <h2>Constructor Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="&lt;init&gt;(java.lang.String,java.lang.String,java.lang.String,java.lang.String,com.zyneonstudios.apex.nexapp.minecraft.ModLoader,java.lang.String,long,java.lang.Long)">
+<section class="detail" id="&lt;init&gt;(java.lang.String,java.lang.String,com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResourceVersionType,com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResourceType,java.lang.String,java.lang.String,java.lang.String[],com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResourceDependency[],java.lang.String,java.lang.String,java.lang.String,java.lang.String,long,java.lang.String[],java.util.Map,java.lang.String,java.lang.Integer,boolean,boolean,java.lang.String,java.lang.String,com.zyneonstudios.apex.nexapp.minecraft.ModLoader,java.lang.String,java.lang.String,long,java.lang.Long,java.lang.String,tools.jackson.databind.node.ObjectNode,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String[],boolean,java.lang.String,java.lang.String,tools.jackson.databind.JsonNode,java.lang.String[],com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResourceEnvironment,tools.jackson.databind.JsonNode,tools.jackson.databind.JsonNode,tools.jackson.databind.JsonNode,tools.jackson.databind.JsonNode,tools.jackson.databind.JsonNode)">
 <h3>InstanceInfo</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">InstanceInfo</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;version,
+ <a href="../../integrations/zyndex/resource/ZyndexResourceVersionType.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceVersionType</a>&nbsp;versionType,
+ <a href="../../integrations/zyndex/resource/ZyndexResourceType.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceType</a>&nbsp;type,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;downloadUrl,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;publisher,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]&nbsp;gameVersions,
+ <a href="../../integrations/zyndex/resource/ZyndexResourceDependency.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceDependency</a>[]&nbsp;dependencies,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;fileName,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;filePath,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;fileHash,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;fileHashAlgorithm,
+ long&nbsp;fileSize,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]&nbsp;modLoaders,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;modLoaderVersions,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;archiveFormat,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html" title="class or interface in java.lang" class="external-link">Integer</a>&nbsp;minimumJavaVersion,
+ boolean&nbsp;autoUpdate,
+ boolean&nbsp;editable,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;minecraftVersion,
  <a href="../../minecraft/ModLoader.html" title="enum class in com.zyneonstudios.apex.nexapp.minecraft">ModLoader</a>&nbsp;loader,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;loaderVersion,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;directory,
  long&nbsp;created,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&nbsp;lastPlayed)</span></div>
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&nbsp;lastPlayed,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;installedVersion,
+ tools.jackson.databind.node.ObjectNode&nbsp;settings,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;slug,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;origin,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;owner,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]&nbsp;contributors,
+ boolean&nbsp;hidden,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;summary,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;description,
+ tools.jackson.databind.JsonNode&nbsp;categories,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]&nbsp;additionalTags,
+ <a href="../../integrations/zyndex/resource/ZyndexResourceEnvironment.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceEnvironment</a>&nbsp;environment,
+ tools.jackson.databind.JsonNode&nbsp;style,
+ tools.jackson.databind.JsonNode&nbsp;latestVersion,
+ tools.jackson.databind.JsonNode&nbsp;versions,
+ tools.jackson.databind.JsonNode&nbsp;betaVersions,
+ tools.jackson.databind.JsonNode&nbsp;alphaVersions)</span></div>
 <div class="block">Creates an instance of a <code>InstanceInfo</code> record class.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>id</code> - the value for the <a href="#param-id"><code>id</code></a> record component</dd>
-<dd><code>name</code> - the value for the <a href="#param-name"><code>name</code></a> record component</dd>
 <dd><code>version</code> - the value for the <a href="#param-version"><code>version</code></a> record component</dd>
+<dd><code>versionType</code> - the value for the <a href="#param-versionType"><code>versionType</code></a> record component</dd>
+<dd><code>type</code> - the value for the <a href="#param-type"><code>type</code></a> record component</dd>
+<dd><code>downloadUrl</code> - the value for the <a href="#param-downloadUrl"><code>downloadUrl</code></a> record component</dd>
+<dd><code>publisher</code> - the value for the <a href="#param-publisher"><code>publisher</code></a> record component</dd>
+<dd><code>gameVersions</code> - the value for the <a href="#param-gameVersions"><code>gameVersions</code></a> record component</dd>
+<dd><code>dependencies</code> - the value for the <a href="#param-dependencies"><code>dependencies</code></a> record component</dd>
+<dd><code>fileName</code> - the value for the <a href="#param-fileName"><code>fileName</code></a> record component</dd>
+<dd><code>filePath</code> - the value for the <a href="#param-filePath"><code>filePath</code></a> record component</dd>
+<dd><code>fileHash</code> - the value for the <a href="#param-fileHash"><code>fileHash</code></a> record component</dd>
+<dd><code>fileHashAlgorithm</code> - the value for the <a href="#param-fileHashAlgorithm"><code>fileHashAlgorithm</code></a> record component</dd>
+<dd><code>fileSize</code> - the value for the <a href="#param-fileSize"><code>fileSize</code></a> record component</dd>
+<dd><code>modLoaders</code> - the value for the <a href="#param-modLoaders"><code>modLoaders</code></a> record component</dd>
+<dd><code>modLoaderVersions</code> - the value for the <a href="#param-modLoaderVersions"><code>modLoaderVersions</code></a> record component</dd>
+<dd><code>archiveFormat</code> - the value for the <a href="#param-archiveFormat"><code>archiveFormat</code></a> record component</dd>
+<dd><code>minimumJavaVersion</code> - the value for the <a href="#param-minimumJavaVersion"><code>minimumJavaVersion</code></a> record component</dd>
+<dd><code>autoUpdate</code> - the value for the <a href="#param-autoUpdate"><code>autoUpdate</code></a> record component</dd>
+<dd><code>editable</code> - the value for the <a href="#param-editable"><code>editable</code></a> record component</dd>
+<dd><code>name</code> - the value for the <a href="#param-name"><code>name</code></a> record component</dd>
 <dd><code>minecraftVersion</code> - the value for the <a href="#param-minecraftVersion"><code>minecraftVersion</code></a> record component</dd>
 <dd><code>loader</code> - the value for the <a href="#param-loader"><code>loader</code></a> record component</dd>
 <dd><code>loaderVersion</code> - the value for the <a href="#param-loaderVersion"><code>loaderVersion</code></a> record component</dd>
+<dd><code>directory</code> - the value for the <a href="#param-directory"><code>directory</code></a> record component</dd>
 <dd><code>created</code> - the value for the <a href="#param-created"><code>created</code></a> record component</dd>
 <dd><code>lastPlayed</code> - the value for the <a href="#param-lastPlayed"><code>lastPlayed</code></a> record component</dd>
+<dd><code>installedVersion</code> - the value for the <a href="#param-installedVersion"><code>installedVersion</code></a> record component</dd>
+<dd><code>settings</code> - the value for the <a href="#param-settings"><code>settings</code></a> record component</dd>
+<dd><code>title</code> - the value for the <a href="#param-title"><code>title</code></a> record component</dd>
+<dd><code>slug</code> - the value for the <a href="#param-slug"><code>slug</code></a> record component</dd>
+<dd><code>origin</code> - the value for the <a href="#param-origin"><code>origin</code></a> record component</dd>
+<dd><code>owner</code> - the value for the <a href="#param-owner"><code>owner</code></a> record component</dd>
+<dd><code>contributors</code> - the value for the <a href="#param-contributors"><code>contributors</code></a> record component</dd>
+<dd><code>hidden</code> - the value for the <a href="#param-hidden"><code>hidden</code></a> record component</dd>
+<dd><code>summary</code> - the value for the <a href="#param-summary"><code>summary</code></a> record component</dd>
+<dd><code>description</code> - the value for the <a href="#param-description"><code>description</code></a> record component</dd>
+<dd><code>categories</code> - the value for the <a href="#param-categories"><code>categories</code></a> record component</dd>
+<dd><code>additionalTags</code> - the value for the <a href="#param-additionalTags"><code>additionalTags</code></a> record component</dd>
+<dd><code>environment</code> - the value for the <a href="#param-environment"><code>environment</code></a> record component</dd>
+<dd><code>style</code> - the value for the <a href="#param-style"><code>style</code></a> record component</dd>
+<dd><code>latestVersion</code> - the value for the <a href="#param-latestVersion"><code>latestVersion</code></a> record component</dd>
+<dd><code>versions</code> - the value for the <a href="#param-versions"><code>versions</code></a> record component</dd>
+<dd><code>betaVersions</code> - the value for the <a href="#param-betaVersions"><code>betaVersions</code></a> record component</dd>
+<dd><code>alphaVersions</code> - the value for the <a href="#param-alphaVersions"><code>alphaVersions</code></a> record component</dd>
 </dl>
 </div>
 </section>
@@ -315,19 +678,6 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="name()">
-<h3>name</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">name</span>()</div>
-<div class="block">Returns the value of the <a href="#param-name"><code>name</code></a> record component.</div>
-<dl class="notes">
-<dt>Returns:</dt>
-<dd>the value of the <a href="#param-name"><code>name</code></a> record component</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
 <section class="detail" id="version()">
 <h3>version</h3>
 <div class="horizontal-scroll">
@@ -336,6 +686,240 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the value of the <a href="#param-version"><code>version</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="versionType()">
+<h3>versionType</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../integrations/zyndex/resource/ZyndexResourceVersionType.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceVersionType</a></span>&nbsp;<span class="element-name">versionType</span>()</div>
+<div class="block">Returns the value of the <a href="#param-versionType"><code>versionType</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-versionType"><code>versionType</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="type()">
+<h3>type</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../integrations/zyndex/resource/ZyndexResourceType.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceType</a></span>&nbsp;<span class="element-name">type</span>()</div>
+<div class="block">Returns the value of the <a href="#param-type"><code>type</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-type"><code>type</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="downloadUrl()">
+<h3>downloadUrl</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">downloadUrl</span>()</div>
+<div class="block">Returns the value of the <a href="#param-downloadUrl"><code>downloadUrl</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-downloadUrl"><code>downloadUrl</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="publisher()">
+<h3>publisher</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">publisher</span>()</div>
+<div class="block">Returns the value of the <a href="#param-publisher"><code>publisher</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-publisher"><code>publisher</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="gameVersions()">
+<h3>gameVersions</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]</span>&nbsp;<span class="element-name">gameVersions</span>()</div>
+<div class="block">Returns the value of the <a href="#param-gameVersions"><code>gameVersions</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-gameVersions"><code>gameVersions</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="dependencies()">
+<h3>dependencies</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../integrations/zyndex/resource/ZyndexResourceDependency.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceDependency</a>[]</span>&nbsp;<span class="element-name">dependencies</span>()</div>
+<div class="block">Returns the value of the <a href="#param-dependencies"><code>dependencies</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-dependencies"><code>dependencies</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="fileName()">
+<h3>fileName</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">fileName</span>()</div>
+<div class="block">Returns the value of the <a href="#param-fileName"><code>fileName</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-fileName"><code>fileName</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="filePath()">
+<h3>filePath</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">filePath</span>()</div>
+<div class="block">Returns the value of the <a href="#param-filePath"><code>filePath</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-filePath"><code>filePath</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="fileHash()">
+<h3>fileHash</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">fileHash</span>()</div>
+<div class="block">Returns the value of the <a href="#param-fileHash"><code>fileHash</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-fileHash"><code>fileHash</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="fileHashAlgorithm()">
+<h3>fileHashAlgorithm</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">fileHashAlgorithm</span>()</div>
+<div class="block">Returns the value of the <a href="#param-fileHashAlgorithm"><code>fileHashAlgorithm</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-fileHashAlgorithm"><code>fileHashAlgorithm</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="fileSize()">
+<h3>fileSize</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name">fileSize</span>()</div>
+<div class="block">Returns the value of the <a href="#param-fileSize"><code>fileSize</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-fileSize"><code>fileSize</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="modLoaders()">
+<h3>modLoaders</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]</span>&nbsp;<span class="element-name">modLoaders</span>()</div>
+<div class="block">Returns the value of the <a href="#param-modLoaders"><code>modLoaders</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-modLoaders"><code>modLoaders</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="modLoaderVersions()">
+<h3>modLoaderVersions</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">modLoaderVersions</span>()</div>
+<div class="block">Returns the value of the <a href="#param-modLoaderVersions"><code>modLoaderVersions</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-modLoaderVersions"><code>modLoaderVersions</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="archiveFormat()">
+<h3>archiveFormat</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">archiveFormat</span>()</div>
+<div class="block">Returns the value of the <a href="#param-archiveFormat"><code>archiveFormat</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-archiveFormat"><code>archiveFormat</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="minimumJavaVersion()">
+<h3>minimumJavaVersion</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html" title="class or interface in java.lang" class="external-link">Integer</a></span>&nbsp;<span class="element-name">minimumJavaVersion</span>()</div>
+<div class="block">Returns the value of the <a href="#param-minimumJavaVersion"><code>minimumJavaVersion</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-minimumJavaVersion"><code>minimumJavaVersion</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="autoUpdate()">
+<h3>autoUpdate</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">autoUpdate</span>()</div>
+<div class="block">Returns the value of the <a href="#param-autoUpdate"><code>autoUpdate</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-autoUpdate"><code>autoUpdate</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="editable()">
+<h3>editable</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">editable</span>()</div>
+<div class="block">Returns the value of the <a href="#param-editable"><code>editable</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-editable"><code>editable</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="name()">
+<h3>name</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">name</span>()</div>
+<div class="block">Returns the value of the <a href="#param-name"><code>name</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-name"><code>name</code></a> record component</dd>
 </dl>
 </div>
 </section>
@@ -380,6 +964,19 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
+<section class="detail" id="directory()">
+<h3>directory</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">directory</span>()</div>
+<div class="block">Returns the value of the <a href="#param-directory"><code>directory</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-directory"><code>directory</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="created()">
 <h3>created</h3>
 <div class="horizontal-scroll">
@@ -401,6 +998,240 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the value of the <a href="#param-lastPlayed"><code>lastPlayed</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="installedVersion()">
+<h3>installedVersion</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">installedVersion</span>()</div>
+<div class="block">Returns the value of the <a href="#param-installedVersion"><code>installedVersion</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-installedVersion"><code>installedVersion</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="settings()">
+<h3>settings</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">tools.jackson.databind.node.ObjectNode</span>&nbsp;<span class="element-name">settings</span>()</div>
+<div class="block">Returns the value of the <a href="#param-settings"><code>settings</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-settings"><code>settings</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="title()">
+<h3>title</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">title</span>()</div>
+<div class="block">Returns the value of the <a href="#param-title"><code>title</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-title"><code>title</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="slug()">
+<h3>slug</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">slug</span>()</div>
+<div class="block">Returns the value of the <a href="#param-slug"><code>slug</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-slug"><code>slug</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="origin()">
+<h3>origin</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">origin</span>()</div>
+<div class="block">Returns the value of the <a href="#param-origin"><code>origin</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-origin"><code>origin</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="owner()">
+<h3>owner</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">owner</span>()</div>
+<div class="block">Returns the value of the <a href="#param-owner"><code>owner</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-owner"><code>owner</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="contributors()">
+<h3>contributors</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]</span>&nbsp;<span class="element-name">contributors</span>()</div>
+<div class="block">Returns the value of the <a href="#param-contributors"><code>contributors</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-contributors"><code>contributors</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="hidden()">
+<h3>hidden</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">hidden</span>()</div>
+<div class="block">Returns the value of the <a href="#param-hidden"><code>hidden</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-hidden"><code>hidden</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="summary()">
+<h3>summary</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">summary</span>()</div>
+<div class="block">Returns the value of the <a href="#param-summary"><code>summary</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-summary"><code>summary</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="description()">
+<h3>description</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">description</span>()</div>
+<div class="block">Returns the value of the <a href="#param-description"><code>description</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-description"><code>description</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="categories()">
+<h3>categories</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">tools.jackson.databind.JsonNode</span>&nbsp;<span class="element-name">categories</span>()</div>
+<div class="block">Returns the value of the <a href="#param-categories"><code>categories</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-categories"><code>categories</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="additionalTags()">
+<h3>additionalTags</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]</span>&nbsp;<span class="element-name">additionalTags</span>()</div>
+<div class="block">Returns the value of the <a href="#param-additionalTags"><code>additionalTags</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-additionalTags"><code>additionalTags</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="environment()">
+<h3>environment</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../integrations/zyndex/resource/ZyndexResourceEnvironment.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.zyndex.resource">ZyndexResourceEnvironment</a></span>&nbsp;<span class="element-name">environment</span>()</div>
+<div class="block">Returns the value of the <a href="#param-environment"><code>environment</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-environment"><code>environment</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="style()">
+<h3>style</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">tools.jackson.databind.JsonNode</span>&nbsp;<span class="element-name">style</span>()</div>
+<div class="block">Returns the value of the <a href="#param-style"><code>style</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-style"><code>style</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="latestVersion()">
+<h3>latestVersion</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">tools.jackson.databind.JsonNode</span>&nbsp;<span class="element-name">latestVersion</span>()</div>
+<div class="block">Returns the value of the <a href="#param-latestVersion"><code>latestVersion</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-latestVersion"><code>latestVersion</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="versions()">
+<h3>versions</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">tools.jackson.databind.JsonNode</span>&nbsp;<span class="element-name">versions</span>()</div>
+<div class="block">Returns the value of the <a href="#param-versions"><code>versions</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-versions"><code>versions</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="betaVersions()">
+<h3>betaVersions</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">tools.jackson.databind.JsonNode</span>&nbsp;<span class="element-name">betaVersions</span>()</div>
+<div class="block">Returns the value of the <a href="#param-betaVersions"><code>betaVersions</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-betaVersions"><code>betaVersions</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="alphaVersions()">
+<h3>alphaVersions</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">tools.jackson.databind.JsonNode</span>&nbsp;<span class="element-name">alphaVersions</span>()</div>
+<div class="block">Returns the value of the <a href="#param-alphaVersions"><code>alphaVersions</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-alphaVersions"><code>alphaVersions</code></a> record component</dd>
 </dl>
 </div>
 </section>

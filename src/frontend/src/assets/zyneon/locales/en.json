@@ -277,7 +277,9 @@
         "summary": "Version {version} · Minecraft {minecraft} · {loader}",
         "folder": "Open folder",
         "settings": "Instance settings",
-        "play": "Play",
+        "logs": "Instance logs",
+        "overview": "Instance overview",
+        "play": "Launch",
         "details": "Details",
         "minecraftVersion": "Minecraft version",
         "loader": "Mod loader",
@@ -287,10 +289,16 @@
         "delete": "Delete instance",
         "confirmDelete": "Click again to delete everything",
         "deleteError": "The instance could not be deleted.",
-        "running": "Running",
+        "running": "Stop",
         "preparing": "Preparing…",
         "launchError": "The game could not be started or ended with an error. Details are in the log and on the downloads page.",
-        "folderError": "The folder could not be opened."
+        "folderError": "The folder could not be opened.",
+        "launchMenu": {
+          "again": "Run again",
+          "restart": "Restart",
+          "defaults": "Launch with default settings",
+          "more": "More launch options"
+        }
       },
       "overview": {
         "title": "All instances",

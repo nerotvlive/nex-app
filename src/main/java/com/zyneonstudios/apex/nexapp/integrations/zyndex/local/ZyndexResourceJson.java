@@ -11,7 +11,7 @@ import tools.jackson.databind.node.ObjectNode;
 import java.util.Map;
 
 /** Converts the Zyndex resource interfaces to JSON and back into typed, detached resource views. */
-final class ZyndexResourceJson {
+public final class ZyndexResourceJson {
 
     /** Jackson type for loader version requirements. */
     private static final TypeReference<Map<String, String>> STRING_MAP = new TypeReference<>() {};
@@ -24,7 +24,7 @@ final class ZyndexResourceJson {
      * @param resource the resource to serialize
      * @return its JSON representation, including every published version
      */
-    static ObjectNode write(ZyndexResource resource) {
+    public static ObjectNode write(ZyndexResource resource) {
         if (resource instanceof StoredResource stored) return stored.data().deepCopy();
         ObjectNode json = Json.object();
         json.put("title", resource.title());

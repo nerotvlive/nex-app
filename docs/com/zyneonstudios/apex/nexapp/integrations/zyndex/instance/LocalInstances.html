@@ -76,6 +76,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#create(java.lang.String,java.lang.String,java.lang.String,com.zyneonstudios.apex.nexapp.minecraft.ModLoader,java.lang.String)" tabindex="0">create(String, String, String, ModLoader, String)</a></li>
 <li><a href="#delete(java.lang.String)" tabindex="0">delete(String)</a></li>
 <li><a href="#setInstalledVersion(java.lang.String,java.lang.String)" tabindex="0">setInstalledVersion(String, String)</a></li>
+<li><a href="#setLoaderVersion(java.lang.String,java.lang.String)" tabindex="0">setLoaderVersion(String, String)</a></li>
 <li><a href="#markPlayed(java.lang.String)" tabindex="0">markPlayed(String)</a></li>
 <li><a href="#setSetting(java.lang.String,java.lang.String,tools.jackson.databind.JsonNode)" tabindex="0">setSetting(String, String, JsonNode)</a></li>
 <li><a href="#isId(java.lang.String)" tabindex="0">isId(String)</a></li>
@@ -199,10 +200,16 @@ folder are still found after the user chose another one.</div>
 <div class="block">Remembers which game version an instance started with, so the next start can skip the installation.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setSetting(java.lang.String,java.lang.String,tools.jackson.databind.JsonNode)" class="member-name-link">setSetting</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setLoaderVersion(java.lang.String,java.lang.String)" class="member-name-link">setLoaderVersion</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;version)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Stores the version of the mod loader of an instance in <code>modLoaderVersions</code>, under its first mod loader.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setSetting(java.lang.String,java.lang.String,tools.jackson.databind.JsonNode)" class="member-name-link">setSetting</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;field,
  tools.jackson.databind.JsonNode&nbsp;value)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Changes one setting of an instance in its <a href="#SETTINGS_FILE">"nexSettings.json"</a>.</div>
 </div>
 </div>
@@ -387,6 +394,23 @@ folder are still found after the user chose another one.</div>
 <dd><code>version</code> - the id of the game version, for example the id of the Fabric profile</dd>
 <dt>Returns:</dt>
 <dd><code>true</code> if the instance exists and the value was saved</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="setLoaderVersion(java.lang.String,java.lang.String)">
+<h3>setLoaderVersion</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">setLoaderVersion</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;version)</span></div>
+<div class="block">Stores the version of the mod loader of an instance in <code>modLoaderVersions</code>, under its first mod loader.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>id</code> - the id of the instance</dd>
+<dd><code>version</code> - the loader version</dd>
+<dt>Returns:</dt>
+<dd><code>true</code> if the instance exists, has a mod loader and the value was saved</dd>
 </dl>
 </div>
 </section>

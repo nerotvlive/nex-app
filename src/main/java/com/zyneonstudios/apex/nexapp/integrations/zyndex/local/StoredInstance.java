@@ -119,6 +119,12 @@ public final class StoredInstance extends StoredVersion.StoredModpack implements
 
     /** {@inheritDoc} */
     @Override
+    public ZyndexResource resource() {
+        return new StoredResource(resource.deepCopy());
+    }
+
+    /** {@inheritDoc} */
+    @Override
     public String minecraftVersion() {
         String[] versions = gameVersions();
         if (versions.length == 0) {
