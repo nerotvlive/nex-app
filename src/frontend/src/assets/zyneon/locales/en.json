@@ -122,6 +122,7 @@
   "tooltips": {
     "close": "Close",
     "home": "Home",
+    "import": "Import",
     "toggleGroup": "Expand or collapse group"
   },
   "buttons": {
@@ -209,7 +210,9 @@
       "kinds": {
         "java": "Java {version}",
         "minecraft": "Minecraft {version}",
-        "update": "NEX App update {version}"
+        "update": "NEX App update {version}",
+        "modpack": "Modpack {version}",
+        "content": "{version}"
       },
       "states": {
         "failed": "Download failed",
@@ -267,7 +270,26 @@
         "search": "Search instances...",
         "accounts": "Accounts",
         "login": "Not logged in",
-        "loginRequired": "You need to sign in with a Microsoft account that owns Minecraft: Java Edition to use this feature."
+        "loginRequired": "You need to sign in with a Microsoft account that owns Minecraft: Java Edition to use this feature.",
+        "instance": {
+          "more": "More actions",
+          "open": "Open",
+          "play": "Play",
+          "folder": "Open folder",
+          "export": "Export as",
+          "formats": {
+            "nexpack": "NEX pack (.nexpack)",
+            "mrpack": "Modrinth pack (.mrpack)",
+            "curseforge": "CurseForge pack (.zip)"
+          },
+          "repair": "Repair",
+          "exporting": "Exporting {name}…",
+          "exported": "{name} exported: {referenced} files linked, {included} included.",
+          "exportFailed": "{name} couldn’t be exported.",
+          "repairing": "Repairing {name}…",
+          "repaired": "{name} was repaired.",
+          "repairFailed": "{name} couldn’t be repaired."
+        }
       },
       "instance": {
         "creator": {
@@ -425,7 +447,22 @@
           "findOnSource": "Find on {source} and pick a version",
           "versionsOn": "{name} on {source}",
           "screenshotCount": "Screenshots: {count}",
-          "deleteScreenshotTitle": "Delete screenshot"
+          "deleteScreenshotTitle": "Delete screenshot",
+          "filterCount": "Filter {count} entries…",
+          "updateAllShort": "Update all",
+          "chooseSource": "Choose platform",
+          "sourceActive": "Followed now",
+          "sourceSameFile": "Same file available",
+          "sourceProjectOnly": "Look for the project",
+          "joinWorld": "Play this world",
+          "joinServer": "Join this server",
+          "joinBusy": "The instance is already starting or running",
+          "copyPicture": "Copy picture",
+          "copied": "Picture copied.",
+          "copyError": "The picture couldn’t be copied.",
+          "useAsBackground": "Use as instance background",
+          "useAsBackgroundLocked": "Only editable instances can change their background",
+          "backgroundSet": "Background set."
         },
         "settingsTabs": {
           "instance": "Instance",
@@ -525,13 +562,109 @@
           "choose": "Choose file",
           "url": "Address",
           "error": "The picture could not be saved."
+        },
+        "danger": {
+          "title": "Danger zone",
+          "repair": "Repair instance",
+          "repairHint": "Downloads missing or broken files of the modpack and installs Minecraft again",
+          "repairButton": "Repair",
+          "repaired": "The files are repaired, Minecraft is being installed again.",
+          "repairedBlocked": "Done. {count} file still has to be downloaded by hand, see the Mods tab. | Done. {count} files still have to be downloaded by hand, see the Mods tab.",
+          "repairBusy": "Not possible while the instance is starting, running or being installed.",
+          "repairError": "The instance couldn't be repaired. Details are in the download manager.",
+          "deleteHint": "Deletes the instance with all worlds, settings and files",
+          "deleteButton": "Delete"
+        },
+        "pack": {
+          "title": "Modpack",
+          "current": "Up to date",
+          "available": "Update available: {version}",
+          "checked": "Found {date}",
+          "check": "Check for updates",
+          "updateNow": "Update now",
+          "upToDate": "The newest version is installed.",
+          "checkError": "The platform couldn't be reached.",
+          "updated": "The pack is updated.",
+          "updateError": "The update failed. Details are in the download manager.",
+          "mode": "Updates",
+          "modeHint": "How new versions of the pack are installed",
+          "autoUpdateOff": "Automatic updates are off for this instance",
+          "modes": {
+            "start": "Update before starting",
+            "ask": "Ask before starting",
+            "background": "Update in the background"
+          },
+          "showPage": "Show pack page"
+        },
+        "updatingPack": "Updating…",
+        "playUpdate": "Update & play",
+        "askUpdate": {
+          "title": "Update available",
+          "message": "{name} {version} is available. Install it before playing?",
+          "skip": "Play without update",
+          "update": "Update & play"
         }
       },
       "overview": {
         "title": "All instances",
         "empty": "You have no instances yet.",
         "error": "The instances could not be loaded.",
-        "noInstances": "Create, download or import an instance to get started."
+        "noInstances": "Create, download or import an instance to get started.",
+        "search": "Search instances…",
+        "grid": "Grid",
+        "list": "List",
+        "noMatch": "No instance matches the search.",
+        "sort": {
+          "title": "Sort",
+          "played": "Last played",
+          "name": "Name",
+          "created": "Newest"
+        },
+        "noSummary": "No description",
+        "neverPlayed": "Never played"
+      },
+      "home": {
+        "importFile": "Import file",
+        "importFileHint": "Import a .mrpack, CurseForge .zip or .nexpack",
+        "importFailed": "The import failed.",
+        "rescan": "Search again",
+        "noLaunchers": "No instances of other launchers were found. If your launcher is portable, add its folder.",
+        "import": "Import",
+        "cancel": "Cancel",
+        "unknownVersion": "(version unknown)",
+        "search": "Search instances of other launchers…",
+        "launcher": "Launcher",
+        "allLaunchers": "All launchers",
+        "hideImported": "Hide imported instances",
+        "addFolder": "Add folder",
+        "removeFolder": "Stop searching this folder",
+        "folderEmpty": "No instances were found in this folder.",
+        "folderFailed": "The folder couldn’t be added.",
+        "searching": "Searching other launchers…",
+        "noMatch": "No instance matches the search.",
+        "inLauncher": "in {launcher}",
+        "pack": "Modpack",
+        "mods": "{n} mod | {n} mods",
+        "select": "Select",
+        "selected": "{n} instance selected | {n} instances selected",
+        "clearSelection": "Clear",
+        "importSelected": "Import selected",
+        "importing": "Importing…",
+        "importedOpen": "Imported · Open",
+        "unknownHint": "The Minecraft version of this instance couldn’t be found out. Start it once in its launcher.",
+        "importFailedName": "{name} couldn’t be imported.",
+        "imported": "Instance imported. | {n} instances imported.",
+        "openImported": "Open",
+        "modes": {
+          "title": "Import as",
+          "copy": "Copy (the launcher keeps it)",
+          "move": "Move (removed from the launcher)",
+          "link": "Link (shares the folder)"
+        },
+        "moveTitle": "Move instances",
+        "moveMessage": "The instance is moved into the NEX App and removed from {launcher}. | {count} instances are moved into the NEX App and removed from {launcher}.",
+        "moveHint": "Close the other launcher first, so it doesn’t write its old entry back.",
+        "move": "Move"
       }
     },
     "skins": {
@@ -1786,7 +1919,6 @@
     "editableHint": "Allows changing the name, versions and other details",
     "installing": "Installing the pack…",
     "progressHint": "The download manager shows the progress. You can close this window, the installation continues in the background.",
-    "background": "Continue in background",
     "done": "The pack is installed.",
     "blockedIntro": "{count} file can't be downloaded automatically. Download it from its page into your downloads folder, then take it over. | {count} files can't be downloaded automatically. Download them from their pages into your downloads folder, then take them over.",
     "download": "Download",

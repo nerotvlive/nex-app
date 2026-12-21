@@ -5,6 +5,7 @@ import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance;
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Base64;
@@ -77,6 +78,20 @@ public final class ScreenshotList {
         if (type == null) throw new IllegalArgumentException("Not a picture");
         if (!Files.isRegularFile(file) || Files.size(file) > MAX_SIZE) return null;
         return "data:" + type + ";base64," + Base64.getEncoder().encodeToString(Files.readAllBytes(file));
+    }
+
+    /**
+     * @param instance an instance
+     * @param fileName a screenshot file name
+     * @return the file of the picture
+     * @throws IOException if it doesn't exist
+     * @throws IllegalArgumentException if the name isn't a picture of the folder
+     */
+    public static Path file(LocalInstance instance, String fileName) throws IOException {
+        if (mimeType(fileName) == null) throw new IllegalArgumentException("Not a picture");
+        Path file = ContentManager.child(folder(instance), fileName);
+        if (!Files.isRegularFile(file)) throw new NoSuchFileException(fileName);
+        return file;
     }
 
     /**

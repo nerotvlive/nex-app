@@ -6,10 +6,11 @@ import {IpcError} from "../../../../assets/zyneon/scripts/api";
 import {openExternal} from "../../../../assets/zyneon/scripts/shared";
 import {openTab} from "../../../../assets/zyneon/scripts/tabs";
 import {SEARCH_SOURCES, type SearchSource} from "../../../../assets/zyneon/scripts/search";
-import {checkContentUpdates, chooseContent, contentCounterpart, contentIcon, deleteContent, dropContent, filterContent, formatSize, identifyContent, listContent, onFileDrop, openContentFolder, setContentSource, setContentVersion, toggleContent, type ContentAdded, type ContentCounterpart, type ContentFile, type ContentFileKind, type ContentFileList, type ContentSource} from "../../../../assets/zyneon/scripts/content";
+import {checkContentUpdates, chooseContent, contentCounterpart, contentIcon, deleteContent, filterContent, formatSize, identifyContent, listContent, openContentFolder, setContentSource, setContentVersion, toggleContent, type ContentAdded, type ContentCounterpart, type ContentFile, type ContentFileKind, type ContentFileList, type ContentSource} from "../../../../assets/zyneon/scripts/content";
 import ContentVersionDialog from "./ContentVersionDialog.vue";
 import ContentConfirmDialog from "./ContentConfirmDialog.vue";
 import PackBlockedFiles from "../../install/PackBlockedFiles.vue";
+import ModalDialog from "../../desktopelements/ModalDialog.vue";
 
 const props = defineProps<{
   /** The id of the instance. */
@@ -265,15 +266,40 @@ const switchSource = async (file: ContentFile, source: ContentSource): Promise<v
   }
 };
 
+/** The platforms a file can be followed on. */
+const CONTENT_SOURCES: SearchSource[] = SEARCH_SOURCES.filter((source: SearchSource) => source.id === "modrinth" || source.id === "curseforge");
+
+/**
+ * @param id a platform
+ * @returns the platform as the search shows it
+ */
+const sourceOf = (id: ContentSource): SearchSource | undefined => CONTENT_SOURCES.find((source: SearchSource) => source.id === id);
+
+/** The file whose platform is chosen in the popup, `null` while it is closed. */
+const sourcePicker = ref<ContentFile | null>(null);
+
 /**
  * @param file   a recognised file
  * @param source a platform
- * @returns the tooltip of its badge
+ * @returns what choosing the platform in the popup does
  */
-const badgeTooltip = (file: ContentFile, source: SearchSource): string => {
-  if (file.match?.source === source.id) return t("pages.library.instance.content.openSource", {source: source.name});
-  if (file.sources.includes(source.id as ContentSource)) return t("pages.library.instance.content.switchSource", {source: source.name});
-  return t("pages.library.instance.content.findOnSource", {source: source.name});
+const sourceState = (file: ContentFile, source: SearchSource): string => {
+  if (file.match?.source === source.id) return t("pages.library.instance.content.sourceActive");
+  if (file.sources.includes(source.id as ContentSource)) return t("pages.library.instance.content.sourceSameFile");
+  return t("pages.library.instance.content.sourceProjectOnly");
+};
+
+/**
+ * Follows the file on the platform chosen in the popup.
+ *
+ * @param source the platform
+ */
+const pickSource = (source: SearchSource): void => {
+  const file: ContentFile | null = sourcePicker.value;
+  sourcePicker.value = null;
+  if (file && file.match?.source !== source.id) {
+    void switchSource(file, source.id as ContentSource);
+  }
 };
 
 /** Updates every file with a known update, one after the other. */
@@ -335,17 +361,10 @@ const iconOf = (file: ContentFile): string | null => {
  */
 const details = (file: ContentFile): string => [file.version, file.file, file.authors.join(", ")].filter((value: string | null) => value).join(" · ");
 
-/** Stops listening to dropped files. */
-let stopDrop: (() => void) | null = null;
-
 /** Reloads when the window gets the focus, files may have changed outside the app. */
 const onFocus = (): void => void load(false);
 
 onMounted(() => {
-  stopDrop = onFileDrop((token: string) => {
-    adding.value = true;
-    void dropContent(props.instance, props.kind, token).then(reportAdded).catch(() => tell(t("pages.library.instance.content.actionError"), true)).finally(() => adding.value = false);
-  });
   window.addEventListener("focus", onFocus);
 });
 
@@ -360,7 +379,6 @@ onActivated(() => {
 });
 
 onBeforeUnmount(() => {
-  stopDrop?.();
   window.removeEventListener("focus", onFocus);
 });
 
@@ -375,14 +393,15 @@ watch(() => [props.instance, props.kind], () => {
 <template>
   <div class="content-files flex flex-col gap-2">
     <div class="content-toolbar flex items-center gap-2">
-      <input v-model="filter" type="search" class="zyn-input content-filter" :placeholder="t('pages.library.instance.content.filter')">
-      <span class="content-count text-xs opacity-50">{{ t('pages.library.instance.content.count', {count: list?.files.length ?? 0}) }}</span>
-      <button v-if="updatable.length > 0" type="button" class="zyn-btn compact darker" :disabled="busy.size > 0" v-tooltip="t('pages.library.instance.content.updateAll', {count: updatable.length})" @click="updateAll"><i class="bi bi-arrow-up-circle"></i><span class="content-label">{{ t('pages.library.instance.content.updateAll', {count: updatable.length}) }}</span></button>
-      <button type="button" class="zyn-btn compact darker" :disabled="checking || !list" v-tooltip="t('pages.library.instance.content.checkUpdates')" @click="checkUpdates"><i class="bi" :class="checking ? 'bi-arrow-repeat content-spin' : 'bi-cloud-arrow-down'"></i><span class="content-label">{{ t('pages.library.instance.content.checkUpdates') }}</span></button>
-      <button type="button" class="zyn-btn compact darker" :disabled="identifying || !list" v-tooltip="t('pages.library.instance.content.recognise')" @click="recogniseFiles(true)"><i class="bi" :class="identifying ? 'bi-arrow-repeat content-spin' : 'bi-fingerprint'"></i><span class="content-label">{{ t('pages.library.instance.content.recognise') }}</span></button>
-      <button type="button" class="zyn-btn compact darker" :disabled="adding" v-tooltip="t('pages.library.instance.content.addFiles')" @click="addFiles"><i class="bi bi-file-earmark-plus"></i><span class="content-label">{{ t('pages.library.instance.content.addFiles') }}</span></button>
-      <button type="button" class="zyn-btn compact darker" v-tooltip="t('pages.library.instance.content.openFolder')" @click="openContentFolder(instance, kind)"><i class="bi bi-folder2-open"></i></button>
-      <button type="button" class="zyn-btn compact accent" @click="browse"><i class="bi bi-search"></i><span class="content-label">{{ t('pages.library.instance.content.browse') }}</span></button>
+      <input v-model="filter" type="search" class="zyn-input content-filter" :placeholder="t('pages.library.instance.content.filterCount', {count: list?.files.length ?? 0})">
+      <div class="content-tools flex items-center zyn-br-md">
+        <button type="button" class="zyn-btn compact transparent" :disabled="checking || !list" v-tooltip="t('pages.library.instance.content.checkUpdates')" @click="checkUpdates"><i class="bi" :class="checking ? 'bi-arrow-repeat content-spin' : 'bi-cloud-arrow-down'"></i></button>
+        <button type="button" class="zyn-btn compact transparent" :disabled="identifying || !list" v-tooltip="t('pages.library.instance.content.recognise')" @click="recogniseFiles(true)"><i class="bi" :class="identifying ? 'bi-arrow-repeat content-spin' : 'bi-fingerprint'"></i></button>
+        <button type="button" class="zyn-btn compact transparent" :disabled="adding" v-tooltip="t('pages.library.instance.content.addFiles')" @click="addFiles"><i class="bi bi-file-earmark-plus"></i></button>
+        <button type="button" class="zyn-btn compact transparent" v-tooltip="t('pages.library.instance.content.openFolder')" @click="openContentFolder(instance, kind)"><i class="bi bi-folder2-open"></i></button>
+      </div>
+      <button v-if="updatable.length > 0" type="button" class="zyn-btn compact darker" :disabled="busy.size > 0" v-tooltip="t('pages.library.instance.content.updateAll', {count: updatable.length})" @click="updateAll"><i class="bi bi-arrow-up-circle"></i><span class="content-label">{{ t('pages.library.instance.content.updateAllShort') }}</span><span class="content-pill">{{ updatable.length }}</span></button>
+      <button type="button" class="zyn-btn compact accent" v-tooltip="t('pages.library.instance.content.browse')" @click="browse"><i class="bi bi-search"></i><span class="content-label">{{ t('pages.library.instance.content.browse') }}</span></button>
     </div>
     <PackBlockedFiles :instance="instance" :folder="FOLDERS[kind]" @resolved="load(true)"/>
     <p v-if="notice" class="text-xs" :class="notice.error ? 'zyn-text-danger-alt' : 'opacity-70'" role="status">{{ notice.text }}</p>
@@ -390,10 +409,9 @@ watch(() => [props.instance, props.kind], () => {
     <div v-else-if="list.files.length === 0" class="content-empty flex flex-col items-center gap-2 p-6 text-center opacity-50">
       <i class="bi text-3xl" :class="KIND_ICONS[kind]"></i>
       <span>{{ t('pages.library.instance.content.empty.' + kind) }}</span>
-      <span class="text-xs">{{ t('pages.library.instance.content.dropHint') }}</span>
     </div>
     <div v-else class="flex flex-col gap-1">
-      <div v-for="file in shown" :key="file.file" class="content-row zyn-ov-darker-200 zyn-br-md" :class="{disabled: !file.enabled, busy: busy.has(file.file)}">
+      <div v-for="file in shown" :key="file.file" class="content-row zyn-br-md" :class="{disabled: !file.enabled, busy: busy.has(file.file)}">
         <div class="content-icon zyn-br-md">
           <img v-if="iconOf(file)" :src="iconOf(file)!" alt="" loading="lazy" draggable="false">
           <i v-else class="bi" :class="file.folder ? 'bi-folder2' : KIND_ICONS[kind]"></i>
@@ -402,9 +420,10 @@ watch(() => [props.instance, props.kind], () => {
           <div class="flex items-center gap-2 min-w-0">
             <strong class="content-name">{{ file.name }}</strong>
             <template v-if="file.match">
-              <button v-for="source in SEARCH_SOURCES" :key="source.id" type="button" class="content-badge" :class="{active: file.match.source === source.id, missing: !file.sources.includes(source.id as ContentSource)}" :style="{'--badge-color': source.color, '--badge-text': source.textColor}" :disabled="busy.has(file.file)" v-tooltip="badgeTooltip(file, source)" @click="switchSource(file, source.id as ContentSource)">{{ source.name }}</button>
+              <button type="button" class="content-badge" :style="{'--badge-color': sourceOf(file.match.source)?.color, '--badge-text': sourceOf(file.match.source)?.textColor}" :disabled="!file.match.url" v-tooltip="t('pages.library.instance.content.openSource', {source: sourceOf(file.match.source)?.name})" @click="openExternal(file.match.url!)">{{ sourceOf(file.match.source)?.name }}</button>
+              <button v-if="file.sources.length > 1" type="button" class="content-switch" :disabled="busy.has(file.file)" v-tooltip="t('pages.library.instance.content.chooseSource')" @click="sourcePicker = file"><i class="bi bi-arrow-left-right"></i></button>
             </template>
-            <button v-if="file.update" type="button" class="content-update" v-tooltip="t('pages.library.instance.content.updateTo', {version: file.update.versionNumber})" :disabled="busy.has(file.file)" @click="changeVersion(file, file.update.versionId)"><i class="bi bi-arrow-up"></i>{{ file.update.versionNumber }}</button>
+            <button v-if="file.update" type="button" class="content-update" v-tooltip="t('pages.library.instance.content.updateTo', {version: file.update.versionNumber})" :disabled="busy.has(file.file)" @click="changeVersion(file, file.update.versionId)"><i class="bi bi-arrow-up"></i><span class="truncate">{{ file.update.versionNumber }}</span></button>
           </div>
           <span class="content-details">{{ details(file) }}</span>
         </div>
@@ -418,6 +437,12 @@ watch(() => [props.instance, props.kind], () => {
       </div>
       <p v-if="shown.length === 0" class="text-sm opacity-50 p-2">{{ t('pages.library.instance.content.noMatch') }}</p>
     </div>
+    <ModalDialog v-if="sourcePicker" icon="bi bi-arrow-left-right" :title="t('pages.library.instance.content.chooseSource')" width="min(26rem, 92vw)" :draggable="false" close-on-backdrop fixed @close="sourcePicker = null">
+      <div class="flex flex-col gap-2 py-2">
+        <p class="text-sm opacity-70">{{ sourcePicker.name }}</p>
+        <button v-for="source in CONTENT_SOURCES" :key="source.id" type="button" class="content-source zyn-ov-darker-200 zyn-br-md p-1 px-2 flex justify-between items-center gap-2" :class="{active: sourcePicker.match?.source === source.id}" @click="pickSource(source)"><span class="flex items-center gap-2"><span class="content-badge" :style="{'--badge-color': source.color, '--badge-text': source.textColor}">{{ source.name }}</span><span class="text-xs opacity-60">{{ sourceState(sourcePicker, source) }}</span></span><i class="bi" :class="sourcePicker.match?.source === source.id ? 'bi-check-lg' : 'bi-chevron-right'"></i></button>
+      </div>
+    </ModalDialog>
     <ContentVersionDialog v-if="versionsOf" :instance="instance" :kind="kind" :file="versionsOf.file" :project="versionsOf.project" @close="versionsOf = null" @choose="(versionId: string) => changeVersion(versionsOf!.file, versionId, versionsOf!.project)"/>
     <ContentConfirmDialog v-if="deleting" :title="t('pages.library.instance.content.deleteTitle')" :message="t('pages.library.instance.content.deleteConfirm', {name: deleting.name})" :confirm="t('pages.library.instance.content.delete')" @close="deleting = null" @confirm="remove"/>
   </div>
@@ -430,30 +455,85 @@ watch(() => [props.instance, props.kind], () => {
 
 .content-toolbar {
   flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.content-toolbar > * {
+  flex-shrink: 0;
 }
 
 .content-filter {
-  flex: 1 1 8rem;
-  min-width: 6rem;
-  max-width: 18rem;
+  flex: 1 1 10rem;
+  flex-shrink: 1;
+  min-width: 5rem;
+  max-width: 22rem;
+  margin-right: auto;
 }
 
-.content-count {
-  flex: 1 1 auto;
-  white-space: nowrap;
+.content-tools {
+  background: var(--zyn-ov-darker-200);
 }
 
-@container (max-width: 56rem) {
+.content-pill {
+  min-width: 1.2rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--zyn-bg-accent);
+  color: var(--zyn-fg-accent);
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.2rem;
+  text-align: center;
+}
+
+@container (max-width: 34rem) {
   .content-label {
     display: none;
   }
+}
 
-  .content-count {
-    visibility: hidden;
-  }
+.content-switch {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: var(--zyn-ov-darker-200);
+  color: inherit;
+  font-size: 0.65rem;
+  opacity: 0.7;
+  cursor: pointer;
+  transition: var(--zyn-transition);
+}
+
+.content-switch:hover:not(:disabled) {
+  opacity: 1;
+  background: var(--zyn-ov-brighter-200);
+}
+
+.content-source {
+  width: 100%;
+  border: 1px solid transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: var(--zyn-transition);
+}
+
+.content-source:hover {
+  border-color: var(--zyn-border);
+}
+
+.content-source.active {
+  cursor: default;
 }
 
 .content-row {
+  background: var(--zyn-ov-brighter-100);
   display: flex;
   min-width: 0;
   align-items: center;
@@ -463,7 +543,7 @@ watch(() => [props.instance, props.kind], () => {
 }
 
 .content-row:hover {
-  background: var(--zyn-ov-darker-300, var(--zyn-ov-darker-200));
+  background: var(--zyn-ov-brighter-200);
 }
 
 .content-row.disabled .content-icon,
@@ -516,8 +596,8 @@ watch(() => [props.instance, props.kind], () => {
   padding: 0 0.45rem;
   border: 1px solid var(--badge-color);
   border-radius: 999px;
-  background: transparent;
-  color: var(--badge-color);
+  background: var(--badge-color);
+  color: var(--badge-text);
   font-size: 0.65rem;
   font-weight: 600;
   line-height: calc(1.15rem - 2px);
@@ -527,21 +607,7 @@ watch(() => [props.instance, props.kind], () => {
 }
 
 .content-badge:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--badge-color) 20%, transparent);
-}
-
-.content-badge.active {
-  background: var(--badge-color);
-  color: var(--badge-text);
-}
-
-.content-badge.missing {
-  border-style: dashed;
-  opacity: 0.45;
-}
-
-.content-badge.missing:hover:not(:disabled) {
-  opacity: 0.9;
+  filter: brightness(1.1);
 }
 
 .content-update {
@@ -555,6 +621,8 @@ watch(() => [props.instance, props.kind], () => {
   border-radius: 999px;
   background: var(--zyn-bg-accent);
   color: var(--zyn-fg-accent);
+  max-width: 7.5rem;
+  overflow: hidden;
   font-size: 0.7rem;
   font-weight: 600;
   white-space: nowrap;

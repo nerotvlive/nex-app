@@ -266,7 +266,7 @@ watch(() => props.fix, () => {
               <i class="bi bi-grid"/>
             </button>
           </div>
-          <span v-if="target" class="search-target zyn-br-md flex items-center gap-2 px-2"><i class="bi bi-collection"/><span class="truncate">{{ t("install.target", {name: targetInstance?.name ?? target}) }}</span><button type="button" class="zyn-btn compact transparent" v-tooltip="t('install.clearTarget')" @click="clearTarget"><i class="bi bi-x-lg"/></button></span>
+          <span v-if="target" class="search-target zyn-br-md flex items-center gap-2 px-2 absolute ml-20"><i class="bi bi-collection"/><span class="truncate">{{ t("install.target", {name: targetInstance?.name ?? target}) }}</span><button type="button" class="zyn-btn compact transparent" v-tooltip="t('install.clearTarget')" @click="clearTarget"><i class="bi bi-x-lg"/></button></span>
         </div>
         <div ref="scroller" class="search-results-scroll flex-1 min-h-0 overflow-hidden overflow-y-auto" data-gamepad-zone="search-results" data-gamepad-tabs="page" @scroll.passive="loadIfNear">
         <div v-for="source in failedSources" :key="source.id" class="search-error">
@@ -407,7 +407,7 @@ body .side-menu .search-filter.zyn-btn.compact {
   }
 
   input {
-    width: 24rem;
+    width: 20rem;
     margin-right: 2.25rem;
   }
 }
@@ -486,7 +486,7 @@ body .side-menu .search-filter.zyn-btn.compact {
 
 @keyframes shrink {
   from {
-    width: 24rem;
+    width: 20rem;
   }
 
   to {
@@ -510,7 +510,7 @@ body .side-menu .search-filter.zyn-btn.compact {
   }
 
   to {
-    width: 24rem;
+    width: 20rem;
   }
 }
 </style>

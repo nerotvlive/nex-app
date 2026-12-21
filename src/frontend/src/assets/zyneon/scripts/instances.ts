@@ -1,4 +1,4 @@
-import {onMounted, onUnmounted, ref, watch} from "vue";
+import {onMounted, onUnmounted, ref, watch, type InjectionKey, type Ref} from "vue";
 import {hasBackend, ipcInvoke} from "./api";
 
 /** The mod loaders an instance can use, as the backend names them. */
@@ -296,10 +296,15 @@ const STYLE_FIELDS: Record<InstanceImageKind, keyof ZyndexStyle> = {
 export function useInstanceImages(instance: () => LocalInstance | undefined, kinds: readonly InstanceImageKind[] = INSTANCE_IMAGE_KINDS) {
     const images = ref<Record<InstanceImageKind, string | null>>({icon: null, logo: null, thumbnail: null, background: null});
     let request = 0;
+    let shownId: string | undefined;
 
     async function load() {
         const current = instance();
         const mine = ++request;
+        if (current?.id !== shownId) {
+            shownId = current?.id;
+            images.value = {icon: null, logo: null, thumbnail: null, background: null};
+        }
         const result: Record<InstanceImageKind, string | null> = {icon: null, logo: null, thumbnail: null, background: null};
         if (current) {
             await Promise.all(kinds.map(async kind => {
@@ -549,7 +554,32 @@ export interface LaunchOptions {
     defaults?: boolean;
     /** `true` to start one more game of a running instance, the running ones keep running. */
     again?: boolean;
+    /** The folder of a world in `saves` to open right after the start, see {@link joinsWorlds}. */
+    world?: string;
+    /** The address of a server to join right after the start. */
+    server?: string;
 }
+
+/**
+ * Tells whether a Minecraft version can open a world right after the start (Quick Play, 1.20 and newer).
+ *
+ * @param minecraftVersion the Minecraft version, for example `1.21.4` or `26.4`
+ * @returns `true` if worlds can be opened directly
+ */
+export function joinsWorlds(minecraftVersion: string): boolean {
+    const match: RegExpExecArray | null = /^(\d+)\.(\d+)/.exec(minecraftVersion);
+    if (!match) {
+        return false;
+    }
+    const major: number = Number(match[1]);
+    return major > 1 || Number(match[2]) >= 20;
+}
+
+/** Starts the shown instance the way the play button does, so the login and the state work the same. */
+export type InstanceLauncher = (options: LaunchOptions) => void;
+
+/** The key under which the instance view provides its {@link InstanceLauncher}. */
+export const INSTANCE_LAUNCHER: InjectionKey<{ launch: InstanceLauncher; busy: Ref<boolean> }> = Symbol("instanceLauncher");
 
 /** Starts an instance. Checks the account first and rejects with status 401 if no account is signed in. */
 export function launchInstance(id: string, options: LaunchOptions = {}) {

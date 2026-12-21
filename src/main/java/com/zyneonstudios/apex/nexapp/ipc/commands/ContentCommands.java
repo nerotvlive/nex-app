@@ -9,12 +9,12 @@ import com.zyneonstudios.apex.nexapp.integrations.content.ScreenshotList;
 import com.zyneonstudios.apex.nexapp.integrations.content.ServerList;
 import com.zyneonstudios.apex.nexapp.integrations.content.WorldList;
 import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance;
+import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstances;
 import com.zyneonstudios.apex.nexapp.ipc.IpcException;
 import com.zyneonstudios.apex.nexapp.ipc.IpcRequest;
 import com.zyneonstudios.apex.nexapp.ipc.IpcRouter;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
 import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
-import com.zyneonstudios.apex.nexapp.window.DroppedFiles;
 import com.zyneonstudios.apex.nexapp.window.NativeFileDialog;
 import com.zyneonstudios.apex.nexapp.window.WebviewWindow;
 import tools.jackson.databind.JsonNode;
@@ -32,10 +32,11 @@ import java.util.Map;
 
 /**
  * The commands for the content of instances: {@code content.list}, {@code content.identify}, {@code content.updates},
- * {@code content.icon}, {@code content.toggle}, {@code content.delete}, {@code content.choose}, {@code content.drop},
+ * {@code content.icon}, {@code content.toggle}, {@code content.delete}, {@code content.choose},
  * {@code content.versions}, {@code content.setVersion}, {@code content.setSource}, {@code content.counterpart},
  * {@code content.openFolder}, the worlds
- * ({@code content.worlds}, {@code content.worldIcon}) and the server list ({@code content.servers},
+ * ({@code content.worlds}, {@code content.worldIcon}), the screenshots ({@code content.screenshots},
+ * {@code content.screenshot}, {@code content.screenshotAsImage}) and the server list ({@code content.servers},
  * {@code content.servers.add|update|remove|move}). Every command takes the instance {@code id}; file commands also
  * a {@code kind} ({@code mods}, {@code resourcepacks}, {@code shaders} or {@code worlds}).
  */
@@ -97,7 +98,6 @@ final class ContentCommands {
         router.register("content.toggle", ContentCommands::toggle);
         router.register("content.delete", ContentCommands::delete);
         router.register("content.choose", ContentCommands::choose);
-        router.register("content.drop", ContentCommands::drop);
         router.register("content.versions", ContentCommands::versions);
         router.register("content.setSource", ContentCommands::setSource);
         router.register("content.install", ContentCommands::install);
@@ -109,6 +109,7 @@ final class ContentCommands {
         router.register("content.worldIcon", ContentCommands::worldIcon);
         router.register("content.screenshots", ContentCommands::screenshots);
         router.register("content.screenshot", ContentCommands::screenshot);
+        router.register("content.screenshotAsImage", ContentCommands::screenshotAsImage);
         router.register("content.servers", ContentCommands::servers);
         router.register("content.servers.add", ContentCommands::addServer);
         router.register("content.servers.update", ContentCommands::updateServer);
@@ -119,7 +120,7 @@ final class ContentCommands {
     /**
      * @return the content manager with the cache in {@code <app>/cache/content}
      */
-    private static ContentManager manager() {
+    static ContentManager manager() {
         ContentManager current = manager;
         if (current == null) {
             synchronized (ContentCommands.class) {
@@ -296,20 +297,6 @@ final class ContentCommands {
         if (chosen == null) throw IpcException.unavailable("File dialog unavailable");
         if (chosen.isEmpty()) return null;
         return add(instance, kindName, chosen);
-    }
-
-    /**
-     * Adds files the user dropped on the window.
-     *
-     * @param request the payload contains {@code id}, {@code kind} and the {@code token} of {@code nexFileDrop}
-     * @return what was added
-     * @throws IpcException with status {@code 410} if the token is unknown or too old
-     */
-    private static ContentManager.Added drop(IpcRequest request) {
-        LocalInstance instance = instance(request);
-        List<Path> dropped = DroppedFiles.take(request.string("token"));
-        if (dropped == null) throw new IpcException(410, "The drop is gone");
-        return add(instance, request.string("kind"), dropped);
     }
 
     /**
@@ -566,6 +553,30 @@ final class ContentCommands {
         } catch (IOException e) {
             throw failure("Couldn't read the screenshot", e);
         }
+    }
+
+    /**
+     * Uses a screenshot as a picture of the instance, for example its background.
+     *
+     * @param request the payload contains {@code id}, {@code file} and {@code kind} ({@code icon}, {@code logo},
+     *                {@code thumbnail} or {@code background})
+     * @return {@code null}
+     * @throws IpcException with status {@code 400} for an unknown kind or file, {@code 403} if the instance isn't
+     *                      editable and {@code 404} if the file doesn't exist
+     */
+    private static Object screenshotAsImage(IpcRequest request) {
+        LocalInstance instance = instance(request);
+        if (!instance.editable()) throw new IpcException(403, "The instance isn't editable");
+        String kind = request.string("kind");
+        if (!LocalInstances.STYLE_KINDS.contains(kind)) throw IpcException.badRequest("Unknown picture");
+        try {
+            Main.getNEXApp().getInstances().setStyleImage(instance.id(), kind, ScreenshotList.file(instance, request.string("file")));
+        } catch (IllegalArgumentException e) {
+            throw IpcException.badRequest(e.getMessage());
+        } catch (IOException e) {
+            throw failure("Couldn't use the screenshot", e);
+        }
+        return null;
     }
 
     /**

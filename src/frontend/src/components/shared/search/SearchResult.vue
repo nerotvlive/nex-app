@@ -175,7 +175,7 @@ onBeforeUnmount(cancelPrefetch);
   height: 1.5rem;
   padding: 0 0.5rem;
   border: none;
-  border-radius: var(--zyn-br-xs, 0.375rem);
+  border-radius: var(--zyn-br-md, 0.75rem);
   background: var(--zyn-ov-darker-200);
   color: inherit;
   font-size: 0.75rem;

@@ -532,7 +532,7 @@ const linkLabel = (link: ResourceLink): string => te(`pages.resource.links.${lin
   justify-content: center;
   width: 1.25rem;
   height: 1.25rem;
-  border-radius: var(--zyn-br-xs, 0.375rem);
+  border-radius: var(--zyn-br-md, 0.75rem);
   font-size: 0.7rem;
   font-weight: 700;
   color: #fff;
@@ -578,7 +578,7 @@ const linkLabel = (link: ResourceLink): string => te(`pages.resource.links.${lin
   height: 1.5rem;
   padding: 0 0.5rem;
   border: none;
-  border-radius: var(--zyn-br-xs, 0.375rem);
+  border-radius: var(--zyn-br-md, 0.75rem);
   background: var(--install-bg);
   color: var(--install-fg);
   font-size: 0.75rem;

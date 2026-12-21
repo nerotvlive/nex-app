@@ -21,7 +21,7 @@ plugins {
 }
 
 group = "com.zyneonstudios.apex"
-version = "4.0.29"
+version = "4.0.28"
 
 java {
     toolchain {
@@ -119,6 +119,7 @@ repositories {
 dependencies {
     implementation("tools.jackson.core:jackson-databind:3.3.0")
     implementation("com.zyneonstudios.apex:jauri-webview:0.45")
+    implementation("org.xerial:sqlite-jdbc:3.55.0.0")
 
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
@@ -129,6 +130,7 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    jvmArgs("--enable-native-access=ALL-UNNAMED")
 }
 
 tasks.withType<JavaCompile>().configureEach {
@@ -522,7 +524,7 @@ val commonJavaOptions = listOf(
 )
 // Jackson loads java.xml at runtime, and app.status uses jdk.management to report physical memory.
 val jlinkOptions = listOf(
-    "--add-modules", "java.base,java.net.http,java.xml,jdk.httpserver,jdk.management",
+    "--add-modules", "java.base,java.net.http,java.sql,java.xml,jdk.httpserver,jdk.management",
     "--jlink-options", "--strip-debug --no-man-pages --no-header-files --generate-cds-archive"
 )
 

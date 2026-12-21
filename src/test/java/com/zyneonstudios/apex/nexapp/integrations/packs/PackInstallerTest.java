@@ -22,6 +22,7 @@ import java.util.zip.ZipOutputStream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -100,6 +101,75 @@ class PackInstallerTest {
             assertEquals("modrinth", link.source());
             assertEquals("V1", link.versionId());
             assertEquals(java.util.List.of("config/test.txt"), link.files());
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    /**
+     * A {@code .mrpack} file is imported as an instance that isn't linked.
+     *
+     * @throws Exception if the import fails
+     */
+    @Test
+    void importsPackFile() throws Exception {
+        Path file = folder.resolve("pack.mrpack");
+        Files.write(file, mrpack());
+        LocalInstances instances = new LocalInstances(folder.resolve("instanceFolders.json"), () -> folder.resolve("games"));
+        PackInstaller.Result result = new PackInstaller(instances, folder.resolve("packs")).importArchive(file, new PackInstaller.Options(null, null, null));
+        LocalInstance instance = instances.get(result.instanceId());
+        assertNotNull(instance);
+        assertEquals("Pack", instance.name());
+        assertEquals(ModLoader.FABRIC, instance.loader());
+        assertEquals("hello", Files.readString(instance.directory().resolve("config").resolve("test.txt")));
+        assertNull(PackLink.read(instance.directory()));
+    }
+
+    /**
+     * An instance exported as {@code .nexpack} is imported again with its files, values and link; files no platform
+     * knows travel inside the pack.
+     *
+     * @throws Exception if the export or the import fails
+     */
+    @Test
+    void exportsAndImportsNexpack() throws Exception {
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/", exchange -> {
+            byte[] body = "{}".getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(200, body.length);
+            try (OutputStream out = exchange.getResponseBody()) {
+                out.write(body);
+            }
+        });
+        server.start();
+        try {
+            ContentPlatforms.modrinth(new ModrinthApi("http://127.0.0.1:" + server.getAddress().getPort(), "test"));
+            LocalInstances instances = new LocalInstances(folder.resolve("instanceFolders.json"), () -> folder.resolve("games"));
+            LocalInstance source = instances.create("Exported", "3.1", "1.21.4", ModLoader.FABRIC, "0.16.9");
+            Files.createDirectories(source.directory().resolve("mods"));
+            Files.writeString(source.directory().resolve("mods").resolve("own.jar"), "jar");
+            Files.writeString(source.directory().resolve("mods").resolve("off.jar.disabled"), "off");
+            Files.createDirectories(source.directory().resolve("config"));
+            Files.writeString(source.directory().resolve("config").resolve("a.txt"), "a");
+            Files.createDirectories(source.directory().resolve("saves").resolve("World"));
+            Files.writeString(source.directory().resolve("saves").resolve("World").resolve("level.dat"), "w");
+            new PackLink("modrinth", "P1", "V1", "3.1", "Linked", null, null, 0, java.util.List.of(), java.util.List.of(), null, null).write(source.directory());
+            Path file = folder.resolve("out.nexpack");
+            com.zyneonstudios.apex.nexapp.integrations.content.ContentCache cache = new com.zyneonstudios.apex.nexapp.integrations.content.ContentCache(folder.resolve("cache"));
+            PackExporter.Result exported = new PackExporter(cache).export(source, "0.16.9", PackExporter.Format.NEXPACK, file);
+            assertEquals(0, exported.referenced());
+            assertEquals(2, exported.included());
+            PackInstaller.Result result = new PackInstaller(instances, folder.resolve("packs")).importArchive(file, new PackInstaller.Options(null, null, null));
+            LocalInstance imported = instances.get(result.instanceId());
+            assertNotNull(imported);
+            assertEquals("Exported", imported.name());
+            assertEquals("0.16.9", imported.loaderVersion());
+            assertEquals("jar", Files.readString(imported.directory().resolve("mods").resolve("own.jar")));
+            assertEquals("a", Files.readString(imported.directory().resolve("config").resolve("a.txt")));
+            assertFalse(Files.exists(imported.directory().resolve("saves")));
+            PackLink link = PackLink.read(imported.directory());
+            assertNotNull(link);
+            assertEquals("P1", link.projectId());
         } finally {
             server.stop(0);
         }

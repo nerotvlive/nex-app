@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import {computed, onMounted, reactive, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
+import {useRouter} from "vue-router";
+import {openTab} from "../../../assets/zyneon/scripts/tabs";
 import Card from "../desktopelements/Card.vue";
 import {ipcInvoke} from "../../../assets/zyneon/scripts/api";
 import {
@@ -38,7 +40,16 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   created: [instance: LocalInstance];
+  /** The user wants to import instead of creating. */
+  import: [];
 }>();
+
+const router = useRouter();
+
+/** Opens the discover page in the current tab. */
+function discover() {
+  void router.push(openTab("/discover").path);
+}
 
 const {t} = useI18n();
 
@@ -658,11 +669,11 @@ watch([modloader, minecraftVersion], loadLoaderVersions, {immediate: true});
     </p>
     <div class="flex justify-between gap-2">
       <div class="flex gap-2">
-        <button class="zyn-btn compact">
+        <button class="zyn-btn compact" @click="discover">
           <i class="bi bi-search"/>
           <span>{{ t("pages.discover.title") }}</span>
         </button>
-        <button class="zyn-btn transparent compact">
+        <button class="zyn-btn transparent compact" @click="emit('import')">
           <i class="bi bi-arrow-down-square"/>
           <span>{{ t("pages.library.instance.creator.import") }}</span>
         </button>

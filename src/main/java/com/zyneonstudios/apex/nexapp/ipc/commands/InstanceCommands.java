@@ -39,6 +39,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 /**
@@ -226,7 +227,9 @@ public final class InstanceCommands {
     private static List<InstanceInfo> list() {
         List<InstanceInfo> result = new ArrayList<>();
         for (LocalInstance instance : instances().list()) {
-            result.add(info(instance));
+            if (!instances().isInstalling(instance.id())) {
+                result.add(info(instance));
+            }
         }
         return result;
     }
@@ -469,7 +472,8 @@ public final class InstanceCommands {
      *
      * @param request the payload contains {@code id}, optionally {@code defaults} ({@code true} to start with the
      *                default settings instead of the ones of the instance) and {@code again} ({@code true} to start
-     *                one more game of a running instance)
+     *                one more game of a running instance), {@code world} (a world folder to open) or {@code server}
+     *                (a server address to join)
      * @return {@code null}
      * @throws IpcException with status {@code 401} if no account is signed in, {@code 404} if the instance doesn't
      *                      exist and {@code 409} if it is already starting or running, or with {@code again} if it
@@ -477,6 +481,9 @@ public final class InstanceCommands {
      */
     private static Object launch(IpcRequest request) {
         LocalInstance instance = require(request);
+        if (instances().isInstalling(instance.id())) {
+            throw IpcException.conflict("The instance is being installed");
+        }
         InstanceRunner runner = Main.getNEXApp().getInstanceRunner();
         boolean defaults = request.bool("defaults", false);
         boolean again = request.bool("again", false);
@@ -484,17 +491,49 @@ public final class InstanceCommands {
             throw IpcException.conflict(again ? "The instance is not running" : "The instance is already starting or running");
         }
 
+        InstanceRunner.Join join = join(request, instance);
+        if (again && join != InstanceRunner.Join.NONE) {
+            throw IpcException.conflict("The instance is already running");
+        }
         MinecraftSession session = session();
         try {
             if (again) {
                 runner.startAgain(instance, session, defaults);
             } else {
-                runner.start(instance, session, defaults);
+                runner.start(instance, session, defaults, join);
             }
         } catch (IllegalStateException e) {
             throw IpcException.conflict(e.getMessage());
         }
         return null;
+    }
+
+    /**
+     * Reads what a started game should join.
+     *
+     * @param request  the payload may contain {@code world}, the folder of a world in {@code saves}, or
+     *                 {@code server}, a server address
+     * @param instance the instance
+     * @return what to join
+     * @throws IpcException with status {@code 400} if the world doesn't exist or a value is not valid
+     */
+    private static InstanceRunner.Join join(IpcRequest request, LocalInstance instance) {
+        String server = Objects.requireNonNullElse(request.string("server"), "").strip();
+        String world = Objects.requireNonNullElse(request.string("world"), "").strip();
+        if (!server.isEmpty()) {
+            if (server.length() > 255 || !server.matches("[A-Za-z0-9.:\\[\\]_-]+")) {
+                throw IpcException.badRequest("Invalid server address");
+            }
+            return new InstanceRunner.Join(null, server);
+        }
+        if (!world.isEmpty()) {
+            if (world.contains("/") || world.contains("\\") || world.equals("..") || world.equals(".")
+                    || !Files.isDirectory(instance.directory().resolve("saves").resolve(world))) {
+                throw IpcException.badRequest("Unknown world");
+            }
+            return new InstanceRunner.Join(world, null);
+        }
+        return InstanceRunner.Join.NONE;
     }
 
     /**
@@ -507,6 +546,9 @@ public final class InstanceCommands {
      */
     private static Object restart(IpcRequest request) {
         LocalInstance instance = require(request);
+        if (instances().isInstalling(instance.id())) {
+            throw IpcException.conflict("The instance is being installed");
+        }
         MinecraftSession session = session();
         try {
             Main.getNEXApp().getInstanceRunner().restart(instance, session, request.bool("defaults", false));

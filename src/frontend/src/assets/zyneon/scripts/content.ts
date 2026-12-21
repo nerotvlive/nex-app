@@ -1,13 +1,6 @@
 import {ipcInvoke} from './api';
 import type {ProjectKind} from './search';
 
-declare global {
-    interface Window {
-        /** Called by the backend when files are dropped on the window, see `DroppedFiles`. */
-        nexFileDrop?: (token: string, names: string[], x: number, y: number) => void;
-    }
-}
-
 /** A kind of file content in the folder of an instance. */
 export type ContentFileKind = 'mods' | 'resourcepacks' | 'shaders';
 
@@ -219,16 +212,6 @@ export const deleteContent = async (id: string, kind: ContentFileKind | 'worlds'
 export const chooseContent = (id: string, kind: ContentFileKind | 'worlds'): Promise<ContentAdded | null> => ipcInvoke<ContentAdded | null>('content.choose', {id, kind});
 
 /**
- * Adds files dropped on the window.
- *
- * @param id    the instance
- * @param kind  the kind, also `worlds`
- * @param token the token of the drop
- * @returns what was added
- */
-export const dropContent = (id: string, kind: ContentFileKind | 'worlds', token: string): Promise<ContentAdded> => ipcInvoke<ContentAdded>('content.drop', {id, kind, token});
-
-/**
  * @param id   the instance
  * @param kind the kind
  * @param file    the file name as listed
@@ -380,30 +363,6 @@ export const contentIcon = (sha1: string): Promise<string | null> => {
  */
 export const worldIcon = (id: string, folder: string): Promise<string | null> => ipcInvoke<string | null>('content.worldIcon', {id, folder}).catch((): null => null);
 
-/** A listener for dropped files. */
-export type FileDropListener = (token: string, names: string[]) => void;
-
-/** The listeners for dropped files, the newest gets the drop. */
-const dropListeners: FileDropListener[] = [];
-
-/**
- * Listens to files dropped on the window. Only the newest listener gets a drop, so the visible list takes it.
- *
- * @param listener gets the token and the names of the dropped files
- * @returns a function that stops listening
- */
-export const onFileDrop = (listener: FileDropListener): (() => void) => {
-    dropListeners.push(listener);
-    window.nexFileDrop = (token: string, names: string[]): void => {
-        const newest: FileDropListener | undefined = dropListeners[dropListeners.length - 1];
-        if (newest) newest(token, names);
-    };
-    return (): void => {
-        const index: number = dropListeners.indexOf(listener);
-        if (index >= 0) dropListeners.splice(index, 1);
-    };
-};
-
 /**
  * @param bytes a size in bytes
  * @returns the size for people, for example `80.9 MB`
@@ -480,4 +439,43 @@ export const contentKindOf = (kind: ProjectKind): ContentFileKind | null => {
         default:
             return null;
     }
+};
+
+/**
+ * Uses a screenshot as a picture of the instance; only editable instances can change their pictures.
+ *
+ * @param id   the instance
+ * @param file the screenshot file name
+ * @param kind which picture: `icon`, `logo`, `thumbnail` or `background`
+ */
+export const useScreenshotAsImage = (id: string, file: string, kind: 'icon' | 'logo' | 'thumbnail' | 'background'): Promise<void> => ipcInvoke<void>('content.screenshotAsImage', {id, file, kind});
+
+/**
+ * Copies a picture to the clipboard.
+ *
+ * @param dataUrl the picture as a `data:` URL
+ * @returns `true` if it was copied
+ */
+export const copyPicture = async (dataUrl: string): Promise<boolean> => {
+    try {
+        const blob: Blob = await (await fetch(dataUrl)).blob();
+        const png: Blob = blob.type === 'image/png' ? blob : await toPng(blob);
+        await navigator.clipboard.write([new ClipboardItem({'image/png': png})]);
+        return true;
+    } catch {
+        return false;
+    }
+};
+
+/**
+ * @param blob a picture in another format
+ * @returns the picture as PNG, the clipboard only takes PNG
+ */
+const toPng = async (blob: Blob): Promise<Blob> => {
+    const bitmap: ImageBitmap = await createImageBitmap(blob);
+    const canvas: HTMLCanvasElement = document.createElement('canvas');
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    canvas.getContext('2d')!.drawImage(bitmap, 0, 0);
+    return new Promise<Blob>((resolve, reject) => canvas.toBlob((png: Blob | null) => png ? resolve(png) : reject(new Error('No PNG')), 'image/png'));
 };

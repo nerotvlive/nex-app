@@ -30,6 +30,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
@@ -66,6 +67,9 @@ public final class LocalInstances {
 
     /** The folder in the game directory with the pictures the user chose in the app. */
     public static final String STYLE_FOLDER = "nexStyle";
+
+    /** The file that marks the game directory of another launcher used as an instance, see {@link #link}. */
+    public static final String LINK_MARKER = "nexLinked";
 
     /** The pictures an instance can have, they are named like this in the {@value #STYLE_FOLDER} folder. */
     public static final List<String> STYLE_KINDS = List.of("icon", "logo", "thumbnail", "background");
@@ -128,6 +132,31 @@ public final class LocalInstances {
         this.registry = new JsonStorage(registryFile.toFile());
         this.root = root;
         index.title("NEX App instances");
+    }
+
+    /** The ids of the instances that are being installed, for example from a modpack; they can't be started yet. */
+    private final Set<String> installing = ConcurrentHashMap.newKeySet();
+
+    /**
+     * Marks an instance as being installed or done.
+     *
+     * @param id         the id of the instance
+     * @param installing {@code true} while it is being installed
+     */
+    public void installing(String id, boolean installing) {
+        if (installing) {
+            this.installing.add(id);
+        } else {
+            this.installing.remove(id);
+        }
+    }
+
+    /**
+     * @param id the id of an instance
+     * @return {@code true} while it is being installed
+     */
+    public boolean isInstalling(String id) {
+        return installing.contains(id);
     }
 
     /**
@@ -215,6 +244,54 @@ public final class LocalInstances {
     }
 
     /**
+     * Uses the game directory of another launcher as an instance: the instance files are written into that folder and
+     * the folder is remembered. Deleting the instance later only removes these files again.
+     *
+     * @param folder           the game directory
+     * @param name             the name shown in the library
+     * @param minecraftVersion the Minecraft version
+     * @param loader           the mod loader
+     * @param loaderVersion    the version of the mod loader, {@code null} for the recommended one
+     * @return the new instance
+     * @throws IllegalArgumentException if the folder is missing or already an instance
+     * @throws IOException              if the files can't be written
+     */
+    public synchronized LocalInstance link(Path folder, String name, String minecraftVersion, ModLoader loader,
+                                           String loaderVersion) throws IOException {
+        sync();
+        Path directory = folder.toAbsolutePath().normalize();
+        if (!Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IllegalArgumentException("The folder doesn't exist");
+        }
+        if (Files.exists(directory.resolve(INSTANCE_FILE))) {
+            throw new IllegalArgumentException("The folder is already an instance");
+        }
+        String id = uniqueId(name, root.get().toAbsolutePath().normalize());
+        ObjectNode file = StoredInstance.create(id, name, "1.0", minecraftVersion, loader, loaderVersion, null,
+                System.currentTimeMillis());
+        writeObject(directory.resolve(INSTANCE_FILE), file);
+        writeObject(directory.resolve(SETTINGS_FILE), Json.object());
+        Files.writeString(directory.resolve(LINK_MARKER), "This folder is used by the NEX App. Deleting the instance there only removes its files.\n");
+        List<String> paths = new ArrayList<>();
+        for (Path remembered : rememberedFolders()) {
+            paths.add(remembered.toString());
+        }
+        paths.add(directory.toString());
+        registry.set("folders", paths);
+        sync();
+        LOGGER.info("Linked instance " + id + " to " + directory);
+        return known(id);
+    }
+
+    /**
+     * @param instance an instance
+     * @return {@code true} if its game directory belongs to another launcher, see {@link #link}
+     */
+    public boolean isLinked(LocalInstance instance) {
+        return Files.isRegularFile(instance.directory().resolve(LINK_MARKER), LinkOption.NOFOLLOW_LINKS);
+    }
+
+    /**
      * Deletes an instance with all its files, including worlds and mods.
      *
      * @param id the id of the instance
@@ -227,7 +304,15 @@ public final class LocalInstances {
             return false;
         }
         Path directory = instance.directory();
-        if (Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)) {
+        if (isLinked(instance)) {
+            Files.deleteIfExists(directory.resolve(INSTANCE_FILE));
+            Files.deleteIfExists(directory.resolve(SETTINGS_FILE));
+            Files.deleteIfExists(directory.resolve(LINK_MARKER));
+            Path style = directory.resolve(STYLE_FOLDER);
+            if (Files.isDirectory(style, LinkOption.NOFOLLOW_LINKS)) {
+                deleteTree(style);
+            }
+        } else if (Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)) {
             deleteTree(directory);
         }
         sync();
@@ -278,6 +363,9 @@ public final class LocalInstances {
         }
         if (id.equals(newId)) {
             return instance;
+        }
+        if (isLinked(instance)) {
+            throw new IllegalArgumentException("A linked instance keeps its id");
         }
         if (!isId(newId) || RESERVED.matcher(newId).matches()) {
             throw new IllegalArgumentException("The id may only contain a-z, 0-9 and single hyphens");
@@ -666,6 +754,9 @@ public final class LocalInstances {
         String id = "";
         if (name != null) {
             id = name.toString();
+        }
+        if (!isId(id) && Files.isRegularFile(folder.resolve(LINK_MARKER), LinkOption.NOFOLLOW_LINKS)) {
+            id = resource.path("id").asString("");
         }
         if (!isId(id)) {
             report(folder, "the folder name must only contain a-z, 0-9 and hyphens");

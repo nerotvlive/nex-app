@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import {computed, onBeforeUnmount, onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
-import {chooseContent, deleteContent, dropContent, formatSize, listWorlds, onFileDrop, openContentFolder, worldIcon, type ContentAdded, type ContentWorld} from "../../../../assets/zyneon/scripts/content";
+import {chooseContent, deleteContent, formatSize, listWorlds, openContentFolder, worldIcon, type ContentAdded, type ContentWorld} from "../../../../assets/zyneon/scripts/content";
 import ContentConfirmDialog from "./ContentConfirmDialog.vue";
+import JoinButton from "./JoinButton.vue";
 
 const props = defineProps<{
   /** The id of the instance. */
@@ -101,22 +102,14 @@ const remove = async (): Promise<void> => {
   await load();
 };
 
-/** Stops listening to dropped files. */
-let stopDrop: (() => void) | null = null;
-
 /** Reloads when the window gets the focus. */
 const onFocus = (): void => void load();
 
 onMounted(() => {
-  stopDrop = onFileDrop((token: string) => {
-    adding.value = true;
-    void dropContent(props.instance, "worlds", token).then(reportAdded).catch(() => notice.value = {text: t("pages.library.instance.content.actionError"), error: true}).finally(() => adding.value = false);
-  });
   window.addEventListener("focus", onFocus);
 });
 
 onBeforeUnmount(() => {
-  stopDrop?.();
   window.removeEventListener("focus", onFocus);
 });
 
@@ -141,10 +134,9 @@ watch(() => props.instance, () => {
     <div v-else-if="worlds.length === 0" class="flex flex-col items-center gap-2 p-6 text-center opacity-50">
       <i class="bi bi-map text-3xl"></i>
       <span>{{ t('pages.library.instance.content.empty.worlds') }}</span>
-      <span class="text-xs">{{ t('pages.library.instance.content.dropHint') }}</span>
     </div>
     <div v-else class="flex flex-col gap-1">
-      <div v-for="world in shown" :key="world.folder" class="world-row zyn-ov-darker-200 zyn-br-md">
+      <div v-for="world in shown" :key="world.folder" class="world-row zyn-br-md">
         <div class="world-icon zyn-br-md">
           <img v-if="icons[world.folder]" :src="icons[world.folder]!" alt="" draggable="false">
           <i v-else class="bi bi-map"></i>
@@ -154,6 +146,7 @@ watch(() => props.instance, () => {
           <span class="world-details">{{ details(world) }}</span>
         </div>
         <span class="world-size">{{ formatSize(world.size) }}</span>
+        <JoinButton :instance="instance" :world="world.folder"/>
         <button type="button" class="zyn-btn compact transparent hover-danger" v-tooltip="t('pages.library.instance.content.delete')" @click="deleting = world"><i class="bi bi-trash3"></i></button>
       </div>
       <p v-if="shown.length === 0" class="text-sm opacity-50 p-2">{{ t('pages.library.instance.content.noMatch') }}</p>
@@ -168,7 +161,12 @@ watch(() => props.instance, () => {
   max-width: 100%;
 }
 
+.world-row:hover {
+  background: var(--zyn-ov-brighter-200);
+}
+
 .world-row {
+  background: var(--zyn-ov-brighter-100);
   display: flex;
   align-items: center;
   gap: 0.75rem;

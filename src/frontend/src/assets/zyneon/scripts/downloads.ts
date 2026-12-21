@@ -7,7 +7,7 @@ export type SpeedUnit = "MB" | "Mbit";
 /** A queue card representing one user operation. */
 export interface DownloadEntry {
     id: string;
-    kind: "minecraft" | "update" | "java";
+    kind: "minecraft" | "update" | "java" | "modpack" | "content";
     version: string;
     paused: boolean;
     httpStatus?: number | null;

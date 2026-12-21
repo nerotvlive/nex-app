@@ -36,10 +36,13 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /**
- * Installs a modpack of Modrinth or CurseForge as a new instance: downloads the pack, creates the instance with its
- * Minecraft version, mod loader and metadata, downloads its files in parallel (checked by SHA-1), unpacks the
- * overrides and links the instance to the project ({@link PackLink}). Everything runs in one download group of kind
- * {@link #DOWNLOAD_KIND}; a retry continues where it stopped, a cancel removes the half installed instance.
+ * Installs, updates and repairs modpacks of Modrinth and CurseForge. A new pack becomes a new instance: the pack is
+ * downloaded, the instance is created with its Minecraft version, mod loader, metadata and pictures, its files are
+ * downloaded in parallel (checked by SHA-1), the overrides are unpacked and the instance is linked to the project
+ * ({@link PackLink}). While that happens the instance is marked as being installed, so it is neither listed nor
+ * started. Everything runs in one download group of kind {@link #DOWNLOAD_KIND}; a retry continues where it stopped,
+ * a cancelled or failed install removes the half installed instance. An update replaces the files the old version
+ * brought and keeps the files the user added; a repair downloads the files of the installed version again.
  */
 public final class PackInstaller {
 
@@ -52,8 +55,17 @@ public final class PackInstaller {
     /** The hosts files of Modrinth packs may come from, as the format allows. */
     private static final Set<String> MODRINTH_HOSTS = Set.of("cdn.modrinth.com", "github.com", "raw.githubusercontent.com", "gitlab.com");
 
+    /** The file types of gallery pictures that are taken over into the screenshots. */
+    private static final List<String> PICTURE_TYPES = List.of(".png", ".jpg", ".jpeg", ".webp");
+
+    /** The most gallery pictures that are taken over. */
+    private static final int MAX_PICTURES = 12;
+
     /** The longest text taken over as description. */
     private static final int MAX_DESCRIPTION = 100_000;
+
+    /** The CurseForge class of modpacks. */
+    private static final int CURSEFORGE_MODPACKS = 4471;
 
     /**
      * What the user chose; {@code null} values fall back to the values of the pack.
@@ -66,12 +78,82 @@ public final class PackInstaller {
     }
 
     /**
-     * The installed instance.
+     * The installed, updated or repaired instance.
      *
-     * @param instanceId the id of the new instance
+     * @param instanceId the id of the instance
      * @param blocked    files the user has to download by hand
      */
     public record Result(String instanceId, List<PackLink.Blocked> blocked) {
+    }
+
+    /**
+     * The values of the project that go into the instance.
+     *
+     * @param title       the name of the pack
+     * @param version     the version as people read it
+     * @param summary     the short description
+     * @param description the long description, Markdown or HTML
+     * @param iconUrl     the icon, {@code null} without one
+     * @param url         the page of the project
+     * @param owner       the author, {@code null} if unknown
+     * @param slug        a short name for file names
+     * @param pictures    the gallery pictures, the featured one first
+     * @param featured    the picture the project chose to show, {@code null} if it chose none
+     */
+    private record Metadata(String title, String version, String summary, String description, String iconUrl, String url,
+                            String owner, String slug, List<String> pictures, String featured) {
+    }
+
+    /**
+     * A version of a pack, ready to download.
+     *
+     * @param base     the link without files
+     * @param metadata the values of the project
+     * @param url      the address of the pack file
+     * @param sha1     the SHA-1 of the pack file, {@code null} if unknown
+     * @param size     the size of the pack file, negative if unknown
+     */
+    private record Source(PackLink base, Metadata metadata, String url, String sha1, long size) {
+    }
+
+    /**
+     * A file the pack downloads.
+     *
+     * @param path the path in the game directory, with {@code /}
+     * @param url  the address
+     * @param sha1 the expected SHA-1, {@code null} if unknown
+     * @param size the size, negative if unknown
+     */
+    private record Planned(String path, String url, String sha1, long size) {
+    }
+
+    /**
+     * What a pack contains.
+     *
+     * @param minecraft     the Minecraft version
+     * @param loader        the mod loader
+     * @param loaderVersion the version of the mod loader, {@code null} for the recommended one
+     * @param files         the files to download
+     * @param blocked       the files the user has to download by hand
+     * @param overrides     the folders in the pack that are unpacked into the game directory, ending with {@code /}
+     * @param sources       the platform by SHA-1 of the downloaded files
+     */
+    private record Plan(String minecraft, ModLoader loader, String loaderVersion, List<Planned> files,
+                        List<PackLink.Blocked> blocked, List<String> overrides, Map<String, String> sources) {
+    }
+
+    /**
+     * The steps inside a download group.
+     */
+    private interface Steps {
+
+        /**
+         * @param job the download group
+         * @return the result
+         * @throws IOException if a step fails
+         * @throws InterruptedException if the thread is interrupted while it waits
+         */
+        Result run(DownloadManager.Job job) throws IOException, InterruptedException;
     }
 
     /** The instances. */
@@ -90,7 +172,7 @@ public final class PackInstaller {
     }
 
     /**
-     * Installs a version of a Modrinth modpack.
+     * Installs a version of a Modrinth modpack as a new instance.
      *
      * @param projectId the project
      * @param versionId the version
@@ -101,6 +183,258 @@ public final class PackInstaller {
      * @throws InterruptedException if the thread is interrupted while it waits
      */
     public Result installModrinth(String projectId, String versionId, Options options) throws IOException, InterruptedException {
+        return install(modrinthSource(projectId, versionId), options, null);
+    }
+
+    /**
+     * Installs a file of a CurseForge modpack as a new instance.
+     *
+     * @param projectId the project
+     * @param fileId    the file
+     * @param options   what the user chose
+     * @return the new instance and the files the user has to download by hand
+     * @throws IOException if the pack can't be loaded or installed
+     * @throws IllegalStateException if the project is no modpack, the file belongs to another project or CurseForge
+     *                               doesn't let apps download it
+     * @throws InterruptedException if the thread is interrupted while it waits
+     */
+    public Result installCurseforge(long projectId, long fileId, Options options) throws IOException, InterruptedException {
+        return install(curseforgeSource(projectId, fileId), options, null);
+    }
+
+    /**
+     * Links an instance that another launcher installed from a modpack to that pack, so it gets updates. The pack is
+     * loaded to know which files it brought; nothing in the instance is changed.
+     *
+     * @param instanceId the instance
+     * @param source     {@code modrinth} or {@code curseforge}
+     * @param projectId  the project
+     * @param versionId  the installed version (Modrinth) or file (CurseForge)
+     * @return the result, {@code null} if the instance doesn't exist
+     * @throws IOException if the pack can't be loaded
+     * @throws InterruptedException if the thread is interrupted while it waits
+     */
+    public Result adopt(String instanceId, String source, String projectId, String versionId) throws IOException, InterruptedException {
+        LocalInstance instance = instances.get(instanceId);
+        if (instance == null) return null;
+        Source pack = source(source, projectId, versionId);
+        return run(pack, job -> {
+            Path file = fetch(pack, job);
+            try (ZipFile zip = new ZipFile(file.toFile())) {
+                Plan plan = plan(zip);
+                Set<String> paths = new LinkedHashSet<>();
+                plan.files().forEach(entry -> paths.add(entry.path()));
+                plan.blocked().forEach(entry -> paths.add(entry.target()));
+                for (String prefix : plan.overrides()) {
+                    paths.addAll(entries(zip, prefix));
+                }
+                return finish(instance, pack.base(), new ArrayList<>(paths), plan.blocked(), plan.sources(), null);
+            }
+        });
+    }
+
+    /**
+     * Imports a modpack file as a new instance: a Modrinth {@code .mrpack}, a CurseForge {@code .zip} or a NEX
+     * {@code .nexpack}. A {@code .nexpack} of a linked instance is linked again, the others are not linked.
+     *
+     * @param file    the pack file
+     * @param options what the user chose
+     * @return the new instance and the files the user has to download by hand
+     * @throws IOException if the file is no modpack or the install fails
+     */
+    public Result importArchive(Path file, Options options) throws IOException {
+        Source source;
+        try (ZipFile zip = new ZipFile(file.toFile())) {
+            source = archiveSource(zip, file);
+        }
+        return install(source, options, file);
+    }
+
+    /**
+     * @param zip  the pack file
+     * @param file its path, for the name if the pack has none
+     * @return the values of the pack
+     * @throws IOException if the file is no modpack
+     */
+    private static Source archiveSource(ZipFile zip, Path file) throws IOException {
+        String fallback = file.getFileName().toString().replaceFirst("\\.[^.]+$", "");
+        String title;
+        String version;
+        String summary = "";
+        String owner = null;
+        PackLink base;
+        if (zip.getEntry(PackExporter.NEXPACK_INDEX) != null) {
+            JsonNode index = readJson(zip, PackExporter.NEXPACK_INDEX);
+            title = index.path("name").asString(fallback);
+            version = index.path("version").asString("");
+            summary = index.path("summary").asString("");
+            owner = nullIfBlank(index.path("owner").asString(""));
+            JsonNode link = index.path("link");
+            String source = link.path("source").asString("");
+            if (ContentPlatforms.MODRINTH.equals(source) || ContentPlatforms.CURSEFORGE.equals(source)) {
+                base = new PackLink(source, nullIfBlank(link.path("projectId").asString("")), nullIfBlank(link.path("versionId").asString("")),
+                        link.path("versionNumber").asString(version), link.path("title").asString(title), nullIfBlank(link.path("url").asString("")),
+                        nullIfBlank(link.path("iconUrl").asString("")), System.currentTimeMillis(), List.of(), List.of(), null, null);
+            } else {
+                base = unlinked(null, title, version);
+            }
+        } else if (zip.getEntry("modrinth.index.json") != null) {
+            JsonNode index = readJson(zip, "modrinth.index.json");
+            title = index.path("name").asString(fallback);
+            version = index.path("versionId").asString("");
+            summary = index.path("summary").asString("");
+            base = unlinked(ContentPlatforms.MODRINTH, title, version);
+        } else if (zip.getEntry("manifest.json") != null) {
+            JsonNode manifest = readJson(zip, "manifest.json");
+            title = manifest.path("name").asString(fallback);
+            version = manifest.path("version").asString("");
+            owner = nullIfBlank(manifest.path("author").asString(""));
+            base = unlinked(ContentPlatforms.CURSEFORGE, title, version);
+        } else {
+            throw new IOException("The file is no modpack");
+        }
+        if (title.isBlank()) title = fallback;
+        Metadata metadata = new Metadata(title, version, summary, "", base.iconUrl(), base.url(), owner, "modpack", List.of(), null);
+        return new Source(base, metadata, file.toUri().toString(), null, -1);
+    }
+
+    /**
+     * @param source  the platform the files come from, {@code null} if unknown
+     * @param title   the name of the pack
+     * @param version the version of the pack
+     * @return a link without project, it isn't written
+     */
+    private static PackLink unlinked(String source, String title, String version) {
+        return new PackLink(source, null, null, version, title, null, null, System.currentTimeMillis(), List.of(), List.of(), null, null);
+    }
+
+    /**
+     * Installs another version of the pack an instance is linked to. The files of the old version are replaced, files
+     * the user added stay, files the user disabled stay disabled.
+     *
+     * @param instanceId the instance
+     * @param versionId  the version (Modrinth) or file (CurseForge)
+     * @return the instance and the files the user has to download by hand
+     * @throws IOException if the pack can't be loaded or installed
+     * @throws IllegalStateException if the instance doesn't exist, isn't linked or is being installed
+     * @throws InterruptedException if the thread is interrupted while it waits
+     */
+    public Result update(String instanceId, String versionId) throws IOException, InterruptedException {
+        LocalInstance instance = linkedInstance(instanceId);
+        PackLink link = PackLink.read(instance.directory());
+        Source source = source(link.source(), link.projectId(), versionId);
+        return change(instance, link, source, true);
+    }
+
+    /**
+     * Downloads the files of the installed version of the pack again; files that are fine are kept, overrides are
+     * only restored where they are missing.
+     *
+     * @param instanceId the instance
+     * @return the instance and the files the user has to download by hand, {@code null} if the instance isn't linked
+     * @throws IOException if the pack can't be loaded or installed
+     * @throws IllegalStateException if the instance doesn't exist or is being installed
+     * @throws InterruptedException if the thread is interrupted while it waits
+     */
+    public Result repair(String instanceId) throws IOException, InterruptedException {
+        LocalInstance instance = instances.get(instanceId);
+        if (instance == null) throw new IllegalStateException("Unknown instance");
+        PackLink link = PackLink.read(instance.directory());
+        if (link == null) return null;
+        Source source = source(link.source(), link.projectId(), link.versionId());
+        return change(instance, link, source, false);
+    }
+
+    /**
+     * Looks for a newer version of the pack an instance is linked to and remembers it in the link.
+     *
+     * @param instanceId the instance
+     * @return the link with the found update, {@code null} if the instance isn't linked
+     * @throws IOException if the platform can't be reached
+     * @throws InterruptedException if the thread is interrupted while it waits
+     */
+    public PackLink checkUpdate(String instanceId) throws IOException, InterruptedException {
+        LocalInstance instance = instances.get(instanceId);
+        if (instance == null) return null;
+        PackLink link = PackLink.read(instance.directory());
+        if (link == null) return null;
+        PackLink.Update newest = newest(link);
+        PackLink checked = link.withUpdate(newest == null || newest.versionId().equals(link.versionId()) ? null : newest);
+        checked.write(instance.directory());
+        return checked;
+    }
+
+    /**
+     * @param link a pack link
+     * @return the newest release of the pack, the newest version if it has no release, {@code null} if it has none
+     * @throws IOException if the platform can't be reached
+     * @throws InterruptedException if the thread is interrupted while it waits
+     */
+    private static PackLink.Update newest(PackLink link) throws IOException, InterruptedException {
+        long now = System.currentTimeMillis();
+        if (ContentPlatforms.MODRINTH.equals(link.source())) {
+            JsonNode versions = ContentPlatforms.modrinth().versions(link.projectId(), List.of(), List.of());
+            JsonNode chosen = null;
+            for (JsonNode version : versions) {
+                if (chosen == null) chosen = version;
+                if ("release".equals(version.path("version_type").asString(""))) {
+                    chosen = version;
+                    break;
+                }
+            }
+            if (chosen == null) return null;
+            return new PackLink.Update(chosen.path("id").asString(), chosen.path("version_number").asString(""), now);
+        }
+        JsonNode files = ContentPlatforms.curseforge().files(Long.parseLong(link.projectId()), 0).path("files");
+        JsonNode chosen = null;
+        for (JsonNode file : files) {
+            if (chosen == null) chosen = file;
+            if (file.path("releaseType").asInt() == 1) {
+                chosen = file;
+                break;
+            }
+        }
+        if (chosen == null) return null;
+        return new PackLink.Update(String.valueOf(chosen.path("id").asLong()), chosen.path("displayName").asString(""), now);
+    }
+
+    /**
+     * @param instanceId an instance
+     * @return the instance
+     * @throws IllegalStateException if it doesn't exist or isn't linked to a pack
+     */
+    private LocalInstance linkedInstance(String instanceId) {
+        LocalInstance instance = instances.get(instanceId);
+        if (instance == null) throw new IllegalStateException("Unknown instance");
+        if (PackLink.read(instance.directory()) == null) throw new IllegalStateException("The instance isn't linked to a pack");
+        return instance;
+    }
+
+    /**
+     * @param source    {@code modrinth} or {@code curseforge}
+     * @param projectId the project
+     * @param versionId the version (Modrinth) or file (CurseForge)
+     * @return the version, ready to download
+     * @throws IOException if the platform can't be reached
+     * @throws InterruptedException if the thread is interrupted while it waits
+     */
+    private static Source source(String source, String projectId, String versionId) throws IOException, InterruptedException {
+        if (ContentPlatforms.MODRINTH.equals(source)) return modrinthSource(projectId, versionId);
+        try {
+            return curseforgeSource(Long.parseLong(projectId), Long.parseLong(versionId));
+        } catch (NumberFormatException e) {
+            throw new IllegalStateException("Invalid CurseForge id");
+        }
+    }
+
+    /**
+     * @param projectId the project
+     * @param versionId the version
+     * @return the version, ready to download
+     * @throws IOException if Modrinth can't be reached
+     * @throws InterruptedException if the thread is interrupted while it waits
+     */
+    private static Source modrinthSource(String projectId, String versionId) throws IOException, InterruptedException {
         JsonNode project = ContentPlatforms.modrinth().project(projectId);
         if (project == null || !"modpack".equals(project.path("project_type").asString(""))) {
             throw new IllegalStateException("The project is no modpack");
@@ -118,34 +452,38 @@ public final class PackInstaller {
         if (file == null) throw new IllegalStateException("The version has no .mrpack file");
         String title = project.path("title").asString("Modpack");
         String versionNumber = version.path("version_number").asString("");
-        JsonNode packFile = file;
         PackLink base = new PackLink(ContentPlatforms.MODRINTH, project.path("id").asString(), version.path("id").asString(),
                 versionNumber, title, "https://modrinth.com/modpack/" + project.path("slug").asString(""),
-                nullIfBlank(project.path("icon_url").asString("")), System.currentTimeMillis(), List.of(), List.of());
+                nullIfBlank(project.path("icon_url").asString("")), System.currentTimeMillis(), List.of(), List.of(), null, null);
+        List<String> pictures = new ArrayList<>();
+        String featured = null;
+        for (JsonNode picture : project.path("gallery")) {
+            String url = nullIfBlank(picture.path("raw_url").asString(picture.path("url").asString("")));
+            if (url == null) continue;
+            if (picture.path("featured").asBoolean(false) && featured == null) {
+                featured = url;
+                pictures.addFirst(url);
+            } else {
+                pictures.add(url);
+            }
+        }
         Metadata metadata = new Metadata(title, versionNumber, project.path("description").asString(""),
-                project.path("body").asString(""), base.iconUrl(), base.url(), null);
-        return run(title + " " + versionNumber, (job, created) -> {
-            Path pack = fetch(packFile.path("url").asString(""), packFile.path("hashes").path("sha1").asString(null), packFile.path("size").asLong(-1), job);
-            return installMrpack(pack, base, metadata, options, created);
-        });
+                project.path("body").asString(""), base.iconUrl(), base.url(), null, project.path("slug").asString("modpack"), pictures, featured);
+        return new Source(base, metadata, file.path("url").asString(""), nullIfBlank(file.path("hashes").path("sha1").asString("")),
+                file.path("size").asLong(-1));
     }
 
     /**
-     * Installs a file of a CurseForge modpack.
-     *
      * @param projectId the project
      * @param fileId    the file
-     * @param options   what the user chose
-     * @return the new instance and the files the user has to download by hand
-     * @throws IOException if the pack can't be loaded or installed
-     * @throws IllegalStateException if the project is no modpack, the file belongs to another project or CurseForge
-     *                               doesn't let apps download it
+     * @return the file, ready to download
+     * @throws IOException if CurseForge can't be reached
      * @throws InterruptedException if the thread is interrupted while it waits
      */
-    public Result installCurseforge(long projectId, long fileId, Options options) throws IOException, InterruptedException {
+    private static Source curseforgeSource(long projectId, long fileId) throws IOException, InterruptedException {
         CurseforgeApi api = ContentPlatforms.curseforge();
         ObjectNode project = api.project(projectId);
-        if (project.path("classId").asInt() != 4471) throw new IllegalStateException("The project is no modpack");
+        if (project.path("classId").asInt() != CURSEFORGE_MODPACKS) throw new IllegalStateException("The project is no modpack");
         JsonNode file = api.file(projectId, fileId);
         if (file.path("modId").asLong() != projectId) throw new IllegalStateException("The file belongs to another project");
         String url = file.path("downloadUrl").asString("");
@@ -153,65 +491,41 @@ public final class PackInstaller {
         String title = project.path("name").asString("Modpack");
         String versionNumber = file.path("displayName").asString("");
         List<String> authors = new ArrayList<>();
-        project.path("authors").forEach(author -> authors.add(author.asString("")));
+        project.path("authors").forEach(author -> authors.add(author.path("name").asString("")));
         PackLink base = new PackLink(ContentPlatforms.CURSEFORGE, String.valueOf(projectId), String.valueOf(fileId), versionNumber,
                 title, nullIfBlank(project.path("links").path("websiteUrl").asString("")),
-                nullIfBlank(project.path("logo").path("url").asString("")), System.currentTimeMillis(), List.of(), List.of());
+                nullIfBlank(project.path("logo").path("url").asString("")), System.currentTimeMillis(), List.of(), List.of(), null, null);
+        List<String> pictures = new ArrayList<>();
+        for (JsonNode picture : project.path("screenshots")) {
+            String address = nullIfBlank(picture.path("url").asString(""));
+            if (address != null) pictures.add(address);
+        }
+        String owner = authors.isEmpty() || authors.getFirst().isBlank() ? null : authors.getFirst();
         Metadata metadata = new Metadata(title, versionNumber, project.path("summary").asString(""),
-                project.path("description").asString(""), base.iconUrl(), base.url(), authors.isEmpty() ? null : authors.getFirst());
-        return run(title + " " + versionNumber, (job, created) -> {
-            Path pack = fetch(url, sha1(file), file.path("fileLength").asLong(-1), job);
-            return installCurseforgeZip(pack, base, metadata, options, created);
-        });
+                project.path("description").asString(""), base.iconUrl(), base.url(), owner, project.path("slug").asString("modpack"), pictures, null);
+        return new Source(base, metadata, url, sha1(file), file.path("fileLength").asLong(-1));
     }
 
     /**
-     * The values of the project that go into the instance.
+     * Installs a pack as a new instance and removes the instance again if the install is cancelled or fails.
      *
-     * @param title       the name of the pack
-     * @param version     the version as people read it
-     * @param summary     the short description
-     * @param description the long description, Markdown or HTML
-     * @param iconUrl     the icon, {@code null} without one
-     * @param url         the page of the project
-     * @param owner       the author, {@code null} if unknown
-     */
-    private record Metadata(String title, String version, String summary, String description, String iconUrl, String url, String owner) {
-    }
-
-    /**
-     * The install steps inside the download group.
-     */
-    private interface Steps {
-
-        /**
-         * @param job     the download group
-         * @param created the instance once it exists, so a retry reuses it
-         * @return the result
-         * @throws IOException if a step fails
-         * @throws InterruptedException if the thread is interrupted while it waits
-         */
-        Result run(DownloadManager.Job job, AtomicReference<LocalInstance> created) throws IOException, InterruptedException;
-    }
-
-    /**
-     * Runs the install steps in a download group and removes the instance again if the install is cancelled or fails.
-     *
-     * @param label what the download manager shows
-     * @param steps the install steps
+     * @param source  the version
+     * @param options what the user chose
+     * @param local   the pack file on this computer, {@code null} to download it
      * @return the result
      * @throws IOException if the install fails or is cancelled
      */
-    private Result run(String label, Steps steps) throws IOException {
+    private Result install(Source source, Options options, Path local) throws IOException {
         AtomicReference<LocalInstance> created = new AtomicReference<>();
-        DownloadManager.Job job = DownloadManager.INSTANCE.enqueue(DOWNLOAD_KIND, label);
         try {
-            return job.execute(() -> {
-                try {
-                    return steps.run(job, created);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    throw new InterruptedIOException("Interrupted");
+            return run(source, job -> {
+                Path pack = local != null ? local : fetch(source, job);
+                try (ZipFile zip = new ZipFile(pack.toFile())) {
+                    Plan plan = plan(zip);
+                    LocalInstance instance = instance(created, source.metadata(), options, plan);
+                    List<String> paths = apply(zip, plan, instance.directory(), null, true, job);
+                    stylePictures(instance, source.metadata(), pictures(instance.directory(), source.metadata()));
+                    return finish(instance, source.base(), paths, plan.blocked(), plan.sources(), null);
                 }
             });
         } catch (IOException | RuntimeException e) {
@@ -224,27 +538,93 @@ public final class PackInstaller {
                 }
             }
             throw e;
+        } finally {
+            LocalInstance instance = created.get();
+            if (instance != null) instances.installing(instance.id(), false);
         }
+    }
+
+    /**
+     * Updates or repairs an instance that is linked to a pack.
+     *
+     * @param instance the instance
+     * @param previous the link of the installed version
+     * @param source   the version to install
+     * @param update   {@code true} for an update (overrides are written, the game version follows the pack),
+     *                 {@code false} for a repair (overrides are only restored where they are missing)
+     * @return the result
+     * @throws IOException if the update fails or is cancelled
+     */
+    private Result change(LocalInstance instance, PackLink previous, Source source, boolean update) throws IOException {
+        if (instances.isInstalling(instance.id())) throw new IllegalStateException("The instance is being installed");
+        instances.installing(instance.id(), true);
+        try {
+            return run(source, job -> {
+                Path pack = fetch(source, job);
+                try (ZipFile zip = new ZipFile(pack.toFile())) {
+                    Plan plan = plan(zip);
+                    List<String> paths = apply(zip, plan, instance.directory(), previous, update, job);
+                    if (update) {
+                        ObjectNode changes = Json.object();
+                        changes.put("minecraftVersion", plan.minecraft());
+                        changes.put("loader", plan.loader().name());
+                        if (plan.loaderVersion() != null) changes.put("loaderVersion", plan.loaderVersion());
+                        if (!source.metadata().version().isBlank()) {
+                            changes.put("version", truncate(source.metadata().version(), LocalInstances.MAX_LENGTH));
+                        }
+                        try {
+                            instances.update(instance.id(), changes);
+                        } catch (IllegalArgumentException e) {
+                            LOGGER.warn("Some values of the pack weren't taken over: " + e.getMessage());
+                        }
+                    }
+                    instances.setInstalledVersion(instance.id(), null);
+                    return finish(instance, source.base(), paths, plan.blocked(), plan.sources(), previous);
+                }
+            });
+        } finally {
+            instances.installing(instance.id(), false);
+        }
+    }
+
+    /**
+     * Runs steps in a download group.
+     *
+     * @param source the version, for the label
+     * @param steps  the steps
+     * @return the result
+     * @throws IOException if a step fails or the group is cancelled
+     */
+    private static Result run(Source source, Steps steps) throws IOException {
+        String label = (source.metadata().title() + " " + source.metadata().version()).strip();
+        DownloadManager.Job job = DownloadManager.INSTANCE.enqueue(DOWNLOAD_KIND, label);
+        return job.execute(() -> {
+            try {
+                return steps.run(job);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new InterruptedIOException("Interrupted");
+            }
+        });
     }
 
     /**
      * Downloads a pack file, or uses the copy of an earlier try.
      *
-     * @param url    the address
-     * @param sha1   the expected SHA-1, {@code null} if unknown
-     * @param size   the size, negative if unknown
+     * @param source the version
      * @param job    the download group
      * @return the pack file
      * @throws IOException if the download fails or the file doesn't match its checksum
      */
-    private Path fetch(String url, String sha1, long size, DownloadManager.Job job) throws IOException {
+    private Path fetch(Source source, DownloadManager.Job job) throws IOException {
         Files.createDirectories(downloads);
-        String name = sha1 == null ? Integer.toHexString(url.hashCode()) : sha1;
+        String sha1 = source.sha1();
+        String name = sha1 == null ? Integer.toHexString(source.url().hashCode()) : sha1;
         Path target = downloads.resolve(name + ".pack");
         if (sha1 != null && Files.isRegularFile(target) && sha1.equalsIgnoreCase(ContentCache.sha1(target))) {
             return target;
         }
-        ResumableDownload.download(url, target, null, size, job);
+        ResumableDownload.download(source.url(), target, null, source.size(), job);
         if (sha1 != null && !sha1.equalsIgnoreCase(ContentCache.sha1(target))) {
             Files.deleteIfExists(target);
             throw new IOException("The pack doesn't match its checksum");
@@ -253,145 +633,297 @@ public final class PackInstaller {
     }
 
     /**
-     * @param pack     the {@code .mrpack}
-     * @param base     the link without files
-     * @param metadata the values of the project
-     * @param options  what the user chose
-     * @param created  the instance once it exists
-     * @return the result
-     * @throws IOException if the pack is broken or a file fails
+     * @param zip the pack, a {@code .nexpack}, a {@code .mrpack} or a CurseForge zip
+     * @return what the pack contains
+     * @throws IOException if the pack is broken or the platform can't be reached
      */
-    private Result installMrpack(Path pack, PackLink base, Metadata metadata, Options options, AtomicReference<LocalInstance> created) throws IOException {
-        try (ZipFile zip = new ZipFile(pack.toFile())) {
-            ZipEntry indexEntry = zip.getEntry("modrinth.index.json");
-            if (indexEntry == null) throw new IOException("The pack has no modrinth.index.json");
-            JsonNode index;
-            try (InputStream input = zip.getInputStream(indexEntry)) {
-                index = Json.mapper().readTree(input);
-            }
-            JsonNode dependencies = index.path("dependencies");
-            String minecraft = dependencies.path("minecraft").asString("");
-            if (minecraft.isBlank()) throw new IOException("The pack names no Minecraft version");
-            ModLoader loader = ModLoader.VANILLA;
-            String loaderVersion = null;
-            Map<String, ModLoader> loaders = Map.of("fabric-loader", ModLoader.FABRIC, "quilt-loader", ModLoader.QUILT,
-                    "forge", ModLoader.FORGE, "neoforge", ModLoader.NEOFORGE);
-            for (Map.Entry<String, ModLoader> entry : loaders.entrySet()) {
-                if (dependencies.hasNonNull(entry.getKey())) {
-                    loader = entry.getValue();
-                    loaderVersion = dependencies.path(entry.getKey()).asString(null);
-                }
-            }
-            LocalInstance instance = instance(created, metadata, options, minecraft, loader, loaderVersion);
-            Path directory = instance.directory();
-            List<Downloader.Download> files = new ArrayList<>();
-            Set<String> paths = new LinkedHashSet<>();
-            Map<String, String> sources = new HashMap<>();
-            for (JsonNode file : index.path("files")) {
-                if ("unsupported".equals(file.path("env").path("client").asString(""))) continue;
-                String path = safePath(file.path("path").asString(""));
-                String url = null;
-                for (JsonNode candidate : file.path("downloads")) {
-                    if (allowedHost(candidate.asString(""))) {
-                        url = candidate.asString();
-                        break;
-                    }
-                }
-                if (url == null) throw new IOException("The pack downloads " + path + " from a host that isn't allowed");
-                String sha1 = file.path("hashes").path("sha1").asString(null);
-                files.add(new Downloader.Download(url, directory.resolve(path), sha1, file.path("fileSize").asLong(-1)));
-                paths.add(path);
-                if (sha1 != null) sources.put(sha1, ContentPlatforms.MODRINTH);
-            }
-            Downloader.downloadAll(files, InstallListener.NONE, false);
-            paths.addAll(unpack(zip, "overrides/", directory));
-            paths.addAll(unpack(zip, "client-overrides/", directory));
-            return finish(instance, base, new ArrayList<>(paths), List.of(), sources);
+    private static Plan plan(ZipFile zip) throws IOException {
+        try {
+            if (zip.getEntry(PackExporter.NEXPACK_INDEX) != null) return planNexpack(zip);
+            if (zip.getEntry("modrinth.index.json") != null) return planMrpack(zip);
+            return planCurseforge(zip);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new InterruptedIOException("Interrupted");
         }
     }
 
     /**
-     * @param pack     the zip with {@code manifest.json}
-     * @param base     the link without files
-     * @param metadata the values of the project
-     * @param options  what the user chose
-     * @param created  the instance once it exists
-     * @return the result
-     * @throws IOException if the pack is broken, CurseForge can't be reached or a file fails
+     * @param zip the {@code .mrpack}
+     * @return what the pack contains
+     * @throws IOException if the pack is broken
      */
-    private Result installCurseforgeZip(Path pack, PackLink base, Metadata metadata, Options options, AtomicReference<LocalInstance> created) throws IOException {
-        try (ZipFile zip = new ZipFile(pack.toFile())) {
-            ZipEntry manifestEntry = zip.getEntry("manifest.json");
-            if (manifestEntry == null) throw new IOException("The pack has no manifest.json");
-            JsonNode manifest;
-            try (InputStream input = zip.getInputStream(manifestEntry)) {
-                manifest = Json.mapper().readTree(input);
+    private static Plan planMrpack(ZipFile zip) throws IOException {
+        JsonNode index = readJson(zip, "modrinth.index.json");
+        JsonNode dependencies = index.path("dependencies");
+        String minecraft = dependencies.path("minecraft").asString("");
+        if (minecraft.isBlank()) throw new IOException("The pack names no Minecraft version");
+        ModLoader loader = ModLoader.VANILLA;
+        String loaderVersion = null;
+        Map<String, ModLoader> loaders = Map.of("fabric-loader", ModLoader.FABRIC, "quilt-loader", ModLoader.QUILT,
+                "forge", ModLoader.FORGE, "neoforge", ModLoader.NEOFORGE);
+        for (Map.Entry<String, ModLoader> entry : loaders.entrySet()) {
+            if (dependencies.hasNonNull(entry.getKey())) {
+                loader = entry.getValue();
+                loaderVersion = dependencies.path(entry.getKey()).asString(null);
             }
-            String minecraft = manifest.path("minecraft").path("version").asString("");
-            if (minecraft.isBlank()) throw new IOException("The pack names no Minecraft version");
-            ModLoader loader = ModLoader.VANILLA;
-            String loaderVersion = null;
-            for (JsonNode entry : manifest.path("minecraft").path("modLoaders")) {
-                String id = entry.path("id").asString("");
-                int dash = id.indexOf('-');
-                if (dash <= 0) continue;
-                ModLoader parsed = switch (id.substring(0, dash).toLowerCase(Locale.ROOT)) {
-                    case "forge" -> ModLoader.FORGE;
-                    case "neoforge" -> ModLoader.NEOFORGE;
-                    case "fabric" -> ModLoader.FABRIC;
-                    case "quilt" -> ModLoader.QUILT;
-                    default -> null;
-                };
-                if (parsed != null && (loader == ModLoader.VANILLA || entry.path("primary").asBoolean(false))) {
-                    loader = parsed;
-                    loaderVersion = id.substring(dash + 1);
+        }
+        List<Planned> files = new ArrayList<>();
+        Map<String, String> sources = new HashMap<>();
+        for (JsonNode file : index.path("files")) {
+            if ("unsupported".equals(file.path("env").path("client").asString(""))) continue;
+            String path = safePath(file.path("path").asString(""));
+            String url = null;
+            for (JsonNode candidate : file.path("downloads")) {
+                if (allowedHost(candidate.asString(""))) {
+                    url = candidate.asString();
+                    break;
                 }
             }
-            List<Long> fileIds = new ArrayList<>();
-            for (JsonNode file : manifest.path("files")) {
-                if (file.path("required").asBoolean(true)) fileIds.add(file.path("fileID").asLong());
+            if (url == null) throw new IOException("The pack downloads " + path + " from a host that isn't allowed");
+            String sha1 = nullIfBlank(file.path("hashes").path("sha1").asString(""));
+            files.add(new Planned(path, url, sha1, file.path("fileSize").asLong(-1)));
+            if (sha1 != null) sources.put(sha1, ContentPlatforms.MODRINTH);
+        }
+        return new Plan(minecraft, loader, loaderVersion, files, List.of(), List.of("overrides/", "client-overrides/"), sources);
+    }
+
+    /**
+     * Reads a {@code .nexpack}. Its CurseForge files are resolved like those of a CurseForge pack.
+     *
+     * @param zip the {@code .nexpack}
+     * @return what the pack contains
+     * @throws IOException if the pack is broken or CurseForge can't be reached
+     * @throws InterruptedException if the thread is interrupted while it waits
+     */
+    private static Plan planNexpack(ZipFile zip) throws IOException, InterruptedException {
+        JsonNode index = readJson(zip, PackExporter.NEXPACK_INDEX);
+        if (index.path("format").asInt(0) > PackExporter.NEXPACK_FORMAT) throw new IOException("The pack needs a newer NEX App");
+        String minecraft = index.path("minecraft").asString("");
+        if (minecraft.isBlank()) throw new IOException("The pack names no Minecraft version");
+        ModLoader loader;
+        try {
+            loader = ModLoader.valueOf(index.path("loader").asString("VANILLA").toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            throw new IOException("The pack names an unknown mod loader");
+        }
+        String loaderVersion = nullIfBlank(index.path("loaderVersion").asString(""));
+        List<Planned> files = new ArrayList<>();
+        List<PackLink.Blocked> blocked = new ArrayList<>();
+        Map<String, String> sources = new HashMap<>();
+        Map<Long, String> curseforgePaths = new HashMap<>();
+        for (JsonNode file : index.path("files")) {
+            String path = safePath(file.path("path").asString(""));
+            String sha1 = nullIfBlank(file.path("sha1").asString(""));
+            String source = file.path("source").asString("");
+            if (ContentPlatforms.MODRINTH.equals(source)) {
+                String url = file.path("url").asString("");
+                if (!allowedHost(url)) throw new IOException("The pack downloads " + path + " from a host that isn't allowed");
+                files.add(new Planned(path, url, sha1, file.path("size").asLong(-1)));
+                if (sha1 != null) sources.put(sha1, ContentPlatforms.MODRINTH);
+            } else if (ContentPlatforms.CURSEFORGE.equals(source)) {
+                curseforgePaths.put(file.path("versionId").asLong(), path);
             }
+        }
+        if (!curseforgePaths.isEmpty()) {
             CurseforgeApi api = ContentPlatforms.curseforge();
-            List<JsonNode> resolved = new ArrayList<>();
-            Map<Long, JsonNode> mods = new HashMap<>();
-            try {
-                api.filesById(fileIds).forEach(resolved::add);
-                Set<Long> modIds = new LinkedHashSet<>();
-                resolved.forEach(file -> modIds.add(file.path("modId").asLong()));
-                api.mods(modIds).forEach(mod -> mods.put(mod.path("id").asLong(), mod));
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                throw new InterruptedIOException("Interrupted");
-            }
-            LocalInstance instance = instance(created, metadata, options, minecraft, loader, loaderVersion);
-            Path directory = instance.directory();
-            List<Downloader.Download> files = new ArrayList<>();
-            List<PackLink.Blocked> blocked = new ArrayList<>();
-            Set<String> paths = new LinkedHashSet<>();
-            Map<String, String> sources = new HashMap<>();
-            for (JsonNode file : resolved) {
-                JsonNode mod = mods.get(file.path("modId").asLong());
-                String folder = folderOf(mod == null ? 6 : mod.path("classId").asInt(6));
-                String fileName = file.path("fileName").asString("");
-                if (fileName.isBlank() || fileName.contains("/") || fileName.contains("\\")) continue;
-                String path = folder + "/" + fileName;
+            for (JsonNode file : api.filesById(curseforgePaths.keySet())) {
+                String path = curseforgePaths.get(file.path("id").asLong());
+                if (path == null) continue;
                 String sha1 = sha1(file);
+                if (sha1 != null) sources.put(sha1, ContentPlatforms.CURSEFORGE);
                 String url = file.path("downloadUrl").asString("");
                 if (url.isBlank()) {
-                    String page = mod == null ? null : nullIfBlank(mod.path("links").path("websiteUrl").asString(""));
-                    blocked.add(new PackLink.Blocked(fileName, mod == null ? fileName : mod.path("name").asString(fileName),
-                            page == null ? null : page + "/files/" + file.path("id").asLong(), path, sha1));
-                    continue;
+                    String name = path.substring(path.lastIndexOf('/') + 1);
+                    blocked.add(new PackLink.Blocked(name, name, null, path, sha1));
+                } else {
+                    files.add(new Planned(path, url, sha1, file.path("fileLength").asLong(-1)));
                 }
-                files.add(new Downloader.Download(url, directory.resolve(path), sha1, file.path("fileLength").asLong(-1)));
-                paths.add(path);
-                if (sha1 != null) sources.put(sha1, ContentPlatforms.CURSEFORGE);
             }
-            Downloader.downloadAll(files, InstallListener.NONE, false);
-            String overrides = manifest.path("overrides").asString("overrides");
-            paths.addAll(unpack(zip, overrides.endsWith("/") ? overrides : overrides + "/", directory));
-            return finish(instance, base, new ArrayList<>(paths), blocked, sources);
         }
+        return new Plan(minecraft, loader, loaderVersion, files, fromModrinth(blocked, files), List.of("overrides/"), sources);
+    }
+
+    /**
+     * Reads a CurseForge pack. Files CurseForge doesn't let apps download are taken from Modrinth if it has exactly
+     * the same file; the rest has to be downloaded by hand.
+     *
+     * @param zip the zip with {@code manifest.json}
+     * @return what the pack contains
+     * @throws IOException if the pack is broken or CurseForge can't be reached
+     * @throws InterruptedException if the thread is interrupted while it waits
+     */
+    private static Plan planCurseforge(ZipFile zip) throws IOException, InterruptedException {
+        JsonNode manifest = readJson(zip, "manifest.json");
+        String minecraft = manifest.path("minecraft").path("version").asString("");
+        if (minecraft.isBlank()) throw new IOException("The pack names no Minecraft version");
+        ModLoader loader = ModLoader.VANILLA;
+        String loaderVersion = null;
+        for (JsonNode entry : manifest.path("minecraft").path("modLoaders")) {
+            String id = entry.path("id").asString("");
+            int dash = id.indexOf('-');
+            if (dash <= 0) continue;
+            ModLoader parsed = switch (id.substring(0, dash).toLowerCase(Locale.ROOT)) {
+                case "forge" -> ModLoader.FORGE;
+                case "neoforge" -> ModLoader.NEOFORGE;
+                case "fabric" -> ModLoader.FABRIC;
+                case "quilt" -> ModLoader.QUILT;
+                default -> null;
+            };
+            if (parsed != null && (loader == ModLoader.VANILLA || entry.path("primary").asBoolean(false))) {
+                loader = parsed;
+                loaderVersion = id.substring(dash + 1);
+            }
+        }
+        List<Long> fileIds = new ArrayList<>();
+        for (JsonNode file : manifest.path("files")) {
+            if (file.path("required").asBoolean(true)) fileIds.add(file.path("fileID").asLong());
+        }
+        CurseforgeApi api = ContentPlatforms.curseforge();
+        List<JsonNode> resolved = new ArrayList<>();
+        api.filesById(fileIds).forEach(resolved::add);
+        Set<Long> modIds = new LinkedHashSet<>();
+        resolved.forEach(file -> modIds.add(file.path("modId").asLong()));
+        Map<Long, JsonNode> mods = new HashMap<>();
+        api.mods(modIds).forEach(mod -> mods.put(mod.path("id").asLong(), mod));
+
+        List<Planned> files = new ArrayList<>();
+        List<PackLink.Blocked> blocked = new ArrayList<>();
+        Map<String, String> sources = new HashMap<>();
+        for (JsonNode file : resolved) {
+            JsonNode mod = mods.get(file.path("modId").asLong());
+            String folder = folderOf(mod == null ? 6 : mod.path("classId").asInt(6));
+            String fileName = file.path("fileName").asString("");
+            if (fileName.isBlank() || fileName.contains("/") || fileName.contains("\\")) continue;
+            String path = folder + "/" + fileName;
+            String sha1 = sha1(file);
+            if (sha1 != null) sources.put(sha1, ContentPlatforms.CURSEFORGE);
+            String url = file.path("downloadUrl").asString("");
+            if (url.isBlank()) {
+                String page = mod == null ? null : nullIfBlank(mod.path("links").path("websiteUrl").asString(""));
+                blocked.add(new PackLink.Blocked(fileName, mod == null ? fileName : mod.path("name").asString(fileName),
+                        page == null ? null : page + "/files/" + file.path("id").asLong(), path, sha1));
+                continue;
+            }
+            files.add(new Planned(path, url, sha1, file.path("fileLength").asLong(-1)));
+        }
+        List<PackLink.Blocked> remaining = fromModrinth(blocked, files);
+        String overrides = manifest.path("overrides").asString("overrides");
+        return new Plan(minecraft, loader, loaderVersion, files, remaining, List.of(overrides.endsWith("/") ? overrides : overrides + "/"), sources);
+    }
+
+    /**
+     * Looks up files CurseForge doesn't let apps download on Modrinth by their SHA-1 and downloads the identical file
+     * from there.
+     *
+     * @param blocked the files CurseForge doesn't let apps download
+     * @param files   receives the files Modrinth has
+     * @return the files that still have to be downloaded by hand
+     */
+    private static List<PackLink.Blocked> fromModrinth(List<PackLink.Blocked> blocked, List<Planned> files) {
+        List<String> hashes = new ArrayList<>();
+        for (PackLink.Blocked file : blocked) {
+            if (file.sha1() != null) hashes.add(file.sha1().toLowerCase(Locale.ROOT));
+        }
+        if (hashes.isEmpty()) return blocked;
+        JsonNode versions;
+        try {
+            versions = ContentPlatforms.modrinth().versionsByHashes(hashes);
+        } catch (IOException e) {
+            LOGGER.warn("Modrinth couldn't be asked for the blocked files: " + e.getMessage());
+            return blocked;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return blocked;
+        }
+        List<PackLink.Blocked> remaining = new ArrayList<>();
+        for (PackLink.Blocked file : blocked) {
+            String sha1 = file.sha1() == null ? null : file.sha1().toLowerCase(Locale.ROOT);
+            Planned found = null;
+            if (sha1 != null) {
+                for (JsonNode candidate : versions.path(sha1).path("files")) {
+                    String url = candidate.path("url").asString("");
+                    if (sha1.equalsIgnoreCase(candidate.path("hashes").path("sha1").asString("")) && allowedHost(url)) {
+                        found = new Planned(file.target(), url, sha1, candidate.path("size").asLong(-1));
+                        break;
+                    }
+                }
+            }
+            if (found == null) {
+                remaining.add(file);
+            } else {
+                files.add(found);
+            }
+        }
+        if (remaining.size() < blocked.size()) {
+            LOGGER.info((blocked.size() - remaining.size()) + " files CurseForge doesn't share were taken from Modrinth");
+        }
+        return remaining;
+    }
+
+    /**
+     * @param zip  the pack
+     * @param name the name of a JSON file in it
+     * @return the parsed file
+     * @throws IOException if it is missing or broken
+     */
+    private static JsonNode readJson(ZipFile zip, String name) throws IOException {
+        ZipEntry entry = zip.getEntry(name);
+        if (entry == null) throw new IOException("The pack has no " + name);
+        try (InputStream input = zip.getInputStream(entry)) {
+            return Json.mapper().readTree(input);
+        }
+    }
+
+    /**
+     * Puts the files of a pack into a game directory. Files of the previous version that the new one doesn't have are
+     * removed; files the user disabled stay disabled.
+     *
+     * @param zip       the pack
+     * @param plan      what the pack contains
+     * @param directory the game directory
+     * @param previous  the link of the installed version, {@code null} for a new instance
+     * @param overwrite {@code true} to write all overrides, {@code false} to only restore missing ones
+     * @param job       the download group, for the progress
+     * @return the paths of the files the pack brought
+     * @throws IOException if a file fails
+     */
+    private static List<String> apply(ZipFile zip, Plan plan, Path directory, PackLink previous, boolean overwrite,
+                                      DownloadManager.Job job) throws IOException {
+        Set<String> paths = new LinkedHashSet<>();
+        plan.files().forEach(file -> paths.add(file.path()));
+        plan.blocked().forEach(file -> paths.add(file.target()));
+        Set<String> overridden = new LinkedHashSet<>();
+        for (String prefix : plan.overrides()) {
+            overridden.addAll(entries(zip, prefix));
+        }
+        if (previous != null) {
+            for (String old : previous.files()) {
+                if (paths.contains(old) || overridden.contains(old)) continue;
+                Path file = directory.resolve(safePath(old));
+                Files.deleteIfExists(file);
+                Files.deleteIfExists(file.resolveSibling(file.getFileName() + ".disabled"));
+            }
+        }
+        List<Downloader.Download> downloads = new ArrayList<>();
+        for (Planned file : plan.files()) {
+            Path target = directory.resolve(file.path());
+            Path disabled = target.resolveSibling(target.getFileName() + ".disabled");
+            if (!Files.exists(target) && Files.exists(disabled)) target = disabled;
+            downloads.add(new Downloader.Download(file.url(), target, file.sha1(), file.size()));
+        }
+        Downloader.downloadAll(downloads, new InstallListener() {
+
+            @Override
+            public void onProgress(long done, long total) {
+                job.progress(done, total);
+            }
+        }, false);
+        for (String prefix : plan.overrides()) {
+            unpack(zip, prefix, directory, overwrite);
+        }
+        paths.addAll(overridden);
+        return new ArrayList<>(paths);
     }
 
     /**
@@ -407,29 +939,34 @@ public final class PackInstaller {
     }
 
     /**
-     * Creates the instance on the first try and reuses it on later ones.
+     * Creates the instance on the first try and reuses it on later ones. It stays marked as being installed until the
+     * install ends.
      *
-     * @param created       the instance once it exists
-     * @param metadata      the values of the project
-     * @param options       what the user chose
-     * @param minecraft     the Minecraft version
-     * @param loader        the mod loader
-     * @param loaderVersion the version of the mod loader
+     * @param created  the instance once it exists
+     * @param metadata the values of the project
+     * @param options  what the user chose
+     * @param plan     what the pack contains
      * @return the instance
      * @throws IOException if it can't be created
      */
-    private LocalInstance instance(AtomicReference<LocalInstance> created, Metadata metadata, Options options, String minecraft,
-                                   ModLoader loader, String loaderVersion) throws IOException {
+    private LocalInstance instance(AtomicReference<LocalInstance> created, Metadata metadata, Options options, Plan plan) throws IOException {
         LocalInstance existing = created.get();
         if (existing != null) return existing;
         String name = options.name() == null || options.name().isBlank() ? metadata.title() : options.name().strip();
         String version = metadata.version().isBlank() ? "1.0" : metadata.version();
-        LocalInstance instance = instances.create(name, truncate(version, LocalInstances.MAX_LENGTH), minecraft, loader, loaderVersion, metadata.owner());
+        LocalInstance instance = instances.create(name, truncate(version, LocalInstances.MAX_LENGTH), plan.minecraft(), plan.loader(),
+                plan.loaderVersion(), metadata.owner());
+        instances.installing(instance.id(), true);
         created.set(instance);
         ObjectNode changes = Json.object();
         if (!metadata.summary().isBlank()) changes.put("summary", truncate(metadata.summary(), 256));
         if (!metadata.description().isBlank()) changes.put("description", truncate(metadata.description(), MAX_DESCRIPTION));
-        if (metadata.iconUrl() != null) changes.putObject("style").put("iconUrl", metadata.iconUrl());
+        ObjectNode style = changes.putObject("style");
+        if (metadata.iconUrl() != null) style.put("iconUrl", metadata.iconUrl());
+        String background = metadata.featured() != null ? metadata.featured() : firstOrNull(metadata.pictures());
+        if (background != null) style.put("backgroundUrl", background);
+        String thumbnail = metadata.featured() != null ? metadata.featured() : metadata.iconUrl();
+        if (thumbnail != null) style.put("thumbnailUrl", thumbnail);
         if (metadata.url() != null) changes.put("downloadUrl", metadata.url());
         changes.put("autoUpdate", options.autoUpdate() == null || options.autoUpdate());
         changes.put("editable", options.editable() != null && options.editable());
@@ -442,25 +979,130 @@ public final class PackInstaller {
     }
 
     /**
-     * Links the instance to its project and remembers the platform of its files.
+     * @param values a list
+     * @return its first value, {@code null} if it is empty
+     */
+    private static String firstOrNull(List<String> values) {
+        if (values.isEmpty()) return null;
+        return values.getFirst();
+    }
+
+    /**
+     * Takes the gallery pictures of the project over into the screenshots of the instance. A picture that fails is
+     * skipped.
+     *
+     * @param directory the game directory
+     * @param metadata  the values of the project
+     * @return the pictures that exist afterwards, in the order of the project, the featured one first
+     */
+    private static List<Path> pictures(Path directory, Metadata metadata) {
+        List<Downloader.Download> pictures = new ArrayList<>();
+        List<Path> targets = new ArrayList<>();
+        String slug = metadata.slug().replaceAll("[^A-Za-z0-9_-]", "");
+        if (slug.isBlank()) slug = "modpack";
+        int number = 1;
+        for (String url : metadata.pictures()) {
+            if (pictures.size() >= MAX_PICTURES) break;
+            String type = pictureType(url);
+            if (type == null || !url.startsWith("https://")) continue;
+            Path target = directory.resolve("screenshots").resolve(slug + "-" + number + type);
+            number++;
+            targets.add(target);
+            if (!Files.exists(target)) pictures.add(new Downloader.Download(url, target, null, -1));
+        }
+        if (!pictures.isEmpty()) {
+            try {
+                Downloader.downloadAll(pictures, InstallListener.NONE, false);
+            } catch (IOException e) {
+                LOGGER.warn("Some gallery pictures of the pack couldn't be taken over: " + e.getMessage());
+            }
+        }
+        targets.removeIf(target -> !Files.isRegularFile(target));
+        return targets;
+    }
+
+    /**
+     * Uses the first gallery picture as the background of the instance, and as its thumbnail if the project featured
+     * it. The pictures are copied into the instance, so they show without the server.
+     *
+     * @param instance the instance
+     * @param metadata the values of the project
+     * @param pictures the pictures that were taken over, the featured one first
+     */
+    private void stylePictures(LocalInstance instance, Metadata metadata, List<Path> pictures) {
+        if (pictures.isEmpty()) return;
+        Path first = pictures.getFirst();
+        try {
+            instances.setStyleImage(instance.id(), "background", first);
+            if (metadata.featured() != null) instances.setStyleImage(instance.id(), "thumbnail", first);
+        } catch (IOException | IllegalArgumentException e) {
+            LOGGER.warn("The gallery picture of the pack couldn't be used as background: " + e.getMessage());
+        }
+    }
+
+    /**
+     * @param url the address of a picture
+     * @return its file type with the dot, {@code null} if it isn't one the gallery shows
+     */
+    private static String pictureType(String url) {
+        String path = url.toLowerCase(Locale.ROOT);
+        int query = path.indexOf('?');
+        if (query >= 0) path = path.substring(0, query);
+        for (String type : PICTURE_TYPES) {
+            if (path.endsWith(type)) return type.equals(".jpeg") ? ".jpg" : type;
+        }
+        return null;
+    }
+
+    /**
+     * Links the instance to its project and remembers the platform of its files; the platform of the pack becomes the
+     * default platform of the instance.
      *
      * @param instance the instance
      * @param base     the link without files
      * @param paths    the files the pack brought
      * @param blocked  the files the user has to download by hand
      * @param sources  the platform by SHA-1 of the downloaded files
+     * @param previous the link before, its update mode is kept; {@code null} for a new instance
      * @return the result
      * @throws IOException if the link can't be written
      */
-    private Result finish(LocalInstance instance, PackLink base, List<String> paths, List<PackLink.Blocked> blocked, Map<String, String> sources) throws IOException {
+    private static Result finish(LocalInstance instance, PackLink base, List<String> paths, List<PackLink.Blocked> blocked,
+                                 Map<String, String> sources, PackLink previous) throws IOException {
+        List<PackLink.Blocked> missing = new ArrayList<>();
+        for (PackLink.Blocked file : blocked) {
+            Path target = instance.directory().resolve(file.target());
+            boolean present = Files.isRegularFile(target) && (file.sha1() == null || file.sha1().equalsIgnoreCase(ContentCache.sha1(target)));
+            if (!present) missing.add(file);
+        }
         PackLink link = new PackLink(base.source(), base.projectId(), base.versionId(), base.versionNumber(), base.title(),
-                base.url(), base.iconUrl(), System.currentTimeMillis(), List.copyOf(paths), List.copyOf(blocked));
-        link.write(instance.directory());
+                base.url(), base.iconUrl(), System.currentTimeMillis(), List.copyOf(paths), List.copyOf(missing), null,
+                previous == null ? null : previous.updateMode());
+        if (base.projectId() != null) link.write(instance.directory());
         ContentPreferences preferences = new ContentPreferences(instance.directory());
+        if (base.source() != null) preferences.defaultSource(base.source());
         sources.forEach(preferences::source);
         preferences.save();
-        LOGGER.info("Installed the modpack " + base.title() + " " + base.versionNumber() + " as " + instance.id());
-        return new Result(instance.id(), List.copyOf(blocked));
+        LOGGER.info("Installed the modpack " + base.title() + " " + base.versionNumber() + " into " + instance.id());
+        return new Result(instance.id(), List.copyOf(missing));
+    }
+
+    /**
+     * @param zip    the pack
+     * @param prefix the folder in the pack, ending with {@code /}
+     * @return the paths of its files, relative to the folder
+     * @throws IOException if a path points outside the game directory
+     */
+    private static List<String> entries(ZipFile zip, String prefix) throws IOException {
+        List<String> paths = new ArrayList<>();
+        Enumeration<? extends ZipEntry> entries = zip.entries();
+        while (entries.hasMoreElements()) {
+            ZipEntry entry = entries.nextElement();
+            String name = entry.getName().replace('\\', '/');
+            if (!name.startsWith(prefix) || entry.isDirectory() || name.length() == prefix.length()) continue;
+            paths.add(safePath(name.substring(prefix.length())));
+        }
+        return paths;
     }
 
     /**
@@ -469,25 +1111,22 @@ public final class PackInstaller {
      * @param zip       the pack
      * @param prefix    the folder in the pack, ending with {@code /}
      * @param directory the game directory
-     * @return the paths of the unpacked files, relative to the game directory
+     * @param overwrite {@code true} to replace existing files, {@code false} to only write missing ones
      * @throws IOException if a file can't be written or points outside the game directory
      */
-    private static List<String> unpack(ZipFile zip, String prefix, Path directory) throws IOException {
-        List<String> paths = new ArrayList<>();
+    private static void unpack(ZipFile zip, String prefix, Path directory, boolean overwrite) throws IOException {
         Enumeration<? extends ZipEntry> entries = zip.entries();
         while (entries.hasMoreElements()) {
             ZipEntry entry = entries.nextElement();
             String name = entry.getName().replace('\\', '/');
             if (!name.startsWith(prefix) || entry.isDirectory() || name.length() == prefix.length()) continue;
-            String path = safePath(name.substring(prefix.length()));
-            Path target = directory.resolve(path);
+            Path target = directory.resolve(safePath(name.substring(prefix.length())));
+            if (!overwrite && Files.exists(target)) continue;
             Files.createDirectories(target.getParent());
             try (InputStream input = zip.getInputStream(entry)) {
                 Files.copy(input, target, StandardCopyOption.REPLACE_EXISTING);
             }
-            paths.add(path);
         }
-        return paths;
     }
 
     /**

@@ -122,6 +122,7 @@
   "tooltips": {
     "close": "Schließen",
     "home": "Startseite",
+    "import": "Importieren",
     "toggleGroup": "Gruppe auf- oder zuklappen"
   },
   "buttons": {
@@ -304,7 +305,9 @@
       "kinds": {
         "java": "Java {version}",
         "minecraft": "Minecraft {version}",
-        "update": "NEX App-Update {version}"
+        "update": "NEX App-Update {version}",
+        "modpack": "Modpack {version}",
+        "content": "{version}"
       },
       "states": {
         "failed": "Download fehlgeschlagen",
@@ -362,7 +365,26 @@
         "search": "Durchsuchen...",
         "accounts": "Konten",
         "login": "Nicht angemeldet",
-        "loginRequired": "Du musst dich mit einem Microsoft-Konto anmelden, das Minecraft: Java Edition besitzt, um diese Funktion zu nutzen."
+        "loginRequired": "Du musst dich mit einem Microsoft-Konto anmelden, das Minecraft: Java Edition besitzt, um diese Funktion zu nutzen.",
+        "instance": {
+          "more": "Weitere Aktionen",
+          "open": "Öffnen",
+          "play": "Spielen",
+          "folder": "Ordner öffnen",
+          "export": "Exportieren als",
+          "formats": {
+            "nexpack": "NEX-Pack (.nexpack)",
+            "mrpack": "Modrinth-Pack (.mrpack)",
+            "curseforge": "CurseForge-Pack (.zip)"
+          },
+          "repair": "Reparieren",
+          "exporting": "{name} wird exportiert…",
+          "exported": "{name} exportiert: {referenced} Dateien verlinkt, {included} eingepackt.",
+          "exportFailed": "{name} konnte nicht exportiert werden.",
+          "repairing": "{name} wird repariert…",
+          "repaired": "{name} wurde repariert.",
+          "repairFailed": "{name} konnte nicht repariert werden."
+        }
       },
       "instance": {
         "creator": {
@@ -520,7 +542,22 @@
           "findOnSource": "Auf {source} suchen und eine Version wählen",
           "versionsOn": "{name} auf {source}",
           "screenshotCount": "Screenshots: {count}",
-          "deleteScreenshotTitle": "Screenshot löschen"
+          "deleteScreenshotTitle": "Screenshot löschen",
+          "filterCount": "{count} Einträge filtern…",
+          "updateAllShort": "Alle aktualisieren",
+          "chooseSource": "Plattform wählen",
+          "sourceActive": "Aktuell verwendet",
+          "sourceSameFile": "Gleiche Datei verfügbar",
+          "sourceProjectOnly": "Projekt dort suchen",
+          "joinWorld": "Diese Welt spielen",
+          "joinServer": "Diesem Server beitreten",
+          "joinBusy": "Die Instanz startet oder läuft bereits",
+          "copyPicture": "Bild kopieren",
+          "copied": "Bild kopiert.",
+          "copyError": "Das Bild konnte nicht kopiert werden.",
+          "useAsBackground": "Als Instanzhintergrund verwenden",
+          "useAsBackgroundLocked": "Nur bearbeitbare Instanzen können ihren Hintergrund ändern",
+          "backgroundSet": "Hintergrund gesetzt."
         },
         "settingsTabs": {
           "instance": "Instanz",
@@ -620,13 +657,109 @@
           "choose": "Datei wählen",
           "url": "Adresse",
           "error": "Das Bild konnte nicht gespeichert werden."
+        },
+        "danger": {
+          "title": "Gefahrenzone",
+          "repair": "Instanz reparieren",
+          "repairHint": "Lädt fehlende oder kaputte Dateien des Modpacks neu und installiert Minecraft erneut",
+          "repairButton": "Reparieren",
+          "repaired": "Die Dateien sind repariert, Minecraft wird neu installiert.",
+          "repairedBlocked": "Fertig. {count} Datei muss noch von Hand heruntergeladen werden, siehe Mods-Tab. | Fertig. {count} Dateien müssen noch von Hand heruntergeladen werden, siehe Mods-Tab.",
+          "repairBusy": "Nicht möglich, während die Instanz startet, läuft oder installiert wird.",
+          "repairError": "Die Instanz konnte nicht repariert werden. Details stehen im Download-Manager.",
+          "deleteHint": "Löscht die Instanz mit allen Welten, Einstellungen und Dateien",
+          "deleteButton": "Löschen"
+        },
+        "pack": {
+          "title": "Modpack",
+          "current": "Aktuell",
+          "available": "Update verfügbar: {version}",
+          "checked": "Gefunden {date}",
+          "check": "Nach Updates suchen",
+          "updateNow": "Jetzt aktualisieren",
+          "upToDate": "Die neueste Version ist installiert.",
+          "checkError": "Die Plattform war nicht erreichbar.",
+          "updated": "Das Pack ist aktualisiert.",
+          "updateError": "Das Update ist fehlgeschlagen. Details stehen im Download-Manager.",
+          "mode": "Updates",
+          "modeHint": "Wie neue Versionen des Packs installiert werden",
+          "autoUpdateOff": "Automatische Updates sind für diese Instanz aus",
+          "modes": {
+            "start": "Vor dem Start aktualisieren",
+            "ask": "Vor dem Start fragen",
+            "background": "Im Hintergrund aktualisieren"
+          },
+          "showPage": "Modpack-Seite anzeigen"
+        },
+        "updatingPack": "Aktualisiert…",
+        "playUpdate": "Aktualisieren & Spielen",
+        "askUpdate": {
+          "title": "Update verfügbar",
+          "message": "{name} {version} ist verfügbar. Vor dem Spielen installieren?",
+          "skip": "Ohne Update spielen",
+          "update": "Aktualisieren & Spielen"
         }
       },
       "overview": {
         "title": "Alle Instanzen",
         "empty": "Du hast noch keine Instanzen.",
         "error": "Die Instanzen konnten nicht geladen werden.",
-        "noInstances": "Erstelle, downloade oder importiere eine Instanz, um loszulegen."
+        "noInstances": "Erstelle, downloade oder importiere eine Instanz, um loszulegen.",
+        "search": "Instanzen durchsuchen…",
+        "grid": "Raster",
+        "list": "Liste",
+        "noMatch": "Keine Instanz passt zur Suche.",
+        "sort": {
+          "title": "Sortierung",
+          "played": "Zuletzt gespielt",
+          "name": "Name",
+          "created": "Neueste"
+        },
+        "noSummary": "Keine Beschreibung",
+        "neverPlayed": "Nie gespielt"
+      },
+      "home": {
+        "importFile": "Datei importieren",
+        "importFileHint": "Eine .mrpack, CurseForge-.zip oder .nexpack importieren",
+        "importFailed": "Der Import ist fehlgeschlagen.",
+        "rescan": "Erneut suchen",
+        "noLaunchers": "Keine Instanzen anderer Launcher gefunden. Ist dein Launcher portabel, füge seinen Ordner hinzu.",
+        "import": "Importieren",
+        "cancel": "Abbrechen",
+        "unknownVersion": "(Version unbekannt)",
+        "search": "Instanzen anderer Launcher durchsuchen…",
+        "launcher": "Launcher",
+        "allLaunchers": "Alle Launcher",
+        "hideImported": "Importierte Instanzen ausblenden",
+        "addFolder": "Ordner hinzufügen",
+        "removeFolder": "Ordner nicht mehr durchsuchen",
+        "folderEmpty": "In diesem Ordner wurden keine Instanzen gefunden.",
+        "folderFailed": "Der Ordner konnte nicht hinzugefügt werden.",
+        "searching": "Andere Launcher werden durchsucht…",
+        "noMatch": "Keine Instanz passt zur Suche.",
+        "inLauncher": "in {launcher}",
+        "pack": "Modpack",
+        "mods": "{n} Mod | {n} Mods",
+        "select": "Auswählen",
+        "selected": "{n} Instanz ausgewählt | {n} Instanzen ausgewählt",
+        "clearSelection": "Auswahl aufheben",
+        "importSelected": "Auswahl importieren",
+        "importing": "Importiere…",
+        "importedOpen": "Importiert · Öffnen",
+        "unknownHint": "Die Minecraft-Version dieser Instanz ließ sich nicht ermitteln. Starte sie einmal in ihrem Launcher.",
+        "importFailedName": "{name} konnte nicht importiert werden.",
+        "imported": "Instanz importiert. | {n} Instanzen importiert.",
+        "openImported": "Öffnen",
+        "modes": {
+          "title": "Importieren als",
+          "copy": "Kopieren (bleibt im Launcher)",
+          "move": "Verschieben (wird aus dem Launcher entfernt)",
+          "link": "Verknüpfen (teilt den Ordner)"
+        },
+        "moveTitle": "Instanzen verschieben",
+        "moveMessage": "Die Instanz wird in die NEX App verschoben und aus {launcher} entfernt. | {count} Instanzen werden in die NEX App verschoben und aus {launcher} entfernt.",
+        "moveHint": "Schließe den anderen Launcher vorher, damit er seinen alten Eintrag nicht zurückschreibt.",
+        "move": "Verschieben"
       }
     },
     "skins": {
@@ -1786,7 +1919,6 @@
     "editableHint": "Erlaubt, Name, Versionen und andere Angaben zu ändern",
     "installing": "Das Pack wird installiert…",
     "progressHint": "Der Download-Manager zeigt den Fortschritt. Du kannst dieses Fenster schließen, die Installation läuft im Hintergrund weiter.",
-    "background": "Im Hintergrund weiter",
     "done": "Das Pack ist installiert.",
     "blockedIntro": "{count} Datei kann nicht automatisch heruntergeladen werden. Lade sie von ihrer Seite in deinen Downloads-Ordner und übernimm sie dann. | {count} Dateien können nicht automatisch heruntergeladen werden. Lade sie von ihren Seiten in deinen Downloads-Ordner und übernimm sie dann.",
     "download": "Herunterladen",

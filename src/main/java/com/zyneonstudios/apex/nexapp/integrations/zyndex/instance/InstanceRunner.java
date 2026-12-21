@@ -132,6 +132,19 @@ public final class InstanceRunner {
      * @throws IllegalStateException if the instance is already starting or running
      */
     public void start(LocalInstance instance, MinecraftSession session, boolean defaultSettings) {
+        start(instance, session, defaultSettings, Join.NONE);
+    }
+
+    /**
+     * Prepares and starts an instance in the background and lets the game join a world or a server right away.
+     *
+     * @param instance        the instance
+     * @param session         the player
+     * @param defaultSettings {@code true} to start with the default settings instead of the ones of the instance
+     * @param join            the world or server to join
+     * @throws IllegalStateException if the instance is already starting or running
+     */
+    public void start(LocalInstance instance, MinecraftSession session, boolean defaultSettings, Join join) {
         String id = instance.id();
         synchronized (this) {
             if (isActive(id)) {
@@ -139,7 +152,37 @@ public final class InstanceRunner {
             }
             states.put(id, State.PREPARING);
         }
-        Thread.ofVirtual().name("instance-" + id).start(() -> run(instance, session, defaultSettings));
+        Thread.ofVirtual().name("instance-" + id).start(() -> run(instance, session, defaultSettings, join));
+    }
+
+    /**
+     * Installs the game of an instance again in the background: already downloaded files are checked and broken or
+     * missing ones are downloaded again.
+     *
+     * @param instance the instance
+     * @throws IllegalStateException if the instance is starting or running
+     */
+    public void reinstall(LocalInstance instance) {
+        String id = instance.id();
+        synchronized (this) {
+            if (isActive(id)) {
+                throw new IllegalStateException("The instance is starting or running");
+            }
+            states.put(id, State.PREPARING);
+        }
+        instances.setInstalledVersion(id, null);
+        LocalInstance fresh = instances.get(id);
+        Thread.ofVirtual().name("instance-" + id).start(() -> {
+            try {
+                prepare(fresh == null ? instance : fresh);
+                endStart(id, null);
+            } catch (DownloadManager.Cancelled e) {
+                endStart(id, null);
+            } catch (IOException | RuntimeException e) {
+                LOGGER.warn("Could not install instance " + id + " again: " + e.getMessage());
+                endStart(id, State.FAILED);
+            }
+        });
     }
 
     /**
@@ -155,7 +198,7 @@ public final class InstanceRunner {
         if (!isRunning(id)) {
             throw new IllegalStateException("The instance is not running");
         }
-        Thread.ofVirtual().name("instance-" + id).start(() -> run(instance, session, defaultSettings));
+        Thread.ofVirtual().name("instance-" + id).start(() -> run(instance, session, defaultSettings, Join.NONE));
     }
 
     /**
@@ -174,7 +217,7 @@ public final class InstanceRunner {
             }
             if (!isRunning(id)) {
                 states.put(id, State.PREPARING);
-                Thread.ofVirtual().name("instance-" + id).start(() -> run(instance, session, defaultSettings));
+                Thread.ofVirtual().name("instance-" + id).start(() -> run(instance, session, defaultSettings, Join.NONE));
                 return;
             }
         }
@@ -190,7 +233,7 @@ public final class InstanceRunner {
                 }
                 states.put(id, State.PREPARING);
             }
-            run(instance, session, defaultSettings);
+            run(instance, session, defaultSettings, Join.NONE);
         });
     }
 
@@ -276,12 +319,13 @@ public final class InstanceRunner {
      * @param instance        the instance
      * @param session         the player
      * @param defaultSettings {@code true} to start with the default settings instead of the ones of the instance
+     * @param join            the world or server to join
      */
-    private void run(LocalInstance instance, MinecraftSession session, boolean defaultSettings) {
+    private void run(LocalInstance instance, MinecraftSession session, boolean defaultSettings, Join join) {
         String id = instance.id();
         try {
             String versionId = prepare(instance);
-            launch(instance, versionId, session, defaultSettings);
+            launch(instance, versionId, session, defaultSettings, join);
         } catch (DownloadManager.Cancelled e) {
             LOGGER.info("Preparing instance " + id + " was cancelled");
             endStart(id, null);
@@ -368,9 +412,10 @@ public final class InstanceRunner {
      * @param versionId       the id of the game version to start
      * @param session         the player
      * @param defaultSettings {@code true} to use the default settings instead of the ones of the instance
+     * @param join            the world or server to join
      * @throws IOException if the game can't be started
      */
-    private void launch(LocalInstance instance, String versionId, MinecraftSession session, boolean defaultSettings)
+    private void launch(LocalInstance instance, String versionId, MinecraftSession session, boolean defaultSettings, Join join)
             throws IOException {
         String id = instance.id();
         ObjectNode values = settings.effective(defaultSettings ? Json.object() : instance.settings());
@@ -384,6 +429,11 @@ public final class InstanceRunner {
                 .output(line -> LOGGER.debug("[" + id + "] " + line));
         if (values.path("fullscreen").asBoolean(false)) {
             builder.gameArguments(List.of("--fullscreen"));
+        }
+        if (join.server() != null) {
+            builder.server(join.server());
+        } else if (join.world() != null) {
+            builder.gameArguments(List.of("--quickPlaySingleplayer", join.world()));
         }
 
         Process process = launcher.launch(versionId, builder.build());
@@ -525,5 +575,17 @@ public final class InstanceRunner {
             }
         }
         return variables;
+    }
+
+    /**
+     * What a game joins right after it started.
+     *
+     * @param world  the folder of a world in {@code saves} to open, {@code null} for none
+     * @param server the address of a server to join, {@code null} for none; wins over the world
+     */
+    public record Join(String world, String server) {
+
+        /** Joins nothing, the game shows its title screen. */
+        public static final Join NONE = new Join(null, null);
     }
 }
