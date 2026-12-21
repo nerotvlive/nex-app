@@ -47,6 +47,17 @@ export const parseSearchParams = (search: string): SearchParams => {
 };
 
 /**
+ * Reads the instance a link installs into, the parameter `instance`.
+ *
+ * @param search the query part of the link, for example `location.search`
+ * @returns the id of the instance, `null` if the link names none
+ */
+export const parseTargetInstance = (search: string): string | null => {
+    const id: string = (new URLSearchParams(search).get('instance') ?? '').trim();
+    return id.length > 0 ? id : null;
+};
+
+/**
  * Finds the cards the tags belong to. Tags that no card has an option for are left out.
  *
  * @param groups the cards of the filters

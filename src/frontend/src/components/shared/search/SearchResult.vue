@@ -4,17 +4,35 @@ import {openExternal} from "../../../assets/zyneon/scripts/shared";
 import {onBeforeUnmount} from "vue";
 import {useRouter} from "vue-router";
 import {openTab} from "../../../assets/zyneon/scripts/tabs";
-import {prefetchResource, rememberPreview, resourcePath, SEARCH_SOURCES, type SearchHit, type SearchSource, type SourceId, type SourceRef} from "../../../assets/zyneon/scripts/search";
+import {prefetchResource, rememberPreview, resourcePath, SEARCH_SOURCES, type ProjectKind, type SearchHit, type SearchSource, type SourceId, type SourceRef} from "../../../assets/zyneon/scripts/search";
+import InstallButton from "../install/InstallButton.vue";
 
 const {t, n} = useI18n();
 const router = useRouter();
 
-defineProps<{
+const props = withDefaults(defineProps<{
   /** The projects to show. */
   hits: SearchHit[]
   /** `list` shows one project per row, `grid` shows cards. */
   viewType: "list" | "grid"
+  /** The kind of the projects. */
+  kind?: ProjectKind
+  /** The instance to install into, `null` to ask for one. */
+  instance?: string | null
+  /** The projects in the instance, as `source:projectId` keys. */
+  installed?: Set<string>
+}>(), {kind: "modpack", instance: null, installed: () => new Set<string>()});
+
+const emit = defineEmits<{
+  /** A project was installed into an instance. */
+  installed: [instanceId: string]
 }>();
+
+/**
+ * @param hit a project
+ * @returns `true` if the project is in the instance at any of its sources
+ */
+const isInstalled = (hit: SearchHit): boolean => hit.sources.some((ref: SourceRef) => props.installed.has(`${ref.id}:${ref.projectId}`));
 
 const COMPACT = new Intl.NumberFormat(undefined, {notation: "compact", maximumFractionDigits: 1});
 
@@ -37,7 +55,7 @@ const openInApp = (hit: SearchHit): void => {
   for (const ref of hit.sources) {
     rememberPreview(ref.id, ref.projectId, {title: hit.title, summary: hit.summary, iconUrl: hit.iconUrl, downloads: hit.downloads, authors: hit.authors, updated: hit.updated, url: ref.url});
   }
-  void router.push(openTab(resourcePath(hit.sources)).path);
+  void router.push(openTab(resourcePath(hit.sources, {kind: props.kind, instance: props.instance})).path);
 };
 
 /** How long the pointer has to rest on a row before its project is prefetched, in milliseconds. */
@@ -102,7 +120,7 @@ onBeforeUnmount(cancelPrefetch);
       <div class="result-actions">
         <button v-for="source in hit.sources" :key="source.id" type="button" class="result-action" v-tooltip="t('pages.search.results.showAt', {source: sourceOf(source.id).name})" @click="openExternal(source.url)"><i class="bi bi-box-arrow-up-right"/></button>
         <button type="button" class="result-action" v-tooltip="t('pages.search.results.openTab')" @click="openInApp(hit)"><i class="bi bi-window-plus"/></button>
-        <button type="button" class="result-action result-install" :style="{'--install-bg': installSource(hit).color, '--install-fg': installSource(hit).textColor}" v-tooltip="t('pages.search.results.installSoon')" disabled><i class="bi bi-download"/>{{ t("pages.search.results.install") }}</button>
+        <InstallButton class="result-action result-install" :style="{'--install-bg': installSource(hit).color, '--install-fg': installSource(hit).textColor}" :kind="kind" :source="hit.sources[0]!.id" :project-id="hit.sources[0]!.projectId" :title="hit.title" :icon-url="hit.iconUrl" :instance="instance" :installed="isInstalled(hit)" @installed="emit('installed', $event)"/>
       </div>
     </article>
   </div>
@@ -149,7 +167,8 @@ onBeforeUnmount(cancelPrefetch);
   gap: 0.25rem;
 }
 
-.result-action {
+.result-action,
+.result-actions :deep(.result-action) {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
@@ -166,16 +185,32 @@ onBeforeUnmount(cancelPrefetch);
   transition: var(--zyn-transition);
 }
 
-.result-action:hover:not(:disabled) {
+.result-action:hover:not(:disabled),
+.result-actions :deep(.result-action:hover:not(:disabled)) {
   background: var(--zyn-ov-brighter-200);
 }
 
-.result-install:disabled {
+.result-actions :deep(.result-install) {
   background: var(--install-bg);
   color: var(--install-fg);
   font-weight: 600;
+}
+
+.result-actions :deep(.result-install:hover:not(:disabled)) {
+  background: var(--install-bg);
+  filter: brightness(1.1);
+}
+
+.result-actions :deep(.result-install:disabled) {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+.result-actions :deep(.result-install.install-button-done) {
+  background: var(--zyn-ov-darker-200);
+  color: inherit;
+  opacity: 1;
+  cursor: default;
 }
 
 .results.grid .result {

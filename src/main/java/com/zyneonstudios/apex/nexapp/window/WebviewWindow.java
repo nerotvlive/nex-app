@@ -311,6 +311,7 @@ public class WebviewWindow {
             initWindowControls();
             initBindings();
             initIcon(this.webview);
+            initFileDrop(this.webview);
 
             registerPageLoadEvent(new PageLoadEvent() {
                 @Override
@@ -618,6 +619,22 @@ public class WebviewWindow {
         SkinEditorBridge.register(this);
         TextFileBridge.register(this);
         ThemeBridge.register(this);
+    }
+
+    /**
+     * Tells the page about files dropped on the window: {@code nexFileDrop(token, names, x, y)}. The paths stay in
+     * {@link DroppedFiles}; a command gets them with the token.
+     *
+     * @param view the webview of the window
+     */
+    private void initFileDrop(Webview view) {
+        if (!Webview.isFileDropSupported()) return;
+        view.onFileDrop(drop -> {
+            if (drop.paths().isEmpty()) return;
+            String token = DroppedFiles.remember(drop.paths());
+            List<String> names = drop.paths().stream().map(path -> path.getFileName().toString()).toList();
+            call("nexFileDrop", token, names, drop.x(), drop.y());
+        });
     }
 
     /**

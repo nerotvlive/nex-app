@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import {computed, inject, onActivated, onBeforeUnmount, ref, shallowRef, watch} from "vue";
+import {computed, inject, onActivated, ref, shallowRef, watch} from "vue";
 import {useRoute, useRouter} from "vue-router";
 import {useI18n} from "vue-i18n";
 import Card from "../components/shared/desktopelements/Card.vue";
 import MarkdownView from "../components/shared/desktopelements/MarkdownView.vue";
-import ModalDialog from "../components/shared/desktopelements/ModalDialog.vue";
+import ImageViewer from "../components/shared/desktopelements/ImageViewer.vue";
 import LibraryTabs, {type LibraryTab} from "../components/shared/library/LibraryTabs.vue";
+import InstallButton from "../components/shared/install/InstallButton.vue";
 import {openExternal} from "../assets/zyneon/scripts/shared";
+import {contentKindOf, installedProjects, type ContentFileKind} from "../assets/zyneon/scripts/content";
 import {activeTabId, TAB_PAGE, useTabTitle} from "../assets/zyneon/scripts/tabs";
-import {cachedResource, cachedVersions, loadResource, loadVersions, prefetchResource, resourcePreview, SEARCH_SOURCES, type ResourceDetails, type ResourceLink, type ResourcePreview, type ResourceVersion, type ResourceVersionPage, type SearchSource, type SourceId} from "../assets/zyneon/scripts/search";
+import {cachedResource, cachedVersions, loadResource, loadVersions, prefetchResource, resourcePreview, SEARCH_SOURCES, type ResourceDetails, type ResourceLink, type ResourcePreview, type ResourceVersion, type ResourceVersionPage, type SearchSource, type SourceId, PROJECT_KINDS, type ProjectKind} from "../assets/zyneon/scripts/search";
 
 const {t, n, te} = useI18n();
 const route = useRoute();
@@ -45,6 +47,42 @@ interface AvailableSource {
 
 /** The sources that have the project, as the address names them. */
 const available = shallowRef<AvailableSource[]>([]);
+
+/** The kind of the project as the address names it, `null` if it names none. */
+const kind = ref<ProjectKind | null>(null);
+/** The instance to install into as the address names it, `null` to ask on every install. */
+const targetInstance = ref<string | null>(null);
+/** The projects in the target instance, as `source:projectId` keys. */
+const installedKeys = ref<Set<string>>(new Set());
+
+/** @returns `true` if the project is in the target instance at any of its sources */
+const installed = computed<boolean>(() => available.value.some((entry: AvailableSource) => installedKeys.value.has(`${entry.source.id}:${entry.id}`)));
+
+/** Loads which projects are in the target instance. */
+const loadInstalled = async (): Promise<void> => {
+  const folder: ContentFileKind | null = kind.value ? contentKindOf(kind.value) : null;
+  const instance: string | null = targetInstance.value;
+  if (!instance || !folder) {
+    installedKeys.value = new Set();
+    return;
+  }
+  try {
+    const keys: Set<string> = await installedProjects(instance, folder);
+    if (instance === targetInstance.value) {
+      installedKeys.value = keys;
+    }
+  } catch {
+    installedKeys.value = new Set();
+  }
+};
+
+watch([kind, targetInstance], () => void loadInstalled());
+
+/**
+ * @param value a value of the address
+ * @returns the value if it is a single text that isn't empty, `null` otherwise
+ */
+const queryText = (value: unknown): string | null => typeof value === "string" && value !== "" ? value : null;
 
 /** @returns what the head of the page shows: the details, else the preview */
 const head = computed<ResourcePreview | null>(() => details.value ?? preview.value);
@@ -111,6 +149,9 @@ const follow = (): void => {
     }
   }
   available.value = entries;
+  const named: string | null = queryText(route.query.kind);
+  kind.value = PROJECT_KINDS.find((entry: ProjectKind) => entry === named) ?? null;
+  targetInstance.value = queryText(route.query.instance);
   const shown: AvailableSource | null = entries.find((entry: AvailableSource) => entry.source.id === route.query.source) ?? entries[0] ?? null;
   const nextSource: SearchSource | null = shown?.source ?? null;
   const nextId: string = shown?.id ?? "";
@@ -258,56 +299,12 @@ useTabTitle(() => head.value?.title ?? null, () => "icon-package");
 /** The index of the gallery picture shown in the viewer, `null` while the viewer is closed. */
 const shownPicture = ref<number | null>(null);
 
-/** @returns the picture shown in the viewer, `null` while it is closed */
-const picture = computed(() => shownPicture.value === null ? null : details.value?.gallery[shownPicture.value] ?? null);
-
-/**
- * Shows the next or previous picture of the gallery, at the end it starts over.
- *
- * @param step `1` for the next picture, `-1` for the previous one
- */
-const stepPicture = (step: number): void => {
-  const count: number = details.value?.gallery.length ?? 0;
-  if (shownPicture.value === null || count === 0) {
-    return;
-  }
-  shownPicture.value = (shownPicture.value + step + count) % count;
-};
-
-/**
- * Lets the keyboard move through the viewer and close it.
- *
- * @param event the pressed key
- */
-const onViewerKey = (event: KeyboardEvent): void => {
-  if (shownPicture.value === null) {
-    return;
-  }
-  if (event.key === "Escape") {
-    shownPicture.value = null;
-  } else if (event.key === "ArrowRight") {
-    stepPicture(1);
-  } else if (event.key === "ArrowLeft") {
-    stepPicture(-1);
-  } else {
-    return;
-  }
-  event.preventDefault();
-};
-
-watch(shownPicture, (index: number | null, previous: number | null) => {
-  if (index !== null && previous === null) {
-    window.addEventListener("keydown", onViewerKey);
-  } else if (index === null) {
-    window.removeEventListener("keydown", onViewerKey);
-  }
-});
+/** @returns the pictures of the gallery for the viewer */
+const viewerItems = computed(() => (details.value?.gallery ?? []).map((entry) => ({src: entry.full, title: entry.title})));
 
 watch(details, () => {
   shownPicture.value = null;
 });
-
-onBeforeUnmount(() => window.removeEventListener("keydown", onViewerKey));
 
 /**
  * @param iso a date as ISO text
@@ -359,7 +356,8 @@ const linkLabel = (link: ResourceLink): string => te(`pages.resource.links.${lin
             </div>
             <div class="resource-actions flex flex-col gap-1">
               <button type="button" class="zyn-btn compact darker" :disabled="!head.url" @click="openExternal(head.url)"><i class="bi bi-box-arrow-up-right"></i>{{ t("pages.search.results.showAt", {source: source.name}) }}</button>
-              <button type="button" class="zyn-btn compact resource-install" :style="{'--install-bg': source.color, '--install-fg': source.textColor}" v-tooltip="t('pages.search.results.installSoon')" disabled><i class="bi bi-download"></i>{{ t("pages.search.results.install") }}</button>
+              <InstallButton v-if="kind" class="zyn-btn compact resource-install" :style="{'--install-bg': source.color, '--install-fg': source.textColor}" :kind="kind" :source="source.id as SourceId" :project-id="projectId" :title="head.title" :icon-url="head.iconUrl" :instance="targetInstance" :installed="installed" @installed="loadInstalled()"/>
+              <button v-else type="button" class="zyn-btn compact resource-install" :style="{'--install-bg': source.color, '--install-fg': source.textColor}" v-tooltip="t('pages.search.results.installSoon')" disabled><i class="bi bi-download"></i>{{ t("pages.search.results.install") }}</button>
             </div>
           </div>
         </Card>
@@ -389,7 +387,8 @@ const linkLabel = (link: ResourceLink): string => te(`pages.resource.links.${lin
                   <div class="flex items-center gap-2 min-w-0"><span class="resource-version-type" :class="version.type" v-tooltip="t(`pages.resource.versions.${version.type}`)">{{ t(`pages.resource.versions.${version.type}`).charAt(0) }}</span><strong class="resource-version-name">{{ version.name }}</strong><span v-if="version.number" class="resource-version-number">{{ version.number }}</span></div>
                   <div class="resource-version-meta"><span v-if="version.gameVersions.length > 0" v-tooltip="version.gameVersions.join(', ')">{{ gameVersionSummary(version.gameVersions) }}</span><span v-if="version.loaders.length > 0">{{ version.loaders.join(", ") }}</span><span v-if="version.date">{{ formatDate(version.date) }}</span><span><i class="bi bi-download"></i> {{ n(version.downloads) }}</span></div>
                 </div>
-                <button type="button" class="resource-version-install" :style="{'--install-bg': source.color, '--install-fg': source.textColor}" v-tooltip="t('pages.search.results.installSoon')" disabled><i class="bi bi-download"></i>{{ t("pages.search.results.install") }}</button>
+                <InstallButton v-if="kind" class="resource-version-install" :style="{'--install-bg': source.color, '--install-fg': source.textColor}" :kind="kind" :source="source.id as SourceId" :project-id="projectId" :title="head.title" :icon-url="head.iconUrl" :instance="targetInstance" :installed="installed" :version-id="version.id" @installed="loadInstalled()"/>
+                <button v-else type="button" class="resource-version-install" :style="{'--install-bg': source.color, '--install-fg': source.textColor}" v-tooltip="t('pages.search.results.installSoon')" disabled><i class="bi bi-download"></i>{{ t("pages.search.results.install") }}</button>
               </div>
               <p v-if="versionsLoading" class="opacity-70 p-1"><i class="bi bi-arrow-repeat resource-spin"></i> {{ t("pages.resource.versions.loading") }}</p>
               <div v-else-if="versionsFailed" class="flex flex-col items-start gap-2 p-1">
@@ -454,14 +453,7 @@ const linkLabel = (link: ResourceLink): string => te(`pages.resource.links.${lin
         </Card>
       </template>
     </div>
-    <ModalDialog v-if="picture && details" fixed close-on-backdrop :draggable="false" icon="bi bi-images" :title="picture.title || t('pages.resource.gallery')" width="min(90vw, 80rem)" @close="shownPicture = null">
-      <div class="resource-viewer">
-        <img :src="picture.url" :alt="picture.title" draggable="false">
-        <button v-if="details.gallery.length > 1" type="button" class="resource-viewer-step left" v-tooltip="t('pages.resource.previous')" @click="stepPicture(-1)"><i class="bi bi-chevron-left"></i></button>
-        <button v-if="details.gallery.length > 1" type="button" class="resource-viewer-step right" v-tooltip="t('pages.resource.next')" @click="stepPicture(1)"><i class="bi bi-chevron-right"></i></button>
-      </div>
-      <p v-if="details.gallery.length > 1" class="resource-viewer-count">{{ (shownPicture ?? 0) + 1 }} / {{ details.gallery.length }}</p>
-    </ModalDialog>
+    <ImageViewer v-if="shownPicture !== null && details" :items="viewerItems" :index="shownPicture" @update:index="(index: number) => shownPicture = index" @close="shownPicture = null"/>
   </div>
 </template>
 
@@ -577,7 +569,8 @@ const linkLabel = (link: ResourceLink): string => te(`pages.resource.links.${lin
   opacity: 0.7;
 }
 
-.resource-version-install {
+.resource-version-install,
+.resource-version :deep(.resource-version-install) {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
@@ -593,7 +586,8 @@ const linkLabel = (link: ResourceLink): string => te(`pages.resource.links.${lin
   white-space: nowrap;
 }
 
-.resource-version-install:disabled {
+.resource-version-install:disabled,
+.resource-version :deep(.resource-version-install:disabled) {
   opacity: 0.55;
   cursor: not-allowed;
 }
@@ -603,7 +597,20 @@ const linkLabel = (link: ResourceLink): string => te(`pages.resource.links.${lin
   align-self: flex-start;
 }
 
-.resource-install:disabled {
+.resource-actions :deep(.resource-install) {
+  background: var(--install-bg) !important;
+  color: var(--install-fg) !important;
+  font-weight: 600;
+}
+
+.resource-actions :deep(.resource-install.install-button-done:disabled) {
+  background: var(--zyn-ov-darker-200) !important;
+  color: inherit !important;
+  opacity: 1 !important;
+}
+
+.resource-install:disabled,
+.resource-actions :deep(.resource-install:disabled) {
   background: var(--install-bg) !important;
   color: var(--install-fg) !important;
   opacity: 0.55 !important;
@@ -678,57 +685,6 @@ const linkLabel = (link: ResourceLink): string => te(`pages.resource.links.${lin
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-.resource-viewer {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.resource-viewer img {
-  max-width: 100%;
-  max-height: 75vh;
-  object-fit: contain;
-  border-radius: var(--zyn-br-md, 0.5rem);
-}
-
-.resource-viewer-step {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border: none;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.45);
-  color: #fff;
-  font-size: 1.1rem;
-  cursor: pointer;
-  transition: var(--zyn-transition);
-}
-
-.resource-viewer-step:hover {
-  background: rgba(0, 0, 0, 0.7);
-}
-
-.resource-viewer-step.left {
-  left: 0.5rem;
-}
-
-.resource-viewer-step.right {
-  right: 0.5rem;
-}
-
-.resource-viewer-count {
-  margin-top: 0.5rem;
-  text-align: center;
-  font-size: 0.8rem;
-  opacity: 0.7;
 }
 
 @media (max-width: 52rem) {

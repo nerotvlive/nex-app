@@ -66,6 +66,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#MAX_RESULT_WINDOW" tabindex="0">MAX_RESULT_WINDOW</a></li>
 <li><a href="#MAX_SEARCH_LENGTH" tabindex="0">MAX_SEARCH_LENGTH</a></li>
 <li><a href="#MAX_LIST_SIZE" tabindex="0">MAX_LIST_SIZE</a></li>
+<li><a href="#MAX_BULK" tabindex="0">MAX_BULK</a></li>
 </ol>
 </li>
 <li><a href="#constructor-detail" tabindex="0">Constructor Details</a>
@@ -78,6 +79,12 @@ loadScripts(document, 'script');</script>
 <li><a href="#search(com.zyneonstudios.apex.nexapp.integrations.curseforge.CurseforgeApi.Search)" tabindex="0">search(CurseforgeApi.Search)</a></li>
 <li><a href="#project(long)" tabindex="0">project(long)</a></li>
 <li><a href="#files(long,int)" tabindex="0">files(long, int)</a></li>
+<li><a href="#fingerprints(java.util.Collection)" tabindex="0">fingerprints(Collection)</a></li>
+<li><a href="#mods(java.util.Collection)" tabindex="0">mods(Collection)</a></li>
+<li><a href="#modFiles(long,java.lang.String,java.lang.Integer,int)" tabindex="0">modFiles(long, String, Integer, int)</a></li>
+<li><a href="#findBySlug(java.lang.String,int)" tabindex="0">findBySlug(String, int)</a></li>
+<li><a href="#filesById(java.util.Collection)" tabindex="0">filesById(Collection)</a></li>
+<li><a href="#file(long,long)" tabindex="0">file(long, long)</a></li>
 <li><a href="#categories(int)" tabindex="0">categories(int)</a></li>
 <li><a href="#versions()" tabindex="0">versions()</a></li>
 </ol>
@@ -141,28 +148,33 @@ categories and Minecraft versions rarely change and are kept in memory for <code
 <div class="block">The base URL of the CurseForge API.</div>
 </div>
 <div class="col-first odd-row-color"><code>static final int</code></div>
-<div class="col-second odd-row-color"><code><a href="#MAX_LIST_SIZE" class="member-name-link">MAX_LIST_SIZE</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#MAX_BULK" class="member-name-link">MAX_BULK</a></code></div>
 <div class="col-last odd-row-color">
+<div class="block">The most ids or fingerprints sent in one bulk request.</div>
+</div>
+<div class="col-first even-row-color"><code>static final int</code></div>
+<div class="col-second even-row-color"><code><a href="#MAX_LIST_SIZE" class="member-name-link">MAX_LIST_SIZE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">The most values a list parameter may have.</div>
 </div>
-<div class="col-first even-row-color"><code>static final int</code></div>
-<div class="col-second even-row-color"><code><a href="#MAX_PAGE_SIZE" class="member-name-link">MAX_PAGE_SIZE</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>static final int</code></div>
+<div class="col-second odd-row-color"><code><a href="#MAX_PAGE_SIZE" class="member-name-link">MAX_PAGE_SIZE</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">The largest page the API serves.</div>
 </div>
-<div class="col-first odd-row-color"><code>static final int</code></div>
-<div class="col-second odd-row-color"><code><a href="#MAX_RESULT_WINDOW" class="member-name-link">MAX_RESULT_WINDOW</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>static final int</code></div>
+<div class="col-second even-row-color"><code><a href="#MAX_RESULT_WINDOW" class="member-name-link">MAX_RESULT_WINDOW</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">The API only reaches the first results: the index plus the page size may not exceed this.</div>
 </div>
-<div class="col-first even-row-color"><code>static final int</code></div>
-<div class="col-second even-row-color"><code><a href="#MAX_SEARCH_LENGTH" class="member-name-link">MAX_SEARCH_LENGTH</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>static final int</code></div>
+<div class="col-second odd-row-color"><code><a href="#MAX_SEARCH_LENGTH" class="member-name-link">MAX_SEARCH_LENGTH</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">The longest search text that is passed on.</div>
 </div>
-<div class="col-first odd-row-color"><code>static final int</code></div>
-<div class="col-second odd-row-color"><code><a href="#MINECRAFT_GAME_ID" class="member-name-link">MINECRAFT_GAME_ID</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>static final int</code></div>
+<div class="col-second even-row-color"><code><a href="#MINECRAFT_GAME_ID" class="member-name-link">MINECRAFT_GAME_ID</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">The game id of Minecraft at CurseForge.</div>
 </div>
 </div>
@@ -198,12 +210,39 @@ categories and Minecraft versions rarely change and are kept in memory for <code
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Loads the categories of a kind of project.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>tools.jackson.databind.node.ObjectNode</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#files(long,int)" class="member-name-link">files</a><wbr>(long&nbsp;id,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>tools.jackson.databind.JsonNode</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#file(long,long)" class="member-name-link">file</a><wbr>(long&nbsp;modId,
+ long&nbsp;fileId)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>tools.jackson.databind.node.ObjectNode</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#files(long,int)" class="member-name-link">files</a><wbr>(long&nbsp;id,
  int&nbsp;index)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Loads one page of the files (versions) of a project, the newest first.</div>
 </div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>tools.jackson.databind.node.ArrayNode</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#filesById(java.util.Collection)" class="member-name-link">filesById</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&gt;&nbsp;ids)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>tools.jackson.databind.node.ObjectNode</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#findBySlug(java.lang.String,int)" class="member-name-link">findBySlug</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;slug,
+ int&nbsp;classId)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>tools.jackson.databind.node.ArrayNode</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#fingerprints(java.util.Collection)" class="member-name-link">fingerprints</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&gt;&nbsp;fingerprints)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Finds the files CurseForge knows by their fingerprint (<a href="CurseforgeFingerprint.html" title="class in com.zyneonstudios.apex.nexapp.integrations.curseforge"><code>CurseforgeFingerprint</code></a>).</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>tools.jackson.databind.node.ObjectNode</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#modFiles(long,java.lang.String,java.lang.Integer,int)" class="member-name-link">modFiles</a><wbr>(long&nbsp;id,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;gameVersion,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html" title="class or interface in java.lang" class="external-link">Integer</a>&nbsp;loaderType,
+ int&nbsp;index)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Loads files of a project that fit a Minecraft version and mod loader, newest first.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>tools.jackson.databind.node.ArrayNode</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#mods(java.util.Collection)" class="member-name-link">mods</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&gt;&nbsp;ids)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>tools.jackson.databind.node.ObjectNode</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#project(long)" class="member-name-link">project</a><wbr>(long&nbsp;id)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -338,6 +377,23 @@ categories and Minecraft versions rarely change and are kept in memory for <code
 </div>
 </section>
 </li>
+<li>
+<section class="detail" id="MAX_BULK">
+<h3>MAX_BULK</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">MAX_BULK</span></div>
+<div class="block">The most ids or fingerprints sent in one bulk request.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../../constant-values.html#com.zyneonstudios.apex.nexapp.integrations.curseforge.CurseforgeApi.MAX_BULK">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
 </ul>
 </section>
 </li>
@@ -431,6 +487,138 @@ downloadCount, fileLength and gameVersions, which mixes Minecraft versions and l
 <code>totalCount</code></dd>
 <dt>Throws:</dt>
 <dd><code><a href="CurseforgeApi.CurseforgeException.html" title="class in com.zyneonstudios.apex.nexapp.integrations.curseforge">CurseforgeApi.CurseforgeException</a></code> - if the files can't be loaded</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/InterruptedException.html" title="class or interface in java.lang" class="external-link">InterruptedException</a></code> - if the thread is interrupted while it waits</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="fingerprints(java.util.Collection)">
+<h3>fingerprints</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">tools.jackson.databind.node.ArrayNode</span>&nbsp;<span class="element-name">fingerprints</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&gt;&nbsp;fingerprints)</span>
+                                                   throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a>,
+<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/InterruptedException.html" title="class or interface in java.lang" class="external-link">InterruptedException</a></span></div>
+<div class="block">Finds the files CurseForge knows by their fingerprint (<a href="CurseforgeFingerprint.html" title="class in com.zyneonstudios.apex.nexapp.integrations.curseforge"><code>CurseforgeFingerprint</code></a>).</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>fingerprints</code> - the fingerprints</dd>
+<dt>Returns:</dt>
+<dd>the exact matches, each with <code>id</code> (the project) and <code>file</code> (the file of the API)</dd>
+<dt>Throws:</dt>
+<dd><code><a href="CurseforgeApi.CurseforgeException.html" title="class in com.zyneonstudios.apex.nexapp.integrations.curseforge">CurseforgeApi.CurseforgeException</a></code> - if the request failed</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/InterruptedException.html" title="class or interface in java.lang" class="external-link">InterruptedException</a></code> - if the thread is interrupted while it waits</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="mods(java.util.Collection)">
+<h3>mods</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">tools.jackson.databind.node.ArrayNode</span>&nbsp;<span class="element-name">mods</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&gt;&nbsp;ids)</span>
+                                           throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a>,
+<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/InterruptedException.html" title="class or interface in java.lang" class="external-link">InterruptedException</a></span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>ids</code> - project ids</dd>
+<dt>Returns:</dt>
+<dd>the projects of the API, untrimmed, in any order</dd>
+<dt>Throws:</dt>
+<dd><code><a href="CurseforgeApi.CurseforgeException.html" title="class in com.zyneonstudios.apex.nexapp.integrations.curseforge">CurseforgeApi.CurseforgeException</a></code> - if the request failed</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/InterruptedException.html" title="class or interface in java.lang" class="external-link">InterruptedException</a></code> - if the thread is interrupted while it waits</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="modFiles(long,java.lang.String,java.lang.Integer,int)">
+<h3>modFiles</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">tools.jackson.databind.node.ObjectNode</span>&nbsp;<span class="element-name">modFiles</span><wbr><span class="parameters">(long&nbsp;id,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;gameVersion,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html" title="class or interface in java.lang" class="external-link">Integer</a>&nbsp;loaderType,
+ int&nbsp;index)</span>
+                                                throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a>,
+<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/InterruptedException.html" title="class or interface in java.lang" class="external-link">InterruptedException</a></span></div>
+<div class="block">Loads files of a project that fit a Minecraft version and mod loader, newest first.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>id</code> - the project</dd>
+<dd><code>gameVersion</code> - the Minecraft version, <code>null</code> for any</dd>
+<dd><code>loaderType</code> - the mod loader type of CurseForge (1 Forge, 4 Fabric, 5 Quilt, 6 NeoForge), <code>null</code> for any</dd>
+<dd><code>index</code> - the index of the first file</dd>
+<dt>Returns:</dt>
+<dd>the files of the API, untrimmed, and <code>totalCount</code></dd>
+<dt>Throws:</dt>
+<dd><code><a href="CurseforgeApi.CurseforgeException.html" title="class in com.zyneonstudios.apex.nexapp.integrations.curseforge">CurseforgeApi.CurseforgeException</a></code> - if the request failed</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/InterruptedException.html" title="class or interface in java.lang" class="external-link">InterruptedException</a></code> - if the thread is interrupted while it waits</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="findBySlug(java.lang.String,int)">
+<h3>findBySlug</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">tools.jackson.databind.node.ObjectNode</span>&nbsp;<span class="element-name">findBySlug</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;slug,
+ int&nbsp;classId)</span>
+                                                  throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a>,
+<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/InterruptedException.html" title="class or interface in java.lang" class="external-link">InterruptedException</a></span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slug</code> - the slug of a project</dd>
+<dd><code>classId</code> - the class of the project, for example 6 for mods</dd>
+<dt>Returns:</dt>
+<dd>the project as <code>trimmed(JsonNode)</code> gives it, <code>null</code> if there is none with that slug</dd>
+<dt>Throws:</dt>
+<dd><code><a href="CurseforgeApi.CurseforgeException.html" title="class in com.zyneonstudios.apex.nexapp.integrations.curseforge">CurseforgeApi.CurseforgeException</a></code> - if the request failed</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/InterruptedException.html" title="class or interface in java.lang" class="external-link">InterruptedException</a></code> - if the thread is interrupted while it waits</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="filesById(java.util.Collection)">
+<h3>filesById</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">tools.jackson.databind.node.ArrayNode</span>&nbsp;<span class="element-name">filesById</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&gt;&nbsp;ids)</span>
+                                                throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a>,
+<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/InterruptedException.html" title="class or interface in java.lang" class="external-link">InterruptedException</a></span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>ids</code> - file ids</dd>
+<dt>Returns:</dt>
+<dd>the files of the API, untrimmed, in any order</dd>
+<dt>Throws:</dt>
+<dd><code><a href="CurseforgeApi.CurseforgeException.html" title="class in com.zyneonstudios.apex.nexapp.integrations.curseforge">CurseforgeApi.CurseforgeException</a></code> - if the request failed</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/InterruptedException.html" title="class or interface in java.lang" class="external-link">InterruptedException</a></code> - if the thread is interrupted while it waits</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="file(long,long)">
+<h3>file</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">tools.jackson.databind.JsonNode</span>&nbsp;<span class="element-name">file</span><wbr><span class="parameters">(long&nbsp;modId,
+ long&nbsp;fileId)</span>
+                                     throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a>,
+<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/InterruptedException.html" title="class or interface in java.lang" class="external-link">InterruptedException</a></span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>modId</code> - the project</dd>
+<dd><code>fileId</code> - the file</dd>
+<dt>Returns:</dt>
+<dd>the file of the API, untrimmed</dd>
+<dt>Throws:</dt>
+<dd><code><a href="CurseforgeApi.CurseforgeException.html" title="class in com.zyneonstudios.apex.nexapp.integrations.curseforge">CurseforgeApi.CurseforgeException</a></code> - if the request failed, <code>404</code> if there is no such file</dd>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/InterruptedException.html" title="class or interface in java.lang" class="external-link">InterruptedException</a></code> - if the thread is interrupted while it waits</dd>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code></dd>
 </dl>

@@ -2,7 +2,7 @@ import {ipcInvoke} from '../api';
 import {CURSEFORGE_LOADERS} from './curseforgeSearchService';
 import {loaderLabel} from './modrinthSearchService';
 import {compareVersions, isReleaseVersion, prettifyLabel} from './searchMerge';
-import type {SourceId, SourceRef} from './searchResult';
+import type {ProjectKind, SourceId, SourceRef} from './searchResult';
 
 /** The API of Modrinth. */
 const MODRINTH_API = 'https://api.modrinth.com/v2';
@@ -20,8 +20,10 @@ export interface ResourceLink {
 
 /** A picture of a project. */
 export interface ResourcePicture {
-    /** The address of the picture. */
+    /** The address of the picture, a preview where the source has one. */
     url: string;
+    /** The address of the picture in full size. */
+    full: string;
     /** The title, may be empty. */
     title: string;
 }
@@ -96,7 +98,7 @@ export interface ModrinthProject {
     additional_categories: string[];
     game_versions: string[];
     loaders: string[];
-    gallery: { url: string; title: string | null }[] | null;
+    gallery: { url: string; raw_url?: string | null; title: string | null }[] | null;
     issues_url: string | null;
     source_url: string | null;
     wiki_url: string | null;
@@ -146,7 +148,7 @@ export const mapModrinthProject = (project: ModrinthProject, members: ModrinthMe
         categories: [...new Set([...(project.categories ?? []), ...(project.additional_categories ?? [])])].map(prettifyLabel),
         gameVersions: sortGameVersions(project.game_versions ?? []),
         loaders: (project.loaders ?? []).map(loaderLabel),
-        gallery: (project.gallery ?? []).map((g): ResourcePicture => ({url: g.url, title: g.title ?? ''})),
+        gallery: (project.gallery ?? []).map((g): ResourcePicture => ({url: g.url, full: g.raw_url || g.url, title: g.title ?? ''})),
         links,
         url: `https://modrinth.com/${project.project_type}/${project.slug}`,
     };
@@ -166,7 +168,7 @@ export interface CurseforgeDetailsProject {
     categories: { id: number; name: string }[];
     gameVersions: string[];
     modLoaders: number[];
-    screenshots: { title: string; url: string }[];
+    screenshots: { title: string; url: string; thumbnailUrl?: string }[];
     links: { websiteUrl: string; wikiUrl: string; issuesUrl: string; sourceUrl: string };
 }
 
@@ -199,7 +201,7 @@ export const mapCurseforgeProject = (project: CurseforgeDetailsProject): Resourc
         categories: (project.categories ?? []).map((c) => c.name),
         gameVersions: sortGameVersions(project.gameVersions ?? []),
         loaders: (project.modLoaders ?? []).map((id: number) => CURSEFORGE_LOADER_NAMES[id]).filter((name: string | undefined): name is string => name !== undefined),
-        gallery: (project.screenshots ?? []).map((s): ResourcePicture => ({url: s.url, title: s.title ?? ''})),
+        gallery: (project.screenshots ?? []).map((s): ResourcePicture => ({url: s.thumbnailUrl || s.url, full: s.url, title: s.title ?? ''})),
         links,
         url: project.links?.websiteUrl ?? '',
     };
@@ -354,15 +356,30 @@ export const prefetchResource = (source: SourceId, id: string): void => {
     });
 };
 
+/** Where the page of a project was opened from, so it can install into the right place. */
+export interface ResourceContext {
+    /** The kind of the project. */
+    kind?: ProjectKind;
+    /** The instance to install into, `null` for none. */
+    instance?: string | null;
+}
+
 /**
  * @param sources the sources that have a project, the first one is shown
+ * @param context what the page installs into
  * @returns the address of the page of the project, it names the project at every source so the page can switch
  */
-export const resourcePath = (sources: SourceRef[]): string => {
+export const resourcePath = (sources: SourceRef[], context: ResourceContext = {}): string => {
     const query: URLSearchParams = new URLSearchParams();
     query.set('source', sources[0]?.id ?? '');
     for (const ref of sources) {
         query.set(ref.id, ref.projectId);
+    }
+    if (context.kind) {
+        query.set('kind', context.kind);
+    }
+    if (context.instance) {
+        query.set('instance', context.instance);
     }
     return `/resource?${query.toString()}`;
 };

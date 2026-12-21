@@ -29,7 +29,7 @@ import java.util.Map;
 /**
  * Downloads files in parallel and checks them against their size and SHA-1 checksum.
  */
-final class Downloader {
+public final class Downloader {
 
     private static final Logger LOGGER = Logger.get("Minecraft");
     private static final int PARALLEL_DOWNLOADS = 16;
@@ -51,7 +51,7 @@ final class Downloader {
      * @param sha1   the expected SHA-1 checksum or {@code null}
      * @param size   the expected size or a negative value if unknown
      */
-    record Download(String url, Path target, String sha1, long size) {
+    public record Download(String url, Path target, String sha1, long size) {
     }
 
     /**
@@ -191,7 +191,7 @@ final class Downloader {
      * @param quick     {@code true} to accept existing files by their size only
      * @throws IOException if at least one file failed, after all others were tried
      */
-    static void downloadAll(Collection<Download> downloads, InstallListener listener, boolean quick) throws IOException {
+    public static void downloadAll(Collection<Download> downloads, InstallListener listener, boolean quick) throws IOException {
         Map<Path, Download> unique = new LinkedHashMap<>();
         for (Download download : downloads) unique.putIfAbsent(download.target(), download);
         int total = unique.size();

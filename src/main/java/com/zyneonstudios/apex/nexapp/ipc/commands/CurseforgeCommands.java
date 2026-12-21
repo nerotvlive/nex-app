@@ -33,6 +33,13 @@ public final class CurseforgeCommands {
     }
 
     /**
+     * @return the client of the CurseForge API with the key of this build, for other parts of the app
+     */
+    public static CurseforgeApi api() {
+        return API;
+    }
+
+    /**
      * Sets the API key used for requests.
      *
      * @param key the key, {@code null} for none
