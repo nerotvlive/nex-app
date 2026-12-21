@@ -122,6 +122,7 @@
   "tooltips": {
     "close": "Fermer",
     "home": "Accueil",
+    "import": "Importer",
     "toggleGroup": "Développer ou réduire le groupe"
   },
   "buttons": {
@@ -304,7 +305,9 @@
       "kinds": {
         "java": "Java {version}",
         "minecraft": "Minecraft {version}",
-        "update": "Mise à jour de NEX App {version}"
+        "update": "Mise à jour de NEX App {version}",
+        "modpack": "Modpack {version}",
+        "content": "{version}"
       },
       "states": {
         "failed": "Échec du téléchargement",
@@ -362,7 +365,26 @@
         "search": "Rechercher...",
         "accounts": "Comptes",
         "login": "Non connecté",
-        "loginRequired": "Vous devez vous connecter avec un compte Microsoft possédant Minecraft: Java Edition pour utiliser cette fonctionnalité."
+        "loginRequired": "Vous devez vous connecter avec un compte Microsoft possédant Minecraft: Java Edition pour utiliser cette fonctionnalité.",
+        "instance": {
+          "more": "Plus d’actions",
+          "open": "Ouvrir",
+          "play": "Jouer",
+          "folder": "Ouvrir le dossier",
+          "export": "Exporter en",
+          "formats": {
+            "nexpack": "Pack NEX (.nexpack)",
+            "mrpack": "Pack Modrinth (.mrpack)",
+            "curseforge": "Pack CurseForge (.zip)"
+          },
+          "repair": "Réparer",
+          "exporting": "Exportation de {name}…",
+          "exported": "{name} exporté : {referenced} fichiers liés, {included} inclus.",
+          "exportFailed": "{name} n’a pas pu être exporté.",
+          "repairing": "Réparation de {name}…",
+          "repaired": "{name} a été réparé.",
+          "repairFailed": "{name} n’a pas pu être réparé."
+        }
       },
       "instance": {
         "creator": {
@@ -520,7 +542,22 @@
           "findOnSource": "Rechercher sur {source} et choisir une version",
           "versionsOn": "{name} sur {source}",
           "screenshotCount": "Captures d'écran : {count}",
-          "deleteScreenshotTitle": "Supprimer la capture d'écran"
+          "deleteScreenshotTitle": "Supprimer la capture d'écran",
+          "filterCount": "Filtrer {count} entrées…",
+          "updateAllShort": "Tout mettre à jour",
+          "chooseSource": "Choisir la plateforme",
+          "sourceActive": "Utilisée actuellement",
+          "sourceSameFile": "Même fichier disponible",
+          "sourceProjectOnly": "Chercher le projet",
+          "joinWorld": "Jouer ce monde",
+          "joinServer": "Rejoindre ce serveur",
+          "joinBusy": "L'instance démarre ou est déjà lancée",
+          "copyPicture": "Copier l’image",
+          "copied": "Image copiée.",
+          "copyError": "L’image n’a pas pu être copiée.",
+          "useAsBackground": "Utiliser comme arrière-plan de l’instance",
+          "useAsBackgroundLocked": "Seules les instances modifiables peuvent changer leur arrière-plan",
+          "backgroundSet": "Arrière-plan défini."
         },
         "settingsTabs": {
           "instance": "Instance",
@@ -620,13 +657,109 @@
           "choose": "Choisir un fichier",
           "url": "Adresse",
           "error": "L'image n'a pas pu être enregistrée."
+        },
+        "danger": {
+          "title": "Zone de danger",
+          "repair": "Réparer l'instance",
+          "repairHint": "Télécharge à nouveau les fichiers manquants ou endommagés du modpack et réinstalle Minecraft",
+          "repairButton": "Réparer",
+          "repaired": "Les fichiers sont réparés, Minecraft est en cours de réinstallation.",
+          "repairedBlocked": "Terminé. {count} fichier doit encore être téléchargé à la main, voir l'onglet Mods. | Terminé. {count} fichiers doivent encore être téléchargés à la main, voir l'onglet Mods.",
+          "repairBusy": "Impossible pendant que l'instance démarre, est lancée ou s'installe.",
+          "repairError": "L'instance n'a pas pu être réparée. Les détails se trouvent dans le gestionnaire de téléchargements.",
+          "deleteHint": "Supprime l'instance avec tous les mondes, paramètres et fichiers",
+          "deleteButton": "Supprimer"
+        },
+        "pack": {
+          "title": "Modpack",
+          "current": "À jour",
+          "available": "Mise à jour disponible : {version}",
+          "checked": "Trouvée le {date}",
+          "check": "Rechercher des mises à jour",
+          "updateNow": "Mettre à jour",
+          "upToDate": "La dernière version est installée.",
+          "checkError": "La plateforme n'a pas pu être contactée.",
+          "updated": "Le pack est mis à jour.",
+          "updateError": "La mise à jour a échoué. Les détails se trouvent dans le gestionnaire de téléchargements.",
+          "mode": "Mises à jour",
+          "modeHint": "Comment les nouvelles versions du pack sont installées",
+          "autoUpdateOff": "Les mises à jour automatiques sont désactivées pour cette instance",
+          "modes": {
+            "start": "Mettre à jour avant le lancement",
+            "ask": "Demander avant le lancement",
+            "background": "Mettre à jour en arrière-plan"
+          },
+          "showPage": "Afficher la page du pack"
+        },
+        "updatingPack": "Mise à jour…",
+        "playUpdate": "Mettre à jour et jouer",
+        "askUpdate": {
+          "title": "Mise à jour disponible",
+          "message": "{name} {version} est disponible. L'installer avant de jouer ?",
+          "skip": "Jouer sans mise à jour",
+          "update": "Mettre à jour et jouer"
         }
       },
       "overview": {
         "title": "Toutes les instances",
         "empty": "Vous n'avez encore aucune instance.",
         "error": "Impossible de charger les instances.",
-        "noInstances": "Créez, téléchargez ou importez une instance pour commencer."
+        "noInstances": "Créez, téléchargez ou importez une instance pour commencer.",
+        "search": "Rechercher des instances…",
+        "grid": "Grille",
+        "list": "Liste",
+        "noMatch": "Aucune instance ne correspond à la recherche.",
+        "sort": {
+          "title": "Tri",
+          "played": "Joué récemment",
+          "name": "Nom",
+          "created": "Plus récentes"
+        },
+        "noSummary": "Aucune description",
+        "neverPlayed": "Jamais joué"
+      },
+      "home": {
+        "importFile": "Importer un fichier",
+        "importFileHint": "Importer un .mrpack, un .zip CurseForge ou un .nexpack",
+        "importFailed": "L’importation a échoué.",
+        "rescan": "Rechercher à nouveau",
+        "noLaunchers": "Aucune instance d’autres launchers n’a été trouvée. Si votre launcher est portable, ajoutez son dossier.",
+        "import": "Importer",
+        "cancel": "Annuler",
+        "unknownVersion": "(version inconnue)",
+        "search": "Rechercher les instances d’autres launchers…",
+        "launcher": "Launcher",
+        "allLaunchers": "Tous les launchers",
+        "hideImported": "Masquer les instances importées",
+        "addFolder": "Ajouter un dossier",
+        "removeFolder": "Ne plus parcourir ce dossier",
+        "folderEmpty": "Aucune instance n’a été trouvée dans ce dossier.",
+        "folderFailed": "Le dossier n’a pas pu être ajouté.",
+        "searching": "Recherche des autres launchers…",
+        "noMatch": "Aucune instance ne correspond à la recherche.",
+        "inLauncher": "dans {launcher}",
+        "pack": "Modpack",
+        "mods": "{n} mod | {n} mods",
+        "select": "Sélectionner",
+        "selected": "{n} instance sélectionnée | {n} instances sélectionnées",
+        "clearSelection": "Effacer",
+        "importSelected": "Importer la sélection",
+        "importing": "Importation…",
+        "importedOpen": "Importée · Ouvrir",
+        "unknownHint": "La version de Minecraft de cette instance n’a pas pu être déterminée. Lancez-la une fois dans son launcher.",
+        "importFailedName": "{name} n’a pas pu être importée.",
+        "imported": "Instance importée. | {n} instances importées.",
+        "openImported": "Ouvrir",
+        "modes": {
+          "title": "Importer en tant que",
+          "copy": "Copier (le launcher la garde)",
+          "move": "Déplacer (retirée du launcher)",
+          "link": "Lier (partage le dossier)"
+        },
+        "moveTitle": "Déplacer les instances",
+        "moveMessage": "L’instance est déplacée dans la NEX App et retirée de {launcher}. | {count} instances sont déplacées dans la NEX App et retirées de {launcher}.",
+        "moveHint": "Fermez d’abord l’autre launcher, pour qu’il ne réécrive pas son ancienne entrée.",
+        "move": "Déplacer"
       }
     },
     "skins": {
@@ -1786,7 +1919,6 @@
     "editableHint": "Permet de modifier le nom, les versions et d'autres détails",
     "installing": "Installation du pack…",
     "progressHint": "Le gestionnaire de téléchargements affiche la progression. Vous pouvez fermer cette fenêtre, l'installation continue en arrière-plan.",
-    "background": "Continuer en arrière-plan",
     "done": "Le pack est installé.",
     "blockedIntro": "{count} fichier ne peut pas être téléchargé automatiquement. Téléchargez-le depuis sa page dans votre dossier de téléchargements, puis reprenez-le. | {count} fichiers ne peuvent pas être téléchargés automatiquement. Téléchargez-les depuis leurs pages dans votre dossier de téléchargements, puis reprenez-les.",
     "download": "Télécharger",

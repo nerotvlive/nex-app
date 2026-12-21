@@ -7,12 +7,15 @@ import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
 import ModalDialog from "../components/shared/desktopelements/ModalDialog.vue";
 import AccountManagerCard from "../components/shared/desktopelements/AccountManagerCard.vue";
 import SkinFace from "../components/shared/desktopelements/SkinFace.vue";
-import LibraryHome from "../components/shared/library/LibraryHome.vue";
+import LibraryImport from "../components/shared/library/LibraryImport.vue";
 import LibraryOverview from "../components/shared/library/LibraryOverview.vue";
 import LibraryInstanceView from "../components/shared/library/LibraryInstanceView.vue";
 import LibraryInstanceCreator from "../components/shared/library/LibraryInstanceCreator.vue";
 import LibraryInstanceIcon from "../components/shared/library/LibraryInstanceIcon.vue";
 import {useInstances, useInstanceSync, type LocalInstance} from "../assets/zyneon/scripts/instances";
+import {useRoute} from "vue-router";
+import {instanceMenu, libraryNotice} from "../assets/zyneon/scripts/instanceMenu";
+import {vContextMenu, type ContextMenuEntry} from "../assets/zyneon/scripts";
 
 const authStatus = useAuthenticationStatus();
 const loggedIn = computed(() => authStatus.value.authenticated);
@@ -26,7 +29,7 @@ watch(loggedIn, (now) => {
 const instanceCreator = ref(false);
 
 const viewKEY = "nexapp.neo.library.lastView";
-const view = ref(new URLSearchParams(location.search).get("view") || localStorage.getItem(viewKEY) || "home");
+const view = ref(new URLSearchParams(location.search).get("view") || localStorage.getItem(viewKEY) || "instance");
 localStorage.setItem(viewKEY, view.value);
 const setView = (id: string) => localStorage.setItem(viewKEY, (view.value = id));
 
@@ -35,8 +38,30 @@ const instance = ref(new URLSearchParams(location.search).get("instance") || loc
 localStorage.setItem(instanceKEY, instance.value);
 const setInstance = (id: string) => localStorage.setItem(instanceKEY, (instance.value = id));
 
-const {instances} = useInstances();
+const {instances, loaded} = useInstances();
 useInstanceSync();
+
+/** Falls back to the overview page when the remembered instance doesn't exist anymore. */
+watch([loaded, instances], () => {
+  if (loaded.value && view.value === "instance" && !instances.value.some(entry => entry.id === instance.value)) {
+    setView("overview");
+  }
+}, {immediate: true});
+
+const route = useRoute();
+
+/** Follows links that name a view or an instance while the page is kept open in a tab. */
+watch(() => [route.path, route.query.view, route.query.instance], () => {
+  if (route.path !== "/library") {
+    return;
+  }
+  if (typeof route.query.instance === "string" && route.query.instance !== "") {
+    setInstance(route.query.instance);
+  }
+  if (typeof route.query.view === "string" && route.query.view !== "") {
+    setView(route.query.view);
+  }
+});
 const search = ref("");
 /**
  * The instances in the list. Hidden instances only show up when they are searched for or open, so they can still be
@@ -55,6 +80,12 @@ function openInstance(id: string) {
   setView("instance");
 }
 
+/**
+ * @param entry an instance of the list
+ * @returns its entries of the right-click menu
+ */
+const entryMenu = (entry: LocalInstance): ContextMenuEntry[] => [{id: "instance", label: entry.name, icon: "bi bi-box", children: instanceMenu(entry, {open: () => openInstance(entry.id)})}];
+
 function onCreated(created: LocalInstance) {
   instanceCreator.value = false;
   openInstance(created.id);
@@ -68,7 +99,6 @@ const showInstanceCreator = async () => {
   instanceCreator.value = true
 }
 
-setView('instance');
 onMounted(()=>{
   ZyneonSettings.setMenuExpanded(localStorage.getItem("nexapp.neo.settings.view.menu") === "true");
   const header = document.querySelector('.library-menu');
@@ -88,11 +118,11 @@ onMounted(()=>{
             {{ t("pages.library.title") }}
           </strong>
           <div class="zyn-segmented mr-1">
-            <button :class="{'active': view === 'home'}" v-tooltip="t('tooltips.home')" @click="setView('home')">
+            <button :class="{'active': view === 'overview'}" v-tooltip="t('pages.library.overview.title')" @click="setView('overview')">
               <i class="bi bi-house"></i>
             </button>
-            <button :class="{'active': view === 'overview'}" v-tooltip="t('pages.library.overview.title')" @click="setView('overview')">
-              <i class="bi bi-grid"></i>
+            <button :class="{'active': view === 'import'}" v-tooltip="t('tooltips.import')" @click="setView('import')">
+              <i class="bi bi-arrow-down-square"></i>
             </button>
           </div>
         </div>
@@ -111,7 +141,7 @@ onMounted(()=>{
           <input type="text" class="zyn-btn darker compact outline-none w-full" v-model="search" :placeholder="t('pages.library.menu.search')">
         </div>
         <div class="slim-scroll flex flex-col h-full w-full overflow-hidden overflow-y-auto py-2">
-          <button v-for="entry in visibleInstances" :key="entry.id" class="zyn-btn compact transparent w-full" :class="{'active-darker': view === 'instance' && instance === entry.id}" v-tooltip="entry.name" @click="openInstance(entry.id)">
+          <button v-for="entry in visibleInstances" :key="entry.id" class="zyn-btn compact transparent w-full" :class="{'active-darker': view === 'instance' && instance === entry.id}" v-tooltip="entry.name" v-context-menu="() => entryMenu(entry)" @click="openInstance(entry.id)">
             <LibraryInstanceIcon :instance="entry"/>
             <span class="grow flex flex-col items-start min-w-0 text-start">
               <span class="truncate w-full">{{ entry.name }}</span>
@@ -132,15 +162,29 @@ onMounted(()=>{
     </DesktopSideMenu>
     <div class="library-content w-full overflow-hidden overflow-y-auto">
       <ModalDialog v-if="instanceCreator" class="zyn-solid" @close="instanceCreator = false" :title="t('pages.library.menu.add')" width="fit-content" :draggable="false">
-        <LibraryInstanceCreator @created="onCreated"/>
+        <LibraryInstanceCreator @created="onCreated" @import="instanceCreator = false; setView('import')"/>
       </ModalDialog>
-      <LibraryHome v-if="view === 'home'"/>
+      <LibraryImport v-if="view === 'import' || view === 'import'" @open="openInstance" @newInstance="showInstanceCreator()"/>
       <LibraryOverview v-if="view === 'overview'" @open="openInstance" @newInstance="showInstanceCreator()"/>
       <LibraryInstanceView v-if="view === 'instance'" :instance="instance" @newInstance="showInstanceCreator()" @seeInstances="setView('overview')" @deleted="setInstance('')" @renamed="setInstance" @loginRequired="showAccountCard = true"/>
     </div>
+    <div v-if="libraryNotice" class="library-notice zyn-br-md text-sm" :class="{'zyn-text-danger-alt': libraryNotice.error}" role="status">{{ t(libraryNotice.key, libraryNotice.params ?? {}) }}</div>
   </div>
   <ModalDialog :draggable="false" @close="showAccountCard = !loggedIn" v-if="showAccountCard" close-on-backdrop :title="t('pages.library.menu.accounts')" :closable="loggedIn">
     <p class="text-xs px-1 zyn-text-danger-alt" v-if="!loggedIn">{{ t("pages.library.menu.loginRequired") }}</p>
     <AccountManagerCard compact/>
   </ModalDialog>
 </template>
+
+<style scoped>
+.library-notice {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  max-width: min(28rem, 80%);
+  padding: 0.5rem 0.75rem;
+  background: var(--zyn-background);
+  border: 1px solid var(--zyn-ov-brighter-200);
+  z-index: 20;
+}
+</style>

@@ -164,7 +164,7 @@ watch(() => props.projectId, () => void load(), {immediate: true});
       <div class="flex justify-end gap-2 w-full">
         <template v-if="state === 'form'">
           <button type="button" class="zyn-btn compact darker" @click="emit('close')">{{ t('pages.library.instance.content.cancel') }}</button>
-          <button type="button" class="zyn-btn compact accent" :disabled="!version" @click="install"><i class="bi bi-download"></i>{{ t('install.install') }}</button>
+          <button type="button" class="zyn-btn compact accent" :disabled="!version" @click="install(); emit('close')"><i class="bi bi-download"></i>{{ t('install.install') }}</button>
         </template>
         <button v-else-if="state === 'installing'" type="button" class="zyn-btn compact darker" @click="emit('close')">{{ t('install.background') }}</button>
         <template v-else-if="state === 'done'">

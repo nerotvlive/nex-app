@@ -24,9 +24,57 @@ import java.util.List;
  * @param installed     when the version was installed, in milliseconds
  * @param files         the paths of the files the pack brought, relative to the game directory, with {@code /}
  * @param blocked       files the platform doesn't let apps download; the user has to download them
+ * @param update        the newest version found by the last check, {@code null} before a check or if it is installed
+ * @param updateMode    how new versions are installed: {@value #MODE_START} (before the next start, the default),
+ *                      {@value #MODE_ASK} (ask before the start) or {@value #MODE_BACKGROUND} (right away in the
+ *                      background); {@code null} for the default
  */
 public record PackLink(String source, String projectId, String versionId, String versionNumber, String title, String url,
-                       String iconUrl, long installed, List<String> files, List<Blocked> blocked) {
+                       String iconUrl, long installed, List<String> files, List<Blocked> blocked, Update update,
+                       String updateMode) {
+
+    /** Updates are installed before the next start. */
+    public static final String MODE_START = "start";
+
+    /** The user is asked before the start and can skip the update. */
+    public static final String MODE_ASK = "ask";
+
+    /** Updates are installed in the background as soon as they are found. */
+    public static final String MODE_BACKGROUND = "background";
+
+    /**
+     * A newer version of the pack.
+     *
+     * @param versionId     the version (Modrinth) or file (CurseForge)
+     * @param versionNumber the version as people read it
+     * @param checked       when it was found, in milliseconds
+     */
+    public record Update(String versionId, String versionNumber, long checked) {
+    }
+
+    /**
+     * @return how new versions are installed, {@value #MODE_START} if nothing was chosen
+     */
+    public String mode() {
+        if (MODE_ASK.equals(updateMode) || MODE_BACKGROUND.equals(updateMode)) return updateMode;
+        return MODE_START;
+    }
+
+    /**
+     * @param found the newest version, {@code null} if the installed one is the newest
+     * @return a copy with that update
+     */
+    public PackLink withUpdate(Update found) {
+        return new PackLink(source, projectId, versionId, versionNumber, title, url, iconUrl, installed, files, blocked, found, updateMode);
+    }
+
+    /**
+     * @param mode how new versions are installed
+     * @return a copy with that mode
+     */
+    public PackLink withMode(String mode) {
+        return new PackLink(source, projectId, versionId, versionNumber, title, url, iconUrl, installed, files, blocked, update, mode);
+    }
 
     /** The logger. */
     private static final Logger LOGGER = Logger.get("PackLink");
@@ -87,6 +135,6 @@ public record PackLink(String source, String projectId, String versionId, String
      * @return a copy with those blocked files
      */
     public PackLink withBlocked(List<Blocked> remaining) {
-        return new PackLink(source, projectId, versionId, versionNumber, title, url, iconUrl, installed, files, List.copyOf(remaining));
+        return new PackLink(source, projectId, versionId, versionNumber, title, url, iconUrl, installed, files, List.copyOf(remaining), update, updateMode);
     }
 }

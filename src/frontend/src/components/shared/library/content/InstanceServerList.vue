@@ -3,6 +3,7 @@ import {ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {IpcError} from "../../../../assets/zyneon/scripts/api";
 import {addServer, listServers, moveServer, removeServer, updateServer, type ContentServer} from "../../../../assets/zyneon/scripts/content";
+import JoinButton from "./JoinButton.vue";
 
 const props = defineProps<{
   /** The id of the instance. */
@@ -109,7 +110,7 @@ watch(() => props.instance, () => {
       <span>{{ t('pages.library.instance.content.empty.servers') }}</span>
     </div>
     <div v-else class="flex flex-col gap-1">
-      <div v-for="server in servers" :key="server.index + server.address" class="server-row zyn-ov-darker-200 zyn-br-md">
+      <div v-for="server in servers" :key="server.index + server.address" class="server-row zyn-br-md">
         <div class="server-icon zyn-br-md">
           <img v-if="server.icon" :src="server.icon" alt="" draggable="false">
           <i v-else class="bi bi-server"></i>
@@ -118,6 +119,7 @@ watch(() => props.instance, () => {
           <strong class="server-text">{{ server.name }}</strong>
           <span class="server-text server-address">{{ server.address }}</span>
         </div>
+        <JoinButton :instance="instance" :server="server.address"/>
         <button type="button" class="zyn-btn compact transparent" :disabled="saving || server.index === 0" v-tooltip="t('pages.library.instance.content.moveUp')" @click="run(() => moveServer(instance, server.index, server.index - 1))"><i class="bi bi-chevron-up"></i></button>
         <button type="button" class="zyn-btn compact transparent" :disabled="saving || server.index === servers.length - 1" v-tooltip="t('pages.library.instance.content.moveDown')" @click="run(() => moveServer(instance, server.index, server.index + 1))"><i class="bi bi-chevron-down"></i></button>
         <button type="button" class="zyn-btn compact transparent" :disabled="saving" v-tooltip="t('pages.library.instance.content.editServer')" @click="edit(server)"><i class="bi bi-pencil"></i></button>
@@ -139,7 +141,12 @@ watch(() => props.instance, () => {
   grid-column: 1 / -1;
 }
 
+.server-row:hover {
+  background: var(--zyn-ov-brighter-200);
+}
+
 .server-row {
+  background: var(--zyn-ov-brighter-100);
   display: flex;
   align-items: center;
   gap: 0.5rem;

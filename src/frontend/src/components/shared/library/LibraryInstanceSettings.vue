@@ -5,7 +5,9 @@ import InstanceSettings from "../settings/InstanceSettings.vue";
 import LibraryTabs from "./LibraryTabs.vue";
 import LibraryInstanceEditor from "./LibraryInstanceEditor.vue";
 import LibraryInstanceDesign from "./LibraryInstanceDesign.vue";
-import {deleteInstance, useInstances} from "../../../assets/zyneon/scripts/instances";
+import LibraryInstancePack from "./LibraryInstancePack.vue";
+import LibraryInstanceDanger from "./LibraryInstanceDanger.vue";
+import {useInstances} from "../../../assets/zyneon/scripts/instances";
 
 const props = defineProps<{
   /** The id of the instance whose settings are shown. */
@@ -41,10 +43,6 @@ const tab = ref<SettingsTab>("instance");
 /** The tabs with their translated names, for the tab bar. */
 const tabItems = computed(() => TABS.map(entry => ({...entry, label: t('pages.library.instance.settingsTabs.' + entry.id)})));
 
-const confirmDelete = ref(false);
-const deleting = ref(false);
-const deleteFailed = ref(false);
-
 /** The id the instance was just renamed to, the tab stays open then. */
 let renamedTo: string | null = null;
 
@@ -53,8 +51,6 @@ watch(() => props.instance, now => {
     tab.value = "instance";
   }
   renamedTo = null;
-  confirmDelete.value = false;
-  deleteFailed.value = false;
 });
 
 /**
@@ -67,26 +63,6 @@ function onRenamed(id: string) {
   emit("renamed", id);
 }
 
-/** The first click asks for confirmation, the second one deletes the instance. */
-async function remove() {
-  const instance = selected.value;
-  if (!instance || deleting.value) return;
-  if (!confirmDelete.value) {
-    confirmDelete.value = true;
-    return;
-  }
-  deleting.value = true;
-  deleteFailed.value = false;
-  try {
-    await deleteInstance(instance.id);
-    emit("deleted");
-  } catch {
-    deleteFailed.value = true;
-  } finally {
-    deleting.value = false;
-    confirmDelete.value = false;
-  }
-}
 </script>
 
 <template>
@@ -95,18 +71,14 @@ async function remove() {
 
     <div v-if="tab === 'game'" class="library-tab-panel" role="tabpanel">
       <InstanceSettings :instance="selected.id"/>
-      <div class="flex items-center justify-end gap-2 p-4 pt-0">
-        <p v-if="deleteFailed" class="text-sm zyn-text-danger-alt grow" role="alert">{{ t('pages.library.instance.deleteError') }}</p>
-        <button class="zyn-btn compact hover-danger" :class="{danger: confirmDelete}" :disabled="deleting" @click="remove" @blur="confirmDelete = false">
-          <i class="bi bi-trash"></i>
-          <span v-if="confirmDelete">{{ t('pages.library.instance.confirmDelete') }}</span>
-          <span v-else>{{ t('pages.library.instance.delete') }}</span>
-        </button>
-      </div>
     </div>
 
     <div v-else-if="tab === 'instance'" class="library-tab-panel" role="tabpanel">
       <LibraryInstanceEditor :instance="selected.id" @renamed="onRenamed"/>
+      <div class="px-4 pb-4 flex flex-col gap-4">
+        <LibraryInstancePack :instance="selected.id"/>
+        <LibraryInstanceDanger :instance="selected.id" @deleted="emit('deleted')"/>
+      </div>
     </div>
 
     <div v-else class="library-tab-panel" role="tabpanel">

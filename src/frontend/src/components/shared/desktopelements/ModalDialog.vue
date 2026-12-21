@@ -121,8 +121,8 @@ onMounted(async () => {
 
 <template>
   <div ref="backdrop" class="zyn-modal-backdrop settings" :class="{floating, fixed}" @pointerdown.self="closeOnBackdrop && emit('close')">
-    <Card ref="card" v-draggable="draggable" background-override="var(--zyn-surface)" class="zyn-modal" :class="{wide}" :style="cardStyle" role="dialog" aria-modal="true" border-override="none">
-      <div class="zyn-modal-body p-2 px-4">
+    <Card ref="card" v-draggable="draggable" background-override="var(--zyn-background)" class="zyn-modal" :class="{wide}" :style="cardStyle" role="dialog" aria-modal="true" border-override="none">
+      <div class="zyn-modal-body p-2 px-4 zyn-background-brighter">
         <div v-if="title || $slots.header || closable">
           <div class="zyn-modal-header">
             <i v-if="icon" :class="icon"></i>

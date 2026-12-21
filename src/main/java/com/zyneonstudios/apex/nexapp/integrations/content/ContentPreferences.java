@@ -9,12 +9,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 
 /**
  * The platform each content file of an instance is followed on (updates, versions, the badge), kept in
- * {@code .nex/content.json} in the game directory. Files without an entry follow Modrinth if it knows them, else
- * CurseForge.
+ * {@code .nex/content.json} in the game directory. Files without an entry follow the default platform of the instance
+ * (the platform of the modpack it was installed from) if it knows them, else Modrinth, else CurseForge.
  */
 public final class ContentPreferences {
 
@@ -24,9 +25,10 @@ public final class ContentPreferences {
     /**
      * The stored file.
      *
-     * @param sources the platform by SHA-1
+     * @param sources       the platform by SHA-1
+     * @param defaultSource the platform for files without an entry, {@code null} for none
      */
-    private record Stored(Map<String, String> sources) {
+    private record Stored(Map<String, String> sources, String defaultSource) {
     }
 
     /** The file. */
@@ -34,6 +36,9 @@ public final class ContentPreferences {
 
     /** The platform by SHA-1. */
     private final Map<String, String> sources = new LinkedHashMap<>();
+
+    /** The platform for files without an entry, {@code null} for none. */
+    private String defaultSource;
 
     /**
      * Loads the preferences of a game directory; a missing or broken file gives none.
@@ -45,7 +50,8 @@ public final class ContentPreferences {
         if (!Files.isRegularFile(file)) return;
         try {
             Stored stored = Json.mapper().readValue(file.toFile(), Stored.class);
-            if (stored.sources() != null) sources.putAll(stored.sources());
+            if (stored.sources() != null) stored.sources().forEach((sha1, source) -> sources.put(sha1.toLowerCase(Locale.ROOT), source));
+            defaultSource = stored.defaultSource();
         } catch (JacksonException | IllegalArgumentException e) {
             LOGGER.warn("The content preferences are broken and start empty: " + e.getMessage());
         }
@@ -53,10 +59,18 @@ public final class ContentPreferences {
 
     /**
      * @param sha1 a hash
-     * @return the platform chosen for it, {@code null} if none was chosen
+     * @return the platform chosen for it, else the default platform, {@code null} if there is neither
      */
     public synchronized String source(String sha1) {
-        return sources.get(sha1);
+        String chosen = sources.get(sha1.toLowerCase(Locale.ROOT));
+        return chosen != null ? chosen : defaultSource;
+    }
+
+    /**
+     * @param source the platform for files without an entry, {@code null} for none
+     */
+    public synchronized void defaultSource(String source) {
+        defaultSource = source;
     }
 
     /**
@@ -64,7 +78,7 @@ public final class ContentPreferences {
      * @param source the platform to follow it on
      */
     public synchronized void source(String sha1, String source) {
-        sources.put(sha1, source);
+        sources.put(sha1.toLowerCase(Locale.ROOT), source);
     }
 
     /**
@@ -75,7 +89,7 @@ public final class ContentPreferences {
     public void save() throws IOException {
         Stored copy;
         synchronized (this) {
-            copy = new Stored(new LinkedHashMap<>(sources));
+            copy = new Stored(new LinkedHashMap<>(sources), defaultSource);
         }
         Files.createDirectories(file.getParent());
         Path temporary = file.resolveSibling("content.json.tmp");

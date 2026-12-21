@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import {computed, ref, watch} from "vue";
+import {computed, provide, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
+import {instanceMenu} from "../../../assets/zyneon/scripts/instanceMenu";
 import {ContextMenu, type ContextMenuEntry, IpcError, vContextMenu} from "../../../assets/zyneon/scripts";
 import {
+  INSTANCE_LAUNCHER,
   launchInstance,
   type LaunchOptions,
   loaderNames,
@@ -15,6 +17,8 @@ import {
   useInstanceStates
 } from "../../../assets/zyneon/scripts/instances";
 import Badge from "../desktopelements/Badge.vue";
+import ModalDialog from "../desktopelements/ModalDialog.vue";
+import {checkPack, packInfo, packRevision, updatePack, type PackLink} from "../../../assets/zyneon/scripts/packs";
 import LibraryInstanceContents from "./LibraryInstanceContents.vue";
 import LibraryInstanceSettings from "./LibraryInstanceSettings.vue";
 
@@ -64,7 +68,79 @@ const headerBackground = computed(() =>
     backgroundImage.value ? `url("${backgroundImage.value}")` : "var(--zyn-background-body)"
 );
 
-const busy = computed(() => starting.value || state.value === "PREPARING" || state.value === "RUNNING");
+/** What the instance was installed from, `null` if it isn't linked. */
+const packLink = ref<PackLink | null>(null);
+/** `true` while the pack is updated before a start. */
+const updatingPack = ref(false);
+/** The start that waits for the answer whether to update first, `null` while nobody is asked. */
+const askUpdate = ref<LaunchOptions | null>(null);
+
+/** @returns `true` if the next start installs an update of the pack first, or asks for it */
+const pendingUpdate = computed(() => selected.value?.autoUpdate !== false && !!packLink.value?.update && packLink.value.updateMode !== "background");
+
+/** Loads the pack link and checks quietly for a newer version. */
+async function loadPack(id: string) {
+  try {
+    const link = await packInfo(id);
+    if (props.instance !== id) return;
+    packLink.value = link;
+    if (link) {
+      const checked = await checkPack(id);
+      if (props.instance === id) packLink.value = checked;
+    }
+  } catch {
+    if (props.instance === id) packLink.value = null;
+  }
+}
+
+watch(() => props.instance, id => {
+  packLink.value = null;
+  if (id) void loadPack(id);
+}, {immediate: true});
+
+watch(packRevision, () => {
+  if (props.instance) void loadPack(props.instance);
+});
+
+/**
+ * Installs the found update of the pack, then starts the instance. A failed update doesn't stop the start.
+ *
+ * @param options how the instance is started
+ */
+async function updateThenLaunch(options: LaunchOptions) {
+  const instance = selected.value;
+  if (!instance || updatingPack.value) return;
+  updatingPack.value = true;
+  try {
+    await updatePack(instance.id);
+    await refreshInstances();
+  } catch {
+    launchFailed.value = true;
+  } finally {
+    updatingPack.value = false;
+    await loadPack(instance.id);
+  }
+  void runAction(() => launchInstance(instance.id, options));
+}
+
+/**
+ * Answers the question whether to update before the start.
+ *
+ * @param update `true` to update first
+ */
+function answerUpdate(update: boolean) {
+  const options = askUpdate.value;
+  askUpdate.value = null;
+  if (!options || !selected.value) return;
+  if (update) {
+    void updateThenLaunch(options);
+  } else {
+    const id = selected.value.id;
+    void runAction(() => launchInstance(id, options));
+  }
+}
+
+const busy = computed(() => starting.value || updatingPack.value || state.value === "PREPARING" || state.value === "RUNNING");
 
 /** `true` while a game of the instance runs, the play button stops it then. */
 const running = computed(() => state.value === "RUNNING");
@@ -78,14 +154,20 @@ const runningGames = computed(() => {
 });
 
 /** `true` while the play button can't be used: the game is being installed or a start or stop is under way. */
-const playDisabled = computed(() => starting.value || state.value === "PREPARING");
+const playDisabled = computed(() => starting.value || updatingPack.value || state.value === "PREPARING");
 
 const playLabel = computed(() => {
   if (state.value === "RUNNING") {
     return runningGames.value.length > 1 ? t("pages.library.instance.stopAll") : t("pages.library.instance.running");
   }
+  if (updatingPack.value) {
+    return t("pages.library.instance.updatingPack");
+  }
   if (busy.value) {
     return t("pages.library.instance.preparing");
+  }
+  if (pendingUpdate.value && packLink.value?.updateMode !== "ask") {
+    return t("pages.library.instance.playUpdate");
   }
   return t("pages.library.instance.play");
 });
@@ -126,6 +208,9 @@ const playIcon = computed(() => {
   }
   if (busy.value) {
     return "bi-hourglass-split";
+  }
+  if (pendingUpdate.value) {
+    return "bi-arrow-up-circle";
   }
   return "bi-rocket-takeoff";
 });
@@ -189,8 +274,18 @@ async function runAction(action: () => Promise<unknown>) {
 function launch(options: LaunchOptions = {}) {
   const instance = selected.value;
   if (!instance) return;
+  if (!options.again && pendingUpdate.value) {
+    if (packLink.value?.updateMode === "ask") {
+      askUpdate.value = options;
+    } else {
+      void updateThenLaunch(options);
+    }
+    return;
+  }
   void runAction(() => launchInstance(instance.id, options));
 }
+
+provide(INSTANCE_LAUNCHER, {launch, busy});
 
 /** Stops the running games and starts the instance again. */
 function restart() {
@@ -276,6 +371,17 @@ function openLaunchMenu(event: MouseEvent) {
   ContextMenu.openAt(anchor.left, anchor.bottom + 4, launchMenu());
 }
 
+/**
+ * Opens the menu of the instance below the three-dot button.
+ *
+ * @param event the click on the button
+ */
+function openInstanceMenu(event: MouseEvent) {
+  if (!selected.value) return;
+  const anchor = (event.currentTarget as HTMLElement).getBoundingClientRect();
+  ContextMenu.openAt(anchor.left, anchor.bottom + 4, instanceMenu(selected.value));
+}
+
 async function openFolder() {
   const instance = selected.value;
   if (!instance) return;
@@ -323,9 +429,7 @@ async function openFolder() {
         </div>
         <div class="flex flex-col grow">
           <div class="flex gap-2 justify-end items-start grow">
-            <button class="zyn-btn compact transparent disabled" disabled>
-              <i class="bi bi-three-dots"/>
-            </button>
+            <button class="zyn-btn compact transparent" v-tooltip="t('pages.library.menu.instance.more')" :aria-label="t('pages.library.menu.instance.more')" @click="openInstanceMenu"><i class="bi bi-three-dots"/></button>
             <button class="zyn-btn transparent compact" v-tooltip="t('pages.library.instance.folder')" :aria-label="t('pages.library.instance.folder')" @click="openFolder">
               <i class="bi bi-folder2-open"/>
             </button>
@@ -378,6 +482,15 @@ async function openFolder() {
 
     <!--//SETTINGS-->
     <LibraryInstanceSettings v-if="view === 'settings'" :instance="selected.id" @deleted="emit('deleted')" @renamed="onRenamed"/>
+    <ModalDialog v-if="askUpdate && packLink?.update" icon="bi bi-arrow-up-circle" :title="t('pages.library.instance.askUpdate.title')" width="min(28rem, 92vw)" :draggable="false" close-on-backdrop fixed @close="askUpdate = null">
+      <p class="py-2">{{ t('pages.library.instance.askUpdate.message', {name: packLink.title, version: packLink.update.versionNumber}) }}</p>
+      <template #footer>
+        <div class="flex justify-end gap-2 w-full">
+          <button type="button" class="zyn-btn compact darker" @click="answerUpdate(false)">{{ t('pages.library.instance.askUpdate.skip') }}</button>
+          <button type="button" class="zyn-btn compact accent" @click="answerUpdate(true)"><i class="bi bi-arrow-up-circle"></i>{{ t('pages.library.instance.askUpdate.update') }}</button>
+        </div>
+      </template>
+    </ModalDialog>
   </div>
 
   <div v-else-if="loaded" class="flex flex-col justify-center items-center h-full p-4 text-center">

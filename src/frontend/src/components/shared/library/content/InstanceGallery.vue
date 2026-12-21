@@ -3,7 +3,8 @@ import {computed, onBeforeUnmount, onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import ImageViewer from "../../desktopelements/ImageViewer.vue";
 import ContentConfirmDialog from "./ContentConfirmDialog.vue";
-import {deleteContent, listScreenshots, openContentFolder, screenshotData, type ContentScreenshot} from "../../../../assets/zyneon/scripts/content";
+import {copyPicture, deleteContent, listScreenshots, openContentFolder, screenshotData, useScreenshotAsImage, type ContentScreenshot} from "../../../../assets/zyneon/scripts/content";
+import {refreshInstances, useInstances, type LocalInstance} from "../../../../assets/zyneon/scripts/instances";
 
 const props = defineProps<{
   /** The id of the instance. */
@@ -22,6 +23,46 @@ const viewing = ref<number | null>(null);
 const deleting = ref<ContentScreenshot | null>(null);
 /** The last error, `null` without one. */
 const error = ref<string | null>(null);
+/** A short note after an action, `null` without one. */
+const notice = ref<string | null>(null);
+
+const {instances} = useInstances();
+
+/** @returns `true` if the instance may change its pictures */
+const editable = computed<boolean>(() => instances.value.find((entry: LocalInstance) => entry.id === props.instance)?.editable !== false);
+
+/**
+ * Copies a screenshot to the clipboard.
+ *
+ * @param shot the screenshot
+ */
+const copy = async (shot: ContentScreenshot): Promise<void> => {
+  error.value = null;
+  const data: string | null = pictures.value[shot.file] ?? await screenshotData(props.instance, shot.file);
+  const copied: boolean = data !== null && await copyPicture(data);
+  if (copied) {
+    notice.value = t("pages.library.instance.content.copied");
+  } else {
+    error.value = t("pages.library.instance.content.copyError");
+  }
+};
+
+/**
+ * Uses a screenshot as the background of the instance.
+ *
+ * @param shot the screenshot
+ */
+const useAsBackground = async (shot: ContentScreenshot): Promise<void> => {
+  error.value = null;
+  try {
+    await useScreenshotAsImage(props.instance, shot.file, "background");
+    await refreshInstances();
+    notice.value = t("pages.library.instance.content.backgroundSet");
+  } catch {
+    error.value = t("pages.library.instance.content.actionError");
+  }
+};
+
 /** Watches which tiles are visible, so only those load their picture. */
 let observer: IntersectionObserver | null = null;
 
@@ -115,6 +156,7 @@ watch(() => props.instance, () => {
       <button type="button" class="zyn-btn compact darker" @click="openContentFolder(instance, 'screenshots')"><i class="bi bi-folder2-open"></i>{{ t('pages.library.instance.content.openFolder') }}</button>
     </div>
     <p v-if="error" class="text-xs zyn-text-danger-alt" role="alert">{{ error }}</p>
+    <p v-else-if="notice" class="text-xs opacity-70" role="status">{{ notice }}</p>
     <div v-if="!screenshots" class="flex justify-center p-6 opacity-50"><i class="bi bi-arrow-repeat text-xl"></i></div>
     <div v-else-if="screenshots.length === 0" class="flex flex-col items-center gap-2 p-6 text-center opacity-50">
       <i class="bi bi-image text-3xl"></i>
@@ -127,7 +169,9 @@ watch(() => props.instance, () => {
           <i v-else class="bi bi-image opacity-30"></i>
         </button>
         <div class="gallery-caption">
-          <span class="truncate">{{ takenAt(shot) }}</span>
+          <span class="truncate grow">{{ takenAt(shot) }}</span>
+          <button type="button" class="zyn-btn compact transparent" v-tooltip="t('pages.library.instance.content.copyPicture')" @click="copy(shot)"><i class="bi bi-clipboard"></i></button>
+          <button type="button" class="zyn-btn compact transparent" :disabled="!editable" v-tooltip="editable ? t('pages.library.instance.content.useAsBackground') : t('pages.library.instance.content.useAsBackgroundLocked')" @click="useAsBackground(shot)"><i class="bi bi-image-alt"></i></button>
           <button type="button" class="zyn-btn compact transparent hover-danger" v-tooltip="t('pages.library.instance.content.delete')" @click="deleting = shot"><i class="bi bi-trash3"></i></button>
         </div>
       </div>

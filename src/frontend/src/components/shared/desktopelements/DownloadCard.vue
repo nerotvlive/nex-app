@@ -36,7 +36,9 @@ const {t, n} = useI18n();
 const icons: Record<DownloadEntry["kind"], string> = {
   minecraft: "bi-box",
   java: "bi-cup-hot",
-  update: "bi-arrow-down-circle"
+  update: "bi-arrow-down-circle",
+  modpack: "bi-box-seam",
+  content: "bi-puzzle"
 };
 
 const status = computed(() => {
