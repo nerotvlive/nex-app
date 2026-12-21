@@ -6,7 +6,10 @@ import {useTabTitle} from "../../../assets/zyneon/scripts/tabs";
 import Card from "../desktopelements/Card.vue";
 import SearchFilterCard from "./SearchFilterCard.vue";
 import SearchResult from "./SearchResult.vue";
+import {contentKindOf, installedProjects, type ContentFileKind} from "../../../assets/zyneon/scripts/content";
+import {useInstances, type LocalInstance} from "../../../assets/zyneon/scripts/instances";
 import {
+  parseTargetInstance,
   PROJECT_KINDS,
   SEARCH_SOURCES,
   SORT_KEYS,
@@ -49,6 +52,58 @@ const {
   kind, query, sort, enabled, groups, selection, hits, loading, loadingFilters, hasMore, errors, activeSources,
   activate, setEnabled, toggleOption, clearSelection, searchNow, loadMore,
 } = useSearch();
+
+/** The instance the search installs into, `null` to ask on every install. */
+const target = ref<string | null>(parseTargetInstance(location.search));
+
+const {instances} = useInstances();
+
+/** @returns the instance the search installs into, `undefined` if there is none or it is gone */
+const targetInstance = computed<LocalInstance | undefined>(() => instances.value.find((instance: LocalInstance) => instance.id === target.value));
+
+/** The projects in the target instance, as `source:projectId` keys. */
+const installed = ref<Set<string>>(new Set());
+
+/** Counts the loads of the installed projects, so a late answer for another kind is dropped. */
+let installedLoad = 0;
+
+/** Loads which projects of the shown kind are in the target instance. */
+const loadInstalled = async (): Promise<void> => {
+  const load: number = ++installedLoad;
+  const folder: ContentFileKind | null = contentKindOf(kind.value);
+  if (!target.value || !folder) {
+    installed.value = new Set();
+    return;
+  }
+  try {
+    const keys: Set<string> = await installedProjects(target.value, folder);
+    if (load === installedLoad) {
+      installed.value = keys;
+    }
+  } catch {
+    if (load === installedLoad) {
+      installed.value = new Set();
+    }
+  }
+};
+
+/** Stops installing into the target instance. */
+const clearTarget = (): void => {
+  target.value = null;
+};
+
+/**
+ * Refreshes what is installed after an install.
+ *
+ * @param instanceId the instance the project was installed into
+ */
+const onInstalled = (instanceId: string): void => {
+  if (instanceId === target.value) {
+    void loadInstalled();
+  }
+};
+
+watch([kind, target], () => void loadInstalled(), {immediate: true});
 
 /** The text the filters are searched for. */
 const filterText = ref("");
@@ -202,7 +257,7 @@ watch(() => props.fix, () => {
         </template>
       </DesktopSideMenu>
       <div class="flex flex-col w-full h-full overflow-hidden">
-        <div class="search-menu">
+        <div class="search-menu flex items-center gap-2">
           <div class="zyn-segmented">
             <button :class="viewType === 'list' ? 'active' : ''" @click="setViewType('list')">
               <i class="bi bi-list-ul"/>
@@ -211,11 +266,12 @@ watch(() => props.fix, () => {
               <i class="bi bi-grid"/>
             </button>
           </div>
+          <span v-if="target" class="search-target zyn-br-md flex items-center gap-2 px-2"><i class="bi bi-collection"/><span class="truncate">{{ t("install.target", {name: targetInstance?.name ?? target}) }}</span><button type="button" class="zyn-btn compact transparent" v-tooltip="t('install.clearTarget')" @click="clearTarget"><i class="bi bi-x-lg"/></button></span>
         </div>
         <div ref="scroller" class="search-results-scroll flex-1 min-h-0 overflow-hidden overflow-y-auto" data-gamepad-zone="search-results" data-gamepad-tabs="page" @scroll.passive="loadIfNear">
         <div v-for="source in failedSources" :key="source.id" class="search-error">
           <i class="bi bi-exclamation-triangle"/> {{ t("pages.search.states.sourceFailed", {source: source.name}) }} </div>
-        <SearchResult :hits="hits" :view-type="viewType"/>
+        <SearchResult :hits="hits" :view-type="viewType" :kind="kind" :instance="target" :installed="installed" @installed="onInstalled"/>
         <div v-if="loading || loadingFilters" class="search-note">{{ t("pages.search.states.loading") }}</div>
         <div v-else-if="activeSources.length === 0" class="search-note">{{ t("pages.search.states.noSources") }}</div>
         <div v-else-if="hits.length === 0 && failedSources.length === 0" class="search-note">{{ t("pages.search.states.empty") }}</div>
@@ -237,6 +293,14 @@ watch(() => props.fix, () => {
   background: var(--zyn-background-bright);
   border-bottom: 1px solid var(--zyn-border);
   padding: 0.275rem;
+}
+
+.search-target {
+  min-width: 0;
+  max-width: 50%;
+  height: 2rem;
+  background: var(--zyn-ov-darker-200);
+  font-size: 0.8rem;
 }
 
 .search-select.zyn-select {

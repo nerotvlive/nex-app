@@ -74,6 +74,25 @@ public final class NativeFileDialog {
     }
 
     /**
+     * Shows the native dialog to open several files.
+     *
+     * @param options the title, filter and start folder
+     * @param webview the webview that owns the dialog
+     * @return the chosen files, empty if cancelled, {@code null} if there is no dialog
+     */
+    public static List<Path> openMany(Options options, Webview webview) {
+        if (webview == null) {
+            return null;
+        }
+        try {
+            return webview.openFiles(options.title(), options.directory(), filters(options)).join();
+        } catch (RuntimeException e) {
+            LOGGER.warn("The open dialog failed: " + e.getMessage());
+            return null;
+        }
+    }
+
+    /**
      * Shows a save dialog and blocks until it was closed.
      *
      * @param options the dialog options

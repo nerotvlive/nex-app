@@ -3,6 +3,10 @@ import {computed, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import MarkdownView from "../desktopelements/MarkdownView.vue";
 import LibraryTabs from "./LibraryTabs.vue";
+import InstanceContentFiles from "./content/InstanceContentFiles.vue";
+import InstanceWorldList from "./content/InstanceWorldList.vue";
+import InstanceServerList from "./content/InstanceServerList.vue";
+import InstanceGallery from "./content/InstanceGallery.vue";
 import {instanceAbout, type InstanceAbout} from "../../../assets/zyneon/scripts/instances";
 
 const props = defineProps<{
@@ -79,11 +83,20 @@ watch(tab, now => {
       <p v-else-if="about" class="text-sm opacity-50">{{ t('pages.library.instance.noAbout') }}</p>
     </div>
 
+    <div v-else-if="tab === 'mods' || tab === 'resourcepacks' || tab === 'shaders'" class="library-tab-panel p-4" role="tabpanel">
+      <InstanceContentFiles :instance="instance" :kind="tab"/>
+    </div>
+
+    <div v-else-if="tab === 'worlds'" class="library-tab-panel p-4" role="tabpanel">
+      <InstanceWorldList :instance="instance"/>
+    </div>
+
+    <div v-else-if="tab === 'servers'" class="library-tab-panel p-4" role="tabpanel">
+      <InstanceServerList :instance="instance"/>
+    </div>
+
     <div v-else class="library-tab-panel p-4" role="tabpanel">
-      <div class="flex flex-col gap-2 p-4 w-full text-center justify-center items-center opacity-50">
-        <i class="bi text-3xl" :class="TABS.find(entry => entry.id === tab)?.icon"/>
-        <span>{{ t('pages.library.instance.contents.wip') }}</span>
-      </div>
+      <InstanceGallery :instance="instance"/>
     </div>
   </div>
 </template>
@@ -92,6 +105,8 @@ watch(tab, now => {
 .library-tab-panel {
   flex: 1 1 auto;
   min-height: 0;
+  min-width: 0;
+  overflow-x: hidden;
   overflow-y: auto;
 }
 </style>

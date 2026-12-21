@@ -13,6 +13,8 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -47,6 +49,9 @@ public final class CurseforgeApi {
 
     /** The most values a list parameter may have. */
     public static final int MAX_LIST_SIZE = 50;
+
+    /** The most ids or fingerprints sent in one bulk request. */
+    public static final int MAX_BULK = 200;
 
     /** How long the lists of categories and versions are reused. */
     private static final Duration CACHE_TTL = Duration.ofHours(12);
@@ -366,6 +371,140 @@ public final class CurseforgeApi {
     }
 
     /**
+     * Finds the files CurseForge knows by their fingerprint ({@link CurseforgeFingerprint}).
+     *
+     * @param fingerprints the fingerprints
+     * @return the exact matches, each with {@code id} (the project) and {@code file} (the file of the API)
+     * @throws CurseforgeException if the request failed
+     * @throws InterruptedException if the thread is interrupted while it waits
+     */
+    public ArrayNode fingerprints(Collection<Long> fingerprints) throws IOException, InterruptedException {
+        ArrayNode result = Json.array();
+        for (List<Long> chunk : chunks(fingerprints)) {
+            ObjectNode body = Json.object();
+            ArrayNode list = body.putArray("fingerprints");
+            chunk.forEach(list::add);
+            JsonNode answer = post("/fingerprints/" + MINECRAFT_GAME_ID, body);
+            answer.path("data").path("exactMatches").forEach(result::add);
+        }
+        return result;
+    }
+
+    /**
+     * @param ids project ids
+     * @return the projects of the API, untrimmed, in any order
+     * @throws CurseforgeException if the request failed
+     * @throws InterruptedException if the thread is interrupted while it waits
+     */
+    public ArrayNode mods(Collection<Long> ids) throws IOException, InterruptedException {
+        ArrayNode result = Json.array();
+        for (List<Long> chunk : chunks(ids)) {
+            ObjectNode body = Json.object();
+            ArrayNode list = body.putArray("modIds");
+            chunk.forEach(list::add);
+            body.put("filterPcOnly", true);
+            JsonNode answer = post("/mods", body);
+            answer.path("data").forEach(result::add);
+        }
+        return result;
+    }
+
+    /**
+     * Loads files of a project that fit a Minecraft version and mod loader, newest first.
+     *
+     * @param id          the project
+     * @param gameVersion the Minecraft version, {@code null} for any
+     * @param loaderType  the mod loader type of CurseForge (1 Forge, 4 Fabric, 5 Quilt, 6 NeoForge), {@code null} for any
+     * @param index       the index of the first file
+     * @return the files of the API, untrimmed, and {@code totalCount}
+     * @throws CurseforgeException if the request failed
+     * @throws InterruptedException if the thread is interrupted while it waits
+     */
+    public ObjectNode modFiles(long id, String gameVersion, Integer loaderType, int index) throws IOException, InterruptedException {
+        if (id <= 0 || index < 0 || index + MAX_PAGE_SIZE > MAX_RESULT_WINDOW) {
+            throw new IllegalArgumentException("Invalid id or index");
+        }
+        StringBuilder path = new StringBuilder("/mods/").append(id).append("/files?index=").append(index).append("&pageSize=").append(MAX_PAGE_SIZE);
+        if (gameVersion != null && !gameVersion.isBlank()) {
+            path.append("&gameVersion=").append(encode(gameVersion));
+        }
+        if (loaderType != null) {
+            path.append("&modLoaderType=").append(loaderType);
+        }
+        JsonNode answer = send(path.toString());
+        ObjectNode node = Json.object();
+        ArrayNode files = node.putArray("files");
+        answer.path("data").forEach(files::add);
+        node.put("totalCount", answer.path("pagination").path("totalCount").asInt(files.size()));
+        return node;
+    }
+
+    /**
+     * @param slug    the slug of a project
+     * @param classId the class of the project, for example 6 for mods
+     * @return the project as {@link #trimmed(JsonNode)} gives it, {@code null} if there is none with that slug
+     * @throws CurseforgeException if the request failed
+     * @throws InterruptedException if the thread is interrupted while it waits
+     */
+    public ObjectNode findBySlug(String slug, int classId) throws IOException, InterruptedException {
+        if (slug == null || slug.isBlank() || slug.length() > MAX_SEARCH_LENGTH) return null;
+        JsonNode answer = send("/mods/search?gameId=" + MINECRAFT_GAME_ID + "&classId=" + classId + "&slug=" + encode(slug.strip()) + "&pageSize=1");
+        JsonNode first = answer.path("data").path(0);
+        if (first.isMissingNode() || first.isNull()) return null;
+        return trimmed(first);
+    }
+
+    /**
+     * @param ids file ids
+     * @return the files of the API, untrimmed, in any order
+     * @throws CurseforgeException if the request failed
+     * @throws InterruptedException if the thread is interrupted while it waits
+     */
+    public ArrayNode filesById(Collection<Long> ids) throws IOException, InterruptedException {
+        ArrayNode result = Json.array();
+        for (List<Long> chunk : chunks(ids)) {
+            ObjectNode body = Json.object();
+            ArrayNode list = body.putArray("fileIds");
+            chunk.forEach(list::add);
+            JsonNode answer = post("/mods/files", body);
+            answer.path("data").forEach(result::add);
+        }
+        return result;
+    }
+
+    /**
+     * @param modId  the project
+     * @param fileId the file
+     * @return the file of the API, untrimmed
+     * @throws CurseforgeException if the request failed, {@code 404} if there is no such file
+     * @throws InterruptedException if the thread is interrupted while it waits
+     */
+    public JsonNode file(long modId, long fileId) throws IOException, InterruptedException {
+        return send("/mods/" + modId + "/files/" + fileId).path("data");
+    }
+
+    /**
+     * @param values values to send
+     * @param <T>    the type of the values
+     * @return the values in pieces of at most {@link #MAX_BULK}
+     */
+    private static <T> List<List<T>> chunks(Collection<T> values) {
+        List<List<T>> chunks = new ArrayList<>();
+        List<T> current = new ArrayList<>();
+        for (T value : values) {
+            current.add(value);
+            if (current.size() == MAX_BULK) {
+                chunks.add(current);
+                current = new ArrayList<>();
+            }
+        }
+        if (!current.isEmpty()) {
+            chunks.add(current);
+        }
+        return chunks;
+    }
+
+    /**
      * Loads the description of a project.
      *
      * @param id the id of the project
@@ -508,17 +647,48 @@ public final class CurseforgeApi {
      * @throws InterruptedException if the thread is interrupted while it waits
      */
     private JsonNode send(String path) throws IOException, InterruptedException {
+        return send(path, null);
+    }
+
+    /**
+     * Sends a POST request with a JSON body to the API.
+     *
+     * @param path the path below the base URL
+     * @param body the body
+     * @return the JSON answer
+     * @throws CurseforgeException if there is no API key, the request failed or the API answered with an error
+     * @throws InterruptedException if the thread is interrupted while it waits
+     */
+    private JsonNode post(String path, JsonNode body) throws IOException, InterruptedException {
+        return send(path, body);
+    }
+
+    /**
+     * Sends a request to the API.
+     *
+     * @param path the path with query below the base URL
+     * @param body the JSON body of a POST request, {@code null} for a GET request
+     * @return the JSON answer
+     * @throws CurseforgeException if there is no API key, the request failed or the API answered with an error
+     * @throws InterruptedException if the thread is interrupted while it waits
+     */
+    private JsonNode send(String path, JsonNode body) throws IOException, InterruptedException {
         String key = apiKey.get();
         if (key == null || key.isBlank()) {
             throw new CurseforgeException(401, "This build has no CurseForge API key");
         }
         try {
-            HttpRequest request = Http.request(baseUrl + path)
+            HttpRequest.Builder builder = Http.request(baseUrl + path)
                     .timeout(REQUEST_TIMEOUT)
                     .header("Accept", "application/json")
-                    .header("x-api-key", key)
-                    .GET()
-                    .build();
+                    .header("x-api-key", key);
+            if (body == null) {
+                builder.GET();
+            } else {
+                builder.header("Content-Type", "application/json");
+                builder.POST(HttpRequest.BodyPublishers.ofString(Json.mapper().writeValueAsString(body)));
+            }
+            HttpRequest request = builder.build();
             HttpResponse<String> response = Http.client().send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
                 throw new CurseforgeException(response.statusCode(), "CurseForge answered with status " + response.statusCode());

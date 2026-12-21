@@ -59,6 +59,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
 <li><a href="#open(com.zyneonstudios.apex.nexapp.window.NativeFileDialog.Options,io.avaje.webview.Webview)" tabindex="0">open(NativeFileDialog.Options, Webview)</a></li>
+<li><a href="#openMany(com.zyneonstudios.apex.nexapp.window.NativeFileDialog.Options,io.avaje.webview.Webview)" tabindex="0">openMany(NativeFileDialog.Options, Webview)</a></li>
 <li><a href="#save(com.zyneonstudios.apex.nexapp.window.NativeFileDialog.Options,io.avaje.webview.Webview)" tabindex="0">save(NativeFileDialog.Options, Webview)</a></li>
 <li><a href="#folder(com.zyneonstudios.apex.nexapp.window.NativeFileDialog.Options,io.avaje.webview.Webview)" tabindex="0">folder(NativeFileDialog.Options, Webview)</a></li>
 </ol>
@@ -129,10 +130,16 @@ the calling thread until the user is done. Never call them from the thread that 
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Shows an open dialog and blocks until it was closed.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="NativeFileDialog.Result.html" title="class in com.zyneonstudios.apex.nexapp.window">NativeFileDialog.Result</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#save(com.zyneonstudios.apex.nexapp.window.NativeFileDialog.Options,io.avaje.webview.Webview)" class="member-name-link">save</a><wbr>(<a href="NativeFileDialog.Options.html" title="class in com.zyneonstudios.apex.nexapp.window">NativeFileDialog.Options</a>&nbsp;options,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#openMany(com.zyneonstudios.apex.nexapp.window.NativeFileDialog.Options,io.avaje.webview.Webview)" class="member-name-link">openMany</a><wbr>(<a href="NativeFileDialog.Options.html" title="class in com.zyneonstudios.apex.nexapp.window">NativeFileDialog.Options</a>&nbsp;options,
  io.avaje.webview.Webview&nbsp;webview)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Shows the native dialog to open several files.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="NativeFileDialog.Result.html" title="class in com.zyneonstudios.apex.nexapp.window">NativeFileDialog.Result</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#save(com.zyneonstudios.apex.nexapp.window.NativeFileDialog.Options,io.avaje.webview.Webview)" class="member-name-link">save</a><wbr>(<a href="NativeFileDialog.Options.html" title="class in com.zyneonstudios.apex.nexapp.window">NativeFileDialog.Options</a>&nbsp;options,
+ io.avaje.webview.Webview&nbsp;webview)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Shows a save dialog and blocks until it was closed.</div>
 </div>
 </div>
@@ -165,6 +172,23 @@ the calling thread until the user is done. Never call them from the thread that 
 <dd><code>webview</code> - the webview of the window the dialog belongs to, may be <code>null</code></dd>
 <dt>Returns:</dt>
 <dd>the result</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="openMany(com.zyneonstudios.apex.nexapp.window.NativeFileDialog.Options,io.avaje.webview.Webview)">
+<h3>openMany</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&gt;</span>&nbsp;<span class="element-name">openMany</span><wbr><span class="parameters">(<a href="NativeFileDialog.Options.html" title="class in com.zyneonstudios.apex.nexapp.window">NativeFileDialog.Options</a>&nbsp;options,
+ io.avaje.webview.Webview&nbsp;webview)</span></div>
+<div class="block">Shows the native dialog to open several files.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>options</code> - the title, filter and start folder</dd>
+<dd><code>webview</code> - the webview that owns the dialog</dd>
+<dt>Returns:</dt>
+<dd>the chosen files, empty if cancelled, <code>null</code> if there is no dialog</dd>
 </dl>
 </div>
 </section>

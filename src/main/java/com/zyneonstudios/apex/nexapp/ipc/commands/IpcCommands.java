@@ -26,6 +26,8 @@ public final class IpcCommands {
         CurseforgeCommands.register(router);
         ZyndexCommands.register(router);
         InstanceCommands.register(router);
+        ContentCommands.register(router);
+        PackCommands.register(router);
         ShortcutCommands.register(router);
         JavaRuntimeCommands javaRuntimes = new JavaRuntimeCommands();
         javaRuntimes.register(router);
