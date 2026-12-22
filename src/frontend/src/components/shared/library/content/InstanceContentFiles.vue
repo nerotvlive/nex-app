@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import {computed, onActivated, onBeforeUnmount, onMounted, ref, watch} from "vue";
+import {computed, onActivated, onBeforeUnmount, onMounted, ref, watch, inject} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRouter} from "vue-router";
+import {INSTANCE_SEARCH} from "../../../../assets/zyneon/scripts/instances";
 import {IpcError} from "../../../../assets/zyneon/scripts/api";
 import {openExternal} from "../../../../assets/zyneon/scripts/shared";
 import {openTab} from "../../../../assets/zyneon/scripts/tabs";
 import {SEARCH_SOURCES, type SearchSource} from "../../../../assets/zyneon/scripts/search";
-import {checkContentUpdates, chooseContent, contentCounterpart, contentIcon, deleteContent, filterContent, formatSize, identifyContent, listContent, openContentFolder, setContentSource, setContentVersion, toggleContent, type ContentAdded, type ContentCounterpart, type ContentFile, type ContentFileKind, type ContentFileList, type ContentSource} from "../../../../assets/zyneon/scripts/content";
+import {checkContentUpdates, chooseContent, contentCounterpart, contentIcon, deleteContent, filterContent, formatSize, identifyContent, listContent, openContentFolder, setContentSource, setContentVersion, toggleContent, type ContentAdded, type ContentCounterpart, type ContentFile, type ContentFileKind, type ContentFileList, type ContentSource, contentChange} from "../../../../assets/zyneon/scripts/content";
 import ContentVersionDialog from "./ContentVersionDialog.vue";
 import ContentConfirmDialog from "./ContentConfirmDialog.vue";
 import PackBlockedFiles from "../../install/PackBlockedFiles.vue";
@@ -21,6 +22,9 @@ const props = defineProps<{
 
 const {t} = useI18n();
 const router = useRouter();
+
+/** Opens the search inside the instance view, `undefined` outside of it. */
+const openSearch = inject(INSTANCE_SEARCH, undefined);
 
 /** The icon of the kind, for files without an icon. */
 const KIND_ICONS: Record<ContentFileKind, string> = {mods: "bi-code-slash", resourcepacks: "bi-brush", shaders: "bi-cloud-fog2"};
@@ -221,13 +225,14 @@ const remove = async (): Promise<void> => {
  * @param file      the file
  * @param versionId the version
  * @param project   a project on another platform, `null` for the one of the file
+ * @param reload    `false` to leave reloading the list to the caller
  */
-const changeVersion = async (file: ContentFile, versionId: string, project: ContentCounterpart | null = null): Promise<void> => {
+const changeVersion = async (file: ContentFile, versionId: string, project: ContentCounterpart | null = null, reload = true): Promise<void> => {
   versionsOf.value = null;
   mark(file.file, true);
   try {
     await setContentVersion(props.instance, props.kind, file.file, versionId, project);
-    await load(false);
+    if (reload) await load(false);
   } catch (error) {
     tell(error instanceof IpcError && error.status === 409 ? t("pages.library.instance.content.versionConflict") : t("pages.library.instance.content.downloadError"), true);
   } finally {
@@ -302,11 +307,11 @@ const pickSource = (source: SearchSource): void => {
   }
 };
 
-/** Updates every file with a known update, one after the other. */
+/** Updates every file with a known update; all downloads are queued at once and the list reloads once at the end. */
 const updateAll = async (): Promise<void> => {
-  for (const file of [...updatable.value]) {
-    if (file.update) await changeVersion(file, file.update.versionId);
-  }
+  const files = updatable.value.filter(file => file.update && !busy.value.has(file.file));
+  await Promise.all(files.map(file => changeVersion(file, file.update!.versionId, null, false)));
+  await load(false);
 };
 
 /**
@@ -339,6 +344,10 @@ const browse = (): void => {
   const tags: string[] = [];
   if (list.value?.minecraftVersion) tags.push(list.value.minecraftVersion);
   if (props.kind === "mods" && list.value?.loader && list.value.loader !== "vanilla") tags.push(list.value.loader);
+  if (openSearch) {
+    openSearch(SEARCH_CATEGORIES[props.kind], tags);
+    return;
+  }
   const query = new URLSearchParams({category: SEARCH_CATEGORIES[props.kind]});
   if (tags.length > 0) query.set("tags", tags.join(","));
   query.set("instance", props.instance);
@@ -370,6 +379,11 @@ onMounted(() => {
 
 /** `false` until the page was shown once; the first showing loads through the watcher. */
 let shownBefore = false;
+
+/** Reloads at once when the app changed the files of this instance, for example after an install. */
+watch(contentChange, (change) => {
+  if (change.instance === props.instance) void load(false);
+});
 
 onActivated(() => {
   if (shownBefore) {

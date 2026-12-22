@@ -15,28 +15,43 @@ import java.nio.charset.StandardCharsets;
  */
 final class WindowsDiscordTransport implements DiscordTransport {
 
+    /** The logger. */
     private static final Logger LOGGER = Logger.get("Discord");
 
+    /** The access right to read the pipe. */
     private static final int GENERIC_READ = 0x80000000;
+    /** The access right to write the pipe. */
     private static final int GENERIC_WRITE = 0x40000000;
+    /** Opens the pipe only if it exists. */
     private static final int OPEN_EXISTING = 3;
+    /** What {@code CreateFileW} returns on failure. */
     private static final long INVALID_HANDLE_VALUE = -1L;
+    /** How long a read waits between two looks at the pipe, in milliseconds. */
     private static final long POLL_INTERVAL = 25;
 
+    /** {@code CreateFileW} of kernel32. */
     private static MethodHandle createFile;
+    /** {@code ReadFile} of kernel32. */
     private static MethodHandle readFile;
+    /** {@code WriteFile} of kernel32. */
     private static MethodHandle writeFile;
+    /** {@code PeekNamedPipe} of kernel32. */
     private static MethodHandle peekNamedPipe;
+    /** {@code CloseHandle} of kernel32. */
     private static MethodHandle closeHandle;
 
+    /** The handle of the pipe. */
     private final MemorySegment handle;
+    /** Guards the handle. */
     private final Object lock = new Object();
+    /** {@code false} after {@link #close()}. */
     private boolean open = true;
 
     private WindowsDiscordTransport(MemorySegment handle) {
         this.handle = handle;
     }
 
+    /** Loads the functions of kernel32 once. */
     private static synchronized void init() {
         if (createFile != null) return;
         Linker linker = Linker.nativeLinker();
@@ -48,6 +63,10 @@ final class WindowsDiscordTransport implements DiscordTransport {
         closeHandle = linker.downcallHandle(kernel32.find("CloseHandle").orElseThrow(), FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
     }
 
+    /**
+     * @return a connection to the first pipe that answers
+     * @throws IOException if no Discord client listens
+     */
     static WindowsDiscordTransport connect() throws IOException {
         try {
             init();
@@ -95,6 +114,11 @@ final class WindowsDiscordTransport implements DiscordTransport {
         return new DiscordFrame(DiscordOpcode.of(header[0]), readFully(header[1]).array());
     }
 
+    /**
+     * @param length how many bytes to read
+     * @return the bytes
+     * @throws IOException if the pipe closes before
+     */
     private ByteBuffer readFully(int length) throws IOException {
         ByteBuffer buffer = ByteBuffer.allocate(length);
         while (buffer.hasRemaining()) {
@@ -111,6 +135,13 @@ final class WindowsDiscordTransport implements DiscordTransport {
         return buffer;
     }
 
+    /**
+     * Reads what the pipe has without blocking.
+     *
+     * @param buffer receives the bytes
+     * @return how many bytes were read
+     * @throws IOException if the pipe broke
+     */
     private int readAvailable(ByteBuffer buffer) throws IOException {
         synchronized (lock) {
             ensureOpen();
@@ -135,6 +166,9 @@ final class WindowsDiscordTransport implements DiscordTransport {
         }
     }
 
+    /**
+     * @throws IOException if the pipe was closed
+     */
     private void ensureOpen() throws IOException {
         if (!open) throw new IOException("The Discord pipe is closed");
     }

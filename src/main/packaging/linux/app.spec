@@ -61,6 +61,17 @@ cat > %{buildroot}/usr/share/mime/packages/@APP_PACKAGE@.xml << 'EOF'
     <icon name="@APP_PACKAGE@"/>
     <glob pattern="*.nexskin"/>
   </mime-type>
+  <mime-type type="@PACK_MIME_TYPE@">
+    <comment>@PACK_MIME_DESCRIPTION@</comment>
+    <sub-class-of type="application/zip"/>
+    <icon name="@APP_PACKAGE@"/>
+    <glob pattern="*.nexpack"/>
+  </mime-type>
+  <mime-type type="@MRPACK_MIME_TYPE@">
+    <comment>@MRPACK_MIME_DESCRIPTION@</comment>
+    <sub-class-of type="application/zip"/>
+    <glob pattern="*.mrpack"/>
+  </mime-type>
 </mime-info>
 EOF
 printf '"%%s"\n' /usr/share/applications/@APP_PACKAGE@.desktop /usr/share/icons/hicolor/256x256/apps/@APP_PACKAGE@.png /usr/share/mime/packages/@APP_PACKAGE@.xml >> %{package_filelist}

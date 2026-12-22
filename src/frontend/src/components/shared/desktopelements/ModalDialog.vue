@@ -4,6 +4,8 @@ import {useI18n} from "vue-i18n";
 import Card from "./Card.vue";
 import {lastPointerPosition, vDraggable} from "../../../assets/zyneon/scripts";
 
+defineOptions({inheritAttrs: false});
+
 const {t} = useI18n();
 
 const props = withDefaults(defineProps<{
@@ -15,7 +17,7 @@ const props = withDefaults(defineProps<{
   wide?: boolean
   /** Shows the dialog without a darkened backdrop in the top right, the page behind stays usable. */
   floating?: boolean
-  /** Places the backdrop relative to the window instead of the nearest positioned parent. */
+  /** Covers the whole window instead of the nearest positioned parent; the dialog is moved to the end of the page, so no transformed or blurred parent can catch it. */
   fixed?: boolean
   /** Lets the user move the dialog by its header. */
   draggable?: boolean
@@ -120,28 +122,30 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div ref="backdrop" class="zyn-modal-backdrop settings" :class="{floating, fixed}" @pointerdown.self="closeOnBackdrop && emit('close')">
-    <Card ref="card" v-draggable="draggable" background-override="var(--zyn-background)" class="zyn-modal" :class="{wide}" :style="cardStyle" role="dialog" aria-modal="true" border-override="none">
-      <div class="zyn-modal-body p-2 px-4 zyn-background-brighter">
-        <div v-if="title || $slots.header || closable">
-          <div class="zyn-modal-header">
-            <i v-if="icon" :class="icon"></i>
-            <strong v-if="title">{{ title }}</strong>
-            <slot name="header"></slot>
-            <button v-if="closable" class="zyn-icon-btn small" v-tooltip="t('tooltips.close')" @click="emit('close')"><i class="icon-x"></i></button>
+  <Teleport to="body" :disabled="!fixed">
+    <div ref="backdrop" v-bind="$attrs" class="zyn-modal-backdrop settings" :class="{floating, fixed}" @pointerdown.self="closeOnBackdrop && emit('close')">
+      <Card ref="card" v-draggable="draggable" background-override="var(--zyn-background)" class="zyn-modal" :class="{wide}" :style="cardStyle" role="dialog" aria-modal="true" border-override="none">
+        <div class="zyn-modal-body p-2 px-4 zyn-background-brighter">
+          <div v-if="title || $slots.header || closable">
+            <div class="zyn-modal-header">
+              <i v-if="icon" :class="icon"></i>
+              <strong v-if="title">{{ title }}</strong>
+              <slot name="header"></slot>
+              <button v-if="closable" class="zyn-icon-btn small" v-tooltip="t('tooltips.close')" @click="emit('close')"><i class="icon-x"></i></button>
+            </div>
+          </div>
+          <div class="zyn-modal-scroll">
+            <div class="zyn-modal-content">
+              <slot></slot>
+            </div>
+          </div>
+          <div v-if="$slots.footer">
+            <div class="zyn-modal-footer">
+              <slot name="footer"></slot>
+            </div>
           </div>
         </div>
-        <div class="zyn-modal-scroll">
-          <div class="zyn-modal-content">
-            <slot></slot>
-          </div>
-        </div>
-        <div v-if="$slots.footer">
-          <div class="zyn-modal-footer">
-            <slot name="footer"></slot>
-          </div>
-        </div>
-      </div>
-    </Card>
-  </div>
+      </Card>
+    </div>
+  </Teleport>
 </template>

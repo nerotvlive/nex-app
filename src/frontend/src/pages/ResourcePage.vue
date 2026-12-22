@@ -10,7 +10,8 @@ import InstallButton from "../components/shared/install/InstallButton.vue";
 import {openExternal} from "../assets/zyneon/scripts/shared";
 import {contentKindOf, installedProjects, type ContentFileKind} from "../assets/zyneon/scripts/content";
 import {activeTabId, TAB_PAGE, useTabTitle} from "../assets/zyneon/scripts/tabs";
-import {cachedResource, cachedVersions, loadResource, loadVersions, prefetchResource, resourcePreview, SEARCH_SOURCES, type ResourceDetails, type ResourceLink, type ResourcePreview, type ResourceVersion, type ResourceVersionPage, type SearchSource, type SourceId, PROJECT_KINDS, type ProjectKind} from "../assets/zyneon/scripts/search";
+import {cachedResource, cachedVersions, loadResource, loadVersions, prefetchResource, resourcePreview, SEARCH_SOURCES, type ResourceDetails, type ResourceLink, type ResourcePreview, type ResourceVersion, type ResourceVersionPage, type SearchSource, type SourceId, PROJECT_KINDS, type ProjectKind} from "../assets/zyneon/scripts/search";
+import {useDiscordState} from "../assets/zyneon/scripts/discord";
 
 const {t, n, te} = useI18n();
 const route = useRoute();
@@ -86,6 +87,8 @@ const queryText = (value: unknown): string | null => typeof value === "string" &
 
 /** @returns what the head of the page shows: the details, else the preview */
 const head = computed<ResourcePreview | null>(() => details.value ?? preview.value);
+
+useDiscordState(() => head.value?.title);
 
 /** Loads the shown project, cached details are shown at once. */
 const load = async (): Promise<void> => {
@@ -532,7 +535,7 @@ const linkLabel = (link: ResourceLink): string => te(`pages.resource.links.${lin
   justify-content: center;
   width: 1.25rem;
   height: 1.25rem;
-  border-radius: var(--zyn-br-md, 0.75rem);
+  border-radius: calc(0.625 * var(--zyn-br, 1rem));
   font-size: 0.7rem;
   font-weight: 700;
   color: #fff;
@@ -578,7 +581,7 @@ const linkLabel = (link: ResourceLink): string => te(`pages.resource.links.${lin
   height: 1.5rem;
   padding: 0 0.5rem;
   border: none;
-  border-radius: var(--zyn-br-md, 0.75rem);
+  border-radius: calc(0.625 * var(--zyn-br, 1rem));
   background: var(--install-bg);
   color: var(--install-fg);
   font-size: 0.75rem;

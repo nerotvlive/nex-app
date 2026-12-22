@@ -6,5 +6,5 @@ Icon=APPLICATION_ICON
 Terminal=false
 Type=Application
 Categories=DEPLOY_BUNDLE_CATEGORY;
-MimeType=@MIME_TYPE@;
+MimeType=@MIME_TYPE@;@PACK_MIME_TYPE@;@MRPACK_MIME_TYPE@;@ZIP_MIME_TYPE@;
 StartupWMClass=@APP_PACKAGE@

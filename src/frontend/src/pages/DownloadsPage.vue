@@ -65,12 +65,29 @@ function sameSamples(previous: RateSample[], next: RateSample[]) {
   return true;
 }
 
-/** Builds the SVG points of one chart line in a 100 x 40 view box. */
+/** The width of one sample in the 100 wide view box; the newest sample starts one step right of the view. */
+const chartStep = computed(() => 100 / Math.max(1, samples.value.length - 2));
+
+/** The right end of the chart lines, one step outside the view while the chart scrolls in. */
+const chartEnd = computed(() => chartStep.value * Math.max(1, samples.value.length - 1));
+
+/** How many sample lists the chart has shown. */
+let chartTicks = 0;
+
+/** Counts new samples, so the scroll animation of the chart starts again with each one. */
+const chartRevision = computed(() => {
+  void samples.value;
+  return ++chartTicks;
+});
+
+/**
+ * Builds the SVG points of one chart line in a 100 x 40 view box. The newest sample lies one step right of the view;
+ * the lines slide left by that step until the next sample arrives, so the chart moves smoothly instead of jumping.
+ */
 function points(key: keyof RateSample) {
-  const steps = Math.max(1, samples.value.length - 1);
   const result: string[] = [];
   samples.value.forEach((sample, index) => {
-    const x = 100 * index / steps;
+    const x = chartStep.value * index;
     const y = 38 - 36 * sample[key] / scale.value;
     result.push(x + "," + y);
   });
@@ -249,9 +266,11 @@ function drop(target?: string) {
           <div><small><i class="bi bi-graph-up"/> {{ t('pages.downloads.metrics.diskPeak') }}</small><strong>{{ rate(state?.diskPeak) }}</strong></div>
         </div>
         <svg v-if="hasChart" class="chart" viewBox="0 0 100 40" preserveAspectRatio="none" role="img" :aria-label="t('pages.downloads.metrics.chart')">
-          <polygon :points="'0,40 ' + networkPoints + ' 100,40'" fill="var(--zyn-accent-trans)"/>
-          <polyline :points="networkPoints" class="network"/>
-          <polyline :points="diskPoints" class="disk" stroke-dasharray="4 3"/>
+          <g :key="chartRevision" class="chart-lines" :style="{'--chart-step': chartStep}">
+            <polygon :points="'0,40 ' + networkPoints + ' ' + chartEnd + ',40'" fill="var(--zyn-accent-trans)"/>
+            <polyline :points="networkPoints" class="network"/>
+            <polyline :points="diskPoints" class="disk" stroke-dasharray="4 3"/>
+          </g>
         </svg>
       </Card>
       <DownloadCard v-if="active" :job="active" active :update-queued="updateQueued" @pause="toggle(active)" @cancel="control(active.id, 'CANCEL')"/>
@@ -342,6 +361,25 @@ function drop(target?: string) {
   display: block;
   width: 100%;
   height: 7rem;
+}
+
+.chart-lines {
+  animation: chart-scroll 1s linear forwards;
+}
+
+@keyframes chart-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(var(--chart-step) * -1px));
+  }
+}
+
+:root.zyn-animations-none .chart-lines,
+:root.zyn-animations-reduced .chart-lines {
+  animation: none;
+  transform: translateX(calc(var(--chart-step) * -1px));
 }
 
 .chart polyline {

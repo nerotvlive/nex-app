@@ -1,12 +1,10 @@
 import {normalizeKey} from './searchMerge';
+import {storedKind} from './searchSettings';
 import {PROJECT_KINDS, SORT_KEYS, type FilterGroup, type FilterOption, type ProjectKind, type Selection, type SortKey} from './searchResult';
-
-/** The kind of project the search starts with if the link names none. */
-export const DEFAULT_KIND: ProjectKind = 'modpack';
 
 /** What a link can preset in the search. */
 export interface SearchParams {
-    /** The kind of project, `modpack` if the link names none. */
+    /** The kind of project, the one of the search settings if the link names none. */
     kind: ProjectKind;
     /** The search text, `null` if the link has none. */
     query: string | null;
@@ -30,7 +28,8 @@ const parseKind = (value: string | null): ProjectKind | null => {
 /**
  * Reads what a link presets in the search. The parameters are `category` (mod, modpack, resourcepack, shader, world),
  * `query`, `order` (relevance, downloads, updated, newest) and `tags` (option keys separated by commas). Everything
- * that is missing or unknown is left out; without a category the search starts with modpacks.
+ * that is missing or unknown is left out; without a category the search starts with the one of the settings (modpacks
+ * by default).
  *
  * @param search the query part of the link, for example `location.search`
  * @returns the preset
@@ -39,7 +38,7 @@ export const parseSearchParams = (search: string): SearchParams => {
     const params = new URLSearchParams(search);
     const order: string = (params.get('order') ?? '').trim().toLowerCase();
     return {
-        kind: parseKind(params.get('category')) ?? DEFAULT_KIND,
+        kind: parseKind(params.get('category')) ?? storedKind(),
         query: params.get('query'),
         sort: SORT_KEYS.find((key: SortKey) => key === order) ?? null,
         tags: (params.get('tags') ?? '').split(',').map((tag: string) => tag.trim().toLowerCase()).filter((tag: string) => tag.length > 0),

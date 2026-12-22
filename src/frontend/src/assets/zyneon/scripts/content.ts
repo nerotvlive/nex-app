@@ -1,11 +1,9 @@
+import {ref} from 'vue';
 import {ipcInvoke} from './api';
 import type {ProjectKind} from './search';
 
 /** A kind of file content in the folder of an instance. */
 export type ContentFileKind = 'mods' | 'resourcepacks' | 'shaders';
-
-/** Every kind of content the library manages, also worlds and servers. */
-export type ContentKind = ContentFileKind | 'worlds' | 'servers';
 
 /** The platforms content is recognised on. */
 export type ContentSource = 'modrinth' | 'curseforge';
@@ -408,7 +406,23 @@ export interface ContentInstalled {
  * @param versionId the version, `null` for the newest that fits the instance
  * @returns what was added
  */
-export const installContent = (id: string, kind: ContentFileKind, source: ContentSource, projectId: string, versionId: string | null = null): Promise<ContentInstalled> => ipcInvoke<ContentInstalled>('content.install', {id, kind, source, projectId, versionId: versionId ?? undefined});
+export const installContent = async (id: string, kind: ContentFileKind, source: ContentSource, projectId: string, versionId: string | null = null): Promise<ContentInstalled> => {
+    const result = await ipcInvoke<ContentInstalled>('content.install', {id, kind, source, projectId, versionId: versionId ?? undefined});
+    contentChanged(id);
+    return result;
+};
+
+/** The last change of the files of an instance made through the app; content lists reload when it changes. */
+export const contentChange = ref<{ instance: string; revision: number }>({instance: '', revision: 0});
+
+/**
+ * Tells the content lists that files of an instance changed, so they reload at once.
+ *
+ * @param instance the instance
+ */
+export const contentChanged = (instance: string): void => {
+    contentChange.value = {instance, revision: contentChange.value.revision + 1};
+};
 
 /**
  * @param id   the instance

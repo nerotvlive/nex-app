@@ -6,8 +6,20 @@ const OLD_ENABLED_KEY = "nexapp.neo.settings.experiments.tabs";
 export const NEW_TAB_PAGE_KEY = "nexapp.neo.settings.general.startpage";
 /** The page of new tabs if none is chosen. */
 export const DEFAULT_NEW_TAB_PAGE = "/dashboard";
-/** Where the open tabs and groups are kept between starts of the app. */
+/** Where the page the app starts with is chosen: a page, {@link START_LAST_PAGE} or {@link START_NEW_TAB}. */
+export const START_PAGE_KEY = "nexapp.neo.settings.general.launchpage";
+/** The start page choice that opens the page that was shown last. */
+export const START_LAST_PAGE = "last";
+/** The start page choice that opens the page of new tabs, the default. */
+export const START_NEW_TAB = "newtab";
+/** Where the page that was shown last is kept, for {@link START_LAST_PAGE}. */
+const LAST_PAGE_KEY = "nexapp.neo.tabs.lastPage";
+/** Pages that are never a start page or the last page: the start redirect and the setup. */
+const NO_START_PAGES = ["/", "/start", "/intro", "/setup"];
+/** Where the pinned tabs are kept between starts of the app. */
 const TABS_KEY = "nexapp.neo.tabs.open";
+/** Where all open tabs and groups are kept while the app runs, so reloading the page keeps them. */
+const SESSION_TABS_KEY = "nexapp.neo.tabs.session";
 
 /** The colours a tab group can have, as CSS colours. */
 export const TAB_GROUP_COLORS = {
@@ -75,13 +87,29 @@ function isGroupColor(value: unknown): value is TabGroupColor {
 }
 
 /**
- * Restores the tabs of the last start of the app.
+ * @returns the storage of this run of the app, `null` where there is none
+ */
+function sessionTabs(): Storage | null {
+    try {
+        return globalThis.sessionStorage ?? null;
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * Restores the tabs: all of them after the page was reloaded, only the pinned ones after a new start of the app.
  */
 function restore() {
     try {
-        const raw = localStorage.getItem(TABS_KEY);
+        const session = sessionTabs()?.getItem(SESSION_TABS_KEY) ?? null;
+        const raw = session ?? localStorage.getItem(TABS_KEY);
         if (!raw) return;
         const stored = JSON.parse(raw) as StoredTabs;
+        if (!session) {
+            stored.tabs = (stored.tabs ?? []).filter(tab => tab.pinned === true);
+            stored.groups = [];
+        }
         const groups = (stored.groups ?? []).filter(group => typeof group.id === "number").map((group, index) => ({
             id: index + 1,
             old: group.id,
@@ -101,7 +129,7 @@ function restore() {
         appTabs.value = tabs;
         nextId = tabs.length + 1;
         nextGroupId = groups.length + 1;
-        activeTabId.value = tabs[Math.max(0, active)]?.id ?? 0;
+        activeTabId.value = active >= 0 ? tabs[active]!.id : session ? tabs[0]?.id ?? 0 : 0;
         tidy();
     } catch {
         appTabs.value = [];
@@ -110,11 +138,14 @@ function restore() {
 }
 
 /**
- * Keeps the tabs for the next start of the app.
+ * Keeps all tabs for reloads of the page and the pinned ones for the next start of the app.
  */
 function store() {
     const stored: StoredTabs = {tabs: appTabs.value, groups: tabGroups.value, active: activeTabId.value};
-    localStorage.setItem(TABS_KEY, JSON.stringify(stored));
+    sessionTabs()?.setItem(SESSION_TABS_KEY, JSON.stringify(stored));
+    const pinned = appTabs.value.filter(tab => tab.pinned);
+    const kept: StoredTabs = {tabs: pinned, groups: [], active: pinned.some(tab => tab.id === activeTabId.value) ? activeTabId.value : 0};
+    localStorage.setItem(TABS_KEY, JSON.stringify(kept));
 }
 
 /**
@@ -157,12 +188,41 @@ localStorage.removeItem(OLD_ENABLED_KEY);
 restore();
 
 /**
+ * @param page a page with its query
+ * @returns `true` if the page can be opened at the start of the app
+ */
+function isStartable(page: string | null): page is string {
+    return !!page && page.startsWith("/") && !NO_START_PAGES.includes(pagePath(page));
+}
+
+/**
  * @returns the page new tabs open with, chosen in the general settings
  */
 export function newTabPage(): string {
     const page = localStorage.getItem(NEW_TAB_PAGE_KEY);
-    if (!page || page === "/" || page.startsWith("/intro")) return DEFAULT_NEW_TAB_PAGE;
-    return page;
+    return isStartable(page) ? page : DEFAULT_NEW_TAB_PAGE;
+}
+
+/**
+ * @returns the page the app starts with, chosen in the general settings: a page, the page that was shown last or the
+ * page of new tabs
+ */
+export function startPage(): string {
+    const choice = localStorage.getItem(START_PAGE_KEY) ?? START_NEW_TAB;
+    if (choice === START_LAST_PAGE) {
+        const last = localStorage.getItem(LAST_PAGE_KEY);
+        return isStartable(last) ? last : newTabPage();
+    }
+    return isStartable(choice) ? choice : newTabPage();
+}
+
+/**
+ * Keeps the shown page for the start page choice {@link START_LAST_PAGE}.
+ *
+ * @param page the page with its query, without the parameters of the window
+ */
+export function rememberPage(page: string) {
+    if (isStartable(page)) localStorage.setItem(LAST_PAGE_KEY, page);
 }
 
 /**
@@ -173,6 +233,7 @@ export function forgetTabs() {
     tabGroups.value = [];
     activeTabId.value = 0;
     localStorage.removeItem(TABS_KEY);
+    sessionTabs()?.removeItem(SESSION_TABS_KEY);
 }
 
 /**
@@ -435,7 +496,7 @@ export function closeGroup(id: number): AppTab | null {
 export function followPage(path: string) {
     const tab = activeTab();
     if (!tab) {
-        appTabs.value = [{id: nextId, path, pinned: false, group: null}];
+        appTabs.value = [...appTabs.value, {id: nextId, path, pinned: false, group: null}];
         activeTabId.value = nextId++;
     } else if (tab.path === path) {
         return;

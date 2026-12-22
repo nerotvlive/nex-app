@@ -9,6 +9,7 @@ public enum DiscordOpcode {
     PING(3),
     PONG(4);
 
+    /** The number of the opcode in the protocol. */
     private final int code;
 
     DiscordOpcode(int code) {

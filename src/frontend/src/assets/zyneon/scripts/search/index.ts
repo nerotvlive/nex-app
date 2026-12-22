@@ -5,5 +5,6 @@ export * from './searchMerge';
 export * from './searchParams';
 export * from './searchResult';
 export * from './searchService';
+export * from './searchSettings';
 export * from './sources';
 export * from './useSearch';

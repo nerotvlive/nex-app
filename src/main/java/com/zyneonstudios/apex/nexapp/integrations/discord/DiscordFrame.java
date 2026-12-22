@@ -12,7 +12,9 @@ import java.nio.ByteOrder;
  */
 public record DiscordFrame(DiscordOpcode opcode, byte[] payload) {
 
+    /** The size of the header: the opcode and the length of the payload, both 32 bit little endian. */
     static final int HEADER_SIZE = 8;
+    /** The largest payload that is accepted. */
     static final int MAX_PAYLOAD_SIZE = 1024 * 1024;
 
     ByteBuffer encode() {
@@ -21,6 +23,11 @@ public record DiscordFrame(DiscordOpcode opcode, byte[] payload) {
         return buffer;
     }
 
+    /**
+     * @param header the eight bytes of a header
+     * @return the opcode and the length of the payload
+     * @throws IOException if the length is negative or too large
+     */
     static int[] decodeHeader(ByteBuffer header) throws IOException {
         header.order(ByteOrder.LITTLE_ENDIAN).flip();
         int opcode = header.getInt();

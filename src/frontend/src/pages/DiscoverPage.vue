@@ -24,7 +24,7 @@ onMounted(() => {
 <template>
   <div class="flex w-full h-full relative">
     <div class="discover-content w-full overflow-hidden overflow-y-auto">
-      <Search transition/>
+      <Search transition opened fix/>
       <div class="p-4 h-full">
         <MenuBar>
           <template #start>

@@ -1,5 +1,8 @@
+import {KEPT_PARAMS} from '../query';
 import { createRouter, createWebHistory } from 'vue-router'
-import type { RouteRecordRaw } from 'vue-router'
+import type { RouteLocationNormalized, RouteRecordRaw } from 'vue-router'
+import {DEFAULT_NEW_TAB_PAGE, newTabPage, rememberPage, startPage} from '../tabs';
+import {isSetupFinished} from '../setup';
 import DashboardPage from "../../../../pages/DashboardPage.vue";
 import DiscoverPage from "../../../../pages/DiscoverPage.vue";
 import SkinLibraryPage from "../../../../pages/SkinLibraryPage.vue";
@@ -10,8 +13,7 @@ import Error404 from "../../../../pages/errors/Error404.vue";
 import ErrorPage from "../../../../pages/errors/ErrorPage.vue";
 import {WindowControls} from "../windowControls.ts";
 import ErrorGame from "../../../../pages/errors/ErrorGame.vue";
-import StartPage from "../../../../pages/StartPage.vue";
-import DesktopIntro from "../../../../components/shared/DesktopIntro.vue";
+import SetupPage from "../../../../pages/SetupPage.vue";
 import {ZyneonSettings} from "../settings.ts";
 import SkinEditor from "../../../../components/skineditor/SkinEditor.vue";
 import DownloadsPage from "../../../../pages/DownloadsPage.vue";
@@ -24,13 +26,17 @@ const routes: Array<RouteRecordRaw> = [
         alias: '/start',
         name: 'index',
         meta: { title: 'Start' },
-        component: StartPage
+        component: SetupPage
+    },
+    {
+        path: '/setup',
+        name: 'setup',
+        meta: { title: 'Setup' },
+        component: SetupPage
     },
     {
         path: '/intro',
-        name: 'intro',
-        meta: { title: 'Intro' },
-        component: DesktopIntro
+        redirect: '/setup'
     },
     {
         path: '/dashboard',
@@ -113,28 +119,37 @@ const routes: Array<RouteRecordRaw> = [
     }
 ]
 
-const SETUP_FINISHED_KEY = "nexapp.neo.settings.setup.finished";
-const START_PAGE_KEY = "nexapp.neo.settings.general.startpage";
-const DEFAULT_START_PAGE = "/dashboard";
-
 /**
- * Parameters the window puts into the address of its page. The backend loads the page again if one is missing
- * (`WebviewWindow`, page load event), so every navigation keeps them, also one to an address with a query of its own.
+ * The page NEX App opens with: the start page chosen in the settings (see `startPage` in tabs.ts), if it exists.
  */
-const WINDOW_PARAMS = ['borderless', 'mode'];
-
-/**
- * The page NEX App opens with: the start page chosen in the settings, if it exists.
- */
-function startPage(router: ReturnType<typeof createRouter>): string {
-    const page = localStorage.getItem(START_PAGE_KEY);
-    if (!page || page === '/' || page.startsWith('/intro')) return DEFAULT_START_PAGE;
-    return router.resolve(page).name === 'Error: 404' ? DEFAULT_START_PAGE : page;
+function resolvedStartPage(router: ReturnType<typeof createRouter>): string {
+    const page = startPage();
+    if (router.resolve(page).name !== 'Error: 404') return page;
+    const fallback = newTabPage();
+    return router.resolve(fallback).name === 'Error: 404' ? DEFAULT_NEW_TAB_PAGE : fallback;
 }
 
 /**
- * Creates the router of the main window. It keeps the query parameters of the window when navigating, and the start
- * page sends the user to the intro until the setup is finished, afterwards to the chosen start page.
+ * @param to a route
+ * @returns the route as path with its query, without the parameters of the window
+ */
+function pageOf(to: RouteLocationNormalized): string {
+    const query = new URLSearchParams();
+    for (const [key, value] of Object.entries(to.query)) {
+        if (KEPT_PARAMS.includes(key)) continue;
+        for (const entry of Array.isArray(value) ? value : [value]) {
+            if (entry !== null && entry !== undefined) query.append(key, entry);
+        }
+    }
+    const text = query.toString();
+    return text ? to.path + '?' + text : to.path;
+}
+
+/**
+ * Creates the router of the main window. It keeps the window and frame parameters (`KEPT_PARAMS`) when navigating, every
+ * other parameter belongs to one page and is dropped on the next navigation (pages remove the ones they handled with
+ * `takeQuery`). `/` sends the user to the setup until it is finished, afterwards to the chosen start page; every
+ * other page is remembered for the start page choice "last page".
  */
 export function createPrimaryRouter() {
     const router = createRouter({
@@ -143,13 +158,7 @@ export function createPrimaryRouter() {
     });
 
     router.beforeEach((to, from) => {
-        if (Object.keys(from.query).length > 0 && Object.keys(to.query).length === 0) {
-            return {
-                ...to,
-                query: { ...from.query, ...to.query }
-            }
-        }
-        const missing = WINDOW_PARAMS.filter(key => from.query[key] !== undefined && to.query[key] === undefined);
+        const missing = KEPT_PARAMS.filter(key => from.query[key] !== undefined && to.query[key] === undefined);
         if (missing.length > 0) {
             return {
                 ...to,
@@ -159,17 +168,15 @@ export function createPrimaryRouter() {
     });
 
     router.beforeEach((to) => {
-        if (to.path !== '/') return;
-        if (localStorage.getItem(SETUP_FINISHED_KEY) === "true") {
-            if (!localStorage.getItem(START_PAGE_KEY)) localStorage.setItem(START_PAGE_KEY, DEFAULT_START_PAGE);
-            return {path: startPage(router), query: to.query, replace: true};
+        if (to.name !== 'index') return;
+        if (isSetupFinished()) {
+            return {path: resolvedStartPage(router), query: to.query, replace: true};
         }
-        if (to.query.intro !== 'skip' && to.query.skip !== 'true') {
-            return {path: '/intro', query: to.query, replace: true};
-        }
+        return {path: '/setup', query: to.query, replace: true};
     });
 
     router.afterEach((to) => {
+        if (to.name !== 'Error: 404' && !to.path.startsWith('/error')) rememberPage(pageOf(to));
         const defaultTitle = 'NEX App';
         const title = to.meta.title as string | undefined;
         document.title = title ? `${title} (primary) - ${defaultTitle}` : defaultTitle;

@@ -3,39 +3,52 @@ package com.zyneonstudios.apex.nexapp.integrations.discord;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
 
 import java.time.Duration;
-import java.time.Instant;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Consumer;
-import java.util.function.UnaryOperator;
 
 /**
- * Shows a Discord rich presence for NEX App.
+ * Keeps the connection to the local Discord client and sends the activity of NEX App.
  * <p>
- * Connects to the local Discord client in the background and reconnects whenever Discord is (re)started. Updates are
- * limited to one every four seconds, quicker changes are merged into the latest one. Nothing in here throws or blocks
- * the caller; errors are only logged.
- * <p>
- * The single setters ({@link #setDetails(String)}, {@link #setState(String)}, ...) change one field and keep the rest
- * of the current activity.
+ * Connects in the background and reconnects whenever Discord is (re)started. Updates are limited to one every four
+ * seconds, quicker changes are merged into the latest one. Nothing in here throws or blocks the caller; errors are only
+ * logged. What is shown is decided by {@link DiscordPresence}.
  */
 public final class DiscordRichPresence {
 
+    /** The logger. */
     private static final Logger LOGGER = Logger.get("Discord");
 
+    /** The shortest time between two updates, Discord limits them. */
     private static final Duration UPDATE_INTERVAL = Duration.ofSeconds(4);
+
+    /** The first wait before connecting again. */
     private static final Duration MIN_RECONNECT_DELAY = Duration.ofSeconds(2);
+
+    /** The longest wait before connecting again, the wait doubles up to it. */
     private static final Duration MAX_RECONNECT_DELAY = Duration.ofSeconds(60);
+
+    /** How often the connection is checked while nothing changes. */
     private static final Duration IDLE_CHECK = Duration.ofSeconds(15);
 
+    /** The id of the Discord application. */
     private final String clientId;
+
+    /** Guards {@link #activity}, {@link #dirty} and {@link #lastUpdate} and wakes the worker. */
     private final Object monitor = new Object();
+
+    /** Connects and sends, {@code null} while stopped. */
     private volatile Thread worker;
+
+    /** The connection, {@code null} while not connected. */
     private volatile DiscordIpcClient client;
+
+    /** The activity to show, {@code null} for none. */
     private DiscordActivity activity;
+
+    /** {@code true} if the activity changed since it was sent. */
     private boolean dirty;
+
+    /** When the activity was sent last, in milliseconds. */
     private long lastUpdate;
-    private Consumer<DiscordUser> onReady = _ -> {};
-    private Runnable onDisconnect = () -> {};
 
     /**
      * @param clientId the id of the Discord application
@@ -44,20 +57,6 @@ public final class DiscordRichPresence {
     public DiscordRichPresence(String clientId) {
         if (clientId == null || clientId.isBlank()) throw new IllegalArgumentException("Discord client id is required");
         this.clientId = clientId;
-    }
-
-    /**
-     * @param onReady called with the Discord user after every successful connection
-     */
-    public void setOnReady(Consumer<DiscordUser> onReady) {
-        this.onReady = onReady == null ? _ -> {} : onReady;
-    }
-
-    /**
-     * @param onDisconnect called whenever the connection to Discord is lost or closed
-     */
-    public void setOnDisconnect(Runnable onDisconnect) {
-        this.onDisconnect = onDisconnect == null ? () -> {} : onDisconnect;
     }
 
     /** Starts connecting to Discord. Does nothing if it already runs. The current activity is sent once connected. */
@@ -84,35 +83,11 @@ public final class DiscordRichPresence {
     }
 
     /**
-     * @return {@code true} between {@link #start()} and {@link #stop()}
-     */
-    public boolean isRunning() {
-        return worker != null;
-    }
-
-    /**
      * @return {@code true} while connected to Discord
      */
     public boolean isConnected() {
         DiscordIpcClient current = client;
         return current != null && current.isConnected();
-    }
-
-    /**
-     * @return the connected Discord user or {@code null} while not connected
-     */
-    public DiscordUser getUser() {
-        DiscordIpcClient current = client;
-        return current == null ? null : current.getUser();
-    }
-
-    /**
-     * @return the current activity or {@code null} if none is set
-     */
-    public DiscordActivity getActivity() {
-        synchronized (monitor) {
-            return activity;
-        }
     }
 
     /**
@@ -126,121 +101,25 @@ public final class DiscordRichPresence {
         }
     }
 
-    /** Clears the presence. */
-    public void clearActivity() {
-        setActivity(null);
-    }
-
     /**
-     * Changes several fields of the current activity at once.
-     *
-     * @param changes receives a builder with the current activity and returns it
+     * @return the activity that is shown or sent next, {@code null} for none
      */
-    public void updateActivity(UnaryOperator<DiscordActivity.Builder> changes) {
+    DiscordActivity activity() {
         synchronized (monitor) {
-            DiscordActivity.Builder builder = activity == null ? DiscordActivity.builder() : activity.toBuilder();
-            setActivity(changes.apply(builder).build());
+            return activity;
         }
     }
 
     /**
-     * @param type the activity type
+     * Connects while needed and sends the activity whenever it changed, until {@link #stop()}.
      */
-    public void setType(DiscordActivity.Type type) {
-        updateActivity(builder -> builder.type(type));
-    }
-
-    /**
-     * @param details the first line, {@code null} removes it
-     */
-    public void setDetails(String details) {
-        updateActivity(builder -> builder.details(details));
-    }
-
-    /**
-     * @param state the second line, {@code null} removes it
-     */
-    public void setState(String state) {
-        updateActivity(builder -> builder.state(state));
-    }
-
-    /**
-     * @param start the start shown as elapsed time, {@code null} removes it
-     */
-    public void setStart(Instant start) {
-        updateActivity(builder -> builder.start(start));
-    }
-
-    /** Shows the elapsed time from now on. */
-    public void startNow() {
-        updateActivity(DiscordActivity.Builder::startNow);
-    }
-
-    /**
-     * @param end the end shown as remaining time, {@code null} removes it
-     */
-    public void setEnd(Instant end) {
-        updateActivity(builder -> builder.end(end));
-    }
-
-    /** Removes the elapsed and remaining time. */
-    public void clearTimestamps() {
-        updateActivity(DiscordActivity.Builder::clearTimestamps);
-    }
-
-    /**
-     * @param key  an image key of the Discord application or an image URL, {@code null} removes the image
-     * @param text the tooltip
-     */
-    public void setLargeImage(String key, String text) {
-        updateActivity(builder -> builder.largeImage(key, text));
-    }
-
-    /**
-     * @param key  an image key of the Discord application or an image URL, {@code null} removes the image
-     * @param text the tooltip
-     */
-    public void setSmallImage(String key, String text) {
-        updateActivity(builder -> builder.smallImage(key, text));
-    }
-
-    /**
-     * @param id   the party id
-     * @param size the current party size
-     * @param max  the maximum party size
-     */
-    public void setParty(String id, int size, int max) {
-        updateActivity(builder -> builder.party(id, size, max));
-    }
-
-    /** Removes the party. */
-    public void clearParty() {
-        updateActivity(DiscordActivity.Builder::clearParty);
-    }
-
-    /**
-     * @param buttons up to two buttons, further ones are ignored
-     */
-    public void setButtons(DiscordActivity.Button... buttons) {
-        updateActivity(builder -> {
-            builder.clearButtons();
-            for (DiscordActivity.Button button : buttons) builder.button(button.label(), button.url());
-            return builder;
-        });
-    }
-
-    /** Removes all buttons. */
-    public void clearButtons() {
-        updateActivity(DiscordActivity.Builder::clearButtons);
-    }
-
     private void run() {
         long delay = MIN_RECONNECT_DELAY.toMillis();
         while (worker == Thread.currentThread()) {
             try {
                 if (!isConnected()) {
                     if (!connect()) {
-                        sleep(delay);
+                        Thread.sleep(delay);
                         delay = Math.min(delay * 2, MAX_RECONNECT_DELAY.toMillis());
                         continue;
                     }
@@ -267,6 +146,9 @@ public final class DiscordRichPresence {
         disconnect();
     }
 
+    /**
+     * @return {@code true} if Discord answered, the activity is sent again then
+     */
     private boolean connect() {
         try {
             DiscordIpcClient connected = DiscordIpcClient.connect(clientId);
@@ -282,15 +164,9 @@ public final class DiscordRichPresence {
                     dirty = true;
                     monitor.notifyAll();
                 }
-                notifyDisconnect();
             });
             synchronized (monitor) {
                 dirty = true;
-            }
-            try {
-                onReady.accept(connected.getUser());
-            } catch (RuntimeException e) {
-                LOGGER.warn("Ready listener failed: " + e.getMessage());
             }
             return true;
         } catch (Exception e) {
@@ -298,6 +174,9 @@ public final class DiscordRichPresence {
         }
     }
 
+    /**
+     * @param next the activity to send, {@code null} clears the presence
+     */
     private void send(DiscordActivity next) {
         DiscordIpcClient current = client;
         if (current == null) return;
@@ -307,23 +186,12 @@ public final class DiscordRichPresence {
         });
     }
 
+    /**
+     * Closes the connection, Discord removes the presence.
+     */
     private void disconnect() {
         DiscordIpcClient current = client;
         client = null;
-        if (current == null) return;
-        current.close();
-        notifyDisconnect();
-    }
-
-    private void notifyDisconnect() {
-        try {
-            onDisconnect.run();
-        } catch (RuntimeException e) {
-            LOGGER.warn("Disconnect listener failed: " + e.getMessage());
-        }
-    }
-
-    private static void sleep(long millis) throws InterruptedException {
-        Thread.sleep(millis);
+        if (current != null) current.close();
     }
 }

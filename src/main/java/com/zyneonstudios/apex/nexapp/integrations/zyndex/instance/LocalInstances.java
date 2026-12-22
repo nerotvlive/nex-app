@@ -7,6 +7,7 @@ import com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResource
 import com.zyneonstudios.apex.nexapp.logging.Logger;
 import com.zyneonstudios.apex.nexapp.minecraft.ModLoader;
 import com.zyneonstudios.apex.nexapp.utils.Json;
+import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
@@ -65,8 +66,14 @@ public final class LocalInstances {
     /** The largest description file that is read, in bytes. */
     public static final long MAX_ABOUT_SIZE = 1024 * 1024;
 
-    /** The folder in the game directory with the pictures the user chose in the app. */
-    public static final String STYLE_FOLDER = "nexStyle";
+    /** The hidden folder in the game directory with the files of the app, see {@link #dataFolder}. */
+    public static final String DATA_FOLDER = ".nex";
+
+    /** The folder in {@link #DATA_FOLDER} with the pictures of the instance, see {@link #styleFolder}. */
+    public static final String STYLE_FOLDER = "style";
+
+    /** The folder in the game directory that held the pictures before, it is moved to {@link #styleFolder}. */
+    public static final String LEGACY_STYLE_FOLDER = "nexStyle";
 
     /** The file that marks the game directory of another launcher used as an instance, see {@link #link}. */
     public static final String LINK_MARKER = "nexLinked";
@@ -308,9 +315,10 @@ public final class LocalInstances {
             Files.deleteIfExists(directory.resolve(INSTANCE_FILE));
             Files.deleteIfExists(directory.resolve(SETTINGS_FILE));
             Files.deleteIfExists(directory.resolve(LINK_MARKER));
-            Path style = directory.resolve(STYLE_FOLDER);
-            if (Files.isDirectory(style, LinkOption.NOFOLLOW_LINKS)) {
-                deleteTree(style);
+            for (Path folder : List.of(directory.resolve(DATA_FOLDER), directory.resolve(LEGACY_STYLE_FOLDER))) {
+                if (Files.isDirectory(folder, LinkOption.NOFOLLOW_LINKS)) {
+                    deleteTree(folder);
+                }
             }
         } else if (Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)) {
             deleteTree(directory);
@@ -458,7 +466,8 @@ public final class LocalInstances {
         if (Files.size(source) > MAX_IMAGE_SIZE) {
             throw new IllegalArgumentException("The picture is larger than " + (MAX_IMAGE_SIZE / 1024 / 1024) + " MB");
         }
-        Path folder = Files.createDirectories(instance.directory().resolve(STYLE_FOLDER));
+        dataFolder(instance.directory());
+        Path folder = Files.createDirectories(styleFolder(instance.directory()));
         Path target = folder.resolve(kind + "." + extension);
         Path temp = folder.resolve(kind + "." + extension + ".tmp");
         Files.copy(source, temp, StandardCopyOption.REPLACE_EXISTING);
@@ -485,7 +494,7 @@ public final class LocalInstances {
         if (instance == null || !STYLE_KINDS.contains(kind)) {
             return false;
         }
-        Path folder = instance.directory().resolve(STYLE_FOLDER);
+        Path folder = styleFolder(instance.directory());
         for (String extension : IMAGE_TYPES.keySet()) {
             Files.deleteIfExists(folder.resolve(kind + "." + extension));
         }
@@ -495,10 +504,10 @@ public final class LocalInstances {
     /**
      * @param directory the game directory of an instance
      * @param kind      the kind of picture
-     * @return the picture of that kind in its {@value #STYLE_FOLDER} folder, {@code null} if there is none
+     * @return the picture of that kind in its {@link #styleFolder}, {@code null} if there is none
      */
     private static Path styleImage(Path directory, String kind) {
-        Path folder = directory.resolve(STYLE_FOLDER);
+        Path folder = styleFolder(directory);
         for (String extension : IMAGE_TYPES.keySet()) {
             Path file = folder.resolve(kind + "." + extension);
             if (Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) {
@@ -600,6 +609,67 @@ public final class LocalInstances {
             LOGGER.info("Renamed " + LEGACY_ABOUT_FILE + " to " + ABOUT_FILE + " in " + folder.getFileName());
         } catch (IOException e) {
             LOGGER.warn("Could not rename " + LEGACY_ABOUT_FILE + " in " + folder.getFileName() + ": " + e.getMessage());
+        }
+    }
+
+    /**
+     * Creates the hidden folder of the app in a game directory. On Windows it gets the hidden attribute, on macOS and
+     * Linux the leading dot hides it.
+     *
+     * @param directory the game directory of an instance
+     * @return the folder
+     * @throws IOException if it can't be created
+     */
+    public static Path dataFolder(Path directory) throws IOException {
+        Path folder = Files.createDirectories(directory.resolve(DATA_FOLDER));
+        hide(folder);
+        return folder;
+    }
+
+    /**
+     * Finds the folder with the pictures of an instance. Pictures in the {@value #LEGACY_STYLE_FOLDER} folder of older
+     * versions and of imported packs are moved there first.
+     *
+     * @param directory the game directory of an instance
+     * @return the folder, it may not exist yet
+     */
+    public static Path styleFolder(Path directory) {
+        Path folder = directory.resolve(DATA_FOLDER).resolve(STYLE_FOLDER);
+        Path legacy = directory.resolve(LEGACY_STYLE_FOLDER);
+        if (!Files.isDirectory(legacy, LinkOption.NOFOLLOW_LINKS)) {
+            return folder;
+        }
+        try {
+            dataFolder(directory);
+            Files.createDirectories(folder);
+            try (DirectoryStream<Path> files = Files.newDirectoryStream(legacy)) {
+                for (Path file : files) {
+                    if (Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) {
+                        Files.move(file, folder.resolve(file.getFileName().toString()), StandardCopyOption.REPLACE_EXISTING);
+                    }
+                }
+            }
+            deleteTree(legacy);
+            LOGGER.info("Moved " + LEGACY_STYLE_FOLDER + " to " + DATA_FOLDER + "/" + STYLE_FOLDER + " in " + directory.getFileName());
+        } catch (IOException e) {
+            LOGGER.warn("Could not move " + LEGACY_STYLE_FOLDER + " in " + directory.getFileName() + ": " + e.getMessage());
+        }
+        return folder;
+    }
+
+    /**
+     * Gives a folder the hidden attribute on Windows. Failures and missing folders are ignored.
+     *
+     * @param folder the folder
+     */
+    private static void hide(Path folder) {
+        if (!OperatingSystem.isWindows() || !Files.isDirectory(folder, LinkOption.NOFOLLOW_LINKS)) {
+            return;
+        }
+        try {
+            Files.setAttribute(folder, "dos:hidden", true, LinkOption.NOFOLLOW_LINKS);
+        } catch (IOException | UnsupportedOperationException | SecurityException e) {
+            LOGGER.debug("Could not hide " + folder + ": " + e.getMessage());
         }
     }
 
@@ -725,6 +795,8 @@ public final class LocalInstances {
                 continue;
             }
             migrateAbout(folder);
+            styleFolder(folder);
+            hide(folder.resolve(DATA_FOLDER));
             found.add(resource);
             usable.add(folder);
         }
@@ -740,7 +812,8 @@ public final class LocalInstances {
     }
 
     /**
-     * Reads the instance files of a folder.
+     * Reads the instance files of a folder. The folder decides where the instance is and what it is called, whatever
+     * the file says.
      *
      * @param folder the game directory of the instance
      * @return the resource of the instance, {@code null} if the folder has no usable instance
@@ -768,7 +841,6 @@ public final class LocalInstances {
             return null;
         }
 
-        // The folder decides where the instance is and what it is called, whatever the file says
         resource.put("id", id);
         resource.put("slug", id);
         resource.put("origin", StoredInstance.ORIGIN);

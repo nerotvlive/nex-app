@@ -7,27 +7,39 @@ import {onMounted, ref} from "vue";
 import DownloadSettingsCard from "../desktopelements/DownloadSettingsCard.vue";
 import AppOnInstanceSettings from "./AppOnInstanceSettings.vue";
 import {isApp} from "../../../assets/zyneon/scripts";
+import {START_LAST_PAGE, START_NEW_TAB, START_PAGE_KEY} from "../../../assets/zyneon/scripts/tabs";
+import {discordStatus, setDiscordEnabled, setDiscordOptions, type DiscordOptions, type DiscordStatus} from "../../../assets/zyneon/scripts/discord";
 const { t } = useI18n();
 
-const bridge = window as unknown as {
-  discordRpcStatus?: () => Promise<unknown>;
-  setDiscordRpc?: (enabled: boolean) => Promise<unknown>;
-};
-const discordAvailable = ref(false);
-const discordEnabled = ref(false);
+/** Whether Discord Rich Presence is available, switched on and what it shares. */
+const discord = ref<DiscordStatus>({available: false, enabled: false, options: null});
+
+/** The options of the presence, in the order of the settings. */
+const DISCORD_OPTIONS: readonly (keyof DiscordOptions)[] = ["showPage", "showGame", "showTime"];
+
 onMounted(async () => {
-  if (typeof bridge.discordRpcStatus !== "function") return;
   try {
-    const status = await bridge.discordRpcStatus() as {available?: boolean, enabled?: boolean} | null;
-    discordAvailable.value = status?.available === true;
-    discordEnabled.value = status?.enabled === true;
+    discord.value = await discordStatus();
   } catch {
-    discordAvailable.value = false;
+    discord.value = {available: false, enabled: false, options: null};
   }
 });
-const setDiscordEnabled = (enabled: boolean) => {
-  discordEnabled.value = enabled;
-  void bridge.setDiscordRpc?.(enabled);
+
+/**
+ * @param enabled `true` to show the activity in Discord
+ */
+const changeDiscordEnabled = async (enabled: boolean) => {
+  discord.value = {...discord.value, enabled};
+  discord.value = await setDiscordEnabled(enabled).catch(() => discord.value);
+};
+
+/**
+ * @param option  an option of the presence
+ * @param enabled `true` to share it
+ */
+const changeDiscordOption = async (option: keyof DiscordOptions, enabled: boolean) => {
+  if (discord.value.options) discord.value = {...discord.value, options: {...discord.value.options, [option]: enabled}};
+  discord.value = await setDiscordOptions({[option]: enabled}).catch(() => discord.value);
 };
 
 
@@ -38,6 +50,18 @@ const setLandingPage = (page:string) => {
     landingPage.value = page;
   }
 }
+
+/** The page the app starts with: a page, the last page or the page of new tabs. */
+const startPage = ref(localStorage.getItem(START_PAGE_KEY) ?? START_NEW_TAB);
+
+/**
+ * @param page the choice, see {@link START_PAGE_KEY}
+ */
+const setStartPage = (page: string) => {
+  if (!page) return;
+  localStorage.setItem(START_PAGE_KEY, page);
+  startPage.value = page;
+};
 
 </script>
 
@@ -71,6 +95,22 @@ const setLandingPage = (page:string) => {
                 <option v-else value="/dashboard">{{ t('menu.start') }}</option>
                 <option v-if="isApp" value="/discover">{{ t('menu.discover') }}</option>
                 <option v-if="isApp" value="/library">{{ t('menu.library') }}</option>
+                <option value="/skins">{{ t('menu.skins') }}</option>
+              </select>
+            </div>
+          </div>
+          <div v-if="isApp" class="flex justify-between border-t py-2">
+            <p>
+              <span class="text-base">{{ t('pages.settings.general.basics.startPage.title') }}</span><br>
+              <span class="opacity-50">{{ t('pages.settings.general.basics.startPage.description') }}</span>
+            </p>
+            <div class="flex items-center justify-center">
+              <select class="zyn-select" :value="startPage" @change="setStartPage(($event.target as HTMLSelectElement).value)">
+                <option :value="START_NEW_TAB">{{ t('pages.settings.general.basics.startPage.newTab') }}</option>
+                <option :value="START_LAST_PAGE">{{ t('pages.settings.general.basics.startPage.last') }}</option>
+                <option value="/dashboard">{{ t('menu.dashboard') }}</option>
+                <option value="/discover">{{ t('menu.discover') }}</option>
+                <option value="/library">{{ t('menu.library') }}</option>
                 <option value="/skins">{{ t('menu.skins') }}</option>
               </select>
             </div>
@@ -112,7 +152,16 @@ const setLandingPage = (page:string) => {
               <span class="opacity-50">{{ t('pages.settings.general.privacy.discordRPC.description') }}</span>
             </p>
             <div class="flex items-center justify-center">
-              <input type="checkbox" class="zyn-switch" :checked="discordEnabled" :disabled="!discordAvailable" @change="setDiscordEnabled(($event.target as HTMLInputElement).checked)">
+              <input type="checkbox" class="zyn-switch" :checked="discord.enabled" :disabled="!discord.available" @change="changeDiscordEnabled(($event.target as HTMLInputElement).checked)">
+            </div>
+          </div>
+          <div v-for="option in (discord.available && discord.enabled && discord.options ? DISCORD_OPTIONS : [])" :key="option" class="flex flex-col lg:justify-between lg:flex-row border-t py-2 pl-4">
+            <p>
+              <span class="text-base">{{ t('pages.settings.general.privacy.discordRPC.' + option + '.title') }}</span><br>
+              <span class="opacity-50">{{ t('pages.settings.general.privacy.discordRPC.' + option + '.description') }}</span>
+            </p>
+            <div class="flex items-center justify-center">
+              <input type="checkbox" class="zyn-switch" :checked="discord.options?.[option]" :aria-label="t('pages.settings.general.privacy.discordRPC.' + option + '.title')" @change="changeDiscordOption(option, ($event.target as HTMLInputElement).checked)">
             </div>
           </div>
           <AccountPrivacySettings class="border-t"/>

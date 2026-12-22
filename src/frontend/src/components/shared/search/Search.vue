@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import {useI18n} from "vue-i18n";
-import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from "vue";
+import { computed, nextTick, onActivated, onBeforeUnmount, onDeactivated, onMounted, reactive, ref, watch } from "vue";
+import {useRoute, useRouter} from "vue-router";
+import {takeQuery} from "../../../assets/zyneon/scripts/query";
 import DesktopSideMenu from "../DesktopSideMenu.vue";
 import {useTabTitle} from "../../../assets/zyneon/scripts/tabs";
 import Card from "../desktopelements/Card.vue";
@@ -9,6 +11,8 @@ import SearchResult from "./SearchResult.vue";
 import {contentKindOf, installedProjects, type ContentFileKind} from "../../../assets/zyneon/scripts/content";
 import {useInstances, type LocalInstance} from "../../../assets/zyneon/scripts/instances";
 import {
+  parseSearchParams,
+  type SearchParams,
   parseTargetInstance,
   PROJECT_KINDS,
   SEARCH_SOURCES,
@@ -17,6 +21,10 @@ import {
   type FilterOption,
   type SearchSource,
   useSearch,
+  parseViewType,
+  storedViewType,
+  VIEW_KEY,
+  type ViewType,
 } from "../../../assets/zyneon/scripts/search";
 const { t, te } = useI18n();
 
@@ -24,23 +32,17 @@ const props = withDefaults(defineProps<{
   transition?: boolean
   opened?: boolean
   fix?: boolean
+  /** Library mode: no search field while closed (opened with `open`), no kind selector, removing the target instance closes it. */
+  hideBar?: boolean
 }>(), {
   transition: false,
   opened: false,
   fix: false,
+  hideBar: false,
 });
 
-type ViewType = "list" | "grid";
-const VIEW_KEY = "nexapp.neo.settings.search.viewType";
-
-/** @returns the view if the text names one, `null` otherwise */
-const parseViewType = (value: string | null): ViewType | null => value === "grid" || value === "list" ? value : null;
-
-const viewType = ref<ViewType>(
-    parseViewType(new URLSearchParams(location.search).get("viewType"))
-    ?? parseViewType(localStorage.getItem(VIEW_KEY))
-    ?? "list"
-);
+/** List or grid, a link can choose it with `viewType`. */
+const viewType = ref<ViewType>(parseViewType(new URLSearchParams(location.search).get("viewType")) ?? storedViewType());
 
 const setViewType = (type_: ViewType) => {
   viewType.value = type_;
@@ -50,11 +52,51 @@ const setViewType = (type_: ViewType) => {
 
 const {
   kind, query, sort, enabled, groups, selection, hits, loading, loadingFilters, hasMore, errors, activeSources,
-  activate, setEnabled, toggleOption, clearSelection, searchNow, loadMore,
+  activate, applyPreset, setEnabled, toggleOption, clearSelection, searchNow, loadMore,
 } = useSearch();
 
 /** The instance the search installs into, `null` to ask on every install. */
-const target = ref<string | null>(parseTargetInstance(location.search));
+const target = ref<string | null>(props.hideBar ? null : parseTargetInstance(location.search));
+
+/** The link parameters the search handles; they are removed from the address once applied. */
+const LINK_PARAMS = ["category", "query", "order", "tags", "viewType", "instance"];
+
+const route = useRoute();
+const router = useRouter();
+
+/** The path the search is shown at, link parameters elsewhere belong to other pages. */
+const searchPath = route.path;
+
+/** `false` while the page is kept in the background. */
+let shown = true;
+
+/**
+ * Applies link parameters that arrive while the search is already shown, then removes them from the address. The
+ * parameters of the first visit were read when the search was created, they are only removed.
+ *
+ * @param initial `true` for the first visit
+ */
+const takeLinkParams = (initial: boolean): void => {
+  if (!shown || props.hideBar || route.path !== searchPath) return;
+  const taken = takeQuery(router, route, LINK_PARAMS);
+  if (initial || Object.keys(taken).length === 0) return;
+  applyPreset(parseSearchParams(new URLSearchParams(taken).toString()));
+  target.value = taken.instance ?? null;
+  const view = parseViewType(taken.viewType ?? null);
+  if (view) setViewType(view);
+};
+
+onMounted(() => takeLinkParams(true));
+/** Counts the activations; the first one belongs to the first visit, which `onMounted` handles. */
+let activations = 0;
+onActivated(() => {
+  shown = true;
+  if (activations++ > 0) takeLinkParams(false);
+});
+onDeactivated(() => {
+  shown = false;
+});
+watch(() => route.query, () => takeLinkParams(false));
 
 const {instances} = useInstances();
 
@@ -87,9 +129,10 @@ const loadInstalled = async (): Promise<void> => {
   }
 };
 
-/** Stops installing into the target instance. */
+/** Stops installing into the target instance; without the bar the search only installs into it, so it closes. */
 const clearTarget = (): void => {
   target.value = null;
+  if (props.hideBar) showSearch(false);
 };
 
 /**
@@ -187,6 +230,30 @@ watch(show, (now: boolean) => {
 
 onBeforeUnmount(() => window.clearTimeout(closeTimer));
 
+const emit = defineEmits<{
+  /** The user closed the search. */
+  closed: [];
+}>();
+
+watch(show, (now: boolean, before: boolean) => {
+  if (before && !now) emit("closed");
+});
+
+/**
+ * Opens the search with a preset, for example from the content of an instance.
+ *
+ * @param preset   kind, text, sort and option keys
+ * @param instance the instance to install into, `null` to ask on every install
+ */
+const open = (preset: SearchParams, instance: string | null): void => {
+  applyPreset(preset);
+  target.value = instance;
+  animate.value = props.transition;
+  show.value = true;
+};
+
+defineExpose({open});
+
 const namesTab = () => show.value && !props.fix;
 useTabTitle(() => namesTab() ? t("pages.search.title") : null, () => namesTab() ? "icon-search" : null);
 
@@ -205,7 +272,7 @@ watch(() => props.fix, () => {
 </script>
 
 <template>
-  <div class="search-bar absolute z-2 flex justify" :class="[show ? 'search-header' : 'search-input', {animate, closing}]">
+  <div v-if="show || closing || !hideBar" class="search-bar absolute z-2 flex justify" :class="[show ? 'search-header' : 'search-input', {animate, closing}]">
     <input type="text" class="zyn-input" :class="closable ? 'mr-8' : ''" v-model="query" @keydown.enter="searchNow()" @click="showSearch(true)" @input="showSearch(true)" :placeholder="t('pages.search.placeholder')">
     <button class="zyn-btn compact transparent absolute right-0 hover-danger" v-if="show && closable" @click="showSearch(false)"><i class="bi bi-x-lg"/></button>
   </div>
@@ -224,7 +291,7 @@ watch(() => props.fix, () => {
           <div class="flex flex-col h-full w-full pt-2 overflow-hidden overflow-y-auto" data-gamepad-zone="settings-menu" data-gamepad-tabs="page">
             <div style="border-bottom: 1px solid var(--zyn-ov-brighter-200);">
               <input type="text" v-model="filterText" class="zyn-btn darker compact outline-none w-full search-filter" :placeholder="t('pages.search.menu.searchFilters')">
-              <select v-model="kind" class="zyn-select search-select">
+              <select v-if="!hideBar" v-model="kind" class="zyn-select search-select">
                 <option v-for="type_ in PROJECT_KINDS" :key="type_" :value="type_">
                   {{ t("pages.search.menu." + type_) }}
                 </option>
@@ -289,6 +356,7 @@ watch(() => props.fix, () => {
 }
 
 .search-menu {
+  position: relative;
   flex-shrink: 0;
   background: var(--zyn-background-bright);
   border-bottom: 1px solid var(--zyn-border);
@@ -297,7 +365,7 @@ watch(() => props.fix, () => {
 
 .search-target {
   min-width: 0;
-  max-width: 50%;
+  max-width: min(50%, calc(100% - 28rem));
   height: 2rem;
   background: var(--zyn-ov-darker-200);
   font-size: 0.8rem;

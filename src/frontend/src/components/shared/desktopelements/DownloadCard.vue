@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed} from "vue";
 import {useI18n} from "vue-i18n";
-import {downloadProgress, type DownloadEntry} from "../../../assets/zyneon/scripts/downloads";
+import {downloadProgress, useSmoothProgress, type DownloadEntry} from "../../../assets/zyneon/scripts/downloads";
 import Card from "./Card.vue";
 
 const props = defineProps<{
@@ -62,7 +62,7 @@ const statusLabel = computed(() => {
 /** Tells whether the update installs when its download is done or only waits in the background for the user. */
 const updateHint = computed(() => t(props.updateQueued ? "overlay.updater.hint" : "overlay.updater.background"));
 
-const progress = computed(() => downloadProgress(props.job));
+const progress = useSmoothProgress(() => downloadProgress(props.job));
 const showProgress = computed(() => !props.finished && progress.value !== undefined);
 const pauseLabel = computed(() => t(props.job.paused ? "pages.downloads.actions.resume" : "pages.downloads.actions.pause"));
 

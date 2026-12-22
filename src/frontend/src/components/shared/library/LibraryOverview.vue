@@ -2,6 +2,7 @@
 import {computed, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import LibraryInstanceIcon from "./LibraryInstanceIcon.vue";
+import InstancePlayButton from "./InstancePlayButton.vue";
 import {useInstances, type LocalInstance} from "../../../assets/zyneon/scripts/instances";
 import {instanceMenu} from "../../../assets/zyneon/scripts/instanceMenu";
 import {ContextMenu} from "../../../assets/zyneon/scripts";
@@ -9,6 +10,7 @@ import {vContextMenu, type ContextMenuEntry} from "../../../assets/zyneon/script
 
 const emit = defineEmits<{
   open: [id: string];
+  loginRequired: [];
   seeInstances: [];
 }>();
 
@@ -116,7 +118,7 @@ function openMenu(entry: LocalInstance, event: MouseEvent) {
       </div>
       <div v-else-if="loaded && shown.length === 0" class="overview-note">{{ t("pages.library.overview.noMatch") }}</div>
       <div v-else class="results" :class="layout">
-        <article v-for="entry in shown" :key="entry.id" class="result zyn-br-md" v-context-menu="() => menu(entry)" @dblclick="emit('open', entry.id)">
+        <article v-for="entry in shown" :key="entry.id" class="result zyn-br-md" role="button" tabindex="0" v-context-menu="() => menu(entry)" @click="emit('open', entry.id)" @keydown.enter="emit('open', entry.id)">
           <div class="result-main">
             <div class="result-icon zyn-br-md"><LibraryInstanceIcon :instance="entry"/></div>
             <div class="result-body">
@@ -133,8 +135,8 @@ function openMenu(entry: LocalInstance, event: MouseEvent) {
             </div>
           </div>
           <div class="result-actions">
-            <button type="button" class="result-action" v-tooltip="t('pages.library.menu.instance.more')" :aria-label="t('pages.library.menu.instance.more')" @click="openMenu(entry, $event)"><i class="bi bi-three-dots"/></button>
-            <button type="button" class="result-action result-open" @click="emit('open', entry.id)"><i class="bi bi-box-arrow-in-right"/>{{ t("pages.library.menu.instance.open") }}</button>
+            <button type="button" class="result-action" v-tooltip="t('pages.library.menu.instance.more')" :aria-label="t('pages.library.menu.instance.more')" @click.stop="openMenu(entry, $event)"><i class="bi bi-three-dots"/></button>
+            <InstancePlayButton :instance="entry" @login-required="emit('loginRequired')" @open="emit('open', entry.id)"/>
           </div>
         </article>
       </div>
@@ -178,6 +180,7 @@ function openMenu(entry: LocalInstance, event: MouseEvent) {
 }
 
 .result {
+  cursor: pointer;
   display: flex;
   gap: 0.75rem;
   align-items: center;
@@ -214,7 +217,7 @@ function openMenu(entry: LocalInstance, event: MouseEvent) {
   height: 1.5rem;
   padding: 0 0.5rem;
   border: none;
-  border-radius: var(--zyn-br-md, 0.75rem);
+  border-radius: calc(0.625 * var(--zyn-br, 1rem));
   background: var(--zyn-ov-darker-200);
   color: inherit;
   font-size: 0.75rem;
@@ -228,16 +231,6 @@ function openMenu(entry: LocalInstance, event: MouseEvent) {
   background: var(--zyn-ov-brighter-200);
 }
 
-.result-open {
-  background: var(--zyn-accent);
-  color: #fff;
-  font-weight: 600;
-}
-
-.result-open:hover {
-  background: var(--zyn-accent);
-  filter: brightness(1.1);
-}
 
 .results.grid .result {
   flex-direction: column;

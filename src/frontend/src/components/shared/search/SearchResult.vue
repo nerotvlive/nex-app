@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import {useI18n} from "vue-i18n";
-import {openExternal} from "../../../assets/zyneon/scripts/shared";
 import {onBeforeUnmount} from "vue";
 import {useRouter} from "vue-router";
 import {openTab} from "../../../assets/zyneon/scripts/tabs";
@@ -118,7 +117,6 @@ onBeforeUnmount(cancelPrefetch);
         </div>
       </div>
       <div class="result-actions">
-        <button v-for="source in hit.sources" :key="source.id" type="button" class="result-action" v-tooltip="t('pages.search.results.showAt', {source: sourceOf(source.id).name})" @click="openExternal(source.url)"><i class="bi bi-box-arrow-up-right"/></button>
         <button type="button" class="result-action" v-tooltip="t('pages.search.results.openTab')" @click="openInApp(hit)"><i class="bi bi-window-plus"/></button>
         <InstallButton class="result-action result-install" :style="{'--install-bg': installSource(hit).color, '--install-fg': installSource(hit).textColor}" :kind="kind" :source="hit.sources[0]!.id" :project-id="hit.sources[0]!.projectId" :title="hit.title" :icon-url="hit.iconUrl" :instance="instance" :installed="isInstalled(hit)" @installed="emit('installed', $event)"/>
       </div>
@@ -175,7 +173,7 @@ onBeforeUnmount(cancelPrefetch);
   height: 1.5rem;
   padding: 0 0.5rem;
   border: none;
-  border-radius: var(--zyn-br-md, 0.75rem);
+  border-radius: calc(0.625 * var(--zyn-br, 1rem));
   background: var(--zyn-ov-darker-200);
   color: inherit;
   font-size: 0.75rem;

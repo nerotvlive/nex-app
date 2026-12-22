@@ -2,6 +2,7 @@ import {ref} from 'vue';
 import {ipcInvoke} from './api';
 import type {ContentSource} from './content';
 import {refreshInstances, type ModLoader} from './instances';
+import {contentChanged} from './content';
 
 /** A file of a pack the user has to download by hand, because the platform doesn't let apps download it. */
 export interface BlockedFile {
@@ -88,7 +89,11 @@ export interface PackInstallResult {
  * @param request what to install and how
  * @returns the new instance and the files the user has to download by hand
  */
-export const installPack = (request: PackInstallRequest): Promise<PackInstallResult> => ipcInvoke<PackInstallResult>('packs.install', {...request, name: request.name?.trim() || undefined});
+export const installPack = async (request: PackInstallRequest): Promise<PackInstallResult> => {
+    const result = await ipcInvoke<PackInstallResult>('packs.install', {...request, name: request.name?.trim() || undefined});
+    await refreshInstances();
+    return result;
+};
 
 /**
  * @param id an instance
@@ -125,7 +130,9 @@ export const checkPack = (id: string, force: boolean = false): Promise<PackLink 
  */
 export const updatePack = async (id: string, versionId?: string): Promise<PackInstallResult> => {
     try {
-        return await ipcInvoke<PackInstallResult>('packs.update', {id, versionId});
+        const result = await ipcInvoke<PackInstallResult>('packs.update', {id, versionId});
+        contentChanged(id);
+        return result;
     } finally {
         packRevision.value++;
     }
@@ -183,11 +190,32 @@ export const importPackFile = async (): Promise<PackInstallResult | null> => {
 /**
  * Lets the user choose where to save an instance as a modpack file and writes it.
  *
- * @param id     the instance
- * @param format the format
+ * @param id      the instance
+ * @param format  the format
+ * @param include the top level files and folders to put into the pack, the default ones without it
  * @returns what was written, `null` if the dialog was cancelled
  */
-export const exportPack = (id: string, format: PackExportFormat): Promise<PackExportResult | null> => ipcInvoke<PackExportResult | null>('packs.export', {id, format});
+export const exportPack = (id: string, format: PackExportFormat, include?: string[]): Promise<PackExportResult | null> => ipcInvoke<PackExportResult | null>('packs.export', {id, format, include});
+
+/** A file or folder of the game directory that can be exported. */
+export interface PackExportEntry {
+    /** The name. */
+    name: string;
+    /** `true` for a folder. */
+    folder: boolean;
+    /** The size in bytes, of all files for a folder. */
+    size: number;
+    /** `true` if it is exported by default. */
+    selected: boolean;
+}
+
+/**
+ * @param id     the instance
+ * @param format the format
+ * @param path   a folder in the game directory with `/`, the game directory itself if omitted
+ * @returns the files and folders of the folder that can be exported
+ */
+export const exportEntries = (id: string, format: PackExportFormat, path?: string): Promise<PackExportEntry[]> => ipcInvoke<PackExportEntry[]>('packs.exportEntries', {id, format, path: path ?? null});
 
 /** The modpack an instance of another launcher was installed from. */
 export interface ForeignPack {
@@ -247,6 +275,33 @@ export interface ForeignLauncher {
     instances: ForeignInstance[];
 }
 
+/** How a launcher looks in the lists: its color, the text color on it and its icon. */
+export interface LauncherStyle {
+    /** The background color. */
+    color: string;
+    /** The color of the icon on the background. */
+    text: string;
+    /** The Bootstrap icon class. */
+    icon: string;
+}
+
+/** The colors and icons of the launchers, like the colors of the search sources. */
+const LAUNCHER_STYLES: Record<string, LauncherStyle> = {
+    curseforge: {color: "#f16436", text: "#ffffff", icon: "bi-fire"},
+    modrinth: {color: "#1bd96a", text: "#0b2b17", icon: "bi-box-seam"},
+    prism: {color: "#9d7ad8", text: "#ffffff", icon: "bi-gem"},
+    multimc: {color: "#6a9c3a", text: "#ffffff", icon: "bi-grid-3x3"},
+    technic: {color: "#e2382e", text: "#ffffff", icon: "bi-gear-wide-connected"},
+    minecraft: {color: "#3c8527", text: "#ffffff", icon: "bi-box"},
+    custom: {color: "var(--zyn-accent)", text: "#ffffff", icon: "bi-folder"}
+};
+
+/**
+ * @param id the id of a launcher, see {@link ForeignLauncher.id}
+ * @returns its color and icon, the ones of a folder for unknown launchers
+ */
+export const launcherStyle = (id: string): LauncherStyle => LAUNCHER_STYLES[id] ?? LAUNCHER_STYLES.custom!;
+
 /** How an instance of another launcher is taken over. */
 export type ImportMode = 'copy' | 'move' | 'link';
 
@@ -277,4 +332,34 @@ export const importLauncherInstance = async (folder: string, mode: ImportMode): 
     const result = await ipcInvoke<{ id: string }>('imports.launcher', {folder, mode});
     await refreshInstances();
     return result.id;
+};
+
+declare global {
+    interface Window {
+        /** Called by the backend when the app was opened with modpack files while it runs. */
+        nexPackFilesPending?: () => void;
+    }
+}
+
+/** A modpack file the app was opened with, for example by a double click in the file manager. */
+export interface PendingPackFile {
+    /** The path of the file. */
+    path: string;
+    /** The file name. */
+    name: string;
+}
+
+/** @returns the modpack files the app was opened with since the last call */
+export const pendingPackFiles = (): Promise<PendingPackFile[]> => ipcInvoke<PendingPackFile[]>('packs.pendingFiles', {});
+
+/**
+ * Imports a modpack file the app was opened with.
+ *
+ * @param path the path as `pendingPackFiles` gave it
+ * @returns the new instance and the files to download by hand
+ */
+export const importPendingPack = async (path: string): Promise<PackInstallResult> => {
+    const result = await ipcInvoke<PackInstallResult>('packs.importFile', {path});
+    await refreshInstances();
+    return result;
 };

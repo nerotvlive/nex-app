@@ -1,5 +1,4 @@
 import {ZyneonSettings} from "./settings.ts";
-import {ipcInvoke} from "./api.ts";
 
 /** Severity of a log entry, the same levels as the backend logger. */
 export type LogLevel = 'DEBUG' | 'INFO' | 'WARN' | 'ERROR';
@@ -129,25 +128,6 @@ export function getLogger(source: string): Logger {
 export function onLog(listener: LogListener): () => void {
     listeners.add(listener);
     return () => listeners.delete(listener);
-}
-
-/** @returns the last entries of this page, oldest first */
-export function getLogHistory(): LogEntry[] {
-    return [...history];
-}
-
-/**
- * Loads the recent entries of the backend logger.
- *
- * @param level the lowest level to load
- * @param limit how many of the newest entries to load at most
- */
-export async function fetchBackendLogs(level: LogLevel = 'INFO', limit = 200): Promise<LogEntry[]> {
-    try {
-        return await ipcInvoke<LogEntry[]>('logs.list', {level: level.toLowerCase(), limit});
-    } catch {
-        return [];
-    }
 }
 
 let installed = false;

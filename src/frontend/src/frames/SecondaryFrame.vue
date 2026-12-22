@@ -5,11 +5,14 @@ import TooltipHost from "../components/shared/desktopelements/TooltipHost.vue";
 import DebugOverlay from "../components/shared/desktopelements/DebugOverlay.vue";
 import {computed, onMounted} from 'vue'
 import {WindowControls, ZyneonSettings} from "../assets/zyneon/scripts";
+import {useDiscordReporting} from "../assets/zyneon/scripts/discord";
 import {useI18n} from "vue-i18n";
 import {useRoute} from "vue-router";
 
 const route = useRoute();
 const { t } = useI18n();
+
+useDiscordReporting(false);
 
 const withNavigation = computed(() => {
   return (route.path !== '/skineditor' && route.path !== '/intro');

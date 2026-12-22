@@ -27,9 +27,13 @@ import java.util.List;
  */
 public record DiscordActivity(Type type, String details, String state, Instant start, Instant end, String largeImage, String largeText, String smallImage, String smallText, String partyId, int partySize, int partyMax, List<Button> buttons) {
 
+    /** The longest text Discord accepts in a field. */
     private static final int MAX_TEXT = 128;
+    /** The longest label of a button. */
     private static final int MAX_BUTTON_LABEL = 32;
+    /** The longest address of a button. */
     private static final int MAX_BUTTON_URL = 512;
+    /** The most buttons Discord shows. */
     private static final int MAX_BUTTONS = 2;
 
     /** The activity types Discord accepts from rich presence clients. */
@@ -39,6 +43,7 @@ public record DiscordActivity(Type type, String details, String state, Instant s
         WATCHING(3),
         COMPETING(5);
 
+        /** The number Discord uses for the type. */
         private final int code;
 
         Type(int code) {
@@ -116,12 +121,22 @@ public record DiscordActivity(Type type, String details, String state, Instant s
         return activity;
     }
 
+    /**
+     * @param node  the object to write to
+     * @param field the name of the field
+     * @param value the text, left out if it is blank
+     */
     private static void putText(ObjectNode node, String field, String value) {
         if (value == null || value.isBlank()) return;
         String text = limit(value.strip(), MAX_TEXT);
         node.put(field, text.length() < 2 ? text + "​" : text);
     }
 
+    /**
+     * @param value a text
+     * @param max   the longest allowed length
+     * @return the text, cut to the length
+     */
     private static String limit(String value, int max) {
         return value.length() <= max ? value : value.substring(0, max - 1) + "…";
     }
@@ -129,18 +144,31 @@ public record DiscordActivity(Type type, String details, String state, Instant s
     /** Builds a {@link DiscordActivity}. */
     public static final class Builder {
 
+        /** The type, playing by default. */
         private Type type = Type.PLAYING;
+        /** The first line. */
         private String details;
+        /** The second line. */
         private String state;
+        /** The start of the elapsed time. */
         private Instant start;
+        /** The end of the remaining time. */
         private Instant end;
+        /** The key or address of the large image. */
         private String largeImage;
+        /** The tooltip of the large image. */
         private String largeText;
+        /** The key or address of the small image. */
         private String smallImage;
+        /** The tooltip of the small image. */
         private String smallText;
+        /** The id of the party. */
         private String partyId;
+        /** How many are in the party. */
         private int partySize;
+        /** How many fit into the party. */
         private int partyMax;
+        /** The buttons, at most two are sent. */
         private final List<Button> buttons = new ArrayList<>();
 
         /**

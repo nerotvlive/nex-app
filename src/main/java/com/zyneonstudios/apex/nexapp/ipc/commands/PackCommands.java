@@ -7,6 +7,7 @@ import com.zyneonstudios.apex.nexapp.integrations.imports.LauncherImporter;
 import com.zyneonstudios.apex.nexapp.integrations.imports.LauncherImports;
 import com.zyneonstudios.apex.nexapp.integrations.packs.BlockedFiles;
 import com.zyneonstudios.apex.nexapp.integrations.packs.PackExporter;
+import com.zyneonstudios.apex.nexapp.integrations.packs.PendingPacks;
 import com.zyneonstudios.apex.nexapp.integrations.packs.PackInstaller;
 import com.zyneonstudios.apex.nexapp.integrations.packs.PackLink;
 import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance;
@@ -31,8 +32,9 @@ import java.util.Map;
  * {@code packs.info} tells what an instance was installed from, {@code packs.resolveBlocked} takes over files the
  * user downloaded by hand, {@code packs.check} looks for a newer version, {@code packs.update} installs one,
  * {@code packs.mode} chooses how updates are installed and {@code packs.repair} downloads the files of an instance
- * again, {@code packs.import} imports a {@code .mrpack}, CurseForge zip or {@code .nexpack} file and
- * {@code packs.export} writes an instance as one. {@code imports.launchers} lists the instances of other launchers,
+ * again, {@code packs.import} imports a {@code .mrpack}, CurseForge zip or {@code .nexpack} file (files the app was
+ * opened with via {@code packs.pendingFiles} and {@code packs.importFile}) and
+ * {@code packs.export} writes an instance as one ({@code packs.exportEntries} lists a folder for the export dialog). {@code imports.launchers} lists the instances of other launchers,
  * {@code imports.launcher} imports one of them as a copy, moved or linked, {@code imports.addFolder} and
  * {@code imports.removeFolder} change the folders the user added. Linked instances are checked in the background every half hour; instances in the mode
  * {@link PackLink#MODE_BACKGROUND} are updated right away.
@@ -41,6 +43,9 @@ final class PackCommands {
 
     /** The logger. */
     private static final Logger LOGGER = Logger.get("PackCommands");
+
+    /** The most files and folders an export takes by name. */
+    private static final int MAX_INCLUDE = 20000;
 
     /** How long a check result counts as fresh, in milliseconds. */
     private static final long CHECK_INTERVAL = 10L * 60 * 1000;
@@ -73,6 +78,10 @@ final class PackCommands {
         router.register("packs.repair", PackCommands::repair);
         router.register("packs.import", PackCommands::importPack);
         router.register("packs.export", PackCommands::exportPack);
+        router.register("packs.exportEntries", PackCommands::exportEntries);
+        router.register("packs.pendingFiles", _ -> PendingPacks.take().stream().map(file -> Map.of("path", file.toString(),
+                "name", file.getFileName().toString())).toList());
+        router.register("packs.importFile", PackCommands::importFile);
         router.register("imports.launchers", _ -> launchers());
         router.register("imports.addFolder", PackCommands::addImportFolder);
         router.register("imports.removeFolder", PackCommands::removeImportFolder);
@@ -312,10 +321,31 @@ final class PackCommands {
     }
 
     /**
+     * Imports a modpack file the app was opened with, see {@code packs.pendingFiles}.
+     *
+     * @param request the payload contains the {@code path} as {@code packs.pendingFiles} gave it
+     * @return the new instance and the files the user has to download by hand
+     * @throws IpcException with status {@code 403} if the file wasn't handed out, {@code 422} if it is no modpack
+     */
+    private static PackInstaller.Result importFile(IpcRequest request) {
+        Path file = Path.of(String.valueOf(request.string("path")));
+        if (!PendingPacks.claim(file)) throw new IpcException(403, "The file wasn't opened with the app");
+        try {
+            return installer().importArchive(file, new PackInstaller.Options(null, null, null));
+        } catch (DownloadManager.Cancelled e) {
+            throw new IpcException(410, "The import was cancelled");
+        } catch (IOException | IllegalStateException e) {
+            LOGGER.warn("The modpack " + file.getFileName() + " couldn't be imported: " + e.getMessage());
+            throw new IpcException(422, "The modpack couldn't be imported");
+        }
+    }
+
+    /**
      * Lets the user choose where to save an instance as a modpack file and writes it.
      *
-     * @param request the payload contains the instance {@code id} and the {@code format} ({@code mrpack},
-     *                {@code curseforge} or {@code nexpack})
+     * @param request the payload contains the instance {@code id}, the {@code format} ({@code mrpack},
+     *                {@code curseforge} or {@code nexpack}) and optionally {@code include}, the names of the top level
+     *                files and folders to put into the pack
      * @return what was written, {@code null} if the dialog was cancelled
      */
     private static PackExporter.Result exportPack(IpcRequest request) {
@@ -336,7 +366,8 @@ final class PackCommands {
             target = target.resolveSibling(target.getFileName() + format.extension());
         }
         try {
-            return new PackExporter(ContentCommands.manager().cache()).export(instance, loaderVersion(instance), format, target);
+            return new PackExporter(ContentCommands.manager().cache()).export(instance, loaderVersion(instance), format, target,
+                    include(request.field("include")));
         } catch (IOException e) {
             LOGGER.warn("The modpack couldn't be exported: " + e.getMessage());
             throw IpcException.internal("The modpack couldn't be exported");
@@ -458,6 +489,35 @@ final class PackCommands {
             throw IpcException.internal("The folder couldn't be removed");
         }
         return launchers();
+    }
+
+    /**
+     * @param request the payload contains the instance {@code id}, the {@code format} and optionally a folder {@code path}
+     * @return the files and folders of the game directory (or the folder) that can be exported, the default ones selected
+     */
+    private static List<PackExporter.Entry> exportEntries(IpcRequest request) {
+        LocalInstance instance = instance(request);
+        PackExporter.Format format = PackExporter.Format.of(request.string("format"));
+        try {
+            return PackExporter.entries(instance.directory(), format == null ? PackExporter.Format.NEXPACK : format, request.string("path"));
+        } catch (IllegalArgumentException e) {
+            throw IpcException.badRequest(e.getMessage());
+        } catch (IOException e) {
+            throw IpcException.internal("The game directory couldn't be read");
+        }
+    }
+
+    /**
+     * @param value the {@code include} value of a request
+     * @return the names it lists, {@code null} if it lists none (the default entries are exported then)
+     */
+    private static List<String> include(JsonNode value) {
+        if (value == null || !value.isArray()) return null;
+        List<String> names = new java.util.ArrayList<>();
+        for (JsonNode entry : value) {
+            if (entry.isString() && names.size() < MAX_INCLUDE) names.add(entry.asString());
+        }
+        return names;
     }
 
     /**

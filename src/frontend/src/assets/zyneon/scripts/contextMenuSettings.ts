@@ -2,8 +2,9 @@ import type {ContextMenuEntry, ContextMenuItem} from "./contextMenu";
 import {i18n} from "./lang";
 import {ANIMATION_LEVELS, ROUNDING_RANGE, SCALE_RANGE, ZyneonSettings} from "./settings";
 import {isApp} from "./shared";
-import {NEW_TAB_PAGE_KEY, openTab} from "./tabs";
+import {NEW_TAB_PAGE_KEY, openTab, START_LAST_PAGE, START_NEW_TAB, START_PAGE_KEY} from "./tabs";
 import {hasBackend, ipcInvoke} from "./api";
+import {discordStatus, setDiscordEnabled} from "./discord";
 import type {InstanceField, InstanceSettingsData, InstanceValues} from "./instances";
 import {
     DEFAULT_SKIN_EDITOR_SETTINGS,
@@ -21,8 +22,6 @@ import {
 
 /** The bridge functions of the app window that keep settings in the backend. */
 interface SettingsBridge {
-    discordRpcStatus?: () => Promise<unknown>;
-    setDiscordRpc?: (enabled: boolean) => Promise<unknown>;
     getRememberWindow?: () => Promise<unknown>;
     setRememberWindow?: (remember: boolean) => Promise<unknown>;
 }
@@ -96,11 +95,10 @@ const SKIN_EDITOR_CHOICES: Partial<Record<keyof SkinEditorSettings, { value: str
  */
 export async function refreshBackendSettings(): Promise<void> {
     const jobs: Promise<void>[] = [];
-    if (typeof bridge.discordRpcStatus === "function") {
-        jobs.push(bridge.discordRpcStatus().then(status => {
-            const value = status as { available?: boolean, enabled?: boolean } | null;
-            backend.discordAvailable = value?.available === true;
-            backend.discordEnabled = value?.enabled === true;
+    if (hasBackend()) {
+        jobs.push(discordStatus().then(status => {
+            backend.discordAvailable = status.available;
+            backend.discordEnabled = status.enabled;
         }).catch(() => undefined));
     }
     if (ZyneonSettings.canChangeFrame && typeof bridge.getRememberWindow === "function") {
@@ -165,6 +163,7 @@ function setLanguage(language: typeof LANGUAGES[number]): void {
 function generalEntries(): ContextMenuItem {
     const language = localStorage.getItem("user-lang") ?? "auto";
     const startPage = localStorage.getItem(NEW_TAB_PAGE_KEY) ?? "/dashboard";
+    const launchPage = localStorage.getItem(START_PAGE_KEY) ?? START_NEW_TAB;
     const children: ContextMenuEntry[] = [
         {
             id: "language",
@@ -189,6 +188,19 @@ function generalEntries(): ContextMenuItem {
             }))
         },
         {
+            id: "launchPage",
+            labelKey: "pages.settings.general.basics.startPage.title",
+            icon: "bi bi-rocket-takeoff",
+            children: [
+                {id: "launchPage-" + START_NEW_TAB, labelKey: "pages.settings.general.basics.startPage.newTab"},
+                {id: "launchPage-" + START_LAST_PAGE, labelKey: "pages.settings.general.basics.startPage.last"},
+                ...START_PAGES.filter(page => isApp || !page.app).map(page => ({id: "launchPage-" + page.path, labelKey: page.labelKey}))
+            ].map(entry => {
+                const value = entry.id.substring("launchPage-".length);
+                return {...entry, checked: launchPage === value, action: () => localStorage.setItem(START_PAGE_KEY, value)};
+            })
+        },
+        {
             id: "menuExpanded",
             labelKey: "contextMenu.settings.menuExpanded",
             icon: "bi bi-layout-sidebar",
@@ -205,7 +217,7 @@ function generalEntries(): ContextMenuItem {
             disabled: !backend.discordAvailable,
             action: () => {
                 backend.discordEnabled = !backend.discordEnabled;
-                void bridge.setDiscordRpc?.(backend.discordEnabled);
+                void setDiscordEnabled(backend.discordEnabled).catch(() => undefined);
             }
         });
     }

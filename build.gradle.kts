@@ -117,7 +117,7 @@ repositories {
 }
 
 dependencies {
-    implementation("tools.jackson.core:jackson-databind:3.3.0")
+    implementation("tools.jackson.core:jackson-databind:3.3.1")
     implementation("com.zyneonstudios.apex:jauri-webview:0.45")
     implementation("org.xerial:sqlite-jdbc:3.55.0.0")
 
@@ -516,8 +516,8 @@ val linuxDir = layout.buildDirectory.dir("linux")
 // unused heap to the system while the app idles in the background.
 val commonJavaOptions = listOf(
     "--java-options", "--enable-native-access=ALL-UNNAMED",
-    "--java-options", "-Xms32m",
-    "--java-options", "-Xmx128m",
+    "--java-options", "-Xms64m",
+    "--java-options", "-Xmx256m",
     "--java-options", "-Xss256k",
     "--java-options", "-XX:+UseG1GC",
     "--java-options", "-XX:G1PeriodicGCInterval=5000"
@@ -577,8 +577,15 @@ fun Exec.jpackageInstaller(type: String, appImage: Provider<Directory>, appImage
 
 val nexskinMimeType = "application/x-nexskin"
 val nexskinDescription = "NEX App Skin"
+val nexpackMimeType = "application/x-nexpack"
+val nexpackDescription = "NEX App Modpack"
+// Modpacks of other formats the app imports too; it only offers itself for them, the user chooses the default app
+val mrpackMimeType = "application/x-modrinth-modpack+zip"
+val mrpackDescription = "Modrinth Modpack"
+val zipMimeType = "application/zip"
 
-fun nexskinMimeInfo(icon: String) = """
+// The file types the app opens: skins open the skin editor, modpacks are imported into the library
+fun nexMimeInfo(icon: String) = """
     <?xml version="1.0" encoding="UTF-8"?>
     <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
       <mime-type type="$nexskinMimeType">
@@ -587,8 +594,83 @@ fun nexskinMimeInfo(icon: String) = """
         <icon name="$icon"/>
         <glob pattern="*.nexskin"/>
       </mime-type>
+      <mime-type type="$nexpackMimeType">
+        <comment>$nexpackDescription</comment>
+        <sub-class-of type="application/zip"/>
+        <icon name="$icon"/>
+        <glob pattern="*.nexpack"/>
+      </mime-type>
+      <mime-type type="$mrpackMimeType">
+        <comment>$mrpackDescription</comment>
+        <sub-class-of type="application/zip"/>
+        <glob pattern="*.mrpack"/>
+      </mime-type>
     </mime-info>
 """.trimIndent() + "\n"
+
+/**
+ * Writes the jpackage file association files of .nexskin and .nexpack (Windows). .mrpack and .zip are only offered
+ * under "Open with" there, see main.wxs, so the app never becomes their default without the user choosing it.
+ *
+ * @param dir  the folder to write them to
+ * @param icon the icon of the files
+ * @return the files, each passed with --file-associations
+ */
+fun writeFileAssociations(dir: File, icon: File): List<File> {
+    dir.mkdirs()
+    val types = listOf(Triple("nexskin", nexskinMimeType, nexskinDescription), Triple("nexpack", nexpackMimeType, nexpackDescription))
+    return types.map { (extension, mime, description) ->
+        dir.resolve("$extension.properties").apply {
+            writeText("extension=$extension\nmime-type=$mime\ndescription=$description\nicon=${icon.absolutePath.replace("\\", "/")}\n")
+        }
+    }
+}
+
+/**
+ * Adds the file types to the Info.plist of the app bundle: jpackage only writes file associations into an app image
+ * it builds itself, and it can't offer the app for a type that macOS already knows (.zip). NEX App owns .nexskin and
+ * .nexpack, .mrpack and .zip only list it as alternative app. The bundle is signed again (ad hoc) afterwards because
+ * the change breaks the signature jpackage made.
+ *
+ * @param plist the Info.plist of the bundle
+ */
+fun addMacDocumentTypes(plist: File) {
+    val text = plist.readText()
+    if (text.contains("CFBundleDocumentTypes")) return
+    val icon = Regex("<key>CFBundleIconFile</key>\\s*<string>([^<]*)</string>").find(text)?.groupValues?.get(1)
+    val iconEntry = if (icon == null) "" else "<key>CFBundleTypeIconFile</key><string>$icon</string>"
+    fun documentType(name: String, role: String, rank: String, type: String, withIcon: Boolean) =
+        "<dict><key>CFBundleTypeName</key><string>$name</string><key>CFBundleTypeRole</key><string>$role</string>" +
+            "<key>LSHandlerRank</key><string>$rank</string><key>LSItemContentTypes</key><array><string>$type</string></array>" +
+            (if (withIcon) iconEntry else "") + "</dict>"
+    fun typeDeclaration(type: String, description: String, extension: String, mime: String, withIcon: Boolean) =
+        "<dict><key>UTTypeIdentifier</key><string>$type</string><key>UTTypeDescription</key><string>$description</string>" +
+            "<key>UTTypeConformsTo</key><array><string>public.zip-archive</string><string>public.data</string></array>" +
+            (if (withIcon && icon != null) "<key>UTTypeIconFile</key><string>$icon</string>" else "") +
+            "<key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>$extension</string></array>" +
+            "<key>public.mime-type</key><array><string>$mime</string></array></dict></dict>"
+    val entries = """
+        <key>CFBundleDocumentTypes</key>
+        <array>
+        ${documentType(nexskinDescription, "Editor", "Owner", "$appId.nexskin", true)}
+        ${documentType(nexpackDescription, "Viewer", "Owner", "$appId.nexpack", true)}
+        ${documentType(mrpackDescription, "Viewer", "Alternate", "com.modrinth.mrpack", false)}
+        ${documentType("ZIP archive", "Viewer", "Alternate", "public.zip-archive", false)}
+        </array>
+        <key>UTExportedTypeDeclarations</key>
+        <array>
+        ${typeDeclaration("$appId.nexskin", nexskinDescription, "nexskin", nexskinMimeType, true)}
+        ${typeDeclaration("$appId.nexpack", nexpackDescription, "nexpack", nexpackMimeType, true)}
+        </array>
+        <key>UTImportedTypeDeclarations</key>
+        <array>
+        ${typeDeclaration("com.modrinth.mrpack", mrpackDescription, "mrpack", mrpackMimeType, false)}
+        </array>
+    """.trimIndent()
+    val end = text.lastIndexOf("</dict>")
+    if (end < 0) throw GradleException("Unexpected Info.plist: ${plist.absolutePath}")
+    plist.writeText(text.substring(0, end) + entries + "\n" + text.substring(end))
+}
 
 /**
  * @return the SHA-256 of a file as lower case hex
@@ -685,19 +767,16 @@ val buildWindowsInstaller = tasks.register<Exec>("buildWindowsInstaller") {
     description = "Builds the Windows .exe installer using jpackage and WiX"
     onlyIf { isWindows }
     dependsOn("buildWindowsBinary", signWindowsBinary, prepareWindowsResources)
-    val associations = windowsDir.get().file("nexskin.properties").asFile
+    val associations = windowsDir.get().dir("associations").asFile
     doFirst {
-        associations.parentFile.mkdirs()
-        associations.writeText(
-            "extension=nexskin\nmime-type=$nexskinMimeType\ndescription=$nexskinDescription\n" +
-            "icon=${file("src/main/resources/icon.ico").absolutePath.replace("\\", "/")}\n"
-        )
+        writeFileAssociations(associations, file("src/main/resources/icon.ico"))
     }
     jpackageInstaller(
         "exe", windowsDir, appName, windowsDir.map { it.dir("installers") },
         "--resource-dir", windowsResources.get().asFile.absolutePath,
         "--icon", file("src/main/resources/setup.ico").absolutePath,
-        "--file-associations", associations.absolutePath,
+        "--file-associations", associations.resolve("nexskin.properties").absolutePath,
+        "--file-associations", associations.resolve("nexpack.properties").absolutePath,
         "--win-dir-chooser",
         "--win-shortcut",
         "--win-menu",
@@ -738,6 +817,12 @@ tasks.register<Exec>("buildMacBinary") {
         "--java-options", "-XstartOnFirstThread",
         *iconArgs
     )
+    doLast {
+        val app = macosDir.get().asFile.resolve("$appName.app")
+        addMacDocumentTypes(app.resolve("Contents/Info.plist"))
+        val signed = ProcessBuilder("codesign", "--force", "--deep", "--sign", "-", app.absolutePath).inheritIO().start().waitFor()
+        if (signed != 0) throw GradleException("codesign failed with exit code $signed")
+    }
 }
 
 tasks.register<Exec>("buildMacInstaller") {
@@ -780,7 +865,12 @@ val linuxTokens = mapOf(
     "APP_PACKAGE" to appPackage,
     "APP_FILE_NAME" to appName.replace(" ", "_"),
     "MIME_TYPE" to nexskinMimeType,
-    "MIME_DESCRIPTION" to nexskinDescription
+    "MIME_DESCRIPTION" to nexskinDescription,
+    "PACK_MIME_TYPE" to nexpackMimeType,
+    "PACK_MIME_DESCRIPTION" to nexpackDescription,
+    "MRPACK_MIME_TYPE" to mrpackMimeType,
+    "MRPACK_MIME_DESCRIPTION" to mrpackDescription,
+    "ZIP_MIME_TYPE" to zipMimeType
 )
 
 // jpackage resources for .deb and .rpm (src/main/packaging/linux): the desktop entry template, the deb scripts and the
@@ -860,7 +950,7 @@ val desktopEntry = { exec: String, icon: String ->
     Icon=$icon
     Terminal=false
     Categories=Game;
-    MimeType=$nexskinMimeType;
+    MimeType=$nexskinMimeType;$nexpackMimeType;$mrpackMimeType;$zipMimeType;
     StartupWMClass=$appPackage
     """.trimIndent() + "\n"
 }
@@ -883,7 +973,7 @@ val prepareLinuxAppImage = tasks.register<Sync>("prepareLinuxAppImage") {
     doLast {
         val dir = appImageDir.get().asFile
         dir.resolve("$appPackage.desktop").writeText(desktopEntry("AppRun", appPackage))
-        dir.resolve("usr/share/mime/packages/$appPackage.xml").apply { parentFile.mkdirs() }.writeText(nexskinMimeInfo(appPackage))
+        dir.resolve("usr/share/mime/packages/$appPackage.xml").apply { parentFile.mkdirs() }.writeText(nexMimeInfo(appPackage))
         dir.resolve("AppRun").apply {
             writeText("#!/bin/sh\nHERE=\"$(dirname \"$(readlink -f \"$0\")\")\"\nexec \"\$HERE/bin/$appName\" \"$@\"\n")
             setExecutable(true, false)
@@ -917,7 +1007,7 @@ val prepareLinuxFlatpak = tasks.register("prepareLinuxFlatpak") {
         val dir = flatpakDir.get().asFile.apply { mkdirs() }
         linuxIcon.copyTo(dir.resolve("$appId.png"), overwrite = true)
         dir.resolve("$appId.desktop").writeText(desktopEntry(appPackage, appId))
-        dir.resolve("$appId.xml").writeText(nexskinMimeInfo(appId))
+        dir.resolve("$appId.xml").writeText(nexMimeInfo(appId))
         dir.resolve("$appId.yml").writeText(
             """
             app-id: $appId

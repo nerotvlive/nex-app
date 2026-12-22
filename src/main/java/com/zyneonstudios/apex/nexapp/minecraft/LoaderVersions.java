@@ -38,7 +38,7 @@ final class LoaderVersions {
                     String version = Nodes.text(entry.path("loader"), "version");
                     if (version != null) versions.add(version);
                 }
-                yield versions;
+                yield newestFirst(versions);
             }
             case FORGE -> {
                 String metadata = Downloader.text(ForgeInstaller.FORGE_MAVEN + "net/minecraftforge/forge/maven-metadata.xml");
@@ -63,8 +63,9 @@ final class LoaderVersions {
     }
 
     /**
-     * Picks the version to install if none is given: the recommended Forge version, the newest stable Fabric and
-     * Quilt version and the newest NeoForge version that isn't a beta.
+     * Picks the version to install if none is given: the recommended Forge version, the newest stable Fabric version,
+     * the newest Quilt version (Quilt publishes almost only betas, and its list isn't sorted) and the newest NeoForge
+     * version that isn't a beta.
      *
      * @param loader           the mod loader
      * @param minecraftVersion the Minecraft version
@@ -73,7 +74,11 @@ final class LoaderVersions {
      */
     static String recommended(ModLoader loader, String minecraftVersion) throws IOException {
         switch (loader) {
-            case FABRIC, QUILT -> {
+            case QUILT -> {
+                List<String> versions = list(loader, minecraftVersion);
+                if (!versions.isEmpty()) return versions.getFirst();
+            }
+            case FABRIC -> {
                 List<JsonNode> entries = fabricEntries(loader, minecraftVersion);
                 for (JsonNode entry : entries) {
                     JsonNode info = entry.path("loader");

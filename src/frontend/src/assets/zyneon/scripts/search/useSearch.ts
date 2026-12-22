@@ -2,14 +2,9 @@ import {computed, onBeforeUnmount, reactive, ref, watch, type ComputedRef, type 
 import {interleave, mergeGroups, mergeHits, pruneSelection} from './searchMerge';
 import type {FilterGroup, ProjectKind, SearchHit, Selection, SortKey, SourceId} from './searchResult';
 import type {SearchSource, SourcePage} from './searchService';
-import {parseSearchParams, selectionFromTags} from './searchParams';
+import {parseSearchParams, selectionFromTags, type SearchParams} from './searchParams';
 import {SEARCH_SOURCES} from './sources';
-
-/** Where the choice of the sources is stored. */
-const SOURCES_KEY = 'nexapp.neo.settings.search.sources';
-
-/** Where the sort is stored. */
-const SORT_KEY = 'nexapp.neo.settings.search.sort';
+import {SORT_KEY, storedSort, storedSources, storeSources} from './searchSettings';
 
 /** How long after the last key the search starts. */
 const DEBOUNCE = 400;
@@ -39,27 +34,6 @@ const loadFilters = (source: SearchSource, kind: ProjectKind): Promise<FilterGro
 };
 
 /**
- * @returns which sources are switched on, everything on if nothing (valid) was stored
- */
-const loadEnabled = (): Record<SourceId, boolean> => {
-    const enabled: Record<SourceId, boolean> = {curseforge: true, modrinth: true};
-    try {
-        const stored: unknown = JSON.parse(localStorage.getItem(SOURCES_KEY) ?? 'null');
-        if (stored && typeof stored === 'object') {
-            for (const id of Object.keys(enabled) as SourceId[]) {
-                const value: unknown = (stored as Record<string, unknown>)[id];
-                if (typeof value === 'boolean') {
-                    enabled[id] = value;
-                }
-            }
-        }
-    } catch {
-        return enabled;
-    }
-    return enabled;
-};
-
-/**
  * @param error what a source failed with
  * @returns a short text for the page
  */
@@ -80,6 +54,7 @@ export interface SearchState {
     errors: Record<SourceId, string | null>;
     activeSources: ComputedRef<SearchSource[]>;
     activate: () => void;
+    applyPreset: (preset: SearchParams) => void;
     setEnabled: (id: SourceId, value: boolean) => void;
     toggleOption: (groupId: string, key: string) => void;
     clearSelection: () => void;
@@ -97,9 +72,8 @@ export const useSearch = (): SearchState => {
     const preset = parseSearchParams(location.search);
     const kind = ref<ProjectKind>(preset.kind);
     const query = ref(preset.query ?? '');
-    const storedSort: string | null = localStorage.getItem(SORT_KEY);
-    const sort = ref<SortKey>(preset.sort ?? (storedSort === 'downloads' || storedSort === 'updated' || storedSort === 'newest' ? storedSort : 'relevance'));
-    const enabled = reactive<Record<SourceId, boolean>>(loadEnabled());
+    const sort = ref<SortKey>(preset.sort ?? storedSort());
+    const enabled = reactive<Record<SourceId, boolean>>(storedSources());
     const groups = ref<FilterGroup[]>([]);
     const selection = ref<Selection>({});
     const hits = ref<SearchHit[]>([]);
@@ -220,9 +194,28 @@ export const useSearch = (): SearchState => {
         void rebuild();
     };
 
+    /**
+     * Applies what a link presets while the search is already shown: kind, text, sort and options.
+     *
+     * @param next the preset
+     */
+    const applyPreset = (next: SearchParams): void => {
+        pendingTags = next.tags;
+        query.value = next.query ?? '';
+        if (next.sort) sort.value = next.sort;
+        if (kind.value !== next.kind) {
+            kind.value = next.kind;
+            return;
+        }
+        if (pendingTags.length > 0 && groups.value.length > 0) {
+            selection.value = selectionFromTags(groups.value, pendingTags);
+            pendingTags = [];
+        }
+    };
+
     const setEnabled = (id: SourceId, value: boolean): void => {
         enabled[id] = value;
-        localStorage.setItem(SOURCES_KEY, JSON.stringify(enabled));
+        storeSources(enabled);
     };
 
     const toggleOption = (groupId: string, key: string): void => {
@@ -274,6 +267,6 @@ export const useSearch = (): SearchState => {
 
     return {
         kind, query, sort, enabled, groups, selection, hits, loading, loadingFilters, hasMore, errors, activeSources,
-        activate, setEnabled, toggleOption, clearSelection, searchNow, loadMore,
+        activate, applyPreset, setEnabled, toggleOption, clearSelection, searchNow, loadMore,
     };
 };

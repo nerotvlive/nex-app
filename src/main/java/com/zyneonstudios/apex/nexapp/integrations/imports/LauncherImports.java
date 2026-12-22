@@ -342,7 +342,11 @@ public final class LauncherImports {
                 continue;
             }
             JsonNode json = readJson(instance.resolve("profile.json"));
-            if (json == null) continue;
+            if (json == null) {
+                found.add(new Found("modrinth", name(instance), instance.toString(), instance.toString(), null, null, null, null,
+                        modCount(instance), null, null, false, null));
+                continue;
+            }
             JsonNode meta = json.path("metadata");
             ModLoader loader = loader(meta.path("loader").asString("vanilla"));
             JsonNode linked = meta.path("linked_data");

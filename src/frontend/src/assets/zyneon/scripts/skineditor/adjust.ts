@@ -17,9 +17,6 @@ export interface Adjustment {
     replaceWith?: PackedColor;
 }
 
-/** The adjustments the editor offers in its menu (`replace` is used by the colour replace tool). */
-export const ADJUSTMENT_KINDS: readonly AdjustmentKind[] = ['brightnessContrast', 'hueSaturation', 'invert', 'desaturate', 'posterize'];
-
 /**
  * @returns an adjustment of the kind that changes nothing yet
  */

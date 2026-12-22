@@ -5,9 +5,11 @@
   import Badge from "../components/shared/desktopelements/Badge.vue";
   import {type Component, computed, defineComponent, h, KeepAlive, nextTick, onMounted, provide, ref, watch} from 'vue'
   import {isApp, openExternal, showUpdateDialog, ZyneonSettings} from "../assets/zyneon/scripts";
+  import {useDiscordReporting} from "../assets/zyneon/scripts/discord";
+  import SetupSteps from "../components/shared/setup/SetupSteps.vue";
   import {clearFreshNotifications, getApiStatus, getNotifications, markNotificationsSeen, unseenNotificationCategory} from "../assets/zyneon/scripts";
   import {useI18n} from "vue-i18n";
-  import {downloadProgress, useDownloads} from "../assets/zyneon/scripts/downloads";
+  import {downloadProgress, useDownloads, useSmoothProgress} from "../assets/zyneon/scripts/downloads";
   import { useRoute, useRouter } from 'vue-router';
   import titleImage from "../assets/zyneon/img/nex-app-title.png";
   import titleImageInvert from "../assets/zyneon/img/nex-app-title-invert.png";
@@ -19,11 +21,16 @@
   import TooltipHost from "../components/shared/desktopelements/TooltipHost.vue";
   import DebugOverlay from "../components/shared/desktopelements/DebugOverlay.vue";
   import TitlebarTabs from "../components/shared/TitlebarTabs.vue";
-  import {activeTab, activeTabId, appTabs, pageKey, pagePath, TAB_PAGE} from "../assets/zyneon/scripts/tabs.ts";
+  import {activeTab, activeTabId, appTabs, openTab, pageKey, pagePath, TAB_PAGE} from "../assets/zyneon/scripts/tabs.ts";
+  import {KEPT_PARAMS} from "../assets/zyneon/scripts/query";
+  import {importPendingPack, pendingPackFiles} from "../assets/zyneon/scripts/packs";
+  import {showLibraryNotice} from "../assets/zyneon/scripts/instanceMenu";
 
   const notifications = ref(false);
   const route = useRoute();
   const router = useRouter();
+
+  useDiscordReporting(true);
   const canGoBack = ref(false);
   const canGoForward = ref(false);
 
@@ -43,6 +50,7 @@
     return unavailable.value || first?.paused ? undefined : first;
   });
   const downloadsLabel = computed(() => t("titlebar.downloads", {total: n(downloadCount.value)}));
+  const runningProgress = useSmoothProgress(() => runningDownload.value ? downloadProgress(runningDownload.value) : undefined);
   const urlParams = new URLSearchParams(window.location.search);
 
   let forceTitlebar = false;
@@ -63,15 +71,18 @@
   }
 
   const withNavigation = computed(() => {
-    return (route.path !== '/' && route.path !== '/intro') && !((urlParams.has("hideNavigation") && urlParams.get("hideNavigation") === "true"));
+    return (route.path !== '/' && route.path !== '/intro' && route.path !== '/setup') && !((urlParams.has("hideNavigation") && urlParams.get("hideNavigation") === "true"));
   });
 
+  /** The setup shows its steps in place of the navigation, with the title bar but without tabs. */
+  const isSetup = computed(() => route.path === '/setup');
+
   const withTitlebar = computed(() => {
-    return ((withNavigation.value && ZyneonSettings.showTitlebar) || forceTitlebar) && !hideTitlebar;
+    return (((withNavigation.value || isSetup.value) && ZyneonSettings.showTitlebar) || forceTitlebar) && !hideTitlebar;
   });
 
   /** The app works with tabs, they are shown in its own title bar. */
-  const withTabs = computed(() => isApp && withTitlebar.value);
+  const withTabs = computed(() => isApp && withTitlebar.value && !isSetup.value);
 
   /** The logo in the title bar, the small icon while tabs need the space. */
   const titleLogo = computed(() => {
@@ -184,8 +195,54 @@
   window.hideNotifications = hideNotifications;
   window.toggleNotifications = toggleNotifications;
 
+  /**
+   * Opens links of the app that are clicked with the middle button or with Ctrl/Cmd in a new tab of the app instead of
+   * a browser window. Links to other sites are left alone.
+   *
+   * @param event the click
+   */
+  function openLinkInTab(event: MouseEvent) {
+    const wantsTab = event.button === 1 || (event.button === 0 && (event.ctrlKey || event.metaKey));
+    if (!wantsTab || !withTabs.value) return;
+    const anchor = (event.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+    if (!anchor) return;
+    const url = new URL(anchor.href, location.href);
+    if (url.origin !== location.origin) return;
+    event.preventDefault();
+    event.stopPropagation();
+    for (const key of KEPT_PARAMS) {
+      url.searchParams.delete(key);
+    }
+    const tab = openTab(url.pathname + url.search + url.hash);
+    void router.push(tab.path);
+  }
+
+  /**
+   * Imports the modpack files the app was opened with: the library shows the progress and opens the new instance.
+   */
+  async function importOpenedPacks() {
+    if (!isApp) return;
+    const files = await pendingPackFiles().catch(() => []);
+    for (const file of files) {
+      await router.push("/library?view=overview");
+      showLibraryNotice({key: "pages.library.menu.instance.importing", params: {name: file.name}, error: false, sticky: true});
+      try {
+        const result = await importPendingPack(file.path);
+        showLibraryNotice({key: "pages.library.menu.instance.imported", params: {name: file.name}, error: false});
+        await router.push(`/library?view=instance&instance=${encodeURIComponent(result.instanceId)}`);
+      } catch {
+        showLibraryNotice({key: "pages.library.menu.instance.importFailed", params: {name: file.name}, error: true});
+      }
+    }
+  }
+
+  window.nexPackFilesPending = () => void importOpenedPacks();
+
   onMounted(() => {
     ZyneonSettings.setSecondaryFrame(false);
+    void importOpenedPacks();
+    document.addEventListener("auxclick", openLinkInTab, true);
+    document.addEventListener("click", openLinkInTab, true);
 
     if (localStorage.getItem("nexapp.neo.settings.view.notifications") === "true") {
       showNotifications();
@@ -210,7 +267,7 @@
       <template #start>
         <div class="w-full h-full gap-2 flex justify-start items-center min-w-0">
           <img alt="" class="z-n1 h-4 ml-3 shrink-0" :src="titleLogo">
-          <div class="flex gap-1 shrink-0">
+          <div v-if="!isSetup" class="flex gap-1 shrink-0">
             <button type="button" class="bi bi-chevron-left px-1 transition" :class="canGoBack ? 'opacity-50 hover:opacity-100 cursor-pointer' : 'opacity-25 cursor-default'" :disabled="!canGoBack" v-tooltip="t('titlebar.back')" :aria-label="t('titlebar.back')" @click="router.back()"></button>
             <button type="button" class="bi bi-chevron-right px-1 transition" :class="canGoForward ? 'opacity-50 hover:opacity-100 cursor-pointer' : 'opacity-25 cursor-default'" :disabled="!canGoForward" v-tooltip="t('titlebar.forward')" :aria-label="t('titlebar.forward')" @click="router.forward()"></button>
           </div>
@@ -226,7 +283,7 @@
           <router-link v-if="runningDownload" to="/downloads" class="titlebar-downloads zyn-btn compact transparent text-sm"
                        :aria-label="downloadsLabel" v-tooltip="downloadsLabel">
             <i aria-hidden="true" class="icon-download"/>
-            <progress class="zyn-progress" :value="downloadProgress(runningDownload)" :aria-label="t('pages.downloads.progress')"/>
+            <progress class="zyn-progress" :value="runningProgress" :aria-label="t('pages.downloads.progress')"/>
             <span class="tabular-nums">{{ n(downloadCount) }}</span>
           </router-link>
           <Badge v-if="(getApiStatus().version.type !== 'stable' && getApiStatus().version.type !== 'no-backend') || getApiStatus().dev" :background="getApiStatus().dev ? 'var(--color-blue-500)' : 'var(--zyn-warning)'">
@@ -241,6 +298,7 @@
     <DebugOverlay/>
     <DesktopRootView class="zyneon-desktop-view">
       <template #left>
+       <SetupSteps v-if="isSetup" :class="{'rounded-border': withTitlebar}"/>
        <DesktopSideMenu data-tauri-drag-region id="navigation" data-gamepad-zone="menu" data-gamepad-tabs="main" class="desktop-side-menu flex-col" :class="{'rounded-border': withTitlebar,'hidden': !withNavigation}">
          <template #top>
            <button class="zyn-btn compact transparent" @click="ZyneonSettings.toggleMenuExpanded">
@@ -301,7 +359,7 @@
         </div>
       </template>
       <template #center>
-        <div class="zyneon-desktop-content" :class="{'rounded-border': withTitlebar,'border-none': !withNavigation}">
+        <div class="zyneon-desktop-content" :class="{'rounded-border': withTitlebar,'border-none': !withNavigation && !isSetup}">
           <div class="zyneon-desktop-content-background" />
           <div ref="pagesElement" class="zyneon-desktop-content-pages" data-gamepad-zone="content">
             <router-view v-slot="{ Component }">

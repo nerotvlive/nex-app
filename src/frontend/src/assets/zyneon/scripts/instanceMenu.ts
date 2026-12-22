@@ -11,6 +11,8 @@ export interface LibraryNotice {
     params?: Record<string, unknown>;
     /** `true` for a failure. */
     error: boolean;
+    /** `true` to keep it until the next message, for example while something runs. */
+    sticky?: boolean;
 }
 
 /** The last message of the instance menu, `null` without one. */
@@ -27,10 +29,14 @@ let noticeTimer: ReturnType<typeof setTimeout> | undefined;
 export const showLibraryNotice = (notice: LibraryNotice): void => {
     libraryNotice.value = notice;
     clearTimeout(noticeTimer);
+    if (notice.sticky) return;
     noticeTimer = setTimeout((): void => {
         libraryNotice.value = null;
     }, 6000);
 };
+
+/** The export the dialog asks about, `null` while it is closed; shown by the library page. */
+export const exportRequest = ref<{ instance: LocalInstance; format: PackExportFormat } | null>(null);
 
 /** The export formats in the order of the menu, with their icons. */
 const EXPORT_FORMATS: { format: PackExportFormat; icon: string }[] = [
@@ -44,11 +50,12 @@ const EXPORT_FORMATS: { format: PackExportFormat; icon: string }[] = [
  *
  * @param instance the instance
  * @param format   the format
+ * @param include  the top level files and folders to put into the pack, the default ones without it
  */
-const runExport = async (instance: LocalInstance, format: PackExportFormat): Promise<void> => {
-    showLibraryNotice({key: 'pages.library.menu.instance.exporting', params: {name: instance.name}, error: false});
+export const runExport = async (instance: LocalInstance, format: PackExportFormat, include?: string[]): Promise<void> => {
+    showLibraryNotice({key: 'pages.library.menu.instance.exporting', params: {name: instance.name}, error: false, sticky: true});
     try {
-        const result = await exportPack(instance.id, format);
+        const result = await exportPack(instance.id, format, include);
         if (!result) {
             libraryNotice.value = null;
             return;
@@ -65,7 +72,7 @@ const runExport = async (instance: LocalInstance, format: PackExportFormat): Pro
  * @param instance the instance
  */
 const runRepair = async (instance: LocalInstance): Promise<void> => {
-    showLibraryNotice({key: 'pages.library.menu.instance.repairing', params: {name: instance.name}, error: false});
+    showLibraryNotice({key: 'pages.library.menu.instance.repairing', params: {name: instance.name}, error: false, sticky: true});
     try {
         await repairInstance(instance.id);
         showLibraryNotice({key: 'pages.library.menu.instance.repaired', params: {name: instance.name}, error: false});
@@ -102,7 +109,9 @@ export const instanceMenu = (instance: LocalInstance, actions: InstanceMenuActio
             id: 'export-' + entry.format,
             labelKey: 'pages.library.menu.instance.formats.' + entry.format,
             icon: entry.icon,
-            action: () => void runExport(instance, entry.format)
+            action: () => {
+                exportRequest.value = {instance, format: entry.format};
+            }
         }))
     },
     {id: 'repair', labelKey: 'pages.library.menu.instance.repair', icon: 'bi bi-wrench-adjustable', action: () => void runRepair(instance)}

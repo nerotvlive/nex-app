@@ -21,16 +21,25 @@ import java.util.concurrent.*;
  */
 public final class DiscordIpcClient implements Closeable {
 
+    /** The logger. */
     private static final Logger LOGGER = Logger.get("Discord");
 
+    /** How long Discord may take to answer the handshake. */
     private static final Duration READY_TIMEOUT = Duration.ofSeconds(10);
+    /** How long Discord may take to answer a command. */
     private static final Duration COMMAND_TIMEOUT = Duration.ofSeconds(10);
 
+    /** The socket or pipe to Discord. */
     private final DiscordTransport transport;
+    /** Reads and writes the JSON payloads. */
     private final ObjectMapper mapper = Json.mapper();
+    /** The commands waiting for an answer, by nonce. */
     private final Map<String, CompletableFuture<JsonNode>> pending = new ConcurrentHashMap<>();
+    /** Completes with the user when Discord accepted the handshake. */
     private final CompletableFuture<DiscordUser> ready = new CompletableFuture<>();
+    /** Completes when the connection is closed. */
     private final CompletableFuture<Void> closed = new CompletableFuture<>();
+    /** Reads the frames from Discord. */
     private final Thread reader;
 
     private DiscordIpcClient(DiscordTransport transport) {
@@ -123,6 +132,7 @@ public final class DiscordIpcClient implements Closeable {
         return future;
     }
 
+    /** Reads frames until the connection closes and answers pings. */
     private void readLoop() {
         IOException cause = null;
         try {
@@ -148,6 +158,9 @@ public final class DiscordIpcClient implements Closeable {
         }
     }
 
+    /**
+     * @param message a payload from Discord: the ready event, an answer to a command or an error
+     */
     private void handle(JsonNode message) {
         String event = message.path("evt").asString("");
         if ("READY".equals(event) && "DISPATCH".equals(message.path("cmd").asString(""))) {
@@ -165,6 +178,11 @@ public final class DiscordIpcClient implements Closeable {
         if (future != null) future.complete(message.path("data"));
     }
 
+    /**
+     * Closes the connection and fails everything that still waits.
+     *
+     * @param cause why it closes, {@code null} if it was closed on purpose
+     */
     private void shutdown(IOException cause) {
         try {
             transport.close();

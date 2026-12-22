@@ -5,6 +5,7 @@ import ImageViewer from "../../desktopelements/ImageViewer.vue";
 import ContentConfirmDialog from "./ContentConfirmDialog.vue";
 import {copyPicture, deleteContent, listScreenshots, openContentFolder, screenshotData, useScreenshotAsImage, type ContentScreenshot} from "../../../../assets/zyneon/scripts/content";
 import {refreshInstances, useInstances, type LocalInstance} from "../../../../assets/zyneon/scripts/instances";
+import {thumbnailUrl} from "../../../../assets/zyneon/scripts/thumbnails";
 
 const props = defineProps<{
   /** The id of the instance. */
@@ -15,8 +16,18 @@ const {t, d} = useI18n();
 
 /** The screenshots, `null` until they are loaded. */
 const screenshots = ref<ContentScreenshot[] | null>(null);
-/** Loaded pictures by file name. */
-const pictures = ref<Record<string, string | null>>({});
+/** Small previews by file name, as object URLs; `null` while loading or if the picture is missing. */
+const thumbs = ref<Record<string, string | null>>({});
+/** Full pictures for the viewer by file name, only the last few are kept. */
+const full = ref<Record<string, string | null>>({});
+/** The file names of the full pictures, the oldest first. */
+let fullOrder: string[] = [];
+/** How many full pictures the viewer keeps, the shown one and its neighbours. */
+const MAX_FULL = 3;
+/** How many tiles are drawn; more are added while scrolling. */
+const limit = ref(120);
+/** How many tiles are added at once. */
+const PAGE = 120;
 /** The picture shown in the viewer, `null` while it is closed. */
 const viewing = ref<number | null>(null);
 /** The screenshot that is about to be deleted. */
@@ -38,7 +49,7 @@ const editable = computed<boolean>(() => instances.value.find((entry: LocalInsta
  */
 const copy = async (shot: ContentScreenshot): Promise<void> => {
   error.value = null;
-  const data: string | null = pictures.value[shot.file] ?? await screenshotData(props.instance, shot.file);
+  const data: string | null = full.value[shot.file] ?? await screenshotData(props.instance, shot.file);
   const copied: boolean = data !== null && await copyPicture(data);
   if (copied) {
     notice.value = t("pages.library.instance.content.copied");
@@ -67,7 +78,10 @@ const useAsBackground = async (shot: ContentScreenshot): Promise<void> => {
 let observer: IntersectionObserver | null = null;
 
 /** @returns the pictures for the viewer */
-const viewerItems = computed(() => (screenshots.value ?? []).map((shot: ContentScreenshot) => ({src: pictures.value[shot.file] ?? null, title: shot.file})));
+const viewerItems = computed(() => (screenshots.value ?? []).map((shot: ContentScreenshot) => ({src: full.value[shot.file] ?? null, title: shot.file})));
+
+/** The tiles that are drawn. */
+const shownShots = computed<ContentScreenshot[]>(() => (screenshots.value ?? []).slice(0, limit.value));
 
 /** Loads the list of screenshots. */
 const load = async (): Promise<void> => {
@@ -79,22 +93,62 @@ const load = async (): Promise<void> => {
 };
 
 /**
- * Loads a picture once.
+ * Loads the preview of a screenshot once; it is made from the full picture only the first time.
+ *
+ * @param shot the screenshot
+ */
+const loadThumb = (shot: ContentScreenshot): void => {
+  if (shot.file in thumbs.value) return;
+  thumbs.value = {...thumbs.value, [shot.file]: null};
+  const instance = props.instance;
+  const key = `${instance}/${shot.file}/${shot.modified}/${shot.size}`;
+  void thumbnailUrl(key, () => screenshotData(instance, shot.file)).then((url: string | null) => {
+    if (instance !== props.instance) {
+      if (url) URL.revokeObjectURL(url);
+      return;
+    }
+    thumbs.value = {...thumbs.value, [shot.file]: url};
+  });
+};
+
+/**
+ * Loads a full picture for the viewer; the oldest one is dropped when more than a few are loaded.
  *
  * @param file the file name
  */
-const loadPicture = (file: string): void => {
-  if (file in pictures.value) return;
-  pictures.value = {...pictures.value, [file]: null};
-  void screenshotData(props.instance, file).then((data: string | null) => pictures.value = {...pictures.value, [file]: data});
+const loadFull = (file: string): void => {
+  if (file in full.value) return;
+  fullOrder = [...fullOrder.filter((name: string) => name !== file), file];
+  const next: Record<string, string | null> = {...full.value, [file]: null};
+  while (fullOrder.length > MAX_FULL) {
+    delete next[fullOrder.shift()!];
+  }
+  full.value = next;
+  const instance = props.instance;
+  void screenshotData(instance, file).then((data: string | null) => {
+    if (instance === props.instance && file in full.value) full.value = {...full.value, [file]: data};
+  });
 };
+
+/** Gives back the memory of the previews. */
+const releaseThumbs = (): void => {
+  for (const url of Object.values(thumbs.value)) {
+    if (url) URL.revokeObjectURL(url);
+  }
+  thumbs.value = {};
+  full.value = {};
+  fullOrder = [];
+};
+
+/** The element below the last tile; when it shows, more tiles are drawn. */
+const sentinel = ref<HTMLElement | null>(null);
 
 /**
  * @param element a tile
  * @param file    its file name
  */
 const watchTile = (element: Element | null, file: string): void => {
-  if (!element || !observer) return;
+  if (!element || !observer || (element as HTMLElement).dataset.file === file) return;
   (element as HTMLElement).dataset.file = file;
   observer.observe(element);
 };
@@ -125,24 +179,36 @@ const onFocus = (): void => void load();
 onMounted(() => {
   observer = new IntersectionObserver((entries: IntersectionObserverEntry[]) => {
     for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      if (entry.target === sentinel.value) {
+        limit.value += PAGE;
+        continue;
+      }
       const file: string | undefined = (entry.target as HTMLElement).dataset.file;
-      if (entry.isIntersecting && file) {
-        loadPicture(file);
+      const shot = screenshots.value?.find((candidate: ContentScreenshot) => candidate.file === file);
+      if (shot) {
+        loadThumb(shot);
         observer?.unobserve(entry.target);
       }
     }
-  }, {rootMargin: "200px"});
+  }, {rootMargin: "300px"});
+  watch(() => sentinel.value, (element, before) => {
+    if (before) observer?.unobserve(before);
+    if (element) observer?.observe(element);
+  }, {immediate: true});
   window.addEventListener("focus", onFocus);
 });
 
 onBeforeUnmount(() => {
   observer?.disconnect();
+  releaseThumbs();
   window.removeEventListener("focus", onFocus);
 });
 
 watch(() => props.instance, () => {
   screenshots.value = null;
-  pictures.value = {};
+  releaseThumbs();
+  limit.value = PAGE;
   viewing.value = null;
   error.value = null;
   void load();
@@ -163,9 +229,9 @@ watch(() => props.instance, () => {
       <span>{{ t('pages.library.instance.content.empty.gallery') }}</span>
     </div>
     <div v-else class="gallery-grid">
-      <div v-for="(shot, position) in screenshots" :key="shot.file" :ref="(element) => watchTile(element as Element | null, shot.file)" class="gallery-tile zyn-br-md">
-        <button type="button" class="gallery-picture" @click="viewing = position; loadPicture(shot.file)">
-          <img v-if="pictures[shot.file]" :src="pictures[shot.file]!" :alt="shot.file" draggable="false">
+      <div v-for="(shot, position) in shownShots" :key="shot.file" :ref="(element) => watchTile(element as Element | null, shot.file)" class="gallery-tile zyn-br-md">
+        <button type="button" class="gallery-picture" @click="viewing = position; loadFull(shot.file)">
+          <img v-if="thumbs[shot.file]" :src="thumbs[shot.file]!" :alt="shot.file" draggable="false" decoding="async">
           <i v-else class="bi bi-image opacity-30"></i>
         </button>
         <div class="gallery-caption">
@@ -175,8 +241,9 @@ watch(() => props.instance, () => {
           <button type="button" class="zyn-btn compact transparent hover-danger" v-tooltip="t('pages.library.instance.content.delete')" @click="deleting = shot"><i class="bi bi-trash3"></i></button>
         </div>
       </div>
+      <div v-if="screenshots.length > limit" ref="sentinel" class="gallery-more"><i class="bi bi-arrow-repeat opacity-50"></i></div>
     </div>
-    <ImageViewer v-if="viewing !== null" :items="viewerItems" :index="viewing" @update:index="(index: number) => viewing = index" @request="(index: number) => screenshots && loadPicture(screenshots[index].file)" @close="viewing = null"/>
+    <ImageViewer v-if="viewing !== null" :items="viewerItems" :index="viewing" @update:index="(index: number) => viewing = index" @request="(index: number) => screenshots && loadFull(screenshots[index]!.file)" @close="viewing = null"/>
     <ContentConfirmDialog v-if="deleting" :title="t('pages.library.instance.content.deleteScreenshotTitle')" :message="t('pages.library.instance.content.deleteConfirm', {name: deleting.file})" :confirm="t('pages.library.instance.content.delete')" @close="deleting = null" @confirm="remove"/>
   </div>
 </template>
@@ -216,6 +283,13 @@ watch(() => props.instance, () => {
 
 .gallery-picture:hover img {
   transform: scale(1.04);
+}
+
+.gallery-more {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  padding: 1rem;
 }
 
 .gallery-caption {
