@@ -2,6 +2,7 @@ package com.zyneonstudios.apex.nexapp.ipc.commands;
 
 import com.zyneonstudios.apex.nexapp.Main;
 import com.zyneonstudios.apex.nexapp.downloads.DownloadManager;
+import com.zyneonstudios.apex.nexapp.integrations.content.ContentPlatforms;
 import com.zyneonstudios.apex.nexapp.integrations.imports.ImportRegistry;
 import com.zyneonstudios.apex.nexapp.integrations.imports.LauncherImporter;
 import com.zyneonstudios.apex.nexapp.integrations.imports.LauncherImports;
@@ -19,8 +20,10 @@ import com.zyneonstudios.apex.nexapp.minecraft.ModLoader;
 import com.zyneonstudios.apex.nexapp.minecraft.VersionManifest;
 import com.zyneonstudios.apex.nexapp.window.NativeFileDialog;
 import com.zyneonstudios.apex.nexapp.window.WebviewWindow;
+import com.zyneonstudios.apex.nexapp.utils.Json;
 import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -93,7 +96,24 @@ final class PackCommands {
      * @return a pack installer for the instances of the app
      */
     private static PackInstaller installer() {
-        return new PackInstaller(Main.getNEXApp().getInstances(), Main.getAppDirectory().resolve("cache").resolve("packs"));
+        return new PackInstaller(Main.getNEXApp().getInstances(), Main.getAppDirectory().resolve("cache").resolve("packs"),
+                Main.getNEXApp().getInstanceSettings(), ContentCommands.manager(), PackCommands::reportOwnMods);
+    }
+
+    /**
+     * Tells the user in the notifications what an update did with the mods they added to the instance.
+     *
+     * @param mods the changed, switched off and unknown mods
+     */
+    private static void reportOwnMods(PackInstaller.OwnMods mods) {
+        LocalInstance instance = Main.getNEXApp().getInstances().get(mods.instanceId());
+        ObjectNode params = Json.object()
+                .put("instance", instance == null ? mods.instanceId() : instance.name())
+                .put("version", instance == null ? "" : instance.minecraftVersion())
+                .put("updated", String.join(", ", mods.updated()))
+                .put("disabled", String.join(", ", mods.disabled()))
+                .put("unknown", String.join(", ", mods.unknown()));
+        Main.getNEXApp().getNotifications().notice(mods.disabled().isEmpty() && mods.unknown().isEmpty() ? "announcements" : "warnings", "ownMods", params);
     }
 
     /**
@@ -178,12 +198,12 @@ final class PackCommands {
         LocalInstance instance = instance(request);
         if (Main.getNEXApp().getInstanceRunner().isActive(instance.id())) throw IpcException.conflict("The instance is running");
         String versionId = request.string("versionId");
+        PackLink link = PackLink.read(instance.directory());
         if (versionId == null) {
-            PackLink link = PackLink.read(instance.directory());
             if (link == null || link.update() == null) throw IpcException.conflict("There is no update");
             versionId = link.update().versionId();
         } else {
-            versionId = id(request, "versionId");
+            versionId = id(request, "versionId", link == null ? null : link.source());
         }
         try {
             return installer().update(instance.id(), versionId);
@@ -259,7 +279,7 @@ final class PackCommands {
     /**
      * Installs a modpack; the call returns when the instance is ready.
      *
-     * @param request the payload contains {@code source} ({@code modrinth} or {@code curseforge}), {@code projectId},
+     * @param request the payload contains {@code source} ({@code modrinth}, {@code curseforge}, {@code nex} or an added index), {@code projectId},
      *                {@code versionId} and optional {@code name}, {@code editable} and {@code autoUpdate}
      * @return the id of the new instance and the files the user has to download by hand
      * @throws IpcException with status {@code 400} for invalid values, {@code 409} if the project is no modpack or
@@ -267,8 +287,8 @@ final class PackCommands {
      */
     private static PackInstaller.Result install(IpcRequest request) {
         String source = request.string("source");
-        String projectId = id(request, "projectId");
-        String versionId = id(request, "versionId");
+        String projectId = id(request, "projectId", source);
+        String versionId = id(request, "versionId", source);
         String name = request.string("name");
         if (name != null && name.length() > 64) throw IpcException.badRequest("The name is too long");
         PackInstaller.Options options = new PackInstaller.Options(name, optionalBool(request.field("editable")), optionalBool(request.field("autoUpdate")));
@@ -277,7 +297,10 @@ final class PackCommands {
             return switch (source == null ? "" : source) {
                 case "modrinth" -> installer.installModrinth(projectId, versionId, options);
                 case "curseforge" -> installer.installCurseforge(Long.parseLong(projectId), Long.parseLong(versionId), options);
-                default -> throw IpcException.badRequest("Unknown platform");
+                default -> {
+                    if (!ContentPlatforms.isZyndex(source)) throw IpcException.badRequest("Unknown platform");
+                    yield installer.installZyndex(source, projectId, versionId, options);
+                }
             };
         } catch (NumberFormatException e) {
             throw IpcException.badRequest("Invalid id");
@@ -383,7 +406,7 @@ final class PackCommands {
     /**
      * @return the import list in {@code <app>/imports.json}
      */
-    private static ImportRegistry registry() {
+    static ImportRegistry registry() {
         ImportRegistry current = registry;
         if (current == null) {
             synchronized (PackCommands.class) {
@@ -400,7 +423,7 @@ final class PackCommands {
     /**
      * @return the other launchers with their instances; an instance whose import was deleted counts as not imported
      */
-    private static List<LauncherImports.Launcher> launchers() {
+    static List<LauncherImports.Launcher> launchers() {
         ImportRegistry imports = registry();
         Map<String, String> latest = new java.util.HashMap<>();
         try {
@@ -439,8 +462,7 @@ final class PackCommands {
         if (found == null) throw IpcException.notFound("No instance of another launcher");
         String launcherFolder = launchers.stream().filter(launcher -> launcher.instances().contains(found))
                 .map(LauncherImports.Launcher::folder).findFirst().orElse(found.root());
-        LauncherImporter importer = new LauncherImporter(Main.getNEXApp().getInstances(), registry(),
-                (instance, pack) -> installer().adopt(instance.id(), pack.source(), pack.projectId(), pack.versionId()));
+        LauncherImporter importer = importer();
         try {
             LocalInstance instance = importer.importInstance(found, launcherFolder, mode);
             return Map.of("id", instance.id());
@@ -452,6 +474,34 @@ final class PackCommands {
             LOGGER.warn("The instance couldn't be imported: " + e.getMessage());
             throw IpcException.conflict(e.getMessage());
         }
+    }
+
+    /**
+     * @return an importer that links imported instances to their modpack; packs other launchers only named by number
+     * (NEX App 3) are looked up first
+     */
+    static LauncherImporter importer() {
+        return new LauncherImporter(Main.getNEXApp().getInstances(), registry(), PackCommands::adopt);
+    }
+
+    /**
+     * Links an imported instance to its modpack.
+     *
+     * @param instance the imported instance
+     * @param pack     the modpack the other launcher named
+     * @throws IOException if the pack can't be loaded or no version of it fits the instance
+     * @throws InterruptedException if the thread is interrupted while it waits
+     */
+    private static void adopt(LocalInstance instance, LauncherImports.Pack pack) throws IOException, InterruptedException {
+        String projectId = pack.projectId();
+        String versionId = pack.versionId();
+        if (versionId == null) {
+            PackInstaller.Resolved resolved = PackInstaller.resolve(pack.source(), projectId, pack.versionNumber(), instance.minecraftVersion(), instance.loader());
+            if (resolved == null) throw new IOException("No version of the pack fits the instance");
+            projectId = resolved.projectId();
+            versionId = resolved.versionId();
+        }
+        installer().adopt(instance.id(), pack.source(), projectId, versionId);
     }
 
     /**
@@ -525,7 +575,7 @@ final class PackCommands {
      * @return its mod loader version, the recommended one if it has none yet; {@code null} for Vanilla or if it
      * can't be looked up
      */
-    private static String loaderVersion(LocalInstance instance) {
+    static String loaderVersion(LocalInstance instance) {
         if (instance.loader() == ModLoader.VANILLA) return null;
         if (instance.loaderVersion() != null) return instance.loaderVersion();
         try {
@@ -596,6 +646,20 @@ final class PackCommands {
     private static String id(IpcRequest request, String field) {
         String value = request.string(field);
         if (value == null || !value.matches("[A-Za-z0-9]{1,32}")) throw IpcException.badRequest("Invalid " + field);
+        return value;
+    }
+
+    /**
+     * @param request the request
+     * @param field   a field with a project, version or file id
+     * @param source  the platform of the id; ids of NEX and added indexes may also contain {@code . _ + -}
+     * @return the id
+     * @throws IpcException with status {@code 400} if it isn't a plain id
+     */
+    private static String id(IpcRequest request, String field, String source) {
+        if (!ContentPlatforms.isZyndex(source)) return id(request, field);
+        String value = request.string(field);
+        if (value == null || !value.matches("[A-Za-z0-9][A-Za-z0-9._+-]{0,127}") || value.contains("..")) throw IpcException.badRequest("Invalid " + field);
         return value;
     }
 

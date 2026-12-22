@@ -2,7 +2,7 @@
 import {computed, provide, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {instanceMenu} from "../../../assets/zyneon/scripts/instanceMenu";
-import {instanceSection, showLog} from "../../../assets/zyneon/scripts/libraryState";
+import {instanceSection, moveContentsTab, resetSection, showLog} from "../../../assets/zyneon/scripts/libraryState";
 import {ContextMenu, type ContextMenuEntry, IpcError, vContextMenu} from "../../../assets/zyneon/scripts";
 import {
   INSTANCE_LAUNCHER,
@@ -18,13 +18,15 @@ import {
   useInstanceStates
 } from "../../../assets/zyneon/scripts/instances";
 import Badge from "../desktopelements/Badge.vue";
+import {contentChanged} from "../../../assets/zyneon/scripts/content";
 import ModalDialog from "../desktopelements/ModalDialog.vue";
-import {checkPack, packInfo, packRevision, updatePack, type PackLink} from "../../../assets/zyneon/scripts/packs";
+import {checkPack, declineUpgrade, offeredUpgrade, packInfo, packRevision, updatePack, type PackLink} from "../../../assets/zyneon/scripts/packs";
 import LibraryInstanceContents from "./LibraryInstanceContents.vue";
 import LibraryInstanceLogs from "./console/LibraryInstanceLogs.vue";
 import LibraryInstanceProblem, {type LocalProblem} from "./LibraryInstanceProblem.vue";
 import {dismissInstanceProblem, instanceProblem, type GameProblem} from "../../../assets/zyneon/scripts/gameLogs";
-import LibraryInstanceSettings from "./LibraryInstanceSettings.vue";
+import LibraryInstanceSettings from "./LibraryInstanceSettings.vue";
+
 import {useDiscordState} from "../../../assets/zyneon/scripts/discord";
 
 const props = withDefaults(
@@ -97,7 +99,7 @@ void loadProblem();
  * @returns the technical reason, `null` if there is none
  */
 const reasonOf = (reason: unknown): string | null => reason instanceof Error && reason.message ? reason.message : null;
-/** The shown part of the view, remembered across instances and restarts. */
+/** The shown part of the view; it goes back to the contents after a reload and when another instance is chosen. */
 const view = instanceSection;
 
 /** The pictures of the instance: chosen in the app, otherwise from its metadata. */
@@ -117,8 +119,42 @@ const headerBackground = computed(() =>
 const packLink = ref<PackLink | null>(null);
 /** `true` while the pack is updated before a start. */
 const updatingPack = ref(false);
+/** @returns `true` while the modpack is updated or repaired, from this page or anywhere else */
+const packBusy = computed(() => updatingPack.value || state.value === "UPDATING");
 /** The start that waits for the answer whether to update first, `null` while nobody is asked. */
 const askUpdate = ref<LaunchOptions | null>(null);
+
+/** The upgrade to a newer Minecraft version that is offered: found by the last check and not declined. */
+const upgrade = computed(() => selected.value ? offeredUpgrade(selected.value.id, packLink.value) : null);
+
+/** What the upgrade question was opened for: the start that waits for it, or `null` if it came from the banner. */
+const askUpgrade = ref<{ launch: LaunchOptions | null } | null>(null);
+
+/** Doesn't offer the current upgrade again, until a newer one is found. */
+function declineOffered() {
+  const found = upgrade.value;
+  if (found && selected.value) declineUpgrade(selected.value.id, found.versionId);
+}
+
+/**
+ * Answers the upgrade question.
+ *
+ * @param switchVersion `true` to install the version for the newer Minecraft version
+ */
+function answerUpgrade(switchVersion: boolean) {
+  const question = askUpgrade.value;
+  askUpgrade.value = null;
+  const found = upgrade.value;
+  if (!question || !found) return;
+  if (switchVersion) {
+    void updateThenLaunch(question.launch, found.versionId);
+    return;
+  }
+  if (question.launch) {
+    declineOffered();
+    launch({...question.launch, upgradeAsked: true});
+  }
+}
 
 /** @returns `true` if the next start installs an update of the pack first, or asks for it */
 const pendingUpdate = computed(() => selected.value?.autoUpdate !== false && !!packLink.value?.update && packLink.value.updateMode !== "background");
@@ -143,6 +179,14 @@ watch(() => props.instance, id => {
   if (id) void loadPack(id);
 }, {immediate: true});
 
+watch(state, (now, before) => {
+  if (before === "UPDATING" && now !== "UPDATING" && props.instance) {
+    void refreshInstances();
+    void loadPack(props.instance);
+    contentChanged(props.instance);
+  }
+});
+
 watch(packRevision, () => {
   if (props.instance) void loadPack(props.instance);
 });
@@ -150,14 +194,15 @@ watch(packRevision, () => {
 /**
  * Installs the found update of the pack, then starts the instance. A failed update doesn't stop the start.
  *
- * @param options how the instance is started
+ * @param options   how the instance is started, `null` to only update
+ * @param versionId the version to install, the found update without it
  */
-async function updateThenLaunch(options: LaunchOptions) {
+async function updateThenLaunch(options: LaunchOptions | null, versionId?: string) {
   const instance = selected.value;
   if (!instance || updatingPack.value) return;
   updatingPack.value = true;
   try {
-    await updatePack(instance.id);
+    await updatePack(instance.id, versionId);
     await refreshInstances();
   } catch (reason) {
     localProblem.value = {kind: "update", message: reasonOf(reason)};
@@ -165,7 +210,7 @@ async function updateThenLaunch(options: LaunchOptions) {
     updatingPack.value = false;
     await loadPack(instance.id);
   }
-  void runAction(() => launchInstance(instance.id, options));
+  if (options) void runAction(() => launchInstance(instance.id, options));
 }
 
 /**
@@ -185,7 +230,7 @@ function answerUpdate(update: boolean) {
   }
 }
 
-const busy = computed(() => starting.value || updatingPack.value || state.value === "PREPARING" || state.value === "RUNNING");
+const busy = computed(() => starting.value || packBusy.value || state.value === "PREPARING" || state.value === "RUNNING");
 
 /** `true` while a game of the instance runs, the play button stops it then. */
 const running = computed(() => state.value === "RUNNING");
@@ -199,13 +244,13 @@ const runningGames = computed(() => {
 });
 
 /** `true` while the play button can't be used: the game is being installed or a start or stop is under way. */
-const playDisabled = computed(() => starting.value || updatingPack.value || state.value === "PREPARING");
+const playDisabled = computed(() => starting.value || packBusy.value || state.value === "PREPARING");
 
 const playLabel = computed(() => {
   if (state.value === "RUNNING") {
     return runningGames.value.length > 1 ? t("pages.library.instance.stopAll") : t("pages.library.instance.running");
   }
-  if (updatingPack.value) {
+  if (packBusy.value) {
     return t("pages.library.instance.updatingPack");
   }
   if (busy.value) {
@@ -281,15 +326,17 @@ function onRenamed(id: string) {
   emit("renamed", id);
 }
 
-watch(() => props.instance, now => {
+watch(() => props.instance, (now, before) => {
   localProblem.value = null;
   problem.value = null;
   void loadProblem();
   if (now === renamedTo) {
     renamedTo = null;
+    if (before && now) moveContentsTab(before, now);
     return;
   }
   renamedTo = null;
+  resetSection(now ?? "");
 });
 
 /**
@@ -321,6 +368,10 @@ async function runAction(action: () => Promise<unknown>) {
 function launch(options: LaunchOptions = {}) {
   const instance = selected.value;
   if (!instance) return;
+  if (!options.again && !options.upgradeAsked && upgrade.value && instance.autoUpdate !== false) {
+    askUpgrade.value = {launch: options};
+    return;
+  }
   if (!options.again && pendingUpdate.value) {
     if (packLink.value?.updateMode === "ask") {
       askUpdate.value = options;
@@ -458,8 +509,6 @@ async function openFolder() {
                 <span class="text-sm opacity-85 truncate font-mono whitespace-nowrap">ID: {{ selected.id }}</span>
               </span>
             </div>
-
-            <span class="p-2 text-sm w-full max-h-19 overflow-hidden overflow-y-auto">{{ selected.summary }}</span>
           </div>
           <div class="flex gap-2 justify-start items-end opacity-85 whitespace-nowrap">
             <Badge background="var(--zyn-background)" class="whitespace-nowrap">
@@ -492,7 +541,7 @@ async function openFolder() {
             </div>
           </div>
           <div class="flex gap-2 justify-end items-end">
-            <div class="zyn-playbutton whitespace-nowrap" v-context-menu="playButtonMenu">
+            <div class="zyn-playbutton whitespace-nowrap zyn-br-md" v-context-menu="playButtonMenu">
               <button class="zyn-playbutton-left" :disabled="playDisabled" @click="play" :class="playColor">
                 <i class="bi" :class="playIcon"></i>
                 <span>{{ playLabel }}</span>
@@ -507,6 +556,19 @@ async function openFolder() {
     </div>
 
 
+    <div v-if="upgrade && !packBusy" class="upgrade-banner flex items-center gap-3 px-4 py-2" role="status">
+      <i class="bi bi-stars"></i>
+      <span class="flex flex-col grow min-w-0"><strong class="text-sm truncate">{{ t('pages.library.instance.upgradeBanner.title', {minecraft: upgrade.minecraftVersion}) }}</strong><span class="text-xs opacity-70 truncate">{{ t('pages.library.instance.upgradeBanner.text', {name: packLink?.title ?? selected.name, version: upgrade.versionNumber, minecraft: upgrade.minecraftVersion}) }}</span></span>
+      <button type="button" class="zyn-btn compact accent shrink-0" :disabled="busy" @click="askUpgrade = {launch: null}"><i class="bi bi-arrow-up-right-circle"></i>{{ t('pages.library.instance.pack.upgradeNow') }}</button>
+      <button type="button" class="zyn-btn compact transparent shrink-0" v-tooltip="t('pages.library.instance.upgradeBanner.dismiss')" :aria-label="t('pages.library.instance.upgradeBanner.dismiss')" @click="declineOffered"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <div v-if="packBusy" class="pack-updating-overlay flex flex-col items-center justify-center gap-3 text-center p-6" role="status" aria-live="polite">
+      <i class="bi bi-arrow-repeat pack-updating-spin text-3xl"></i>
+      <strong>{{ t('pages.library.instance.packUpdating.title') }}</strong>
+      <span class="text-sm opacity-70">{{ t('pages.library.instance.packUpdating.text') }}</span>
+    </div>
+
     <LibraryInstanceProblem v-if="localProblem || problem" :problem="problem" :local="localProblem" :busy="state === 'PREPARING' || state === 'RUNNING' || starting" @retry="launch()" @dismiss="dismissProblem" @show-log="session => showLog({instance: selected!.id, session})" @show-file="path => showLog({instance: selected!.id, path})"/>
 
 
@@ -518,6 +580,15 @@ async function openFolder() {
 
     <!--//SETTINGS-->
     <LibraryInstanceSettings v-if="view === 'settings'" :instance="selected.id" @deleted="emit('deleted')" @renamed="onRenamed"/>
+    <ModalDialog v-if="askUpgrade && upgrade" icon="bi bi-arrow-up-right-circle" :title="t('pages.library.instance.pack.upgradeTitle')" width="min(30rem, 92vw)" :draggable="false" close-on-backdrop fixed @close="askUpgrade = null">
+      <p class="py-2">{{ t('pages.library.instance.pack.upgradeMessage', {name: packLink?.title ?? selected.name, version: upgrade.versionNumber, minecraft: upgrade.minecraftVersion, current: selected.minecraftVersion}) }}</p>
+      <template #footer>
+        <div class="flex justify-end gap-2 w-full">
+          <button type="button" class="zyn-btn compact darker" @click="askUpgrade.launch ? answerUpgrade(false) : (askUpgrade = null)">{{ askUpgrade.launch ? t('pages.library.instance.upgradeBanner.stayAndPlay', {minecraft: selected.minecraftVersion}) : t('pages.library.instance.pack.upgradeCancel') }}</button>
+          <button type="button" class="zyn-btn compact accent" @click="answerUpgrade(true)"><i class="bi bi-arrow-up-right-circle"></i>{{ askUpgrade.launch ? t('pages.library.instance.upgradeBanner.switchAndPlay') : t('pages.library.instance.pack.upgradeNow') }}</button>
+        </div>
+      </template>
+    </ModalDialog>
     <ModalDialog v-if="askUpdate && packLink?.update" icon="bi bi-arrow-up-circle" :title="t('pages.library.instance.askUpdate.title')" width="min(28rem, 92vw)" :draggable="false" close-on-backdrop fixed @close="askUpdate = null">
       <p class="py-2">{{ t('pages.library.instance.askUpdate.message', {name: packLink.title, version: packLink.update.versionNumber}) }}</p>
       <template #footer>
@@ -547,6 +618,36 @@ async function openFolder() {
 </template>
 
 <style scoped>
+.pack-updating-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--zyn-background) 55%, transparent);
+  backdrop-filter: grayscale(1) blur(1px);
+  cursor: progress;
+}
+
+.pack-updating-spin {
+  display: inline-block;
+  animation: pack-updating-spin 1s linear infinite;
+}
+
+@keyframes pack-updating-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.upgrade-banner {
+  background: color-mix(in srgb, var(--zyn-accent) 18%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--zyn-accent) 40%, transparent);
+}
+
+.upgrade-banner > .bi-stars {
+  color: var(--zyn-accent-alt);
+  font-size: 1.1rem;
+}
+
 .library-header {
   background: v-bind(headerBackground) center;
   background-size: cover;
@@ -577,6 +678,9 @@ async function openFolder() {
 }
 
 .zyn-playbutton {
+  transition: all 0.25s ease;
+  box-shadow: 0 0 1rem #00000075;
+
   button {
     color: var(--zyn-foreground-alt);
     padding: 0.33rem;
@@ -610,6 +714,11 @@ async function openFolder() {
         padding-left: 1.08rem;
       }
     }
+  }
+
+  &:hover {
+    transition: all 1s ease;
+    box-shadow: 0 0 0.5rem var(--zyn-accent);
   }
 }
 

@@ -15,6 +15,30 @@ import Badge from "./Badge.vue";
 import Collapsable from "./Collapsable.vue";
 
 const { t } = useI18n();
+
+/** The parts of the text of a message about the own mods after a pack update, in their order. */
+const OWN_MOD_PARTS = ["updated", "disabled", "unknown"] as const;
+
+/**
+ * @param item a notification
+ * @returns its heading, from the texts of the app for its messages
+ */
+function headerOf(item: NotificationItem): string {
+  return item.i18n ? t(`notifications.${item.i18n}.header`, item.params ?? {}) : item.header;
+}
+
+/**
+ * @param item a notification
+ * @returns its text; a message about own mods lists only the parts that have mods
+ */
+function textOf(item: NotificationItem): string {
+  if (!item.i18n) return item.text;
+  const params = item.params ?? {};
+  if (item.i18n === "ownMods") {
+    return OWN_MOD_PARTS.filter(part => params[part]).map(part => t(`notifications.ownMods.${part}`, {...params, list: params[part]})).join("\n");
+  }
+  return t(`notifications.${item.i18n}.text`, params);
+}
 const notifications = useNotificationData();
 
 interface NotificationCategory {
@@ -100,7 +124,7 @@ const hasAnyNotifications = computed(() =>
                 <template #header>
                   <div class="flex items-center justify-between w-full text-sm">
                     <strong class="zyn-foreground-alt font-semibold mb-1">
-                      {{ item.header }}
+                      {{ headerOf(item) }}
                       <span v-if="item.count && item.count > 1" class="zyn-badge ml-1">×{{ item.count }}</span>
                     </strong>
                     <button v-if="item.dismissable" type="button" class="text-xs transition opacity-50 cursor-pointer hover:opacity-100 zyn-foreground-alt" @click="dismissNotification(item)">
@@ -109,7 +133,7 @@ const hasAnyNotifications = computed(() =>
                   </div>
                 </template>
                 <template #content>
-                  <span class="text-sm">{{ item.text }}</span>
+                  <span class="text-sm whitespace-pre-line">{{ textOf(item) }}</span>
                 </template>
                 <template #footer>
                   <span class="text-sm flex flex-col">

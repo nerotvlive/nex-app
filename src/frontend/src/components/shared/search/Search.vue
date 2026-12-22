@@ -181,7 +181,7 @@ const dotSources = computed(() => activeSources.value.map((source: SearchSource)
 const selectedCount = computed<number>(() => Object.values(selection.value).reduce((sum: number, keys: string[]) => sum + keys.length, 0));
 
 /** @returns the sources that failed, with what they said */
-const failedSources = computed(() => SEARCH_SOURCES.filter((source: SearchSource) => errors[source.id] !== null));
+const failedSources = computed(() => SEARCH_SOURCES.filter((source: SearchSource) => !!errors[source.id]));
 
 /** The scrolling area of the results. */
 const scroller = ref<HTMLElement | null>(null);
@@ -306,11 +306,7 @@ watch(() => props.fix, () => {
                   <strong>{{ t("pages.search.menu.sources") }}</strong>
                   <div v-for="source in SEARCH_SOURCES" :key="source.id" class="zyn-ov-darker-200 zyn-br-md p-1 px-2 flex justify-between items-center">
                     <span class="flex items-center gap-2"><i class="source-dot" :style="{background: source.color}"/>{{ source.name }}</span>
-                    <input type="checkbox" class="zyn-switch" :checked="enabled[source.id] && source.supports(kind)" :disabled="!source.supports(kind)" :title="source.supports(kind) ? '' : t('pages.search.sources.unsupported')" @change="setEnabled(source.id, ($event.target as HTMLInputElement).checked)">
-                  </div>
-                  <div class="zyn-ov-darker-200 zyn-br-md p-1 px-2 flex justify-between items-center" style="opacity: 0.5;" :title="t('pages.search.sources.soon')">
-                    <span class="flex items-center gap-2"><i class="source-dot" style="background: var(--zyn-accent);"/>NEX (Official)</span>
-                    <input type="checkbox" class="zyn-switch" disabled>
+                    <input type="checkbox" class="zyn-switch" :checked="enabled[source.id] !== false && source.supports(kind)" :disabled="!source.supports(kind)" :title="source.supports(kind) ? '' : t('pages.search.sources.unsupported')" @change="setEnabled(source.id, ($event.target as HTMLInputElement).checked)">
                   </div>
                 </div>
               </Card>
@@ -384,7 +380,7 @@ watch(() => props.fix, () => {
 body .side-menu .search-filter.zyn-btn.compact {
   width: calc(100% - 1rem);
   margin: 0 0.5rem 0.5rem;
-  padding: 0.4rem 1rem;
+  padding: 0 0.75rem 0.14rem;
   justify-content: flex-start;
 }
 

@@ -18,13 +18,16 @@ export interface BlockedFile {
     sha1: string | null;
 }
 
+/** The platforms packs are installed from. */
+export type PackSource = ContentSource | 'nex' | `zyndex-${string}`;
+
 /** What an instance was installed from, see `PackLink`. */
 export interface PackLink {
     /** The platform. */
-    source: ContentSource;
+    source: PackSource;
     /** The project. */
     projectId: string;
-    /** The installed version (Modrinth) or file (CurseForge). */
+    /** The installed version (Modrinth, NEX) or file (CurseForge). */
     versionId: string;
     /** The installed version as people read it. */
     versionNumber: string;
@@ -40,8 +43,10 @@ export interface PackLink {
     files: string[];
     /** Files the user still has to download by hand. */
     blocked: BlockedFile[];
-    /** The newest version found by the last check, `null` before a check or if it is installed. */
+    /** The newest version for the installed Minecraft version found by the last check, `null` before a check or if it is installed. */
     update: PackUpdate | null;
+    /** The newest version for a newer Minecraft version, only installed when the user asks; `null` if there is none. */
+    upgrade?: PackUpdate | null;
     /** How new versions are installed, `null` for the default `start`. */
     updateMode: PackUpdateMode | null;
 }
@@ -54,6 +59,8 @@ export interface PackUpdate {
     versionNumber: string;
     /** When it was found, in milliseconds. */
     checked: number;
+    /** The Minecraft version of the found version, `null` if it is the installed one. */
+    minecraftVersion?: string | null;
 }
 
 /** How new versions of a pack are installed: before the next start, after asking, or right away in the background. */
@@ -62,10 +69,10 @@ export type PackUpdateMode = 'start' | 'ask' | 'background';
 /** What the user chose for a new pack instance; empty values fall back to the values of the pack. */
 export interface PackInstallRequest {
     /** The platform. */
-    source: ContentSource;
+    source: PackSource;
     /** The project. */
     projectId: string;
-    /** The version (Modrinth) or file (CurseForge). */
+    /** The version (Modrinth, NEX) or file (CurseForge). */
     versionId: string;
     /** The name of the instance, empty for the name of the pack. */
     name?: string;
@@ -263,7 +270,7 @@ export interface ForeignInstance {
 
 /** Another launcher with its instances. */
 export interface ForeignLauncher {
-    /** For example `curseforge`, `modrinth`, `prism`, `multimc`, `technic`, `minecraft` or `custom`. */
+    /** For example `nexapp3`, `curseforge`, `modrinth`, `prism`, `multimc`, `technic`, `minecraft` or `custom`. */
     id: string;
     /** The name of the launcher, or of the folder the user added. */
     name: string;
@@ -287,6 +294,7 @@ export interface LauncherStyle {
 
 /** The colors and icons of the launchers, like the colors of the search sources. */
 const LAUNCHER_STYLES: Record<string, LauncherStyle> = {
+    nexapp3: {color: "#7c3aed", text: "#ffffff", icon: "bi-rocket-takeoff"},
     curseforge: {color: "#f16436", text: "#ffffff", icon: "bi-fire"},
     modrinth: {color: "#1bd96a", text: "#0b2b17", icon: "bi-box-seam"},
     prism: {color: "#9d7ad8", text: "#ffffff", icon: "bi-gem"},
@@ -362,4 +370,50 @@ export const importPendingPack = async (path: string): Promise<PackInstallResult
     const result = await ipcInvoke<PackInstallResult>('packs.importFile', {path});
     await refreshInstances();
     return result;
+};
+
+/** The key that remembers, per instance, the version for a newer Minecraft version the user didn't want. */
+const DECLINED_UPGRADES_KEY = 'nexapp.neo.library.declinedUpgrades';
+
+/**
+ * @returns the declined upgrades: the version of the pack per instance
+ */
+const readDeclinedUpgrades = (): Record<string, string> => {
+    try {
+        const stored: unknown = JSON.parse(localStorage.getItem(DECLINED_UPGRADES_KEY) ?? '{}');
+        return stored && typeof stored === 'object' ? stored as Record<string, string> : {};
+    } catch {
+        return {};
+    }
+};
+
+/** The declined upgrades, see {@link declineUpgrade}. */
+const declinedUpgrades = ref<Record<string, string>>(readDeclinedUpgrades());
+
+/**
+ * @param id   an instance
+ * @param link its pack link, `null` if it isn't linked
+ * @returns the upgrade to a newer Minecraft version to offer, `null` if there is none or it was declined
+ */
+export const offeredUpgrade = (id: string, link: PackLink | null): PackUpdate | null => {
+    const found: PackUpdate | null | undefined = link?.upgrade;
+    if (!found || declinedUpgrades.value[id] === found.versionId) {
+        return null;
+    }
+    return found;
+};
+
+/**
+ * Doesn't offer an upgrade again, until a newer one is found.
+ *
+ * @param id        an instance
+ * @param versionId the version of the upgrade
+ */
+export const declineUpgrade = (id: string, versionId: string): void => {
+    declinedUpgrades.value = {...declinedUpgrades.value, [id]: versionId};
+    try {
+        localStorage.setItem(DECLINED_UPGRADES_KEY, JSON.stringify(declinedUpgrades.value));
+    } catch {
+        return;
+    }
 };

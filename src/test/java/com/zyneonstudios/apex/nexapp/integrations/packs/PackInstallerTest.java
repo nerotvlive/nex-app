@@ -159,7 +159,7 @@ class PackInstallerTest {
             instances.setStyleImage(source.id(), "icon", Files.write(folder.resolve("icon.png"), new byte[]{1, 2, 3}));
             Files.createDirectories(source.directory().resolve("saves").resolve("World"));
             Files.writeString(source.directory().resolve("saves").resolve("World").resolve("level.dat"), "w");
-            new PackLink("modrinth", "P1", "V1", "3.1", "Linked", null, null, 0, java.util.List.of(), java.util.List.of(), null, null).write(source.directory());
+            new PackLink("modrinth", "P1", "V1", "3.1", "Linked", null, null, 0, java.util.List.of(), java.util.List.of(), null, null, null, null).write(source.directory());
             Path file = folder.resolve("out.nexpack");
             com.zyneonstudios.apex.nexapp.integrations.content.ContentCache cache = new com.zyneonstudios.apex.nexapp.integrations.content.ContentCache(folder.resolve("cache"));
             PackExporter.Result exported = new PackExporter(cache).export(source, "0.16.9", PackExporter.Format.NEXPACK, file);
@@ -200,18 +200,49 @@ class PackInstallerTest {
     }
 
     /**
+     * @param id           the version
+     * @param rank         0 for a release, 1 for a beta, 2 for an alpha
+     * @param minecraft    the Minecraft version
+     * @return a version for Fabric
+     */
+    private static PackInstaller.Candidate candidate(String id, int rank, String minecraft) {
+        return new PackInstaller.Candidate(id, id, rank, java.util.List.of(minecraft), java.util.List.of("fabric"));
+    }
+
+    /**
      * Updates stay in the channel of the installed version and never go back to an older one.
      */
     @Test
     void staysInTheChannel() {
-        java.util.List<PackInstaller.Candidate> versions = java.util.List.of(new PackInstaller.Candidate("a3", "3a", 2),
-                new PackInstaller.Candidate("b2", "2b", 1), new PackInstaller.Candidate("r1", "1", 0), new PackInstaller.Candidate("r0", "0", 0));
-        assertEquals("r1", PackInstaller.pick(versions, "r0").id());
-        assertEquals("b2", PackInstaller.pick(versions, "b2").id());
+        java.util.List<PackInstaller.Candidate> versions = java.util.List.of(candidate("a3", 2, "1.0"), candidate("b2", 1, "1.0"),
+                candidate("r1", 0, "1.0"), candidate("r0", 0, "1.0"));
+        assertEquals("r1", PackInstaller.pick(versions, "r0", "1.0", ModLoader.FABRIC).update().id());
+        assertEquals("b2", PackInstaller.pick(versions, "b2", "1.0", ModLoader.FABRIC).update().id());
+        assertEquals("r1", PackInstaller.pick(versions, "r1", "1.0", ModLoader.FABRIC).update().id());
+        assertEquals("a3", PackInstaller.pick(versions, "a3", "1.0", ModLoader.FABRIC).update().id());
+        assertEquals("r1", PackInstaller.pick(versions, "gone", "1.0", ModLoader.FABRIC).update().id());
+    }
 
-        assertEquals("r1", PackInstaller.pick(versions, "r1").id());
-        assertEquals("a3", PackInstaller.pick(versions, "a3").id());
-        assertEquals("r1", PackInstaller.pick(versions, "gone").id());
+    /**
+     * Updates stay on the Minecraft version and loader of the instance; a newer Minecraft version is only offered as
+     * upgrade, an older one never.
+     */
+    @Test
+    void staysOnTheMinecraftVersion() {
+        java.util.List<PackInstaller.Candidate> versions = java.util.List.of(candidate("27", 0, "26.4.1"),
+                new PackInstaller.Candidate("26q", "26q", 0, java.util.List.of("26.4"), java.util.List.of("quilt")),
+                candidate("26b", 1, "26.5"), candidate("26", 0, "26.4"), candidate("25", 0, "26.3"), candidate("24", 0, "26.4"));
+        PackInstaller.Choice choice = PackInstaller.pick(versions, "24", "26.4", ModLoader.FABRIC);
+        assertEquals("26", choice.update().id());
+        assertEquals("27", choice.upgrade().id());
+        assertEquals("26.4.1", choice.upgradeMinecraft());
+        PackInstaller.Choice newest = PackInstaller.pick(versions, "27", "26.4.1", ModLoader.FABRIC);
+        assertEquals("27", newest.update().id());
+        assertNull(newest.upgrade());
+        PackInstaller.Choice beta = PackInstaller.pick(versions, "26", "26.4", ModLoader.FABRIC);
+        assertEquals("26", beta.update().id());
+        assertEquals("27", beta.upgrade().id());
+        assertNull(PackInstaller.pick(versions, "gone", "1.0", ModLoader.FORGE).update());
     }
 
     /**
@@ -225,5 +256,119 @@ class PackInstallerTest {
         assertTrue(PackInstaller.allowedHost("https://cdn.modrinth.com/data/x.jar"));
         assertFalse(PackInstaller.allowedHost("http://cdn.modrinth.com/data/x.jar"));
         assertFalse(PackInstaller.allowedHost("https://evil.example/x.jar"));
+    }
+
+    /**
+     * @param files the {@code files} array of the index
+     * @return a {@code .mrpack} for Minecraft 1.21.4 with Fabric
+     * @throws IOException if writing fails
+     */
+    private static byte[] mrpack(String files) throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try (ZipOutputStream zip = new ZipOutputStream(bytes)) {
+            zip.putNextEntry(new ZipEntry("modrinth.index.json"));
+            zip.write(("{\"formatVersion\":1,\"game\":\"minecraft\",\"versionId\":\"2.0\",\"name\":\"Pack\",\"files\":" + files + ","
+                    + "\"dependencies\":{\"minecraft\":\"1.21.4\",\"fabric-loader\":\"0.16.9\"}}").getBytes(StandardCharsets.UTF_8));
+            zip.closeEntry();
+        }
+        return bytes.toByteArray();
+    }
+
+    /**
+     * @param path    the path in the game directory
+     * @param project the Modrinth project
+     * @param content the content of the file, for its SHA-1
+     * @return an entry of the {@code files} array of a {@code .mrpack} index
+     * @throws Exception if SHA-1 is missing
+     */
+    private static String packFile(String path, String project, String content) throws Exception {
+        String sha1 = java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-1").digest(content.getBytes(StandardCharsets.UTF_8)));
+        return "{\"path\":\"" + path + "\",\"hashes\":{\"sha1\":\"" + sha1 + "\"},\"downloads\":[\"https://cdn.modrinth.com/data/" + project
+                + "/versions/v/" + path.substring(path.indexOf('/') + 1) + "\"],\"fileSize\":" + content.length() + "}";
+    }
+
+    /**
+     * A pack mod the user deleted stays away with the next update, also when its file name changes, and is remembered;
+     * the project of each file is kept in the link.
+     *
+     * @throws Exception if the server or the update fails
+     */
+    @Test
+    void updateKeepsDeletedPackMods() throws Exception {
+        byte[] next = mrpack("[" + packFile("mods/a.jar", "AAAAAAAA", "a") + "," + packFile("mods/b-2.jar", "BBBBBBBB", "b2") + "]");
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        String base = "http://127.0.0.1:";
+        server.createContext("/", exchange -> {
+            String path = exchange.getRequestURI().getPath();
+            byte[] body;
+            if (path.equals("/project/P1")) {
+                body = "{\"id\":\"P1\",\"slug\":\"pack\",\"title\":\"Pack\",\"project_type\":\"modpack\"}".getBytes(StandardCharsets.UTF_8);
+            } else if (path.equals("/version/V2")) {
+                String url = base + server.getAddress().getPort() + "/files/v2.mrpack";
+                body = ("{\"id\":\"V2\",\"project_id\":\"P1\",\"version_number\":\"2.0\",\"files\":[{\"filename\":\"v2.mrpack\",\"primary\":true,\"url\":\"" + url + "\",\"size\":" + next.length + "}]}").getBytes(StandardCharsets.UTF_8);
+            } else if (path.equals("/files/v2.mrpack")) {
+                body = next;
+            } else {
+                body = "{}".getBytes(StandardCharsets.UTF_8);
+            }
+            exchange.sendResponseHeaders(200, body.length);
+            try (OutputStream out = exchange.getResponseBody()) {
+                out.write(body);
+            }
+        });
+        server.start();
+        try {
+            ContentPlatforms.modrinth(new ModrinthApi(base + server.getAddress().getPort(), "test"));
+            LocalInstances instances = new LocalInstances(folder.resolve("instanceFolders.json"), () -> folder.resolve("games"));
+            LocalInstance instance = instances.create("Pack", "1.0", "1.21.4", ModLoader.FABRIC, null);
+            Path mods = Files.createDirectories(instance.directory().resolve("mods"));
+            Files.writeString(mods.resolve("a.jar"), "a");
+            new PackLink("modrinth", "P1", "V1", "1.0", "Pack", null, null, 0, java.util.List.of("mods/a.jar", "mods/b.jar"), java.util.List.of(),
+                    null, null, java.util.Map.of("mods/a.jar", "modrinth:AAAAAAAA", "mods/b.jar", "modrinth:BBBBBBBB"), null).write(instance.directory());
+
+            new PackInstaller(instances, folder.resolve("packs")).update(instance.id(), "V2");
+
+            assertTrue(Files.exists(mods.resolve("a.jar")));
+            assertFalse(Files.exists(mods.resolve("b-2.jar")));
+            PackLink link = PackLink.read(instance.directory());
+            assertNotNull(link);
+            assertEquals("V2", link.versionId());
+            assertEquals(java.util.List.of("mods/a.jar"), link.files());
+            assertEquals(java.util.List.of("modrinth:BBBBBBBB"), link.removedFiles());
+            assertEquals("modrinth:AAAAAAAA", link.projectOf("mods/a.jar"));
+            assertFalse(Files.exists(instance.directory().resolve(".nex").resolve("backup")));
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    /**
+     * A backup puts changed and deleted files back and removes what was created after it.
+     *
+     * @throws IOException if the files can't be written
+     */
+    @Test
+    void backupRestoresTheFiles() throws IOException {
+        Path game = Files.createDirectories(folder.resolve("game"));
+        Files.createDirectories(game.resolve("mods"));
+        Files.writeString(game.resolve("mods").resolve("old.jar"), "old");
+        PackInstaller.Backup backup = PackInstaller.Backup.create(game, new java.util.LinkedHashSet<>(java.util.List.of("mods", "config")));
+        Files.delete(game.resolve("mods").resolve("old.jar"));
+        Files.writeString(game.resolve("mods").resolve("new.jar"), "new");
+        Files.createDirectories(game.resolve("config"));
+        backup.restore();
+        assertEquals("old", Files.readString(game.resolve("mods").resolve("old.jar")));
+        assertFalse(Files.exists(game.resolve("mods").resolve("new.jar")));
+        assertFalse(Files.exists(game.resolve("config")));
+        assertFalse(Files.exists(game.resolve(".nex").resolve("backup")));
+    }
+
+    /**
+     * Only files of the Modrinth CDN name their project.
+     */
+    @Test
+    void readsModrinthProjects() {
+        assertEquals("modrinth:AANobbMI", PackInstaller.modrinthProject("https://cdn.modrinth.com/data/AANobbMI/versions/x/sodium.jar"));
+        assertNull(PackInstaller.modrinthProject("https://edge.forgecdn.net/files/1/2/a.jar"));
     }
 }

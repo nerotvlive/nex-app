@@ -118,7 +118,7 @@ export const readGameLogFile = (id: string, path: string): Promise<GameLogText> 
 export type LogLevel = "error" | "warn" | "info" | "debug" | "plain";
 
 /** Finds the level in the usual log formats: `[main/WARN]`, `[12:00:00] [Render thread/ERROR]`, `WARN:`. */
-const LEVEL = /(?:\/|\[|\s)(FATAL|ERROR|SEVERE|WARN(?:ING)?|INFO|DEBUG|TRACE)(?:\]|:|\s)/;
+const LEVEL = /(?:^|\/|\[|\s)(FATAL|ERROR|SEVERE|WARN(?:ING)?|INFO|DEBUG|TRACE)(?:\]|:|\s)/;
 
 /**
  * @param line a log line

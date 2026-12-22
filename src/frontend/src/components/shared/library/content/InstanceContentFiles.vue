@@ -2,7 +2,7 @@
 import {computed, onActivated, onBeforeUnmount, onMounted, ref, watch, inject} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRouter} from "vue-router";
-import {INSTANCE_SEARCH} from "../../../../assets/zyneon/scripts/instances";
+import {INSTANCE_SEARCH, updateInstance, useInstances} from "../../../../assets/zyneon/scripts/instances";
 import {IpcError} from "../../../../assets/zyneon/scripts/api";
 import {openExternal} from "../../../../assets/zyneon/scripts/shared";
 import {openTab} from "../../../../assets/zyneon/scripts/tabs";
@@ -22,6 +22,7 @@ const props = defineProps<{
 
 const {t} = useI18n();
 const router = useRouter();
+const {instances} = useInstances();
 
 /** Opens the search inside the instance view, `undefined` outside of it. */
 const openSearch = inject(INSTANCE_SEARCH, undefined);
@@ -57,6 +58,24 @@ const deleting = ref<ContentFile | null>(null);
 const localIcons = ref<Record<string, string | null>>({});
 /** Counts the loads, so a late answer for another instance or kind is dropped. */
 let generation = 0;
+
+/** @returns `true` for the mods of an instance that isn't changeable: they can only be looked at */
+const locked = computed<boolean>(() => props.kind === "mods" && instances.value.find((entry) => entry.id === props.instance)?.editable === false);
+/** `true` while the instance is made changeable. */
+const unlocking = ref(false);
+
+/** Makes the instance changeable, so its files can be changed again. */
+const unlock = async (): Promise<void> => {
+  unlocking.value = true;
+  try {
+    await updateInstance(props.instance, {editable: true});
+    notice.value = null;
+  } catch {
+    tell(t("pages.library.instance.content.actionError"), true);
+  } finally {
+    unlocking.value = false;
+  }
+};
 
 /** @returns the files that match the filter */
 const shown = computed<ContentFile[]>(() => filterContent(list.value?.files ?? [], filter.value));
@@ -182,6 +201,7 @@ const mark = (file: string, state: boolean): void => {
  */
 const describe = (error: unknown): string => {
   if (error instanceof IpcError && error.status === 409) return t("pages.library.instance.content.inUse");
+  if (error instanceof IpcError && error.status === 403) return t("pages.library.instance.content.locked");
   return t("pages.library.instance.content.actionError");
 };
 
@@ -234,7 +254,8 @@ const changeVersion = async (file: ContentFile, versionId: string, project: Cont
     await setContentVersion(props.instance, props.kind, file.file, versionId, project);
     if (reload) await load(false);
   } catch (error) {
-    tell(error instanceof IpcError && error.status === 409 ? t("pages.library.instance.content.versionConflict") : t("pages.library.instance.content.downloadError"), true);
+    tell(error instanceof IpcError && error.status === 403 ? t("pages.library.instance.content.locked")
+        : error instanceof IpcError && error.status === 409 ? t("pages.library.instance.content.versionConflict") : t("pages.library.instance.content.downloadError"), true);
   } finally {
     mark(file.file, false);
   }
@@ -405,17 +426,22 @@ watch(() => [props.instance, props.kind], () => {
 </script>
 
 <template>
-  <div class="content-files flex flex-col gap-2">
+  <div class="content-files flex flex-col gap-2" :class="{locked}">
+    <div v-if="locked" class="content-locked zyn-br-md flex items-center gap-3 p-2 px-3" role="status">
+      <i class="bi bi-lock-fill"></i>
+      <span class="flex flex-col grow min-w-0"><strong class="text-sm">{{ t('pages.library.instance.content.lockedTitle') }}</strong><span class="text-xs opacity-70">{{ t('pages.library.instance.content.lockedText') }}</span></span>
+      <button type="button" class="zyn-btn compact accent shrink-0" :disabled="unlocking" @click="unlock"><i class="bi" :class="unlocking ? 'bi-arrow-repeat content-spin' : 'bi-unlock'"></i>{{ t('pages.library.instance.content.unlock') }}</button>
+    </div>
     <div class="content-toolbar flex items-center gap-2">
       <input v-model="filter" type="search" class="zyn-input content-filter" :placeholder="t('pages.library.instance.content.filterCount', {count: list?.files.length ?? 0})">
       <div class="content-tools flex items-center zyn-br-md">
         <button type="button" class="zyn-btn compact transparent" :disabled="checking || !list" v-tooltip="t('pages.library.instance.content.checkUpdates')" @click="checkUpdates"><i class="bi" :class="checking ? 'bi-arrow-repeat content-spin' : 'bi-cloud-arrow-down'"></i></button>
         <button type="button" class="zyn-btn compact transparent" :disabled="identifying || !list" v-tooltip="t('pages.library.instance.content.recognise')" @click="recogniseFiles(true)"><i class="bi" :class="identifying ? 'bi-arrow-repeat content-spin' : 'bi-fingerprint'"></i></button>
-        <button type="button" class="zyn-btn compact transparent" :disabled="adding" v-tooltip="t('pages.library.instance.content.addFiles')" @click="addFiles"><i class="bi bi-file-earmark-plus"></i></button>
+        <button type="button" class="zyn-btn compact transparent" :disabled="adding || locked" v-tooltip="t('pages.library.instance.content.addFiles')" @click="addFiles"><i class="bi bi-file-earmark-plus"></i></button>
         <button type="button" class="zyn-btn compact transparent" v-tooltip="t('pages.library.instance.content.openFolder')" @click="openContentFolder(instance, kind)"><i class="bi bi-folder2-open"></i></button>
       </div>
-      <button v-if="updatable.length > 0" type="button" class="zyn-btn compact darker" :disabled="busy.size > 0" v-tooltip="t('pages.library.instance.content.updateAll', {count: updatable.length})" @click="updateAll"><i class="bi bi-arrow-up-circle"></i><span class="content-label">{{ t('pages.library.instance.content.updateAllShort') }}</span><span class="content-pill">{{ updatable.length }}</span></button>
-      <button type="button" class="zyn-btn compact accent" v-tooltip="t('pages.library.instance.content.browse')" @click="browse"><i class="bi bi-search"></i><span class="content-label">{{ t('pages.library.instance.content.browse') }}</span></button>
+      <button v-if="updatable.length > 0" type="button" class="zyn-btn compact darker" :disabled="busy.size > 0 || locked" v-tooltip="t('pages.library.instance.content.updateAll', {count: updatable.length})" @click="updateAll"><i class="bi bi-arrow-up-circle"></i><span class="content-label">{{ t('pages.library.instance.content.updateAllShort') }}</span><span class="content-pill">{{ updatable.length }}</span></button>
+      <button type="button" class="zyn-btn compact accent" :disabled="locked" v-tooltip="t('pages.library.instance.content.browse')" @click="browse"><i class="bi bi-search"></i><span class="content-label">{{ t('pages.library.instance.content.browse') }}</span></button>
     </div>
     <PackBlockedFiles :instance="instance" :folder="FOLDERS[kind]" @resolved="load(true)"/>
     <p v-if="notice" class="text-xs" :class="notice.error ? 'zyn-text-danger-alt' : 'opacity-70'" role="status">{{ notice.text }}</p>
@@ -424,7 +450,7 @@ watch(() => [props.instance, props.kind], () => {
       <i class="bi text-3xl" :class="KIND_ICONS[kind]"></i>
       <span>{{ t('pages.library.instance.content.empty.' + kind) }}</span>
     </div>
-    <div v-else class="flex flex-col gap-1">
+    <div v-else class="content-list flex flex-col gap-1">
       <div v-for="file in shown" :key="file.file" class="content-row zyn-br-md" :class="{disabled: !file.enabled, busy: busy.has(file.file)}">
         <div class="content-icon zyn-br-md">
           <img v-if="iconOf(file)" :src="iconOf(file)!" alt="" loading="lazy" draggable="false">
@@ -435,19 +461,19 @@ watch(() => [props.instance, props.kind], () => {
             <strong class="content-name">{{ file.name }}</strong>
             <template v-if="file.match">
               <button type="button" class="content-badge" :style="{'--badge-color': sourceOf(file.match.source)?.color, '--badge-text': sourceOf(file.match.source)?.textColor}" :disabled="!file.match.url" v-tooltip="t('pages.library.instance.content.openSource', {source: sourceOf(file.match.source)?.name})" @click="openExternal(file.match.url!)">{{ sourceOf(file.match.source)?.name }}</button>
-              <button v-if="file.sources.length > 1" type="button" class="content-switch" :disabled="busy.has(file.file)" v-tooltip="t('pages.library.instance.content.chooseSource')" @click="sourcePicker = file"><i class="bi bi-arrow-left-right"></i></button>
+              <button v-if="file.sources.length > 1" type="button" class="content-switch" :disabled="busy.has(file.file) || locked" v-tooltip="t('pages.library.instance.content.chooseSource')" @click="sourcePicker = file"><i class="bi bi-arrow-left-right"></i></button>
             </template>
-            <button v-if="file.update" type="button" class="content-update" v-tooltip="t('pages.library.instance.content.updateTo', {version: file.update.versionNumber})" :disabled="busy.has(file.file)" @click="changeVersion(file, file.update.versionId)"><i class="bi bi-arrow-up"></i><span class="truncate">{{ file.update.versionNumber }}</span></button>
+            <button v-if="file.update" type="button" class="content-update" v-tooltip="t('pages.library.instance.content.updateTo', {version: file.update.versionNumber})" :disabled="busy.has(file.file) || locked" @click="changeVersion(file, file.update.versionId)"><i class="bi bi-arrow-up"></i><span class="truncate">{{ file.update.versionNumber }}</span></button>
           </div>
           <span class="content-details">{{ details(file) }}</span>
         </div>
         <span class="content-size">{{ file.folder ? t('pages.library.instance.content.folder') : formatSize(file.size) }}</span>
         <i v-if="busy.has(file.file)" class="bi bi-arrow-repeat content-spin content-busy"></i>
-        <button v-else-if="file.match" type="button" class="zyn-btn compact transparent" v-tooltip="t('pages.library.instance.content.changeVersion')" @click="versionsOf = {file, project: null}"><i class="bi bi-clock-history"></i></button>
+        <button v-else-if="file.match" type="button" class="zyn-btn compact transparent" :disabled="locked" v-tooltip="t('pages.library.instance.content.changeVersion')" @click="versionsOf = {file, project: null}"><i class="bi bi-clock-history"></i></button>
         <span v-else class="content-placeholder"></span>
-        <input v-if="!file.folder" type="checkbox" class="zyn-switch" :checked="file.enabled" :disabled="busy.has(file.file)" v-tooltip="file.enabled ? t('pages.library.instance.content.disable') : t('pages.library.instance.content.enable')" @change="toggle(file)">
+        <input v-if="!file.folder" type="checkbox" class="zyn-switch" :checked="file.enabled" :disabled="busy.has(file.file) || locked" v-tooltip="file.enabled ? t('pages.library.instance.content.disable') : t('pages.library.instance.content.enable')" @change="toggle(file)">
         <span v-else class="content-placeholder"></span>
-        <button type="button" class="zyn-btn compact transparent hover-danger" :disabled="busy.has(file.file)" v-tooltip="t('pages.library.instance.content.delete')" @click="deleting = file"><i class="bi bi-trash3"></i></button>
+        <button type="button" class="zyn-btn compact transparent hover-danger" :disabled="busy.has(file.file) || locked" v-tooltip="t('pages.library.instance.content.delete')" @click="deleting = file"><i class="bi bi-trash3"></i></button>
       </div>
       <p v-if="shown.length === 0" class="text-sm opacity-50 p-2">{{ t('pages.library.instance.content.noMatch') }}</p>
     </div>
@@ -465,6 +491,20 @@ watch(() => [props.instance, props.kind], () => {
 <style scoped>
 .content-files {
   container-type: inline-size;
+}
+
+.content-locked {
+  background: color-mix(in srgb, var(--zyn-warning) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--zyn-warning) 40%, transparent);
+}
+
+.content-locked > .bi {
+  color: var(--zyn-warning);
+}
+
+.content-files.locked .content-list {
+  opacity: 0.55;
+  filter: grayscale(0.6);
 }
 
 .content-toolbar {

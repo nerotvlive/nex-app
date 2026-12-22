@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
 /**
  * Lists the versions of the mod loaders for a Minecraft version.
  */
-final class LoaderVersions {
+public final class LoaderVersions {
 
     private static final Pattern MAVEN_VERSION = Pattern.compile("<version>([^<]+)</version>");
     private static final String FORGE_PROMOTIONS = "https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json";
@@ -210,7 +210,7 @@ final class LoaderVersions {
      * @param b another version
      * @return a negative number if {@code a} is older
      */
-    static int compare(String a, String b) {
+    public static int compare(String a, String b) {
         String[] left = a.split("[.\\-+_]");
         String[] right = b.split("[.\\-+_]");
         for (int i = 0; i < Math.max(left.length, right.length); i++) {

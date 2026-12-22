@@ -227,8 +227,11 @@ public final class MinecraftLauncher {
             if (patches != null) process.onExit().thenRun(patches::close);
             if (options.output() != null) {
                 Consumer<String> output = options.output();
-                Thread.ofVirtual().name("nex-game-output").start(() -> forward(process.getInputStream(),
-                        line -> output.accept(patches == null ? line : patches.redact(line))));
+                Log4jEvents events = new Log4jEvents(line -> output.accept(patches == null ? line : patches.redact(line)));
+                Thread.ofVirtual().name("nex-game-output").start(() -> {
+                    forward(process.getInputStream(), events);
+                    events.flush();
+                });
             }
             return process;
         } catch (IOException | RuntimeException e) {

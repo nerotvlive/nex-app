@@ -15,12 +15,13 @@ import LibraryInstanceIcon from "../components/shared/library/LibraryInstanceIco
 import {INSTANCE_SEARCH, useInstances, useInstanceSync, type LocalInstance} from "../assets/zyneon/scripts/instances";
 import {useRoute, useRouter} from "vue-router";
 import {takeQuery} from "../assets/zyneon/scripts/query";
-import {contentsTab, instanceSection, parseContentsTab, parseSection} from "../assets/zyneon/scripts/libraryState";
+import {instanceSection, keepSectionFor, parseContentsTab, parseSection, setContentsTab} from "../assets/zyneon/scripts/libraryState";
 import {exportRequest, instanceMenu, libraryNotice} from "../assets/zyneon/scripts/instanceMenu";
 import PackExportDialog from "../components/shared/library/PackExportDialog.vue";
 import Search from "../components/shared/search/Search.vue";
 import {parseSearchParams} from "../assets/zyneon/scripts/search";
 import {vContextMenu, type ContextMenuEntry} from "../assets/zyneon/scripts";
+import {useNexApp3Import} from "../assets/zyneon/scripts/nexApp3Import";
 
 const authStatus = useAuthenticationStatus();
 const loggedIn = computed(() => authStatus.value.authenticated);
@@ -45,6 +46,9 @@ const setInstance = (id: string) => localStorage.setItem(instanceKEY, (instance.
 
 const {instances, loaded} = useInstances();
 useInstanceSync();
+
+const nexApp3 = useNexApp3Import();
+const nexApp3Pending = nexApp3.pending;
 
 /** Falls back to the overview page when the remembered instance doesn't exist anymore. */
 watch([loaded, instances], () => {
@@ -82,11 +86,12 @@ watch(() => [route.path, route.query], () => {
   }
   const section = parseSection(taken.section);
   if (section) {
+    keepSectionFor(instance.value);
     instanceSection.value = section;
   }
   const tab = parseContentsTab(taken.tab);
   if (tab) {
-    contentsTab.value = tab;
+    setContentsTab(instance.value, tab);
     instanceSection.value = "contents";
   }
 }, {immediate: true});
@@ -166,7 +171,7 @@ onMounted(()=>{
           </a>
         </div>
         <div style="border-bottom: 1px solid var(--zyn-ov-brighter-200);">
-          <input type="text" class="zyn-btn darker compact outline-none w-full" v-model="search" :placeholder="t('pages.library.menu.search')">
+          <input type="text" class="zyn-btn darker compact outline-none w-full search-filter" v-model="search" :placeholder="t('pages.library.menu.search')">
         </div>
         <div class="slim-scroll flex flex-col h-full w-full overflow-hidden overflow-y-auto py-2">
           <button v-for="entry in visibleInstances" :key="entry.id" class="zyn-btn compact transparent w-full" :class="{'active-darker': view === 'instance' && instance === entry.id}" v-tooltip="entry.name" v-context-menu="() => entryMenu(entry)" @click="openInstance(entry.id)">
@@ -200,6 +205,19 @@ onMounted(()=>{
     <PackExportDialog v-if="exportRequest" :key="exportRequest.instance.id + exportRequest.format"/>
     <div v-if="libraryNotice" class="library-notice zyn-br-md text-sm" :class="{'zyn-text-danger-alt': libraryNotice.error}" role="status">{{ t(libraryNotice.key, libraryNotice.params ?? {}) }}</div>
   </div>
+  <ModalDialog v-if="nexApp3Pending.length && !showAccountCard" icon="bi bi-box-arrow-in-down" :title="t('pages.library.nexApp3.title')" width="min(30rem, 92vw)" :draggable="false" fixed :closable="false">
+    <p class="py-2">{{ t('pages.library.nexApp3.message', {count: nexApp3Pending.length}, nexApp3Pending.length) }}</p>
+    <ul class="nex-app-3-list slim-scroll text-sm zyn-foreground-alt">
+      <li v-for="entry in nexApp3Pending" :key="entry.instance" class="truncate">{{ entry.name }}</li>
+    </ul>
+    <p class="py-2 text-xs zyn-foreground-alt">{{ t('pages.library.nexApp3.hint') }}</p>
+    <template #footer>
+      <div class="flex justify-end gap-2 w-full">
+        <button type="button" class="zyn-btn compact darker" :disabled="nexApp3.busy.value" @click="nexApp3.answer(false)">{{ t('pages.library.nexApp3.keep') }}</button>
+        <button type="button" class="zyn-btn compact accent" :disabled="nexApp3.busy.value" @click="nexApp3.answer(true)"><i class="bi bi-trash"></i>{{ t('pages.library.nexApp3.delete') }}</button>
+      </div>
+    </template>
+  </ModalDialog>
   <ModalDialog :draggable="false" @close="showAccountCard = !loggedIn" v-if="showAccountCard" close-on-backdrop :title="t('pages.library.menu.accounts')" :closable="loggedIn">
     <p class="text-xs px-1 zyn-text-danger-alt" v-if="!loggedIn">{{ t("pages.library.menu.loginRequired") }}</p>
     <AccountManagerCard compact/>
@@ -207,6 +225,12 @@ onMounted(()=>{
 </template>
 
 <style scoped>
+.nex-app-3-list {
+  max-height: 10rem;
+  overflow-y: auto;
+  padding: 0 0.25rem;
+}
+
 .library-notice {
   position: absolute;
   right: 1rem;
@@ -216,5 +240,12 @@ onMounted(()=>{
   background: var(--zyn-background);
   border: 1px solid var(--zyn-ov-brighter-200);
   z-index: 20;
+}
+
+body .side-menu .search-filter.zyn-btn.compact {
+  width: calc(100% - 1rem);
+  margin: 0 0.5rem 0.5rem;
+  padding: 0 0.75rem 0.14rem;
+  justify-content: flex-start;
 }
 </style>

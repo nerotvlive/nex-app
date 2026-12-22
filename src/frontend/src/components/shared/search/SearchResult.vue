@@ -3,7 +3,7 @@ import {useI18n} from "vue-i18n";
 import {onBeforeUnmount} from "vue";
 import {useRouter} from "vue-router";
 import {openTab} from "../../../assets/zyneon/scripts/tabs";
-import {prefetchResource, rememberPreview, resourcePath, SEARCH_SOURCES, type ProjectKind, type SearchHit, type SearchSource, type SourceId, type SourceRef} from "../../../assets/zyneon/scripts/search";
+import {isZyndexSource, prefetchResource, rememberPreview, resourcePath, SEARCH_SOURCES, type ProjectKind, type SearchHit, type SearchSource, type SourceId, type SourceRef} from "../../../assets/zyneon/scripts/search";
 import InstallButton from "../install/InstallButton.vue";
 
 const {t, n} = useI18n();
@@ -111,7 +111,7 @@ onBeforeUnmount(cancelPrefetch);
           </div>
           <p class="result-summary">{{ hit.summary }}</p>
           <div class="result-meta">
-            <span class="result-downloads" :title="n(hit.downloads)"><i class="bi bi-download"/> {{ COMPACT.format(hit.downloads) }}</span>
+            <span v-if="hit.sources.some((ref) => !isZyndexSource(ref.id))" class="result-downloads" :title="n(hit.downloads)"><i class="bi bi-download"/> {{ COMPACT.format(hit.downloads) }}</span>
             <span v-for="source in hit.sources" :key="source.id" class="result-badge" :style="{background: sourceOf(source.id).color, color: sourceOf(source.id).textColor}">{{ sourceOf(source.id).name }}</span>
           </div>
         </div>

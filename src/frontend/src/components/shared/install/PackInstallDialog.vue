@@ -6,14 +6,13 @@ import ModalDialog from "../desktopelements/ModalDialog.vue";
 import {IpcError} from "../../../assets/zyneon/scripts/api";
 import {openExternal} from "../../../assets/zyneon/scripts/shared";
 import {openTab} from "../../../assets/zyneon/scripts/tabs";
-import {loadVersions, type ResourceVersion} from "../../../assets/zyneon/scripts/search";
+import {loadVersions, SEARCH_SOURCES, type ResourceVersion, type SearchSource, type SourceId} from "../../../assets/zyneon/scripts/search";
 import {installPack, openDownloadsFolder, resolveBlockedFiles, type BlockedFile} from "../../../assets/zyneon/scripts/packs";
-import type {ContentSource} from "../../../assets/zyneon/scripts/content";
 import {refreshInstances} from "../../../assets/zyneon/scripts/instances";
 
 const props = defineProps<{
   /** The platform of the pack. */
-  source: ContentSource;
+  source: SourceId;
   /** The project of the pack. */
   projectId: string;
   /** The name of the pack, the default name of the instance. */
@@ -54,7 +53,7 @@ const blocked = ref<BlockedFile[]>([]);
 const checking = ref(false);
 
 /** @returns the source as people read it */
-const sourceName = computed<string>(() => props.source === "modrinth" ? "Modrinth" : "CurseForge");
+const sourceName = computed<string>(() => SEARCH_SOURCES.find((entry: SearchSource) => entry.id === props.source)?.name ?? props.source);
 
 /** Loads the versions and preselects one. */
 const load = async (): Promise<void> => {

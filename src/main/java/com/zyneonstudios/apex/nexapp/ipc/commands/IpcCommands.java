@@ -24,11 +24,14 @@ public final class IpcCommands {
         AuthCommands.register(router);
         SkinCommands.register(router);
         CurseforgeCommands.register(router);
+        NexCommands.register(router);
+        ZyndexManagerCommands.register(router);
         ZyndexCommands.register(router);
         InstanceCommands.register(router);
         GameLogCommands.register(router);
         ContentCommands.register(router);
         PackCommands.register(router);
+        NexApp3Commands.register(router);
         ShortcutCommands.register(router);
         DiscordCommands.register(router);
         JavaRuntimeCommands javaRuntimes = new JavaRuntimeCommands();

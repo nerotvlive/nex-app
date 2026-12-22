@@ -1,6 +1,7 @@
 import {ipcInvoke} from '../api';
 import {CURSEFORGE_LOADERS} from './curseforgeSearchService';
 import {loaderLabel} from './modrinthSearchService';
+import {isZyndexSource, type NexStyle} from './nexSearchService';
 import {compareVersions, isReleaseVersion, prettifyLabel} from './searchMerge';
 import type {ProjectKind, SourceId, SourceRef} from './searchResult';
 
@@ -207,6 +208,75 @@ export const mapCurseforgeProject = (project: CurseforgeDetailsProject): Resourc
     };
 };
 
+/** A version as a project file of a Zyndex 2 index has it. */
+export interface NexProjectVersion {
+    id: string;
+    version: string;
+    published?: string;
+    changelog?: string;
+    gameVersions?: string[];
+    modLoaders?: string[];
+    fileName?: string;
+    fileSize?: number;
+}
+
+/** A project file of a Zyndex 2 index. */
+export interface NexProject {
+    id: string;
+    slug?: string;
+    title: string;
+    summary?: string;
+    description?: string;
+    owner?: string;
+    contributors?: string[];
+    additionalTags?: string[];
+    style?: NexStyle;
+    versions?: NexProjectVersion[];
+    betaVersions?: NexProjectVersion[];
+    alphaVersions?: NexProjectVersion[];
+}
+
+/**
+ * @param project a project file
+ * @returns all versions with their type, the newest first
+ */
+const nexVersions = (project: NexProject): { type: ResourceVersionType; version: NexProjectVersion }[] => [
+    ...(project.versions ?? []).map((version: NexProjectVersion) => ({type: 'release' as const, version})),
+    ...(project.betaVersions ?? []).map((version: NexProjectVersion) => ({type: 'beta' as const, version})),
+    ...(project.alphaVersions ?? []).map((version: NexProjectVersion) => ({type: 'alpha' as const, version})),
+].sort((a, b) => (b.version.published ?? '').localeCompare(a.version.published ?? ''));
+
+/**
+ * @param project a project file of a Zyndex 2 index
+ * @param source the source of the index
+ * @returns the details to show
+ */
+export const mapNexProject = (project: NexProject, source: SourceId = 'nex'): ResourceDetails => {
+    const versions = nexVersions(project);
+    const style: NexStyle = project.style ?? {};
+    const gallery: ResourcePicture[] = [...new Set([style.backgroundUrl, style.thumbnailUrl].filter((url): url is string => !!url))]
+        .map((url: string): ResourcePicture => ({url, full: url, title: ''}));
+    return {
+        source,
+        id: project.id,
+        title: project.title,
+        summary: project.summary ?? '',
+        body: project.description ?? '',
+        iconUrl: style.iconUrl || null,
+        downloads: 0,
+        followers: null,
+        updated: versions[0]?.version.published ?? '',
+        created: versions[versions.length - 1]?.version.published ?? '',
+        authors: [...new Set([project.owner, ...(project.contributors ?? [])].filter((name): name is string => !!name))],
+        categories: project.additionalTags ?? [],
+        gameVersions: sortGameVersions(versions.flatMap(({version}) => version.gameVersions ?? [])),
+        loaders: [...new Set(versions.flatMap(({version}) => (version.modLoaders ?? []).map((loader: string) => loaderLabel(loader.toLowerCase()))))],
+        gallery,
+        links: [],
+        url: '',
+    };
+};
+
 /**
  * Loads a JSON answer of Modrinth.
  *
@@ -315,6 +385,9 @@ const fetchResource = async (source: SourceId, id: string): Promise<ResourceDeta
             getModrinth<ModrinthMember[]>(`/project/${key}/members`).catch((): ModrinthMember[] => []),
         ]);
         return mapModrinthProject(project, members);
+    }
+    if (isZyndexSource(source)) {
+        return mapNexProject(await ipcInvoke<NexProject>('nex.project', {source, id}), source);
     }
     return mapCurseforgeProject(await ipcInvoke<CurseforgeDetailsProject>('curseforge.project', {id: Number(id)}));
 };
@@ -483,6 +556,21 @@ export const mapCurseforgeFile = (file: CurseforgeFile): ResourceVersion => {
     };
 };
 
+/**
+ * @param project a project file of NEX
+ * @returns its versions to show, the newest first
+ */
+export const mapNexVersions = (project: NexProject): ResourceVersion[] => nexVersions(project).map(({type, version}): ResourceVersion => ({
+    id: version.id,
+    name: version.version || version.id,
+    number: '',
+    type,
+    date: version.published ?? '',
+    downloads: 0,
+    gameVersions: sortGameVersions(version.gameVersions ?? []),
+    loaders: (version.modLoaders ?? []).map((loader: string) => loaderLabel(loader.toLowerCase())),
+}));
+
 /** Versions loaded so far, by source and id. */
 const versionPages = new Map<string, { at: number; page: ResourceVersionPage }>();
 
@@ -497,7 +585,7 @@ export const cachedVersions = (source: SourceId, id: string): ResourceVersionPag
 };
 
 /**
- * Loads the versions of a project. Modrinth sends all at once, CurseForge in pages of 50; asking again with `more`
+ * Loads the versions of a project. Modrinth and NEX send all at once, CurseForge in pages of 50; asking again with `more`
  * adds the next page.
  *
  * @param source the source of the project
@@ -516,6 +604,9 @@ export const loadVersions = async (source: SourceId, id: string, more: boolean =
     if (source === 'modrinth') {
         const versions: ModrinthProjectVersion[] = await getModrinth<ModrinthProjectVersion[]>(`/project/${encodeURIComponent(id)}/version?include_changelog=false`);
         page = {versions: versions.map(mapModrinthVersion), total: versions.length};
+    } else if (isZyndexSource(source)) {
+        const versions: ResourceVersion[] = mapNexVersions(await ipcInvoke<NexProject>('nex.project', {source, id}));
+        page = {versions, total: versions.length};
     } else {
         const index: number = more && known ? known.versions.length : 0;
         const answer = await ipcInvoke<{ files: CurseforgeFile[]; totalCount: number }>('curseforge.files', {id: Number(id), index});

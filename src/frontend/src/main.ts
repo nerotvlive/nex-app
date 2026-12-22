@@ -8,6 +8,7 @@ import {
     createWebRouter, getApiStatus, isApp, installContextMenu, installLogging, installTooltips, vTooltip, installPointerTracking, startGamepadNavigation, ZyneonSettings,
     debugLog, installDebug, onLog
 } from './assets/zyneon/scripts'
+import {loadAddedSources} from './assets/zyneon/scripts/search/sources';
 import PrimaryFrame from './frames/PrimaryFrame.vue';
 import SecondaryFrame from './frames/SecondaryFrame.vue';
 
@@ -31,6 +32,9 @@ if(!isApp) {
 installDebug(app.config.globalProperties.$router ?? null);
 onLog((entry) => debugLog('log', `${entry.source}: ${entry.message}`, entry.level === 'ERROR' ? 'error' : entry.level === 'WARN' ? 'warn' : 'info'));
 app.mount('#app');
+if (isApp) {
+    void loadAddedSources();
+}
 startGamepadNavigation();
 void ZyneonSettings.loadThemeFiles();
 

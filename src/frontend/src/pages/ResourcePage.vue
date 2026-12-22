@@ -10,7 +10,8 @@ import InstallButton from "../components/shared/install/InstallButton.vue";
 import {openExternal} from "../assets/zyneon/scripts/shared";
 import {contentKindOf, installedProjects, type ContentFileKind} from "../assets/zyneon/scripts/content";
 import {activeTabId, TAB_PAGE, useTabTitle} from "../assets/zyneon/scripts/tabs";
-import {cachedResource, cachedVersions, loadResource, loadVersions, prefetchResource, resourcePreview, SEARCH_SOURCES, type ResourceDetails, type ResourceLink, type ResourcePreview, type ResourceVersion, type ResourceVersionPage, type SearchSource, type SourceId, PROJECT_KINDS, type ProjectKind} from "../assets/zyneon/scripts/search";
+import {cachedResource, cachedVersions, loadResource, loadVersions, prefetchResource, resourcePreview, SEARCH_SOURCES, type ResourceDetails, type ResourceLink, type ResourcePreview, type ResourceVersion, type ResourceVersionPage, type SearchSource, type SourceId, PROJECT_KINDS, type ProjectKind, isZyndexSource} from "../assets/zyneon/scripts/search";
+
 import {useDiscordState} from "../assets/zyneon/scripts/discord";
 
 const {t, n, te} = useI18n();
@@ -352,13 +353,13 @@ const linkLabel = (link: ResourceLink): string => te(`pages.resource.links.${lin
               <p class="opacity-85">{{ head.summary }}</p>
               <div class="resource-stats flex flex-wrap items-center gap-3 mt-auto">
                 <button v-for="entry in available" :key="entry.source.id" type="button" class="resource-badge" :class="{active: entry.source.id === source.id}" :style="{'--badge-color': entry.source.color, '--badge-text': entry.source.textColor}" v-tooltip="entry.source.id === source.id || available.length < 2 ? null : t('pages.resource.switchSource', {source: entry.source.name})" @click="switchSource(entry)">{{ entry.source.name }}</button>
-                <span v-tooltip="n(head.downloads)"><i class="bi bi-download"></i> {{ n(head.downloads) }}</span>
+                <span v-if="!isZyndexSource(source.id)" v-tooltip="n(head.downloads)"><i class="bi bi-download"></i> {{ n(head.downloads) }}</span>
                 <span v-if="details && details.followers !== null"><i class="bi bi-heart"></i> {{ n(details.followers) }}</span>
                 <span v-if="head.updated"><i class="bi bi-arrow-repeat"></i> {{ formatDate(head.updated) }}</span>
               </div>
             </div>
             <div class="resource-actions flex flex-col gap-1">
-              <button type="button" class="zyn-btn compact darker" :disabled="!head.url" @click="openExternal(head.url)"><i class="bi bi-box-arrow-up-right"></i>{{ t("pages.search.results.showAt", {source: source.name}) }}</button>
+              <button v-if="!isZyndexSource(source.id)" type="button" class="zyn-btn compact darker" :disabled="!head.url" @click="openExternal(head.url)"><i class="bi bi-box-arrow-up-right"></i>{{ t("pages.search.results.showAt", {source: source.name}) }}</button>
               <InstallButton v-if="kind" class="zyn-btn compact resource-install" :style="{'--install-bg': source.color, '--install-fg': source.textColor}" :kind="kind" :source="source.id as SourceId" :project-id="projectId" :title="head.title" :icon-url="head.iconUrl" :instance="targetInstance" :installed="installed" @installed="loadInstalled()"/>
               <button v-else type="button" class="zyn-btn compact resource-install" :style="{'--install-bg': source.color, '--install-fg': source.textColor}" v-tooltip="t('pages.search.results.installSoon')" disabled><i class="bi bi-download"></i>{{ t("pages.search.results.install") }}</button>
             </div>
@@ -388,7 +389,7 @@ const linkLabel = (link: ResourceLink): string => te(`pages.resource.links.${lin
               <div v-for="version in matchingVersions.slice(0, shownVersions)" :key="version.id" class="zyn-ov-darker-200 zyn-br-md p-1 px-2 flex justify-between items-center gap-3 resource-version">
                 <div class="flex flex-col min-w-0">
                   <div class="flex items-center gap-2 min-w-0"><span class="resource-version-type" :class="version.type" v-tooltip="t(`pages.resource.versions.${version.type}`)">{{ t(`pages.resource.versions.${version.type}`).charAt(0) }}</span><strong class="resource-version-name">{{ version.name }}</strong><span v-if="version.number" class="resource-version-number">{{ version.number }}</span></div>
-                  <div class="resource-version-meta"><span v-if="version.gameVersions.length > 0" v-tooltip="version.gameVersions.join(', ')">{{ gameVersionSummary(version.gameVersions) }}</span><span v-if="version.loaders.length > 0">{{ version.loaders.join(", ") }}</span><span v-if="version.date">{{ formatDate(version.date) }}</span><span><i class="bi bi-download"></i> {{ n(version.downloads) }}</span></div>
+                  <div class="resource-version-meta"><span v-if="version.gameVersions.length > 0" v-tooltip="version.gameVersions.join(', ')">{{ gameVersionSummary(version.gameVersions) }}</span><span v-if="version.loaders.length > 0">{{ version.loaders.join(", ") }}</span><span v-if="version.date">{{ formatDate(version.date) }}</span><span v-if="!isZyndexSource(source.id)"><i class="bi bi-download"></i> {{ n(version.downloads) }}</span></div>
                 </div>
                 <InstallButton v-if="kind" class="resource-version-install" :style="{'--install-bg': source.color, '--install-fg': source.textColor}" :kind="kind" :source="source.id as SourceId" :project-id="projectId" :title="head.title" :icon-url="head.iconUrl" :instance="targetInstance" :installed="installed" :version-id="version.id" @installed="loadInstalled()"/>
                 <button v-else type="button" class="resource-version-install" :style="{'--install-bg': source.color, '--install-fg': source.textColor}" v-tooltip="t('pages.search.results.installSoon')" disabled><i class="bi bi-download"></i>{{ t("pages.search.results.install") }}</button>

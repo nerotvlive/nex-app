@@ -39,6 +39,7 @@ import java.util.Map;
  * {@code content.screenshot}, {@code content.screenshotAsImage}) and the server list ({@code content.servers},
  * {@code content.servers.add|update|remove|move}). Every command takes the instance {@code id}; file commands also
  * a {@code kind} ({@code mods}, {@code resourcepacks}, {@code shaders} or {@code worlds}).
+ * Commands that change mods answer {@code 403} for an instance that isn't changeable.
  */
 final class ContentCommands {
 
@@ -219,6 +220,7 @@ final class ContentCommands {
     private static Map<String, String> toggle(IpcRequest request) {
         LocalInstance instance = instance(request);
         ContentKind kind = kind(request);
+        requireChangeable(instance, kind);
         try {
             return Map.of("file", manager().setEnabled(instance, kind, request.string("file"), request.bool("enabled", true)));
         } catch (IllegalArgumentException e) {
@@ -243,7 +245,9 @@ final class ContentCommands {
             if (SCREENSHOTS.equals(request.string("kind"))) {
                 return Map.of("failed", deleteIn(ScreenshotList.folder(instance), files));
             }
-            return Map.of("failed", manager().delete(instance, kind(request), files));
+            ContentKind kind = kind(request);
+            requireChangeable(instance, kind);
+            return Map.of("failed", manager().delete(instance, kind, files));
         } catch (IllegalArgumentException e) {
             throw IpcException.badRequest(e.getMessage());
         }
@@ -291,6 +295,7 @@ final class ContentCommands {
             case "resourcepacks", "shaders", WORLDS -> List.of("zip");
             default -> throw IpcException.badRequest("Unknown kind");
         };
+        if ("mods".equals(kindName)) requireChangeable(instance, ContentKind.MODS);
         WebviewWindow window = request.window() == null ? Main.getNEXApp().getWindow() : request.window();
         NativeFileDialog.Options options = new NativeFileDialog.Options("Add files", "Content", extensions, null, null);
         List<Path> chosen = NativeFileDialog.openMany(options, window.getWebview());
@@ -355,6 +360,7 @@ final class ContentCommands {
     private static Map<String, String> setVersion(IpcRequest request) {
         LocalInstance instance = instance(request);
         ContentKind kind = kind(request);
+        requireChangeable(instance, kind);
         if (Main.getNEXApp().getInstanceRunner().isRunning(instance.id())) {
             throw IpcException.conflict("The instance is running");
         }
@@ -399,6 +405,7 @@ final class ContentCommands {
     private static ContentManager.Installed install(IpcRequest request) {
         LocalInstance instance = instance(request);
         ContentKind kind = kind(request);
+        requireChangeable(instance, kind);
         String source = request.string("source");
         if (!"modrinth".equals(source) && !"curseforge".equals(source)) throw IpcException.badRequest("Unknown platform");
         String projectId = projectId(request);
@@ -440,6 +447,7 @@ final class ContentCommands {
     private static FileList setSource(IpcRequest request) {
         LocalInstance instance = instance(request);
         ContentKind kind = kind(request);
+        requireChangeable(instance, kind);
         try {
             manager().setSource(instance, kind, request.string("file"), request.string("source"));
             return fileList(instance, kind);
@@ -679,6 +687,18 @@ final class ContentCommands {
         LocalInstance instance = Main.getNEXApp().getInstances().get(request.string("id"));
         if (instance == null) throw IpcException.notFound("Instance not found");
         return instance;
+    }
+
+    /**
+     * The mods of an instance that isn't changeable ({@code editable} off) stay as they are; resource packs, shaders,
+     * worlds, servers and screenshots stay free.
+     *
+     * @param instance an instance
+     * @param kind     the kind of files that is changed
+     * @throws IpcException with status {@code 403} for mods of an instance that isn't changeable
+     */
+    private static void requireChangeable(LocalInstance instance, ContentKind kind) {
+        if (kind == ContentKind.MODS && !instance.editable()) throw new IpcException(403, "The instance is locked");
     }
 
     /**

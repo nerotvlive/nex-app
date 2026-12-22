@@ -20,6 +20,10 @@ export interface NotificationItem {
     expires?: number;
     /** How often an error of the type `log` occurred. */
     count?: number;
+    /** For messages of the app: the name of their texts `notifications.<i18n>.*`, shown in the language of the app. */
+    i18n?: string;
+    /** The values for those texts. */
+    params?: Record<string, string>;
 }
 
 /** All notifications by category, `scheme` is `dummy` while the backend can't be reached. */

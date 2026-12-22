@@ -471,7 +471,11 @@
           "copyError": "The picture couldn’t be copied.",
           "useAsBackground": "Use as instance background",
           "useAsBackgroundLocked": "Only editable instances can change their background",
-          "backgroundSet": "Background set."
+          "backgroundSet": "Background set.",
+          "lockedTitle": "This instance is locked",
+          "lockedText": "Make it editable to add, remove, update or switch off mods.",
+          "unlock": "Make editable",
+          "locked": "The instance is locked. Make it editable first."
         },
         "settingsTabs": {
           "instance": "Instance",
@@ -603,7 +607,13 @@
             "ask": "Ask before starting",
             "background": "Update in the background"
           },
-          "showPage": "Show pack page"
+          "showPage": "Show pack page",
+          "upgrade": "Minecraft {minecraft}: version {version} available",
+          "upgradeHint": "Updates stay on Minecraft {minecraft}, switching changes the game version",
+          "upgradeNow": "Switch",
+          "upgradeTitle": "Change the Minecraft version?",
+          "upgradeMessage": "{name} {version} is for Minecraft {minecraft}. The instance changes from Minecraft {current} to {minecraft}; worlds may not open in older versions afterwards, and mods you added are updated or switched off.",
+          "upgradeCancel": "Stay on this version"
         },
         "updatingPack": "Updating…",
         "playUpdate": "Update & play",
@@ -674,6 +684,17 @@
           "emptyText": "Start the game to see its console here, or open a saved log.",
           "latest": "Open latest.log",
           "readFailed": "The file couldn’t be read."
+        },
+        "upgradeBanner": {
+          "title": "Minecraft {minecraft} is here",
+          "text": "{name} {version} is available for Minecraft {minecraft}.",
+          "dismiss": "Not for now",
+          "stayAndPlay": "Play on {minecraft}",
+          "switchAndPlay": "Switch & play"
+        },
+        "packUpdating": {
+          "title": "The modpack is being updated",
+          "text": "You can use the instance again once it is done. The download manager shows the progress."
         }
       },
       "overview": {
@@ -736,6 +757,13 @@
         "moveMessage": "The instance is moved into the NEX App and removed from {launcher}. | {count} instances are moved into the NEX App and removed from {launcher}.",
         "moveHint": "Close the other launcher first, so it doesn’t write its old entry back.",
         "move": "Move"
+      },
+      "nexApp3": {
+        "title": "Instances from the NEX App 3",
+        "message": "{count} instance from the NEX App 3 was copied into your library. | {count} instances from the NEX App 3 were copied into your library.",
+        "hint": "The old folders are not needed anymore. Delete them to free up space, or keep them if you still want to use the NEX App 3.",
+        "keep": "Keep",
+        "delete": "Delete old folders"
       }
     },
     "skins": {
@@ -838,6 +866,12 @@
         "expired": "Expired",
         "expired-hint": "The sign-in expired. Add the account again to sign it back in.",
         "failed": "Sign-in failed."
+      },
+      "zyndexManager": {
+        "title": "Zyndex manager",
+        "badge": "Experiment",
+        "description": "Publish your own modpacks: edit Zyndex indexes in GitHub repositories, add versions from your library and publish everything at once.",
+        "open": "Open"
       }
     },
     "settings": {
@@ -905,7 +939,19 @@
           }
         },
         "reset": "Use the default value",
-        "error": "The setting could not be saved."
+        "error": "The setting could not be saved.",
+        "packUpdates": {
+          "title": "Modpack updates",
+          "description": "How updates of a linked modpack treat your files. Mods you added yourself are brought to the new Minecraft version automatically.",
+          "backupBeforeUpdate": {
+            "title": "Backup before updating",
+            "description": "Copies mods, configs and everything else the update changes and puts it back if the update fails"
+          },
+          "restoreRemovedPackFiles": {
+            "title": "Restore deleted pack files",
+            "description": "Off: mods of the pack you deleted stay away after updates. Switching them off always stays."
+          }
+        }
       },
       "java": {
         "arguments": {
@@ -1302,6 +1348,32 @@
             "title": "Layout",
             "description": "List with details or a compact grid"
           }
+        },
+        "added": {
+          "title": "Added indexes",
+          "description": "Add Zyndex indexes of other people or your own. Their modpacks show up in the search next to NEX, CurseForge and Modrinth.",
+          "empty": "No indexes added yet.",
+          "source": "An index you added",
+          "add": "Add",
+          "addTitle": "Add an index",
+          "change": "Change",
+          "changeTitle": "Change the index",
+          "save": "Save",
+          "remove": "Remove",
+          "removeTitle": "Remove the index?",
+          "removeMessage": "{name} no longer shows up in the search. Instances installed from it keep working but get no updates.",
+          "cancel": "Cancel",
+          "url": "Address of index.json",
+          "name": "Name",
+          "namePlaceholder": "Title of the index",
+          "color": "Color",
+          "trust": "I trust this source",
+          "warning": "Packs of added indexes are not checked by Zyneon. They can contain any mods and files, including harmful ones. Only add indexes of people you trust.",
+          "errors": {
+            "noIndex": "No Zyndex 2 index could be loaded from this address.",
+            "invalid": "Check the values: the address has to start with https:// and must not be added yet.",
+            "failed": "The index couldn't be saved."
+          }
         }
       }
     },
@@ -1377,7 +1449,6 @@
         "performance": "Performance impact"
       },
       "sources": {
-        "soon": "Coming soon",
         "unsupported": "This source has no projects of this type"
       },
       "states": {
@@ -1969,7 +2040,8 @@
         "account": "Account",
         "import": "Your instances",
         "start": "Start & tabs",
-        "done": "Ready"
+        "done": "Ready",
+        "theme": "Theme"
       },
       "welcome": {
         "title": "Welcome to the NEX App",
@@ -1980,13 +2052,16 @@
       },
       "appearance": {
         "title": "Make it yours",
-        "description": "Pick a theme and an accent color, the app changes right away.",
+        "description": "Set colors, size and effects the way you like.",
         "accent": "Accent color",
         "accentHint": "Buttons, switches and highlights",
         "customAccent": "Own color",
         "animationsHint": "Fewer animations feel calmer and save performance",
         "transparencyHint": "Blur behind menus and dialogs",
-        "more": "Scale, corners, colors and your own themes are in the settings under Appearance."
+        "more": "Colors, themes of your own and more are in the settings under Appearance.",
+        "scaleHint": "Makes text and elements bigger or smaller",
+        "roundingHint": "How round cards, buttons and windows are",
+        "shadowsHint": "Depth and glow around elements, costs a bit of performance"
       },
       "account": {
         "title": "Sign in to play",
@@ -2054,6 +2129,136 @@
             "text": "Everything from this setup and much more, you can run the setup again there."
           }
         }
+      },
+      "theme": {
+        "title": "Pick your theme",
+        "description": "The app changes right away. You can fine-tune it on the next page."
+      }
+    },
+    "zyndexManager": {
+      "title": "Zyndex manager",
+      "repository": "Repository",
+      "noRepository": "No repository",
+      "addRepository": "Add repository",
+      "index": "Index",
+      "projects": "Projects",
+      "noProjects": "No projects yet.",
+      "newProject": "New project",
+      "hidden": "Hidden",
+      "loading": "Loading the index…",
+      "welcome": {
+        "title": "Your own Zyndex",
+        "description": "Add a GitHub repository with a personal access token that may write to it. Any folder of the repository can hold a Zyndex; an empty folder gets a new one when you publish."
+      },
+      "noToken": "No token is saved for this repository on this computer.",
+      "setToken": "Set token",
+      "token": "Token",
+      "tokenHint": "Kept in the secret store of your system, never shown again",
+      "tokenHelp": "A fine-grained token with \"Contents: Read and write\" for this repository is enough; a classic token needs \"repo\" (or \"public_repo\"). The token is checked, then kept only in the secret store of your system.",
+      "change": "Change",
+      "where": "Branch {branch}, folder {folder}",
+      "openIndex": "Open index.json",
+      "removeRepository": "Remove repository",
+      "removeRepositoryHint": "Only removes it from this app, nothing on GitHub changes",
+      "remove": "Remove",
+      "removeProject": "Remove project",
+      "removeVersion": "Remove version",
+      "apply": "Apply",
+      "reset": "Reset",
+      "saved": "Taken over. Publish to put it online.",
+      "versions": "Versions",
+      "noVersions": "No versions yet.",
+      "addVersion": "Add version",
+      "notUploaded": "Not uploaded",
+      "versionAdded": "Version {version} added. Publish to upload it.",
+      "fromInstance": "From the library",
+      "fromFile": ".nexpack file",
+      "instance": "Instance",
+      "instanceHint": "The instance is exported as .nexpack with the usual folders, like the export dialog does by default. Version, Minecraft version and loader come from the instance.",
+      "fileHint": "You choose the file after \"Choose file\". Version, Minecraft version and loader are read from the pack.",
+      "chooseFile": "Choose file",
+      "channel": "Channel",
+      "changelog": "Changelog",
+      "add": "Add",
+      "save": "Save",
+      "cancel": "Cancel",
+      "pending": "{changes} changes · {uploads} packs to upload",
+      "upToDate": "Everything is published",
+      "commitMessage": "Commit message (optional)",
+      "discard": "Discard",
+      "reload": "Reload",
+      "discardHint": "Drops the changes and loads the index from GitHub again",
+      "publish": "Publish",
+      "published": "Published: {packs} packs uploaded, {files} files in one commit. GitHub Pages needs a few minutes.",
+      "fields": {
+        "indexId": "Index id",
+        "indexIdHint": "First part of the address of hidden projects",
+        "title": "Title",
+        "titlePlaceholder": "Name of the pack",
+        "owner": "Owner",
+        "slug": "Slug",
+        "slugHint": "Short name in addresses; the id {id} stays",
+        "summary": "Summary",
+        "description": "Description",
+        "descriptionHint": "Markdown, shown on the project page",
+        "contributors": "Contributors",
+        "tags": "Tags",
+        "listHint": "Separated by commas",
+        "environment": "Environment",
+        "hidden": "Hidden",
+        "hiddenHint": "Only found by typing {address} exactly",
+        "pictures": "Pictures",
+        "picturesHint": "Taken from the pack when a version is added; any https address works",
+        "legacyIds": "NEX App 3 ids",
+        "legacyIdsHint": "Zyndex 1 ids whose instances are linked to this project, one per line",
+        "projectId": "Project id",
+        "projectIdHint": "Lower case letters, digits, - and _; can't be changed later",
+        "repoOwner": "Owner",
+        "repoName": "Repository",
+        "branch": "Branch",
+        "branchPlaceholder": "Default branch",
+        "folder": "Folder",
+        "publicUrl": "Public address of the folder",
+        "publicUrlPlaceholder": "GitHub Pages address"
+      },
+      "picture": {
+        "iconUrl": "Icon",
+        "logoUrl": "Logo",
+        "thumbnailUrl": "Thumbnail",
+        "backgroundUrl": "Background"
+      },
+      "environments": {
+        "CLIENT_ONLY": "Client only",
+        "CLIENT_AND_SERVER": "Client and server",
+        "CLIENT_AND_SERVER_OPTIONAL": "Client, server optional",
+        "CLIENT_OPTIONAL_AND_SERVER": "Server, client optional",
+        "SERVER_ONLY": "Server only",
+        "UNKNOWN": "Unknown"
+      },
+      "confirm": {
+        "removeRepository": {
+          "title": "Remove the repository?",
+          "message": "{name} and its token are removed from this app. Changes that weren't published are lost; nothing on GitHub changes."
+        },
+        "removeProject": {
+          "title": "Remove the project?",
+          "message": "{name} is removed from the index with the next publish. Its pack files stay in the releases, so installed instances can still be repaired."
+        },
+        "removeVersion": {
+          "title": "Remove the version?",
+          "message": "{name} is removed from the index with the next publish; its pack file stays in its release."
+        }
+      },
+      "errors": {
+        "invalid": "Check the values: {detail}",
+        "token": "GitHub rejected the token. Set a new one.",
+        "rights": "The token may not write to this repository.",
+        "notFound": "Not found on GitHub. Check the owner, repository and branch, and that the token can see the repository.",
+        "conflict": "The branch changed on GitHub since the index was loaded. Reload it; changes that weren't published are lost.",
+        "pack": "The pack couldn't be read: {detail}",
+        "github": "GitHub answered with an error: {detail}",
+        "unavailable": "The file dialog isn't available.",
+        "failed": "That didn't work: {detail}"
       }
     }
   },
@@ -2148,7 +2353,11 @@
     "target": "Installing into {name}",
     "clearTarget": "Don't install into this instance",
     "blockedBanner": "{count} file of the pack has to be downloaded by hand. | {count} files of the pack have to be downloaded by hand.",
-    "showFiles": "Files"
+    "showFiles": "Files",
+    "locked": "{name} is locked. Make it editable to install mods.",
+    "lockedHere": "This instance is locked. Make it editable to install mods.",
+    "lockedShort": "Locked",
+    "lockedHint": "Make the instance editable in its settings to install mods."
   },
   "discord": {
     "idle": "In NEX App",
@@ -2166,6 +2375,14 @@
       "downloads": "Watching downloads",
       "settings": "In the settings",
       "setup": "Setting up NEX App"
+    }
+  },
+  "notifications": {
+    "ownMods": {
+      "header": "Your mods in {instance}",
+      "updated": "Updated for Minecraft {version}: {list}",
+      "disabled": "Switched off, no version for Minecraft {version}: {list}",
+      "unknown": "Not recognised, left as they are (check them yourself): {list}"
     }
   }
 }

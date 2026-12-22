@@ -12,7 +12,7 @@ export const SETUP_FINISHED_KEY = "nexapp.neo.setup.done.v2";
 const OLD_SETUP_KEYS = ["nexapp.neo.settings.setup.finished"];
 
 /** The steps of the setup, in their order. */
-export const SETUP_STEPS = ["welcome", "appearance", "account", "import", "start", "done"] as const;
+export const SETUP_STEPS = ["welcome", "theme", "appearance", "account", "import", "start", "done"] as const;
 
 /** A step of the setup. */
 export type SetupStep = typeof SETUP_STEPS[number];

@@ -10,14 +10,15 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The project an instance was installed from, kept in {@code .nex/pack.json} in its game directory. It names the
  * files the pack brought, so an update can replace them and keep what the user added.
  *
- * @param source        {@code modrinth} or {@code curseforge}
+ * @param source        {@code modrinth}, {@code curseforge} or {@code nex}
  * @param projectId     the project
- * @param versionId     the installed version (Modrinth) or file (CurseForge)
+ * @param versionId     the installed version (Modrinth, NEX) or file (CurseForge)
  * @param versionNumber the installed version as people read it
  * @param title         the name of the project
  * @param url           the page of the project
@@ -25,14 +26,45 @@ import java.util.List;
  * @param installed     when the version was installed, in milliseconds
  * @param files         the paths of the files the pack brought, relative to the game directory, with {@code /}
  * @param blocked       files the platform doesn't let apps download; the user has to download them
- * @param update        the newest version found by the last check, {@code null} before a check or if it is installed
+ * @param update        the newest version for the installed Minecraft version and loader found by the last check,
+ *                      {@code null} before a check or if it is installed
  * @param updateMode    how new versions are installed: {@value #MODE_START} (before the next start, the default),
  *                      {@value #MODE_ASK} (ask before the start) or {@value #MODE_BACKGROUND} (right away in the
  *                      background); {@code null} for the default
+ * @param projects      the project of each file the pack brought ({@code modrinth:<id>} or {@code curseforge:<id>}), by
+ *                      path; {@code null} in links of older versions
+ * @param removed       the projects (or, without a known project, the paths) of pack files the user deleted; an update
+ *                      doesn't bring them back unless the instance setting {@code restoreRemovedPackFiles} is on
+ * @param upgrade       the newest version for a newer Minecraft version found by the last check; it is only installed
+ *                      when the user asks for it, {@code null} if there is none
  */
 public record PackLink(String source, String projectId, String versionId, String versionNumber, String title, String url,
                        String iconUrl, long installed, List<String> files, List<Blocked> blocked, Update update,
-                       String updateMode) {
+                       String updateMode, Map<String, String> projects, List<String> removed, Update upgrade) {
+
+    /**
+     * A link without a found upgrade, see the canonical constructor.
+     *
+     * @param source        the platform
+     * @param projectId     the project
+     * @param versionId     the installed version
+     * @param versionNumber the installed version as people read it
+     * @param title         the name of the project
+     * @param url           the page of the project
+     * @param iconUrl       the icon of the project
+     * @param installed     when the version was installed, in milliseconds
+     * @param files         the files the pack brought
+     * @param blocked       files the user has to download
+     * @param update        the found update
+     * @param updateMode    how new versions are installed
+     * @param projects      the project of each file the pack brought
+     * @param removed       the pack files the user deleted
+     */
+    public PackLink(String source, String projectId, String versionId, String versionNumber, String title, String url,
+                    String iconUrl, long installed, List<String> files, List<Blocked> blocked, Update update,
+                    String updateMode, Map<String, String> projects, List<String> removed) {
+        this(source, projectId, versionId, versionNumber, title, url, iconUrl, installed, files, blocked, update, updateMode, projects, removed, null);
+    }
 
     /** Updates are installed before the next start. */
     public static final String MODE_START = "start";
@@ -46,11 +78,23 @@ public record PackLink(String source, String projectId, String versionId, String
     /**
      * A newer version of the pack.
      *
-     * @param versionId     the version (Modrinth) or file (CurseForge)
-     * @param versionNumber the version as people read it
-     * @param checked       when it was found, in milliseconds
+     * @param versionId        the version (Modrinth, NEX) or file (CurseForge)
+     * @param versionNumber    the version as people read it
+     * @param checked          when it was found, in milliseconds
+     * @param minecraftVersion the Minecraft version of the found version, {@code null} if it is the installed one
      */
-    public record Update(String versionId, String versionNumber, long checked) {
+    public record Update(String versionId, String versionNumber, long checked, String minecraftVersion) {
+
+        /**
+         * A version for the installed Minecraft version.
+         *
+         * @param versionId     the version (Modrinth, NEX) or file (CurseForge)
+         * @param versionNumber the version as people read it
+         * @param checked       when it was found, in milliseconds
+         */
+        public Update(String versionId, String versionNumber, long checked) {
+            this(versionId, versionNumber, checked, null);
+        }
     }
 
     /**
@@ -62,11 +106,29 @@ public record PackLink(String source, String projectId, String versionId, String
     }
 
     /**
-     * @param found the newest version, {@code null} if the installed one is the newest
-     * @return a copy with that update
+     * @param path a file the pack brought
+     * @return its project, the path itself if the project isn't known
      */
-    public PackLink withUpdate(Update found) {
-        return new PackLink(source, projectId, versionId, versionNumber, title, url, iconUrl, installed, files, blocked, found, updateMode);
+    public String projectOf(String path) {
+        String project = projects == null ? null : projects.get(path);
+        return project == null ? path : project;
+    }
+
+    /**
+     * @return the projects or paths of pack files the user deleted, empty if none
+     */
+    public List<String> removedFiles() {
+        return removed == null ? List.of() : removed;
+    }
+
+    /**
+     * @param found    the newest version for the installed Minecraft version, {@code null} if the installed one is
+     *                 the newest
+     * @param upgraded the newest version for a newer Minecraft version, {@code null} if there is none
+     * @return a copy with that update and upgrade
+     */
+    public PackLink withUpdate(Update found, Update upgraded) {
+        return new PackLink(source, projectId, versionId, versionNumber, title, url, iconUrl, installed, files, blocked, found, updateMode, projects, removed, upgraded);
     }
 
     /**
@@ -74,7 +136,7 @@ public record PackLink(String source, String projectId, String versionId, String
      * @return a copy with that mode
      */
     public PackLink withMode(String mode) {
-        return new PackLink(source, projectId, versionId, versionNumber, title, url, iconUrl, installed, files, blocked, update, mode);
+        return new PackLink(source, projectId, versionId, versionNumber, title, url, iconUrl, installed, files, blocked, update, mode, projects, removed, upgrade);
     }
 
     /** The logger. */
@@ -136,6 +198,6 @@ public record PackLink(String source, String projectId, String versionId, String
      * @return a copy with those blocked files
      */
     public PackLink withBlocked(List<Blocked> remaining) {
-        return new PackLink(source, projectId, versionId, versionNumber, title, url, iconUrl, installed, files, List.copyOf(remaining), update, updateMode);
+        return new PackLink(source, projectId, versionId, versionNumber, title, url, iconUrl, installed, files, List.copyOf(remaining), update, updateMode, projects, removed, upgrade);
     }
 }

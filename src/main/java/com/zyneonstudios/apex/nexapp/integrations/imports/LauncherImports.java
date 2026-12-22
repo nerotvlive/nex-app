@@ -61,14 +61,23 @@ public final class LauncherImports {
     /** The Minecraft Launcher version id of a NeoForge profile, for example {@code neoforge-21.1.1}. */
     private static final Pattern NEOFORGE_PROFILE = Pattern.compile("neoforge-(\\d+)\\.(\\d+)\\.(.+)");
 
+    /** The id of the NEX App 3, the launcher before this one. */
+    public static final String NEX_APP_3 = "nexapp3";
+
+    /** The file with the values of an instance of the NEX App 3. */
+    public static final String NEX_APP_3_INSTANCE = "zyneonInstance.json";
+
+    /** The address of the Zyndex 1 the official instances of the NEX App 3 came from. */
+    static final String NEX_APP_3_INDEX = "https://zyneonstudios.github.io/nexus-nex/zyndex/";
+
     /** The id of folders the user added that belong to no known launcher. */
     public static final String CUSTOM = "custom";
 
     /**
      * A launcher with its instances.
      *
-     * @param id        {@code curseforge}, {@code modrinth}, {@code prism}, {@code multimc}, {@code technic},
-     *                  {@code minecraft} or {@value #CUSTOM}
+     * @param id        {@code nexapp3}, {@code curseforge}, {@code modrinth}, {@code prism}, {@code multimc},
+     *                  {@code technic}, {@code minecraft} or {@value #CUSTOM}
      * @param name      the name of the launcher
      * @param folder    where its instances are
      * @param added     {@code true} for a folder the user added
@@ -80,9 +89,11 @@ public final class LauncherImports {
     /**
      * The modpack an instance was installed from.
      *
-     * @param source        {@code modrinth} or {@code curseforge}
-     * @param projectId     the project
-     * @param versionId     the installed version (Modrinth) or file (CurseForge)
+     * @param source        {@code modrinth}, {@code curseforge} or {@code nex}
+     * @param projectId     the project; for NEX App 3 instances of NEX the Zyndex 1 id, which is resolved through the
+     *                      {@code legacyIds} of the NEX projects
+     * @param versionId     the installed version (Modrinth, NEX) or file (CurseForge), {@code null} if only the version
+     *                      number is known and the version has to be looked up
      * @param versionNumber the version as people read it, {@code null} if unknown
      * @param title         the name of the pack, {@code null} if unknown
      */
@@ -159,6 +170,7 @@ public final class LauncherImports {
         Path home = Path.of(System.getProperty("user.home"));
         Path data = dataFolder(home);
         List<Launcher> launchers = new ArrayList<>();
+        add(launchers, NEX_APP_3, "NEX App 3", false, nexApp3(nexApp3Directory(home)), imported);
         add(launchers, "curseforge", "CurseForge", false, curseforge(home.resolve("curseforge").resolve("minecraft").resolve("Instances")), imported);
         add(launchers, "modrinth", "Modrinth App", false, modrinth(data.resolve("ModrinthApp")), imported);
         add(launchers, "prism", "Prism Launcher", false, multimc(data.resolve("PrismLauncher"), "prism"), imported);
@@ -171,6 +183,16 @@ public final class LauncherImports {
             if (found != null) add(launchers, found.id(), found.name(), true, new Scan(path, found.instances()), imported);
         }
         return launchers;
+    }
+
+    /**
+     * @param imported gives the instance a game directory was imported into, {@code null} if it wasn't
+     * @return the NEX App 3 with its instances, {@code null} if it has none on this computer
+     */
+    public static Launcher nexApp3(Function<String, String> imported) {
+        List<Launcher> launchers = new ArrayList<>();
+        add(launchers, NEX_APP_3, "NEX App 3", false, nexApp3(nexApp3Directory(Path.of(System.getProperty("user.home")))), imported);
+        return launchers.isEmpty() ? null : launchers.getFirst();
     }
 
     /**
@@ -279,6 +301,87 @@ public final class LauncherImports {
         if (OperatingSystem.isWindows()) return data.resolve(".minecraft");
         if (OperatingSystem.isMacOS()) return data.resolve("minecraft");
         return home.resolve(".minecraft");
+    }
+
+    /**
+     * @param home the user's home folder
+     * @return the folder of the NEX App 3 with {@code data/settings.json}, as the NEX App 3 chose it on this system
+     */
+    public static Path nexApp3Directory(Path home) {
+        Path base;
+        if (OperatingSystem.isWindows()) {
+            String local = System.getenv("LOCALAPPDATA");
+            base = local == null || local.isBlank() ? home.resolve("AppData").resolve("Local") : Path.of(local);
+        } else if (OperatingSystem.isMacOS()) {
+            base = home.resolve("Library").resolve("Application Support");
+        } else {
+            base = home.resolve(".local").resolve("share");
+        }
+        return base.resolve("Zyneon").resolve("NEXUS App");
+    }
+
+    /**
+     * @param app the folder of the NEX App 3
+     * @return where it keeps its instances: {@code settings.minecraft.path} of its settings (the user could move the
+     * folder), else its {@code instances} folder; {@code null} if the app was never used here
+     */
+    static Path nexApp3Instances(Path app) {
+        JsonNode settings = readJson(app.resolve("data").resolve("settings.json"));
+        if (settings == null && !Files.isDirectory(app.resolve("instances"))) return null;
+        JsonNode minecraft = settings == null ? null : settings.path("settings").path("minecraft");
+        String chosen = minecraft == null ? null : blankToNull(minecraft.path("path").asString(minecraft.path("defaultPath").asString("")));
+        if (chosen != null) {
+            try {
+                return Path.of(chosen).toAbsolutePath().normalize();
+            } catch (RuntimeException e) {
+                LOGGER.warn("The instance folder of the NEX App 3 is invalid: " + e.getMessage());
+            }
+        }
+        return app.resolve("instances");
+    }
+
+    /**
+     * Reads the instances of the NEX App 3: every folder with a {@value #NEX_APP_3_INSTANCE}. Instances of the official
+     * index name their Zyndex 1 id as pack, Modrinth packs their project and version number; both are looked up when
+     * the instance is imported.
+     *
+     * @param app the folder of the NEX App 3
+     * @return its instances, {@code null} if it isn't installed
+     */
+    static Scan nexApp3(Path app) {
+        Path folder = nexApp3Instances(app);
+        if (folder == null || !Files.isDirectory(folder)) return null;
+        List<Found> found = new ArrayList<>();
+        for (Path instance : children(folder)) {
+            JsonNode json = readJson(instance.resolve(NEX_APP_3_INSTANCE));
+            if (json == null) continue;
+            JsonNode values = json.has("instance") ? json.path("instance") : json;
+            JsonNode info = values.path("info");
+            JsonNode meta = values.path("meta");
+            JsonNode versions = values.path("versions");
+            ModLoader loader = ModLoader.VANILLA;
+            String loaderVersion = null;
+            for (String name : List.of("fabric", "quilt", "forge", "neoforge")) {
+                String version = blankToNull(versions.path(name).asString(""));
+                if (version != null) {
+                    loader = loader(name);
+                    loaderVersion = version;
+                }
+            }
+            String id = meta.path("id").asString("");
+            String number = blankToNull(info.path("version").asString(""));
+            String title = blankToNull(info.path("name").asString(""));
+            Pack pack = null;
+            if (meta.path("origin").asString("").startsWith(NEX_APP_3_INDEX) && !id.isBlank()) {
+                pack = new Pack(ContentPlatforms.NEX, id, null, number, title);
+            } else if (id.matches("modrinth-[A-Za-z0-9]{1,32}")) {
+                pack = new Pack(ContentPlatforms.MODRINTH, id.substring("modrinth-".length()), null, number, title);
+            }
+            found.add(new Found(NEX_APP_3, title == null ? name(instance) : title, instance.toString(), instance.toString(),
+                    blankToNull(versions.path("minecraft").asString("")), loader, loaderVersion,
+                    httpsOrNull(values.path("resources").path("icon").asString("")), modCount(instance), null, pack, true, null));
+        }
+        return new Scan(folder, found);
     }
 
     /**

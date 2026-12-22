@@ -1,4 +1,4 @@
-import {ref, watch, type Ref} from "vue";
+import {ref, watch} from "vue";
 
 /** The parts of the instance view: contents (with its tabs), logs and settings. */
 export const INSTANCE_SECTIONS = ["contents", "logs", "settings"] as const;
@@ -12,41 +12,122 @@ export const CONTENTS_TABS = ["about", "mods", "worlds", "servers", "resourcepac
 /** A tab of the contents part. */
 export type ContentsTab = typeof CONTENTS_TABS[number];
 
-/** The key that remembers the part of the instance view. */
-const SECTION_KEY = "nexapp.neo.library.section";
+/** The key that remembers the tab of the contents per instance. */
+const TABS_KEY = "nexapp.neo.library.contentsTabs";
 
-/** The key that remembers the tab of the contents. */
-const TAB_KEY = "nexapp.neo.library.contentsTab";
+/** Keys of older versions that remembered one part and one tab for all instances. */
+const OLD_KEYS: readonly string[] = ["nexapp.neo.library.section", "nexapp.neo.library.contentsTab"];
+
+/** Removes the keys of older versions. */
+const forgetOldKeys = (): void => {
+    try {
+        OLD_KEYS.forEach((key: string) => localStorage.removeItem(key));
+    } catch {
+        return;
+    }
+};
+
+forgetOldKeys();
 
 /**
- * @param key   a local storage key
- * @param valid the allowed values
- * @param value the value if nothing valid is stored
- * @returns a reference that starts with the stored value and stores every change
+ * The part of the instance view that is shown. It isn't stored: after a reload and when another instance is chosen
+ * the contents are shown, see {@link resetSection}.
  */
-function remembered<T extends string>(key: string, valid: readonly T[], value: T): Ref<T> {
-    let stored: string | null = null;
-    try {
-        stored = localStorage.getItem(key);
-    } catch {
-        stored = null;
+export const instanceSection = ref<InstanceSection>("contents");
+
+/** The instance whose next choice keeps the part, see {@link keepSectionFor}. */
+let keptFor: string | null = null;
+
+/**
+ * Keeps the part when the given instance is chosen next, for example when a link names the part or the instance was
+ * renamed.
+ *
+ * @param instance the instance that is chosen next
+ */
+export const keepSectionFor = (instance: string): void => {
+    keptFor = instance;
+};
+
+/**
+ * Shows the contents again after another instance was chosen, unless the part was kept for it.
+ *
+ * @param instance the instance that was chosen
+ */
+export const resetSection = (instance: string): void => {
+    const kept: boolean = keptFor === instance;
+    keptFor = null;
+    if (!kept) {
+        instanceSection.value = "contents";
     }
-    const state = ref((valid as readonly string[]).includes(stored ?? "") ? stored as T : value) as Ref<T>;
-    watch(state, now => {
-        try {
-            localStorage.setItem(key, now);
-        } catch {
-            return;
+};
+
+/**
+ * @returns the stored tabs per instance, without invalid entries
+ */
+const readTabs = (): Record<string, ContentsTab> => {
+    try {
+        const stored: unknown = JSON.parse(localStorage.getItem(TABS_KEY) ?? "{}");
+        if (!stored || typeof stored !== "object") {
+            return {};
         }
-    });
-    return state;
-}
+        return Object.fromEntries(Object.entries(stored as Record<string, unknown>)
+            .filter(([, tab]) => (CONTENTS_TABS as readonly unknown[]).includes(tab))) as Record<string, ContentsTab>;
+    } catch {
+        return {};
+    }
+};
 
-/** The part of the instance view that is shown; kept across instances and restarts. */
-export const instanceSection = remembered<InstanceSection>(SECTION_KEY, INSTANCE_SECTIONS, "contents");
+/** The tab of the contents per instance; instances that aren't named show `about`. */
+const contentsTabs = ref<Record<string, ContentsTab>>(readTabs());
 
-/** The tab of the contents that is shown; kept across instances and restarts. */
-export const contentsTab = remembered<ContentsTab>(TAB_KEY, CONTENTS_TABS, "about");
+watch(contentsTabs, (tabs: Record<string, ContentsTab>) => {
+    try {
+        localStorage.setItem(TABS_KEY, JSON.stringify(tabs));
+    } catch {
+        return;
+    }
+});
+
+/**
+ * @param instance an instance
+ * @returns the tab of its contents, `about` if none was chosen yet
+ */
+export const contentsTabOf = (instance: string): ContentsTab => contentsTabs.value[instance] ?? "about";
+
+/**
+ * Remembers the tab of the contents of an instance.
+ *
+ * @param instance the instance
+ * @param tab      the tab
+ */
+export const setContentsTab = (instance: string, tab: ContentsTab): void => {
+    if (!instance || contentsTabOf(instance) === tab) {
+        return;
+    }
+    const next: Record<string, ContentsTab> = {...contentsTabs.value};
+    if (tab === "about") {
+        delete next[instance];
+    } else {
+        next[instance] = tab;
+    }
+    contentsTabs.value = next;
+};
+
+/**
+ * Moves the remembered tab to the new id of a renamed instance.
+ *
+ * @param from the old id
+ * @param to   the new id
+ */
+export const moveContentsTab = (from: string, to: string): void => {
+    const tab: ContentsTab = contentsTabOf(from);
+    const next: Record<string, ContentsTab> = {...contentsTabs.value};
+    delete next[from];
+    if (tab !== "about") {
+        next[to] = tab;
+    }
+    contentsTabs.value = next;
+};
 
 /**
  * @param value a text from a link

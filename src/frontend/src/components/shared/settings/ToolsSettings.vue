@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {onMounted, ref} from "vue";
 import {getApplicationStatus, WindowControls, ZyneonSettings} from "../../../assets/zyneon/scripts";
+import {isApp} from "../../../assets/zyneon/scripts/shared";
 import {useI18n} from "vue-i18n";
 import Card from "../desktopelements/Card.vue";
 const { t } = useI18n();
@@ -44,6 +45,19 @@ onMounted(()=>{
     <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
       <div class="flex flex-col gap-2 p-4">
         <div class="flex gap-4 items-center">
+          <i class="bi bi-database-gear flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+          <span class="font-bold grow">{{ t('pages.tools.zyndexManager.title') }}</span>
+          <span class="tools-badge">{{ t('pages.tools.zyndexManager.badge') }}</span>
+        </div>
+        <p class="p-2">{{ t('pages.tools.zyndexManager.description') }}</p>
+        <div class="p-2">
+          <button type="button" class="zyn-btn compact" :disabled="!isApp" @click="WindowControls.openSecondaryFrame('/zyndex')"><i class="bi bi-box-arrow-up-right"></i>{{ t('pages.tools.zyndexManager.open') }}</button>
+        </div>
+      </div>
+    </Card>
+    <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
+      <div class="flex flex-col gap-2 p-4">
+        <div class="flex gap-4 items-center">
           <i class="bi bi-window-plus flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
           <span class="font-bold">{{ t('pages.tools.secondary.title') }}</span>
         </div>
@@ -57,6 +71,7 @@ onMounted(()=>{
             <option value="/settings">{{ t('menu.settings') }}</option>
             <option value="/skins">{{ t('menu.skins') }}</option>
             <option value="/skineditor">Skin Editor</option>
+            <option value="/zyndex">Zyndex Manager</option>
           </select>
           <a @click="launchSecondary" class="zyn-btn compact">
             <i class="bi bi-play"/>
@@ -82,3 +97,14 @@ onMounted(()=>{
     </Card>
   </div>
 </template>
+
+<style scoped>
+.tools-badge {
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.3rem;
+  background: color-mix(in srgb, var(--zyn-warning) 30%, transparent);
+}
+</style>

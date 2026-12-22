@@ -11,6 +11,7 @@ import Error501 from "../../../../pages/errors/Error501.vue";
 import SkinLibraryPage from "../../../../pages/SkinLibraryPage.vue";
 import SkinEditor from "../../../../components/skineditor/SkinEditor.vue";
 import DownloadsPage from "../../../../pages/DownloadsPage.vue";
+import ZyndexManagerPage from "../../../../pages/ZyndexManagerPage.vue";
 
 const routes: Array<RouteRecordRaw> = [
     {
@@ -42,6 +43,12 @@ const routes: Array<RouteRecordRaw> = [
         name: 'Skin Editor',
         meta: { title: 'Skin Editor' },
         component: SkinEditor
+    },
+    {
+        path: '/zyndex',
+        name: 'Zyndex Manager',
+        meta: { title: 'Zyndex Manager' },
+        component: ZyndexManagerPage
     },
     {
         path: '/downloads',

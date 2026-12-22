@@ -36,9 +36,9 @@ function choose(code: typeof LANGUAGES[number]) {
 <template>
   <div class="welcome flex flex-col items-center text-center gap-6">
     <div class="welcome-logo-wrap relative"><span class="welcome-ring" aria-hidden="true"></span><img :src="logo" alt="NEX App" class="welcome-logo relative"></div>
-    <div class="flex flex-col gap-2 welcome-rise" style="--delay: 0.35s">
+    <div class="flex flex-col gap-2 welcome-rise p-4" style="--delay: 0.35s">
       <h1 class="text-4xl font-bold">{{ t('pages.setup.welcome.title') }}</h1>
-      <p class="opacity-70 max-w-xl text-lg">{{ t('pages.setup.welcome.description') }}</p>
+      <p class="opacity-70 max-w-xl font-mono">{{ t('pages.setup.welcome.description') }}</p>
     </div>
     <div class="flex flex-col items-center gap-2 welcome-rise" style="--delay: 0.55s">
       <span class="text-xs uppercase opacity-50"><i class="bi bi-translate mr-1"></i>{{ t('pages.setup.welcome.language') }}</span>
@@ -47,8 +47,7 @@ function choose(code: typeof LANGUAGES[number]) {
       </div>
     </div>
     <div class="flex flex-col items-center gap-3 welcome-rise" style="--delay: 0.75s">
-      <button type="button" class="zyn-btn accent welcome-start" @click="emit('next')">{{ t('pages.setup.welcome.start') }}<i class="bi bi-arrow-right"></i></button>
-      <button type="button" class="zyn-btn compact transparent opacity-60 hover:opacity-100" @click="emit('finish')">{{ t('pages.setup.welcome.skip') }}</button>
+      <button type="button" class="zyn-btn accent welcome-start zyn-br" @click="emit('next')">{{ t('pages.setup.welcome.start') }}<i class="bi bi-arrow-right"></i></button>
     </div>
   </div>
 </template>
@@ -84,11 +83,6 @@ function choose(code: typeof LANGUAGES[number]) {
   gap: 0.6rem;
   box-shadow: 0 0.5rem 2rem color-mix(in srgb, var(--zyn-accent) 35%, transparent);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.welcome-start:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 0.75rem 2.5rem color-mix(in srgb, var(--zyn-accent) 50%, transparent);
 }
 
 .welcome-start i {

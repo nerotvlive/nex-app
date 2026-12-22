@@ -253,7 +253,6 @@
         "performance": "Impact sur les performances"
       },
       "sources": {
-        "soon": "Bientôt disponible",
         "unsupported": "Cette source n’a pas de projets de ce type"
       },
       "states": {
@@ -566,7 +565,11 @@
           "copyError": "L’image n’a pas pu être copiée.",
           "useAsBackground": "Utiliser comme arrière-plan de l’instance",
           "useAsBackgroundLocked": "Seules les instances modifiables peuvent changer leur arrière-plan",
-          "backgroundSet": "Arrière-plan défini."
+          "backgroundSet": "Arrière-plan défini.",
+          "lockedTitle": "Cette instance est verrouillée",
+          "lockedText": "Rendez-la modifiable pour ajouter, supprimer, mettre à jour ou désactiver des mods.",
+          "unlock": "Rendre modifiable",
+          "locked": "L’instance est verrouillée. Rendez-la d’abord modifiable."
         },
         "settingsTabs": {
           "instance": "Instance",
@@ -698,7 +701,13 @@
             "ask": "Demander avant le lancement",
             "background": "Mettre à jour en arrière-plan"
           },
-          "showPage": "Afficher la page du pack"
+          "showPage": "Afficher la page du pack",
+          "upgrade": "Minecraft {minecraft} : version {version} disponible",
+          "upgradeHint": "Les mises à jour restent sur Minecraft {minecraft}, changer modifie la version du jeu",
+          "upgradeNow": "Changer",
+          "upgradeTitle": "Changer la version de Minecraft ?",
+          "upgradeMessage": "{name} {version} est pour Minecraft {minecraft}. L’instance passe de Minecraft {current} à {minecraft} ; vos mondes risquent de ne plus s’ouvrir dans les versions plus anciennes, et les mods que vous avez ajoutés sont mis à jour ou désactivés.",
+          "upgradeCancel": "Rester sur cette version"
         },
         "updatingPack": "Mise à jour…",
         "playUpdate": "Mettre à jour et jouer",
@@ -769,6 +778,17 @@
           "emptyText": "Lancez le jeu pour voir sa console ici, ou ouvrez un journal enregistré.",
           "latest": "Ouvrir latest.log",
           "readFailed": "Le fichier n’a pas pu être lu."
+        },
+        "upgradeBanner": {
+          "title": "Minecraft {minecraft} est là",
+          "text": "{name} {version} est disponible pour Minecraft {minecraft}.",
+          "dismiss": "Pas maintenant",
+          "stayAndPlay": "Jouer en {minecraft}",
+          "switchAndPlay": "Changer et jouer"
+        },
+        "packUpdating": {
+          "title": "Le modpack est en cours de mise à jour",
+          "text": "Vous pourrez réutiliser l’instance une fois la mise à jour terminée. Le gestionnaire de téléchargements affiche la progression."
         }
       },
       "overview": {
@@ -831,6 +851,13 @@
         "moveMessage": "L’instance est déplacée dans la NEX App et retirée de {launcher}. | {count} instances sont déplacées dans la NEX App et retirées de {launcher}.",
         "moveHint": "Fermez d’abord l’autre launcher, pour qu’il ne réécrive pas son ancienne entrée.",
         "move": "Déplacer"
+      },
+      "nexApp3": {
+        "title": "Instances de la NEX App 3",
+        "message": "{count} instance de la NEX App 3 a été copiée dans votre bibliothèque. | {count} instances de la NEX App 3 ont été copiées dans votre bibliothèque.",
+        "hint": "Les anciens dossiers ne sont plus nécessaires. Supprimez-les pour libérer de l’espace, ou gardez-les si vous utilisez encore la NEX App 3.",
+        "keep": "Garder",
+        "delete": "Supprimer les anciens dossiers"
       }
     },
     "skins": {
@@ -933,6 +960,12 @@
         "expired": "Expiré",
         "expired-hint": "La connexion a expiré. Ajoutez à nouveau le compte pour le reconnecter.",
         "failed": "La connexion a échoué."
+      },
+      "zyndexManager": {
+        "title": "Gestionnaire Zyndex",
+        "badge": "Expérience",
+        "description": "Publiez vos propres modpacks : modifiez des index Zyndex dans des dépôts GitHub, ajoutez des versions depuis votre bibliothèque et publiez tout en une fois.",
+        "open": "Ouvrir"
       }
     },
     "settings": {
@@ -1000,7 +1033,19 @@
           }
         },
         "reset": "Utiliser la valeur par défaut",
-        "error": "Le paramètre n'a pas pu être enregistré."
+        "error": "Le paramètre n'a pas pu être enregistré.",
+        "packUpdates": {
+          "title": "Mises à jour des modpacks",
+          "description": "Comment les mises à jour d'un modpack lié traitent vos fichiers. Les mods ajoutés par vous sont adaptés automatiquement à la nouvelle version de Minecraft.",
+          "backupBeforeUpdate": {
+            "title": "Sauvegarder avant la mise à jour",
+            "description": "Copie les mods, les configurations et tout ce que la mise à jour modifie, et les remet en place si elle échoue"
+          },
+          "restoreRemovedPackFiles": {
+            "title": "Restaurer les fichiers du pack supprimés",
+            "description": "Désactivé : les mods du pack que vous avez supprimés ne reviennent pas après les mises à jour. Les mods désactivés le restent toujours."
+          }
+        }
       },
       "java": {
         "arguments": {
@@ -1396,6 +1441,32 @@
           "view": {
             "title": "Affichage",
             "description": "Liste détaillée ou grille compacte"
+          }
+        },
+        "added": {
+          "title": "Sources ajoutées",
+          "description": "Ajoutez des index Zyndex d’autres personnes ou les vôtres. Leurs modpacks apparaissent dans la recherche à côté de NEX, CurseForge et Modrinth.",
+          "empty": "Aucune source ajoutée pour l’instant.",
+          "source": "Une source que vous avez ajoutée",
+          "add": "Ajouter",
+          "addTitle": "Ajouter une source",
+          "change": "Modifier",
+          "changeTitle": "Modifier la source",
+          "save": "Enregistrer",
+          "remove": "Supprimer",
+          "removeTitle": "Supprimer la source ?",
+          "removeMessage": "{name} n’apparaît plus dans la recherche. Les instances installées depuis cette source continuent de fonctionner mais ne reçoivent plus de mises à jour.",
+          "cancel": "Annuler",
+          "url": "Adresse de index.json",
+          "name": "Nom",
+          "namePlaceholder": "Titre de l’index",
+          "color": "Couleur",
+          "trust": "Je fais confiance à cette source",
+          "warning": "Les packs des sources ajoutées ne sont pas vérifiés par Zyneon. Ils peuvent contenir n’importe quels mods et fichiers, y compris nuisibles. N’ajoutez que des index de personnes en qui vous avez confiance.",
+          "errors": {
+            "noIndex": "Aucun index Zyndex 2 n’a pu être chargé à cette adresse.",
+            "invalid": "Vérifiez les valeurs : l’adresse doit commencer par https:// et ne doit pas déjà être ajoutée.",
+            "failed": "La source n’a pas pu être enregistrée."
           }
         }
       }
@@ -1969,7 +2040,8 @@
         "account": "Compte",
         "import": "Vos instances",
         "start": "Démarrage et onglets",
-        "done": "Prêt"
+        "done": "Prêt",
+        "theme": "Thème"
       },
       "welcome": {
         "title": "Bienvenue dans NEX App",
@@ -1980,13 +2052,16 @@
       },
       "appearance": {
         "title": "Personnalisez-la",
-        "description": "Choisissez un thème et une couleur d'accent, l'application change aussitôt.",
+        "description": "Réglez les couleurs, la taille et les effets comme vous le souhaitez.",
         "accent": "Couleur d'accent",
         "accentHint": "Boutons, interrupteurs et mises en évidence",
         "customAccent": "Couleur personnalisée",
         "animationsHint": "Moins d'animations, c'est plus calme et plus léger",
         "transparencyHint": "Flou derrière les menus et les dialogues",
-        "more": "L'échelle, les coins, les couleurs et vos propres thèmes se trouvent dans les paramètres sous Apparence."
+        "more": "D'autres couleurs, vos propres thèmes et plus encore se trouvent dans les paramètres, sous Apparence.",
+        "scaleHint": "Agrandit ou réduit le texte et les éléments",
+        "roundingHint": "L'arrondi des cartes, des boutons et des fenêtres",
+        "shadowsHint": "Profondeur et lueur autour des éléments, coûte un peu de performances"
       },
       "account": {
         "title": "Connectez-vous pour jouer",
@@ -2054,6 +2129,136 @@
             "text": "Tout ce qui est dans cette configuration et bien plus, vous pouvez la relancer depuis là."
           }
         }
+      },
+      "theme": {
+        "title": "Choisissez votre thème",
+        "description": "L'application change aussitôt. Vous pourrez l'affiner à la page suivante."
+      }
+    },
+    "zyndexManager": {
+      "title": "Gestionnaire Zyndex",
+      "repository": "Dépôt",
+      "noRepository": "Aucun dépôt",
+      "addRepository": "Ajouter un dépôt",
+      "index": "Index",
+      "projects": "Projets",
+      "noProjects": "Aucun projet pour l’instant.",
+      "newProject": "Nouveau projet",
+      "hidden": "Masqué",
+      "loading": "Chargement de l’index…",
+      "welcome": {
+        "title": "Votre propre Zyndex",
+        "description": "Ajoutez un dépôt GitHub avec un jeton d’accès personnel autorisé à y écrire. N’importe quel dossier du dépôt peut contenir un Zyndex ; un dossier vide en reçoit un nouveau lors de la publication."
+      },
+      "noToken": "Aucun jeton n’est enregistré pour ce dépôt sur cet ordinateur.",
+      "setToken": "Définir le jeton",
+      "token": "Jeton",
+      "tokenHint": "Conservé dans le trousseau de votre système, jamais réaffiché",
+      "tokenHelp": "Un jeton à granularité fine avec « Contents: Read and write » pour ce dépôt suffit ; un jeton classique nécessite « repo » (ou « public_repo »). Le jeton est vérifié puis conservé uniquement dans le trousseau de votre système.",
+      "change": "Modifier",
+      "where": "Branche {branch}, dossier {folder}",
+      "openIndex": "Ouvrir index.json",
+      "removeRepository": "Retirer le dépôt",
+      "removeRepositoryHint": "Le retire uniquement de l’application, rien ne change sur GitHub",
+      "remove": "Supprimer",
+      "removeProject": "Supprimer le projet",
+      "removeVersion": "Supprimer la version",
+      "apply": "Appliquer",
+      "reset": "Réinitialiser",
+      "saved": "Appliqué. Publiez pour le mettre en ligne.",
+      "versions": "Versions",
+      "noVersions": "Aucune version pour l’instant.",
+      "addVersion": "Ajouter une version",
+      "notUploaded": "Non envoyé",
+      "versionAdded": "Version {version} ajoutée. Publiez pour l’envoyer.",
+      "fromInstance": "Depuis la bibliothèque",
+      "fromFile": "Fichier .nexpack",
+      "instance": "Instance",
+      "instanceHint": "L’instance est exportée en .nexpack avec les dossiers habituels, comme le fait l’export par défaut. La version, la version de Minecraft et le loader viennent de l’instance.",
+      "fileHint": "Vous choisissez le fichier après « Choisir le fichier ». La version, la version de Minecraft et le loader sont lus depuis le pack.",
+      "chooseFile": "Choisir le fichier",
+      "channel": "Canal",
+      "changelog": "Journal des modifications",
+      "add": "Ajouter",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "pending": "{changes} modifications · {uploads} packs à envoyer",
+      "upToDate": "Tout est publié",
+      "commitMessage": "Message de commit (facultatif)",
+      "discard": "Annuler les modifications",
+      "reload": "Recharger",
+      "discardHint": "Abandonne les modifications et recharge l’index depuis GitHub",
+      "publish": "Publier",
+      "published": "Publié : {packs} packs envoyés, {files} fichiers en un commit. GitHub Pages a besoin de quelques minutes.",
+      "fields": {
+        "indexId": "Identifiant de l’index",
+        "indexIdHint": "Première partie de l’adresse des projets masqués",
+        "title": "Titre",
+        "titlePlaceholder": "Nom du pack",
+        "owner": "Propriétaire",
+        "slug": "Slug",
+        "slugHint": "Nom court dans les adresses ; l’identifiant {id} reste",
+        "summary": "Résumé",
+        "description": "Description",
+        "descriptionHint": "Markdown, affiché sur la page du projet",
+        "contributors": "Contributeurs",
+        "tags": "Tags",
+        "listHint": "Séparés par des virgules",
+        "environment": "Environnement",
+        "hidden": "Masqué",
+        "hiddenHint": "Trouvable uniquement en saisissant exactement {address}",
+        "pictures": "Images",
+        "picturesHint": "Reprises du pack lors de l’ajout d’une version ; toute adresse https fonctionne",
+        "legacyIds": "Identifiants NEX App 3",
+        "legacyIdsHint": "Identifiants Zyndex 1 dont les instances sont liées à ce projet, un par ligne",
+        "projectId": "Identifiant du projet",
+        "projectIdHint": "Minuscules, chiffres, - et _ ; ne peut pas être modifié ensuite",
+        "repoOwner": "Propriétaire",
+        "repoName": "Dépôt",
+        "branch": "Branche",
+        "branchPlaceholder": "Branche par défaut",
+        "folder": "Dossier",
+        "publicUrl": "Adresse publique du dossier",
+        "publicUrlPlaceholder": "Adresse GitHub Pages"
+      },
+      "picture": {
+        "iconUrl": "Icône",
+        "logoUrl": "Logo",
+        "thumbnailUrl": "Miniature",
+        "backgroundUrl": "Arrière-plan"
+      },
+      "environments": {
+        "CLIENT_ONLY": "Client uniquement",
+        "CLIENT_AND_SERVER": "Client et serveur",
+        "CLIENT_AND_SERVER_OPTIONAL": "Client, serveur facultatif",
+        "CLIENT_OPTIONAL_AND_SERVER": "Serveur, client facultatif",
+        "SERVER_ONLY": "Serveur uniquement",
+        "UNKNOWN": "Inconnu"
+      },
+      "confirm": {
+        "removeRepository": {
+          "title": "Retirer le dépôt ?",
+          "message": "{name} et son jeton sont retirés de l’application. Les modifications non publiées sont perdues ; rien ne change sur GitHub."
+        },
+        "removeProject": {
+          "title": "Supprimer le projet ?",
+          "message": "{name} sera retiré de l’index à la prochaine publication. Ses fichiers de pack restent dans les releases, les instances installées peuvent donc toujours être réparées."
+        },
+        "removeVersion": {
+          "title": "Supprimer la version ?",
+          "message": "{name} sera retiré de l’index à la prochaine publication ; son fichier de pack reste dans sa release."
+        }
+      },
+      "errors": {
+        "invalid": "Vérifiez les valeurs : {detail}",
+        "token": "GitHub a refusé le jeton. Définissez-en un nouveau.",
+        "rights": "Le jeton n’est pas autorisé à écrire dans ce dépôt.",
+        "notFound": "Introuvable sur GitHub. Vérifiez le propriétaire, le dépôt et la branche, et que le jeton peut voir le dépôt.",
+        "conflict": "La branche a changé sur GitHub depuis le chargement de l’index. Rechargez-le ; les modifications non publiées sont perdues.",
+        "pack": "Le pack n’a pas pu être lu : {detail}",
+        "github": "GitHub a répondu par une erreur : {detail}",
+        "unavailable": "La boîte de dialogue de fichier n’est pas disponible.",
+        "failed": "Cela n’a pas fonctionné : {detail}"
       }
     }
   },
@@ -2148,7 +2353,11 @@
     "target": "Installation dans {name}",
     "clearTarget": "Ne pas installer dans cette instance",
     "blockedBanner": "{count} fichier du pack doit être téléchargé à la main. | {count} fichiers du pack doivent être téléchargés à la main.",
-    "showFiles": "Fichiers"
+    "showFiles": "Fichiers",
+    "locked": "{name} est verrouillée. Rendez l’instance modifiable pour y installer des mods.",
+    "lockedHere": "Cette instance est verrouillée. Rendez-la modifiable pour y installer des mods.",
+    "lockedShort": "Verrouillée",
+    "lockedHint": "Rendez l’instance modifiable dans ses paramètres pour y installer des mods."
   },
   "discord": {
     "idle": "Dans NEX App",
@@ -2166,6 +2375,14 @@
       "downloads": "Suit les téléchargements",
       "settings": "Dans les paramètres",
       "setup": "Configure NEX App"
+    }
+  },
+  "notifications": {
+    "ownMods": {
+      "header": "Vos mods dans {instance}",
+      "updated": "Mis à jour pour Minecraft {version} : {list}",
+      "disabled": "Désactivés, aucune version pour Minecraft {version} : {list}",
+      "unknown": "Non reconnus, laissés tels quels (vérifiez-les vous-même) : {list}"
     }
   }
 }

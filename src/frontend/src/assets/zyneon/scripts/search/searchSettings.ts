@@ -52,17 +52,16 @@ export const storedSort = (): SortKey => SORT_KEYS.find((key: SortKey) => key ==
 export const storedViewType = (): ViewType => parseViewType(read(VIEW_KEY)) ?? 'list';
 
 /**
- * @returns which sources are switched on, everything on if nothing (valid) was stored
+ * @returns which sources are switched on; a source that isn't named is on
  */
-export const storedSources = (): Record<SourceId, boolean> => {
-    const enabled: Record<SourceId, boolean> = {curseforge: true, modrinth: true};
+export const storedSources = (): Partial<Record<SourceId, boolean>> => {
+    const enabled: Partial<Record<SourceId, boolean>> = {};
     try {
         const stored: unknown = JSON.parse(read(SOURCES_KEY) ?? 'null');
         if (stored && typeof stored === 'object') {
-            for (const id of Object.keys(enabled) as SourceId[]) {
-                const value: unknown = (stored as Record<string, unknown>)[id];
+            for (const [id, value] of Object.entries(stored as Record<string, unknown>)) {
                 if (typeof value === 'boolean') {
-                    enabled[id] = value;
+                    enabled[id as SourceId] = value;
                 }
             }
         }
@@ -75,6 +74,6 @@ export const storedSources = (): Record<SourceId, boolean> => {
 /**
  * @param enabled which sources are switched on
  */
-export const storeSources = (enabled: Record<SourceId, boolean>): void => {
+export const storeSources = (enabled: Partial<Record<SourceId, boolean>>): void => {
     localStorage.setItem(SOURCES_KEY, JSON.stringify(enabled));
 };

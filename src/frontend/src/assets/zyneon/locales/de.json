@@ -154,13 +154,13 @@
       },
       "setup": {
         "title": "Einrichtung",
-        "description": "Beginne damit, folgende Einstellungen für dich zu optimieren:",
+        "description": "Lass uns zuerst ein paar Dinge für dich einstellen:",
         "skip": "Überspringen",
         "continue": "Weiter",
         "restart": "Zurücksetzen",
         "language": {
-          "title": "Lokalisierung",
-          "description": "Wähle deine bevorzugte Sprache.",
+          "title": "Sprache",
+          "description": "Welche Sprache willst du?",
           "select": "Sprache"
         },
         "appearance": {
@@ -174,7 +174,7 @@
       "web": {
         "wip": {
           "title": "In Arbeit",
-          "description": "Die NEX App Webversion/Webseite ist noch in Entwicklung. Funktionen funktionieren vielleicht nicht wie erwartet oder sind nicht verfügbar."
+          "description": "Die Webversion der NEX App ist noch in Arbeit. Manches funktioniert noch nicht richtig oder fehlt noch ganz."
         }
       }
     },
@@ -217,7 +217,7 @@
       "links": {
         "website": "Webseite",
         "source": "Quellcode",
-        "issues": "Probleme",
+        "issues": "Bugtracker",
         "wiki": "Wiki",
         "discord": "Discord",
         "donation": "Spenden"
@@ -225,7 +225,7 @@
     },
     "search": {
       "title": "Suche",
-      "placeholder": "Suchen...",
+      "placeholder": "Suchen…",
       "menu": {
         "mod": "Mods",
         "modpack": "Modpacks",
@@ -253,15 +253,14 @@
         "performance": "Leistungseinfluss"
       },
       "sources": {
-        "soon": "Bald verfügbar",
         "unsupported": "Diese Quelle hat keine Projekte dieses Typs"
       },
       "states": {
         "loading": "Lädt…",
         "loadingFilters": "Filter werden geladen…",
         "empty": "Keine Projekte gefunden",
-        "noSources": "Aktiviere mindestens eine Quelle, die Projekte dieses Typs hat",
-        "sourceFailed": "{source} war nicht erreichbar, seine Ergebnisse fehlen."
+        "noSources": "Schalte mindestens eine Quelle ein, die solche Projekte hat",
+        "sourceFailed": "{source} war nicht erreichbar, deshalb fehlen Ergebnisse von dort."
       },
       "results": {
         "by": "von {author}",
@@ -278,7 +277,7 @@
     },
     "download": {
       "title": "Installiere die",
-      "text": "Kicke den Button unten um die NEX App herunterzuladen und zu installieren!",
+      "text": "Klick auf den Button unten, um die NEX App herunterzuladen und zu installieren!",
       "button": "Herunterladen",
       "more": "Weitere Downloads"
     },
@@ -329,14 +328,14 @@
         "cancel": "Download abbrechen",
         "end": "Ans Ende der Warteschlange schieben"
       },
-      "error": "Downloads konnten nicht aktualisiert werden. Bitte erneut versuchen."
+      "error": "Die Downloads konnten nicht aktualisiert werden. Versuch es bitte noch mal."
     },
     "error": {
       "title": "Fehler",
       "unknown": "Es ist ein unerwarteter Fehler aufgetreten.",
       "notfound": "Wir konnten diese Seite leider nicht finden.",
-      "notimplemented": "Diese Funktion oder Ansicht ist noch nicht implementiert.",
-      "injection": "Dies ist ein Fehler der durch Drittanbieter-Inhalte erzeugt wurde. Sei vorsichtig beim Befolgen von Anweisungen dieser Seite.",
+      "notimplemented": "Diese Funktion gibt es noch nicht.",
+      "injection": "Dieser Fehler kommt von Inhalten Dritter. Sei vorsichtig, wenn dich die Seite zu etwas auffordert.",
       "buttons": {
         "home": "Zurück zur Startseite",
         "retry": "Erneut versuchen"
@@ -352,7 +351,7 @@
             "description": "WASD/Pfeiltasten: Bewegen, Leertaste/Klicken: Schießen"
           },
           "cool": {
-            "title": "COOL (empf)",
+            "title": "COOL (EMPFOHLEN)",
             "description": "Maus zum Bewegen und Klicken zum Schießen"
           }
         }
@@ -362,7 +361,7 @@
       "title": "Bibliothek",
       "menu": {
         "add": "Neue Instanz",
-        "search": "Durchsuchen...",
+        "search": "Durchsuchen…",
         "accounts": "Konten",
         "login": "Nicht angemeldet",
         "loginRequired": "Du musst dich mit einem Microsoft-Konto anmelden, das Minecraft: Java Edition besitzt, um diese Funktion zu nutzen.",
@@ -410,7 +409,7 @@
             "experimental": "Experimentell"
           },
           "minecraftVersion": "Minecraft-Version",
-          "loading": "Versionen werden geladen …",
+          "loading": "Versionen werden geladen…",
           "noVersions": "Keine Versionen verfügbar",
           "retry": "Erneut versuchen",
           "versionsError": "Die Minecraft-Versionen konnten nicht geladen werden. Prüfe deine Internetverbindung.",
@@ -425,14 +424,14 @@
           "options": "Optionen",
           "partialError": "Die Instanz wurde erstellt, aber einige Angaben konnten nicht gespeichert werden. Du kannst sie in den Instanzeinstellungen nachtragen.",
           "open": "Zur Instanz",
-          "channelDescription": "Der Kanal der Instanzversion.",
-          "ownerDescription": "Wer die Instanz erstellt hat oder betreut. Leer gelassen: der aktive Account, ohne Anmeldung „Anonymous“.",
+          "channelDescription": "Release, Beta oder Alpha.",
+          "ownerDescription": "Wer die Instanz gemacht hat oder betreut. Bleibt es leer, wird dein aktives Konto eingetragen, ohne Anmeldung „Anonymous“.",
           "memoryDescription": "Leer lassen für den Standardwert.",
           "windowSizeDescription": "Breite × Höhe in Pixeln, leer für die Größe des Spiels."
         },
         "noInstance": {
-          "title": "Du hast keine Instanz ausgewählt!",
-          "description": "Erstelle, lade herunter, importiere oder wähle die Instanz, die du spielen möchtest.",
+          "title": "Noch keine Instanz ausgewählt",
+          "description": "Erstell eine neue Instanz, lade ein Modpack herunter, importiere eine oder wähl eine aus, die du spielen willst.",
           "list": "Instanzen anzeigen",
           "discover": "Modpacks entdecken"
         },
@@ -454,8 +453,8 @@
         "running": "Beenden",
         "preparing": "Vorbereiten…",
         "launchMenu": {
-          "again": "Nochmal ausführen",
-          "restart": "Neustarten",
+          "again": "Noch mal starten",
+          "restart": "Neu starten",
           "defaults": "Mit Standard-Einstellungen starten",
           "more": "Weitere Startoptionen",
           "stop": "#{game} beenden"
@@ -479,7 +478,7 @@
           "recognised": "{count} von {total} Dateien erkannt.",
           "updatesFound": "Updates gefunden: {count}",
           "upToDate": "Alles ist aktuell.",
-          "inUse": "Die Datei wird gerade benutzt. Schließe das Spiel und versuche es erneut.",
+          "inUse": "Die Datei wird gerade benutzt. Schließ das Spiel und versuch es noch mal.",
           "actionError": "Das hat nicht geklappt.",
           "versionConflict": "Diese Version kann hier nicht installiert werden (die Instanz läuft oder die Plattform erlaubt Apps den Download nicht).",
           "downloadError": "Der Download ist fehlgeschlagen.",
@@ -547,7 +546,7 @@
           "moveDown": "Nach unten",
           "editServer": "Bearbeiten",
           "notOnSource": "Nicht auf {source} gefunden.",
-          "switchSource": "Über {source} verfolgen",
+          "switchSource": "Updates über {source} holen",
           "findOnSource": "Auf {source} suchen und eine Version wählen",
           "versionsOn": "{name} auf {source}",
           "screenshotCount": "Screenshots: {count}",
@@ -565,8 +564,12 @@
           "copied": "Bild kopiert.",
           "copyError": "Das Bild konnte nicht kopiert werden.",
           "useAsBackground": "Als Instanzhintergrund verwenden",
-          "useAsBackgroundLocked": "Nur bearbeitbare Instanzen können ihren Hintergrund ändern",
-          "backgroundSet": "Hintergrund gesetzt."
+          "useAsBackgroundLocked": "Den Hintergrund kannst du nur bei veränderbaren Instanzen ändern",
+          "backgroundSet": "Hintergrund gesetzt.",
+          "lockedTitle": "Diese Instanz ist gesperrt",
+          "lockedText": "Mach sie veränderbar, um Mods hinzuzufügen, zu entfernen, zu aktualisieren oder auszuschalten.",
+          "unlock": "Veränderbar machen",
+          "locked": "Die Instanz ist gesperrt. Mach sie zuerst veränderbar."
         },
         "settingsTabs": {
           "instance": "Instanz",
@@ -603,7 +606,7 @@
           "description": {
             "title": "Beschreibung",
             "description": "Wird im Bereich „Über“ angezeigt und unterstützt Markdown. Liegt eine nexAbout.md im Spielordner, wird stattdessen diese angezeigt.",
-            "file": "Bearbeitet die nexAbout.md im Spielordner. Sie wird statt der Beschreibung aus den Metadaten angezeigt."
+            "file": "Du bearbeitest die nexAbout.md im Spielordner. Sie wird statt der Beschreibung aus den Metadaten angezeigt."
           },
           "game": {
             "title": "Version und Modloader",
@@ -617,7 +620,7 @@
           "listError": "Die Liste konnte nicht geladen werden.",
           "publishing": {
             "title": "Veröffentlichung",
-            "description": "Angaben für den Fall, dass die Instanz geteilt oder veröffentlicht wird."
+            "description": "Wichtig, wenn du die Instanz teilst oder veröffentlichst."
           },
           "owner": "Besitzer",
           "listHint": "Mehrere Einträge mit Komma trennen.",
@@ -629,8 +632,8 @@
             "description": "Das Modpack darf sich selbst aktualisieren."
           },
           "editable": {
-            "title": "Bearbeitbar",
-            "description": "Ist es aus, lassen sich Metadaten, Beschreibung und Bilder nicht ändern."
+            "title": "Veränderbar",
+            "description": "Wenn das aus ist, kannst du Metadaten, Beschreibung und Bilder nicht ändern."
           },
           "hidden": {
             "title": "Versteckt",
@@ -638,7 +641,7 @@
           },
           "error": "Die Änderung konnte nicht gespeichert werden.",
           "errorRunning": "Das geht nicht, während die Instanz läuft oder installiert wird.",
-          "locked": "Diese Instanz ist als nicht bearbeitbar markiert. Schalte „Bearbeitbar“ ein, um sie zu ändern."
+          "locked": "Diese Instanz ist gesperrt. Schalte „Veränderbar“ ein, um sie zu ändern."
         },
         "design": {
           "title": "Bilder",
@@ -683,7 +686,7 @@
           "title": "Modpack",
           "current": "Aktuell",
           "available": "Update verfügbar: {version}",
-          "checked": "Gefunden {date}",
+          "checked": "Gefunden am {date}",
           "check": "Nach Updates suchen",
           "updateNow": "Jetzt aktualisieren",
           "upToDate": "Die neueste Version ist installiert.",
@@ -698,7 +701,13 @@
             "ask": "Vor dem Start fragen",
             "background": "Im Hintergrund aktualisieren"
           },
-          "showPage": "Modpack-Seite anzeigen"
+          "showPage": "Modpack-Seite anzeigen",
+          "upgrade": "Minecraft {minecraft}: Version {version} verfügbar",
+          "upgradeHint": "Updates bleiben auf Minecraft {minecraft}, ein Wechsel ändert die Spielversion",
+          "upgradeNow": "Wechseln",
+          "upgradeTitle": "Minecraft-Version wechseln?",
+          "upgradeMessage": "{name} {version} ist für Minecraft {minecraft}. Die Instanz wechselt von Minecraft {current} auf {minecraft}. Deine Welten lassen sich danach eventuell nicht mehr in älteren Versionen öffnen, und Mods, die du selbst hinzugefügt hast, werden aktualisiert oder ausgeschaltet.",
+          "upgradeCancel": "Auf dieser Version bleiben"
         },
         "updatingPack": "Aktualisiert…",
         "playUpdate": "Aktualisieren & Spielen",
@@ -724,7 +733,7 @@
           },
           "launch": {
             "title": "Das Spiel ist nicht gestartet",
-            "text": "Minecraft konnte nicht gestartet werden. Die Details verraten den Grund."
+            "text": "Minecraft konnte nicht gestartet werden. In den Details steht, warum."
           },
           "folder": {
             "title": "Ordner konnte nicht geöffnet werden",
@@ -769,13 +778,24 @@
           "emptyText": "Starte das Spiel, um hier seine Konsole zu sehen, oder öffne ein gespeichertes Log.",
           "latest": "latest.log öffnen",
           "readFailed": "Die Datei konnte nicht gelesen werden."
+        },
+        "upgradeBanner": {
+          "title": "Minecraft {minecraft} ist da",
+          "text": "{name} {version} gibt es jetzt für Minecraft {minecraft}.",
+          "dismiss": "Gerade nicht",
+          "stayAndPlay": "Auf {minecraft} spielen",
+          "switchAndPlay": "Wechseln & spielen"
+        },
+        "packUpdating": {
+          "title": "Das Modpack wird aktualisiert",
+          "text": "Sobald das fertig ist, kannst du die Instanz wieder benutzen. Den Fortschritt siehst du im Download-Manager."
         }
       },
       "overview": {
         "title": "Alle Instanzen",
         "empty": "Du hast noch keine Instanzen.",
         "error": "Die Instanzen konnten nicht geladen werden.",
-        "noInstances": "Erstelle, downloade oder importiere eine Instanz, um loszulegen.",
+        "noInstances": "Erstell eine Instanz, lade ein Modpack herunter oder importiere eine, um loszulegen.",
         "search": "Instanzen durchsuchen…",
         "grid": "Raster",
         "list": "Liste",
@@ -815,7 +835,7 @@
         "selected": "{n} Instanz ausgewählt | {n} Instanzen ausgewählt",
         "clearSelection": "Auswahl aufheben",
         "importSelected": "Auswahl importieren",
-        "importing": "Importiere…",
+        "importing": "Wird importiert…",
         "importedOpen": "Importiert · Öffnen",
         "unknownHint": "Die Minecraft-Version dieser Instanz ließ sich nicht ermitteln. Starte sie einmal in ihrem Launcher.",
         "importFailedName": "{name} konnte nicht importiert werden.",
@@ -831,6 +851,13 @@
         "moveMessage": "Die Instanz wird in die NEX App verschoben und aus {launcher} entfernt. | {count} Instanzen werden in die NEX App verschoben und aus {launcher} entfernt.",
         "moveHint": "Schließe den anderen Launcher vorher, damit er seinen alten Eintrag nicht zurückschreibt.",
         "move": "Verschieben"
+      },
+      "nexApp3": {
+        "title": "Instanzen aus der NEX App 3",
+        "message": "{count} Instanz aus der NEX App 3 ist jetzt in deiner Bibliothek. | {count} Instanzen aus der NEX App 3 sind jetzt in deiner Bibliothek.",
+        "hint": "Die alten Ordner brauchst du nicht mehr. Lösch sie, um Platz zu sparen, oder behalt sie, wenn du die NEX App 3 noch nutzen willst.",
+        "keep": "Behalten",
+        "delete": "Alte Ordner löschen"
       }
     },
     "skins": {
@@ -894,16 +921,16 @@
         "newCharacterName": "Neuer Charakter",
         "currentSkin": "Aktueller Skin",
         "current": "Aktuell",
-        "saveCurrentHint": "Aktuellen Skin in der Library speichern",
+        "saveCurrentHint": "Aktuellen Skin in der Bibliothek speichern",
         "hdTitle": "HD-Skin",
         "hdText": "Minecraft akzeptiert nur Skins mit 64×64 oder 64×32 Pixeln, dieser Skin hat {size} Pixel. Er kann beim Anwenden auf die Standardgröße verkleinert werden. Die HD-Datei bleibt unverändert.",
         "hdApply": "Verkleinern und anwenden",
         "account": "Angemeldet"
       },
       "capes": {
-        "title": "Umhänge",
-        "none": "Kein Umhang",
-        "current": "Aktueller Umhang"
+        "title": "Capes",
+        "none": "Kein Cape",
+        "current": "Aktuelles Cape"
       }
     },
     "tools": {
@@ -912,27 +939,33 @@
       "experiments": "Experimente",
       "devMode": {
         "title": "Entwicklermodus",
-        "description": "Schaltet den Entwicklermodus um, während die App läuft: Web-Inspektor (F12), Debug-Protokoll, die Entwicklungs-Einträge im Kontextmenü mit der Debug-Anzeige und keine automatischen Updates. Alle Fenster laden dafür neu. Der Modus wird nicht gespeichert, beim nächsten Start zählen wieder die Startparameter (-d); Werte, die beim Start gelesen werden, etwa die Discord-Anwendung, ändern sich erst nach einem Neustart.",
+        "description": "Schaltet den Entwicklermodus ein oder aus, ohne die App neu zu starten: Web Inspector (F12), Debug-Log, Entwicklungs-Einträge im Kontextmenü mit der Debug-Anzeige und keine automatischen Updates. Alle Fenster laden dafür neu. Der Modus wird nicht gespeichert, beim nächsten Start zählt wieder der Startparameter -d. Was die App nur beim Start liest, zum Beispiel die Discord-Anwendung, ändert sich erst nach einem Neustart.",
         "toggle": "Entwicklermodus",
         "restarting": "Fenster starten neu…"
       },
       "secondary": {
-        "title": "Sekundäres Fenster Öffnen",
-        "description": "Startet ein sekundäres Fenster zu Testzwecken. Du kannst die Seite aus dem Dropdown-Menü auswählen, die du herausziehen möchtest.",
+        "title": "Seite in eigenem Fenster öffnen",
+        "description": "Öffnet eine Seite zum Testen in einem eigenen Fenster. Wähl die Seite einfach im Menü aus.",
         "launch": "Öffnen"
       },
       "accounts": {
         "title": "Kontenübersicht",
-        "description": "Melde Microsoft-Accounts an, entferne sie oder wechsle per Klick den aktiven Account.",
-        "empty": "Noch kein Account angemeldet.",
-        "add": "Account hinzufügen",
-        "running": "Warte auf Anmeldung...",
-        "remove": "Account entfernen",
+        "description": "Melde Microsoft-Konten an, entferne sie oder wechsle mit einem Klick das aktive Konto.",
+        "empty": "Noch kein Konto angemeldet.",
+        "add": "Konto hinzufügen",
+        "running": "Warte auf Anmeldung…",
+        "remove": "Konto entfernen",
         "confirm": "Entfernen?",
         "active": "Aktiv",
         "expired": "Abgelaufen",
-        "expired-hint": "Die Anmeldung ist abgelaufen. Füge den Account erneut hinzu, um ihn wieder anzumelden.",
+        "expired-hint": "Die Anmeldung ist abgelaufen. Füg das Konto noch mal hinzu, um dich wieder anzumelden.",
         "failed": "Die Anmeldung ist fehlgeschlagen."
+      },
+      "zyndexManager": {
+        "title": "Zyndex-Manager",
+        "badge": "Experiment",
+        "description": "Veröffentliche eigene Modpacks: Bearbeite Zyndex-Indexe in GitHub-Repositories, füge Versionen aus deiner Bibliothek hinzu und veröffentliche alles auf einmal.",
+        "open": "Öffnen"
       }
     },
     "settings": {
@@ -944,14 +977,14 @@
         "actions": "Aktionen",
         "general": "Allgemein",
         "appearance": "Erscheinungsbild",
-        "search": "Suchoptionen",
+        "search": "Suche",
         "java": "Java",
         "account": "Konten",
         "instance": "Instanzen",
         "tools": "Tools & Experimente",
         "additional": "Zusätzliche Optionen",
-        "about": "Über NEX App",
-        "setup": "Setup wiederholen",
+        "about": "Über die NEX App",
+        "setup": "Einrichtung wiederholen",
         "update": "Update verfügbar",
         "skineditor": "Skin Editor"
       },
@@ -962,7 +995,7 @@
           "placeholder": "Kein Ordner ausgewählt",
           "select": {
             "title": "Speicherort",
-            "description": "Wähle den Ordner, in dem NEX App deine Instanzen anlegt.",
+            "description": "Wähl den Ordner, in dem die NEX App deine Instanzen anlegt.",
             "button": "Ordner auswählen"
           },
           "default": "Standardordner",
@@ -976,15 +1009,15 @@
           "description": "Lege fest, wie sich das Minecraft-Fenster beim Start öffnet.",
           "fullscreen": {
             "title": "Vollbild",
-            "description": "Starte Minecraft im Vollbildmodus."
+            "description": "Minecraft startet im Vollbild."
           },
           "width": {
             "title": "Fensterbreite",
-            "description": "So breit ist das Fenster beim Start, gemessen in Pixeln."
+            "description": "Breite des Fensters beim Start in Pixeln."
           },
           "height": {
             "title": "Fensterhöhe",
-            "description": "So hoch ist das Fenster beim Start, gemessen in Pixeln."
+            "description": "Höhe des Fensters beim Start in Pixeln."
           }
         },
         "startStopBehavior": {
@@ -992,15 +1025,27 @@
           "description": "Lege fest, was mit dem Launcher-Fenster passiert, wenn du Minecraft startest oder beendest.",
           "minimize": {
             "title": "Beim Spielstart minimieren",
-            "description": "Minimiere NEX App, sobald Minecraft startet."
+            "description": "Minimiert die NEX App, sobald Minecraft startet."
           },
           "restore": {
             "title": "Nach Spielende wiederherstellen",
-            "description": "Zeige das minimierte Launcher-Fenster wieder an, wenn du Minecraft beendest."
+            "description": "Holt das Launcher-Fenster wieder hervor, wenn du Minecraft beendest."
           }
         },
         "reset": "Standardwert verwenden",
-        "error": "Die Einstellung konnte nicht gespeichert werden."
+        "error": "Die Einstellung konnte nicht gespeichert werden.",
+        "packUpdates": {
+          "title": "Modpack-Updates",
+          "description": "So gehen Modpack-Updates mit deinen Dateien um. Mods, die du selbst hinzugefügt hast, werden automatisch auf die neue Minecraft-Version gebracht.",
+          "backupBeforeUpdate": {
+            "title": "Vor dem Update sichern",
+            "description": "Sichert Mods, Configs und alles, was das Update ändert, und holt es zurück, wenn das Update schiefgeht"
+          },
+          "restoreRemovedPackFiles": {
+            "title": "Gelöschte Pack-Dateien wiederherstellen",
+            "description": "Wenn das aus ist, bleiben Mods aus dem Pack, die du gelöscht hast, auch nach Updates weg. Ausgeschaltete Mods bleiben immer aus."
+          }
+        }
       },
       "java": {
         "arguments": {
@@ -1024,21 +1069,21 @@
         "title": "Java-Laufzeiten",
         "description": "Minecraft verwendet automatisch die benötigte Java-Version. Hier kannst du sie vorab herunterladen oder die Java-Datei einer vorhandenen Installation auswählen.",
         "version": "Java {major}",
-        "installed": "Von NEX App installiert",
+        "installed": "Von der NEX App installiert",
         "custom": "Eigene Java-Installation",
         "missing": "Keine Installation",
-        "openFolder": "Enthaltenden Ordner öffnen",
+        "openFolder": "Ordner öffnen",
         "folderError": "Der Ordner der Java-Datei konnte nicht geöffnet werden.",
-        "fallback": "Der gewählte Java-Pfad ist nicht verfügbar. Minecraft verwendet die Runtime und lädt sie bei Bedarf herunter.",
+        "fallback": "Der gewählte Java-Pfad ist nicht verfügbar. Minecraft nutzt stattdessen die Runtime der App und lädt sie bei Bedarf herunter.",
         "inUse": "Die Runtime wird gerade verwendet.",
-        "installing": "In der Warteschlange oder bei der Installation …",
+        "installing": "Wird installiert…",
         "install": "Runtime herunterladen",
-        "reinstall": "App Runtime neu installieren",
-        "remove": "App Runtime löschen",
-        "choose": "Eigene Auswählen",
-        "reset": "App Runtime verwenden",
+        "reinstall": "App-Runtime neu installieren",
+        "remove": "App-Runtime löschen",
+        "choose": "Eigene wählen",
+        "reset": "App-Runtime verwenden",
         "invalid": "Wähle die ausführbare Datei einer Java-{major}-Installation für {arch}.",
-        "failed": "Installation fehlgeschlagen. Versuche den Download erneut.",
+        "failed": "Die Installation hat nicht geklappt. Versuch den Download noch mal.",
         "error": "Die Java-Einstellungen konnten nicht aktualisiert werden.",
         "retry": "Erneut versuchen"
       },
@@ -1051,7 +1096,7 @@
         },
         "limit": {
           "title": "Downloadlimit ({unit})",
-          "description": "Mit 0 ist die Bandbreite unbegrenzt. Das Limit gilt für alle Dateien zusammen."
+          "description": "0 heißt unbegrenzt. Das Limit gilt für alle Downloads zusammen."
         },
         "error": "Die Download-Einstellungen konnten nicht aktualisiert werden."
       },
@@ -1072,14 +1117,14 @@
         },
         "install": {
           "title": "Bereit für mehr?",
-          "description": "Installiere dir die neue NEX App für dein System und entfessele so neue Möglichkeiten zum Modden, Verwalten, Ergänzen, Teilen und Spielen von Minecraft."
+          "description": "Hol dir die NEX App für dein System. Damit kannst du Minecraft modden, deine Instanzen verwalten, teilen und spielen."
         },
         "privacy": {
           "title": "Privatsphäre",
-          "description": "Entscheide über deine Daten.",
+          "description": "Du entscheidest, was mit deinen Daten passiert.",
           "rememberAccounts": {
             "title": "Angemeldet bleiben",
-            "description": "Speichert deine Minecraft-Anmeldungen im Schlüsselbund deines Systems. Aus: Du meldest dich nach jedem Start neu an."
+            "description": "Speichert deine Minecraft-Anmeldungen im Schlüsselbund deines Systems. Wenn das aus ist, musst du dich nach jedem Start neu anmelden."
           },
           "signOutAll": {
             "title": "Überall abmelden",
@@ -1090,7 +1135,7 @@
             "failed": "Fehlgeschlagen"
           },
           "discordRPC": {
-            "title": "Discord RPC",
+            "title": "Discord-Status",
             "description": "Zeigt in Discord, was du in der NEX App machst und welche Instanz du spielst.",
             "showPage": {
               "title": "Seite zeigen",
@@ -1116,13 +1161,13 @@
           "exportAllHint": "Speichert alle eigenen Themes in einer Datei",
           "exportAllFile": "NEX App Themes",
           "fileType": "NEX App Theme",
-          "exported": "{count} Theme(s) exportiert.",
-          "imported": "{count} Theme(s) importiert.",
+          "exported": "{count} Themes exportiert.",
+          "imported": "{count} Themes importiert.",
           "exportFailed": "Export fehlgeschlagen: {error}",
           "importFailed": "Import fehlgeschlagen: {error}",
           "title": "Themes",
           "description": "Wechsle zwischen gespeicherten Looks oder speichere den aktuellen als neues Theme.",
-          "hint": "Die UI-Skalierung, Animationen, Schatten, natives Fenster, Glüh- und Transparenzeffekte sowie die Sprache sind nicht Teil des Themes.",
+          "hint": "UI-Skalierung, Animationen, Schatten, natives Fenster, Leucht- und Transparenzeffekte und die Sprache gehören nicht zum Theme.",
           "add": "Aktuelles speichern",
           "namePlaceholder": "Name des Themes",
           "defaultName": "Mein Theme {number}",
@@ -1185,16 +1230,16 @@
           "title": "Persönlich",
           "description": "Deine eigenen Vorlieben, Themes ändern sie nicht.",
           "shadows": {
-            "title": "Schatten & Glühen",
-            "description": "Aktiviert oder deaktiviert Schatten und Glüheffekte der UI Elemente. Kann Performance beeinträchtigen."
+            "title": "Schatten & Leuchten",
+            "description": "Schatten und Leuchteffekte der Oberfläche. Kann Leistung kosten."
           },
           "transparency": {
             "title": "Transparenz",
-            "description": "Aus macht Flächen undurchsichtig und schaltet die Unschärfe hinter Menüs und Dialogen ab. Kann Performance beeinträchtigen."
+            "description": "Wenn das aus ist, sind Flächen undurchsichtig und die Unschärfe hinter Menüs und Dialogen fällt weg. Kann Leistung kosten."
           },
           "animations": {
             "title": "Animationen",
-            "description": "Reduziert behält nur das Auf- und Zuklappen des Menüs. Kann Performance beeinträchtigen.",
+            "description": "„Reduziert“ behält nur das Auf- und Zuklappen des Menüs. Kann Leistung kosten.",
             "none": "Keine",
             "reduced": "Reduziert",
             "all": "Alle"
@@ -1213,7 +1258,7 @@
           },
           "backdrop": {
             "title": "Nativer Fensterhintergrund (Beta)",
-            "description": "Lässt den nativen Fensterhintergrund deines Betriebssystems anzeigen. Kann Performance und das Leuchtverhalten beeinträchtigen."
+            "description": "Zeigt den Fensterhintergrund deines Betriebssystems. Kann Leistung kosten und das Leuchten verändern."
           },
           "classicMenu": {
             "title": "Klassisches Menü",
@@ -1222,16 +1267,16 @@
           },
           "nativeFrame": {
             "title": "Nativer Fensterrahmen",
-            "description": "Nutzt die Titelleiste deines Betriebssystems statt der von NEX App. Die Fenster öffnen sich dabei neu."
+            "description": "Nutzt die Titelleiste deines Betriebssystems statt der eigenen. Die Fenster öffnen sich dafür neu."
           },
           "rememberWindow": {
             "title": "Fenster merken",
-            "description": "Öffnet das Hauptfenster wieder mit seiner letzten Größe, Position und Maximierung. Gilt ab dem nächsten Start. Themes ändern das nie."
+            "description": "Öffnet das Hauptfenster wieder in seiner letzten Größe und Position, auch maximiert. Gilt ab dem nächsten Start, Themes ändern daran nichts."
           }
         }
       },
       "about": {
-        "description": "Eine kostenlose und open-source Modding-Utility von Zyneon Apex, einer Zyneon Studios-Division.",
+        "description": "Ein kostenloses Open-Source-Tool rund um Minecraft von Zyneon Apex, einem Teil von Zyneon Studios.",
         "links": {
           "title": "Links"
         },
@@ -1243,15 +1288,15 @@
           "update": "Update verfügbar"
         },
         "additional": {
-          "title": "Erweiterte Informationen",
-          "api": "API Typ",
-          "scheme": "API Schema",
+          "title": "Mehr Infos",
+          "api": "API-Typ",
+          "scheme": "API-Schema",
           "system": "System",
           "dev": "Entwicklermodus"
         },
         "license": {
           "title": "Lizenz",
-          "description": "Die NEX App ist ein kostenloses Open-Source-Programm von Zyneon Apex – einer Zyneon Studios-Division - und steht unter der GNU-GPL-v3-Lizenz. Lies die vollständige Lizenz hierunter."
+          "description": "Die NEX App ist ein kostenloses Open-Source-Programm von Zyneon Apex, einem Teil von Zyneon Studios, und steht unter der GNU GPL v3. Die ganze Lizenz findest du hier unten."
         }
       },
       "skineditor": {
@@ -1278,7 +1323,7 @@
         },
         "grid2d": {
           "title": "Pixelraster in 2D",
-          "description": "Zeigt das Raster in der 2D-Ansicht, wenn man weit genug hineinzoomt."
+          "description": "Zeigt das Raster in der 2D-Ansicht, wenn du weit genug reinzoomst."
         },
         "grid3dBase": {
           "title": "Pixelraster auf der inneren Ebene",
@@ -1317,7 +1362,7 @@
         },
         "transparency": {
           "title": "Transparenz",
-          "description": "Unschärfe und transparente Flächen im Editor. Ohne werden die Ansichten auf einem deckenden Hintergrund gezeichnet, das hilft bei manchen Grafiktreibern."
+          "description": "Unschärfe und durchsichtige Flächen im Editor. Wenn das aus ist, landen die Ansichten auf einem festen Hintergrund, das hilft bei manchen Grafiktreibern."
         },
         "backgroundGlow": {
           "title": "Hintergrund-Glow",
@@ -1325,7 +1370,7 @@
         },
         "enable3d": {
           "title": "3D-Ansicht",
-          "description": "Ausschalten, um nur die flache 2D-Ansicht zu nutzen, für Geräte ohne funktionierende 3D-Grafik."
+          "description": "Schalte das aus, wenn 3D auf deinem Gerät nicht richtig läuft. Dann gibt es nur die 2D-Ansicht."
         },
         "gpuPreference": {
           "title": "Grafikkarte",
@@ -1379,7 +1424,7 @@
       "search": {
         "sources": {
           "title": "Quellen",
-          "description": "Die Plattformen, die die Suche fragt. Mindestens eine bleibt an, du kannst sie weiterhin pro Suche umschalten.",
+          "description": "Wo die Suche nach Projekten schaut. Mindestens eine Quelle bleibt an, und in jeder Suche kannst du sie trotzdem einzeln umschalten.",
           "source": "Zeigt Ergebnisse von {name} in der Suche."
         },
         "defaults": {
@@ -1396,6 +1441,32 @@
           "view": {
             "title": "Ansicht",
             "description": "Liste mit Details oder kompaktes Raster"
+          }
+        },
+        "added": {
+          "title": "Eigene Suchquellen",
+          "description": "Füge Zyndex-Indexe von anderen oder deine eigenen hinzu. Ihre Modpacks erscheinen in der Suche neben NEX, CurseForge und Modrinth.",
+          "empty": "Noch keine Quellen hinzugefügt.",
+          "source": "Eine von dir hinzugefügte Quelle",
+          "add": "Hinzufügen",
+          "addTitle": "Suchquelle hinzufügen",
+          "change": "Bearbeiten",
+          "changeTitle": "Suchquelle bearbeiten",
+          "save": "Speichern",
+          "remove": "Entfernen",
+          "removeTitle": "Suchquelle entfernen?",
+          "removeMessage": "{name} erscheint nicht mehr in der Suche. Instanzen daraus funktionieren weiter, bekommen aber keine Updates mehr.",
+          "cancel": "Abbrechen",
+          "url": "Adresse der index.json",
+          "name": "Name",
+          "namePlaceholder": "Titel des Index",
+          "color": "Farbe",
+          "trust": "Ich vertraue dieser Quelle",
+          "warning": "Packs aus eigenen Quellen werden von Zyneon nicht geprüft. Sie können beliebige Mods und Dateien enthalten, auch schädliche. Füge nur Indexe von Leuten hinzu, denen du vertraust.",
+          "errors": {
+            "noIndex": "Unter dieser Adresse ließ sich kein Zyndex-2-Index laden.",
+            "invalid": "Prüfe die Angaben: Die Adresse muss mit https:// beginnen und darf noch nicht hinzugefügt sein.",
+            "failed": "Die Quelle konnte nicht gespeichert werden."
           }
         }
       }
@@ -1480,7 +1551,7 @@
       "model": {
         "classic": "Classic",
         "slim": "Slim",
-        "hint": "Armbreite des 3D-Modells. Ändert nur die Vorschau, zum Umrechnen der Pixel den Konverter nutzen."
+        "hint": "Armbreite des 3D-Modells. Ändert nur die Vorschau, zum Umrechnen der Pixel nimm den Konverter."
       },
       "tools": {
         "more": "Weitere Werkzeuge",
@@ -1502,7 +1573,7 @@
         },
         "picker": {
           "name": "Pipette",
-          "hint": "Nimmt eine Farbe aus dem Skin auf. Mit jedem Werkzeug: Alt gedrückt halten."
+          "hint": "Nimmt eine Farbe aus dem Skin auf. Geht mit jedem Werkzeug, wenn du Alt gedrückt hältst."
         },
         "shade": {
           "name": "Schattierpinsel",
@@ -1846,8 +1917,8 @@
         "draftRestored": "Entwurf wiederhergestellt.",
         "imported": "{name} als Ebenen hinzugefügt.",
         "wrongSize": "Nicht unterstützte Bildgröße {width}×{height}, Skins müssen ein Vielfaches von 64 Pixeln breit sein (bis 1024) und genauso hoch oder halb so hoch wie breit.",
-        "clickRegion": "Klicke auf den Skin, um die Fläche bzw. das Körperteil auszuwählen.",
-        "hoverFirst": "Bewege die Maus zuerst über den Skin.",
+        "clickRegion": "Klick auf den Skin, um die Fläche oder das Körperteil auszuwählen.",
+        "hoverFirst": "Geh zuerst mit der Maus über den Skin.",
         "wrongCape": "Das Bild ist kein gültiges Cape (mindestens 22×17 Pixel, üblich sind 64×32).",
         "groupEmpty": "Die Gruppe enthält keine sichtbaren, entsperrten Ebenen."
       },
@@ -1913,7 +1984,7 @@
           "idle": "Idle (Animation)"
         },
         "back": {
-          "none": "Kein Rücken",
+          "none": "Nichts",
           "cape": "Cape",
           "elytra": "Elytren"
         },
@@ -1922,7 +1993,7 @@
         "voxel": "Overlay als 3D-Voxel anzeigen"
       },
       "storage": {
-        "nex": "NEX-App-Speicher",
+        "nex": "Skin-Ordner der NEX App",
         "custom": "Eigener Ort",
         "title": "Speicherort",
         "nexHint": "Strg+S speichert direkt in den Skin-Ordner der NEX App.",
@@ -1969,7 +2040,8 @@
         "account": "Konto",
         "import": "Deine Instanzen",
         "start": "Start & Tabs",
-        "done": "Fertig"
+        "done": "Fertig",
+        "theme": "Theme"
       },
       "welcome": {
         "title": "Willkommen bei der NEX App",
@@ -1980,21 +2052,24 @@
       },
       "appearance": {
         "title": "Passe sie an",
-        "description": "Wähle ein Theme und eine Akzentfarbe, die App ändert sich sofort.",
+        "description": "Stell Farben, Größe und Effekte so ein, wie du magst.",
         "accent": "Akzentfarbe",
         "accentHint": "Buttons, Schalter und Hervorhebungen",
         "customAccent": "Eigene Farbe",
         "animationsHint": "Weniger Animationen wirken ruhiger und sparen Leistung",
         "transparencyHint": "Unschärfe hinter Menüs und Dialogen",
-        "more": "Skalierung, Ecken, Farben und eigene Themes findest du in den Einstellungen unter Aussehen."
+        "more": "Weitere Farben, eigene Themes und mehr findest du in den Einstellungen unter Aussehen.",
+        "scaleHint": "Macht Text und Elemente größer oder kleiner",
+        "roundingHint": "Wie rund Karten, Buttons und Fenster sind",
+        "shadowsHint": "Tiefe und Leuchten um Elemente, kostet etwas Leistung"
       },
       "account": {
         "title": "Melde dich zum Spielen an",
-        "description": "Melde dich mit dem Microsoft-Konto an, dem Minecraft gehört. Weitere Konten kannst du jederzeit hinzufügen und zwischen ihnen wechseln.",
+        "description": "Melde dich mit dem Microsoft-Konto an, mit dem du Minecraft gekauft hast. Weitere Konten kannst du jederzeit hinzufügen und zwischen ihnen wechseln.",
         "benefits": {
           "play": "Minecraft starten und online spielen",
           "skins": "Deinen Skin direkt in der App ändern",
-          "safe": "Anmeldung über Microsoft, NEX App sieht dein Passwort nie"
+          "safe": "Du meldest dich direkt bei Microsoft an, die NEX App sieht dein Passwort nie"
         },
         "hello": "Hallo, {name}!",
         "ready": "Du bist angemeldet und bereit zum Spielen.",
@@ -2002,16 +2077,16 @@
       },
       "import": {
         "title": "Nimm deine Instanzen mit",
-        "description": "NEX App findet Instanzen anderer Launcher auf diesem Rechner und kann sie kopieren, verschieben oder verknüpfen.",
+        "description": "Die NEX App findet Instanzen anderer Launcher auf deinem Rechner und kann sie kopieren, verschieben oder verknüpfen.",
         "searching": "Suche nach anderen Launchern…",
         "found": "Eine Instanz gefunden | {count} Instanzen gefunden",
         "foundHint": "Öffne nach der Einrichtung den Import und wähle, welche du übernimmst.",
         "plan": "Danach importieren",
         "planned": "Öffnet nach der Einrichtung",
         "instances": "eine Instanz | {count} Instanzen",
-        "none": "Keine anderen Launcher gefunden. Kein Problem, es gibt zwei gute Wege für den Anfang:",
+        "none": "Keine anderen Launcher gefunden. Kein Problem, so kannst du loslegen:",
         "discover": "Modpacks entdecken",
-        "discoverHint": "Installiere ein Pack von Modrinth oder CurseForge mit einem Klick",
+        "discoverHint": "Installier ein Pack mit einem Klick",
         "create": "Instanz erstellen",
         "createHint": "Wähle Version und Mod-Loader und füge selbst Mods hinzu"
       },
@@ -2023,7 +2098,7 @@
       },
       "done": {
         "title": "Alles bereit!",
-        "description": "Ein paar Dinge, die du wissen solltest, bevor es losgeht:",
+        "description": "Ein paar Sachen, die du wissen solltest, bevor es losgeht:",
         "start": "NEX App öffnen",
         "toImport": "Instanzen importieren",
         "toDiscover": "Modpacks entdecken",
@@ -2039,7 +2114,7 @@
           },
           "discover": {
             "title": "Entdecken",
-            "text": "Durchsuche Mods, Modpacks, Shader und mehr auf Modrinth und CurseForge gleichzeitig."
+            "text": "Durchsuche Mods, Modpacks, Shader und mehr auf NEX, Modrinth und CurseForge gleichzeitig."
           },
           "skins": {
             "title": "Skins",
@@ -2047,13 +2122,143 @@
           },
           "controller": {
             "title": "Controller",
-            "text": "NEX App lässt sich auch mit einem Gamepad bedienen."
+            "text": "Du kannst die NEX App auch mit einem Controller bedienen."
           },
           "settings": {
             "title": "Einstellungen",
-            "text": "Alles aus dieser Einrichtung und vieles mehr, dort kannst du sie auch wiederholen."
+            "text": "Dort findest du alles aus der Einrichtung und noch viel mehr. Die Einrichtung kannst du dort auch wiederholen."
           }
         }
+      },
+      "theme": {
+        "title": "Such dir ein Theme aus",
+        "description": "Die App ändert sich sofort. Feinschliff machst du auf der nächsten Seite."
+      }
+    },
+    "zyndexManager": {
+      "title": "Zyndex-Manager",
+      "repository": "Repository",
+      "noRepository": "Kein Repository",
+      "addRepository": "Repository hinzufügen",
+      "index": "Index",
+      "projects": "Projekte",
+      "noProjects": "Noch keine Projekte.",
+      "newProject": "Neues Projekt",
+      "hidden": "Versteckt",
+      "loading": "Index wird geladen…",
+      "welcome": {
+        "title": "Dein eigener Zyndex",
+        "description": "Füg ein GitHub-Repository mit einem Personal Access Token hinzu, der darauf schreiben darf. Jeder Ordner im Repository kann einen Zyndex enthalten. Ein leerer Ordner bekommt beim Veröffentlichen einen neuen."
+      },
+      "noToken": "Für dieses Repository ist auf diesem Computer kein Token gespeichert.",
+      "setToken": "Token festlegen",
+      "token": "Token",
+      "tokenHint": "Liegt im Schlüsselbund deines Systems und wird nie wieder angezeigt",
+      "tokenHelp": "Ein Fine-grained Token mit „Contents: Read and write“ für dieses Repository reicht. Ein klassischer Token braucht „repo“ oder „public_repo“. Der Token wird geprüft und dann nur im Schlüsselbund deines Systems gespeichert.",
+      "change": "Ändern",
+      "where": "Branch {branch}, Ordner {folder}",
+      "openIndex": "index.json öffnen",
+      "removeRepository": "Repository entfernen",
+      "removeRepositoryHint": "Entfernt es nur aus der App, auf GitHub ändert sich nichts",
+      "remove": "Entfernen",
+      "removeProject": "Projekt entfernen",
+      "removeVersion": "Version entfernen",
+      "apply": "Übernehmen",
+      "reset": "Zurücksetzen",
+      "saved": "Übernommen. Veröffentliche, um es online zu stellen.",
+      "versions": "Versionen",
+      "noVersions": "Noch keine Versionen.",
+      "addVersion": "Version hinzufügen",
+      "notUploaded": "Nicht hochgeladen",
+      "versionAdded": "Version {version} hinzugefügt. Veröffentliche, um sie hochzuladen.",
+      "fromInstance": "Aus der Bibliothek",
+      "fromFile": ".nexpack-Datei",
+      "instance": "Instanz",
+      "instanceHint": "Die Instanz wird wie beim Export mit den üblichen Ordnern als .nexpack exportiert. Version, Minecraft-Version und Loader kommen aus der Instanz.",
+      "fileHint": "Die Datei wählst du nach „Datei wählen“. Version, Minecraft-Version und Loader werden aus dem Pack gelesen.",
+      "chooseFile": "Datei wählen",
+      "channel": "Kanal",
+      "changelog": "Changelog",
+      "add": "Hinzufügen",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "pending": "{changes} Änderungen · {uploads} Packs zum Hochladen",
+      "upToDate": "Alles ist veröffentlicht",
+      "commitMessage": "Commit-Nachricht (optional)",
+      "discard": "Verwerfen",
+      "reload": "Neu laden",
+      "discardHint": "Verwirft die Änderungen und lädt den Index neu von GitHub",
+      "publish": "Veröffentlichen",
+      "published": "Veröffentlicht: {packs} Packs hochgeladen, {files} Dateien in einem Commit. GitHub Pages braucht ein paar Minuten.",
+      "fields": {
+        "indexId": "Index-ID",
+        "indexIdHint": "Erster Teil der Adresse versteckter Projekte",
+        "title": "Titel",
+        "titlePlaceholder": "Name des Packs",
+        "owner": "Besitzer",
+        "slug": "Slug",
+        "slugHint": "Kurzname in Adressen, die ID {id} bleibt",
+        "summary": "Kurzbeschreibung",
+        "description": "Beschreibung",
+        "descriptionHint": "Markdown, auf der Projektseite angezeigt",
+        "contributors": "Mitwirkende",
+        "tags": "Tags",
+        "listHint": "Durch Kommas getrennt",
+        "environment": "Umgebung",
+        "hidden": "Versteckt",
+        "hiddenHint": "Nur auffindbar durch genaue Eingabe von {address}",
+        "pictures": "Bilder",
+        "picturesHint": "Werden beim Hinzufügen einer Version aus dem Pack übernommen, jede https-Adresse geht",
+        "legacyIds": "NEX-App-3-IDs",
+        "legacyIdsHint": "Zyndex-1-IDs, deren Instanzen mit diesem Projekt verknüpft werden, eine pro Zeile",
+        "projectId": "Projekt-ID",
+        "projectIdHint": "Kleinbuchstaben, Ziffern, - und _, lässt sich später nicht mehr ändern",
+        "repoOwner": "Besitzer",
+        "repoName": "Repository",
+        "branch": "Branch",
+        "branchPlaceholder": "Standard-Branch",
+        "folder": "Ordner",
+        "publicUrl": "Öffentliche Adresse des Ordners",
+        "publicUrlPlaceholder": "Adresse über GitHub Pages"
+      },
+      "picture": {
+        "iconUrl": "Icon",
+        "logoUrl": "Logo",
+        "thumbnailUrl": "Vorschaubild",
+        "backgroundUrl": "Hintergrund"
+      },
+      "environments": {
+        "CLIENT_ONLY": "Nur Client",
+        "CLIENT_AND_SERVER": "Client und Server",
+        "CLIENT_AND_SERVER_OPTIONAL": "Client, Server optional",
+        "CLIENT_OPTIONAL_AND_SERVER": "Server, Client optional",
+        "SERVER_ONLY": "Nur Server",
+        "UNKNOWN": "Unbekannt"
+      },
+      "confirm": {
+        "removeRepository": {
+          "title": "Repository entfernen?",
+          "message": "{name} und sein Token werden aus der App entfernt. Was du noch nicht veröffentlicht hast, geht verloren. Auf GitHub ändert sich nichts."
+        },
+        "removeProject": {
+          "title": "Projekt entfernen?",
+          "message": "{name} wird beim nächsten Veröffentlichen aus dem Index entfernt. Seine Pack-Dateien bleiben in den Releases, damit installierte Instanzen repariert werden können."
+        },
+        "removeVersion": {
+          "title": "Version entfernen?",
+          "message": "{name} wird beim nächsten Veröffentlichen aus dem Index entfernt. Die Pack-Datei bleibt im Release."
+        }
+      },
+      "errors": {
+        "invalid": "Prüfe die Angaben: {detail}",
+        "token": "GitHub hat den Token abgelehnt. Lege einen neuen fest.",
+        "rights": "Der Token darf nicht in dieses Repository schreiben.",
+        "notFound": "Auf GitHub nicht gefunden. Prüfe Besitzer, Repository und Branch und ob der Token das Repository sehen darf.",
+        "conflict": "Der Branch hat sich auf GitHub geändert, seit der Index geladen wurde. Lade ihn neu. Was du noch nicht veröffentlicht hast, geht dabei verloren.",
+        "pack": "Das Pack konnte nicht gelesen werden: {detail}",
+        "github": "GitHub hat mit einem Fehler geantwortet: {detail}",
+        "unavailable": "Der Dateidialog ist nicht verfügbar.",
+        "failed": "Das hat nicht geklappt: {detail}"
       }
     }
   },
@@ -2065,44 +2270,44 @@
       "news": "Neuigkeiten",
       "browser": {
         "title": "Browserversion",
-        "text": "Du benutzt die Browserversion der Anwendung - nicht alle Funktionen sind verfügbar.",
-        "footer": "Lade die volle NEX App 4 herunter um das gesamte Potenzial zu entfachen!"
+        "text": "Du nutzt gerade die Browserversion, deshalb sind nicht alle Funktionen da.",
+        "footer": "Lad dir die NEX App 4 herunter, um alles nutzen zu können!"
       },
       "connecting": {
-        "title": "Verbindungsaufbau...",
-        "text": "Bitte warte während die App mit dem Notification-Daten-Server verbunden wird...",
-        "footer": "Dies kann ein paar Sekunden dauern."
+        "title": "Verbinde…",
+        "text": "Einen Moment, die App verbindet sich mit dem Server für Benachrichtigungen…",
+        "footer": "Das kann ein paar Sekunden dauern."
       },
       "devMode": {
-        "title": "Entwicklungsmodus aktiv",
-        "text": "Du nutzt den Entwicklungsmodus der Anwendung. Dieser ist nicht für normale Nutzung vorgesehen - sei vorsichtig.",
-        "footer": "Neustart ohne Debug-Flag um zu ihn deaktivieren."
+        "title": "Entwicklermodus an",
+        "text": "Du nutzt den Entwicklermodus. Der ist nicht für den normalen Gebrauch gedacht, also sei vorsichtig.",
+        "footer": "Starte die App ohne Debug-Flag neu, um ihn auszuschalten."
       },
       "unstableBuild": {
-        "title": "Instabiler NEX App build",
-        "text": "Du nutzt eine instabile Version der Anwendung. Melde bitte alle Fehler die du entdeckst und erwarte Instabilität sowie Bugs."
+        "title": "Instabile Version der NEX App",
+        "text": "Du nutzt eine instabile Version der NEX App. Rechne mit Bugs und melde uns bitte alle Fehler, die dir auffallen."
       }
     }
   },
   "overlay": {
     "updater": {
-      "title": "Aktualisierung verfügbar!",
-      "text": "Eine neue Version der NEX App ist verfügbar. Bitte installiere diese um die neusten Funktionen und Verbesserungen zu genießen.",
+      "title": "Update verfügbar!",
+      "text": "Eine neue Version der NEX App ist da. Installier sie, um die neuesten Funktionen und Verbesserungen zu bekommen.",
       "close": "Nein, danke",
-      "update": "Aktualisierung starten",
-      "wait": "Wird heruntergeladen... Dies kann eine Weile dauern.",
+      "update": "Jetzt updaten",
+      "wait": "Wird heruntergeladen… Das kann etwas dauern.",
       "hint": "Die App wird automatisch neu gestartet, wenn der Download abgeschlossen ist.",
-      "updating": "Aktualisiere...",
+      "updating": "Wird aktualisiert…",
       "openBrowser": "Im Browser öffnen",
-      "background": "Wird im Hintergrund vorbereitet. Installiert wird erst, wenn du die Aktualisierung startest.",
+      "background": "Wird im Hintergrund vorbereitet. Installiert wird erst, wenn du das Update startest.",
       "package": "Für die Installation fragt dein System nach deinem Passwort.",
-      "flatpak": "Für die Flatpak-Version gibt es noch keine automatische Aktualisierung. Die Download-Seite öffnet sich in deinem Browser.",
+      "flatpak": "Für die Flatpak-Version gibt es noch keine automatischen Updates. Die Download-Seite öffnet sich in deinem Browser.",
       "states": {
-        "available": "Die Aktualisierung wird zuerst heruntergeladen und danach installiert. Die NEX App startet anschließend neu.",
-        "downloading": "Die Aktualisierung wird gerade im Hintergrund heruntergeladen. Startest du sie jetzt, wird sie installiert, sobald der Download fertig ist.",
-        "queued": "Die Aktualisierung wird installiert, sobald der Download fertig ist.",
-        "ready": "Die Aktualisierung ist bereits heruntergeladen und wird sofort installiert. Die NEX App startet anschließend neu.",
-        "installing": "Die Aktualisierung wird gerade installiert..."
+        "available": "Das Update wird zuerst heruntergeladen und dann installiert. Danach startet die NEX App neu.",
+        "downloading": "Das Update wird gerade im Hintergrund heruntergeladen. Wenn du es jetzt startest, wird es installiert, sobald der Download fertig ist.",
+        "queued": "Das Update wird installiert, sobald der Download fertig ist.",
+        "ready": "Das Update ist schon heruntergeladen und wird sofort installiert. Danach startet die NEX App neu.",
+        "installing": "Das Update wird gerade installiert…"
       }
     }
   },
@@ -2126,8 +2331,8 @@
     "name": "Name der Instanz",
     "autoUpdate": "Automatische Updates",
     "autoUpdateHint": "Folgt neuen Versionen des Packs",
-    "editable": "Bearbeitbar",
-    "editableHint": "Erlaubt, Name, Versionen und andere Angaben zu ändern",
+    "editable": "Veränderbar",
+    "editableHint": "Du kannst Name, Version und andere Angaben selbst ändern",
     "installing": "Das Pack wird installiert…",
     "progressHint": "Der Download-Manager zeigt den Fortschritt. Du kannst dieses Fenster schließen, die Installation läuft im Hintergrund weiter.",
     "done": "Das Pack ist installiert.",
@@ -2148,7 +2353,11 @@
     "target": "Installiert in {name}",
     "clearTarget": "Nicht in diese Instanz installieren",
     "blockedBanner": "{count} Datei des Packs muss von Hand heruntergeladen werden. | {count} Dateien des Packs müssen von Hand heruntergeladen werden.",
-    "showFiles": "Dateien"
+    "showFiles": "Dateien",
+    "locked": "{name} ist gesperrt. Mach die Instanz veränderbar, um Mods zu installieren.",
+    "lockedHere": "Diese Instanz ist gesperrt. Mach sie veränderbar, um Mods zu installieren.",
+    "lockedShort": "Gesperrt",
+    "lockedHint": "Mach die Instanz in ihren Einstellungen veränderbar, um Mods zu installieren."
   },
   "discord": {
     "idle": "In der NEX App",
@@ -2165,7 +2374,15 @@
       "skinEditor": "Bearbeitet einen Skin",
       "downloads": "Verfolgt Downloads",
       "settings": "In den Einstellungen",
-      "setup": "Richtet NEX App ein"
+      "setup": "Richtet die NEX App ein"
+    }
+  },
+  "notifications": {
+    "ownMods": {
+      "header": "Deine Mods in {instance}",
+      "updated": "Für Minecraft {version} aktualisiert: {list}",
+      "disabled": "Ausgeschaltet, keine Version für Minecraft {version}: {list}",
+      "unknown": "Nicht erkannt und nicht verändert, schau sie dir bitte selbst an: {list}"
     }
   }
 }

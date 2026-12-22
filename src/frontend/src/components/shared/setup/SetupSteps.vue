@@ -9,7 +9,8 @@ const finish = useSetupFinish();
 /** The icons of the steps. */
 const ICONS: Record<SetupStep, string> = {
   welcome: "bi-stars",
-  appearance: "bi-palette",
+  theme: "bi-palette",
+  appearance: "bi-sliders",
   account: "bi-person-circle",
   import: "bi-box-arrow-in-down",
   start: "bi-house",
@@ -20,7 +21,9 @@ const ICONS: Record<SetupStep, string> = {
 <template>
   <DesktopSideMenu data-tauri-drag-region class="desktop-side-menu setup-steps flex-col active">
     <template #top>
-      <p class="setup-steps-title text-xs uppercase opacity-50">{{ t('pages.setup.title') }}</p>
+      <div class="p-2">
+        <p class="setup-steps-title text-xs uppercase opacity-50">{{ t('pages.setup.title') }}</p>
+      </div>
     </template>
     <template #center>
       <div class="flex flex-col pt-2">

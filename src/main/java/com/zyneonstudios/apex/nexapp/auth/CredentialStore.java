@@ -57,9 +57,19 @@ public final class CredentialStore {
      * @param directory the directory for the encrypted token files on Windows
      */
     public CredentialStore(Path directory) {
+        this(SERVICE, directory);
+    }
+
+    /**
+     * Opens the secret store of the operating system for another kind of secrets than the accounts.
+     *
+     * @param service   the service name the secrets are grouped under
+     * @param directory the directory for the encrypted files on Windows, one per service
+     */
+    public CredentialStore(String service, Path directory) {
         SecretBackend opened = null;
         try {
-            opened = SecretBackend.create(SERVICE, directory);
+            opened = SecretBackend.create(service, directory);
         } catch (RuntimeException | LinkageError e) {
             LOGGER.warn("The system secret store is not available, accounts won't be remembered after a restart: " + e.getMessage());
         }

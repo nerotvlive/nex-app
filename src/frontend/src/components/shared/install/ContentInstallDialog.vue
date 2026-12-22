@@ -56,7 +56,8 @@ const install = async (instance: LocalInstance): Promise<void> => {
     done.value = new Set([...done.value, instance.id]);
     emit("installed", instance.id);
   } catch (reason) {
-    error.value = reason instanceof IpcError && reason.status === 409 ? t("install.noFittingVersion", {name: instance.name}) : t("install.failed");
+    error.value = reason instanceof IpcError && reason.status === 409 ? t("install.noFittingVersion", {name: instance.name})
+        : reason instanceof IpcError && reason.status === 403 ? t("install.locked", {name: instance.name}) : t("install.failed");
   } finally {
     running.value = null;
   }
@@ -73,6 +74,7 @@ const install = async (instance: LocalInstance): Promise<void> => {
       <div v-for="instance in shown" :key="instance.id" class="zyn-ov-darker-200 zyn-br-md p-1 px-2 flex justify-between items-center gap-2">
         <span class="flex flex-col min-w-0"><strong class="truncate">{{ instance.name }}</strong><span class="text-xs opacity-50">{{ instance.minecraftVersion }} · {{ loaderNames[instance.loader] }}</span></span>
         <span v-if="done.has(instance.id)" class="text-xs flex items-center gap-1 px-2"><i class="bi bi-check-lg"></i>{{ t('install.installed') }}</span>
+        <span v-else-if="kind === 'mods' && instance.editable === false" class="text-xs opacity-60 flex items-center gap-1 px-2" v-tooltip="t('install.lockedHint')"><i class="bi bi-lock"></i>{{ t('install.lockedShort') }}</span>
         <button v-else type="button" class="zyn-btn compact darker" :disabled="running !== null" @click="install(instance)"><i class="bi" :class="running === instance.id ? 'bi-arrow-repeat content-install-spin' : 'bi-download'"></i>{{ t('install.install') }}</button>
       </div>
     </div>

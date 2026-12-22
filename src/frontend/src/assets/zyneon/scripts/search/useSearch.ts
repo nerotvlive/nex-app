@@ -44,14 +44,14 @@ export interface SearchState {
     kind: Ref<ProjectKind>;
     query: Ref<string>;
     sort: Ref<SortKey>;
-    enabled: Record<SourceId, boolean>;
+    enabled: Partial<Record<SourceId, boolean>>;
     groups: Ref<FilterGroup[]>;
     selection: Ref<Selection>;
     hits: Ref<SearchHit[]>;
     loading: Ref<boolean>;
     loadingFilters: Ref<boolean>;
     hasMore: ComputedRef<boolean>;
-    errors: Record<SourceId, string | null>;
+    errors: Partial<Record<SourceId, string | null>>;
     activeSources: ComputedRef<SearchSource[]>;
     activate: () => void;
     applyPreset: (preset: SearchParams) => void;
@@ -73,17 +73,22 @@ export const useSearch = (): SearchState => {
     const kind = ref<ProjectKind>(preset.kind);
     const query = ref(preset.query ?? '');
     const sort = ref<SortKey>(preset.sort ?? storedSort());
-    const enabled = reactive<Record<SourceId, boolean>>(storedSources());
+    const enabled = reactive<Partial<Record<SourceId, boolean>>>(storedSources());
     const groups = ref<FilterGroup[]>([]);
     const selection = ref<Selection>({});
     const hits = ref<SearchHit[]>([]);
     const loading = ref(false);
     const loadingFilters = ref(false);
-    const errors = reactive<Record<SourceId, string | null>>({curseforge: null, modrinth: null});
-    const paging = reactive<Record<SourceId, { offset: number; hasMore: boolean }>>({
-        curseforge: {offset: 0, hasMore: false},
-        modrinth: {offset: 0, hasMore: false},
-    });
+    const errors = reactive<Partial<Record<SourceId, string | null>>>({});
+    const paging = reactive<Partial<Record<SourceId, { offset: number; hasMore: boolean }>>>({});
+    const page = (id: SourceId): { offset: number; hasMore: boolean } => {
+        let entry = paging[id];
+        if (!entry) {
+            paging[id] = {offset: 0, hasMore: false};
+            entry = paging[id]!;
+        }
+        return entry;
+    };
 
     let activated = false;
     let generation = 0;
@@ -92,12 +97,12 @@ export const useSearch = (): SearchState => {
     let pendingTags: string[] = preset.tags;
 
     const activeSources: ComputedRef<SearchSource[]> = computed(() =>
-        SEARCH_SOURCES.filter((source: SearchSource) => enabled[source.id] && source.supports(kind.value)));
-    const hasMore: ComputedRef<boolean> = computed(() => activeSources.value.some((source: SearchSource) => paging[source.id].hasMore));
+        SEARCH_SOURCES.filter((source: SearchSource) => enabled[source.id] !== false && source.supports(kind.value)));
+    const hasMore: ComputedRef<boolean> = computed(() => activeSources.value.some((source: SearchSource) => paging[source.id]?.hasMore === true));
 
     /** Loads the next page of every source that has one and adds it to the hits. */
     const fetchPage = async (current: number): Promise<void> => {
-        const sources: SearchSource[] = activeSources.value.filter((source: SearchSource) => paging[source.id].hasMore);
+        const sources: SearchSource[] = activeSources.value.filter((source: SearchSource) => paging[source.id]?.hasMore === true);
         if (sources.length === 0) {
             return;
         }
@@ -110,7 +115,7 @@ export const useSearch = (): SearchState => {
                 sort: sortKey,
                 groups: groups.value,
                 selection: selection.value,
-                offset: paging[source.id].offset,
+                offset: page(source.id).offset,
                 limit: PAGE_SIZE,
             })));
         if (current !== generation) {
@@ -121,12 +126,12 @@ export const useSearch = (): SearchState => {
             const id: SourceId = sources[index].id;
             if (result.status === 'fulfilled') {
                 errors[id] = null;
-                paging[id].offset = result.value.nextOffset;
-                paging[id].hasMore = result.value.hasMore;
+                page(id).offset = result.value.nextOffset;
+                page(id).hasMore = result.value.hasMore;
                 pages.push(result.value.hits);
             } else {
                 errors[id] = describe(result.reason);
-                paging[id].hasMore = false;
+                page(id).hasMore = false;
             }
         });
         let batch: SearchHit[] = interleave(pages);
@@ -148,8 +153,8 @@ export const useSearch = (): SearchState => {
         hits.value = [];
         loading.value = false;
         for (const source of SEARCH_SOURCES) {
-            paging[source.id].offset = 0;
-            paging[source.id].hasMore = activeSources.value.includes(source);
+            page(source.id).offset = 0;
+            page(source.id).hasMore = activeSources.value.includes(source);
             errors[source.id] = null;
         }
         await fetchPage(current);
@@ -249,7 +254,7 @@ export const useSearch = (): SearchState => {
         selection.value = {};
         void rebuild();
     });
-    watch(() => SEARCH_SOURCES.map((source: SearchSource) => enabled[source.id]).join(), () => void rebuild());
+    watch(() => SEARCH_SOURCES.map((source: SearchSource) => `${source.id}:${enabled[source.id] !== false}`).join(), () => void rebuild());
     watch(selection, () => void reload());
     watch(sort, (value: SortKey) => {
         localStorage.setItem(SORT_KEY, value);

@@ -56,6 +56,8 @@ public final class NotificationService implements LogListener {
     private final Map<String, Stored> stored = new LinkedHashMap<>();
     private final Map<String, ObjectNode> logErrors = new LinkedHashMap<>();
     private final Deque<String> logErrorOrder = new ArrayDeque<>();
+    /** Messages of the app for this session, newest last; the frontend shows them in the language of the app. */
+    private final Deque<Stored> notices = new ArrayDeque<>();
     private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
     private Set<String> serverKeys = Set.of();
     private String scheme = "local";
@@ -169,6 +171,11 @@ public final class NotificationService implements LogListener {
                     .put("dismissable", false)
                     .put("id", OFFLINE_ID);
         }
+        Iterator<Stored> newest = notices.descendingIterator();
+        while (newest.hasNext()) {
+            Stored notice = newest.next();
+            categories.get(notice.category()).add(notice.item().deepCopy());
+        }
         Iterator<String> order = logErrorOrder.descendingIterator();
         while (order.hasNext()) categories.get("errors").add(logErrors.get(order.next()).deepCopy());
         root.put("scheme", scheme);
@@ -203,6 +210,33 @@ public final class NotificationService implements LogListener {
                 while (logErrors.size() > MAX_LOG_ERRORS) logErrors.remove(logErrorOrder.removeFirst());
             }
             logErrorOrder.addLast(id);
+        }
+        notifyListeners();
+    }
+
+    /**
+     * Shows a message of the app until the app closes. The frontend shows the texts {@code notifications.<key>.header}
+     * and {@code notifications.<key>.text} in the language of the app, filled with the parameters.
+     *
+     * @param category one of {@link #CATEGORIES}
+     * @param key      the name of the texts
+     * @param params   the values for the texts
+     */
+    public void notice(String category, String key, ObjectNode params) {
+        if (!CATEGORIES.contains(category)) throw new IllegalArgumentException("Unknown category " + category);
+        long now = System.currentTimeMillis();
+        ObjectNode item = Json.object()
+                .put("header", key)
+                .put("text", "")
+                .put("i18n", key)
+                .put("timestamp", now)
+                .put("type", "notice")
+                .put("dismissable", true)
+                .put("id", "notice-" + key + "-" + now);
+        item.set("params", params);
+        synchronized (this) {
+            notices.addLast(new Stored(category, item, Long.MAX_VALUE));
+            while (notices.size() > MAX_LOG_ERRORS) notices.removeFirst();
         }
         notifyListeners();
     }

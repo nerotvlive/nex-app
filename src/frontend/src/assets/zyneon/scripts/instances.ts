@@ -531,6 +531,10 @@ export interface InstanceValues {
     environmentArguments: string;
     minimizeOnStart: boolean;
     restoreOnExit: boolean;
+    /** Copies the files a pack update changes first and puts them back if the update fails. */
+    backupBeforeUpdate: boolean;
+    /** Pack files the user deleted come back with the next update. */
+    restoreRemovedPackFiles: boolean;
 }
 
 /** The name of one instance setting. */
@@ -614,7 +618,7 @@ export function useInstanceSettings(instance: () => string | undefined) {
 }
 
 /** What an instance is doing: its game is being installed, it is running, or it could not start or ended with an error. */
-export type InstanceState = "PREPARING" | "RUNNING" | "FAILED";
+export type InstanceState = "PREPARING" | "RUNNING" | "FAILED" | "UPDATING";
 
 const states = ref<Record<string, InstanceState>>({});
 
@@ -631,6 +635,8 @@ export interface LaunchOptions {
     world?: string;
     /** The address of a server to join right after the start. */
     server?: string;
+    /** `true` once the user was asked about a newer Minecraft version of the pack for this start; not sent. */
+    upgradeAsked?: boolean;
 }
 
 /**
@@ -662,7 +668,7 @@ export const INSTANCE_LAUNCHER: InjectionKey<{ launch: InstanceLauncher; busy: R
 
 /** Starts an instance. Checks the account first and rejects with status 401 if no account is signed in. */
 export function launchInstance(id: string, options: LaunchOptions = {}) {
-    return ipcInvoke("instances.launch", {id, ...options});
+    return ipcInvoke("instances.launch", {id, defaults: options.defaults, again: options.again, world: options.world, server: options.server});
 }
 
 /**

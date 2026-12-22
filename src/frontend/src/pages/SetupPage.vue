@@ -2,6 +2,7 @@
 import {computed, onBeforeUnmount, onMounted} from "vue";
 import {useI18n} from "vue-i18n";
 import SetupWelcome from "../components/shared/setup/SetupWelcome.vue";
+import SetupTheme from "../components/shared/setup/SetupTheme.vue";
 import SetupAppearance from "../components/shared/setup/SetupAppearance.vue";
 import SetupAccount from "../components/shared/setup/SetupAccount.vue";
 import SetupImport from "../components/shared/setup/SetupImport.vue";
@@ -15,6 +16,7 @@ const finish = useSetupFinish();
 /** The components of the steps. */
 const VIEWS = {
   welcome: SetupWelcome,
+  theme: SetupTheme,
   appearance: SetupAppearance,
   account: SetupAccount,
   import: SetupImport,

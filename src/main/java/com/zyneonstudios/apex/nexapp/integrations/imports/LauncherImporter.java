@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
@@ -40,8 +41,15 @@ public final class LauncherImporter {
             "crash-reports", "bin", "cache", "webcache", "webcache2", "debug", ".mixin.out", ".fabric", ".quilt",
             "minecraftinstance.json", "profile.json", "instance.cfg", "mmc-pack.json", "launcher_profiles.json",
             "launcher_accounts.json", "launcher_settings.json", "launcher_msa_credentials.bin", "launcher_log.txt",
-            "usercache.json", "usernamecache.json", LocalInstances.INSTANCE_FILE.toLowerCase(Locale.ROOT),
+            "usercache.json", "usernamecache.json", "zyneoninstance.json", "zyneonsettings.json", "zyneoncontents.json",
+            "client.jar", LocalInstances.INSTANCE_FILE.toLowerCase(Locale.ROOT),
             LocalInstances.SETTINGS_FILE.toLowerCase(Locale.ROOT), LocalInstances.LINK_MARKER.toLowerCase(Locale.ROOT));
+
+    /**
+     * The version files the NEX App 3 kept in the game directory, for example {@code 26.4.json} or
+     * {@code fabric-loader-0.20.1-26.4.json}.
+     */
+    private static final Pattern VERSION_FILE = Pattern.compile("(\\d[\\w.+-]*|(fabric|quilt)-loader-.+|(neo)?forge-.+)\\.json");
 
     /** How an instance is taken over. */
     public enum Mode {
@@ -114,14 +122,19 @@ public final class LauncherImporter {
             instance = job.execute(() -> take(found, source, mode, job));
         }
         registry.remember(found.folder(), instance.id());
+        boolean linked = false;
         if (found.pack() != null) {
             try {
                 adopter.adopt(instance, found.pack());
+                linked = true;
             } catch (IOException | RuntimeException e) {
                 LOGGER.warn("The instance " + instance.id() + " couldn't be linked to its modpack: " + e.getMessage());
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
+        }
+        if (LauncherImports.NEX_APP_3.equals(found.launcher())) {
+            NexApp3Values.apply(instances, instance, source, !linked);
         }
         LOGGER.info("Imported " + found.launcher() + " instance into " + instance.id() + " (" + mode + ")");
         return instance;
@@ -305,11 +318,12 @@ public final class LauncherImporter {
 
     /**
      * @param relative a path in the game directory
-     * @return {@code true} if its first part is a file or folder of the launcher or the game
+     * @return {@code true} if its first part is a file or folder of the launcher or the game, or a version file the
+     * NEX App 3 kept in the game directory
      */
     static boolean skipped(Path relative) {
         if (relative.getNameCount() == 0) return true;
         String first = relative.getName(0).toString().toLowerCase(Locale.ROOT);
-        return SKIPPED.contains(first) || (relative.getNameCount() == 1 && first.endsWith(".log"));
+        return SKIPPED.contains(first) || (relative.getNameCount() == 1 && (first.endsWith(".log") || VERSION_FILE.matcher(first).matches()));
     }
 }

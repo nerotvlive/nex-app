@@ -14,14 +14,16 @@ import java.util.List;
  * can override each of these values for itself, see {@link LocalInstance#settings()}.
  *
  * <p>The fields are {@code fullscreen}, {@code width}, {@code height} (0 = game default), {@code memory} (maximum
- * memory in MB), {@code jvmArguments}, {@code environmentArguments}, {@code minimizeOnStart} and
- * {@code restoreOnExit}. The folder for new instances is stored separately as {@code path}.
+ * memory in MB), {@code jvmArguments}, {@code environmentArguments}, {@code minimizeOnStart},
+ * {@code restoreOnExit} and, for instances with a modpack, {@code backupBeforeUpdate} (copy the files an update changes
+ * and put them back if it fails) and {@code restoreRemovedPackFiles} (pack files the user deleted come back with
+ * updates). The folder for new instances is stored separately as {@code path}.
  */
 public final class InstanceSettings {
 
     /** The names of all fields an instance can override. */
     public static final List<String> FIELDS = List.of("fullscreen", "width", "height", "memory", "jvmArguments",
-            "environmentArguments", "minimizeOnStart", "restoreOnExit");
+            "environmentArguments", "minimizeOnStart", "restoreOnExit", "backupBeforeUpdate", "restoreRemovedPackFiles");
 
     /** The longest allowed text of an argument field. */
     private static final int MAX_TEXT = 2048;
@@ -158,6 +160,8 @@ public final class InstanceSettings {
         values.put("environmentArguments", "");
         values.put("minimizeOnStart", false);
         values.put("restoreOnExit", false);
+        values.put("backupBeforeUpdate", true);
+        values.put("restoreRemovedPackFiles", false);
         return values;
     }
 
@@ -177,7 +181,7 @@ public final class InstanceSettings {
             return null;
         }
         switch (field) {
-            case "fullscreen", "minimizeOnStart", "restoreOnExit" -> {
+            case "fullscreen", "minimizeOnStart", "restoreOnExit", "backupBeforeUpdate", "restoreRemovedPackFiles" -> {
                 if (!value.isBoolean()) {
                     throw new IllegalArgumentException("Expected a boolean");
                 }

@@ -3,9 +3,12 @@ package com.zyneonstudios.apex.nexapp.integrations.content;
 import com.zyneonstudios.apex.nexapp.Main;
 import com.zyneonstudios.apex.nexapp.integrations.curseforge.CurseforgeApi;
 import com.zyneonstudios.apex.nexapp.integrations.modrinth.ModrinthApi;
+import com.zyneonstudios.apex.nexapp.integrations.nex.RemoteZyndex;
+import com.zyneonstudios.apex.nexapp.integrations.nex.ZyndexSources;
 import com.zyneonstudios.apex.nexapp.ipc.commands.CurseforgeCommands;
 import com.zyneonstudios.apex.nexapp.minecraft.ModLoader;
 
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 
@@ -19,6 +22,18 @@ public final class ContentPlatforms {
 
     /** The source name of CurseForge. */
     public static final String CURSEFORGE = "curseforge";
+
+    /** The source name of NEX, the pack index of the NEX App. */
+    public static final String NEX = "nex";
+
+    /** The address of the index of NEX. */
+    public static final String NEX_URL = "https://zyneonapex.github.io/nex-repository/zyndex/index.json";
+
+    /** The reader of NEX, created on first use. */
+    private static volatile RemoteZyndex nex;
+
+    /** The indexes the user added as search sources, created on first use. */
+    private static volatile ZyndexSources zyndexSources;
 
     /** The shared Modrinth client, created on first use. */
     private static volatile ModrinthApi modrinth;
@@ -49,6 +64,72 @@ public final class ContentPlatforms {
      */
     public static void modrinth(ModrinthApi api) {
         modrinth = api;
+    }
+
+    /**
+     * @return the reader of NEX; its files are kept in {@code <app>/cache/zyndex}
+     */
+    public static RemoteZyndex nex() {
+        RemoteZyndex index = nex;
+        if (index == null) {
+            index = new RemoteZyndex(NEX_URL, Main.getAppDirectory() == null ? null : Main.getAppDirectory().resolve("cache").resolve("zyndex"));
+            nex = index;
+        }
+        return index;
+    }
+
+    /**
+     * Replaces the reader of NEX, for tests.
+     *
+     * @param index the reader
+     */
+    public static void nex(RemoteZyndex index) {
+        nex = index;
+    }
+
+    /**
+     * @return the indexes the user added, kept in {@code <app>/data/searchSources.json}
+     */
+    public static ZyndexSources zyndexSources() {
+        ZyndexSources current = zyndexSources;
+        if (current == null) {
+            synchronized (ContentPlatforms.class) {
+                current = zyndexSources;
+                if (current == null) {
+                    Path app = Main.getAppDirectory();
+                    current = new ZyndexSources(app.resolve("data").resolve("searchSources.json"), app.resolve("cache").resolve("zyndex"));
+                    zyndexSources = current;
+                }
+            }
+        }
+        return current;
+    }
+
+    /**
+     * Replaces the added indexes, for tests.
+     *
+     * @param sources the indexes
+     */
+    public static void zyndexSources(ZyndexSources sources) {
+        zyndexSources = sources;
+    }
+
+    /**
+     * @param source a source name
+     * @return {@code true} for NEX and the indexes the user added, whose packs are read from Zyndex 2 indexes
+     */
+    public static boolean isZyndex(String source) {
+        return NEX.equals(source) || ZyndexSources.isAdded(source);
+    }
+
+    /**
+     * @param source {@code nex} or the id of an added index
+     * @return the reader of the index, {@code null} if the source is unknown
+     */
+    public static RemoteZyndex zyndex(String source) {
+        if (NEX.equals(source)) return nex();
+        if (ZyndexSources.isAdded(source)) return zyndexSources().reader(source);
+        return null;
     }
 
     /**

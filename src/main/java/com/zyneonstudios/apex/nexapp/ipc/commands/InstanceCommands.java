@@ -227,7 +227,7 @@ public final class InstanceCommands {
     private static List<InstanceInfo> list() {
         List<InstanceInfo> result = new ArrayList<>();
         for (LocalInstance instance : instances().list()) {
-            if (!instances().isInstalling(instance.id())) {
+            if (!instances().isNew(instance.id())) {
                 result.add(info(instance));
             }
         }
@@ -960,11 +960,14 @@ public final class InstanceCommands {
     }
 
     /**
-     * @return what the instances are doing by id: {@code PREPARING}, {@code RUNNING} or {@code FAILED}, instances
-     * that do nothing are missing
+     * @return what the instances are doing by id: {@code PREPARING}, {@code RUNNING}, {@code FAILED} or
+     * {@code UPDATING} (the modpack is updated or repaired), instances that do nothing are missing
      */
-    private static Map<String, InstanceRunner.State> status() {
-        return Main.getNEXApp().getInstanceRunner().states();
+    private static Map<String, String> status() {
+        Map<String, String> states = new java.util.TreeMap<>();
+        Main.getNEXApp().getInstanceRunner().states().forEach((id, state) -> states.put(id, state.name()));
+        for (String id : instances().updatingIds()) states.putIfAbsent(id, "UPDATING");
+        return states;
     }
 
     /**

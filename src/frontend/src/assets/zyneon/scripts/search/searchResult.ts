@@ -5,7 +5,7 @@ export type ProjectKind = 'mod' | 'modpack' | 'resourcepack' | 'shader' | 'world
 export const PROJECT_KINDS: readonly ProjectKind[] = ['mod', 'modpack', 'resourcepack', 'shader', 'world'];
 
 /** The sources projects are searched in. */
-export type SourceId = 'curseforge' | 'modrinth';
+export type SourceId = 'curseforge' | 'modrinth' | 'nex' | `zyndex-${string}`;
 
 /** How the results are sorted. */
 export type SortKey = 'relevance' | 'downloads' | 'updated' | 'newest';

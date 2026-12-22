@@ -160,10 +160,50 @@ public final class LocalInstances {
 
     /**
      * @param id the id of an instance
-     * @return {@code true} while it is being installed
+     * @return {@code true} while it is being installed or its modpack is updated or repaired; it can't be started then
      */
     public boolean isInstalling(String id) {
+        return installing.contains(id) || updating.contains(id);
+    }
+
+    /** The ids of the instances whose modpack is updated or repaired; unlike new ones they stay listed. */
+    private final Set<String> updating = ConcurrentHashMap.newKeySet();
+
+    /**
+     * Marks an instance whose modpack is updated or repaired, or done with it.
+     *
+     * @param id       the id of the instance
+     * @param updating {@code true} while its modpack is updated or repaired
+     */
+    public void updating(String id, boolean updating) {
+        if (updating) {
+            this.updating.add(id);
+        } else {
+            this.updating.remove(id);
+        }
+    }
+
+    /**
+     * @param id the id of an instance
+     * @return {@code true} while its modpack is updated or repaired
+     */
+    public boolean isUpdating(String id) {
+        return updating.contains(id);
+    }
+
+    /**
+     * @param id the id of an instance
+     * @return {@code true} while it is installed for the first time; it isn't listed then
+     */
+    public boolean isNew(String id) {
         return installing.contains(id);
+    }
+
+    /**
+     * @return the ids of the instances whose modpack is updated or repaired
+     */
+    public Set<String> updatingIds() {
+        return Set.copyOf(updating);
     }
 
     /**

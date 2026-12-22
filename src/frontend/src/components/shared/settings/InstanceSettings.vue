@@ -190,6 +190,37 @@ function sizeText(field: "width" | "height") {
     </Card>
     <JavaArgsSettings :instance="instance"/>
     <AppOnInstanceSettings :instance="instance"/>
+    <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
+      <div class="flex flex-col gap-2 p-4">
+        <div class="flex gap-4 items-center">
+          <i class="bi bi-box-seam flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+          <span class="font-bold grow">{{ t('pages.settings.instance.packUpdates.title') }}</span>
+        </div>
+        <p class="px-2 pt-2">{{ t('pages.settings.instance.packUpdates.description') }}</p>
+        <div class="flex flex-col px-2 text-sm">
+          <div class="flex flex-col lg:justify-between lg:flex-row py-2 border-b">
+            <p>
+              <span class="text-base">{{ t('pages.settings.instance.packUpdates.backupBeforeUpdate.title') }}</span><br>
+              <span class="opacity-50">{{ t('pages.settings.instance.packUpdates.backupBeforeUpdate.description') }}</span>
+            </p>
+            <div class="flex items-center justify-center gap-2">
+              <SettingResetButton :visible="settings.overridden('backupBeforeUpdate')" @reset="settings.reset('backupBeforeUpdate')"/>
+              <input type="checkbox" class="zyn-switch" :checked="settings.value('backupBeforeUpdate') ?? true" :disabled="!settings.data.value" :aria-label="t('pages.settings.instance.packUpdates.backupBeforeUpdate.title')" @change="settings.save('backupBeforeUpdate', ($event.target as HTMLInputElement).checked)">
+            </div>
+          </div>
+          <div class="flex flex-col lg:justify-between lg:flex-row py-2">
+            <p>
+              <span class="text-base">{{ t('pages.settings.instance.packUpdates.restoreRemovedPackFiles.title') }}</span><br>
+              <span class="opacity-50">{{ t('pages.settings.instance.packUpdates.restoreRemovedPackFiles.description') }}</span>
+            </p>
+            <div class="flex items-center justify-center gap-2">
+              <SettingResetButton :visible="settings.overridden('restoreRemovedPackFiles')" @reset="settings.reset('restoreRemovedPackFiles')"/>
+              <input type="checkbox" class="zyn-switch" :checked="settings.value('restoreRemovedPackFiles') ?? false" :disabled="!settings.data.value" :aria-label="t('pages.settings.instance.packUpdates.restoreRemovedPackFiles.title')" @change="settings.save('restoreRemovedPackFiles', ($event.target as HTMLInputElement).checked)">
+            </div>
+          </div>
+        </div>
+      </div>
+    </Card>
   </div>
 </template>
 
