@@ -21,7 +21,7 @@ plugins {
 }
 
 group = "com.zyneonstudios.apex"
-version = "4.0.32"
+version = "4.0.33"
 
 java {
     toolchain {
@@ -40,7 +40,7 @@ val appDescription = "NEX App by Zyneon Apex"
 val appMainClass = "com.zyneonstudios.apex.nexapp.Main"
 val appVersion = project.version.toString()
 val apexName = "Reditus Magnificus"
-val apexType = "alpha"
+val apexType = "beta"
 val apexVendor = "Zyneon Apex"
 val buildNumber: String = providers.gradleProperty("nexapp.build").orNull?.takeIf { it.matches(Regex("\\d+")) }
     ?: System.currentTimeMillis().toString()

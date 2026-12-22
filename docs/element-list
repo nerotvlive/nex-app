@@ -11,6 +11,8 @@ com.zyneonstudios.apex.nexapp.integrations.curseforge
 com.zyneonstudios.apex.nexapp.integrations.discord
 com.zyneonstudios.apex.nexapp.integrations.imports
 com.zyneonstudios.apex.nexapp.integrations.modrinth
+com.zyneonstudios.apex.nexapp.integrations.nex
+com.zyneonstudios.apex.nexapp.integrations.nex.manager
 com.zyneonstudios.apex.nexapp.integrations.packs
 com.zyneonstudios.apex.nexapp.integrations.zyndex
 com.zyneonstudios.apex.nexapp.integrations.zyndex.instance

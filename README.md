@@ -12,22 +12,20 @@ by **Zyneon Apex**, a **Zyneon Studios** division
 [![JavaDoc](https://img.shields.io/badge/JavaDoc-white?style=for-the-badge)](https://nerotvlive.github.io/nex-app/)
 
 [![GPLv3 License](https://img.shields.io/badge/License-GPLv3-green.svg)](https://github.com/nerotvlive/nex-app/blob/main/LICENSE)
-[![Latest stable version](https://img.shields.io/github/v/release/nerotvlive/nex-app-legacy?label=Stable%20Version&color=blue)](https://github.com/nerotvlive/nex-app-legacy/releases/latest)
-[![Latest alpha version](https://img.shields.io/github/v/release/nerotvlive/nex-app?include_prereleases&label=Alpha%20Version&color=red)](https://github.com/nerotvlive/nex-app/releases)
+[![Latest version](https://img.shields.io/github/v/release/nerotvlive/nex-app?label=Release%20Version&color=purple)](https://github.com/nerotvlive/nex-app/releases)
 
 - - -
 
 ![Logo](https://i.ibb.co/rGqGjPMw/nexapp.png)
 
-The NEX App is a modern, cross-platform Minecraft: Java Edition modding utility, manager, installer and launcher.
+The NEX App is an open source, free, modern, cross-platform Minecraft: Java Edition modding utility, manager, installer and launcher.
 It integrates CurseForge, Modrinth and Zyndex, our own self-hostable content distribution system, and comes with a
 skin library and a layer based skin editor that also handles HD skins up to 1024×1024.
 
 You can also try the [web version](https://nex-app.zyneonstudios.com) in your browser as a preview.
 <br><br>
 
-[![Download Stable](https://img.shields.io/badge/Download_Stable-blue.svg?style=for-the-badge)](https://github.com/nerotvlive/nex-app-legacy/releases/latest)
-[![Download Alpha](https://img.shields.io/badge/Download_New_App_Alpha-red.svg?style=for-the-badge)](https://github.com/nerotvlive/nex-app/releases)
+[![Download Release](https://img.shields.io/badge/Download_NEX_App-purple.svg?style=for-the-badge)](https://github.com/nerotvlive/nex-app/releases)
 
 - - -
 
