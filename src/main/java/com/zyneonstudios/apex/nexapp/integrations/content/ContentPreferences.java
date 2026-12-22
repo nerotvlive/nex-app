@@ -1,5 +1,6 @@
 package com.zyneonstudios.apex.nexapp.integrations.content;
 
+import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstances;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
 import com.zyneonstudios.apex.nexapp.utils.Json;
 import tools.jackson.core.JacksonException;
@@ -46,7 +47,7 @@ public final class ContentPreferences {
      * @param directory the game directory
      */
     public ContentPreferences(Path directory) {
-        this.file = directory.resolve(".nex").resolve("content.json");
+        this.file = directory.resolve(LocalInstances.DATA_FOLDER).resolve("content.json");
         if (!Files.isRegularFile(file)) return;
         try {
             Stored stored = Json.mapper().readValue(file.toFile(), Stored.class);
@@ -91,7 +92,7 @@ public final class ContentPreferences {
         synchronized (this) {
             copy = new Stored(new LinkedHashMap<>(sources), defaultSource);
         }
-        Files.createDirectories(file.getParent());
+        LocalInstances.dataFolder(file.getParent().getParent());
         Path temporary = file.resolveSibling("content.json.tmp");
         try {
             Json.mapper().writeValue(temporary.toFile(), copy);

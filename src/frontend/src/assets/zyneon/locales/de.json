@@ -383,7 +383,18 @@
           "exportFailed": "{name} konnte nicht exportiert werden.",
           "repairing": "{name} wird repariert…",
           "repaired": "{name} wurde repariert.",
-          "repairFailed": "{name} konnte nicht repariert werden."
+          "repairFailed": "{name} konnte nicht repariert werden.",
+          "importing": "{name} wird importiert…",
+          "imported": "{name} wurde importiert.",
+          "importFailed": "{name} konnte nicht importiert werden.",
+          "exportTitle": "{name} exportieren",
+          "exportHint": "Wähle, was ins Pack kommt, und klappe Ordner auf, um einzelne Dateien zu wählen. Dateien, die Modrinth oder CurseForge kennen, werden nur verlinkt, alles andere wird eingepackt.",
+          "exportListFailed": "Der Spielordner konnte nicht gelesen werden.",
+          "exportSize": "Bis zu {size}",
+          "exportConfirm": "Exportieren",
+          "exportExpand": "Inhalt anzeigen",
+          "exportCollapse": "Inhalt ausblenden",
+          "exportPartial": "teilweise"
         }
       },
       "instance": {
@@ -442,8 +453,6 @@
         "deleteError": "Die Instanz konnte nicht gelöscht werden.",
         "running": "Beenden",
         "preparing": "Vorbereiten…",
-        "launchError": "Das Spiel konnte nicht gestartet werden oder wurde mit einem Fehler beendet. Details stehen im Log und auf der Download-Seite.",
-        "folderError": "Der Ordner konnte nicht geöffnet werden.",
         "launchMenu": {
           "again": "Nochmal ausführen",
           "restart": "Neustarten",
@@ -698,6 +707,68 @@
           "message": "{name} {version} ist verfügbar. Vor dem Spielen installieren?",
           "skip": "Ohne Update spielen",
           "update": "Aktualisieren & Spielen"
+        },
+        "problems": {
+          "crash": {
+            "title": "Das Spiel ist abgestürzt",
+            "text": "Minecraft wurde mit einem Fehler beendet.",
+            "textCode": "Minecraft wurde mit Fehlercode {code} beendet. Log und Absturzbericht verraten meist den Grund."
+          },
+          "prepare": {
+            "title": "Installation fehlgeschlagen",
+            "text": "Minecraft, der Mod-Loader oder Java konnten nicht installiert werden. Prüfe deine Verbindung und versuche es erneut."
+          },
+          "install": {
+            "title": "Reparatur fehlgeschlagen",
+            "text": "Die Spieldateien konnten nicht neu installiert werden."
+          },
+          "launch": {
+            "title": "Das Spiel ist nicht gestartet",
+            "text": "Minecraft konnte nicht gestartet werden. Die Details verraten den Grund."
+          },
+          "folder": {
+            "title": "Ordner konnte nicht geöffnet werden",
+            "text": "Dein Dateimanager hat den Spielordner nicht geöffnet."
+          },
+          "update": {
+            "title": "Modpack-Update fehlgeschlagen",
+            "text": "Das Spiel wurde mit der installierten Version gestartet."
+          },
+          "action": {
+            "title": "Etwas ist schiefgelaufen",
+            "text": "Die Aktion konnte nicht abgeschlossen werden."
+          },
+          "dismiss": "Ausblenden",
+          "details": "Details",
+          "hideDetails": "Details ausblenden",
+          "crashReport": "Absturzbericht",
+          "showLog": "Log anzeigen",
+          "retry": "Erneut versuchen"
+        },
+        "console": {
+          "starting": "Startet",
+          "ended": "{name} · beendet",
+          "filter": "Zeilen filtern…",
+          "level": "Stufe",
+          "levels": {
+            "all": "Alle Zeilen",
+            "warn": "Warnungen und Fehler",
+            "error": "Nur Fehler"
+          },
+          "follow": "Neuen Zeilen folgen",
+          "copy": "Kopieren",
+          "copied": "Kopiert.",
+          "copyFailed": "Konnte nicht kopiert werden.",
+          "open": "Log öffnen",
+          "logFiles": "Logs",
+          "crashReports": "Absturzberichte",
+          "noFiles": "Noch keine Log-Dateien",
+          "openFolder": "Spielordner öffnen",
+          "truncated": "Die Datei ist sehr groß, nur ihr Ende wird angezeigt.",
+          "emptyTitle": "Noch keine Spielausgabe",
+          "emptyText": "Starte das Spiel, um hier seine Konsole zu sehen, oder öffne ein gespeichertes Log.",
+          "latest": "latest.log öffnen",
+          "readFailed": "Die Datei konnte nicht gelesen werden."
         }
       },
       "overview": {
@@ -990,7 +1061,13 @@
           "description": "Ändere die Startseite und andere grundlegende Einstellungen.",
           "landingPage": {
             "title": "Neuer-Tab-Seite",
-            "description": "Die Seite, mit der neue Tabs öffnen. Gibt es noch keine Tabs, startet die App auch mit ihr."
+            "description": "Die Seite, mit der neue Tabs öffnen."
+          },
+          "startPage": {
+            "title": "Startseite",
+            "description": "Die Seite, mit der der erste Tab beim Start der App öffnet. Angepinnte Tabs kommen trotzdem wieder.",
+            "newTab": "Neuer-Tab-Seite",
+            "last": "Letzte Seite"
           }
         },
         "install": {
@@ -1014,7 +1091,19 @@
           },
           "discordRPC": {
             "title": "Discord RPC",
-            "description": "Zeigt die NEX App in Discord an."
+            "description": "Zeigt in Discord, was du in der NEX App machst und welche Instanz du spielst.",
+            "showPage": {
+              "title": "Seite zeigen",
+              "description": "Zum Beispiel „In der Bibliothek“ mit dem Namen der Instanz, sonst nur „In der NEX App“"
+            },
+            "showGame": {
+              "title": "Instanz zeigen",
+              "description": "Name, Version und Modpack-Icon der gespielten Instanz, sonst nur „Spielt Minecraft“"
+            },
+            "showTime": {
+              "title": "Zeit zeigen",
+              "description": "Wie lange das Spiel läuft oder die App offen ist"
+            }
           }
         }
       },
@@ -1285,6 +1374,29 @@
           "recreate": "Erneuern",
           "remove": "Entfernen",
           "failed": "Die Verknüpfung konnte nicht geändert werden, Details stehen im Log."
+        }
+      },
+      "search": {
+        "sources": {
+          "title": "Quellen",
+          "description": "Die Plattformen, die die Suche fragt. Mindestens eine bleibt an, du kannst sie weiterhin pro Suche umschalten.",
+          "source": "Zeigt Ergebnisse von {name} in der Suche."
+        },
+        "defaults": {
+          "title": "Voreinstellungen",
+          "description": "Wie eine Suche startet, wenn ein Link nichts anderes vorgibt.",
+          "kind": {
+            "title": "Kategorie",
+            "description": "Was die Suche in Entdecken und im Dashboard zuerst zeigt"
+          },
+          "sort": {
+            "title": "Sortierung",
+            "description": "Änderungen in einer Suche werden auch hier gemerkt"
+          },
+          "view": {
+            "title": "Ansicht",
+            "description": "Liste mit Details oder kompaktes Raster"
+          }
         }
       }
     },
@@ -1844,6 +1956,105 @@
         "removeRecent": "Aus der Liste entfernen",
         "appOnly": "Zuletzt geöffnete Skins gibt es nur in der NEX App. Lade dir die App herunter, um alle Funktionen zu nutzen."
       }
+    },
+    "setup": {
+      "title": "Einrichtung",
+      "stepOf": "Schritt {step} von {count}",
+      "skip": "Einrichtung überspringen",
+      "back": "Zurück",
+      "next": "Weiter",
+      "steps": {
+        "welcome": "Willkommen",
+        "appearance": "Aussehen",
+        "account": "Konto",
+        "import": "Deine Instanzen",
+        "start": "Start & Tabs",
+        "done": "Fertig"
+      },
+      "welcome": {
+        "title": "Willkommen bei der NEX App",
+        "description": "Deine Utility für Minecraft: Modpacks, Mods, Skins und all deine Instanzen an einem Ort. Lass sie uns gemeinsam einrichten, das dauert nur eine Minute.",
+        "language": "Sprache",
+        "start": "Los geht's",
+        "skip": "Überspringen, ich kenne mich aus"
+      },
+      "appearance": {
+        "title": "Passe sie an",
+        "description": "Wähle ein Theme und eine Akzentfarbe, die App ändert sich sofort.",
+        "accent": "Akzentfarbe",
+        "accentHint": "Buttons, Schalter und Hervorhebungen",
+        "customAccent": "Eigene Farbe",
+        "animationsHint": "Weniger Animationen wirken ruhiger und sparen Leistung",
+        "transparencyHint": "Unschärfe hinter Menüs und Dialogen",
+        "more": "Skalierung, Ecken, Farben und eigene Themes findest du in den Einstellungen unter Aussehen."
+      },
+      "account": {
+        "title": "Melde dich zum Spielen an",
+        "description": "Melde dich mit dem Microsoft-Konto an, dem Minecraft gehört. Weitere Konten kannst du jederzeit hinzufügen und zwischen ihnen wechseln.",
+        "benefits": {
+          "play": "Minecraft starten und online spielen",
+          "skins": "Deinen Skin direkt in der App ändern",
+          "safe": "Anmeldung über Microsoft, NEX App sieht dein Passwort nie"
+        },
+        "hello": "Hallo, {name}!",
+        "ready": "Du bist angemeldet und bereit zum Spielen.",
+        "later": "Gerade keine Zeit? Du kannst dich auch später in der Bibliothek oder den Einstellungen anmelden."
+      },
+      "import": {
+        "title": "Nimm deine Instanzen mit",
+        "description": "NEX App findet Instanzen anderer Launcher auf diesem Rechner und kann sie kopieren, verschieben oder verknüpfen.",
+        "searching": "Suche nach anderen Launchern…",
+        "found": "Eine Instanz gefunden | {count} Instanzen gefunden",
+        "foundHint": "Öffne nach der Einrichtung den Import und wähle, welche du übernimmst.",
+        "plan": "Danach importieren",
+        "planned": "Öffnet nach der Einrichtung",
+        "instances": "eine Instanz | {count} Instanzen",
+        "none": "Keine anderen Launcher gefunden. Kein Problem, es gibt zwei gute Wege für den Anfang:",
+        "discover": "Modpacks entdecken",
+        "discoverHint": "Installiere ein Pack von Modrinth oder CurseForge mit einem Klick",
+        "create": "Instanz erstellen",
+        "createHint": "Wähle Version und Mod-Loader und füge selbst Mods hinzu"
+      },
+      "start": {
+        "title": "Start und Tabs",
+        "description": "Wähle, wo neue Tabs öffnen und wie die App startet.",
+        "startPageHint": "Der erste Tab nach dem Start, angepinnte Tabs kommen trotzdem wieder",
+        "menuHint": "Zeigt die Namen neben den Symbolen des Seitenmenüs"
+      },
+      "done": {
+        "title": "Alles bereit!",
+        "description": "Ein paar Dinge, die du wissen solltest, bevor es losgeht:",
+        "start": "NEX App öffnen",
+        "toImport": "Instanzen importieren",
+        "toDiscover": "Modpacks entdecken",
+        "toLibrary": "Zur Bibliothek",
+        "tips": {
+          "tabs": {
+            "title": "Tabs",
+            "text": "Strg+T öffnet einen neuen Tab, ein Mittelklick auf einen Link öffnet ihn in einem. Pinne Tabs an, um sie zu behalten."
+          },
+          "menus": {
+            "title": "Rechtsklick",
+            "text": "Fast alles hat per Rechtsklick ein Menü mit weiteren Aktionen."
+          },
+          "discover": {
+            "title": "Entdecken",
+            "text": "Durchsuche Mods, Modpacks, Shader und mehr auf Modrinth und CurseForge gleichzeitig."
+          },
+          "skins": {
+            "title": "Skins",
+            "text": "Sammle deine Skins, bearbeite sie im Skin-Editor und trage sie mit einem Klick."
+          },
+          "controller": {
+            "title": "Controller",
+            "text": "NEX App lässt sich auch mit einem Gamepad bedienen."
+          },
+          "settings": {
+            "title": "Einstellungen",
+            "text": "Alles aus dieser Einrichtung und vieles mehr, dort kannst du sie auch wiederholen."
+          }
+        }
+      }
     }
   },
   "panels": {
@@ -1938,5 +2149,23 @@
     "clearTarget": "Nicht in diese Instanz installieren",
     "blockedBanner": "{count} Datei des Packs muss von Hand heruntergeladen werden. | {count} Dateien des Packs müssen von Hand heruntergeladen werden.",
     "showFiles": "Dateien"
+  },
+  "discord": {
+    "idle": "In der NEX App",
+    "playing": "Spielt {name}",
+    "playingHidden": "Spielt Minecraft",
+    "gameState": "Minecraft {version} · {loader}",
+    "pages": {
+      "dashboard": "Im Dashboard",
+      "discover": "Entdeckt neue Inhalte",
+      "search": "Sucht nach Inhalten",
+      "resource": "Schaut sich ein Projekt an",
+      "library": "In der Bibliothek",
+      "skins": "Verwaltet Skins",
+      "skinEditor": "Bearbeitet einen Skin",
+      "downloads": "Verfolgt Downloads",
+      "settings": "In den Einstellungen",
+      "setup": "Richtet NEX App ein"
+    }
   }
 }

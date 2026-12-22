@@ -5,6 +5,7 @@ import com.zyneonstudios.apex.nexapp.downloads.ResumableDownload;
 import com.zyneonstudios.apex.nexapp.integrations.curseforge.CurseforgeApi;
 import com.zyneonstudios.apex.nexapp.integrations.modrinth.ModrinthApi;
 import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance;
+import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstances;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
 import com.zyneonstudios.apex.nexapp.minecraft.ModLoader;
 import tools.jackson.databind.JsonNode;
@@ -26,6 +27,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -698,6 +700,17 @@ public final class ContentManager {
         return best == null ? null : String.valueOf(best.path("id").asLong());
     }
 
+    /** One lock per game directory, so parallel downloads into one instance don't overwrite each other's settings. */
+    private static final Map<Path, Object> LOCKS = new ConcurrentHashMap<>();
+
+    /**
+     * @param instance an instance
+     * @return the lock for changes of its content settings
+     */
+    private static Object lock(LocalInstance instance) {
+        return LOCKS.computeIfAbsent(instance.directory().toAbsolutePath().normalize(), _ -> new Object());
+    }
+
     /**
      * Downloads a version into the folder of a kind and follows it on its platform.
      *
@@ -718,8 +731,7 @@ public final class ContentManager {
         if (target.fileName().isBlank() || newName.contains("/") || newName.contains("\\") || newName.startsWith(".")) {
             throw new IOException("The platform sent an invalid file name");
         }
-        Path staging = instance.directory().resolve(".nex").resolve("downloads");
-        Files.createDirectories(staging);
+        Path staging = Files.createDirectories(LocalInstances.dataFolder(instance.directory()).resolve("downloads"));
         Path downloaded = staging.resolve(target.fileName());
         DownloadManager.Job job = DownloadManager.INSTANCE.enqueue(DOWNLOAD_KIND, target.fileName());
         try {
@@ -734,9 +746,11 @@ public final class ContentManager {
                 Files.deleteIfExists(replaced);
                 cache.forget(replaced);
             }
-            ContentPreferences preferences = new ContentPreferences(instance.directory());
-            preferences.source(sha1, source);
-            preferences.save();
+            synchronized (lock(instance)) {
+                ContentPreferences preferences = new ContentPreferences(instance.directory());
+                preferences.source(sha1, source);
+                preferences.save();
+            }
             new ContentIdentifier(cache, ContentPlatforms.modrinth(), ContentPlatforms.curseforge())
                     .identify(List.of(new ContentIdentifier.Item(destination, sha1)), true);
             return newName;

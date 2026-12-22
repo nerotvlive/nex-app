@@ -106,6 +106,38 @@ class LauncherImportsTest {
     }
 
     /**
+     * Current versions of the Modrinth App keep the profiles in {@code instances} with content sets and links.
+     *
+     * @throws Exception if the database can't be written
+     */
+    @Test
+    void readsCurrentModrinthDatabase() throws Exception {
+        Path app = folder.resolve("ModrinthApp");
+        Files.createDirectories(app.resolve("profiles").resolve("Fabulously Optimized"));
+        Path database = app.resolve("app.db");
+        try (Connection connection = DriverManager.getConnection("jdbc:sqlite:" + database);
+             Statement statement = connection.createStatement()) {
+            statement.execute("CREATE TABLE instances (id TEXT PRIMARY KEY, path TEXT, applied_content_set_id TEXT, name TEXT, icon_path TEXT, last_played INTEGER)");
+            statement.execute("CREATE TABLE instance_content_sets (id TEXT PRIMARY KEY, instance_id TEXT REFERENCES instances(id) ON DELETE CASCADE, game_version TEXT, loader TEXT, loader_version TEXT)");
+            statement.execute("CREATE TABLE instance_links (instance_id TEXT REFERENCES instances(id) ON DELETE CASCADE, link_kind TEXT, modrinth_project_id TEXT, modrinth_version_id TEXT)");
+            statement.execute("INSERT INTO instances VALUES ('local:1', 'Fabulously Optimized', 'set:1', 'Fabulously Optimized', NULL, NULL)");
+            statement.execute("INSERT INTO instance_content_sets VALUES ('set:1', 'local:1', '26.4.1', 'fabric', '0.20.1')");
+            statement.execute("INSERT INTO instance_links VALUES ('local:1', 'modrinth_modpack', '1KVo5zza', 'TZx5yt37')");
+        }
+        LauncherImports.Found found = LauncherImports.modrinth(app).instances().getFirst();
+        assertEquals("26.4.1", found.minecraft());
+        assertEquals(ModLoader.FABRIC, found.loader());
+        assertEquals("0.20.1", found.loaderVersion());
+        assertEquals("TZx5yt37", found.pack().versionId());
+        ModrinthAppDatabase.remove(database, "Fabulously Optimized");
+        assertTrue(ModrinthAppDatabase.profiles(database).isEmpty());
+        try (Connection connection = DriverManager.getConnection("jdbc:sqlite:" + database);
+             Statement statement = connection.createStatement()) {
+            assertFalse(statement.executeQuery("SELECT 1 FROM instance_links").next());
+        }
+    }
+
+    /**
      * The version ids of Minecraft Launcher profiles name the game and the mod loader; a moved profile is removed.
      *
      * @throws Exception if a file can't be written

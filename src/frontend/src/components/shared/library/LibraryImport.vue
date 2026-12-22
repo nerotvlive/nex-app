@@ -5,7 +5,7 @@ import ModalDialog from "../desktopelements/ModalDialog.vue";
 import {IpcError} from "../../../assets/zyneon/scripts/api";
 import {ContextMenu, type ContextMenuEntry} from "../../../assets/zyneon/scripts";
 import type {ModLoader} from "../../../assets/zyneon/scripts/instances";
-import {addImportFolder, importLauncherInstance, importPackFile, listLaunchers, removeImportFolder, type ForeignInstance, type ForeignLauncher, type ImportMode} from "../../../assets/zyneon/scripts/packs";
+import {addImportFolder, importLauncherInstance, importPackFile, launcherStyle, listLaunchers, removeImportFolder, type ForeignInstance, type ForeignLauncher, type ImportMode} from "../../../assets/zyneon/scripts/packs";
 
 const emit = defineEmits<{
   open: [id: string];
@@ -16,17 +16,6 @@ const {t, d} = useI18n();
 
 /** The names of the mod loaders. */
 const LOADERS: Record<ModLoader, string> = {VANILLA: "Vanilla", FABRIC: "Fabric", QUILT: "Quilt", FORGE: "Forge", NEOFORGE: "NeoForge"};
-
-/** The colors and icons of the launchers, like the colors of the search sources. */
-const LAUNCHERS: Record<string, { color: string; text: string; icon: string }> = {
-  curseforge: {color: "#f16436", text: "#ffffff", icon: "bi-fire"},
-  modrinth: {color: "#1bd96a", text: "#0b2b17", icon: "bi-box-seam"},
-  prism: {color: "#9d7ad8", text: "#ffffff", icon: "bi-gem"},
-  multimc: {color: "#6a9c3a", text: "#ffffff", icon: "bi-grid-3x3"},
-  technic: {color: "#e2382e", text: "#ffffff", icon: "bi-gear-wide-connected"},
-  minecraft: {color: "#3c8527", text: "#ffffff", icon: "bi-box"},
-  custom: {color: "var(--zyn-accent)", text: "#ffffff", icon: "bi-folder"}
-};
 
 /** The key that remembers grid or list. */
 const LAYOUT_KEY = "nexapp.neo.library.listLayout";
@@ -119,12 +108,6 @@ const selection = computed(() => shown.value.map(entry => entry.instance).filter
  * @returns `true` if it can be imported now
  */
 const canImport = (instance: ForeignInstance): boolean => !instance.imported && instance.minecraft !== null && !busy.has(instance.folder);
-
-/**
- * @param id a launcher id
- * @returns its color and icon
- */
-const style = (id: string) => LAUNCHERS[id] ?? LAUNCHERS.custom!;
 
 /**
  * @param instance an instance of another launcher
@@ -282,7 +265,7 @@ const moveFrom = computed(() => [...new Set((confirmMove.value ?? []).map(instan
           <div class="result-main">
             <div class="result-icon zyn-br-md">
               <img v-if="instance.icon" :src="instance.icon" alt="" loading="lazy">
-              <i v-else class="bi" :class="style(launcher.id).icon"/>
+              <i v-else class="bi" :class="launcherStyle(launcher.id).icon"/>
             </div>
             <div class="result-body">
               <div class="result-title">
@@ -291,7 +274,7 @@ const moveFrom = computed(() => [...new Set((confirmMove.value ?? []).map(instan
               </div>
               <p class="result-summary" v-tooltip="instance.folder">{{ instance.folder }}</p>
               <div class="result-meta">
-                <span class="result-badge" :style="{background: style(launcher.id).color, color: style(launcher.id).text}">{{ launcher.name }}</span>
+                <span class="result-badge" :style="{background: launcherStyle(launcher.id).color, color: launcherStyle(launcher.id).text}">{{ launcher.name }}</span>
                 <span class="result-badge neutral">{{ describe(instance) }}</span>
                 <span v-if="instance.pack" class="result-info"><i class="bi bi-box-seam"/> {{ instance.pack.title ?? t("pages.library.home.pack") }}</span>
                 <span v-if="instance.mods > 0" class="result-info"><i class="bi bi-puzzle"/> {{ t("pages.library.home.mods", instance.mods) }}</span>
@@ -429,7 +412,7 @@ const moveFrom = computed(() => [...new Set((confirmMove.value ?? []).map(instan
   height: 1.5rem;
   padding: 0 0.5rem;
   border: none;
-  border-radius: var(--zyn-br-md, 0.75rem);
+  border-radius: calc(0.625 * var(--zyn-br, 1rem));
   background: var(--zyn-ov-darker-200);
   color: inherit;
   font-size: 0.75rem;

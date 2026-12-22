@@ -4,6 +4,8 @@ import com.zyneonstudios.apex.nexapp.integrations.content.ContentCache;
 import com.zyneonstudios.apex.nexapp.integrations.content.ContentPlatforms;
 import com.zyneonstudios.apex.nexapp.integrations.content.ContentPreferences;
 import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance;
+import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstances;
+import com.zyneonstudios.apex.nexapp.integrations.zyndex.local.ZyndexResourceJson;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
 import com.zyneonstudios.apex.nexapp.minecraft.ModLoader;
 import com.zyneonstudios.apex.nexapp.utils.Json;
@@ -54,8 +56,118 @@ public final class PackExporter {
     private static final List<String> EXTRA_ENTRIES = List.of("config", "defaultconfigs", "kubejs", "scripts",
             "options.txt", "servers.dat");
 
-    /** The description file of an instance, only taken into a {@code .nexpack}. */
+    /** The description file of an instance, taken into a {@code .nexpack} by default. */
     private static final String ABOUT_FILE = "nexAbout.md";
+
+    /**
+     * The pictures of an instance ({@link LocalInstances#styleFolder}), taken into a {@code .nexpack} by default under
+     * this name, which an import moves back into the hidden folder.
+     */
+    private static final String STYLE_FOLDER = LocalInstances.LEGACY_STYLE_FOLDER;
+
+    /** What is never exported: the files of the app, of the launcher and of the game that are made again. */
+    private static final Set<String> NEVER = Set.of("nexInstance.json", "nexSettings.json", "nexLinked", ".nex", "logs",
+            "crash-reports", "natives", "versions", "libraries", "assets", ".fabric", ".quilt", ".mixin.out", "debug",
+            "usercache.json", "usernamecache.json", "command_history.txt");
+
+    /**
+     * An entry of the game directory as the export dialog lists it.
+     *
+     * @param name     the file or folder name
+     * @param folder   {@code true} for a folder
+     * @param size     the size in bytes, of all files for a folder
+     * @param selected {@code true} if it is exported by default
+     */
+    public record Entry(String name, boolean folder, long size, boolean selected) {
+    }
+
+    /**
+     * @param directory the game directory
+     * @param format    the format
+     * @return the entries of the game directory that can be exported, the default ones selected
+     * @throws IOException if the folder can't be read
+     */
+    public static List<Entry> entries(Path directory, Format format) throws IOException {
+        return entries(directory, format, null);
+    }
+
+    /**
+     * Lists a folder for the export dialog.
+     *
+     * @param directory the game directory
+     * @param format    the format
+     * @param path      a folder in the game directory with {@code /}, {@code null} or empty for the game directory
+     * @return the entries of the folder that can be exported; in the game directory the default ones are selected,
+     * inside a folder all of them
+     * @throws IOException if the folder can't be read
+     * @throws IllegalArgumentException if the path leaves the game directory or names something that is never exported
+     */
+    public static List<Entry> entries(Path directory, Format format, String path) throws IOException {
+        boolean top = path == null || path.isEmpty();
+        Set<String> defaults = new java.util.HashSet<>(defaultRoots(format));
+        Path style = LocalInstances.styleFolder(directory);
+        Path folder = top ? directory : source(directory, checked(path));
+        List<Entry> entries = new ArrayList<>();
+        if (Files.isDirectory(folder)) {
+            try (Stream<Path> children = Files.list(folder)) {
+                for (Path child : children.toList()) {
+                    String name = child.getFileName().toString();
+                    if (top && (NEVER.contains(name) || name.equals(STYLE_FOLDER) || name.endsWith(".log"))) continue;
+                    if (!top && name.endsWith(".disabled")) continue;
+                    boolean isFolder = Files.isDirectory(child);
+                    entries.add(new Entry(name, isFolder, size(child), !top || defaults.contains(name)));
+                }
+            }
+        }
+        if (top && Files.isDirectory(style)) {
+            entries.add(new Entry(STYLE_FOLDER, true, size(style), defaults.contains(STYLE_FOLDER)));
+        }
+        entries.sort(java.util.Comparator.comparing((Entry entry) -> !entry.folder()).thenComparing(Entry::name, String.CASE_INSENSITIVE_ORDER));
+        return entries;
+    }
+
+    /**
+     * @param file a file or folder
+     * @return its size in bytes, of all files that are exported for a folder
+     * @throws IOException if it can't be read
+     */
+    private static long size(Path file) throws IOException {
+        if (!Files.isDirectory(file)) return Files.size(file);
+        try (Stream<Path> files = Files.walk(file)) {
+            return files.filter(Files::isRegularFile).filter(entry -> !entry.getFileName().toString().endsWith(".disabled"))
+                    .mapToLong(entry -> entry.toFile().length()).sum();
+        }
+    }
+
+    /**
+     * @param path a path in the game directory with {@code /}
+     * @return the path if it stays in the game directory and is no file of the app, the launcher or the game
+     * @throws IllegalArgumentException otherwise
+     */
+    static String checked(String path) {
+        String[] parts = path.split("/", -1);
+        for (String part : parts) {
+            if (part.isEmpty() || part.equals(".") || part.equals("..") || part.contains("\\") || part.contains(":")) {
+                throw new IllegalArgumentException("Invalid path " + path);
+            }
+        }
+        if (NEVER.contains(parts[0])) throw new IllegalArgumentException("Never exported: " + parts[0]);
+        return path;
+    }
+
+    /**
+     * @param format the format
+     * @return the entries exported when the user chose none
+     */
+    private static List<String> defaultRoots(Format format) {
+        List<String> roots = new ArrayList<>(CONTENT_FOLDERS);
+        roots.addAll(EXTRA_ENTRIES);
+        if (format == Format.NEXPACK) {
+            roots.add(ABOUT_FILE);
+            roots.add(STYLE_FOLDER);
+        }
+        return roots;
+    }
 
     /** The modpack formats. */
     public enum Format {
@@ -145,8 +257,33 @@ public final class PackExporter {
      * @throws InterruptedException if the thread is interrupted while it waits
      */
     public Result export(LocalInstance instance, String loaderVersion, Format format, Path target) throws IOException, InterruptedException {
+        return export(instance, loaderVersion, format, target, null);
+    }
+
+    /**
+     * Writes the pack with the chosen entries of the game directory.
+     *
+     * @param instance      the instance
+     * @param loaderVersion the version of the mod loader, {@code null} for Vanilla
+     * @param format        the format
+     * @param target        the file to write
+     * @param include       the files and folders to take, paths with {@code /}, {@code null} for the default ones
+     * @return what was written
+     * @throws IOException if a file can't be read or written
+     * @throws InterruptedException if the thread is interrupted while it waits
+     */
+    public Result export(LocalInstance instance, String loaderVersion, Format format, Path target, List<String> include)
+            throws IOException, InterruptedException {
         Path directory = instance.directory();
-        List<String> paths = collect(directory, format);
+        List<String> roots = new ArrayList<>();
+        for (String name : include == null ? defaultRoots(format) : include) {
+            try {
+                roots.add(checked(name));
+            } catch (IllegalArgumentException e) {
+                LOGGER.debug("Not exported: " + e.getMessage());
+            }
+        }
+        List<String> paths = collect(directory, roots);
         Map<String, String> hashes = new LinkedHashMap<>();
         for (String path : paths) {
             if (isContent(path)) hashes.put(path, cache.hashes(directory.resolve(path)).sha1());
@@ -178,7 +315,7 @@ public final class PackExporter {
             for (String path : paths) {
                 if (referenced.containsKey(path)) continue;
                 zip.putNextEntry(new ZipEntry("overrides/" + path));
-                copy(directory.resolve(path), zip);
+                copy(source(directory, path), zip);
                 zip.closeEntry();
                 included++;
             }
@@ -193,31 +330,39 @@ public final class PackExporter {
 
     /**
      * @param directory the game directory
-     * @param format    the format
+     * @param roots     the files and folders to take, with {@code /}
      * @return the paths of the files to export, with {@code /}
      * @throws IOException if a folder can't be read
      */
-    private static List<String> collect(Path directory, Format format) throws IOException {
-        List<String> roots = new ArrayList<>(CONTENT_FOLDERS);
-        roots.addAll(EXTRA_ENTRIES);
-        if (format == Format.NEXPACK) roots.add(ABOUT_FILE);
-        List<String> paths = new ArrayList<>();
+    private static List<String> collect(Path directory, List<String> roots) throws IOException {
+        Set<String> paths = new java.util.TreeSet<>();
         for (String root : roots) {
-            Path start = directory.resolve(root);
+            Path start = source(directory, root);
             if (Files.isRegularFile(start)) {
-                paths.add(root);
+                if (!root.endsWith(".disabled")) paths.add(root);
                 continue;
             }
             if (!Files.isDirectory(start)) continue;
             try (Stream<Path> files = Files.walk(start)) {
                 files.filter(Files::isRegularFile).forEach(file -> {
-                    String path = directory.relativize(file).toString().replace('\\', '/');
+                    String path = root + "/" + start.relativize(file).toString().replace('\\', '/');
                     if (!path.endsWith(".disabled")) paths.add(path);
                 });
             }
         }
-        paths.sort(String::compareTo);
-        return paths;
+        return new ArrayList<>(paths);
+    }
+
+    /**
+     * @param directory the game directory
+     * @param path      a path in the pack, without {@code overrides/}
+     * @return the file it is read from, pictures come from {@link LocalInstances#styleFolder}
+     */
+    private static Path source(Path directory, String path) {
+        String prefix = STYLE_FOLDER + "/";
+        if (path.equals(STYLE_FOLDER)) return LocalInstances.styleFolder(directory);
+        if (path.startsWith(prefix)) return LocalInstances.styleFolder(directory).resolve(path.substring(prefix.length()));
+        return directory.resolve(path);
     }
 
     /**
@@ -404,6 +549,7 @@ public final class PackExporter {
         index.put("minecraft", instance.minecraftVersion());
         index.put("loader", instance.loader().name());
         if (loaderVersion != null) index.put("loaderVersion", loaderVersion);
+        index.set("metadata", metadata(instance));
         PackLink link = PackLink.read(instance.directory());
         if (link != null) {
             ObjectNode node = index.putObject("link");
@@ -428,6 +574,23 @@ public final class PackExporter {
             if (file.url() != null) node.put("url", file.url());
         }
         return index;
+    }
+
+    /**
+     * @param instance the instance
+     * @return its metadata as {@code instances.update} takes it: summary, description, contributors, tags,
+     * environment and picture addresses
+     */
+    private static ObjectNode metadata(LocalInstance instance) {
+        ObjectNode resource = ZyndexResourceJson.write(instance.resource());
+        ObjectNode metadata = Json.object();
+        for (String field : List.of("summary", "description", "contributors", "additionalTags", "environment")) {
+            JsonNode value = resource.get(field);
+            if (value != null && !value.isNull()) metadata.set(field, value);
+        }
+        JsonNode style = resource.get("style");
+        if (style instanceof ObjectNode) metadata.set("style", style);
+        return metadata;
     }
 
     /**

@@ -1,5 +1,6 @@
 package com.zyneonstudios.apex.nexapp.integrations.packs;
 
+import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstances;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
 import com.zyneonstudios.apex.nexapp.utils.Json;
 import tools.jackson.core.JacksonException;
@@ -96,7 +97,7 @@ public record PackLink(String source, String projectId, String versionId, String
      * @return the file of the link
      */
     public static Path file(Path directory) {
-        return directory.resolve(".nex").resolve("pack.json");
+        return directory.resolve(LocalInstances.DATA_FOLDER).resolve("pack.json");
     }
 
     /**
@@ -120,7 +121,7 @@ public record PackLink(String source, String projectId, String versionId, String
      */
     public void write(Path directory) throws IOException {
         Path file = file(directory);
-        Files.createDirectories(file.getParent());
+        LocalInstances.dataFolder(directory);
         Path temporary = file.resolveSibling("pack.json.tmp");
         try {
             Json.mapper().writeValue(temporary.toFile(), this);

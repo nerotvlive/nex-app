@@ -1,4 +1,4 @@
-import {onMounted, onUnmounted, ref, watch, type InjectionKey, type Ref} from "vue";
+import {onMounted, onUnmounted, ref, watch, type InjectionKey, type Ref, onActivated, onDeactivated} from "vue";
 import {hasBackend, ipcInvoke} from "./api";
 
 /** The mod loaders an instance can use, as the backend names them. */
@@ -234,7 +234,7 @@ function localImage(id: string, kind: InstanceImageKind, changed: number): Promi
     const key = id + "|" + kind + "|" + changed;
     let image = imageCache.get(key);
     if (!image) {
-        image = ipcInvoke<string | null>("instances.image", {id, kind}).catch(() => null);
+        image = ipcInvoke<string | null>("instances.image", {id, kind}).then(data => data ? objectUrl(data) : null).catch(() => null);
         imageCache.set(key, image);
     }
     return image;
@@ -253,8 +253,41 @@ const imageRevision = ref(0);
  * @param url a picture address of the metadata
  * @returns the picture from the cache as a `data:` address, null if it isn't cached or the address can't be cached
  */
-function cachedImage(url: string): Promise<string | null> {
-    return ipcInvoke<string | null>("instances.cachedImage", {url}).catch(() => null);
+async function cachedImage(url: string): Promise<string | null> {
+    const data = await ipcInvoke<string | null>("instances.cachedImage", {url}).catch(() => null);
+    if (!data) return null;
+    const known = cachedObjectUrls.get(url);
+    if (known && known.size === data.length) return known.url;
+    if (known) URL.revokeObjectURL(known.url);
+    const created = objectUrl(data);
+    cachedObjectUrls.set(url, {size: data.length, url: created});
+    return created;
+}
+
+/** The object URLs of cached metadata pictures by address, with the length of the data they were made from. */
+const cachedObjectUrls = new Map<string, { size: number; url: string }>();
+
+/**
+ * Turns a `data:` picture into an object URL. Large pictures as `data:` text in CSS (backgrounds) are slow and are
+ * sometimes not drawn at all; an object URL is short and the browser keeps the bytes once.
+ *
+ * @param data a `data:` address
+ * @returns an object URL, or the address itself if it isn't base64 `data:`
+ */
+function objectUrl(data: string): string {
+    const comma = data.indexOf(",");
+    const head = data.slice(0, comma);
+    if (!data.startsWith("data:") || comma < 0 || !head.endsWith(";base64")) return data;
+    try {
+        const binary = atob(data.slice(comma + 1));
+        const bytes = new Uint8Array(binary.length);
+        for (let index = 0; index < binary.length; index++) {
+            bytes[index] = binary.charCodeAt(index);
+        }
+        return URL.createObjectURL(new Blob([bytes], {type: head.slice(5, -7)}));
+    } catch {
+        return data;
+    }
 }
 
 /**
@@ -380,13 +413,46 @@ export async function refreshInstances() {
         if (generation !== listGeneration) {
             return;
         }
-        instances.value = list;
+        const merged = keepUnchanged(instances.value, list);
+        if (merged !== instances.value) {
+            instances.value = merged;
+        }
         failed.value = false;
     } catch {
         failed.value = true;
     } finally {
         loaded.value = true;
     }
+}
+
+/** The last JSON of each shown instance by id, to see which ones changed. */
+const instanceJson = new Map<string, string>();
+
+/**
+ * Keeps the objects of instances that didn't change, so pages that poll the list don't draw everything again.
+ *
+ * @param previous the shown list
+ * @param next     the list the backend sent
+ * @returns the previous list if nothing changed, otherwise a list with the unchanged objects of the previous one
+ */
+function keepUnchanged(previous: LocalInstance[], next: LocalInstance[]): LocalInstance[] {
+    const byId = new Map(previous.map(entry => [entry.id, entry]));
+    let changed = previous.length !== next.length;
+    const merged = next.map((entry, index) => {
+        const json = JSON.stringify(entry);
+        const old = byId.get(entry.id);
+        if (old && instanceJson.get(entry.id) === json) {
+            if (previous[index] !== old) changed = true;
+            return old;
+        }
+        instanceJson.set(entry.id, json);
+        changed = true;
+        return entry;
+    });
+    for (const id of [...instanceJson.keys()]) {
+        if (!next.some(entry => entry.id === id)) instanceJson.delete(id);
+    }
+    return changed ? merged : previous;
 }
 
 /** Returns the shared instance list and loads it on first use. */
@@ -413,18 +479,25 @@ export function useInstanceSync() {
         }
     }
 
-    onMounted(() => {
+    function start(): void {
+        stop();
         void refreshInstances();
         window.addEventListener("focus", refreshIfVisible);
         timer = window.setInterval(refreshIfVisible, SYNC_INTERVAL);
-    });
+    }
 
-    onUnmounted(() => {
+    function stop(): void {
         window.removeEventListener("focus", refreshIfVisible);
         if (timer !== undefined) {
             window.clearInterval(timer);
+            timer = undefined;
         }
-    });
+    }
+
+    onMounted(start);
+    onActivated(start);
+    onDeactivated(stop);
+    onUnmounted(stop);
 }
 
 /** Creates an instance and adds it to the shared list. */
@@ -578,6 +651,12 @@ export function joinsWorlds(minecraftVersion: string): boolean {
 /** Starts the shown instance the way the play button does, so the login and the state work the same. */
 export type InstanceLauncher = (options: LaunchOptions) => void;
 
+/**
+ * Opens the search inside the instance view: the kind of project, the option keys to select (version, loader) and the
+ * instance to install into. Provided by `LibraryInstanceView`; without it the content lists open a search tab.
+ */
+export const INSTANCE_SEARCH: InjectionKey<(kind: string, tags: string[]) => void> = Symbol("instanceSearch");
+
 /** The key under which the instance view provides its {@link InstanceLauncher}. */
 export const INSTANCE_LAUNCHER: InjectionKey<{ launch: InstanceLauncher; busy: Ref<boolean> }> = Symbol("instanceLauncher");
 
@@ -635,50 +714,60 @@ async function refreshStates() {
             ipcInvoke<Record<string, InstanceState>>("instances.status"),
             ipcInvoke<Record<string, number[]>>("instances.games")
         ]);
-        states.value = status;
-        games.value = running;
+        if (JSON.stringify(status) !== JSON.stringify(states.value)) states.value = status;
+        if (JSON.stringify(running) !== JSON.stringify(games.value)) games.value = running;
     } catch {
         // The next poll tries again
     }
 }
 
+/** The timer of the shared state polling. */
+let stateTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** How many shown components follow the states. */
+let stateUsers = 0;
+
+/** Plans the next state poll: every second while something runs and the window is visible, else every 5 seconds. */
+function scheduleStates(): void {
+    clearTimeout(stateTimer);
+    if (stateUsers === 0) return;
+    const busy = Object.values(states.value).some(state => state !== "FAILED");
+    stateTimer = setTimeout(pollStates, busy && !document.hidden ? 1000 : 5000);
+}
+
+/** Asks the backend and plans the next poll. */
+async function pollStates(): Promise<void> {
+    await refreshStates();
+    scheduleStates();
+}
+
 /**
  * Follows what the instances are doing. Polls every second while a game is being installed or running and
- * slowly otherwise, as long as the component that uses it exists.
+ * slowly otherwise, as long as a component that uses it is shown; all components share one poll.
  */
 export function useInstanceStates() {
-    let timer: ReturnType<typeof setTimeout> | undefined;
     let active = false;
-
-    function schedule() {
-        if (!active) return;
-        clearTimeout(timer);
-        const busy = Object.values(states.value).some(state => state !== "FAILED");
-        let delay = 5000;
-        if (busy && !document.hidden) {
-            delay = 1000;
-        }
-        timer = setTimeout(poll, delay);
-    }
-
-    async function poll() {
-        await refreshStates();
-        schedule();
-    }
 
     /** Asks the backend right now, for example after starting a game. */
     async function refresh() {
-        await refreshStates();
-        schedule();
+        await pollStates();
     }
 
-    onMounted(() => {
+    function start(): void {
+        if (active) return;
         active = true;
-        void poll();
-    });
-    onUnmounted(() => {
+        if (++stateUsers === 1) void pollStates();
+    }
+
+    function stop(): void {
+        if (!active) return;
         active = false;
-        clearTimeout(timer);
-    });
+        if (--stateUsers === 0) clearTimeout(stateTimer);
+    }
+
+    onMounted(start);
+    onActivated(start);
+    onDeactivated(stop);
+    onUnmounted(stop);
     return {states, games, refresh};
 }

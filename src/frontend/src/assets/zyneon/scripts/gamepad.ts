@@ -246,15 +246,6 @@ function focusFirst() {
     if (first) focus(first);
 }
 
-/**
- * Moves the focus to the closest element in a direction, the same as the D-pad.
- *
- * @param direction where to move
- */
-export function moveGamepadFocus(direction: GamepadDirection) {
-    move(direction);
-}
-
 function move(direction: GamepadDirection) {
     const from = activeElement();
     if (from && adjust(from, direction)) return;

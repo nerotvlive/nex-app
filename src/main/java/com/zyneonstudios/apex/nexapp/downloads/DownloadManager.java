@@ -20,7 +20,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * The download queue of the app. Every user operation (a Java runtime, an app update, a Minecraft installation) is one
@@ -58,6 +60,15 @@ public final class DownloadManager {
 
     /** Failed groups, waiting until the user retries or cancels them. */
     private final List<Job> failures = new ArrayList<>();
+
+    /** Told shortly after the queue changed, see {@link #addListener(Runnable)}. */
+    private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
+
+    /** {@code true} while a call of the listeners is planned, so bursts of changes cause one call. */
+    private final AtomicBoolean notifying = new AtomicBoolean();
+
+    /** How long changes are collected before the listeners are told, in milliseconds. */
+    private static final long NOTIFY_DELAY = 40;
 
     /** Successful groups of this session, newest first, until the user dismisses them. */
     private final LinkedHashMap<UUID, Entry> completed = new LinkedHashMap<>();
@@ -512,6 +523,39 @@ public final class DownloadManager {
         save();
         updateRunning();
         notifyAll();
+        tellListeners();
+    }
+
+    /**
+     * Registers a listener that is told on a virtual thread shortly after groups were added, started, finished,
+     * paused, moved or removed, for example to update the windows at once.
+     *
+     * @param listener the listener
+     */
+    public void addListener(Runnable listener) {
+        listeners.add(listener);
+    }
+
+    /**
+     * Tells the listeners once after {@link #NOTIFY_DELAY}, however many changes happen in between.
+     */
+    private void tellListeners() {
+        if (listeners.isEmpty() || !notifying.compareAndSet(false, true)) return;
+        Thread.ofVirtual().name("download-listeners").start(() -> {
+            try {
+                Thread.sleep(NOTIFY_DELAY);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            notifying.set(false);
+            for (Runnable listener : listeners) {
+                try {
+                    listener.run();
+                } catch (RuntimeException e) {
+                    LOGGER.warn("A download listener failed: " + e.getMessage());
+                }
+            }
+        });
     }
 
     /**

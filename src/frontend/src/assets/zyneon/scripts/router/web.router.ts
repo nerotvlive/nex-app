@@ -3,7 +3,6 @@ import type { RouteRecordRaw } from 'vue-router'
 import DashboardPage from "../../../../pages/DashboardPage.vue";
 import SettingsPage from "../../../../pages/SettingsPage.vue";
 import Error404 from "../../../../pages/errors/Error404.vue";
-import StartPage from "../../../../pages/StartPage.vue";
 import {ZyneonSettings} from "../settings.ts";
 import InstallSettings from "../../../../components/shared/settings/InstallSettings.vue";
 import SkinEditor from "../../../../components/skineditor/SkinEditor.vue";
@@ -19,8 +18,7 @@ const routes: Array<RouteRecordRaw> = [
     {
         path: '/',
         name: 'index',
-        meta: { title: 'Start' },
-        component: StartPage
+        redirect: '/dashboard'
     },
     {
         path: '/dashboard',

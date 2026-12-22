@@ -383,7 +383,18 @@
           "exportFailed": "{name} n’a pas pu être exporté.",
           "repairing": "Réparation de {name}…",
           "repaired": "{name} a été réparé.",
-          "repairFailed": "{name} n’a pas pu être réparé."
+          "repairFailed": "{name} n’a pas pu être réparé.",
+          "importing": "Importation de {name}…",
+          "imported": "{name} a été importé.",
+          "importFailed": "{name} n’a pas pu être importé.",
+          "exportTitle": "Exporter {name}",
+          "exportHint": "Choisissez ce qui entre dans le pack, ouvrez les dossiers pour choisir des fichiers. Les fichiers connus de Modrinth ou CurseForge sont seulement liés, le reste est inclus.",
+          "exportListFailed": "Le dossier du jeu n’a pas pu être lu.",
+          "exportSize": "Jusqu’à {size}",
+          "exportConfirm": "Exporter",
+          "exportExpand": "Afficher le contenu",
+          "exportCollapse": "Masquer le contenu",
+          "exportPartial": "en partie"
         }
       },
       "instance": {
@@ -442,8 +453,6 @@
         "delete": "Supprimer l'instance",
         "confirmDelete": "Cliquez à nouveau pour tout supprimer",
         "deleteError": "Impossible de supprimer l'instance.",
-        "launchError": "Le jeu n'a pas pu démarrer ou s'est terminé avec une erreur. Les détails se trouvent dans le journal et sur la page des téléchargements.",
-        "folderError": "Le dossier n'a pas pu être ouvert.",
         "launchMenu": {
           "again": "Exécuter à nouveau",
           "restart": "Redémarrer",
@@ -698,6 +707,68 @@
           "message": "{name} {version} est disponible. L'installer avant de jouer ?",
           "skip": "Jouer sans mise à jour",
           "update": "Mettre à jour et jouer"
+        },
+        "problems": {
+          "crash": {
+            "title": "Le jeu a planté",
+            "text": "Minecraft s’est arrêté avec une erreur.",
+            "textCode": "Minecraft s’est arrêté avec le code d’erreur {code}. Le journal et le rapport de plantage en donnent généralement la raison."
+          },
+          "prepare": {
+            "title": "L’installation a échoué",
+            "text": "Minecraft, le mod loader ou Java n’ont pas pu être installés. Vérifiez votre connexion et réessayez."
+          },
+          "install": {
+            "title": "La réparation a échoué",
+            "text": "Les fichiers du jeu n’ont pas pu être réinstallés."
+          },
+          "launch": {
+            "title": "Le jeu n’a pas démarré",
+            "text": "Minecraft n’a pas pu démarrer. Les détails en donnent la raison."
+          },
+          "folder": {
+            "title": "Le dossier n’a pas pu être ouvert",
+            "text": "Votre gestionnaire de fichiers n’a pas ouvert le dossier du jeu."
+          },
+          "update": {
+            "title": "La mise à jour du modpack a échoué",
+            "text": "Le jeu a été lancé avec la version installée."
+          },
+          "action": {
+            "title": "Une erreur s’est produite",
+            "text": "L’action n’a pas pu être terminée."
+          },
+          "dismiss": "Masquer",
+          "details": "Détails",
+          "hideDetails": "Masquer les détails",
+          "crashReport": "Rapport de plantage",
+          "showLog": "Afficher le journal",
+          "retry": "Réessayer"
+        },
+        "console": {
+          "starting": "Démarrage",
+          "ended": "{name} · terminé",
+          "filter": "Filtrer les lignes…",
+          "level": "Niveau",
+          "levels": {
+            "all": "Toutes les lignes",
+            "warn": "Avertissements et erreurs",
+            "error": "Erreurs uniquement"
+          },
+          "follow": "Suivre les nouvelles lignes",
+          "copy": "Copier",
+          "copied": "Copié.",
+          "copyFailed": "Impossible de copier.",
+          "open": "Ouvrir un journal",
+          "logFiles": "Journaux",
+          "crashReports": "Rapports de plantage",
+          "noFiles": "Aucun journal pour l’instant",
+          "openFolder": "Ouvrir le dossier du jeu",
+          "truncated": "Ce fichier est très volumineux, seule sa fin est affichée.",
+          "emptyTitle": "Pas encore de sortie du jeu",
+          "emptyText": "Lancez le jeu pour voir sa console ici, ou ouvrez un journal enregistré.",
+          "latest": "Ouvrir latest.log",
+          "readFailed": "Le fichier n’a pas pu être lu."
         }
       },
       "overview": {
@@ -990,7 +1061,13 @@
           "description": "Modifiez la page d'accueil et d'autres paramètres de base.",
           "landingPage": {
             "title": "Page du nouvel onglet",
-            "description": "La page avec laquelle s'ouvrent les nouveaux onglets. S'il n'y a pas encore d'onglets, l'application démarre aussi avec elle."
+            "description": "La page avec laquelle s'ouvrent les nouveaux onglets."
+          },
+          "startPage": {
+            "title": "Page de démarrage",
+            "description": "La page avec laquelle le premier onglet s'ouvre au démarrage de l'application. Les onglets épinglés reviennent quand même.",
+            "newTab": "Page du nouvel onglet",
+            "last": "Dernière page"
           }
         },
         "install": {
@@ -1014,7 +1091,19 @@
           },
           "discordRPC": {
             "title": "Discord RPC",
-            "description": "Affiche la NEX App dans Discord."
+            "description": "Affiche dans Discord ce que vous faites dans NEX App et quelle instance vous jouez.",
+            "showPage": {
+              "title": "Afficher la page",
+              "description": "Par exemple « Dans la bibliothèque » avec le nom de l'instance, sinon seulement « Dans NEX App »"
+            },
+            "showGame": {
+              "title": "Afficher l'instance",
+              "description": "Nom, version et icône du modpack de l'instance jouée, sinon seulement « Joue à Minecraft »"
+            },
+            "showTime": {
+              "title": "Afficher la durée",
+              "description": "Depuis combien de temps le jeu tourne ou l'application est ouverte"
+            }
           }
         }
       },
@@ -1285,6 +1374,29 @@
           "recreate": "Renouveler",
           "remove": "Supprimer",
           "failed": "Le raccourci n'a pas pu être modifié, vous trouverez les détails dans le journal."
+        }
+      },
+      "search": {
+        "sources": {
+          "title": "Sources",
+          "description": "Les plateformes interrogées par la recherche. Au moins une reste active, vous pouvez toujours les changer par recherche.",
+          "source": "Affiche les résultats de {name} dans la recherche."
+        },
+        "defaults": {
+          "title": "Valeurs par défaut",
+          "description": "Comment une recherche démarre si un lien n'indique rien d'autre.",
+          "kind": {
+            "title": "Catégorie",
+            "description": "Ce que la recherche de Découvrir et du tableau de bord affiche d'abord"
+          },
+          "sort": {
+            "title": "Tri",
+            "description": "Les changements faits dans une recherche sont aussi retenus ici"
+          },
+          "view": {
+            "title": "Affichage",
+            "description": "Liste détaillée ou grille compacte"
+          }
         }
       }
     },
@@ -1844,6 +1956,105 @@
         "removeRecent": "Retirer de la liste",
         "appOnly": "Les skins ouverts récemment ne sont disponibles que dans la NEX App. Téléchargez l'application pour profiter de toutes les fonctionnalités."
       }
+    },
+    "setup": {
+      "title": "Configuration",
+      "stepOf": "Étape {step} sur {count}",
+      "skip": "Passer la configuration",
+      "back": "Retour",
+      "next": "Suivant",
+      "steps": {
+        "welcome": "Bienvenue",
+        "appearance": "Apparence",
+        "account": "Compte",
+        "import": "Vos instances",
+        "start": "Démarrage et onglets",
+        "done": "Prêt"
+      },
+      "welcome": {
+        "title": "Bienvenue dans NEX App",
+        "description": "Votre launcher pour Minecraft : modpacks, mods, skins et toutes vos instances au même endroit. Configurons-le ensemble, cela ne prend qu'une minute.",
+        "language": "Langue",
+        "start": "C'est parti",
+        "skip": "Passer, je m'y connais"
+      },
+      "appearance": {
+        "title": "Personnalisez-la",
+        "description": "Choisissez un thème et une couleur d'accent, l'application change aussitôt.",
+        "accent": "Couleur d'accent",
+        "accentHint": "Boutons, interrupteurs et mises en évidence",
+        "customAccent": "Couleur personnalisée",
+        "animationsHint": "Moins d'animations, c'est plus calme et plus léger",
+        "transparencyHint": "Flou derrière les menus et les dialogues",
+        "more": "L'échelle, les coins, les couleurs et vos propres thèmes se trouvent dans les paramètres sous Apparence."
+      },
+      "account": {
+        "title": "Connectez-vous pour jouer",
+        "description": "Connectez-vous avec le compte Microsoft qui possède Minecraft. Vous pouvez ajouter d'autres comptes et passer de l'un à l'autre à tout moment.",
+        "benefits": {
+          "play": "Lancer Minecraft et jouer en ligne",
+          "skins": "Changer votre skin depuis l'application",
+          "safe": "Connexion via Microsoft, NEX App ne voit jamais votre mot de passe"
+        },
+        "hello": "Bonjour, {name} !",
+        "ready": "Vous êtes connecté et prêt à jouer.",
+        "later": "Pas le temps maintenant ? Vous pourrez vous connecter plus tard dans la bibliothèque ou les paramètres."
+      },
+      "import": {
+        "title": "Emportez vos instances",
+        "description": "NEX App trouve les instances d'autres launchers sur cet ordinateur et peut les copier, les déplacer ou les lier.",
+        "searching": "Recherche d'autres launchers…",
+        "found": "Une instance trouvée | {count} instances trouvées",
+        "foundHint": "Ouvrez l'import après la configuration et choisissez celles à reprendre.",
+        "plan": "Importer ensuite",
+        "planned": "S'ouvre après la configuration",
+        "instances": "une instance | {count} instances",
+        "none": "Aucun autre launcher trouvé. Pas de souci, voici deux bonnes façons de commencer :",
+        "discover": "Découvrir des modpacks",
+        "discoverHint": "Installez un pack de Modrinth ou CurseForge en un clic",
+        "create": "Créer une instance",
+        "createHint": "Choisissez une version et un mod loader et ajoutez vos mods"
+      },
+      "start": {
+        "title": "Démarrage et onglets",
+        "description": "Choisissez où s'ouvrent les nouveaux onglets et comment l'application démarre.",
+        "startPageHint": "Le premier onglet après le démarrage, les onglets épinglés reviennent quand même",
+        "menuHint": "Affiche les noms à côté des icônes du menu latéral"
+      },
+      "done": {
+        "title": "Tout est prêt !",
+        "description": "Quelques choses utiles à savoir avant de commencer :",
+        "start": "Ouvrir NEX App",
+        "toImport": "Importer les instances",
+        "toDiscover": "Découvrir des modpacks",
+        "toLibrary": "Aller à la bibliothèque",
+        "tips": {
+          "tabs": {
+            "title": "Onglets",
+            "text": "Ctrl+T ouvre un nouvel onglet, un clic du milieu sur un lien l'ouvre dans un onglet. Épinglez les onglets pour les garder."
+          },
+          "menus": {
+            "title": "Clic droit",
+            "text": "Presque tout a un menu avec plus d'actions au clic droit."
+          },
+          "discover": {
+            "title": "Découvrir",
+            "text": "Cherchez des mods, modpacks, shaders et plus sur Modrinth et CurseForge à la fois."
+          },
+          "skins": {
+            "title": "Skins",
+            "text": "Rassemblez vos skins, modifiez-les dans l'éditeur et portez-les en un clic."
+          },
+          "controller": {
+            "title": "Manette",
+            "text": "NEX App s'utilise aussi avec une manette."
+          },
+          "settings": {
+            "title": "Paramètres",
+            "text": "Tout ce qui est dans cette configuration et bien plus, vous pouvez la relancer depuis là."
+          }
+        }
+      }
     }
   },
   "panels": {
@@ -1938,5 +2149,23 @@
     "clearTarget": "Ne pas installer dans cette instance",
     "blockedBanner": "{count} fichier du pack doit être téléchargé à la main. | {count} fichiers du pack doivent être téléchargés à la main.",
     "showFiles": "Fichiers"
+  },
+  "discord": {
+    "idle": "Dans NEX App",
+    "playing": "Joue à {name}",
+    "playingHidden": "Joue à Minecraft",
+    "gameState": "Minecraft {version} · {loader}",
+    "pages": {
+      "dashboard": "Sur le tableau de bord",
+      "discover": "Découvre du nouveau contenu",
+      "search": "Cherche du contenu",
+      "resource": "Regarde un projet",
+      "library": "Dans la bibliothèque",
+      "skins": "Gère ses skins",
+      "skinEditor": "Modifie un skin",
+      "downloads": "Suit les téléchargements",
+      "settings": "Dans les paramètres",
+      "setup": "Configure NEX App"
+    }
   }
 }

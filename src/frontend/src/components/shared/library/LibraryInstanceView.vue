@@ -2,6 +2,7 @@
 import {computed, provide, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {instanceMenu} from "../../../assets/zyneon/scripts/instanceMenu";
+import {instanceSection, showLog} from "../../../assets/zyneon/scripts/libraryState";
 import {ContextMenu, type ContextMenuEntry, IpcError, vContextMenu} from "../../../assets/zyneon/scripts";
 import {
   INSTANCE_LAUNCHER,
@@ -20,7 +21,11 @@ import Badge from "../desktopelements/Badge.vue";
 import ModalDialog from "../desktopelements/ModalDialog.vue";
 import {checkPack, packInfo, packRevision, updatePack, type PackLink} from "../../../assets/zyneon/scripts/packs";
 import LibraryInstanceContents from "./LibraryInstanceContents.vue";
-import LibraryInstanceSettings from "./LibraryInstanceSettings.vue";
+import LibraryInstanceLogs from "./console/LibraryInstanceLogs.vue";
+import LibraryInstanceProblem, {type LocalProblem} from "./LibraryInstanceProblem.vue";
+import {dismissInstanceProblem, instanceProblem, type GameProblem} from "../../../assets/zyneon/scripts/gameLogs";
+import LibraryInstanceSettings from "./LibraryInstanceSettings.vue";
+import {useDiscordState} from "../../../assets/zyneon/scripts/discord";
 
 const props = withDefaults(
     defineProps<{
@@ -44,6 +49,8 @@ const {instances, loaded} = useInstances();
 const {states, games, refresh} = useInstanceStates();
 
 const selected = computed(() => instances.value.find(entry => entry.id === props.instance));
+
+useDiscordState(() => selected.value?.name);
 const state = computed(() => {
   if (!selected.value) {
     return undefined;
@@ -51,9 +58,47 @@ const state = computed(() => {
   return states.value[selected.value.id];
 });
 const starting = ref(false);
-const launchFailed = ref(false);
-const folderFailed = ref(false);
-const view = ref("contents");
+/** What failed in the page itself, for example a refused start; newer than the problem of the backend. */
+const localProblem = ref<LocalProblem | null>(null);
+
+/** Why the last start or game failed, as the backend reports it. */
+const problem = ref<GameProblem | null>(null);
+
+/** Counts the problem requests, so an older answer doesn't win over a newer one. */
+let problemRequest = 0;
+
+/** Asks the backend why the last start or game of the instance failed. */
+async function loadProblem() {
+  const id = props.instance;
+  if (!id) return;
+  const request = ++problemRequest;
+  try {
+    const found = await instanceProblem(id);
+    if (request === problemRequest && id === props.instance) problem.value = found;
+  } catch {
+    if (request === problemRequest) problem.value = null;
+  }
+}
+
+/** Hides the shown problem; the problem of the backend is forgotten there too. */
+async function dismissProblem() {
+  localProblem.value = null;
+  const id = props.instance;
+  if (problem.value && id) {
+    problem.value = null;
+    await dismissInstanceProblem(id).catch(() => undefined);
+  }
+}
+
+void loadProblem();
+
+/**
+ * @param reason what a call failed with
+ * @returns the technical reason, `null` if there is none
+ */
+const reasonOf = (reason: unknown): string | null => reason instanceof Error && reason.message ? reason.message : null;
+/** The shown part of the view, remembered across instances and restarts. */
+const view = instanceSection;
 
 /** The pictures of the instance: chosen in the app, otherwise from its metadata. */
 const images = useInstanceImages(() => selected.value);
@@ -114,8 +159,8 @@ async function updateThenLaunch(options: LaunchOptions) {
   try {
     await updatePack(instance.id);
     await refreshInstances();
-  } catch {
-    launchFailed.value = true;
+  } catch (reason) {
+    localProblem.value = {kind: "update", message: reasonOf(reason)};
   } finally {
     updatingPack.value = false;
     await loadPack(instance.id);
@@ -215,10 +260,11 @@ const playIcon = computed(() => {
   return "bi-rocket-takeoff";
 });
 
-/** The last start time changes when a game starts, so the details are loaded again. */
+/** The last start time changes when a game starts, so the details are loaded again; a failure is asked for. */
 watch(state, (now, before) => {
   if (now !== before) {
     void refreshInstances();
+    void loadProblem();
   }
 });
 
@@ -236,14 +282,14 @@ function onRenamed(id: string) {
 }
 
 watch(() => props.instance, now => {
-  launchFailed.value = false;
-  folderFailed.value = false;
+  localProblem.value = null;
+  problem.value = null;
+  void loadProblem();
   if (now === renamedTo) {
     renamedTo = null;
     return;
   }
   renamedTo = null;
-  view.value = "contents";
 });
 
 /**
@@ -255,14 +301,15 @@ watch(() => props.instance, now => {
 async function runAction(action: () => Promise<unknown>) {
   if (starting.value) return;
   starting.value = true;
-  launchFailed.value = false;
+  localProblem.value = null;
+  problem.value = null;
   try {
     await action();
   } catch (reason) {
     if (reason instanceof IpcError && reason.status === 401) {
       emit("loginRequired");
     } else if (!(reason instanceof IpcError && reason.status === 409)) {
-      launchFailed.value = true;
+      localProblem.value = {kind: "launch", message: reasonOf(reason)};
     }
   } finally {
     starting.value = false;
@@ -385,18 +432,17 @@ function openInstanceMenu(event: MouseEvent) {
 async function openFolder() {
   const instance = selected.value;
   if (!instance) return;
-  folderFailed.value = false;
   try {
     await openInstanceFolder(instance.id);
-  } catch {
-    folderFailed.value = true;
+  } catch (reason) {
+    localProblem.value = {kind: "folder", message: reasonOf(reason)};
   }
 }
 
 </script>
 
 <template>
-  <div v-if="selected" class="flex flex-col w-full h-full overflow-hidden">
+  <div v-if="selected" class="flex flex-col w-full h-full overflow-hidden relative" style="isolation: isolate;">
     <div class="library-header min-h-48 p-4 max-h-48 border-b relative">
       <div class="library-header-overlay"></div>
       <div class="library-header-content flex h-full">
@@ -461,24 +507,14 @@ async function openFolder() {
     </div>
 
 
-    <!--TODO revisit-->
-      <p v-if="launchFailed || state === 'FAILED'" class="px-3 mt-4 mx-4 py-2 text-sm zyn-foreground-alt zyn-bg-danger zyn-br-md" role="alert">
-        {{ t('pages.library.instance.launchError') }}
-      </p>
-      <p v-if="folderFailed" class="px-3 mt-4 mx-4 py-2 text-sm zyn-foreground-alt zyn-bg-danger zyn-br-md" role="alert">
-        {{ t('pages.library.instance.folderError') }}
-      </p>
+    <LibraryInstanceProblem v-if="localProblem || problem" :problem="problem" :local="localProblem" :busy="state === 'PREPARING' || state === 'RUNNING' || starting" @retry="launch()" @dismiss="dismissProblem" @show-log="session => showLog({instance: selected!.id, session})" @show-file="path => showLog({instance: selected!.id, path})"/>
 
 
     <!--OVERVIEW + CONTENTS-->
     <LibraryInstanceContents v-if="view === 'contents'" :instance="selected.id"/>
 
     <!--//LOGS-->
-    <div class="library-logs library-segment h-full" v-if="view === 'logs'">
-      <div class="flex flex-col gap-2 p-4 w-full h-full text-center justify-center items-center zyn-text-danger-alt text-6xl">
-        <i class="bi bi-exclamation-triangle-fill"></i> W.I.P.
-      </div>
-    </div>
+    <LibraryInstanceLogs v-if="view === 'logs'" :instance="selected.id"/>
 
     <!--//SETTINGS-->
     <LibraryInstanceSettings v-if="view === 'settings'" :instance="selected.id" @deleted="emit('deleted')" @renamed="onRenamed"/>

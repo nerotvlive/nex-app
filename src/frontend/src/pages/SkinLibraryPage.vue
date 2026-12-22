@@ -8,6 +8,8 @@ import {setWebSkinEditorOpener} from "../assets/zyneon/scripts/skineditor/bridge
 import {useTabTitle} from "../assets/zyneon/scripts/tabs.ts";
 import {applyPlayerSkin, hdOutfitSize, canOpenLibraryFolders, canUploadSkin, capeThumbnail, canUseLibraryFiles, fetchPlayerCapes, type PlayerCape, type PlayerSkinState, createCharacter, createOutfitFrom, deleteEntry, editOutfits, importOutfit, isLinkedOutfit, loadLibrary, loadPlayerSkin, openLibraryFolder, openSkinFile, openSkinFolder, outfitNameOf, outfitSource, outfitTarget, rememberCharacterNames, renameEntry, renameOutfit, savePlayerSkin, uuidKey, wearOutfit} from "../assets/zyneon/scripts/skineditor";
 import {computed, nextTick, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch} from "vue";
+import {useRoute as usePageRoute, useRouter as usePageRouter} from "vue-router";
+import {takeQuery} from "../assets/zyneon/scripts/query";
 import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
 import ModalDialog from "../components/shared/desktopelements/ModalDialog.vue";
 import {useI18n} from "vue-i18n";
@@ -414,8 +416,13 @@ const openEditor = (type:boolean) => {
   }
 }
 
+const pageRoute = usePageRoute();
+const pageRouter = usePageRouter();
 const urlParams = new URLSearchParams(window.location.search);
 const paramsView = urlParams.get("view");
+
+/** The view of the link was read above, it is removed from the address so it doesn't stick to the tab. */
+onMounted(() => takeQuery(pageRouter, pageRoute, ["view"]));
 if(paramsView) {
   view.value = paramsView;
 }

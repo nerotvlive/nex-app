@@ -161,9 +161,3 @@ export function isSkinEditorSettingChanged(...keys: (keyof SkinEditorSettings)[]
     return keys.some(key => current[key] !== defaults[key]);
 }
 
-/**
- * @returns `true` if the editor draws on opaque surfaces, because transparency is off in the editor or in the app
- */
-export function isSkinEditorOpaque(): boolean {
-    return !skinEditorSettings.transparency || document.documentElement.classList.contains('zyn-no-transparency');
-}

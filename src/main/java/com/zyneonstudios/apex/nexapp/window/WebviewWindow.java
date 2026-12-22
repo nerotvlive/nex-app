@@ -8,6 +8,7 @@ import com.zyneonstudios.apex.nexapp.auth.AccountManager;
 import com.zyneonstudios.apex.nexapp.events.PageLoadEvent;
 import com.zyneonstudios.apex.nexapp.logging.LogEntry;
 import com.zyneonstudios.apex.nexapp.logging.LogLevel;
+import com.zyneonstudios.apex.nexapp.downloads.DownloadManager;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
 import com.zyneonstudios.apex.nexapp.notifications.NotificationService;
 import com.zyneonstudios.apex.nexapp.updater.Updater;
@@ -46,7 +47,7 @@ import java.util.stream.Collectors;
  * <p>
  * Every window runs its webview on its own thread. Windows are identified by an id: {@code main} for the main
  * window, the frontend path for secondary windows (for example {@code /skineditor}). The window registers the
- * JavaScript bindings the frontend uses for the window controls, the setup, the logger and the skin editor, and the
+ * JavaScript bindings the frontend uses for the window controls, the logger and the skin editor, and the
  * IPC binding of the {@link IpcRouter}, through which the page calls every backend command. Bindings only exist in
  * native windows, there are no browser tabs connected to the app.
  * <p>
@@ -522,11 +523,6 @@ public class WebviewWindow {
             return null;
         });
 
-        bind("setup", (_) -> {
-            Main.getNEXApp().getSetup().thenRun(() -> call("finishIntro"));
-            return null;
-        });
-
         if (secondary) {
             bind("reloadMain", (_) -> {
                 for (WebviewWindow window : allWindows()) {
@@ -568,13 +564,6 @@ public class WebviewWindow {
             return null;
         });
 
-        bind("discordRpcStatus", (_) -> {
-            NEXApp app = Main.getNEXApp();
-            return Json.mapper().writeValueAsString(Map.of(
-                    "available", app != null && app.isDiscordRichPresenceAvailable(),
-                    "enabled", app != null && app.isDiscordRichPresenceEnabled()));
-        });
-
         bind("getRememberWindow", (_) -> String.valueOf(isRememberWindow()));
 
         bind("setRememberWindow", (args) -> {
@@ -588,15 +577,6 @@ public class WebviewWindow {
         bind("setRememberSkinEditorWindow", (args) -> {
             NEXApp app = Main.getNEXApp();
             if (app != null) app.getSettings().set(NEXApp.REMEMBER_SKIN_EDITOR_WINDOW_SETTING, Boolean.parseBoolean(argument(args)));
-            return null;
-        });
-
-        bind("setDiscordRpc", (args) -> {
-            NEXApp app = Main.getNEXApp();
-            if (app != null) {
-                boolean enabled = Boolean.parseBoolean(argument(args));
-                Thread.ofPlatform().daemon().name("nex-discord-toggle").start(() -> app.setDiscordRichPresenceEnabled(enabled));
-            }
             return null;
         });
 
@@ -680,6 +660,16 @@ public class WebviewWindow {
      */
     public static void forwardToWindows(Updater updater) {
         updater.addListener(() -> callAll("nexStatusChanged"));
+    }
+
+    /**
+     * Tells the open windows whenever download groups are added, started, finished or removed, so the download
+     * indicator and the download page update at once instead of at their next poll.
+     *
+     * @param downloads the download manager
+     */
+    public static void forwardToWindows(DownloadManager downloads) {
+        downloads.addListener(() -> callAll("nexDownloadsChanged"));
     }
 
     /**

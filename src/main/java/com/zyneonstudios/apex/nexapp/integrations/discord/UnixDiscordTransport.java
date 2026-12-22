@@ -15,16 +15,24 @@ import java.util.Set;
 /** Connects through the Unix domain socket of Discord, including the Flatpak and Snap locations. */
 final class UnixDiscordTransport implements DiscordTransport {
 
+    /** The environment variables that may point to the folder with the socket. */
     private static final String[] ENVIRONMENT = {"XDG_RUNTIME_DIR", "TMPDIR", "TMP", "TEMP"};
+    /** The places of the socket below that folder, also those of Flatpak and Snap installations. */
     private static final String[] SUBDIRECTORIES = {"", "app/com.discordapp.Discord", "app/com.discordapp.DiscordCanary", "app/com.discordapp.DiscordPTB", "app/dev.vencord.Vesktop", "snap.discord", "snap.discord-canary"};
 
+    /** The socket. */
     private final SocketChannel channel;
+    /** Keeps frames written by several threads apart. */
     private final Object writeLock = new Object();
 
     private UnixDiscordTransport(SocketChannel channel) {
         this.channel = channel;
     }
 
+    /**
+     * @return a connection to the first socket that answers
+     * @throws IOException if no Discord client listens
+     */
     static UnixDiscordTransport connect() throws IOException {
         IOException last = null;
         for (Path socket : candidates()) {
@@ -41,6 +49,9 @@ final class UnixDiscordTransport implements DiscordTransport {
         throw last != null ? last : new IOException("Discord is not running");
     }
 
+    /**
+     * @return the sockets Discord may listen on, {@code discord-ipc-0} to {@code discord-ipc-9} in each place
+     */
     private static List<Path> candidates() {
         Set<Path> directories = new LinkedHashSet<>();
         for (String variable : ENVIRONMENT) {
@@ -75,6 +86,11 @@ final class UnixDiscordTransport implements DiscordTransport {
         return new DiscordFrame(DiscordOpcode.of(header[0]), payload.array());
     }
 
+    /**
+     * @param length how many bytes to read
+     * @return the bytes
+     * @throws IOException if the connection closes before
+     */
     private ByteBuffer readFully(int length) throws IOException {
         ByteBuffer buffer = ByteBuffer.allocate(length);
         while (buffer.hasRemaining()) {

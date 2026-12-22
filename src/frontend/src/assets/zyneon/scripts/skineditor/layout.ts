@@ -565,15 +565,6 @@ export function atlasToStorage(layout: SkinLayout, target: LayerTarget, index: n
 }
 
 /**
- * @returns the face a texture pixel belongs to, `null` for pixels outside the model
- */
-export function faceOfPixel(layout: SkinLayout, index: number): FaceDef | null {
-    const id = layout.pixelFace[index] ?? -1;
-    if (id < 0) return null;
-    return layout.boxes[Math.floor(id / 6)]?.faces[id % 6] ?? null;
-}
-
-/**
  * @returns a bit mask of the parts, bit `i` stands for `PART_IDS[i]`
  */
 export function partMask(parts: Iterable<PartId>): number {

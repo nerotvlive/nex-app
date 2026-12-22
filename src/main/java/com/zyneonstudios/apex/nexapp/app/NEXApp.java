@@ -6,18 +6,23 @@ import com.zyneonstudios.apex.nexapp.auth.AccountManager;
 import com.zyneonstudios.apex.nexapp.auth.CredentialStore;
 import com.zyneonstudios.apex.nexapp.auth.MicrosoftAuthenticator;
 import com.zyneonstudios.apex.nexapp.data.JsonStorage;
+import com.zyneonstudios.apex.nexapp.downloads.DownloadManager;
 import com.zyneonstudios.apex.nexapp.events.AppSetupEvent;
-import com.zyneonstudios.apex.nexapp.integrations.discord.DiscordActivity;
+import com.zyneonstudios.apex.nexapp.integrations.discord.DiscordPresence;
 import com.zyneonstudios.apex.nexapp.integrations.discord.DiscordRichPresence;
-import com.zyneonstudios.apex.nexapp.logging.Logger;
+import com.zyneonstudios.apex.nexapp.integrations.packs.PackLink;
+import com.zyneonstudios.apex.nexapp.integrations.packs.PendingPacks;
 import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.InstanceRunner;
 import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.InstanceSettings;
+import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance;
 import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstances;
+import com.zyneonstudios.apex.nexapp.ipc.commands.CurseforgeCommands;
+import com.zyneonstudios.apex.nexapp.logging.Logger;
 import com.zyneonstudios.apex.nexapp.minecraft.MinecraftLauncher;
+import com.zyneonstudios.apex.nexapp.minecraft.MinecraftPaths;
 import com.zyneonstudios.apex.nexapp.minecraft.MinecraftSession;
 import com.zyneonstudios.apex.nexapp.modules.ModuleLoader;
 import com.zyneonstudios.apex.nexapp.notifications.NotificationService;
-import com.zyneonstudios.apex.nexapp.ipc.commands.CurseforgeCommands;
 import com.zyneonstudios.apex.nexapp.updater.Updater;
 import com.zyneonstudios.apex.nexapp.window.SkinEditorBridge;
 import com.zyneonstudios.apex.nexapp.window.WebviewWindow;
@@ -26,13 +31,13 @@ import tools.jackson.databind.node.ObjectNode;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.time.Duration;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
-import com.zyneonstudios.apex.nexapp.minecraft.MinecraftPaths;
 
 /**
  * The running NEX App: its version, settings and data, the main window, the accounts, the updater and the
@@ -50,8 +55,6 @@ public class NEXApp {
      * process doesn't come to the front by itself, so it would stay behind the main window.
      */
     private static final Duration LAUNCH_WINDOW_TIMEOUT = Duration.ofSeconds(10);
-
-    private static final String DISCORD_ICON = "icon";
 
     /** The settings path of the window frame choice, {@code true} for the frame of the operating system. */
     public static final String NATIVE_FRAME_SETTING = "settings.window.nativeFrame";
@@ -98,6 +101,9 @@ public class NEXApp {
     private String mode = "";
 
     private DiscordRichPresence discordRichPresence;
+
+    /** Decides what Discord shows, {@code null} without a Discord application id. */
+    private DiscordPresence discordPresence;
     private ModuleLoader moduleLoader;
     private JsonStorage data;
     private AccountManager accountManager;
@@ -121,6 +127,7 @@ public class NEXApp {
         initSettings();
         updater = new Updater(versionChannel, versionBuild);
         WebviewWindow.forwardToWindows(updater);
+        WebviewWindow.forwardToWindows(DownloadManager.INSTANCE);
         CurseforgeCommands.setApiKey(curseforgeToken);
         registerMainWindow(new WebviewWindow());
         initDiscord();
@@ -210,16 +217,32 @@ public class NEXApp {
         if (channel != null && !channel.isBlank()) versionChannel = channel;
     }
 
+    /**
+     * Prepares the Discord Rich Presence if this build has a Discord application id: what it shows follows the pages
+     * and the running games, it connects when the user allows it.
+     */
     private void initDiscord() {
         if (discordAppId == null || !discordAppId.matches("\\d+")) {
             LOGGER.info("Discord rich presence disabled: No valid application id");
             return;
         }
         discordRichPresence = new DiscordRichPresence(discordAppId);
-        discordRichPresence.setActivity(DiscordActivity.builder()
-                .details("Initializing...").startNow()
-                .largeImage(DISCORD_ICON, "NEX App " + versionType + " " + version + " (" + versionName + ")")
-                .build());
+        discordPresence = new DiscordPresence(discordRichPresence, settings, "NEX App " + versionType + " " + version + " (" + versionName + ")");
+        instanceRunner.setGameListener(new InstanceRunner.GameListener() {
+            @Override
+            public void started(LocalInstance instance) {
+                PackLink link = PackLink.read(instance.directory());
+                String name = link != null && link.title() != null && !link.title().isBlank() ? link.title() : instance.name();
+                String icon = link != null && link.iconUrl() != null && link.iconUrl().startsWith("https://") ? link.iconUrl() : null;
+                discordPresence.gameStarted(new DiscordPresence.Game(instance.id(), name, instance.minecraftVersion(),
+                        DiscordPresence.loaderName(instance.loader().name()), icon, Instant.now()));
+            }
+
+            @Override
+            public void ended(String id) {
+                discordPresence.gameEnded(id);
+            }
+        });
         if (isDiscordRichPresenceEnabled()) discordRichPresence.start();
     }
 
@@ -228,13 +251,6 @@ public class NEXApp {
      */
     public boolean isDiscordRichPresenceEnabled() {
         return settings.getBool(DISCORD_SETTING);
-    }
-
-    /**
-     * @return {@code true} if this build has a Discord application id, so Rich Presence can work at all
-     */
-    public boolean isDiscordRichPresenceAvailable() {
-        return discordRichPresence != null;
     }
 
     /**
@@ -328,7 +344,6 @@ public class NEXApp {
                     notificationsLoaded.join();
                     moduleLoader = new ModuleLoader(NEXApp.this);
                     moduleLoader.activateModules();
-                    if (discordRichPresence != null) discordRichPresence.setDetails("Just looking...");
                 } catch (Exception e) {
                     LOGGER.error("Failed to finish the setup: " + e.getMessage());
                 }
@@ -373,7 +388,8 @@ public class NEXApp {
     }
 
     /**
-     * Handles a launch forwarded by a second NEX App process, for example a skin file opened from the file manager.
+     * Handles a launch forwarded by a second NEX App process or files macOS opened the app with, for example a skin or
+     * modpack file opened from the file manager. Modpack files are imported by the main window.
      *
      * @param request the forwarded launch
      */
@@ -385,6 +401,14 @@ public class NEXApp {
             SkinEditorBridge.notifyPendingFiles();
         } else {
             window = WebviewWindow.openMain();
+        }
+        if (!request.packs().isEmpty()) {
+            PendingPacks.add(request.packs());
+            WebviewWindow main = request.skinEditor() ? WebviewWindow.openMain() : window;
+            if (main.awaitCreated(LAUNCH_WINDOW_TIMEOUT)) {
+                main.call("nexPackFilesPending");
+                main.focus();
+            }
         }
         if (window.awaitCreated(LAUNCH_WINDOW_TIMEOUT)) {
             window.focus();
@@ -552,10 +576,10 @@ public class NEXApp {
     }
 
     /**
-     * @return the Discord rich presence or {@code null} if no Discord application id is configured
+     * @return what Discord shows, {@code null} if no Discord application id is configured
      */
-    public DiscordRichPresence getDiscordRichPresence() {
-        return discordRichPresence;
+    public DiscordPresence getDiscordPresence() {
+        return discordPresence;
     }
 
     /**

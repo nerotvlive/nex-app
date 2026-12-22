@@ -4,7 +4,7 @@ import {
     getApplicationStatus,
     getAuthenticationStatus,
     useApplicationStatus,
-    getNotificationData, type NotificationData, useAuthenticationStatus, useNotificationData
+    getNotificationData, type NotificationData, useNotificationData
 } from "./types";
 import {ref} from "vue";
 import {hasBackend} from "./api";
@@ -34,29 +34,11 @@ export const openExternal = (url: string) => {
 };
 
 /**
- * Loads the status of the app again.
- *
- * @returns the new status
- */
-export const requestApiStatus = async (): Promise<ApplicationStatus> => {
-    return await getApplicationStatus(true);
-}
-
-/**
  * @returns the current status, or the offline placeholder if unavailable; read in a template or computed it updates
  * when the backend reports a new update state
  */
 export const getApiStatus = (): ApplicationStatus => {
     return applicationStatus.value;
-}
-
-/**
- * Loads the notifications again.
- *
- * @returns the notifications
- */
-export const requestNotifications = async (): Promise<NotificationData> => {
-    return await getNotificationData();
 }
 
 /**
@@ -74,13 +56,6 @@ export const getNotifications = (): NotificationData => {
  */
 export const requestAuthStatus = (force: boolean = false): Promise<AuthenticationStatus> => {
     return getAuthenticationStatus(force);
-}
-
-/**
- * @returns the current authentication status, reactive inside computed values and templates
- */
-export const getAuthStatus = (): AuthenticationStatus => {
-    return useAuthenticationStatus().value;
 }
 
 /**

@@ -3,6 +3,8 @@ package com.zyneonstudios.apex.nexapp;
 import com.zyneonstudios.apex.nexapp.app.NEXApp;
 import com.zyneonstudios.apex.nexapp.app.instance.InstanceManager;
 import com.zyneonstudios.apex.nexapp.app.instance.LaunchRequest;
+import com.zyneonstudios.apex.nexapp.app.instance.MacFileEvents;
+import com.zyneonstudios.apex.nexapp.integrations.packs.PendingPacks;
 import com.zyneonstudios.apex.nexapp.ipc.IpcRouter;
 import com.zyneonstudios.apex.nexapp.ipc.commands.IpcCommands;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
@@ -27,7 +29,8 @@ import java.util.concurrent.CompletableFuture;
  * <p>
  * On macOS the first window has to be created on the first thread of the process, which also runs the Cocoa event
  * loop. The JVM therefore needs {@code -XstartOnFirstThread} there, everything else starts on a background thread and
- * hands the first window over with {@link #runOnFirstThread(Runnable)}.
+ * hands the first window over with {@link #runOnFirstThread(Runnable)}. Files opened in the Finder don't come on the
+ * command line there but as Apple Events, {@link MacFileEvents} receives them.
  */
 public class Main {
 
@@ -73,10 +76,12 @@ public class Main {
             mode = "se";
         }
         SkinEditorBridge.queueFiles(launchRequest.files());
+        PendingPacks.add(launchRequest.packs());
         if(OperatingSystem.isMacOS()) {
             if(System.getenv("JAVA_STARTED_ON_FIRST_THREAD_" + ProcessHandle.current().pid()) == null) {
                 LOGGER.error("NEX App has to be started with -XstartOnFirstThread on macOS");
             }
+            MacFileEvents.install(Main::openFiles);
             Thread.ofPlatform().name("nex-startup").start(Main::start);
             try {
                 firstThreadTask.join().run();
@@ -108,6 +113,25 @@ public class Main {
             LOGGER.error("Failed to start NEX App: {}", e.getMessage(), e);
             stop(1);
         }
+    }
+
+    /**
+     * Opens the files macOS sent to the app ({@link MacFileEvents}) as soon as the app is ready, like a launch forwarded
+     * by a second process on the other systems.
+     *
+     * @param paths the opened files
+     */
+    private static void openFiles(List<Path> paths) {
+        LaunchRequest request = LaunchRequest.ofFiles(paths);
+        if (request.isEmpty()) return;
+        Thread.ofVirtual().name("nex-open-files").start(() -> {
+            try {
+                ready.join();
+            } catch (RuntimeException e) {
+                return;
+            }
+            nexApp.handleLaunchRequest(request);
+        });
     }
 
     /**

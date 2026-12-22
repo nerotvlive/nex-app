@@ -2,10 +2,11 @@
 import '../assets/zyneon/css/settings.css';
 import {getApiStatus, isApp, reportIssue, useAuthenticationStatus, useTabTitle, ZyneonSettings} from "../assets/zyneon/scripts";
 import {computed, onMounted, ref} from "vue";
+import {useRoute as usePageRoute, useRouter as usePageRouter} from "vue-router";
+import {takeQuery} from "../assets/zyneon/scripts/query";
 import {useI18n} from "vue-i18n";
 import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
 import ToolsSettings from "../components/shared/settings/ToolsSettings.vue";
-import StartPage from "./StartPage.vue";
 import GeneralSettings from "../components/shared/settings/GeneralSettings.vue";
 import AppearanceSettings from "../components/shared/settings/AppearanceSettings.vue";
 import JavaSettings from "../components/shared/settings/JavaSettings.vue";
@@ -58,8 +59,13 @@ const loggedIn = computed(() => authStatus.value.authenticated);
 const username = computed(() => authStatus.value.active?.username ?? "");
 const uuid = computed(() => authStatus.value.active?.uuid ?? "");
 
+const pageRoute = usePageRoute();
+const pageRouter = usePageRouter();
 const urlParams = new URLSearchParams(window.location.search);
 const paramsView = urlParams.get("view");
+
+/** The view of the link was read above, it is removed from the address so it doesn't stick to the tab. */
+onMounted(() => takeQuery(pageRouter, pageRoute, ["view"]));
 if(paramsView) {
   view.value = paramsView;
 }
@@ -138,7 +144,7 @@ onMounted(()=>{
             <i class="bi bi-bug"></i>
             <span class="grow">{{ t("buttons.issue") }}</span>
           </button>
-          <button :disabled="!isApp" class="zyn-btn darker compact" :class="view === 'setup' ? 'active-alt' : ''" @click="view = 'setup'">
+          <button :disabled="!isApp" class="zyn-btn darker compact" @click="pageRouter.push('/setup')">
             <i class="bi bi-wrench-adjustable"></i>
             <span class="grow">{{ t("pages.settings.menu.setup") }}</span>
           </button>
@@ -180,9 +186,6 @@ onMounted(()=>{
       </div>
       <div class="experimental-settings grow" :class="view === 'experimental' ? 'active' : 'hidden'">
         <ToolsSettings v-if="isApp"></ToolsSettings>
-      </div>
-      <div class="setup-settings grow" :class="view === 'setup' ? 'active' : 'hidden'">
-        <StartPage v-if="isApp && view === 'setup'"></StartPage>
       </div>
       <div class="install-settings grow" :class="view === 'install' ? 'active' : 'hidden'">
         <InstallSettings v-if="view === 'install'"></InstallSettings>

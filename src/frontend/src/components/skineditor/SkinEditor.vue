@@ -24,7 +24,8 @@ import SkinEditorSettings from "../shared/settings/SkinEditorSettings.vue";
 import SkinEditorAdjustDialog from "./SkinEditorAdjustDialog.vue";
 import SkinEditorAutoShadeDialog from "./SkinEditorAutoShadeDialog.vue";
 import SkinEditorPalette from "./SkinEditorPalette.vue";
-import ModalDialog from "../shared/desktopelements/ModalDialog.vue";
+import ModalDialog from "../shared/desktopelements/ModalDialog.vue";
+import {useDiscordState} from "../../assets/zyneon/scripts/discord";
 
 withDefaults(defineProps<{
   /** Shows a back button in the top bar and emits `back`, used when the editor is embedded in the skin library. */
@@ -37,6 +38,7 @@ const {t} = useI18n();
 const editor = createSkinEditor();
 editor.translate = (key, params) => t(key, params ?? {});
 
+useDiscordState(() => editor.home ? null : editor.tabList.find(tab => tab.active)?.name);
 useTabTitle(() => editor.home ? 'Skin Editor' : editor.tabList.find(tab => tab.active)?.name || 'Skin Editor', () => 'icon-paintbrush');
 useOwnTabShortcuts(() => editor.tabs.length > 0);
 

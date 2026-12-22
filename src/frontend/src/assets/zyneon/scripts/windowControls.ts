@@ -22,8 +22,6 @@ declare global {
         windowPlacementSupported?: () => Promise<boolean>;
         pageLoadEvent?: (href: string) => void;
         openSecondaryFrame?: (tool: any) => void;
-        finishIntro?: () => void;
-        setup?: () => void;
         showNotifications?: () => void;
         hideNotifications?: () => void;
         toggleNotifications?: () => void;

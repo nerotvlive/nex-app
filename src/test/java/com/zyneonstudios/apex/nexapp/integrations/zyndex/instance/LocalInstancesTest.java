@@ -338,12 +338,29 @@ class LocalInstancesTest {
         assertTrue(instances.localStyle(created.id()).containsKey("icon"));
         assertTrue(instances.setStyleImage(created.id(), "icon", gif));
         assertEquals("icon.gif", instances.styleImage(created.id(), "icon").getFileName().toString());
-        assertFalse(Files.exists(created.directory().resolve(LocalInstances.STYLE_FOLDER).resolve("icon.png")));
+        assertFalse(Files.exists(LocalInstances.styleFolder(created.directory()).resolve("icon.png")));
         assertThrows(IllegalArgumentException.class, () -> instances.setStyleImage(created.id(), "icon", text));
         assertThrows(IllegalArgumentException.class, () -> instances.setStyleImage(created.id(), "cursor", png));
 
         assertTrue(instances.removeStyleImage(created.id(), "icon"));
         assertTrue(instances.localStyle(created.id()).isEmpty());
         assertNull(instances.styleImage(created.id(), "icon"));
+    }
+
+    /**
+     * Pictures in the old style folder are moved into the hidden folder of the app.
+     *
+     * @throws IOException if the files can't be written
+     */
+    @Test
+    void movesTheOldStyleFolder() throws IOException {
+        LocalInstances instances = open();
+        LocalInstance created = instances.create("Old style", "1.0", "1.21.4", ModLoader.VANILLA, null);
+        Path legacy = Files.createDirectories(created.directory().resolve(LocalInstances.LEGACY_STYLE_FOLDER));
+        Files.write(legacy.resolve("background.png"), new byte[]{7});
+
+        Path moved = instances.styleImage(created.id(), "background");
+        assertEquals(created.directory().resolve(".nex").resolve("style").resolve("background.png"), moved);
+        assertFalse(Files.exists(legacy));
     }
 }

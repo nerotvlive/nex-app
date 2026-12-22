@@ -6,6 +6,7 @@ import com.zyneonstudios.apex.nexapp.integrations.content.ContentCache;
 import com.zyneonstudios.apex.nexapp.integrations.content.ContentPlatforms;
 import com.zyneonstudios.apex.nexapp.integrations.content.ContentPreferences;
 import com.zyneonstudios.apex.nexapp.integrations.curseforge.CurseforgeApi;
+import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.InstanceChanges;
 import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance;
 import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstances;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
@@ -99,10 +100,15 @@ public final class PackInstaller {
      * @param slug        a short name for file names
      * @param pictures    the gallery pictures, the featured one first
      * @param featured    the picture the project chose to show, {@code null} if it chose none
+     * @param extra       further values of a {@code .nexpack} (contributors, tags, environment, style, ...), {@code null}
+     *                    for packs of the platforms
      */
     private record Metadata(String title, String version, String summary, String description, String iconUrl, String url,
-                            String owner, String slug, List<String> pictures, String featured) {
+                            String owner, String slug, List<String> pictures, String featured, ObjectNode extra) {
     }
+
+    /** The values of a {@code .nexpack} taken over besides summary and description, as {@code instances.update} names them. */
+    private static final List<String> EXTRA_FIELDS = List.of("contributors", "additionalTags", "environment", "versionType", "downloadUrl");
 
     /**
      * A version of a pack, ready to download.
@@ -261,7 +267,9 @@ public final class PackInstaller {
         String title;
         String version;
         String summary = "";
+        String description = "";
         String owner = null;
+        ObjectNode extra = null;
         PackLink base;
         if (zip.getEntry(PackExporter.NEXPACK_INDEX) != null) {
             JsonNode index = readJson(zip, PackExporter.NEXPACK_INDEX);
@@ -269,6 +277,10 @@ public final class PackInstaller {
             version = index.path("version").asString("");
             summary = index.path("summary").asString("");
             owner = nullIfBlank(index.path("owner").asString(""));
+            if (index.path("metadata") instanceof ObjectNode metadata) {
+                extra = metadata;
+                description = metadata.path("description").asString("");
+            }
             JsonNode link = index.path("link");
             String source = link.path("source").asString("");
             if (ContentPlatforms.MODRINTH.equals(source) || ContentPlatforms.CURSEFORGE.equals(source)) {
@@ -294,7 +306,7 @@ public final class PackInstaller {
             throw new IOException("The file is no modpack");
         }
         if (title.isBlank()) title = fallback;
-        Metadata metadata = new Metadata(title, version, summary, "", base.iconUrl(), base.url(), owner, "modpack", List.of(), null);
+        Metadata metadata = new Metadata(title, version, summary, description, base.iconUrl(), base.url(), owner, "modpack", List.of(), null, extra);
         return new Source(base, metadata, file.toUri().toString(), null, -1);
     }
 
@@ -365,37 +377,64 @@ public final class PackInstaller {
     }
 
     /**
+     * Finds the update of a pack in its channel: an instance on a release only gets releases, one on a beta gets betas
+     * and releases, one on an alpha gets everything. A version older than the installed one is never offered.
+     *
      * @param link a pack link
-     * @return the newest release of the pack, the newest version if it has no release, {@code null} if it has none
+     * @return the newest version in the channel, the installed one if there is none newer, {@code null} if the pack
+     * has no versions
      * @throws IOException if the platform can't be reached
      * @throws InterruptedException if the thread is interrupted while it waits
      */
     private static PackLink.Update newest(PackLink link) throws IOException, InterruptedException {
         long now = System.currentTimeMillis();
+        List<Candidate> candidates = new ArrayList<>();
         if (ContentPlatforms.MODRINTH.equals(link.source())) {
-            JsonNode versions = ContentPlatforms.modrinth().versions(link.projectId(), List.of(), List.of());
-            JsonNode chosen = null;
-            for (JsonNode version : versions) {
-                if (chosen == null) chosen = version;
-                if ("release".equals(version.path("version_type").asString(""))) {
-                    chosen = version;
-                    break;
-                }
+            for (JsonNode version : ContentPlatforms.modrinth().versions(link.projectId(), List.of(), List.of())) {
+                int rank = switch (version.path("version_type").asString("release")) {
+                    case "beta" -> 1;
+                    case "alpha" -> 2;
+                    default -> 0;
+                };
+                candidates.add(new Candidate(version.path("id").asString(), version.path("version_number").asString(""), rank));
             }
-            if (chosen == null) return null;
-            return new PackLink.Update(chosen.path("id").asString(), chosen.path("version_number").asString(""), now);
-        }
-        JsonNode files = ContentPlatforms.curseforge().files(Long.parseLong(link.projectId()), 0).path("files");
-        JsonNode chosen = null;
-        for (JsonNode file : files) {
-            if (chosen == null) chosen = file;
-            if (file.path("releaseType").asInt() == 1) {
-                chosen = file;
-                break;
+        } else {
+            for (JsonNode file : ContentPlatforms.curseforge().files(Long.parseLong(link.projectId()), 0).path("files")) {
+                int rank = Math.max(0, Math.min(2, file.path("releaseType").asInt(1) - 1));
+                candidates.add(new Candidate(String.valueOf(file.path("id").asLong()), file.path("displayName").asString(""), rank));
             }
         }
-        if (chosen == null) return null;
-        return new PackLink.Update(String.valueOf(chosen.path("id").asLong()), chosen.path("displayName").asString(""), now);
+        Candidate chosen = pick(candidates, link.versionId());
+        return chosen == null ? null : new PackLink.Update(chosen.id(), chosen.number(), now);
+    }
+
+    /**
+     * A version of a pack.
+     *
+     * @param id     the version (Modrinth) or file (CurseForge)
+     * @param number the version as people read it
+     * @param rank   0 for a release, 1 for a beta, 2 for an alpha
+     */
+    record Candidate(String id, String number, int rank) {
+    }
+
+    /**
+     * @param candidates the versions, newest first
+     * @param installed  the installed version, {@code null} if unknown
+     * @return the newest version in the channel of the installed one, the installed one if none is newer, the newest
+     * release (or the newest version without releases) if the installed one isn't listed
+     */
+    static Candidate pick(List<Candidate> candidates, String installed) {
+        Candidate current = null;
+        for (Candidate candidate : candidates) {
+            if (candidate.id().equals(installed)) current = candidate;
+        }
+        int allowed = current == null ? 0 : current.rank();
+        for (Candidate candidate : candidates) {
+            if (candidate == current) return current;
+            if (candidate.rank() <= allowed) return candidate;
+        }
+        return candidates.isEmpty() ? null : candidates.getFirst();
     }
 
     /**
@@ -468,7 +507,7 @@ public final class PackInstaller {
             }
         }
         Metadata metadata = new Metadata(title, versionNumber, project.path("description").asString(""),
-                project.path("body").asString(""), base.iconUrl(), base.url(), null, project.path("slug").asString("modpack"), pictures, featured);
+                project.path("body").asString(""), base.iconUrl(), base.url(), null, project.path("slug").asString("modpack"), pictures, featured, null);
         return new Source(base, metadata, file.path("url").asString(""), nullIfBlank(file.path("hashes").path("sha1").asString("")),
                 file.path("size").asLong(-1));
     }
@@ -502,7 +541,7 @@ public final class PackInstaller {
         }
         String owner = authors.isEmpty() || authors.getFirst().isBlank() ? null : authors.getFirst();
         Metadata metadata = new Metadata(title, versionNumber, project.path("summary").asString(""),
-                project.path("description").asString(""), base.iconUrl(), base.url(), owner, project.path("slug").asString("modpack"), pictures, null);
+                project.path("description").asString(""), base.iconUrl(), base.url(), owner, project.path("slug").asString("modpack"), pictures, null, null);
         return new Source(base, metadata, url, sha1(file), file.path("fileLength").asLong(-1));
     }
 
@@ -970,6 +1009,17 @@ public final class PackInstaller {
         if (metadata.url() != null) changes.put("downloadUrl", metadata.url());
         changes.put("autoUpdate", options.autoUpdate() == null || options.autoUpdate());
         changes.put("editable", options.editable() != null && options.editable());
+        if (metadata.extra() != null) {
+            for (String field : EXTRA_FIELDS) {
+                JsonNode value = metadata.extra().get(field);
+                if (value != null && !value.isNull()) changes.set(field, value);
+            }
+            if (metadata.extra().path("style") instanceof ObjectNode extraStyle) {
+                for (String field : InstanceChanges.STYLE_FIELDS) {
+                    if (extraStyle.path(field).isString()) style.put(field, extraStyle.path(field).asString());
+                }
+            }
+        }
         try {
             instances.update(instance.id(), changes);
         } catch (IllegalArgumentException e) {
@@ -1030,6 +1080,7 @@ public final class PackInstaller {
      * @param pictures the pictures that were taken over, the featured one first
      */
     private void stylePictures(LocalInstance instance, Metadata metadata, List<Path> pictures) {
+        styleIcon(instance, metadata);
         if (pictures.isEmpty()) return;
         Path first = pictures.getFirst();
         try {
@@ -1037,6 +1088,34 @@ public final class PackInstaller {
             if (metadata.featured() != null) instances.setStyleImage(instance.id(), "thumbnail", first);
         } catch (IOException | IllegalArgumentException e) {
             LOGGER.warn("The gallery picture of the pack couldn't be used as background: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Keeps the icon of the pack in the instance ({@link LocalInstances#styleFolder}), so the design shows without the server and is
+     * exported with the instance. Without a picture of its own the icon is also the thumbnail.
+     *
+     * @param instance the instance
+     * @param metadata the values of the project
+     */
+    private void styleIcon(LocalInstance instance, Metadata metadata) {
+        String url = metadata.iconUrl();
+        String type = url == null || !url.startsWith("https://") ? null : pictureType(url);
+        if (type == null) return;
+        Path target = instance.directory().resolve(LocalInstances.DATA_FOLDER).resolve("pack-icon" + type);
+        try {
+            LocalInstances.dataFolder(instance.directory());
+            Downloader.downloadAll(List.of(new Downloader.Download(url, target, null, -1)), InstallListener.NONE, false);
+            instances.setStyleImage(instance.id(), "icon", target);
+            if (metadata.featured() == null && metadata.pictures().isEmpty()) instances.setStyleImage(instance.id(), "thumbnail", target);
+        } catch (IOException | IllegalArgumentException e) {
+            LOGGER.warn("The icon of the pack couldn't be kept in the instance: " + e.getMessage());
+        } finally {
+            try {
+                Files.deleteIfExists(target);
+            } catch (IOException e) {
+                LOGGER.debug("The downloaded icon stays in " + target);
+            }
         }
     }
 

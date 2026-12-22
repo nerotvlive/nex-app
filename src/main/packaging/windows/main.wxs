@@ -16,7 +16,8 @@
 
   <!--
     NEX App: copy of the main.wxs of jpackage (JDK 25) with additions, marked with "NEX App" below: the install
-    folder is remembered in the registry and reused by later installers, the installer shows NEX App images (dialog
+    folder is remembered in the registry and reused by later installers, .mrpack and .zip files offer the app under
+    "Open with" (the default app stays the choice of the user), the installer shows NEX App images (dialog
     and banner bitmaps) instead of the WiX ones, the dir chooser doesn't warn about the
     existing folder when updating in place, the finish page can start the app and silent updates (/passive, as the
     updater of the app runs them) start the app again when they are done. The app is started through explorer.exe,
@@ -92,6 +93,7 @@
       <ComponentGroupRef Id="FileAssociations"/>
       <ComponentGroupRef Id="FragmentOsCondition"/>
       <ComponentRef Id="NexInstallDirRegistry"/>
+      <ComponentRef Id="NexOpenWith"/>
     </Feature>
 
     <!-- NEX App: remember the install folder -->
@@ -102,6 +104,25 @@
     <DirectoryRef Id="INSTALLDIR">
       <Component Id="NexInstallDirRegistry" Guid="*">
         <RegistryValue Root="$(var.NexRegistryRoot)" Key="Software\$(var.JpAppVendor)\$(var.JpAppName)" Name="InstallDir" Type="string" Value="[INSTALLDIR]" KeyPath="yes"/>
+      </Component>
+    </DirectoryRef>
+
+    <!-- NEX App: offer the app under "Open with" for .mrpack and .zip without taking over their default app -->
+    <DirectoryRef Id="INSTALLDIR">
+      <Component Id="NexOpenWith" Guid="*">
+        <RegistryKey Root="$(var.NexRegistryRoot)" Key="Software\Classes\NEXApp.Modpack" ForceDeleteOnUninstall="yes">
+          <RegistryValue Type="string" Value="$(var.JpAppName) Modpack" KeyPath="yes"/>
+          <RegistryValue Key="DefaultIcon" Type="string" Value="&quot;[INSTALLDIR]$(var.JpAppName).exe&quot;,0"/>
+          <RegistryValue Key="shell\open\command" Type="string" Value="&quot;[INSTALLDIR]$(var.JpAppName).exe&quot; &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryValue Root="$(var.NexRegistryRoot)" Key="Software\Classes\.mrpack\OpenWithProgids" Name="NEXApp.Modpack" Type="string" Value="$(var.JpAppName)"/>
+        <RegistryValue Root="$(var.NexRegistryRoot)" Key="Software\Classes\.zip\OpenWithProgids" Name="NEXApp.Modpack" Type="string" Value="$(var.JpAppName)"/>
+        <RegistryKey Root="$(var.NexRegistryRoot)" Key="Software\Classes\Applications\$(var.JpAppName).exe\SupportedTypes" ForceDeleteOnUninstall="yes">
+          <RegistryValue Name=".nexskin" Type="string" Value="$(var.JpAppName)"/>
+          <RegistryValue Name=".nexpack" Type="string" Value="$(var.JpAppName)"/>
+          <RegistryValue Name=".mrpack" Type="string" Value="$(var.JpAppName)"/>
+          <RegistryValue Name=".zip" Type="string" Value="$(var.JpAppName)"/>
+        </RegistryKey>
       </Component>
     </DirectoryRef>
 

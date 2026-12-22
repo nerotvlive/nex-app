@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed, onBeforeUnmount, onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
-import {chooseContent, deleteContent, formatSize, listWorlds, openContentFolder, worldIcon, type ContentAdded, type ContentWorld} from "../../../../assets/zyneon/scripts/content";
+import {chooseContent, deleteContent, formatSize, listWorlds, openContentFolder, worldIcon, type ContentAdded, type ContentWorld, contentChange} from "../../../../assets/zyneon/scripts/content";
 import ContentConfirmDialog from "./ContentConfirmDialog.vue";
 import JoinButton from "./JoinButton.vue";
 
@@ -104,6 +104,11 @@ const remove = async (): Promise<void> => {
 
 /** Reloads when the window gets the focus. */
 const onFocus = (): void => void load();
+
+/** Reloads at once when the app changed the files of this instance, for example after an install. */
+watch(contentChange, (change) => {
+  if (change.instance === props.instance) void load();
+});
 
 onMounted(() => {
   window.addEventListener("focus", onFocus);

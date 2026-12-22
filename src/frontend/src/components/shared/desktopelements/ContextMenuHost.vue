@@ -151,6 +151,12 @@ function onOutsideContextMenu(event: Event): void {
   }
 }
 
+/**
+ * Closes the menu when the user scrolls elsewhere with the wheel. Scrolling by the page itself, for example a log that
+ * follows new lines, leaves it open; a drag on a scroll bar starts with a pointer down and closes it there.
+ *
+ * @param event the wheel event
+ */
 function onScroll(event: Event): void {
   if (isOutside(event)) {
     ContextMenu.close();
@@ -166,7 +172,6 @@ function listen(): void {
   window.addEventListener("pointerdown", onPointerDown, true);
   window.addEventListener("contextmenu", onOutsideContextMenu, true);
   window.addEventListener("wheel", onScroll, {capture: true, passive: true});
-  window.addEventListener("scroll", onScroll, true);
   window.addEventListener("blur", close);
   window.addEventListener("resize", close);
 }
@@ -176,7 +181,6 @@ function unlisten(): void {
   window.removeEventListener("pointerdown", onPointerDown, true);
   window.removeEventListener("contextmenu", onOutsideContextMenu, true);
   window.removeEventListener("wheel", onScroll, true);
-  window.removeEventListener("scroll", onScroll, true);
   window.removeEventListener("blur", close);
   window.removeEventListener("resize", close);
 }

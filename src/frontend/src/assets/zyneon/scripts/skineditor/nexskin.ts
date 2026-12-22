@@ -138,14 +138,6 @@ export function readNexSkin(bytes: Uint8Array): SkinDocument {
 }
 
 /**
- * @returns the `preview.png` of a `.nexskin` file without reading the layers, `null` if it has none
- */
-export function readNexSkinPreview(bytes: Uint8Array): Uint8Array | null {
-    const files = unzipSync(bytes, {filter: file => file.name === 'preview.png'});
-    return files['preview.png'] ?? null;
-}
-
-/**
  * @returns `true` if the bytes start like a zip file, which every `.nexskin` file is
  */
 export function isNexSkin(bytes: Uint8Array): boolean {

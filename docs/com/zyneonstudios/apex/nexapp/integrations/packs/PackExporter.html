@@ -30,7 +30,6 @@ loadScripts(document, 'script');</script>
 <li><a href="../../../../../../index.html">Overview</a></li>
 <li class="nav-bar-cell1-rev">Class</li>
 <li><a href="package-tree.html">Tree</a></li>
-<li><a href="../../../../../../deprecated-list.html">Deprecated</a></li>
 <li><a href="../../../../../../index-all.html">Index</a></li>
 <li><a href="../../../../../../search.html">Search</a></li>
 <li><a href="../../../../../../help-doc.html#class">Help</a></li>
@@ -71,7 +70,10 @@ loadScripts(document, 'script');</script>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
+<li><a href="#entries(java.nio.file.Path,com.zyneonstudios.apex.nexapp.integrations.packs.PackExporter.Format)" tabindex="0">entries(Path, PackExporter.Format)</a></li>
+<li><a href="#entries(java.nio.file.Path,com.zyneonstudios.apex.nexapp.integrations.packs.PackExporter.Format,java.lang.String)" tabindex="0">entries(Path, PackExporter.Format, String)</a></li>
 <li><a href="#export(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,java.lang.String,com.zyneonstudios.apex.nexapp.integrations.packs.PackExporter.Format,java.nio.file.Path)" tabindex="0">export(LocalInstance, String, PackExporter.Format, Path)</a></li>
+<li><a href="#export(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,java.lang.String,com.zyneonstudios.apex.nexapp.integrations.packs.PackExporter.Format,java.nio.file.Path,java.util.List)" tabindex="0">export(LocalInstance, String, PackExporter.Format, Path, List)</a></li>
 </ol>
 </li>
 </ol>
@@ -108,14 +110,19 @@ the referenced files, each with <code>path</code>, <code>source</code>, <code>pr
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Class</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code>static enum&nbsp;</code></div>
-<div class="col-second even-row-color"><code><a href="PackExporter.Format.html" class="type-name-link" title="enum class in com.zyneonstudios.apex.nexapp.integrations.packs">PackExporter.Format</a></code></div>
+<div class="col-first even-row-color"><code>static final record&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="PackExporter.Entry.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackExporter.Entry</a></code></div>
 <div class="col-last even-row-color">
+<div class="block">An entry of the game directory as the export dialog lists it.</div>
+</div>
+<div class="col-first odd-row-color"><code>static enum&nbsp;</code></div>
+<div class="col-second odd-row-color"><code><a href="PackExporter.Format.html" class="type-name-link" title="enum class in com.zyneonstudios.apex.nexapp.integrations.packs">PackExporter.Format</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">The modpack formats.</div>
 </div>
-<div class="col-first odd-row-color"><code>static final record&nbsp;</code></div>
-<div class="col-second odd-row-color"><code><a href="PackExporter.Result.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackExporter.Result</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>static final record&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="PackExporter.Result.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackExporter.Result</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">What was written.</div>
 </div>
 </div>
@@ -161,12 +168,23 @@ the referenced files, each with <code>path</code>, <code>source</code>, <code>pr
 <section class="method-summary" id="method-summary">
 <h2>Method Summary</h2>
 <div id="method-summary-table">
-<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab4" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab4', 3)" class="table-tab">Concrete Methods</button></div>
+<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab1" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab1', 3)" class="table-tab">Static Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab4" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab4', 3)" class="table-tab">Concrete Methods</button></div>
 <div id="method-summary-table.tabpanel" role="tabpanel" aria-labelledby="method-summary-table-tab0">
 <div class="summary-table three-column-summary">
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="PackExporter.Entry.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackExporter.Entry</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#entries(java.nio.file.Path,com.zyneonstudios.apex.nexapp.integrations.packs.PackExporter.Format)" class="member-name-link">entries</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;directory,
+ <a href="PackExporter.Format.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.packs">PackExporter.Format</a>&nbsp;format)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="PackExporter.Entry.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackExporter.Entry</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#entries(java.nio.file.Path,com.zyneonstudios.apex.nexapp.integrations.packs.PackExporter.Format,java.lang.String)" class="member-name-link">entries</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;directory,
+ <a href="PackExporter.Format.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.packs">PackExporter.Format</a>&nbsp;format,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;path)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Lists a folder for the export dialog.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="PackExporter.Result.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackExporter.Result</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#export(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,java.lang.String,com.zyneonstudios.apex.nexapp.integrations.packs.PackExporter.Format,java.nio.file.Path)" class="member-name-link">export</a><wbr>(<a href="../zyndex/instance/LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a>&nbsp;instance,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;loaderVersion,
@@ -174,6 +192,15 @@ the referenced files, each with <code>path</code>, <code>source</code>, <code>pr
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;target)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Writes the pack.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="PackExporter.Result.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackExporter.Result</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#export(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,java.lang.String,com.zyneonstudios.apex.nexapp.integrations.packs.PackExporter.Format,java.nio.file.Path,java.util.List)" class="member-name-link">export</a><wbr>(<a href="../zyndex/instance/LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a>&nbsp;instance,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;loaderVersion,
+ <a href="PackExporter.Format.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.packs">PackExporter.Format</a>&nbsp;format,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;target,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;include)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Writes the pack with the chosen entries of the game directory.</div>
 </div>
 </div>
 </div>
@@ -255,6 +282,49 @@ the referenced files, each with <code>path</code>, <code>source</code>, <code>pr
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
+<section class="detail" id="entries(java.nio.file.Path,com.zyneonstudios.apex.nexapp.integrations.packs.PackExporter.Format)">
+<h3>entries</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="PackExporter.Entry.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackExporter.Entry</a>&gt;</span>&nbsp;<span class="element-name">entries</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;directory,
+ <a href="PackExporter.Format.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.packs">PackExporter.Format</a>&nbsp;format)</span>
+                                        throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>directory</code> - the game directory</dd>
+<dd><code>format</code> - the format</dd>
+<dt>Returns:</dt>
+<dd>the entries of the game directory that can be exported, the default ones selected</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if the folder can't be read</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="entries(java.nio.file.Path,com.zyneonstudios.apex.nexapp.integrations.packs.PackExporter.Format,java.lang.String)">
+<h3>entries</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="PackExporter.Entry.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackExporter.Entry</a>&gt;</span>&nbsp;<span class="element-name">entries</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;directory,
+ <a href="PackExporter.Format.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.packs">PackExporter.Format</a>&nbsp;format,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;path)</span>
+                                        throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
+<div class="block">Lists a folder for the export dialog.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>directory</code> - the game directory</dd>
+<dd><code>format</code> - the format</dd>
+<dd><code>path</code> - a folder in the game directory with <code>/</code>, <code>null</code> or empty for the game directory</dd>
+<dt>Returns:</dt>
+<dd>the entries of the folder that can be exported; in the game directory the default ones are selected,
+inside a folder all of them</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if the folder can't be read</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the path leaves the game directory or names something that is never exported</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="export(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,java.lang.String,com.zyneonstudios.apex.nexapp.integrations.packs.PackExporter.Format,java.nio.file.Path)">
 <h3>export</h3>
 <div class="horizontal-scroll">
@@ -271,6 +341,34 @@ the referenced files, each with <code>path</code>, <code>source</code>, <code>pr
 <dd><code>loaderVersion</code> - the version of the mod loader, <code>null</code> for Vanilla</dd>
 <dd><code>format</code> - the format</dd>
 <dd><code>target</code> - the file to write</dd>
+<dt>Returns:</dt>
+<dd>what was written</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if a file can't be read or written</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/InterruptedException.html" title="class or interface in java.lang" class="external-link">InterruptedException</a></code> - if the thread is interrupted while it waits</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="export(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,java.lang.String,com.zyneonstudios.apex.nexapp.integrations.packs.PackExporter.Format,java.nio.file.Path,java.util.List)">
+<h3>export</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="PackExporter.Result.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackExporter.Result</a></span>&nbsp;<span class="element-name">export</span><wbr><span class="parameters">(<a href="../zyndex/instance/LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a>&nbsp;instance,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;loaderVersion,
+ <a href="PackExporter.Format.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.packs">PackExporter.Format</a>&nbsp;format,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;target,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;include)</span>
+                           throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a>,
+<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/InterruptedException.html" title="class or interface in java.lang" class="external-link">InterruptedException</a></span></div>
+<div class="block">Writes the pack with the chosen entries of the game directory.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>instance</code> - the instance</dd>
+<dd><code>loaderVersion</code> - the version of the mod loader, <code>null</code> for Vanilla</dd>
+<dd><code>format</code> - the format</dd>
+<dd><code>target</code> - the file to write</dd>
+<dd><code>include</code> - the files and folders to take, paths with <code>/</code>, <code>null</code> for the default ones</dd>
 <dt>Returns:</dt>
 <dd>what was written</dd>
 <dt>Throws:</dt>

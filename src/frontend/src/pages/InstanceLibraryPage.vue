@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, nextTick, onMounted, ref, watch} from "vue";
+import {computed, nextTick, onMounted, provide, ref, watch} from "vue";
 import {useAuthenticationStatus, WindowControls, ZyneonSettings} from "../assets/zyneon/scripts";
 import {useI18n} from "vue-i18n";
 const { t } = useI18n();
@@ -12,9 +12,14 @@ import LibraryOverview from "../components/shared/library/LibraryOverview.vue";
 import LibraryInstanceView from "../components/shared/library/LibraryInstanceView.vue";
 import LibraryInstanceCreator from "../components/shared/library/LibraryInstanceCreator.vue";
 import LibraryInstanceIcon from "../components/shared/library/LibraryInstanceIcon.vue";
-import {useInstances, useInstanceSync, type LocalInstance} from "../assets/zyneon/scripts/instances";
-import {useRoute} from "vue-router";
-import {instanceMenu, libraryNotice} from "../assets/zyneon/scripts/instanceMenu";
+import {INSTANCE_SEARCH, useInstances, useInstanceSync, type LocalInstance} from "../assets/zyneon/scripts/instances";
+import {useRoute, useRouter} from "vue-router";
+import {takeQuery} from "../assets/zyneon/scripts/query";
+import {contentsTab, instanceSection, parseContentsTab, parseSection} from "../assets/zyneon/scripts/libraryState";
+import {exportRequest, instanceMenu, libraryNotice} from "../assets/zyneon/scripts/instanceMenu";
+import PackExportDialog from "../components/shared/library/PackExportDialog.vue";
+import Search from "../components/shared/search/Search.vue";
+import {parseSearchParams} from "../assets/zyneon/scripts/search";
 import {vContextMenu, type ContextMenuEntry} from "../assets/zyneon/scripts";
 
 const authStatus = useAuthenticationStatus();
@@ -50,18 +55,41 @@ watch([loaded, instances], () => {
 
 const route = useRoute();
 
-/** Follows links that name a view or an instance while the page is kept open in a tab. */
-watch(() => [route.path, route.query.view, route.query.instance], () => {
+const router = useRouter();
+
+/** The search over the whole library, opened by the content lists of an instance. */
+const librarySearch = ref<InstanceType<typeof Search> | null>(null);
+
+provide(INSTANCE_SEARCH, (kind: string, tags: string[]) => {
+  const target = view.value === "instance" && instance.value ? instance.value : null;
+  librarySearch.value?.open(parseSearchParams(new URLSearchParams({category: kind, tags: tags.join(",")}).toString()), target);
+});
+
+/**
+ * Follows links that name a view, an instance, a part of the instance view (`section`) or a tab of its contents
+ * (`tab`), also while the page is kept open in a tab, then removes them from the address.
+ */
+watch(() => [route.path, route.query], () => {
   if (route.path !== "/library") {
     return;
   }
-  if (typeof route.query.instance === "string" && route.query.instance !== "") {
-    setInstance(route.query.instance);
+  const taken = takeQuery(router, route, ["view", "instance", "section", "tab"]);
+  if (taken.instance) {
+    setInstance(taken.instance);
   }
-  if (typeof route.query.view === "string" && route.query.view !== "") {
-    setView(route.query.view);
+  if (taken.view) {
+    setView(taken.view);
   }
-});
+  const section = parseSection(taken.section);
+  if (section) {
+    instanceSection.value = section;
+  }
+  const tab = parseContentsTab(taken.tab);
+  if (tab) {
+    contentsTab.value = tab;
+    instanceSection.value = "contents";
+  }
+}, {immediate: true});
 const search = ref("");
 /**
  * The instances in the list. Hidden instances only show up when they are searched for or open, so they can still be
@@ -165,9 +193,11 @@ onMounted(()=>{
         <LibraryInstanceCreator @created="onCreated" @import="instanceCreator = false; setView('import')"/>
       </ModalDialog>
       <LibraryImport v-if="view === 'import' || view === 'import'" @open="openInstance" @newInstance="showInstanceCreator()"/>
-      <LibraryOverview v-if="view === 'overview'" @open="openInstance" @newInstance="showInstanceCreator()"/>
+      <LibraryOverview v-if="view === 'overview'" @open="openInstance" @newInstance="showInstanceCreator()" @loginRequired="showAccountCard = true"/>
       <LibraryInstanceView v-if="view === 'instance'" :instance="instance" @newInstance="showInstanceCreator()" @seeInstances="setView('overview')" @deleted="setInstance('')" @renamed="setInstance" @loginRequired="showAccountCard = true"/>
     </div>
+    <Search ref="librarySearch" transition hide-bar/>
+    <PackExportDialog v-if="exportRequest" :key="exportRequest.instance.id + exportRequest.format"/>
     <div v-if="libraryNotice" class="library-notice zyn-br-md text-sm" :class="{'zyn-text-danger-alt': libraryNotice.error}" role="status">{{ t(libraryNotice.key, libraryNotice.params ?? {}) }}</div>
   </div>
   <ModalDialog :draggable="false" @close="showAccountCard = !loggedIn" v-if="showAccountCard" close-on-backdrop :title="t('pages.library.menu.accounts')" :closable="loggedIn">

@@ -288,7 +288,18 @@
           "exportFailed": "{name} couldn’t be exported.",
           "repairing": "Repairing {name}…",
           "repaired": "{name} was repaired.",
-          "repairFailed": "{name} couldn’t be repaired."
+          "repairFailed": "{name} couldn’t be repaired.",
+          "importing": "Importing {name}…",
+          "imported": "{name} was imported.",
+          "importFailed": "{name} couldn’t be imported.",
+          "exportTitle": "Export {name}",
+          "exportHint": "Choose what goes into the pack, open folders to choose single files. Files Modrinth or CurseForge know are only linked, everything else is packed.",
+          "exportListFailed": "The game folder couldn’t be read.",
+          "exportSize": "Up to {size}",
+          "exportConfirm": "Export",
+          "exportExpand": "Show content",
+          "exportCollapse": "Hide content",
+          "exportPartial": "partly"
         }
       },
       "instance": {
@@ -347,8 +358,6 @@
         "deleteError": "The instance could not be deleted.",
         "running": "Stop",
         "preparing": "Preparing…",
-        "launchError": "The game could not be started or ended with an error. Details are in the log and on the downloads page.",
-        "folderError": "The folder could not be opened.",
         "launchMenu": {
           "again": "Run again",
           "restart": "Restart",
@@ -603,6 +612,68 @@
           "message": "{name} {version} is available. Install it before playing?",
           "skip": "Play without update",
           "update": "Update & play"
+        },
+        "problems": {
+          "crash": {
+            "title": "The game crashed",
+            "text": "Minecraft ended with an error.",
+            "textCode": "Minecraft ended with error code {code}. The log and the crash report usually tell why."
+          },
+          "prepare": {
+            "title": "Installing the game failed",
+            "text": "Minecraft, the mod loader or Java couldn’t be installed. Check your connection and try again."
+          },
+          "install": {
+            "title": "Repairing failed",
+            "text": "The game files couldn’t be installed again."
+          },
+          "launch": {
+            "title": "The game didn’t start",
+            "text": "Starting Minecraft failed. The details tell why."
+          },
+          "folder": {
+            "title": "The folder couldn’t be opened",
+            "text": "Your file manager didn’t open the game folder."
+          },
+          "update": {
+            "title": "The modpack update failed",
+            "text": "The game was started with the installed version."
+          },
+          "action": {
+            "title": "Something went wrong",
+            "text": "The action couldn’t be finished."
+          },
+          "dismiss": "Dismiss",
+          "details": "Details",
+          "hideDetails": "Hide details",
+          "crashReport": "Crash report",
+          "showLog": "Show log",
+          "retry": "Try again"
+        },
+        "console": {
+          "starting": "Starting",
+          "ended": "{name} · ended",
+          "filter": "Filter lines…",
+          "level": "Level",
+          "levels": {
+            "all": "All lines",
+            "warn": "Warnings and errors",
+            "error": "Errors only"
+          },
+          "follow": "Follow new lines",
+          "copy": "Copy",
+          "copied": "Copied.",
+          "copyFailed": "Couldn’t copy.",
+          "open": "Open log",
+          "logFiles": "Logs",
+          "crashReports": "Crash reports",
+          "noFiles": "No log files yet",
+          "openFolder": "Open game folder",
+          "truncated": "This file is very large, only its end is shown.",
+          "emptyTitle": "No game output yet",
+          "emptyText": "Start the game to see its console here, or open a saved log.",
+          "latest": "Open latest.log",
+          "readFailed": "The file couldn’t be read."
         }
       },
       "overview": {
@@ -895,7 +966,13 @@
           "description": "Change the start page and other basic settings.",
           "landingPage": {
             "title": "New Tab Page",
-            "description": "The page new tabs open with. When there are no tabs yet, the app also starts with it."
+            "description": "The page new tabs open with."
+          },
+          "startPage": {
+            "title": "Start Page",
+            "description": "The page the first tab opens with when the app starts. Pinned tabs come back anyway.",
+            "newTab": "New tab page",
+            "last": "Last page"
           }
         },
         "install": {
@@ -919,7 +996,19 @@
           },
           "discordRPC": {
             "title": "Discord RPC",
-            "description": "Displays the NEX App in Discord."
+            "description": "Shows in Discord what you do in NEX App and which instance you play.",
+            "showPage": {
+              "title": "Show the page",
+              "description": "For example \"In the library\" with the name of the instance, otherwise only \"In NEX App\""
+            },
+            "showGame": {
+              "title": "Show the instance",
+              "description": "Name, version and modpack icon of the instance you play, otherwise only \"Playing Minecraft\""
+            },
+            "showTime": {
+              "title": "Show the time",
+              "description": "How long the game runs or the app is open"
+            }
           }
         }
       },
@@ -1190,6 +1279,29 @@
           "recreate": "Renew",
           "remove": "Remove",
           "failed": "The shortcut couldn't be changed, the log has the details."
+        }
+      },
+      "search": {
+        "sources": {
+          "title": "Sources",
+          "description": "The platforms the search asks. At least one stays on, you can still switch them per search.",
+          "source": "Shows results from {name} in the search."
+        },
+        "defaults": {
+          "title": "Defaults",
+          "description": "How a search starts when a link doesn't choose anything else.",
+          "kind": {
+            "title": "Category",
+            "description": "What the search on Discover and the dashboard shows first"
+          },
+          "sort": {
+            "title": "Sort",
+            "description": "Changes in a search are remembered here too"
+          },
+          "view": {
+            "title": "Layout",
+            "description": "List with details or a compact grid"
+          }
         }
       }
     },
@@ -1844,6 +1956,105 @@
         "removeRecent": "Remove from list",
         "appOnly": "Recently opened skins are only available in the NEX App. Download the app for the full functionality."
       }
+    },
+    "setup": {
+      "title": "Setup",
+      "stepOf": "Step {step} of {count}",
+      "skip": "Skip setup",
+      "back": "Back",
+      "next": "Next",
+      "steps": {
+        "welcome": "Welcome",
+        "appearance": "Appearance",
+        "account": "Account",
+        "import": "Your instances",
+        "start": "Start & tabs",
+        "done": "Ready"
+      },
+      "welcome": {
+        "title": "Welcome to the NEX App",
+        "description": "Your utility for Minecraft: modpacks, mods, skins and all your instances in one place. Let's set it up together, it only takes a minute.",
+        "language": "Language",
+        "start": "Let's go",
+        "skip": "Skip, I know my way around"
+      },
+      "appearance": {
+        "title": "Make it yours",
+        "description": "Pick a theme and an accent color, the app changes right away.",
+        "accent": "Accent color",
+        "accentHint": "Buttons, switches and highlights",
+        "customAccent": "Own color",
+        "animationsHint": "Fewer animations feel calmer and save performance",
+        "transparencyHint": "Blur behind menus and dialogs",
+        "more": "Scale, corners, colors and your own themes are in the settings under Appearance."
+      },
+      "account": {
+        "title": "Sign in to play",
+        "description": "Sign in with the Microsoft account that owns Minecraft. You can add more accounts and switch between them at any time.",
+        "benefits": {
+          "play": "Start Minecraft and play online",
+          "skins": "Change your skin right from the app",
+          "safe": "Signed in through Microsoft, NEX App never sees your password"
+        },
+        "hello": "Hello, {name}!",
+        "ready": "You're signed in and ready to play.",
+        "later": "No time right now? You can sign in later in the library or the settings."
+      },
+      "import": {
+        "title": "Bring your instances along",
+        "description": "NEX App finds instances of other launchers on this computer and can copy, move or link them.",
+        "searching": "Looking for other launchers…",
+        "found": "One instance found | {count} instances found",
+        "foundHint": "Open the import after the setup and choose which ones to take over.",
+        "plan": "Import afterwards",
+        "planned": "Opens after the setup",
+        "instances": "one instance | {count} instances",
+        "none": "No other launchers found. No problem, there are two good ways to start:",
+        "discover": "Discover modpacks",
+        "discoverHint": "Install a pack from Modrinth or CurseForge with one click",
+        "create": "Create an instance",
+        "createHint": "Pick a version and a mod loader and add mods yourself"
+      },
+      "start": {
+        "title": "Start and tabs",
+        "description": "Choose where new tabs open and how the app starts.",
+        "startPageHint": "The first tab after the start, pinned tabs come back anyway",
+        "menuHint": "Shows the names next to the icons of the side menu"
+      },
+      "done": {
+        "title": "All set!",
+        "description": "A few things worth knowing before you start:",
+        "start": "Open NEX App",
+        "toImport": "Import instances",
+        "toDiscover": "Discover modpacks",
+        "toLibrary": "Go to the library",
+        "tips": {
+          "tabs": {
+            "title": "Tabs",
+            "text": "Ctrl+T opens a new tab, a middle click on a link opens it in one. Pin tabs to keep them."
+          },
+          "menus": {
+            "title": "Right click",
+            "text": "Almost everything has a menu with more actions on a right click."
+          },
+          "discover": {
+            "title": "Discover",
+            "text": "Search mods, modpacks, shaders and more on Modrinth and CurseForge at once."
+          },
+          "skins": {
+            "title": "Skins",
+            "text": "Collect your skins, edit them in the skin editor and wear them with one click."
+          },
+          "controller": {
+            "title": "Controller",
+            "text": "NEX App can be used with a gamepad as well."
+          },
+          "settings": {
+            "title": "Settings",
+            "text": "Everything from this setup and much more, you can run the setup again there."
+          }
+        }
+      }
     }
   },
   "panels": {
@@ -1938,5 +2149,23 @@
     "clearTarget": "Don't install into this instance",
     "blockedBanner": "{count} file of the pack has to be downloaded by hand. | {count} files of the pack have to be downloaded by hand.",
     "showFiles": "Files"
+  },
+  "discord": {
+    "idle": "In NEX App",
+    "playing": "Playing {name}",
+    "playingHidden": "Playing Minecraft",
+    "gameState": "Minecraft {version} · {loader}",
+    "pages": {
+      "dashboard": "On the dashboard",
+      "discover": "Discovering new content",
+      "search": "Searching for content",
+      "resource": "Looking at a project",
+      "library": "In the library",
+      "skins": "Managing skins",
+      "skinEditor": "Editing a skin",
+      "downloads": "Watching downloads",
+      "settings": "In the settings",
+      "setup": "Setting up NEX App"
+    }
   }
 }

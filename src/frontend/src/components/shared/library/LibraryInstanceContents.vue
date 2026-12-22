@@ -8,6 +8,7 @@ import InstanceWorldList from "./content/InstanceWorldList.vue";
 import InstanceServerList from "./content/InstanceServerList.vue";
 import InstanceGallery from "./content/InstanceGallery.vue";
 import {instanceAbout, type InstanceAbout} from "../../../assets/zyneon/scripts/instances";
+import {contentsTab} from "../../../assets/zyneon/scripts/libraryState";
 
 const props = defineProps<{
   /** The id of the instance whose contents are shown. */
@@ -16,7 +17,7 @@ const props = defineProps<{
 
 const {t} = useI18n();
 
-/** The tabs of the contents, in the order they are shown. */
+/** The tabs of the contents with their icons, in the order of `CONTENTS_TABS`. */
 const TABS = [
   {id: "about", icon: "bi-text-paragraph"},
   {id: "mods", icon: "bi-code-slash"},
@@ -27,11 +28,8 @@ const TABS = [
   {id: "gallery", icon: "bi-image"}
 ] as const;
 
-/** The id of a tab of the contents. */
-type ContentsTab = typeof TABS[number]["id"];
-
-/** The tab that is shown. */
-const tab = ref<ContentsTab>("about");
+/** The tab that is shown, remembered across instances and restarts. */
+const tab = contentsTab;
 
 /** The tabs with their translated names, for the tab bar. */
 const tabItems = computed(() => TABS.map(entry => ({...entry, label: t('pages.library.instance.contents.' + entry.id)})));
@@ -60,7 +58,6 @@ async function loadAbout() {
 }
 
 watch(() => props.instance, () => {
-  tab.value = "about";
   about.value = null;
   aboutFailed.value = false;
   void loadAbout();

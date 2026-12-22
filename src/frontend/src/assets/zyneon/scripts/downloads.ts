@@ -1,4 +1,4 @@
-import {onMounted, onUnmounted, ref, shallowRef} from "vue";
+import {onMounted, onUnmounted, ref, shallowRef, watch, type Ref} from "vue";
 import {hasBackend, ipcInvoke} from "./api";
 
 /** Decimal units supported by the transfer monitor and bandwidth limit. */
@@ -86,6 +86,18 @@ async function refresh(force = false) {
     }
 }
 
+declare global {
+    interface Window {
+        /** Called by the backend shortly after download groups were added, started, finished or removed. */
+        nexDownloadsChanged?: () => void;
+    }
+}
+
+window.nexDownloadsChanged = (): void => {
+    if (users === 0) return;
+    void refresh(true).then(schedule);
+};
+
 /** Shares one polling loop between the navigation indicator, download page and settings in a native window. */
 export function useDownloads(enabled = true) {
     onMounted(() => {
@@ -120,4 +132,43 @@ export function controlDownload(id: string, action: "PAUSE" | "RESUME" | "CANCEL
 /** Saves the unit and canonical limit together so switching display units preserves the physical speed. */
 export function saveDownloadSettings(unit: SpeedUnit, limitBytesPerSecond: number) {
     return post("downloads.settings", {unit, limitBytesPerSecond});
+}
+
+/**
+ * Follows a progress value smoothly: a new value is reached over about one poll interval instead of jumping, so bars
+ * move evenly while something transfers. Animations that are switched off in the preferences make it jump.
+ *
+ * @param source gives the progress between 0 and 1, `undefined` while unknown
+ * @returns the shown progress, `undefined` while the source is unknown
+ */
+export function useSmoothProgress(source: () => number | undefined): Ref<number | undefined> {
+    const shown = ref<number | undefined>(source());
+    let from = shown.value ?? 0;
+    let to = from;
+    let started = 0;
+    let frame = 0;
+
+    const step = (time: number): void => {
+        const done = Math.min(1, (time - started) / ACTIVE_POLL);
+        shown.value = from + (to - from) * done;
+        frame = done < 1 ? requestAnimationFrame(step) : 0;
+    };
+
+    watch(source, (value) => {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        const root = document.documentElement.classList;
+        const reduced = root.contains("zyn-animations-none") || root.contains("zyn-animations-reduced");
+        if (value === undefined || shown.value === undefined || value < shown.value || reduced) {
+            shown.value = value;
+            return;
+        }
+        from = shown.value;
+        to = value;
+        started = performance.now();
+        frame = requestAnimationFrame(step);
+    });
+
+    onUnmounted(() => cancelAnimationFrame(frame));
+    return shown;
 }

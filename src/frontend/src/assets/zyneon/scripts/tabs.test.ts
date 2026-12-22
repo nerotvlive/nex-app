@@ -142,9 +142,33 @@ describe('tabs', () => {
     it('keeps the tabs and can forget them', () => {
         tabs.followPage('/library');
         tabs.openTab('/skins');
-        expect(JSON.parse(localStorage.getItem('nexapp.neo.tabs.open')!).tabs.length).toBe(2);
+        expect(JSON.parse(localStorage.getItem('nexapp.neo.tabs.open')!).tabs.length).toBe(0);
         tabs.forgetTabs();
         expect(tabs.appTabs.value).toEqual([]);
         expect(localStorage.getItem('nexapp.neo.tabs.open')).toBeNull();
+    });
+
+    it('keeps only pinned tabs for the next start', () => {
+        tabs.followPage('/library');
+        tabs.openTab('/skins');
+        tabs.setPinned(tabs.appTabs.value[0]!.id, true);
+        const kept = JSON.parse(localStorage.getItem('nexapp.neo.tabs.open')!);
+        expect(kept.tabs.map((tab: {path: string}) => tab.path)).toEqual(['/library']);
+        expect(kept.active).toBe(0);
+    });
+
+    it('starts with the chosen page, the last page or the page of new tabs', () => {
+        localStorage.setItem(tabs.NEW_TAB_PAGE_KEY, '/discover');
+        localStorage.removeItem(tabs.START_PAGE_KEY);
+        expect(tabs.startPage()).toBe('/discover');
+        localStorage.setItem(tabs.START_PAGE_KEY, tabs.START_LAST_PAGE);
+        expect(tabs.startPage()).toBe('/discover');
+        tabs.rememberPage('/library?view=instance&instance=fo');
+        tabs.rememberPage('/setup');
+        expect(tabs.startPage()).toBe('/library?view=instance&instance=fo');
+        localStorage.setItem(tabs.START_PAGE_KEY, '/skins');
+        expect(tabs.startPage()).toBe('/skins');
+        localStorage.setItem(tabs.START_PAGE_KEY, '/intro');
+        expect(tabs.startPage()).toBe('/discover');
     });
 });

@@ -14,6 +14,9 @@ import com.zyneonstudios.apex.nexapp.window.WebviewWindow;
 import tools.jackson.databind.node.ObjectNode;
 
 import java.io.IOException;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -77,6 +80,34 @@ public final class InstanceRunner {
     /** The games the user stopped, their ending isn't a failure. */
     private final Set<Process> stopping = new HashSet<>();
 
+    /** The console output of the games. */
+    private final GameLogs logs = new GameLogs();
+
+    /** Why the last start or game failed, by instance id. */
+    private final Map<String, GameProblem> problems = new HashMap<>();
+
+    /** How far a crash report may be older than the start of its game, in milliseconds. */
+    private static final long CRASH_REPORT_SLACK = 5_000;
+
+    /**
+     * Learns when games start and end, for example to show them in Discord.
+     */
+    public interface GameListener {
+
+        /**
+         * @param instance the instance whose game started
+         */
+        void started(LocalInstance instance);
+
+        /**
+         * @param id the id of the instance whose last game ended
+         */
+        void ended(String id);
+    }
+
+    /** Learns when games start and end, {@code null} for nobody. */
+    private volatile GameListener gameListener;
+
     /**
      * @param instances the instances
      * @param settings  the default settings of all instances
@@ -86,6 +117,59 @@ public final class InstanceRunner {
         this.instances = instances;
         this.settings = settings;
         this.launcher = launcher;
+    }
+
+    /**
+     * @param listener learns when games start and end, {@code null} for nobody
+     */
+    public void setGameListener(GameListener listener) {
+        gameListener = listener;
+    }
+
+    /**
+     * @return the console output of the games
+     */
+    public GameLogs logs() {
+        return logs;
+    }
+
+    /**
+     * @param id the id of an instance
+     * @return why its last start or game failed, {@code null} if nothing failed since then
+     */
+    public synchronized GameProblem problem(String id) {
+        return problems.get(id);
+    }
+
+    /**
+     * Forgets the failure of an instance after the user saw it.
+     *
+     * @param id the id of an instance
+     */
+    public synchronized void dismissProblem(String id) {
+        problems.remove(id);
+    }
+
+    /**
+     * Remembers why a start or game failed and logs it as an error, so it also shows up in the notifications.
+     *
+     * @param id      the id of the instance
+     * @param problem what failed
+     */
+    private void fail(String id, GameProblem problem) {
+        synchronized (this) {
+            problems.put(id, problem);
+        }
+        LocalInstance instance = instances.get(id);
+        String name = instance == null ? id : instance.name();
+        String text = switch (problem.kind()) {
+            case "crash" -> name + " crashed" + (problem.exitCode() == null ? "" : " (exit code " + problem.exitCode() + ")")
+                    + (problem.crashReport() == null ? "" : ", see " + problem.crashReport());
+            case "prepare" -> name + " couldn't be installed: " + problem.message();
+            case "install" -> name + " couldn't be repaired: " + problem.message();
+            default -> name + " didn't start: " + problem.message();
+        };
+        LOGGER.error(text);
     }
 
     /**
@@ -180,6 +264,7 @@ public final class InstanceRunner {
                 endStart(id, null);
             } catch (IOException | RuntimeException e) {
                 LOGGER.warn("Could not install instance " + id + " again: " + e.getMessage());
+                fail(id, new GameProblem("install", e.getMessage(), null, null, null, System.currentTimeMillis()));
                 endStart(id, State.FAILED);
             }
         });
@@ -323,14 +408,25 @@ public final class InstanceRunner {
      */
     private void run(LocalInstance instance, MinecraftSession session, boolean defaultSettings, Join join) {
         String id = instance.id();
+        dismissProblem(id);
+        String versionId;
         try {
-            String versionId = prepare(instance);
-            launch(instance, versionId, session, defaultSettings, join);
+            versionId = prepare(instance);
         } catch (DownloadManager.Cancelled e) {
             LOGGER.info("Preparing instance " + id + " was cancelled");
             endStart(id, null);
+            return;
+        } catch (IOException | RuntimeException e) {
+            LOGGER.warn("Could not prepare instance " + id + ": " + e.getMessage());
+            fail(id, new GameProblem("prepare", e.getMessage(), null, null, null, System.currentTimeMillis()));
+            endStart(id, State.FAILED);
+            return;
+        }
+        try {
+            launch(instance, versionId, session, defaultSettings, join);
         } catch (IOException | RuntimeException e) {
             LOGGER.warn("Could not start instance " + id + ": " + e.getMessage());
+            fail(id, new GameProblem("launch", e.getMessage(), null, null, null, System.currentTimeMillis()));
             endStart(id, State.FAILED);
         }
     }
@@ -419,6 +515,8 @@ public final class InstanceRunner {
             throws IOException {
         String id = instance.id();
         ObjectNode values = settings.effective(defaultSettings ? Json.object() : instance.settings());
+        String logSession = logs.open(id);
+        long started = System.currentTimeMillis();
 
         LaunchOptions.Builder builder = LaunchOptions.builder(session, instance.directory())
                 .memory(0, values.path("memory").asInt(0))
@@ -426,7 +524,7 @@ public final class InstanceRunner {
                 .jvmArguments(split(values.path("jvmArguments").asString("")))
                 .environment(environment(values.path("environmentArguments").asString("")))
                 .launcher("NEX App", Main.getNEXApp().getVersion())
-                .output(line -> LOGGER.debug("[" + id + "] " + line));
+                .output(line -> logs.add(id, logSession, line));
         if (values.path("fullscreen").asBoolean(false)) {
             builder.gameArguments(List.of("--fullscreen"));
         }
@@ -436,7 +534,13 @@ public final class InstanceRunner {
             builder.gameArguments(List.of("--quickPlaySingleplayer", join.world()));
         }
 
-        Process process = launcher.launch(versionId, builder.build());
+        Process process;
+        try {
+            process = launcher.launch(versionId, builder.build());
+        } catch (IOException | RuntimeException e) {
+            logs.close(id, logSession, null);
+            throw e;
+        }
         synchronized (this) {
             TreeMap<Integer, Process> games = processes.computeIfAbsent(id, _ -> new TreeMap<>());
             int number = 1;
@@ -444,9 +548,12 @@ public final class InstanceRunner {
                 number++;
             }
             games.put(number, process);
+            logs.numbered(id, logSession, number);
             setState(id, State.RUNNING);
         }
         instances.markPlayed(id);
+        GameListener listener = gameListener;
+        if (listener != null) listener.started(instance);
 
         if (values.path("minimizeOnStart").asBoolean(false)) {
             WebviewWindow window = Main.getNEXApp().getWindow();
@@ -459,7 +566,14 @@ public final class InstanceRunner {
         process.onExit().thenRun(() -> {
             int exitCode = process.exitValue();
             LOGGER.info("Instance " + id + " ended with exit code " + exitCode);
-            ended(id, process, exitCode);
+            logs.close(id, logSession, exitCode);
+            boolean failed = ended(id, process, exitCode);
+            GameListener ending = gameListener;
+            if (ending != null && !isRunning(id)) ending.ended(id);
+            if (failed) {
+                fail(id, new GameProblem("crash", null, exitCode, crashReport(instance.directory(), started), logSession,
+                        System.currentTimeMillis()));
+            }
             if (restore) {
                 WebviewWindow window = Main.getNEXApp().getWindow();
                 if (window != null) {
@@ -476,8 +590,9 @@ public final class InstanceRunner {
      * @param id       the id of the instance
      * @param process  the game that ended
      * @param exitCode its exit code
+     * @return {@code true} if the game failed: it ended with an error and the user didn't stop it
      */
-    private synchronized void ended(String id, Process process, int exitCode) {
+    private synchronized boolean ended(String id, Process process, int exitCode) {
         TreeMap<Integer, Process> running = processes.get(id);
         if (running != null) {
             running.values().remove(process);
@@ -494,6 +609,40 @@ public final class InstanceRunner {
             }
         }
         notifyAll();
+        return !stopped && exitCode != 0;
+    }
+
+    /**
+     * @param directory the game directory
+     * @param started   when the game started in milliseconds
+     * @return the newest crash report or JVM error file the game wrote, {@code null} if there is none
+     */
+    static String crashReport(Path directory, long started) {
+        String newest = null;
+        long newestTime = started - CRASH_REPORT_SLACK;
+        List<Path> candidates = new ArrayList<>();
+        try (DirectoryStream<Path> reports = Files.newDirectoryStream(directory.resolve("crash-reports"), "*.txt")) {
+            reports.forEach(candidates::add);
+        } catch (IOException e) {
+            LOGGER.debug("No crash reports in " + directory);
+        }
+        try (DirectoryStream<Path> errors = Files.newDirectoryStream(directory, "hs_err_pid*.log")) {
+            errors.forEach(candidates::add);
+        } catch (IOException e) {
+            LOGGER.debug("No JVM error files in " + directory);
+        }
+        for (Path candidate : candidates) {
+            try {
+                long time = Files.getLastModifiedTime(candidate).toMillis();
+                if (time >= newestTime) {
+                    newestTime = time;
+                    newest = directory.relativize(candidate).toString().replace('\\', '/');
+                }
+            } catch (IOException e) {
+                LOGGER.debug("Couldn't read the time of " + candidate);
+            }
+        }
+        return newest;
     }
 
     /**

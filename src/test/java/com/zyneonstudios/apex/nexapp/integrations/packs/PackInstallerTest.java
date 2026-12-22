@@ -151,6 +151,12 @@ class PackInstallerTest {
             Files.writeString(source.directory().resolve("mods").resolve("off.jar.disabled"), "off");
             Files.createDirectories(source.directory().resolve("config"));
             Files.writeString(source.directory().resolve("config").resolve("a.txt"), "a");
+            tools.jackson.databind.node.ObjectNode changes = com.zyneonstudios.apex.nexapp.utils.Json.object();
+            changes.put("description", "The long description");
+            changes.putArray("contributors").add("Someone");
+            instances.update(source.id(), changes);
+            source = instances.get(source.id());
+            instances.setStyleImage(source.id(), "icon", Files.write(folder.resolve("icon.png"), new byte[]{1, 2, 3}));
             Files.createDirectories(source.directory().resolve("saves").resolve("World"));
             Files.writeString(source.directory().resolve("saves").resolve("World").resolve("level.dat"), "w");
             new PackLink("modrinth", "P1", "V1", "3.1", "Linked", null, null, 0, java.util.List.of(), java.util.List.of(), null, null).write(source.directory());
@@ -158,7 +164,20 @@ class PackInstallerTest {
             com.zyneonstudios.apex.nexapp.integrations.content.ContentCache cache = new com.zyneonstudios.apex.nexapp.integrations.content.ContentCache(folder.resolve("cache"));
             PackExporter.Result exported = new PackExporter(cache).export(source, "0.16.9", PackExporter.Format.NEXPACK, file);
             assertEquals(0, exported.referenced());
-            assertEquals(2, exported.included());
+            assertEquals(3, exported.included());
+            assertEquals(java.util.List.of("own.jar"), PackExporter.entries(source.directory(), PackExporter.Format.NEXPACK, "mods").stream().map(PackExporter.Entry::name).toList());
+            LocalInstance chosen = source;
+            assertThrows(IllegalArgumentException.class, () -> PackExporter.entries(chosen.directory(), PackExporter.Format.NEXPACK, "../x"));
+            assertThrows(IllegalArgumentException.class, () -> PackExporter.entries(chosen.directory(), PackExporter.Format.NEXPACK, "logs"));
+            Path partial = folder.resolve("partial.nexpack");
+            PackExporter.Result part = new PackExporter(cache).export(source, "0.16.9", PackExporter.Format.NEXPACK, partial,
+                    java.util.List.of("config/a.txt", "mods/off.jar.disabled", "../escape", "logs", "nexStyle/icon.png"));
+            assertEquals(2, part.included());
+            try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(partial.toFile())) {
+                assertNotNull(zip.getEntry("overrides/config/a.txt"));
+                assertNotNull(zip.getEntry("overrides/nexStyle/icon.png"));
+                assertNull(zip.getEntry("overrides/mods/own.jar"));
+            }
             PackInstaller.Result result = new PackInstaller(instances, folder.resolve("packs")).importArchive(file, new PackInstaller.Options(null, null, null));
             LocalInstance imported = instances.get(result.instanceId());
             assertNotNull(imported);
@@ -166,13 +185,33 @@ class PackInstallerTest {
             assertEquals("0.16.9", imported.loaderVersion());
             assertEquals("jar", Files.readString(imported.directory().resolve("mods").resolve("own.jar")));
             assertEquals("a", Files.readString(imported.directory().resolve("config").resolve("a.txt")));
+            assertEquals("The long description", imported.resource().description());
+            assertEquals("Someone", imported.resource().contributors()[0]);
             assertFalse(Files.exists(imported.directory().resolve("saves")));
+            assertEquals(3, Files.size(instances.styleImage(imported.id(), "icon")));
+            assertTrue(instances.styleImage(imported.id(), "icon").startsWith(imported.directory().resolve(".nex")));
+            assertFalse(Files.exists(imported.directory().resolve("nexStyle")));
             PackLink link = PackLink.read(imported.directory());
             assertNotNull(link);
             assertEquals("P1", link.projectId());
         } finally {
             server.stop(0);
         }
+    }
+
+    /**
+     * Updates stay in the channel of the installed version and never go back to an older one.
+     */
+    @Test
+    void staysInTheChannel() {
+        java.util.List<PackInstaller.Candidate> versions = java.util.List.of(new PackInstaller.Candidate("a3", "3a", 2),
+                new PackInstaller.Candidate("b2", "2b", 1), new PackInstaller.Candidate("r1", "1", 0), new PackInstaller.Candidate("r0", "0", 0));
+        assertEquals("r1", PackInstaller.pick(versions, "r0").id());
+        assertEquals("b2", PackInstaller.pick(versions, "b2").id());
+
+        assertEquals("r1", PackInstaller.pick(versions, "r1").id());
+        assertEquals("a3", PackInstaller.pick(versions, "a3").id());
+        assertEquals("r1", PackInstaller.pick(versions, "gone").id());
     }
 
     /**
