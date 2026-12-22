@@ -31,21 +31,33 @@ import static java.lang.foreign.ValueLayout.JAVA_INT;
  */
 final class WindowsSecretBackend implements SecretBackend {
 
+    /** The extension of the secret files. */
     private static final String EXTENSION = ".secret";
+    /** {@code CRYPTPROTECT_UI_FORBIDDEN}. */
     private static final int CRYPTPROTECT_UI_FORBIDDEN = 0x1;
+    /** The extra entropy for DPAPI. */
     private static final byte[] ENTROPY = "com.zyneonstudios.apex.nexapp".getBytes(StandardCharsets.UTF_8);
+    /** The layout of a {@code DATA_BLOB}. */
     private static final StructLayout DATA_BLOB = MemoryLayout.structLayout(
             JAVA_INT.withName("cbData"),
             MemoryLayout.paddingLayout(4),
             ADDRESS.withName("pbData"));
+    /** The size of a {@code DATA_BLOB}. */
     private static final VarHandle BLOB_SIZE = DATA_BLOB.varHandle(MemoryLayout.PathElement.groupElement("cbData"));
+    /** The data of a {@code DATA_BLOB}. */
     private static final VarHandle BLOB_DATA = DATA_BLOB.varHandle(MemoryLayout.PathElement.groupElement("pbData"));
+    /** The layout the last error is captured in. */
     private static final StructLayout CAPTURE = Linker.Option.captureStateLayout();
+    /** The last error of a call. */
     private static final VarHandle LAST_ERROR = CAPTURE.varHandle(MemoryLayout.PathElement.groupElement("GetLastError"));
 
+    /** The directory the encrypted secrets are kept in. */
     private final Path directory;
+    /** {@code CryptProtectData}. */
     private final MethodHandle protect;
+    /** {@code CryptUnprotectData}. */
     private final MethodHandle unprotect;
+    /** {@code LocalFree}. */
     private final MethodHandle localFree;
 
     /**
@@ -124,10 +136,21 @@ final class WindowsSecretBackend implements SecretBackend {
         return "Windows DPAPI";
     }
 
+    /**
+     * @param key a key
+     * @return the file of the secret
+     */
     private Path file(String key) {
         return directory.resolve(key + EXTENSION);
     }
 
+    /**
+     * @param function {@link #protect} or {@link #unprotect}
+     * @param input    the bytes
+     * @param action   what is done, for the message
+     * @return the encrypted or decrypted bytes
+     * @throws SecretStoreException if DPAPI fails
+     */
     private byte[] transform(MethodHandle function, byte[] input, String action) {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment inputData = arena.allocate(Math.max(1, input.length));
@@ -162,6 +185,12 @@ final class WindowsSecretBackend implements SecretBackend {
         }
     }
 
+    /**
+     * @param arena the memory
+     * @param data  the bytes
+     * @param size  their count
+     * @return a {@code DATA_BLOB} pointing to them
+     */
     private static MemorySegment blob(Arena arena, MemorySegment data, int size) {
         MemorySegment blob = arena.allocate(DATA_BLOB);
         BLOB_SIZE.set(blob, 0L, size);
@@ -169,6 +198,12 @@ final class WindowsSecretBackend implements SecretBackend {
         return blob;
     }
 
+    /**
+     * @param lookup a library
+     * @param symbol a function name
+     * @return the function
+     * @throws SecretStoreException if the library has no such function
+     */
     private static MemorySegment find(SymbolLookup lookup, String symbol) {
         return lookup.find(symbol).orElseThrow(() -> new SecretStoreException("Missing native symbol " + symbol));
     }

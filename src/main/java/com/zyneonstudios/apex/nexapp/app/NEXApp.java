@@ -7,7 +7,6 @@ import com.zyneonstudios.apex.nexapp.auth.CredentialStore;
 import com.zyneonstudios.apex.nexapp.auth.MicrosoftAuthenticator;
 import com.zyneonstudios.apex.nexapp.data.JsonStorage;
 import com.zyneonstudios.apex.nexapp.downloads.DownloadManager;
-import com.zyneonstudios.apex.nexapp.events.AppSetupEvent;
 import com.zyneonstudios.apex.nexapp.integrations.discord.DiscordPresence;
 import com.zyneonstudios.apex.nexapp.integrations.discord.DiscordRichPresence;
 import com.zyneonstudios.apex.nexapp.integrations.packs.PackLink;
@@ -21,12 +20,10 @@ import com.zyneonstudios.apex.nexapp.logging.Logger;
 import com.zyneonstudios.apex.nexapp.minecraft.MinecraftLauncher;
 import com.zyneonstudios.apex.nexapp.minecraft.MinecraftPaths;
 import com.zyneonstudios.apex.nexapp.minecraft.MinecraftSession;
-import com.zyneonstudios.apex.nexapp.modules.ModuleLoader;
 import com.zyneonstudios.apex.nexapp.notifications.NotificationService;
 import com.zyneonstudios.apex.nexapp.updater.Updater;
 import com.zyneonstudios.apex.nexapp.window.SkinEditorBridge;
 import com.zyneonstudios.apex.nexapp.window.WebviewWindow;
-import tools.jackson.databind.node.ObjectNode;
 
 import java.io.File;
 import java.io.IOException;
@@ -36,7 +33,6 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 
 /**
@@ -48,6 +44,7 @@ import java.util.stream.Stream;
  */
 public class NEXApp {
 
+    /** The logger. */
     private static final Logger LOGGER = Logger.get("NEX App");
 
     /**
@@ -71,6 +68,7 @@ public class NEXApp {
     /** The settings path of the switch that keeps sign-ins across restarts. */
     public static final String REMEMBER_ACCOUNTS_SETTING = "settings.privacy.rememberAccounts";
 
+    /** The backend settings, {@code data/settings.json}. */
     private final JsonStorage settings = new JsonStorage(Main.getAppDirectory().resolve("data").resolve("settings.json").toFile());
     /** Shared game files and runtime preferences for the desktop launcher. */
     private final MinecraftLauncher minecraft = new MinecraftLauncher(Main.getAppDirectory().resolve("minecraft"),
@@ -83,31 +81,42 @@ public class NEXApp {
             () -> instanceSettings.root(Main.getAppDirectory().resolve("instances")));
     /** Prepares and starts the game instances. */
     private final InstanceRunner instanceRunner = new InstanceRunner(instances, instanceSettings, minecraft);
-    private final Map<UUID, AppSetupEvent> appSetupEvents = Collections.synchronizedMap(new LinkedHashMap<>());
-    private final Set<UUID> executedSetupEvents = Collections.synchronizedSet(new HashSet<>());
-    private final CompletableFuture<Void> setup = new CompletableFuture<>();
+    /** Checks for updates and installs them. */
     private final Updater updater;
 
+    /** The main window, {@code null} until it is open. */
     private volatile WebviewWindow window;
+    /** {@code true} once the main window is open. */
     private boolean launched = false;
+    /** The version, for example {@code 4.0.33}. */
     private String version = "0.0.0";
+    /** The version name shown to people. */
     private String versionName = "Unknown";
+    /** The version type, for example {@code beta}. */
     private String versionType = "unstable";
+    /** The update channel. */
     private String versionChannel = Updater.DEFAULT_CHANNEL;
+    /** The build number, compared by the updater. */
     private String versionBuild = "0";
+    /** The CurseForge API key of the build, never sent to the frontend. */
     private String curseforgeToken = "";
+    /** The Discord application id, {@code null} without Discord presence. */
     private String discordAppId = null;
+    /** The Microsoft application id for signing in, {@code null} if the build has none. */
     private String microsoftClientId = null;
+    /** The start mode, {@code se} opens the skin editor instead of the main window. */
     private String mode = "";
 
+    /** The Discord presence, {@code null} until it is started. */
     private DiscordRichPresence discordRichPresence;
 
     /** Decides what Discord shows, {@code null} without a Discord application id. */
     private DiscordPresence discordPresence;
-    private ModuleLoader moduleLoader;
+    /** The application data, {@code data/application.json}. */
     private JsonStorage data;
+    /** Manages the Minecraft accounts. */
     private AccountManager accountManager;
-    private CompletableFuture<ObjectNode> notificationsLoaded = CompletableFuture.completedFuture(null);
+    /** The notifications. */
     private NotificationService notifications;
 
     /**
@@ -145,6 +154,9 @@ public class NEXApp {
         }
     }
 
+    /**
+     * Empties the {@code temp} folder of the application, deleting what can be deleted if the folder itself can't be.
+     */
     private void initTempFolder() {
         File tempFolder = Main.getAppDirectory().resolve("temp").toFile();
         if(tempFolder.exists()) {
@@ -203,6 +215,7 @@ public class NEXApp {
         return minecraft;
     }
 
+    /** Fills in the defaults of the backend settings and applies those needed before the first window. */
     private void initSettings() {
         settings.ensure(DISCORD_SETTING, true);
         settings.ensure(REMEMBER_ACCOUNTS_SETTING, true);
@@ -276,6 +289,7 @@ public class NEXApp {
         else discordRichPresence.stop();
     }
 
+    /** Reads version, keys and ids of the build from {@code bootstrap.properties}. */
     private void initResourceData() {
         try (InputStream is = getClass().getClassLoader().getResourceAsStream("bootstrap.properties")) {
             if (is == null) return;
@@ -297,12 +311,18 @@ public class NEXApp {
         }
     }
 
+    /** @return the authenticator for Microsoft accounts, which refuses to sign in without an application id */
     private MicrosoftAuthenticator createAuthenticator() {
         MicrosoftAuthenticator authenticator = new MicrosoftAuthenticator(microsoftClientId);
         if (!authenticator.isConfigured()) LOGGER.warn("No Microsoft application id is set (nexapp.microsoft.clientid), signing in is disabled");
         return authenticator;
     }
 
+    /**
+     * @param properties the build properties
+     * @param key        the property
+     * @return the value, empty if it is missing, blank or was not filled in by the build
+     */
     private Optional<String> loadProperty(Properties properties, String key) {
         String val = properties.getProperty(key);
         if (val == null || val.isBlank() || val.startsWith("${") || val.startsWith("@") || val.equals("UNSET")) return Optional.empty();
@@ -310,8 +330,8 @@ public class NEXApp {
     }
 
     /**
-     * Opens the data storage, starts the background work (accounts, update check, notifications and the setup
-     * events) and opens the main window. The page in the window is loaded as soon as the IPC commands are ready.
+     * Opens the data storage, starts the background work (accounts, update check and notifications) and opens the
+     * main window. The page in the window is loaded as soon as the IPC commands are ready.
      *
      * @throws IllegalStateException if NEX App was already launched
      */
@@ -335,56 +355,8 @@ public class NEXApp {
             accountManager.prepareActiveAccount();
         });
         updater.start();
-        notificationsLoaded = CompletableFuture.supplyAsync(notifications::refresh, runnable -> Thread.ofPlatform().daemon().name("nex-notifications").start(runnable));
-
-        addSetupEvent(new AppSetupEvent() {
-            @Override
-            public boolean execute() {
-                try {
-                    notificationsLoaded.join();
-                    moduleLoader = new ModuleLoader(NEXApp.this);
-                    moduleLoader.activateModules();
-                } catch (Exception e) {
-                    LOGGER.error("Failed to finish the setup: " + e.getMessage());
-                }
-                return true;
-            }
-        });
-
-        Thread.ofPlatform().daemon().name("nex-setup").start(this::runSetup);
+        Thread.ofPlatform().daemon().name("nex-notifications").start(notifications::refresh);
         window.launchWindow();
-    }
-
-    private void runSetup() {
-        try {
-            while (true) {
-                AppSetupEvent next;
-                synchronized (appSetupEvents) {
-                    next = appSetupEvents.values().stream().filter(event -> !executedSetupEvents.contains(event.uuid())).findFirst().orElse(null);
-                    if (next == null) {
-                        setup.complete(null);
-                        return;
-                    }
-                    executedSetupEvents.add(next.uuid());
-                }
-                if (!execute(next)) {
-                    Main.stop(-1);
-                    return;
-                }
-            }
-        } catch (RuntimeException e) {
-            LOGGER.error("The setup failed: {}", e.getMessage(), e);
-            setup.complete(null);
-        }
-    }
-
-    private boolean execute(AppSetupEvent event) {
-        try {
-            return event.execute();
-        } catch (RuntimeException e) {
-            LOGGER.error("A setup event failed: {}", e.getMessage(), e);
-            return true;
-        }
     }
 
     /**
@@ -494,44 +466,6 @@ public class NEXApp {
         return updater;
     }
 
-    /**
-     * @return a snapshot of the setup events, in the order they were added
-     */
-    public Collection<AppSetupEvent> getSetupEvents() {
-        synchronized (appSetupEvents) {
-            return List.copyOf(appSetupEvents.values());
-        }
-    }
-
-    /**
-     * Adds an event that runs once during the setup. The setup starts right when NEX App launches and runs in the
-     * background, parallel to the window. An event added after the setup finished runs immediately on the calling
-     * thread.
-     *
-     * @param event the event
-     */
-    public void addSetupEvent(AppSetupEvent event) {
-        synchronized (appSetupEvents) {
-            appSetupEvents.put(event.uuid(), event);
-            if (!setup.isDone()) return;
-            executedSetupEvents.add(event.uuid());
-        }
-        if (!execute(event)) Main.stop(-1);
-    }
-
-    /**
-     * @return completes when all setup events ran
-     */
-    public CompletableFuture<Void> getSetup() {
-        return setup;
-    }
-
-    /**
-     * @return the module loader, {@code null} until the setup ran
-     */
-    public ModuleLoader getModuleLoader() {
-        return moduleLoader;
-    }
 
     /**
      * @param mode the start mode, {@code se} opens the skin editor instead of the main window

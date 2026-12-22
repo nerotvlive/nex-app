@@ -33,23 +33,33 @@ import java.util.stream.Stream;
  */
 public class SkinEditorBridge {
 
+    /** The logger. */
     private static final Logger LOGGER = Logger.get("Skins");
 
     /** The id and frontend path of the skin editor window. */
     public static final String WINDOW_ID = "/skineditor";
 
+    /** Files opened with the app that the skin editor hasn't taken yet. */
     private static final Queue<Path> pendingFiles = new ConcurrentLinkedQueue<>();
+    /** Files the user opened or saved in this session, the only ones outside the library the editor may write. */
     private static final Set<Path> knownFiles = java.util.concurrent.ConcurrentHashMap.newKeySet();
     /** How many recently used skin files are remembered. */
     private static final int MAX_RECENT = 20;
     /** The recently used skin files, newest first, {@code null} until {@link #recent()} read them. */
     private static List<Path> recentFiles = null;
+    /** The file extensions the editor opens. */
     private static final Set<String> EXTENSIONS = Set.of("png", "nexskin");
+    /** The largest file the editor opens, in bytes. */
     private static final long MAX_FILE_SIZE = 64L * 1024 * 1024;
+    /** Where the profile with the textures of a player is read. */
     private static final String SESSION_SERVER = "https://sessionserver.mojang.com/session/minecraft/profile/";
+    /** Where a player name is turned into a UUID. */
     private static final String PROFILE_LOOKUP = "https://api.mojang.com/users/profiles/minecraft/";
+    /** How long a skin texture is cached. */
     private static final Duration TEXTURE_CACHE = Duration.ofMinutes(10);
+    /** How long a missing skin is cached. */
     private static final Duration MISSING_CACHE = Duration.ofMinutes(1);
+    /** The cached skin textures by player. */
     private static final Map<String, CachedTexture> textures = new java.util.concurrent.ConcurrentHashMap<>();
     /** How long answers of the Mojang profile APIs are reused, so reloading the library doesn't ask Mojang again. */
     private static final Duration PROFILE_CACHE = Duration.ofSeconds(90);
@@ -68,14 +78,21 @@ public class SkinEditorBridge {
             return size() > TEXTURE_FILES;
         }
     });
+    /** The file with the display name of a character folder. */
     private static final String CHARACTER_META = "character.json";
+    /** The Minecraft profile service for skins and capes. */
     private static final String PROFILE_SERVICE = "https://api.minecraftservices.com/minecraft/profile";
+    /** Gives the access token of the active account. */
     private static volatile Supplier<String> accessTokenProvider = () -> null;
+    /** Gives the access token and asks to sign in again if needed, {@code null} if not set. */
     private static volatile Supplier<String> interactiveAccessTokenProvider = null;
+    /** The HTTP client of the profile requests. */
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).followRedirects(HttpClient.Redirect.NORMAL).build();
 
+    /** The window of the editor. */
     private final WebviewWindow window;
 
+    /** @param window the window of the editor */
     private SkinEditorBridge(WebviewWindow window) {
         this.window = window;
     }
@@ -311,10 +328,15 @@ public class SkinEditorBridge {
         interactiveAccessTokenProvider = provider;
     }
 
+    /** @return the access token of the active account, {@code null} if there is none */
     private static String accessToken() {
         return token(accessTokenProvider);
     }
 
+    /**
+     * @param provider gives a token, {@code null} for {@link #accessTokenProvider}
+     * @return the token, {@code null} if it can't be had
+     */
     private static String token(Supplier<String> provider) {
         try {
             return (provider == null ? accessTokenProvider : provider).get();
@@ -345,6 +367,7 @@ public class SkinEditorBridge {
         if (window != null) window.call("nexSkinEditorFilesAvailable");
     }
 
+    /** @return the files opened with the app, removed from the queue */
     private static Map<String, Object> takePendingFiles() {
         List<Map<String, Object>> files = new ArrayList<>();
         Path file;
@@ -367,6 +390,11 @@ public class SkinEditorBridge {
         return result;
     }
 
+    /**
+     * Asks for a skin file and reads it.
+     *
+     * @return the file as data URL with name and path, or the status if nothing was opened
+     */
     private Map<String, Object> openFile() {
         try {
             NativeFileDialog.Result dialog = NativeFileDialog.open(options("Open skin", null, null), owner());
@@ -387,6 +415,15 @@ public class SkinEditorBridge {
         }
     }
 
+    /**
+     * Saves a skin, into the given file if the user opened it before, else into a file the user chooses.
+     *
+     * @param fileName the suggested file name
+     * @param data     the content, base64
+     * @param path     the file to save into, {@code null} for a new one
+     * @param saveAs   {@code true} to always ask for the file
+     * @return the saved file, or the status if nothing was saved
+     */
     private Map<String, Object> saveFile(String fileName, String data, String path, boolean saveAs) {
         try {
             if (data == null) return error("No data");
@@ -456,6 +493,11 @@ public class SkinEditorBridge {
         }
     }
 
+    /**
+     * @param directory a character folder
+     * @return its outfits, sorted by name
+     * @throws IOException if it can't be read
+     */
     private static List<Map<String, Object>> listOutfits(Path directory) throws IOException {
         List<Map<String, Object>> outfits = new ArrayList<>();
         try (Stream<Path> files = Files.list(directory)) {
@@ -466,6 +508,11 @@ public class SkinEditorBridge {
         return outfits;
     }
 
+    /**
+     * @param file an outfit file
+     * @return its name, path and modification time
+     * @throws IOException if it can't be read
+     */
     private static Map<String, Object> outfitEntry(Path file) throws IOException {
         Map<String, Object> outfit = new LinkedHashMap<>();
         String name = file.getFileName().toString();
@@ -476,6 +523,10 @@ public class SkinEditorBridge {
         return outfit;
     }
 
+    /**
+     * @param file a file
+     * @return {@code true} for an existing {@code .nexskin} file
+     */
     private static boolean isNexSkin(Path file) {
         return Files.isRegularFile(file) && file.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".nexskin");
     }
@@ -509,6 +560,10 @@ public class SkinEditorBridge {
         }
     }
 
+    /**
+     * @param directory a character folder
+     * @return the display name from {@value #CHARACTER_META}, {@code null} if there is none
+     */
     private static String readDisplayName(Path directory) {
         Path meta = directory.resolve(CHARACTER_META);
         if (!Files.isRegularFile(meta)) return null;
@@ -749,15 +804,24 @@ public class SkinEditorBridge {
         }
     }
 
+        /** @param file a file the user opened or saved */
         private static void remember(Path file) {
         knownFiles.add(file.toAbsolutePath().normalize());
     }
 
+    /**
+     * @param file a file
+     * @return {@code true} if the editor may write it
+     */
     private static boolean isKnownFile(Path file) {
         Path normalized = file.toAbsolutePath().normalize();
         return knownFiles.contains(normalized) || recent().contains(normalized) || libraryPath(normalized.toString()) != null;
     }
 
+    /**
+     * @param path a path
+     * @return it, if it lies in the skin library, else {@code null}
+     */
     private static Path libraryPath(String path) {
         if (path == null || path.isBlank()) return null;
         try {
@@ -769,6 +833,12 @@ public class SkinEditorBridge {
         }
     }
 
+    /**
+     * A cached skin texture.
+     *
+     * @param png     the texture, {@code null} if the player has none
+     * @param expires when it expires, in epoch milliseconds
+     */
     private record CachedTexture(byte[] png, long expires) {
     }
 
@@ -910,6 +980,16 @@ public class SkinEditorBridge {
         }
     }
 
+    /**
+     * Uploads a skin and changes the cape of the account.
+     *
+     * @param accessToken the access token
+     * @param data        the skin as PNG, base64
+     * @param variant     {@code classic} or {@code slim}
+     * @param capeMode    {@code hide} to hide the cape, {@code set} to show {@code capeId}, anything else keeps it
+     * @param capeId      the cape to show for {@code set}
+     * @return the new skin and capes, or the error
+     */
     private static Map<String, Object> applySkin(String accessToken, String data, String variant, String capeMode, String capeId) {
         if (accessToken == null || accessToken.isBlank()) return error("Not logged in");
         try {
@@ -950,6 +1030,16 @@ public class SkinEditorBridge {
         }
     }
 
+    /**
+     * @param accessToken the access token
+     * @param path        the path below the profile service
+     * @param method      the HTTP method
+     * @param body        the body
+     * @param contentType the type of the body, {@code null} for none
+     * @return the answer as map
+     * @throws IOException if the request fails
+     * @throws InterruptedException if the thread is interrupted while it waits
+     */
     private static Map<?, ?> profileRequest(String accessToken, String path, String method, HttpRequest.BodyPublisher body, String contentType) throws IOException, InterruptedException {
         HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(PROFILE_SERVICE + path)).timeout(Duration.ofSeconds(30)).header("Authorization", "Bearer " + accessToken).header("User-Agent", "NEX App").method(method, body);
         if (contentType != null) request.header("Content-Type", contentType);
@@ -962,6 +1052,10 @@ public class SkinEditorBridge {
         return json;
     }
 
+    /**
+     * @param entries the skins or capes of a profile
+     * @return the URL of the active one, {@code null} if none
+     */
     private static String activeUrl(Object entries) {
         if (!(entries instanceof List<?> list)) return null;
         for (Object entry : list) {
@@ -970,6 +1064,15 @@ public class SkinEditorBridge {
         return null;
     }
 
+    /**
+     * @param id     the cape id
+     * @param alias  its name
+     * @param url    its texture
+     * @param active {@code true} if it is shown
+     * @return the cape for the editor with its texture as data URL
+     * @throws IOException if the texture can't be loaded
+     * @throws InterruptedException if the thread is interrupted while it waits
+     */
     private static Map<String, Object> capeEntry(String id, String alias, String url, boolean active) throws IOException, InterruptedException {
         Map<String, Object> cape = new LinkedHashMap<>();
         cape.put("id", id);
@@ -1015,11 +1118,17 @@ public class SkinEditorBridge {
         return response.body();
     }
 
+    /**
+     * @param name     a name for a file or folder
+     * @param fallback the name if nothing is left
+     * @return the name without characters the systems refuse
+     */
     private static String sanitizeName(String name, String fallback) {
         String clean = name == null ? "" : name.replaceAll("[\\\\/:*?\"<>|]+", "_").replaceAll("^[.\\s]+|[.\\s]+$", "").trim();
         return clean.isBlank() ? fallback : clean;
     }
 
+    /** Opens the skin library in the file manager. */
     private static void openSkinsDirectory() {
         try {
             Path directory = getSkinsDirectory();
@@ -1030,6 +1139,7 @@ public class SkinEditorBridge {
         }
     }
 
+    /** @param directory a folder to open in the file manager */
     private static void openDirectory(Path directory) {
         try {
             OperatingSystem.openDirectory(directory);
@@ -1038,6 +1148,10 @@ public class SkinEditorBridge {
         }
     }
 
+    /**
+     * @param requestId the request of the frontend
+     * @param result    the answer
+     */
     private void resolve(String requestId, Map<String, Object> result) {
         try {
             window.call("nexSkinBridgeResolve", requestId, result);
@@ -1046,6 +1160,12 @@ public class SkinEditorBridge {
         }
     }
 
+    /**
+     * @param title     the dialog title
+     * @param fileName  the suggested file name, {@code null} to open
+     * @param directory the start folder, {@code null} for the library
+     * @return the dialog options
+     */
     private static NativeFileDialog.Options options(String title, String fileName, Path directory) {
         Path start = directory != null && Files.isDirectory(directory) ? directory : skinsDirectoryOrHome();
         List<String> extensions = fileName == null ? List.of("png", "nexskin") : List.of(extensionOf(fileName, "nexskin"));
@@ -1053,6 +1173,7 @@ public class SkinEditorBridge {
         return new NativeFileDialog.Options(title, filterName, extensions, start, fileName);
     }
 
+    /** @return the skin library, the home folder if it can't be created */
     private static Path skinsDirectoryOrHome() {
         Path directory = getSkinsDirectory();
         try {
@@ -1063,6 +1184,10 @@ public class SkinEditorBridge {
         }
     }
 
+    /**
+     * @param file a file
+     * @return it, or a file with a number added if it exists
+     */
     private static Path uniqueFile(Path file) {
         if (!Files.exists(file)) return file;
         String name = file.getFileName().toString();
@@ -1075,27 +1200,50 @@ public class SkinEditorBridge {
         }
     }
 
+    /** @return the webview of the window */
     private Webview owner() {
         return window.getWebview();
     }
 
+    /**
+     * @param args the arguments of a binding call
+     * @return them as list
+     */
     private static List<?> parse(String args) {
         return Json.arguments(args);
     }
 
+    /**
+     * @param params the arguments
+     * @param index  the position
+     * @return the argument as text, {@code null} if it is missing
+     */
     private static String string(List<?> params, int index) {
         return Json.argument(params, index);
     }
 
+    /**
+     * @param name a file name
+     * @return {@code true} if the editor opens it
+     */
     private static boolean hasValidExtension(String name) {
         return EXTENSIONS.contains(extensionOf(name, ""));
     }
 
+    /**
+     * @param name     a file name
+     * @param fallback the extension if it has none
+     * @return its extension in lower case
+     */
     private static String extensionOf(String name, String fallback) {
         int dot = name.lastIndexOf('.');
         return dot >= 0 && dot < name.length() - 1 ? name.substring(dot + 1).toLowerCase(Locale.ROOT) : fallback;
     }
 
+    /**
+     * @param name a file name
+     * @return it without characters the systems refuse
+     */
     private static String sanitizeFileName(String name) {
         String clean = name.replaceAll("[\\\\/:*?\"<>|]+", "_").trim();
         return clean.isBlank() ? "skin.nexskin" : clean;
@@ -1152,12 +1300,20 @@ public class SkinEditorBridge {
         return uuid == null ? "" : uuid.replace("-", "").toLowerCase(Locale.ROOT);
     }
 
+    /**
+     * @param status a status
+     * @return an answer with it
+     */
     private static Map<String, Object> result(String status) {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("status", status);
         return result;
     }
 
+    /**
+     * @param message an error message
+     * @return an error answer with it
+     */
     private static Map<String, Object> error(String message) {
         Map<String, Object> result = result("error");
         result.put("message", message == null ? "Unknown error" : message);

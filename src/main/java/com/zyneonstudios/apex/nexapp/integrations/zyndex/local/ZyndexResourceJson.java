@@ -71,7 +71,12 @@ public final class ZyndexResourceJson {
         return json;
     }
 
-    /** Serializes an array of resource versions. */
+    /**
+     * Serializes an array of resource versions.
+     *
+     * @param versions the versions
+     * @return them as JSON array
+     */
     private static ArrayNode writeVersions(ZyndexResourceVersion[] versions) {
         ArrayNode array = Json.array();
         if (versions != null) {
@@ -80,7 +85,12 @@ public final class ZyndexResourceJson {
         return array;
     }
 
-    /** Serializes shared and type-specific version metadata. */
+    /**
+     * Serializes shared and type-specific version metadata.
+     *
+     * @param version the version
+     * @return it as JSON
+     */
     private static ObjectNode writeVersion(ZyndexResourceVersion version) {
         if (version instanceof StoredVersion stored) return stored.data.deepCopy();
         ObjectNode json = Json.object();
@@ -136,7 +146,13 @@ public final class ZyndexResourceJson {
         return json;
     }
 
-    /** Writes a named property through the shared Jackson mapper. */
+    /**
+     * Writes a named property through the shared Jackson mapper.
+     *
+     * @param json  the object to write into
+     * @param name  the property
+     * @param value the value
+     */
     private static void put(ObjectNode json, String name, Object value) {
         json.set(name, Json.mapper().valueToTree(value));
     }
@@ -152,7 +168,16 @@ public final class ZyndexResourceJson {
         return new StoredResource(object);
     }
 
-    /** Reads a property, providing a fallback for absent or null metadata. */
+    /**
+     * Reads a property, providing a fallback for absent or null metadata.
+     *
+     * @param json     the object
+     * @param name     the property
+     * @param type     the type to read
+     * @param fallback the value if it is absent or {@code null}
+     * @param <T>      the type
+     * @return the value
+     */
     static <T> T value(JsonNode json, String name, Class<T> type, T fallback) {
         JsonNode node = json.get(name);
         if (node == null || node.isNull()) return fallback;
@@ -160,7 +185,13 @@ public final class ZyndexResourceJson {
         return Json.mapper().treeToValue(node, type);
     }
 
-    /** Reads an optional map of loader version requirements. */
+    /**
+     * Reads an optional map of loader version requirements.
+     *
+     * @param data the object
+     * @param name the property
+     * @return the map, empty if it is absent
+     */
     static Map<String, String> stringMap(JsonNode data, String name) {
         JsonNode node = data.get(name);
         return node == null || node.isNull() ? Map.of()

@@ -58,13 +58,18 @@ import java.util.stream.Collectors;
  */
 public class WebviewWindow {
 
+    /** The logger. */
     private static final Logger LOGGER = Logger.get("Window");
 
+    /** The open windows by id. */
     private static final Map<String, WebviewWindow> windows = new ConcurrentHashMap<>();
+    /** A valid JavaScript function name. */
     private static final Pattern FUNCTION_NAME = Pattern.compile("[A-Za-z_$][A-Za-z0-9_$]*");
+    /** How long creating a webview may take. */
     private static final Duration CREATE_TIMEOUT = Duration.ofSeconds(30);
     /** The stack size of the UI threads, independent of {@code -Xss}: the native webview code needs a deep stack. */
     private static final long WINDOW_STACK_SIZE = 8L * 1024 * 1024;
+    /** The page shown while the UI loads. */
     private static final String LOADING_PAGE = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><style>"
             + "html,body{margin:0;height:100%;overflow:hidden;background:#202020}"
             + "body{display:flex;align-items:center;justify-content:center}"
@@ -72,14 +77,21 @@ public class WebviewWindow {
             + "opacity:0;animation:s 1s linear infinite,f .3s .15s forwards}"
             + "@keyframes s{to{rotate:360deg}}@keyframes f{to{opacity:1}}"
             + "</style></head><body><i></i></body></html>";
+    /** The window icon extracted to a file, {@code null} until needed. */
     private static volatile Path iconFile;
 
+    /** The page load events by id. */
     private final Map<UUID, PageLoadEvent> loadEvents = new ConcurrentHashMap<>();
+    /** Completes when the webview exists. */
     private final CompletableFuture<Webview> created = new CompletableFuture<>();
+    /** {@code true} if the window draws its own frame. */
     private final boolean isBorderless = !Main.useNativeFrame();
 
+    /** The webview, {@code null} until it exists. */
     private volatile Webview webview = null;
+    /** The id of the window. */
     private String id;
+    /** The address the window loads. */
     private String url = Main.getBaseUrl() + "/";
     /** The width of the main window when it opens, in pixels. */
     private static final int MAIN_WIDTH = 1280;
@@ -89,9 +101,13 @@ public class WebviewWindow {
     private static final int SECONDARY_WIDTH = 1024;
     /** The height of a secondary window when it opens, in pixels. */
     private static final int SECONDARY_HEIGHT = 576;
+    /** The width of the window. */
     private int width = MAIN_WIDTH;
+    /** The height of the window. */
     private int height = MAIN_HEIGHT;
+    /** {@code true} for a secondary window. */
     private boolean secondary;
+    /** {@code true} while the window restarts, so closing it doesn't stop the application. */
     private volatile boolean restart = false;
 
     /** Creates the main window. It opens with {@link #launchWindow()}. */
@@ -235,24 +251,40 @@ public class WebviewWindow {
         OperatingSystem.openAsync(target);
     }
 
+    /**
+     * @param name a name
+     * @return {@code true} if it is a valid JavaScript function name
+     */
     static boolean isFunctionName(String name) {
         return name != null && FUNCTION_NAME.matcher(name).matches();
     }
 
+    /** @return a copy of the open windows */
     private static Collection<WebviewWindow> allWindows() {
         return List.copyOf(windows.values());
     }
 
+    /** @return the address of the window with the window parameters */
     private String buildUrl() {
         return buildUrl(this.url);
     }
 
+    /**
+     * @param targetUrl an address
+     * @return it with the window parameters, empty if it is blank
+     */
     private String buildUrl(String targetUrl) {
         if (targetUrl == null || targetUrl.isBlank()) return "";
         String mode = secondary ? "secondary" : "primary";
         return withParameter(withParameter(targetUrl, "borderless", String.valueOf(isBorderless)), "mode", mode);
     }
 
+    /**
+     * @param url   an address
+     * @param key   a query parameter
+     * @param value its value
+     * @return the address with the parameter set
+     */
     private static String withParameter(String url, String key, String value) {
         if (url.matches("(?i).*[?&]" + key + "=[^&#]*.*")) {
             return url.replaceFirst("(?i)([?&])" + key + "=[^&#]*", "$1" + key + "=" + value);
@@ -282,6 +314,7 @@ public class WebviewWindow {
         if (!Main.runOnFirstThread(task)) Thread.ofPlatform().name("nex-window-" + id).stackSize(WINDOW_STACK_SIZE).start(task);
     }
 
+    /** Creates the webview and runs its window loop until it closes. */
     private void runWindow() {
         try {
             boolean earlyStart = !Main.isReady();
@@ -369,6 +402,10 @@ public class WebviewWindow {
         }
     }
 
+    /**
+     * @return the window icon as file
+     * @throws IOException if it can't be extracted
+     */
     private static synchronized Path iconFile() throws IOException {
         if (iconFile != null) return iconFile;
         String resource = OperatingSystem.isWindows() ? "/icon.ico" : "/icon.png";
@@ -382,6 +419,7 @@ public class WebviewWindow {
         return iconFile;
     }
 
+    /** Registers the bindings of the window buttons: close, minimize, maximize, move and resize. */
     private void initWindowControls() {
         bind("closeWindow", (_) -> {
             close();
@@ -473,6 +511,7 @@ public class WebviewWindow {
         });
     }
 
+    /** Registers the general bindings of the window. */
     private void initBindings() {
         bind("openSecondaryFrame", (path) -> {
             String target = argument(path);
@@ -695,6 +734,10 @@ public class WebviewWindow {
         return Integer.parseInt(color.substring(1), 16);
     }
 
+    /**
+     * @param args the arguments of a binding call as JSON array
+     * @return the first argument as text
+     */
     private static String argument(String args) {
         if (args == null) return "";
         return args.replaceAll("^\\s*\\[\\s*\"?|\"?\\s*]\\s*$", "").trim();

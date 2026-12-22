@@ -17,12 +17,16 @@ import java.util.Map;
  */
 final class GameInstaller {
 
+    /** The logger. */
     private static final Logger LOGGER = Logger.get("Minecraft");
+    /** Where the asset objects are downloaded from. */
     private static final String RESOURCES = "https://resources.download.minecraft.net/";
 
+    /** The shared Minecraft directory. */
     private final MinecraftPaths paths;
     /** Java runtimes shared by the installer and launcher. */
     final JavaRuntimes runtimes;
+    /** The version manifest, {@code null} until it is loaded. */
     private VersionManifest manifest;
 
     /**
@@ -76,6 +80,11 @@ final class GameInstaller {
         return version;
     }
 
+    /**
+     * @param id a version id
+     * @return its version file, downloaded if it is missing or changed
+     * @throws IOException if it can't be loaded
+     */
     private JsonNode versionFile(String id) throws IOException {
         Path file = paths.versionJson(id);
         GameVersion known = null;
@@ -94,6 +103,11 @@ final class GameInstaller {
         return Nodes.read(file);
     }
 
+    /**
+     * @param version the version
+     * @param listener gets the progress
+     * @throws IOException if the client jar can't be downloaded
+     */
     private void installClient(ResolvedVersion version, InstallListener listener) throws IOException {
         String jarId = version.jarId();
         JsonNode node = version.node(jarId);
@@ -108,6 +122,11 @@ final class GameInstaller {
         Downloader.download(new Downloader.Download(Nodes.text(client, "url"), jar, Nodes.text(client, "sha1"), Nodes.number(client, "size", -1)), false);
     }
 
+    /**
+     * @param version  the version
+     * @param listener gets the progress
+     * @throws IOException if a library can't be downloaded
+     */
     private void installLibraries(ResolvedVersion version, InstallListener listener) throws IOException {
         listener.onStep("Downloading libraries");
         List<Downloader.Download> downloads = new ArrayList<>();
@@ -121,6 +140,11 @@ final class GameInstaller {
         if (!missing.isEmpty()) throw new GameInstallException("Libraries without download are missing: " + String.join(", ", missing));
     }
 
+    /**
+     * @param version  the version
+     * @param listener gets the progress
+     * @throws IOException if an asset can't be downloaded
+     */
     private void installAssets(ResolvedVersion version, InstallListener listener) throws IOException {
         JsonNode reference = version.assetIndex();
         String url = Nodes.text(reference, "url");
@@ -175,6 +199,10 @@ final class GameInstaller {
         }
     }
 
+    /**
+     * @param version the version
+     * @throws IOException if the logging configuration can't be downloaded
+     */
     private void installLogging(ResolvedVersion version) throws IOException {
         Path file = loggingFile(version);
         if (file == null) return;

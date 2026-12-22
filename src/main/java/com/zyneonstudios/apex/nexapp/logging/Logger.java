@@ -38,18 +38,29 @@ public final class Logger {
     /** How many entries {@link #getHistory()} keeps. */
     public static final int HISTORY_SIZE = 500;
 
+    /** The standard output, kept before anything can replace it. */
     private static final PrintStream OUT = System.out;
+    /** The error output, kept before anything can replace it. */
     private static final PrintStream ERR = System.err;
+    /** The time format of the lines. */
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss.SSS").withZone(ZoneId.systemDefault());
+    /** The loggers by source. */
     private static final Map<String, Logger> loggers = new ConcurrentHashMap<>();
+    /** Get every message. */
     private static final List<LogListener> listeners = new CopyOnWriteArrayList<>();
+    /** The latest messages, at most {@link #HISTORY_SIZE}. */
     private static final Deque<LogEntry> history = new ArrayDeque<>(HISTORY_SIZE);
+    /** {@code true} while a message is handed to the listeners, so their own messages don't loop. */
     private static final ThreadLocal<Boolean> dispatching = ThreadLocal.withInitial(() -> false);
+    /** {@code true} if debug messages are shown. */
     private static volatile boolean debug = false;
+    /** The log file, {@code null} if none is written. */
     private static volatile LogFile file;
 
+    /** The name shown with every message. */
     private final String source;
 
+    /** @param source the name shown with every message */
     private Logger(String source) {
         this.source = source;
     }
@@ -221,6 +232,10 @@ public final class Logger {
         file = null;
     }
 
+    /**
+     * @param entry a message
+     * @return it as a log line, with stack trace if there is one
+     */
     private static String format(LogEntry entry) {
         StringBuilder line = new StringBuilder()
                 .append('[').append(TIME.format(Instant.ofEpochMilli(entry.timestamp()))).append("] [")
@@ -230,6 +245,11 @@ public final class Logger {
         return line.toString();
     }
 
+    /**
+     * @param message a message with {@code {}} placeholders
+     * @param args    the values for the placeholders
+     * @return the message with the values filled in
+     */
     private static String format(String message, Object... args) {
         if (message == null) return "null";
         if (args.length == 0 || !message.contains("{}")) return message;
@@ -244,6 +264,10 @@ public final class Logger {
         return result.append(message, start, message.length()).toString();
     }
 
+    /**
+     * @param message a message
+     * @return how many {@code {}} placeholders it has
+     */
     private static int placeholders(String message) {
         if (message == null) return 0;
         int count = 0;
@@ -251,6 +275,10 @@ public final class Logger {
         return count;
     }
 
+    /**
+     * @param error an error
+     * @return its stack trace as text
+     */
     private static String stackTrace(Throwable error) {
         StringWriter writer = new StringWriter();
         error.printStackTrace(new PrintWriter(writer));

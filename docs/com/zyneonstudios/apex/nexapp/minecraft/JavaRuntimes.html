@@ -222,10 +222,12 @@ into package lookup, a download through <a href="Downloader.html" title="class i
              throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
 <div class="block">Returns the installed executable, or null if the managed runtime is missing.</div>
 <dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the version and architecture</dd>
 <dt>Returns:</dt>
 <dd>the installed executable, or null if the managed runtime is missing</dd>
 <dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if the directory can't be read</dd>
 </dl>
 </div>
 </section>
@@ -237,6 +239,8 @@ into package lookup, a download through <a href="Downloader.html" title="class i
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">inUse</span><wbr><span class="parameters">(<a href="JavaRuntimes.Slot.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">JavaRuntimes.Slot</a>&nbsp;slot)</span></div>
 <div class="block">Returns whether a running game or installer uses this managed runtime.</div>
 <dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the version and architecture</dd>
 <dt>Returns:</dt>
 <dd>whether a running game or installer uses this managed runtime</dd>
 </dl>
@@ -249,6 +253,12 @@ into package lookup, a download through <a href="Downloader.html" title="class i
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">configured</span><wbr><span class="parameters">(<a href="JavaRuntimes.Slot.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">JavaRuntimes.Slot</a>&nbsp;slot)</span></div>
 <div class="block">Returns the configured executable, even when its installation has moved.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the version and architecture</dd>
+<dt>Returns:</dt>
+<dd>the path the user chose, <code>null</code> if none</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -278,6 +288,12 @@ into package lookup, a download through <a href="Downloader.html" title="class i
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name">custom</span><wbr><span class="parameters">(<a href="JavaRuntimes.Slot.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">JavaRuntimes.Slot</a>&nbsp;slot)</span></div>
 <div class="block">Returns a still usable custom executable, or null to use the managed installation.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>slot</code> - the version and architecture</dd>
+<dt>Returns:</dt>
+<dd>the executable, <code>null</code> for the managed one</dd>
+</dl>
 </div>
 </section>
 </li>

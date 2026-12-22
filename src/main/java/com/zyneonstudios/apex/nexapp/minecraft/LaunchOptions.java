@@ -74,21 +74,39 @@ public record LaunchOptions(MinecraftSession session, Path gameDirectory, int mi
      */
     public static final class Builder {
 
+        /** The session to start with. */
         private final MinecraftSession session;
+        /** The game directory. */
         private final Path gameDirectory;
+        /** The smallest heap in MiB, 0 for the default. */
         private int minMemory;
+        /** The largest heap in MiB, 0 for the default. */
         private int maxMemory;
+        /** The window width, 0 for the default. */
         private int width;
+        /** The window height, 0 for the default. */
         private int height;
+        /** The Java executable, {@code null} to choose one. */
         private Path javaExecutable;
+        /** The server to join, {@code null} for none. */
         private String server;
+        /** Extra JVM arguments. */
         private final List<String> jvmArguments = new ArrayList<>();
+        /** Extra game arguments. */
         private final List<String> gameArguments = new ArrayList<>();
+        /** The launcher name the game sees. */
         private String launcherName;
+        /** The launcher version the game sees. */
         private String launcherVersion;
+        /** Gets the output of the game, {@code null} to drop it. */
         private Consumer<String> output;
+        /** Extra environment variables. */
         private final Map<String, String> environment = new HashMap<>();
 
+        /**
+         * @param session       the session to start with
+         * @param gameDirectory the game directory
+         */
         private Builder(MinecraftSession session, Path gameDirectory) {
             this.session = session;
             this.gameDirectory = gameDirectory;
@@ -184,6 +202,7 @@ public record LaunchOptions(MinecraftSession session, Path gameDirectory, int mi
             return this;
         }
 
+        /** @return the options */
         public LaunchOptions build() {
             return new LaunchOptions(session, gameDirectory, minMemory, maxMemory, width, height, javaExecutable, server,
                     jvmArguments, gameArguments, launcherName, launcherVersion, output, environment);

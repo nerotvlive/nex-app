@@ -5,7 +5,9 @@ import java.util.UUID;
 /** Runs whenever a window loaded a page. {@link #url()} holds the loaded URL while the event runs. */
 public abstract class PageLoadEvent implements Event {
 
+    /** The id of the event. */
     private final UUID uuid = UUID.randomUUID();
+    /** The loaded URL while the event runs. */
     String url;
 
     /** Creates an event without URL. */

@@ -270,7 +270,7 @@ export interface ForeignInstance {
 
 /** Another launcher with its instances. */
 export interface ForeignLauncher {
-    /** For example `nexapp3`, `curseforge`, `modrinth`, `prism`, `multimc`, `technic`, `minecraft` or `custom`. */
+    /** For example `curseforge`, `modrinth`, `prism`, `multimc`, `technic`, `minecraft` or `custom`. */
     id: string;
     /** The name of the launcher, or of the folder the user added. */
     name: string;
@@ -294,7 +294,6 @@ export interface LauncherStyle {
 
 /** The colors and icons of the launchers, like the colors of the search sources. */
 const LAUNCHER_STYLES: Record<string, LauncherStyle> = {
-    nexapp3: {color: "#7c3aed", text: "#ffffff", icon: "bi-rocket-takeoff"},
     curseforge: {color: "#f16436", text: "#ffffff", icon: "bi-fire"},
     modrinth: {color: "#1bd96a", text: "#0b2b17", icon: "bi-box-seam"},
     prism: {color: "#9d7ad8", text: "#ffffff", icon: "bi-gem"},

@@ -16,10 +16,14 @@ import java.util.regex.Pattern;
  */
 public final class LoaderVersions {
 
+    /** A version in Maven metadata. */
     private static final Pattern MAVEN_VERSION = Pattern.compile("<version>([^<]+)</version>");
+    /** The recommended and latest Forge versions. */
     private static final String FORGE_PROMOTIONS = "https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json";
+    /** The NeoForge versions. */
     private static final String NEOFORGE_VERSIONS = "https://maven.neoforged.net/api/maven/versions/releases/net/neoforged/";
 
+    /** Only static methods. */
     private LoaderVersions() {
     }
 
@@ -175,6 +179,12 @@ public final class LoaderVersions {
         };
     }
 
+    /**
+     * @param loader           {@link ModLoader#FABRIC} or {@link ModLoader#QUILT}
+     * @param minecraftVersion the Minecraft version
+     * @return the loader entries of the meta server
+     * @throws IOException if it can't be reached
+     */
     private static List<JsonNode> fabricEntries(ModLoader loader, String minecraftVersion) throws IOException {
         JsonNode response = Downloader.json(FabricInstaller.meta(loader) + "/versions/loader/" + FabricInstaller.encode(minecraftVersion));
         List<JsonNode> entries = new ArrayList<>();
@@ -197,6 +207,10 @@ public final class LoaderVersions {
         return parts[0] + "." + (parts.length > 1 ? parts[1] : "0") + "." + (parts.length > 2 ? parts[2] : "0") + ".";
     }
 
+    /**
+     * @param versions loader versions
+     * @return them sorted, newest first
+     */
     private static List<String> newestFirst(List<String> versions) {
         List<String> sorted = new ArrayList<>(versions);
         sorted.sort(Comparator.comparing((String version) -> version, LoaderVersions::compare).reversed());

@@ -17,19 +17,32 @@ import static java.lang.foreign.ValueLayout.JAVA_INT;
  */
 final class LinuxSecretBackend implements SecretBackend {
 
+    /** The name of the libsecret schema. */
     private static final String SCHEMA_NAME = "com.zyneonstudios.apex.nexapp.Secret";
+    /** The size of a libsecret schema struct in bytes. */
     private static final long SCHEMA_SIZE = 592;
+    /** Where the attributes start in the schema struct. */
     private static final long SCHEMA_ATTRIBUTES_OFFSET = 16;
+    /** The size of one schema attribute. */
     private static final long SCHEMA_ATTRIBUTE_SIZE = 16;
+    /** The libsecret type of a string attribute. */
     private static final int ATTRIBUTE_STRING = 0;
+    /** Where the message lies in a GError. */
     private static final long ERROR_MESSAGE_OFFSET = 8;
 
+    /** The service the secrets belong to. */
     private final String service;
+    /** The schema the secrets are stored with. */
     private final MemorySegment schema;
+    /** {@code secret_password_storev_sync}. */
     private final MethodHandle store;
+    /** {@code secret_password_lookupv_sync}. */
     private final MethodHandle lookup;
+    /** {@code secret_password_clearv_sync}. */
     private final MethodHandle clear;
+    /** {@code secret_password_free}. */
     private final MethodHandle passwordFree;
+    /** {@code g_error_free}. */
     private final MethodHandle errorFree;
 
     /**
@@ -62,6 +75,13 @@ final class LinuxSecretBackend implements SecretBackend {
         setAttribute(arena, 1, "account");
     }
 
+    /**
+     * Writes a string attribute into the schema.
+     *
+     * @param arena the memory of the schema
+     * @param index the position of the attribute
+     * @param name  the attribute name
+     */
     private void setAttribute(Arena arena, int index, String name) {
         long offset = SCHEMA_ATTRIBUTES_OFFSET + index * SCHEMA_ATTRIBUTE_SIZE;
         schema.set(ADDRESS, offset, arena.allocateFrom(name));
@@ -131,6 +151,11 @@ final class LinuxSecretBackend implements SecretBackend {
         return "libsecret";
     }
 
+    /**
+     * @param errorPointer where libsecret put an error, if any
+     * @param action       what was done, for the message
+     * @throws Throwable if libsecret reported an error
+     */
     private void checkError(MemorySegment errorPointer, String action) throws Throwable {
         MemorySegment error = errorPointer.get(ADDRESS, 0);
         if (error.equals(MemorySegment.NULL)) return;
@@ -144,6 +169,11 @@ final class LinuxSecretBackend implements SecretBackend {
         throw new SecretStoreException("libsecret failed to " + action + ": " + message);
     }
 
+    /**
+     * @param arena the memory of the lookup
+     * @param names the library names to try, in order
+     * @return the first library that could be loaded
+     */
     private static SymbolLookup library(Arena arena, String... names) {
         IllegalArgumentException last = null;
         for (String name : names) {
@@ -156,6 +186,12 @@ final class LinuxSecretBackend implements SecretBackend {
         throw new SecretStoreException(names[0] + " is not installed", last);
     }
 
+    /**
+     * @param lookup a library
+     * @param symbol a function name
+     * @return the function
+     * @throws SecretStoreException if the library has no such function
+     */
     private static MemorySegment find(SymbolLookup lookup, String symbol) {
         return lookup.find(symbol).orElseThrow(() -> new SecretStoreException("Missing native symbol " + symbol));
     }

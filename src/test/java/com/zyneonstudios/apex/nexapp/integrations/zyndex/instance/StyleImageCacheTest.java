@@ -6,8 +6,14 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Base64;
+import java.util.Set;
+import java.util.stream.Stream;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -133,6 +139,50 @@ class StyleImageCacheTest {
             assertNull(cache.cached(base + "/page"));
         } finally {
             server.stop(0);
+        }
+    }
+
+    /**
+     * Entries no instance links to go after 30 days without use; reading or refreshing an entry counts as use.
+     *
+     * @throws Exception if the test server or the cache fails
+     */
+    @Test
+    void removesUnusedPictures() throws Exception {
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/", exchange -> {
+            exchange.sendResponseHeaders(200, PNG.length);
+            exchange.getResponseBody().write(PNG);
+            exchange.close();
+        });
+        server.start();
+        String base = "http://127.0.0.1:" + server.getAddress().getPort();
+        String unused = base + "/unused.png";
+        String linked = base + "/linked.png";
+        String read = base + "/read.png";
+        StyleImageCache cache = new StyleImageCache(directory);
+        try {
+            cache.refresh(unused);
+            cache.refresh(linked);
+            cache.refresh(read);
+        } finally {
+            server.stop(0);
+        }
+        FileTime old = FileTime.from(Instant.now().minus(Duration.ofDays(40)));
+        try (Stream<Path> files = Files.list(directory)) {
+            for (Path file : files.toList()) {
+                Files.setLastModifiedTime(file, old);
+            }
+        }
+        assertNotNull(cache.cached(read));
+
+        assertEquals(0, cache.cleanUp(Set.of(linked), Instant.now().minus(Duration.ofDays(20))));
+        assertEquals(1, cache.cleanUp(Set.of(linked), Instant.now()));
+        assertNull(cache.cached(unused));
+        assertNotNull(cache.cached(linked));
+        assertNotNull(cache.cached(read));
+        try (Stream<Path> files = Files.list(directory)) {
+            assertEquals(4, files.count());
         }
     }
 }

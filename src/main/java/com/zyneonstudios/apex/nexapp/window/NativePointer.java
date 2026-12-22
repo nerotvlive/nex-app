@@ -155,6 +155,8 @@ final class NativePointer {
      * Lets the current thread use physical pixels on every monitor.
      *
      * @return the previous DPI awareness context, {@code null} if it couldn't be changed
+     * @param calls the native functions
+     * @throws Throwable if a native call fails
      */
     private static MemorySegment enterPerMonitor(Functions calls) throws Throwable {
         if (calls.dpiContext() == null) return null;
@@ -165,6 +167,8 @@ final class NativePointer {
      * Restores the DPI awareness context of the thread.
      *
      * @param previous the context returned by {@link #enterPerMonitor(Functions)}
+     * @param calls the native functions
+     * @throws Throwable if a native call fails
      */
     private static void leave(Functions calls, MemorySegment previous) throws Throwable {
         if (calls.dpiContext() == null || previous == null || previous.address() == 0) return;

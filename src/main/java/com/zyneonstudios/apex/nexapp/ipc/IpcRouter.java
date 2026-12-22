@@ -28,8 +28,7 @@ import java.util.regex.Pattern;
  * {@code status} and a {@code message}.
  * <p>
  * Only pages in native windows can call commands. There is no network endpoint, so no website and no other process
- * can reach them. Modules register their own commands with {@link #register(String, IpcHandler)}; command names are
- * dot-separated identifiers like {@code downloads.control}.
+ * can reach them. Command names are dot-separated identifiers like {@code downloads.control}.
  */
 public final class IpcRouter {
 
@@ -100,7 +99,7 @@ public final class IpcRouter {
     }
 
     /**
-     * Removes a command, for example when a module is unloaded.
+     * Removes a command.
      *
      * @param command the command name
      * @return {@code true} if the command was registered
@@ -141,7 +140,7 @@ public final class IpcRouter {
     }
 
     /**
-     * Executes a command directly on the calling thread, for example from a module or a test.
+     * Executes a command directly on the calling thread, for example from a test.
      *
      * @param command the command name
      * @param payload the payload, may be {@code null}

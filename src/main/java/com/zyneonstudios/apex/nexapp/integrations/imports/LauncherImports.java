@@ -164,13 +164,13 @@ public final class LauncherImports {
      * @param imported gives the instance a game directory was imported into, {@code null} if it wasn't
      * @param latest   gives the newest Minecraft version for {@code release} or {@code snapshot}, {@code null} if
      *                 unknown; for profiles of the Minecraft Launcher that follow the newest version
-     * @return the launchers that have instances on this computer
+     * @return the launchers that have instances on this computer; the NEX App 3 is left out, its instances are taken
+     * over by themselves ({@link #nexApp3(Function)})
      */
     public static List<Launcher> detect(List<String> added, Function<String, String> imported, Function<String, String> latest) {
         Path home = Path.of(System.getProperty("user.home"));
         Path data = dataFolder(home);
         List<Launcher> launchers = new ArrayList<>();
-        add(launchers, NEX_APP_3, "NEX App 3", false, nexApp3(nexApp3Directory(home)), imported);
         add(launchers, "curseforge", "CurseForge", false, curseforge(home.resolve("curseforge").resolve("minecraft").resolve("Instances")), imported);
         add(launchers, "modrinth", "Modrinth App", false, modrinth(data.resolve("ModrinthApp")), imported);
         add(launchers, "prism", "Prism Launcher", false, multimc(data.resolve("PrismLauncher"), "prism"), imported);

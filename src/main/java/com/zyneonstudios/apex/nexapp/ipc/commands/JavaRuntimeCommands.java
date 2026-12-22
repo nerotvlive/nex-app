@@ -40,6 +40,12 @@ public final class JavaRuntimeCommands {
     /** The running or failed installs by runtime. */
     private final Map<Slot, DownloadManager.Job> operations = new HashMap<>();
 
+    /**
+     * Creates the commands.
+     */
+    public JavaRuntimeCommands() {
+    }
+
     /** The state of a runtime install. */
     public enum State {
 

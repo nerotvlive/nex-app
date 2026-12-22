@@ -23,8 +23,8 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 /**
- * Takes the instances of the NEX App 3 over by itself: a while after the start every instance that wasn't tried yet
- * is copied, linked to its NEX or Modrinth pack where possible. The library then asks whether the old folders shall be
+ * Takes the instances of the NEX App 3 over by itself: a while after the start every instance that wasn't taken over
+ * yet is copied (one that fails is tried again on the next start), linked to its NEX or Modrinth pack where possible. The library then asks whether the old folders shall be
  * deleted ({@code imports.nexApp3}, {@code imports.nexApp3Cleanup}). An instance is only taken over once, also if the
  * user deletes it again.
  */
@@ -49,7 +49,7 @@ final class NexApp3Commands {
     /**
      * What is kept in {@code <app>/data/nexApp3Import.json}.
      *
-     * @param tried   the game directories that were taken over or tried
+     * @param tried   the game directories that were taken over
      * @param pending the imports whose old folders the user wasn't asked about yet
      */
     record State(List<String> tried, List<Imported> pending) {
@@ -147,12 +147,17 @@ final class NexApp3Commands {
                 State state = read();
                 if (state.tried().contains(found.folder())) continue;
                 List<Imported> pending = new ArrayList<>(state.pending());
-                if (found.imported() == null && found.minecraft() != null) {
+                if (found.imported() == null) {
+                    if (found.minecraft() == null) {
+                        LOGGER.warn("The NEX App 3 instance " + found.name() + " names no Minecraft version, it is tried again on the next start");
+                        continue;
+                    }
                     try {
                         LocalInstance instance = importer.importInstance(found, launcher.folder(), LauncherImporter.Mode.COPY);
                         pending.add(new Imported(found.folder(), instance.id(), found.name()));
                     } catch (IOException | RuntimeException e) {
-                        LOGGER.warn("The NEX App 3 instance " + found.name() + " couldn't be taken over: " + e.getMessage());
+                        LOGGER.warn("The NEX App 3 instance " + found.name() + " couldn't be taken over, it is tried again on the next start: " + e.getMessage());
+                        continue;
                     }
                 }
                 Set<String> tried = new LinkedHashSet<>(state.tried());

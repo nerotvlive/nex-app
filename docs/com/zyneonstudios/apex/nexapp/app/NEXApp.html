@@ -92,10 +92,6 @@ loadScripts(document, 'script');</script>
 <li><a href="#getVersionName()" tabindex="0">getVersionName()</a></li>
 <li><a href="#getVersionType()" tabindex="0">getVersionType()</a></li>
 <li><a href="#getUpdater()" tabindex="0">getUpdater()</a></li>
-<li><a href="#getSetupEvents()" tabindex="0">getSetupEvents()</a></li>
-<li><a href="#addSetupEvent(com.zyneonstudios.apex.nexapp.events.AppSetupEvent)" tabindex="0">addSetupEvent(AppSetupEvent)</a></li>
-<li><a href="#getSetup()" tabindex="0">getSetup()</a></li>
-<li><a href="#getModuleLoader()" tabindex="0">getModuleLoader()</a></li>
 <li><a href="#setStartMode(java.lang.String)" tabindex="0">setStartMode(String)</a></li>
 <li><a href="#getStartMode()" tabindex="0">getStartMode()</a></li>
 <li><a href="#getData()" tabindex="0">getData()</a></li>
@@ -194,37 +190,29 @@ slow system services is started in the background by <a href="#launch()"><code>l
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#addSetupEvent(com.zyneonstudios.apex.nexapp.events.AppSetupEvent)" class="member-name-link">addSetupEvent</a><wbr>(<a href="../events/AppSetupEvent.html" title="class in com.zyneonstudios.apex.nexapp.events">AppSetupEvent</a>&nbsp;event)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../auth/AccountManager.html" title="class in com.zyneonstudios.apex.nexapp.auth">AccountManager</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getAccountManager()" class="member-name-link">getAccountManager</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../data/JsonStorage.html" title="class in com.zyneonstudios.apex.nexapp.data">JsonStorage</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getData()" class="member-name-link">getData</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../integrations/discord/DiscordPresence.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordPresence</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getDiscordPresence()" class="member-name-link">getDiscordPresence</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../integrations/zyndex/instance/InstanceRunner.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">InstanceRunner</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getInstanceRunner()" class="member-name-link">getInstanceRunner</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../integrations/zyndex/instance/LocalInstances.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstances</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getInstances()" class="member-name-link">getInstances</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../integrations/zyndex/instance/InstanceSettings.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">InstanceSettings</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getInstanceSettings()" class="member-name-link">getInstanceSettings</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../minecraft/MinecraftLauncher.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">MinecraftLauncher</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getMinecraftLauncher()" class="member-name-link">getMinecraftLauncher</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Adds an event that runs once during the setup.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../auth/AccountManager.html" title="class in com.zyneonstudios.apex.nexapp.auth">AccountManager</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getAccountManager()" class="member-name-link">getAccountManager</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../data/JsonStorage.html" title="class in com.zyneonstudios.apex.nexapp.data">JsonStorage</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getData()" class="member-name-link">getData</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../integrations/discord/DiscordPresence.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordPresence</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getDiscordPresence()" class="member-name-link">getDiscordPresence</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../integrations/zyndex/instance/InstanceRunner.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">InstanceRunner</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getInstanceRunner()" class="member-name-link">getInstanceRunner</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../integrations/zyndex/instance/LocalInstances.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstances</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getInstances()" class="member-name-link">getInstances</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../integrations/zyndex/instance/InstanceSettings.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">InstanceSettings</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getInstanceSettings()" class="member-name-link">getInstanceSettings</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../minecraft/MinecraftLauncher.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">MinecraftLauncher</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getMinecraftLauncher()" class="member-name-link">getMinecraftLauncher</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the launcher for the application-wide Minecraft directory.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../modules/ModuleLoader.html" title="class in com.zyneonstudios.apex.nexapp.modules">ModuleLoader</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getModuleLoader()" class="member-name-link">getModuleLoader</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../notifications/NotificationService.html" title="class in com.zyneonstudios.apex.nexapp.notifications">NotificationService</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getNotifications()" class="member-name-link">getNotifications</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
@@ -233,12 +221,6 @@ slow system services is started in the background by <a href="#launch()"><code>l
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../data/JsonStorage.html" title="class in com.zyneonstudios.apex.nexapp.data">JsonStorage</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getSettings()" class="member-name-link">getSettings</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CompletableFuture.html" title="class or interface in java.util.concurrent" class="external-link">CompletableFuture</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Void.html" title="class or interface in java.lang" class="external-link">Void</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getSetup()" class="member-name-link">getSetup</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a><wbr>&lt;<a href="../events/AppSetupEvent.html" title="class in com.zyneonstudios.apex.nexapp.events">AppSetupEvent</a>&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getSetupEvents()" class="member-name-link">getSetupEvents</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getStartMode()" class="member-name-link">getStartMode</a>()</code></div>
@@ -285,8 +267,8 @@ modpack file opened from the file manager.</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#launch()" class="member-name-link">launch</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Opens the data storage, starts the background work (accounts, update check, notifications and the setup
-events) and opens the main window.</div>
+<div class="block">Opens the data storage, starts the background work (accounts, update check and notifications) and opens the
+main window.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#registerMainWindow(com.zyneonstudios.apex.nexapp.window.WebviewWindow)" class="member-name-link">registerMainWindow</a><wbr>(<a href="../window/WebviewWindow.html" title="class in com.zyneonstudios.apex.nexapp.window">WebviewWindow</a>&nbsp;webviewWindow)</code></div>
@@ -531,8 +513,8 @@ the activity from Discord right away.</div>
 <h3>launch</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">launch</span>()</div>
-<div class="block">Opens the data storage, starts the background work (accounts, update check, notifications and the setup
-events) and opens the main window. The page in the window is loaded as soon as the IPC commands are ready.</div>
+<div class="block">Opens the data storage, starts the background work (accounts, update check and notifications) and opens the
+main window. The page in the window is loaded as soon as the IPC commands are ready.</div>
 <dl class="notes">
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if NEX App was already launched</dd>
@@ -683,57 +665,6 @@ modpack file opened from the file manager. Modpack files are imported by the mai
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the updater</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="getSetupEvents()">
-<h3>getSetupEvents</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="../events/AppSetupEvent.html" title="class in com.zyneonstudios.apex.nexapp.events">AppSetupEvent</a>&gt;</span>&nbsp;<span class="element-name">getSetupEvents</span>()</div>
-<dl class="notes">
-<dt>Returns:</dt>
-<dd>a snapshot of the setup events, in the order they were added</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="addSetupEvent(com.zyneonstudios.apex.nexapp.events.AppSetupEvent)">
-<h3>addSetupEvent</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">addSetupEvent</span><wbr><span class="parameters">(<a href="../events/AppSetupEvent.html" title="class in com.zyneonstudios.apex.nexapp.events">AppSetupEvent</a>&nbsp;event)</span></div>
-<div class="block">Adds an event that runs once during the setup. The setup starts right when NEX App launches and runs in the
-background, parallel to the window. An event added after the setup finished runs immediately on the calling
-thread.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>event</code> - the event</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="getSetup()">
-<h3>getSetup</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CompletableFuture.html" title="class or interface in java.util.concurrent" class="external-link">CompletableFuture</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Void.html" title="class or interface in java.lang" class="external-link">Void</a>&gt;</span>&nbsp;<span class="element-name">getSetup</span>()</div>
-<dl class="notes">
-<dt>Returns:</dt>
-<dd>completes when all setup events ran</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="getModuleLoader()">
-<h3>getModuleLoader</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../modules/ModuleLoader.html" title="class in com.zyneonstudios.apex.nexapp.modules">ModuleLoader</a></span>&nbsp;<span class="element-name">getModuleLoader</span>()</div>
-<dl class="notes">
-<dt>Returns:</dt>
-<dd>the module loader, <code>null</code> until the setup ran</dd>
 </dl>
 </div>
 </section>

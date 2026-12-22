@@ -22,9 +22,12 @@ import java.util.concurrent.TimeUnit;
  */
 public final class AccountManager {
 
+    /** The logger. */
     private static final Logger LOGGER = Logger.get("Accounts");
 
+    /** The key of the account list in the application data. */
     private static final String LIST_KEY = "data.accounts.list";
+    /** The key of the active account in the application data. */
     private static final String ACTIVE_KEY = "data.accounts.active";
 
     /** State of the last sign in started with {@link #login()}. */
@@ -50,16 +53,27 @@ public final class AccountManager {
     public record AccountInfo(String uuid, String username, boolean active, boolean loginRequired) {
     }
 
+    /** The application data the accounts are kept in. */
     private final JsonStorage data;
+    /** Keeps the tokens of the accounts. */
     private final CredentialStore credentials;
+    /** Signs in with Microsoft. */
     private final MicrosoftAuthenticator authenticator;
+    /** The accounts by their UUID. */
     private final Map<String, MinecraftAccount> accounts = new LinkedHashMap<>();
+    /** Whether an account has to sign in again, by UUID. */
     private final Map<String, Boolean> loginRequired = new LinkedHashMap<>();
+    /** Run when the accounts change. */
     private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
+    /** Makes sure only one token refresh runs at a time. */
     private final Object refreshLock = new Object();
+    /** The UUID of the active account, {@code null} if there is none. */
     private volatile String activeUuid;
+    /** The state of the last sign in. */
     private volatile LoginState loginState = LoginState.IDLE;
+    /** The message of the last sign in, {@code null} if there is none. */
     private volatile String loginMessage;
+    /** The sign in that runs, {@code null} if there is none. */
     private CompletableFuture<MinecraftAccount> runningLogin;
 
     /**
@@ -365,6 +379,10 @@ public final class AccountManager {
         return list;
     }
 
+    /**
+     * @param account an account
+     * @return what the frontend shows of it
+     */
     private AccountInfo info(MinecraftAccount account) {
         return new AccountInfo(account.uuid(), account.username(), account.uuid().equals(activeUuid), loginRequired.getOrDefault(account.uuid(), false));
     }
@@ -392,6 +410,7 @@ public final class AccountManager {
         listeners.add(listener);
     }
 
+    /** Tells the listeners that the accounts changed. */
     private void notifyListeners() {
         for (Runnable listener : listeners) {
             try {
@@ -402,6 +421,7 @@ public final class AccountManager {
         }
     }
 
+    /** Writes the account list and the active account into the application data. */
     private void save() {
         List<Map<String, String>> list = new ArrayList<>();
         for (MinecraftAccount account : accounts.values()) list.add(Map.of("uuid", account.uuid(), "username", account.username()));
@@ -410,10 +430,18 @@ public final class AccountManager {
         else data.set(ACTIVE_KEY, activeUuid);
     }
 
+    /**
+     * @param uuid a UUID with or without dashes
+     * @return the UUID in lower case without dashes, empty if it is {@code null}
+     */
     private static String normalize(String uuid) {
         return uuid == null ? "" : uuid.trim().replace("-", "").toLowerCase();
     }
 
+    /**
+     * @param error an error, possibly wrapped
+     * @return the first cause that isn't just a wrapper
+     */
     private static Throwable unwrap(Throwable error) {
         Throwable cause = error;
         while ((cause instanceof CompletionException || cause instanceof RuntimeException) && cause.getCause() != null) cause = cause.getCause();

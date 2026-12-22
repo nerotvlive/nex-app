@@ -14,8 +14,10 @@ import java.util.List;
  */
 public final class Json {
 
+    /** The shared mapper. */
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
+    /** Only static methods. */
     private Json() {
     }
 

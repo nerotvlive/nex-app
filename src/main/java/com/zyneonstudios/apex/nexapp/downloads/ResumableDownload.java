@@ -51,6 +51,12 @@ public final class ResumableDownload {
 
     /** Thrown when the connection has to be opened again, for example after a pause or a promoted group. */
     static final class Reconnect extends IOException {
+
+        /**
+         * Creates the signal without message.
+         */
+        Reconnect() {
+        }
     }
 
     /** An HTTP answer with an error status. */

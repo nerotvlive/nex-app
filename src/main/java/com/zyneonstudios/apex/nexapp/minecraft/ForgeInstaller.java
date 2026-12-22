@@ -31,7 +31,9 @@ import java.util.zip.ZipFile;
  */
 final class ForgeInstaller {
 
+    /** The logger. */
     private static final Logger LOGGER = Logger.get("Minecraft");
+    /** A {@code {NAME}} placeholder of the installer data. */
     private static final Pattern TOKEN = Pattern.compile("\\{([A-Za-z0-9_]+)}");
 
     /** The Maven repository of Minecraft Forge. */
@@ -39,7 +41,9 @@ final class ForgeInstaller {
     /** The Maven repository of NeoForge. */
     static final String NEOFORGE_MAVEN = "https://maven.neoforged.net/releases/";
 
+    /** Installs the Minecraft version Forge builds on. */
     private final GameInstaller installer;
+    /** The shared Minecraft directory. */
     private final MinecraftPaths paths;
 
     /**
@@ -100,6 +104,15 @@ final class ForgeInstaller {
         }
     }
 
+    /**
+     * Installs a Forge installer of the old format, which only brings a version file and the universal jar.
+     *
+     * @param zip      the installer
+     * @param profile  its install profile
+     * @param listener gets the progress
+     * @return the version id
+     * @throws IOException if it fails
+     */
     private String installLegacy(ZipFile zip, JsonNode profile, InstallListener listener) throws IOException {
         JsonNode install = profile.path("install");
         if (!(profile.get("versionInfo") instanceof ObjectNode info)) throw new GameInstallException("Invalid Forge installer profile");
@@ -118,6 +131,16 @@ final class ForgeInstaller {
         return id;
     }
 
+    /**
+     * Installs a Forge or NeoForge installer of the new format, which patches Minecraft with processors.
+     *
+     * @param zip          the installer
+     * @param profile      its install profile
+     * @param installerJar the installer file
+     * @param listener     gets the progress
+     * @return the version id
+     * @throws IOException if it fails
+     */
     private String installModern(ZipFile zip, JsonNode profile, Path installerJar, InstallListener listener) throws IOException {
         String minecraft = Nodes.text(profile, "minecraft");
         if (minecraft == null) throw new GameInstallException("Invalid installer profile without Minecraft version");
@@ -148,6 +171,17 @@ final class ForgeInstaller {
         return id;
     }
 
+    /**
+     * Runs the client processors of the installer.
+     *
+     * @param zip          the installer
+     * @param profile      its install profile
+     * @param installerJar the installer file
+     * @param minecraft    the Minecraft version
+     * @param java         the Java executable
+     * @param listener     gets the progress
+     * @throws IOException if a processor fails
+     */
     private void runProcessors(ZipFile zip, JsonNode profile, Path installerJar, String minecraft, Path java, InstallListener listener) throws IOException {
         List<JsonNode> processors = Nodes.array(profile, "processors");
         if (processors.isEmpty()) return;
@@ -177,6 +211,14 @@ final class ForgeInstaller {
         }
     }
 
+    /**
+     * Runs one processor unless it is server only or its outputs are already valid.
+     *
+     * @param processor the processor
+     * @param data      the values of the placeholders
+     * @param java      the Java executable
+     * @throws IOException if it fails
+     */
     private void runProcessor(JsonNode processor, Map<String, String> data, Path java) throws IOException {
         JsonNode sides = processor.get("sides");
         if (sides != null && sides.isArray()) {
@@ -222,6 +264,11 @@ final class ForgeInstaller {
         if (!outputs.isEmpty() && !allValid(outputs)) throw new GameInstallException("Installer processor " + mainClass + " created invalid files");
     }
 
+    /**
+     * @param outputs the expected files with their SHA-1
+     * @return {@code true} if all exist and match
+     * @throws IOException if one can't be read
+     */
     private static boolean allValid(Map<Path, String> outputs) throws IOException {
         for (Map.Entry<Path, String> output : outputs.entrySet()) {
             if (!Downloader.isValid(output.getKey(), output.getValue(), -1)) return false;
@@ -229,6 +276,13 @@ final class ForgeInstaller {
         return true;
     }
 
+    /**
+     * @param zip   the installer
+     * @param value a value of the install profile
+     * @param temp  where files of the installer are extracted to
+     * @return the value for the processors: a library path, a literal or an extracted file
+     * @throws IOException if a file can't be extracted
+     */
     private String dataValue(ZipFile zip, String value, Path temp) throws IOException {
         if (value.startsWith("[") && value.endsWith("]")) return paths.library(MavenArtifact.parse(value)).toString();
         if (value.startsWith("'") && value.endsWith("'") && value.length() >= 2) return value.substring(1, value.length() - 1);
@@ -238,6 +292,12 @@ final class ForgeInstaller {
         return target.toString();
     }
 
+    /**
+     * @param value an argument of a processor
+     * @param data  the values of the placeholders
+     * @return the argument with libraries, literals and placeholders resolved
+     * @throws IOException if a placeholder is unknown
+     */
     private String resolve(String value, Map<String, String> data) throws IOException {
         if (value.startsWith("[") && value.endsWith("]")) return paths.library(MavenArtifact.parse(value)).toString();
         if (value.startsWith("'") && value.endsWith("'") && value.length() >= 2) return value.substring(1, value.length() - 1);
@@ -251,6 +311,11 @@ final class ForgeInstaller {
         return result.toString();
     }
 
+    /**
+     * @param jar a processor jar
+     * @return its main class
+     * @throws IOException if it has none
+     */
     private static String mainClass(Path jar) throws IOException {
         try (JarFile file = new JarFile(jar.toFile())) {
             Manifest manifest = file.getManifest();
@@ -260,12 +325,24 @@ final class ForgeInstaller {
         }
     }
 
+    /**
+     * @param zip  the installer
+     * @param name an entry
+     * @return the entry as JSON
+     * @throws IOException if it is missing or invalid
+     */
     private static JsonNode entryJson(ZipFile zip, String name) throws IOException {
         ZipEntry entry = zip.getEntry(name.replaceFirst("^/+", ""));
         if (entry == null) throw new GameInstallException("The installer contains no " + name);
         return Nodes.parse(zip.getInputStream(entry), name);
     }
 
+    /**
+     * @param zip    the installer
+     * @param name   an entry
+     * @param target where to put it
+     * @throws IOException if it is missing or can't be written
+     */
     private static void extract(ZipFile zip, String name, Path target) throws IOException {
         ZipEntry entry = zip.getEntry(name.replaceFirst("^/+", ""));
         if (entry == null) throw new GameInstallException("The installer contains no " + name);
@@ -275,10 +352,19 @@ final class ForgeInstaller {
         }
     }
 
+    /**
+     * @param id a version id
+     * @throws GameInstallException if it could leave the versions folder
+     */
     private static void checkId(String id) throws GameInstallException {
         if (id.contains("/") || id.contains("\\") || id.contains("..")) throw new GameInstallException("Invalid version id " + id);
     }
 
+    /**
+     * Deletes a folder with everything in it, as far as possible.
+     *
+     * @param directory the folder
+     */
     private static void deleteRecursively(Path directory) {
         try (Stream<Path> files = Files.walk(directory)) {
             files.sorted(Comparator.reverseOrder()).forEach(file -> {

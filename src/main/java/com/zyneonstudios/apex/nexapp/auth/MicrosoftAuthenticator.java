@@ -32,14 +32,22 @@ public final class MicrosoftAuthenticator {
     /** The requested Microsoft scopes. */
     public static final String SCOPE = "XboxLive.signin XboxLive.offline_access";
 
+    /** Where people sign in with Microsoft. */
     private static final String AUTHORIZE_URL = "https://login.live.com/oauth20_authorize.srf";
+    /** Where codes and refresh tokens are exchanged. */
     private static final String TOKEN_URL = "https://login.live.com/oauth20_token.srf";
+    /** Where the Xbox Live token is requested. */
     private static final String XBOX_URL = "https://user.auth.xboxlive.com/user/authenticate";
+    /** Where the XSTS token is requested. */
     private static final String XSTS_URL = "https://xsts.auth.xboxlive.com/xsts/authorize";
+    /** Where the Minecraft token is requested. */
     private static final String MINECRAFT_LOGIN_URL = "https://api.minecraftservices.com/authentication/login_with_xbox";
+    /** Where the Minecraft profile is read. */
     private static final String MINECRAFT_PROFILE_URL = "https://api.minecraftservices.com/minecraft/profile";
+    /** The message if the build has no Microsoft application id. */
     private static final String NOT_CONFIGURED = "This build has no Microsoft application id, signing in is not available";
 
+    /** The Microsoft application id, {@code null} if the build has none. */
     private final String clientId;
 
     /**
@@ -93,6 +101,13 @@ public final class MicrosoftAuthenticator {
         return authenticate(microsoftToken(Map.of("refresh_token", refreshToken, "grant_type", "refresh_token")));
     }
 
+    /**
+     * Goes from the Microsoft token over Xbox Live and XSTS to the Minecraft token and profile.
+     *
+     * @param microsoft the token answer of Microsoft
+     * @return the signed in account
+     * @throws AuthenticationException if a step fails
+     */
     private MinecraftAccount authenticate(JsonNode microsoft) throws AuthenticationException {
         String microsoftToken = microsoft.path("access_token").asString(null);
         String refreshToken = microsoft.path("refresh_token").asString(null);
@@ -126,6 +141,11 @@ public final class MicrosoftAuthenticator {
         return new MinecraftAccount(uuid.replace("-", "").toLowerCase(), name, accessToken, expiresAt, refreshToken);
     }
 
+    /**
+     * @param grant the grant, for example an authorization code or a refresh token
+     * @return the token answer of Microsoft
+     * @throws AuthenticationException if Microsoft refuses or can't be reached
+     */
     private JsonNode microsoftToken(Map<String, String> grant) throws AuthenticationException {
         if (clientId == null) throw new AuthenticationException(NOT_CONFIGURED, false);
         Map<String, String> parameters = new LinkedHashMap<>(grant);
@@ -146,6 +166,13 @@ public final class MicrosoftAuthenticator {
         return response;
     }
 
+    /**
+     * @param url    the address
+     * @param body   the JSON to send
+     * @param bearer the token, {@code null} for none
+     * @return the answer
+     * @throws AuthenticationException if the service refuses or can't be reached
+     */
     private JsonNode postJson(String url, JsonNode body, String bearer) throws AuthenticationException {
         HttpRequest.Builder request = Http.request(url)
                 .header("Content-Type", "application/json")
@@ -155,10 +182,22 @@ public final class MicrosoftAuthenticator {
         return send(request.build(), url);
     }
 
+    /**
+     * @param url    the address
+     * @param bearer the token
+     * @return the answer
+     * @throws AuthenticationException if the service refuses or can't be reached
+     */
     private JsonNode getJson(String url, String bearer) throws AuthenticationException {
         return send(Http.request(url).header("Accept", "application/json").header("Authorization", "Bearer " + bearer).GET().build(), url);
     }
 
+    /**
+     * @param request the request
+     * @param service the address, named in error messages
+     * @return the answer as JSON
+     * @throws AuthenticationException if the service refuses or can't be reached
+     */
     private JsonNode send(HttpRequest request, String service) throws AuthenticationException {
         try {
             HttpResponse<String> response = Http.client().send(request, HttpResponse.BodyHandlers.ofString());
@@ -179,6 +218,10 @@ public final class MicrosoftAuthenticator {
         }
     }
 
+    /**
+     * @param xsts the error answer of XSTS
+     * @return a message people understand
+     */
     private static String xstsError(JsonNode xsts) {
         long code = xsts.path("XErr").asLong(0);
         if (code == 2148916233L) return "This Microsoft account has no Xbox profile yet, sign in on minecraft.net once";
@@ -188,10 +231,18 @@ public final class MicrosoftAuthenticator {
         return "Xbox Live authorization failed" + (code != 0 ? " (" + code + ")" : "");
     }
 
+    /**
+     * @param value a text
+     * @return it encoded for a form
+     */
     private static String encode(String value) {
         return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20");
     }
 
+    /**
+     * @param parameters the form fields
+     * @return them as {@code application/x-www-form-urlencoded} body
+     */
     private static String form(Map<String, String> parameters) {
         return parameters.entrySet().stream()
                 .map(entry -> encode(entry.getKey()) + "=" + encode(entry.getValue()))

@@ -8,6 +8,7 @@ import java.io.IOException;
 /** The connection to the Discord client: a Unix domain socket on Linux and macOS, a named pipe on Windows. */
 public interface DiscordTransport extends Closeable {
 
+    /** How many pipes or sockets Discord may use, {@code discord-ipc-0} to {@code discord-ipc-9}. */
     int MAX_PIPES = 10;
 
     /**

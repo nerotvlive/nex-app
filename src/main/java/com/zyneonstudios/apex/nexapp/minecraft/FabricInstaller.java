@@ -11,9 +11,12 @@ import java.nio.charset.StandardCharsets;
  */
 final class FabricInstaller {
 
+    /** The meta server of Fabric. */
     private static final String FABRIC_META = "https://meta.fabricmc.net/v2";
+    /** The meta server of Quilt. */
     private static final String QUILT_META = "https://meta.quiltmc.org/v3";
 
+    /** Only static methods. */
     private FabricInstaller() {
     }
 

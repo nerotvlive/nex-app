@@ -32,13 +32,20 @@ import java.util.stream.Stream;
  */
 public final class ThemeBridge {
 
+    /** The logger. */
     private static final Logger LOGGER = Logger.get("Themes");
+    /** The allowed theme ids. */
     private static final Pattern ID = Pattern.compile("[A-Za-z0-9-]{1,64}");
+    /** The format name of theme files. */
     private static final String FORMAT = "nexapp-themes";
+    /** The longest theme name. */
     private static final int MAX_NAME_LENGTH = 40;
+    /** The largest theme file, in bytes. */
     private static final long MAX_FILE_SIZE = 64 * 1024;
+    /** The most custom themes. */
     private static final int MAX_THEMES = 500;
 
+    /** Only static methods. */
     private ThemeBridge() { }
 
     /**
@@ -65,6 +72,7 @@ public final class ThemeBridge {
         return Main.getAppDirectory().resolve("themes");
     }
 
+    /** @return the custom themes */
     private static ObjectNode list() {
         ObjectNode result = status("ok");
         ArrayNode themes = result.putArray("themes");
@@ -97,6 +105,12 @@ public final class ThemeBridge {
         return result;
     }
 
+    /**
+     * @param id     the theme id
+     * @param name   the name
+     * @param values the theme values
+     * @return the status
+     */
     private static ObjectNode write(String id, String name, Object values) {
         if (id == null || !ID.matcher(id).matches()) return error("Invalid theme id");
         if (!(values instanceof Map<?, ?>)) return error("Invalid theme values");
@@ -124,6 +138,10 @@ public final class ThemeBridge {
         }
     }
 
+    /**
+     * @param id the theme id
+     * @return the status
+     */
     private static ObjectNode delete(String id) {
         if (id == null || !ID.matcher(id).matches()) return error("Invalid theme id");
         try {
@@ -136,10 +154,15 @@ public final class ThemeBridge {
         }
     }
 
+    /** Tells every window that the themes changed. */
     private static void changed() {
         Thread.ofPlatform().daemon().name("nex-themes-changed").start(() -> WebviewWindow.callAll("nexThemesChanged"));
     }
 
+    /**
+     * @param file a theme file
+     * @return its id, {@code null} if it isn't a valid theme file
+     */
     private static String idOf(Path file) {
         String name = file.getFileName().toString();
         if (!name.toLowerCase(Locale.ROOT).endsWith(".json")) return null;
@@ -147,6 +170,10 @@ public final class ThemeBridge {
         return ID.matcher(id).matches() ? id : null;
     }
 
+    /**
+     * @param file a file
+     * @return its modification time in milliseconds, 0 if unknown
+     */
     private static long modified(Path file) {
         try {
             return Files.getLastModifiedTime(file).toMillis();
@@ -155,20 +182,36 @@ public final class ThemeBridge {
         }
     }
 
+    /**
+     * @param name a theme name
+     * @return it cut to {@link #MAX_NAME_LENGTH} characters
+     */
     private static String limit(String name) {
         return name.length() > MAX_NAME_LENGTH ? name.substring(0, MAX_NAME_LENGTH) : name;
     }
 
+    /**
+     * @param result an answer
+     * @return it as JSON text
+     */
     private static String answer(ObjectNode result) {
         return Json.mapper().writeValueAsString(result);
     }
 
+    /**
+     * @param status a status
+     * @return an answer with it
+     */
     private static ObjectNode status(String status) {
         ObjectNode result = Json.object();
         result.put("status", status);
         return result;
     }
 
+    /**
+     * @param message an error message
+     * @return an error answer with it
+     */
     private static ObjectNode error(String message) {
         ObjectNode result = status("error");
         result.put("message", message == null ? "Unknown error" : message);

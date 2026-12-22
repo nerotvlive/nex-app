@@ -16,6 +16,7 @@ import java.util.List;
  */
 final class Nodes {
 
+    /** Only static methods. */
     private Nodes() {
     }
 

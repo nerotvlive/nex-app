@@ -92,6 +92,10 @@ keeps its pictures. <a href="#cached(java.lang.String)"><code>cached(String)</co
 replaces the entry if the server has a different one. The server is asked with <code>If-None-Match</code> and
 <code>If-Modified-Since</code>, so an unchanged picture isn't transferred again. A failed download never removes an entry.
 <p>
+Every read and every refresh marks an entry as used (the modification time of its picture). Once per run,
+<code>cleanUp(Set, Instant)</code> removes the entries that weren't used for <code>UNUSED</code> and that no instance links
+to anymore, so pictures of deleted instances or changed addresses don't stay forever.
+<p>
 Pictures the user chose in the app are not handled here: they are copied into the instance, see
 <a href="LocalInstances.html#setStyleImage(java.lang.String,java.lang.String,java.nio.file.Path)"><code>LocalInstances.setStyleImage(String, String, Path)</code></a>.</div>
 </div>

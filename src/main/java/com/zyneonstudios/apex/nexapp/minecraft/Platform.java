@@ -9,8 +9,10 @@ import java.util.Locale;
  */
 final class Platform {
 
+    /** The architecture of the JVM. */
     private static final String ARCH = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
 
+    /** Only static methods. */
     private Platform() {
     }
 
@@ -96,6 +98,7 @@ final class Platform {
         return isArm64() ? "aarch64" : isX86() ? "x86" : "x64";
     }
 
+    /** @return {@code true} if x64 programs run here through emulation */
     static boolean canEmulateX64() {
         return isArm64() && (OperatingSystem.isWindows() || OperatingSystem.isMacOS());
     }

@@ -194,7 +194,6 @@ public final class InstanceCommands {
      */
     static void register(IpcRouter router) {
         router.register("instances.list", _ -> list());
-        router.register("instances.get", InstanceCommands::get);
         router.register("instances.create", InstanceCommands::create);
         router.register("instances.delete", InstanceCommands::delete);
         router.register("instances.versions", InstanceCommands::versions);
@@ -232,15 +231,6 @@ public final class InstanceCommands {
             }
         }
         return result;
-    }
-
-    /**
-     * @param request the payload contains {@code id}
-     * @return the instance
-     * @throws IpcException with status {@code 404} if the instance doesn't exist
-     */
-    private static InstanceInfo get(IpcRequest request) {
-        return info(require(request));
     }
 
     /**

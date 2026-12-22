@@ -31,11 +31,16 @@ import java.util.zip.ZipFile;
  */
 public final class MinecraftLauncher {
 
+    /** The logger. */
     private static final Logger LOGGER = Logger.get("Minecraft");
 
+    /** The shared Minecraft directory. */
     private final MinecraftPaths paths;
+    /** Installs Minecraft versions. */
     private final GameInstaller installer;
+    /** Installs Forge and NeoForge. */
     private final ForgeInstaller forge;
+    /** Makes sure only one installation runs at a time. */
     private final Object installLock = new Object();
 
     /**
@@ -240,6 +245,10 @@ public final class MinecraftLauncher {
         }
     }
 
+    /**
+     * @param stream an output of the game
+     * @param output gets every line
+     */
     private static void forward(InputStream stream, Consumer<String> output) {
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
             String line;
@@ -254,6 +263,12 @@ public final class MinecraftLauncher {
         }
     }
 
+    /**
+     * Copies the client jar for versions that inherit their jar from another one.
+     *
+     * @param version the version
+     * @throws IOException if it isn't installed or can't be copied
+     */
     private void prepareJar(ResolvedVersion version) throws IOException {
         Path source = paths.versionJar(version.jarId());
         if (!Files.isRegularFile(source)) throw new GameInstallException("Minecraft " + version.jarId() + " is not installed");
@@ -264,6 +279,11 @@ public final class MinecraftLauncher {
         Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING);
     }
 
+    /**
+     * @param libraries the libraries of the version
+     * @param directory where to extract the native files
+     * @throws IOException if one can't be extracted
+     */
     private static void extractNatives(List<Library> libraries, Path directory) throws IOException {
         Files.createDirectories(directory);
         Path root = directory.toAbsolutePath().normalize();
@@ -298,11 +318,23 @@ public final class MinecraftLauncher {
         }
     }
 
+    /**
+     * @param name a file name
+     * @return {@code true} for a native library
+     */
     private static boolean isNativeLibrary(String name) {
         String lower = name.toLowerCase(Locale.ROOT);
         return lower.endsWith(".dll") || lower.endsWith(".so") || lower.endsWith(".dylib") || lower.endsWith(".jnilib");
     }
 
+    /**
+     * Copies the assets into a legacy or resource folder for old versions that need them there.
+     *
+     * @param version       the version
+     * @param gameDirectory the game directory
+     * @return the assets folder the game gets
+     * @throws IOException if they can't be copied
+     */
     private Path prepareAssets(ResolvedVersion version, Path gameDirectory) throws IOException {
         String id = version.assetsId();
         Path indexFile = paths.assets().resolve("indexes").resolve(id + ".json");

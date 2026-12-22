@@ -38,14 +38,19 @@ public record DiscordActivity(Type type, String details, String state, Instant s
 
     /** The activity types Discord accepts from rich presence clients. */
     public enum Type {
+        /** Playing a game. */
         PLAYING(0),
+        /** Listening to something. */
         LISTENING(2),
+        /** Watching something. */
         WATCHING(3),
+        /** Competing in something. */
         COMPETING(5);
 
         /** The number Discord uses for the type. */
         private final int code;
 
+        /** @param code the code Discord uses for the type */
         Type(int code) {
             this.code = code;
         }
@@ -67,6 +72,7 @@ public record DiscordActivity(Type type, String details, String state, Instant s
     public record Button(String label, String url) {
     }
 
+    /** Keeps at most {@link #MAX_BUTTONS} buttons. */
     public DiscordActivity {
         buttons = buttons == null ? List.of() : List.copyOf(buttons.subList(0, Math.min(buttons.size(), MAX_BUTTONS)));
     }
@@ -88,6 +94,10 @@ public record DiscordActivity(Type type, String details, String state, Instant s
         return builder;
     }
 
+    /**
+     * @param mapper the mapper to create the nodes with
+     * @return the activity as Discord expects it
+     */
     ObjectNode toJson(ObjectMapper mapper) {
         ObjectNode activity = mapper.createObjectNode();
         if (type != null) activity.put("type", type.getCode());
@@ -170,6 +180,12 @@ public record DiscordActivity(Type type, String details, String state, Instant s
         private int partyMax;
         /** The buttons, at most two are sent. */
         private final List<Button> buttons = new ArrayList<>();
+
+        /**
+         * Creates a builder for a playing activity.
+         */
+        public Builder() {
+        }
 
         /**
          * @param type the activity type

@@ -13,10 +13,18 @@ import java.util.*;
  */
 final class ResolvedVersion {
 
+    /** The id of the version. */
     private final String id;
+    /** The ids of the chain, the version first. */
     private final List<String> ids;
+    /** The version files of the chain, the version first. */
     private final List<JsonNode> chain;
 
+    /**
+     * @param id    the id of the version
+     * @param ids   the ids of the chain
+     * @param chain the version files of the chain
+     */
     private ResolvedVersion(String id, List<String> ids, List<JsonNode> chain) {
         this.id = id;
         this.ids = List.copyOf(ids);
@@ -78,6 +86,10 @@ final class ResolvedVersion {
         return index < 0 ? null : chain.get(index);
     }
 
+    /**
+     * @param key a property
+     * @return its first text value along the chain, {@code null} if none
+     */
     private String first(String key) {
         for (JsonNode node : chain) {
             String value = Nodes.text(node, key);
@@ -86,6 +98,10 @@ final class ResolvedVersion {
         return null;
     }
 
+    /**
+     * @param key a property
+     * @return its first object value along the chain, {@code null} if none
+     */
     private JsonNode firstObject(String key) {
         for (JsonNode node : chain) {
             JsonNode value = node.get(key);

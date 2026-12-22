@@ -5,6 +5,7 @@ package com.zyneonstudios.apex.nexapp.auth;
  */
 public class AuthenticationException extends Exception {
 
+    /** {@code true} if the account has to sign in again. */
     private final boolean loginRequired;
 
     /**

@@ -60,7 +60,12 @@ public class JsonStorage implements EditableStorage {
         }
     }
 
-    /** Returns the shared document for an absolute file path. */
+    /**
+     * Returns the shared document for an absolute file path.
+     *
+     * @param file the file
+     * @return its document, shared by every storage of the same path
+     */
     private static synchronized Document documentFor(File file) {
         WeakReference<Document> reference = DOCUMENTS.get(file);
         Document document = reference == null ? null : reference.get();
@@ -339,12 +344,23 @@ public class JsonStorage implements EditableStorage {
         }
     }
 
-    /** Returns a node from the current file generation while holding the document lock. */
+    /**
+     * Returns a node from the current file generation while holding the document lock.
+     *
+     * @param path the dotted key
+     * @return the node, a missing node if there is none
+     */
     private JsonNode node(String path) {
         return node(load(), path);
     }
 
-    /** Resolves a dotted key without converting the value to a Java object. */
+    /**
+     * Resolves a dotted key without converting the value to a Java object.
+     *
+     * @param root the root
+     * @param path the dotted key
+     * @return the node, a missing node if there is none
+     */
     private static JsonNode node(ObjectNode root, String path) {
         if (path.indexOf('.') < 0) return root.get(path);
         JsonNode current = root;
@@ -355,7 +371,14 @@ public class JsonStorage implements EditableStorage {
         return current;
     }
 
-    /** Copies only objects along the edited path. A null replacement removes the leaf. */
+    /**
+     * Copies only objects along the edited path. A null replacement removes the leaf.
+     *
+     * @param root        the current root
+     * @param path        the dotted key
+     * @param replacement the new value, {@code null} to remove it
+     * @return the new root
+     */
     private ObjectNode withValue(ObjectNode root, String path, JsonNode replacement) {
         String[] parts = path.split("\\.");
         ObjectNode result = mapper.createObjectNode().setAll(root);
@@ -372,12 +395,24 @@ public class JsonStorage implements EditableStorage {
         return result;
     }
 
-    /** Reads the file's timestamp and size together. */
+    /**
+     * Reads the file's timestamp and size together.
+     *
+     * @return the attributes of the file
+     * @throws IOException if they can't be read
+     */
     private BasicFileAttributes attributes() throws IOException {
         return Files.readAttributes(jsonFile.toPath(), BasicFileAttributes.class);
     }
 
-    /** Reads the document, optionally rejecting a non-object root during an explicit reload. */
+    /**
+     * Reads the document, optionally rejecting a non-object root during an explicit reload.
+     *
+     * @param attributes    the attributes read before
+     * @param requireObject {@code true} to refuse a root that isn't an object
+     * @return {@code false} if the root was refused
+     * @throws IOException if the file can't be read
+     */
     private boolean read(BasicFileAttributes attributes, boolean requireObject) throws IOException {
         JsonNode tree = attributes.size() == 0 ? mapper.createObjectNode() : mapper.readTree(jsonFile);
         if (requireObject && !(tree instanceof ObjectNode)) return false;
@@ -386,7 +421,13 @@ public class JsonStorage implements EditableStorage {
         return true;
     }
 
-    /** Updates both the root and its change-detection state. */
+    /**
+     * Updates both the root and its change-detection state.
+     *
+     * @param root     the new root
+     * @param modified the modification time of the file
+     * @param size     the size of the file
+     */
     private void publish(ObjectNode root, FileTime modified, long size) {
         document.root = root;
         document.modified = modified;
@@ -394,7 +435,11 @@ public class JsonStorage implements EditableStorage {
         document.revision++;
     }
 
-    /** Refreshes the cache when the on-disk file changes. */
+    /**
+     * Refreshes the cache when the on-disk file changes.
+     *
+     * @return the current root
+     */
     private ObjectNode load() {
         BasicFileAttributes attributes = null;
         try {
@@ -426,7 +471,12 @@ public class JsonStorage implements EditableStorage {
         }
     }
 
-    /** Publishes a new tree after its temporary file has replaced the backing file. */
+    /**
+     * Publishes a new tree after its temporary file has replaced the backing file.
+     *
+     * @param rootNode the new root
+     * @throws IOException if the file can't be written
+     */
     private void write(ObjectNode rootNode) throws IOException {
         Path target = jsonFile.toPath();
         Path temp = target.resolveSibling(target.getFileName() + ".tmp");

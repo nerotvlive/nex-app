@@ -5,7 +5,7 @@ import com.zyneonstudios.apex.nexapp.app.NEXApp;
 
 import java.util.UUID;
 
-/** An event that NEX App or a module can register to run at a certain point. */
+/** An event that NEX App registers to run at a certain point. */
 public interface Event {
 
     /**

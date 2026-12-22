@@ -3,15 +3,21 @@ package com.zyneonstudios.apex.nexapp.integrations.discord;
 /** Frame types of the Discord IPC protocol. */
 public enum DiscordOpcode {
 
+    /** Starts the connection. */
     HANDSHAKE(0),
+    /** An ordinary message. */
     FRAME(1),
+    /** Closes the connection. */
     CLOSE(2),
+    /** Asks whether the other side is still there. */
     PING(3),
+    /** Answers a ping. */
     PONG(4);
 
     /** The number of the opcode in the protocol. */
     private final int code;
 
+    /** @param code the numeric opcode */
     DiscordOpcode(int code) {
         this.code = code;
     }

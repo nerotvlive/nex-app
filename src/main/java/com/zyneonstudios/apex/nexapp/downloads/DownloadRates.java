@@ -30,7 +30,17 @@ final class DownloadRates {
     /** Highest write throughput in one interval this session. */
     private long diskPeak;
 
-    /** Starts the chart clock or freezes the window at the last transfer, including a partial second. */
+    /**
+     * Creates rates without history.
+     */
+    DownloadRates() {
+    }
+
+    /**
+     * Starts the chart clock or freezes the window at the last transfer, including a partial second.
+     *
+     * @param running {@code true} while downloads run
+     */
     void setRunning(boolean running) {
         boolean alreadyRunning = frozen == null;
         if (running == alreadyRunning) return;
@@ -43,12 +53,21 @@ final class DownloadRates {
         }
     }
 
-    /** Returns the current chart interval, excluding time between downloads. */
+    /**
+     * Returns the current chart interval, excluding time between downloads.
+     *
+     * @return the current interval
+     */
     private long currentSecond() {
         return firstSecond + TimeUnit.NANOSECONDS.toSeconds(System.nanoTime() - startedAt);
     }
 
-    /** Counts bytes at the read or write boundary. In-flight I/O finishing during a pause belongs to the next interval. */
+    /**
+     * Counts bytes at the read or write boundary. In-flight I/O finishing during a pause belongs to the next interval.
+     *
+     * @param received the bytes read from the network
+     * @param written  the bytes written to disk
+     */
     void record(int received, int written) {
         long now = frozen == null ? currentSecond() : firstSecond;
         lastSample = now;
@@ -64,13 +83,21 @@ final class DownloadRates {
         diskPeak = Math.max(diskPeak, disk[slot]);
     }
 
-    /** Returns the live window while downloading and the retained window while idle. */
+    /**
+     * Returns the live window while downloading and the retained window while idle.
+     *
+     * @return the samples of the chart
+     */
     List<DownloadManager.Sample> history() {
         if (frozen != null) return frozen;
         return samplesBefore(currentSecond());
     }
 
-    /** Returns the latest full interval of the current run, or zero when paused or idle. */
+    /**
+     * Returns the latest full interval of the current run, or zero when paused or idle.
+     *
+     * @return the latest sample
+     */
     DownloadManager.Sample current() {
         if (frozen != null) return IDLE;
         long second = currentSecond() - 1;
@@ -78,14 +105,24 @@ final class DownloadRates {
         return sample(second);
     }
 
-    /** Returns a sample or zero if its interval had no transfers. */
+    /**
+     * Returns a sample or zero if its interval had no transfers.
+     *
+     * @param second the interval
+     * @return its sample
+     */
     private DownloadManager.Sample sample(long second) {
         int slot = Math.floorMod(second, seconds.length);
         if (seconds[slot] != second) return IDLE;
         return new DownloadManager.Sample(network[slot], disk[slot]);
     }
 
-    /** Builds a detached window ending immediately before the given chart interval. */
+    /**
+     * Builds a detached window ending immediately before the given chart interval.
+     *
+     * @param end the first interval left out
+     * @return the samples before it
+     */
     private List<DownloadManager.Sample> samplesBefore(long end) {
         List<DownloadManager.Sample> result = new ArrayList<>(WINDOW);
         for (long second = end - WINDOW; second < end; second++) {

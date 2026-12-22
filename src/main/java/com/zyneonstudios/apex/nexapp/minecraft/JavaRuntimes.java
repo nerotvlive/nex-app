@@ -91,18 +91,33 @@ public final class JavaRuntimes {
             .flatMap(major -> Platform.canEmulateX64() ? Stream.of(new Slot(major, false), new Slot(major, true))
                     : Stream.of(new Slot(major, false))).toList();
 
-    /** Uses the same layout and path preferences for installers and game launches. */
+    /**
+     * Uses the same layout and path preferences for installers and game launches.
+     *
+     * @param paths      the shared Minecraft directory
+     * @param customPath gives the executable the user chose for a slot, {@code null} for none
+     */
     JavaRuntimes(MinecraftPaths paths, Function<Slot, String> customPath) {
         this.paths = paths;
         this.customPath = customPath;
     }
 
-    /** Returns the directory owned by NEX for this slot. */
+    /**
+     * Returns the directory owned by NEX for this slot.
+     *
+     * @param slot the version and architecture
+     * @return its directory
+     */
     private Path directory(Slot slot) {
         return paths.runtimes().resolve("zulu-" + slot.major() + "-" + slot.arch());
     }
 
-    /** {@return the installed executable, or null if the managed runtime is missing} */
+    /**
+     * {@return the installed executable, or null if the managed runtime is missing}
+     *
+     * @param slot the version and architecture
+     * @throws IOException if the directory can't be read
+     */
     public synchronized Path managed(Slot slot) throws IOException {
         Path cached = executables.get(slot);
         if (cached != null && isUsable(cached)) return cached;
@@ -112,7 +127,14 @@ public final class JavaRuntimes {
         return java;
     }
 
-    /** Starts a Java process and protects its managed runtime until it exits. */
+    /**
+     * Starts a Java process and protects its managed runtime until it exits.
+     *
+     * @param builder the process to start
+     * @param java    the executable it uses
+     * @return the process
+     * @throws IOException if it can't be started
+     */
     synchronized Process start(ProcessBuilder builder, Path java) throws IOException {
         Process process = builder.start();
         Path executable = java.toAbsolutePath().normalize();
@@ -127,13 +149,22 @@ public final class JavaRuntimes {
         return process;
     }
 
-    /** {@return whether a running game or installer uses this managed runtime} */
+    /**
+     * {@return whether a running game or installer uses this managed runtime}
+     *
+     * @param slot the version and architecture
+     */
     public synchronized boolean inUse(Slot slot) {
         Path directory = directory(slot);
         return processes.entrySet().stream().anyMatch(entry -> entry.getKey().isAlive() && entry.getValue().startsWith(directory));
     }
 
-    /** Requires a regular managed directory and leaves a running JVM's files intact. */
+    /**
+     * Requires a regular managed directory and leaves a running JVM's files intact.
+     *
+     * @param slot the version and architecture
+     * @throws IOException if it isn't a regular directory or is in use
+     */
     private void checkWritable(Slot slot) throws IOException {
         if (inUse(slot)) throw new IOException("Java runtime is in use");
         Path runtimes = paths.runtimes();
@@ -147,7 +178,12 @@ public final class JavaRuntimes {
         }
     }
 
-    /** Returns the configured executable, even when its installation has moved. */
+    /**
+     * Returns the configured executable, even when its installation has moved.
+     *
+     * @param slot the version and architecture
+     * @return the path the user chose, {@code null} if none
+     */
     public String configured(Slot slot) {
         return customPath.apply(slot);
     }
@@ -191,7 +227,12 @@ public final class JavaRuntimes {
         return java;
     }
 
-    /** Returns a still usable custom executable, or null to use the managed installation. */
+    /**
+     * Returns a still usable custom executable, or null to use the managed installation.
+     *
+     * @param slot the version and architecture
+     * @return the executable, {@code null} for the managed one
+     */
     public Path custom(Slot slot) {
         String path = configured(slot);
         if (path == null) return null;
@@ -202,7 +243,15 @@ public final class JavaRuntimes {
         }
     }
 
-    /** Resolves the preferred executable and automatically installs the required managed runtime if missing. */
+    /**
+     * Resolves the preferred executable and automatically installs the required managed runtime if missing.
+     *
+     * @param major    the Java version
+     * @param x64      {@code true} for x64 on an ARM system
+     * @param listener gets the progress
+     * @return the executable
+     * @throws IOException if it can't be installed
+     */
     Path ensure(int major, boolean x64, InstallListener listener) throws IOException {
         Slot slot = new Slot(major, x64);
         Path java = custom(slot);
@@ -331,7 +380,13 @@ public final class JavaRuntimes {
         throw new GameInstallException("No Azul Zulu build of Java " + major + " for " + Platform.javaOs() + " " + arch, failure);
     }
 
-    /** Publishes a verified runtime, restoring the previous tree if the rename fails. */
+    /**
+     * Publishes a verified runtime, restoring the previous tree if the rename fails.
+     *
+     * @param content   the verified runtime
+     * @param directory where it belongs
+     * @throws IOException if it can't be moved there
+     */
     private static void install(Path content, Path directory) throws IOException {
         if (!Files.exists(directory, LinkOption.NOFOLLOW_LINKS)) {
             Files.move(content, directory, StandardCopyOption.ATOMIC_MOVE);
@@ -381,7 +436,12 @@ public final class JavaRuntimes {
         }
     }
 
-    /** Deletes a private installation tree without descending into symbolic links or directory junctions. */
+    /**
+     * Deletes a private installation tree without descending into symbolic links or directory junctions.
+     *
+     * @param path the tree
+     * @throws IOException if something can't be deleted
+     */
     private static void deleteTree(Path path) throws IOException {
         BasicFileAttributes attributes = Files.readAttributes(path, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
         if (attributes.isDirectory() && !attributes.isOther()

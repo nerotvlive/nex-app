@@ -47,6 +47,7 @@ final class WindowsDiscordTransport implements DiscordTransport {
     /** {@code false} after {@link #close()}. */
     private boolean open = true;
 
+    /** @param handle the open pipe */
     private WindowsDiscordTransport(MemorySegment handle) {
         this.handle = handle;
     }

@@ -72,7 +72,14 @@ class StoredVersion implements ZyndexResourceVersion {
         return value(data, "dependencies", ZyndexResourceDependency[].class, new ZyndexResourceDependency[0]);
     }
 
-    /** Reads a version using the resource type and release channel as defaults for older definitions. */
+    /**
+     * Reads a version using the resource type and release channel as defaults for older definitions.
+     *
+     * @param json    the stored version
+     * @param type    the type of the resource
+     * @param channel the release channel
+     * @return the version
+     */
     static ZyndexResourceVersion read(JsonNode json, ZyndexResourceType type, ZyndexResourceVersionType channel) {
         if (json == null || json.isNull()) return null;
         if (!(json instanceof ObjectNode object)) {

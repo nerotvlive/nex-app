@@ -31,15 +31,21 @@ import java.util.Map;
  */
 public final class Downloader {
 
+    /** The logger. */
     private static final Logger LOGGER = Logger.get("Minecraft");
+    /** How many files are downloaded at once. */
     private static final int PARALLEL_DOWNLOADS = 16;
+    /** How often a download is tried. */
     private static final int ATTEMPTS = 3;
+    /** The user agent of the requests. */
     private static final String USER_AGENT = "NEX App";
+    /** The HTTP client of the downloads. */
     private static final HttpClient CLIENT = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(15))
             .followRedirects(HttpClient.Redirect.NORMAL)
             .build();
 
+    /** Only static methods. */
     private Downloader() {
     }
 
@@ -74,6 +80,13 @@ public final class Downloader {
         return Nodes.parse(text(url), url);
     }
 
+    /**
+     * @param url     the address
+     * @param handler what to do with the body
+     * @param <T>     the type of the body
+     * @return the answer
+     * @throws IOException if it fails or the status isn't 200
+     */
     private static <T> HttpResponse<T> send(String url, HttpResponse.BodyHandler<T> handler) throws IOException {
         DownloadManager.Job job = DownloadManager.current();
         if (job != null) job.checkpoint();
@@ -137,13 +150,24 @@ public final class Downloader {
         downloadMissing(download, planFile(download.size()));
     }
 
-    /** Registers an uncached payload once, independently of the number of HTTP attempts. */
+    /**
+     * Registers an uncached payload once, independently of the number of HTTP attempts.
+     *
+     * @param bytes the expected size, negative if unknown
+     * @return the progress record of the file
+     */
     static DownloadManager.Job.FileTransfer planFile(long bytes) {
         DownloadManager.Job job = DownloadManager.current();
         return job == null ? null : job.planFile(bytes);
     }
 
-    /** Downloads a required file, reusing its size and progress record on retry. */
+    /**
+     * Downloads a required file, reusing its size and progress record on retry.
+     *
+     * @param download the file
+     * @param file     its progress record
+     * @throws IOException if every attempt failed
+     */
     static void downloadMissing(Download download, DownloadManager.Job.FileTransfer file) throws IOException {
         IOException failure = null;
         for (int attempt = 0; attempt < ATTEMPTS; attempt++) {
@@ -159,7 +183,13 @@ public final class Downloader {
         throw failure;
     }
 
-    /** Writes one download attempt and validates it before publication. */
+    /**
+     * Writes one download attempt and validates it before publication.
+     *
+     * @param download the file
+     * @param file     its progress record
+     * @throws IOException if it fails or the file doesn't match
+     */
     private static void fetch(Download download, DownloadManager.Job.FileTransfer file) throws IOException {
         Path target = download.target();
         Files.createDirectories(target.getParent());

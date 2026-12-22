@@ -21,12 +21,17 @@ import java.util.Set;
  */
 public final class TextFileBridge {
 
+    /** The logger. */
     private static final Logger LOGGER = Logger.get("Files");
+    /** The largest file that is opened, in bytes. */
     private static final long MAX_FILE_SIZE = 1024 * 1024;
+    /** The file extensions that may be opened and saved. */
     private static final Set<String> EXTENSIONS = Set.of("json", "txt");
 
+    /** The window of the bindings. */
     private final WebviewWindow window;
 
+    /** @param window the window of the bindings */
     private TextFileBridge(WebviewWindow window) {
         this.window = window;
     }
@@ -65,6 +70,12 @@ public final class TextFileBridge {
         });
     }
 
+    /**
+     * @param title      the dialog title
+     * @param filterName the name of the file filter
+     * @param extension  the file extension
+     * @return the text of the chosen file, or the status if nothing was opened
+     */
     private Map<String, Object> open(String title, String filterName, String extension) {
         try {
             String ext = normalizeExtension(extension);
@@ -85,6 +96,14 @@ public final class TextFileBridge {
         }
     }
 
+    /**
+     * @param title      the dialog title
+     * @param filterName the name of the file filter
+     * @param extension  the file extension
+     * @param fileName   the suggested file name
+     * @param text       the content
+     * @return the saved file, or the status if nothing was saved
+     */
     private Map<String, Object> save(String title, String filterName, String extension, String fileName, String text) {
         try {
             if (text == null) return error("No data");
@@ -110,29 +129,52 @@ public final class TextFileBridge {
         }
     }
 
+    /**
+     * @param title      the dialog title
+     * @param filterName the name of the file filter
+     * @param extension  the file extension
+     * @param fileName   the suggested file name, {@code null} to open
+     * @return the dialog options
+     */
     private static NativeFileDialog.Options options(String title, String filterName, String extension, String fileName) {
         Path home = Path.of(System.getProperty("user.home"));
         return new NativeFileDialog.Options(title == null ? "" : title, filterName == null ? extension.toUpperCase(Locale.ROOT) : filterName,
                 List.of(extension), Files.isDirectory(home) ? home : null, fileName);
     }
 
+    /**
+     * @param extension an extension, with or without dot
+     * @return it in lower case without dot, {@code null} if it isn't allowed
+     */
     private static String normalizeExtension(String extension) {
         String ext = extension == null ? "" : extension.trim().toLowerCase(Locale.ROOT);
         if (ext.startsWith(".")) ext = ext.substring(1);
         return EXTENSIONS.contains(ext) ? ext : null;
     }
 
+    /**
+     * @param file a file
+     * @return its extension, empty if it has none
+     */
     private static String extensionOf(Path file) {
         String name = file.getFileName().toString();
         int dot = name.lastIndexOf('.');
         return dot > 0 ? name.substring(dot + 1) : "";
     }
 
+    /**
+     * @param name a file name
+     * @return it without characters the systems refuse
+     */
     private static String sanitizeFileName(String name) {
         String clean = name.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_").trim();
         return clean.isEmpty() ? "export" : clean;
     }
 
+    /**
+     * @param requestId the request of the frontend
+     * @param result    the answer
+     */
     private void resolve(String requestId, Map<String, Object> result) {
         try {
             window.call("nexTextFileResolve", requestId, result);
@@ -141,16 +183,25 @@ public final class TextFileBridge {
         }
     }
 
+    /** @return the webview of the window */
     private Webview owner() {
         return window.getWebview();
     }
 
+    /**
+     * @param status a status
+     * @return an answer with it
+     */
     private static Map<String, Object> result(String status) {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("status", status);
         return result;
     }
 
+    /**
+     * @param message an error message
+     * @return an error answer with it
+     */
     private static Map<String, Object> error(String message) {
         Map<String, Object> result = result("error");
         result.put("message", message == null ? "Unknown error" : message);

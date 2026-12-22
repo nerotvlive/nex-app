@@ -163,7 +163,13 @@ public class MemoryZyndex implements EditableZyndex {
         return contributors != null && appendContributors(this.contributors, contributors);
     }
 
-    /** Appends each new contributor once and reports whether all names were new. */
+    /**
+     * Appends each new contributor once and reports whether all names were new.
+     *
+     * @param stored    the contributors, changed in place
+     * @param additions the names to add
+     * @return {@code true} if all names were new
+     */
     static boolean appendContributors(List<String> stored, Collection<String> additions) {
         Set<String> existing = new HashSet<>(stored);
         boolean success = true;
@@ -190,7 +196,13 @@ public class MemoryZyndex implements EditableZyndex {
         return contributors != null && deleteContributors(this.contributors, contributors);
     }
 
-    /** Removes one occurrence per requested name, including duplicates in an imported index. */
+    /**
+     * Removes one occurrence per requested name, including duplicates in an imported index.
+     *
+     * @param stored   the contributors, changed in place
+     * @param removals the names to remove
+     * @return {@code true} if every name was found
+     */
     static boolean deleteContributors(List<String> stored, Collection<String> removals) {
         Map<String, Integer> remaining = new HashMap<>();
         for (String name : removals) remaining.merge(name, 1, Integer::sum);

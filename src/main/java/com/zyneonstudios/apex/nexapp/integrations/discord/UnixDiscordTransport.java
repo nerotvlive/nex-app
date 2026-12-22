@@ -25,6 +25,7 @@ final class UnixDiscordTransport implements DiscordTransport {
     /** Keeps frames written by several threads apart. */
     private final Object writeLock = new Object();
 
+    /** @param channel the connected socket */
     private UnixDiscordTransport(SocketChannel channel) {
         this.channel = channel;
     }

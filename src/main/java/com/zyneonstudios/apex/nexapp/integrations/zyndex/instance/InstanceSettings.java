@@ -33,6 +33,7 @@ public final class InstanceSettings {
 
     /** The lowest and highest allowed maximum memory in MB. */
     private static final int MIN_MEMORY = 512;
+    /** The most memory an instance may get, in MiB. */
     private static final int MAX_MEMORY = 262144;
 
     /** The prefix of all keys in the app settings. */

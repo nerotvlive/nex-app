@@ -35,9 +35,12 @@ import java.util.function.Consumer;
  */
 public class InstanceManager {
 
+    /** The logger. */
     private static final Logger LOGGER = Logger.get("Instance");
 
+    /** The largest launch request another start may send, in bytes. */
     private static final int MAX_MESSAGE_SIZE = 1024 * 1024;
+    /** How long a launch request waits for the application to be ready, in milliseconds. */
     private static final long LAUNCH_TIMEOUT = 60_000;
 
     /**
@@ -46,15 +49,29 @@ public class InstanceManager {
      * on Windows they expire with that process.
      */
     private static final long ANSWER_TIMEOUT = 15_000;
+    /** The longest socket path the systems accept. */
     private static final int MAX_SOCKET_PATH = 100;
+    /** How often a second start tries to reach the running one. */
     private static final int FORWARD_ATTEMPTS = 25;
+    /** The pause between those tries, in milliseconds. */
     private static final long FORWARD_DELAY = 200;
 
+    /** The socket the running instance listens on. */
     private static ServerSocketChannel server;
+    /** The channel of the lock file. */
     private static FileChannel lockChannel;
+    /** The lock that marks the running instance. */
     private static FileLock lock;
+    /** The path of the socket. */
     private static Path socket;
+    /** Handles the launch requests of later starts. */
     private static Consumer<LaunchRequest> handler;
+
+    /**
+     * Only static methods.
+     */
+    private InstanceManager() {
+    }
 
     /**
      * Becomes the running instance or forwards the launch to the running one.
@@ -158,6 +175,13 @@ public class InstanceManager {
         InstanceManager.handler = handler;
     }
 
+    /**
+     * Hands the arguments of this start to the running instance.
+     *
+     * @param target the socket of the running instance
+     * @param args   the arguments of this start
+     * @return {@code true} if the running instance took them
+     */
     private static boolean forward(Path target, String[] args) {
         try (SocketChannel channel = SocketChannel.open(UnixDomainSocketAddress.of(target))) {
             allowForeground();
@@ -211,6 +235,11 @@ public class InstanceManager {
         }
     }
 
+    /**
+     * @param client a connection of another start
+     * @return the whole message it sent
+     * @throws IOException if it can't be read or is too large
+     */
     private static String read(SocketChannel client) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         ByteBuffer buffer = ByteBuffer.allocate(8192);
@@ -223,6 +252,10 @@ public class InstanceManager {
         return out.toString(StandardCharsets.UTF_8);
     }
 
+    /**
+     * @param message a launch request as JSON
+     * @return the request, {@code null} if it is invalid
+     */
     private static LaunchRequest parse(String message) {
         try {
             Map<?, ?> data = Json.mapper().readValue(message, Map.class);
@@ -238,6 +271,11 @@ public class InstanceManager {
         }
     }
 
+    /**
+     * Waits until the application is launched, at most {@link #LAUNCH_TIMEOUT}, and passes the request on.
+     *
+     * @param request the launch request
+     */
     private static void dispatch(LaunchRequest request) {
         long deadline = System.currentTimeMillis() + LAUNCH_TIMEOUT;
         while (handler == null || Main.getNEXApp() == null || !Main.getNEXApp().isLaunched()) {
@@ -255,6 +293,7 @@ public class InstanceManager {
         }
     }
 
+    /** Allows the running instance to bring its window to the front, needed on Windows. */
     private static void allowForeground() {
         if (!OperatingSystem.isWindows()) return;
         try {
@@ -266,6 +305,7 @@ public class InstanceManager {
         }
     }
 
+    /** Closes the socket and releases the lock. */
     private static void release() {
         try {
             if (server != null) server.close();

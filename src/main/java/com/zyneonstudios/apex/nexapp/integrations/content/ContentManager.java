@@ -523,6 +523,7 @@ public final class ContentManager {
      * @param sha1          the expected SHA-1, {@code null} if unknown
      * @param size          the size, negative if unknown
      * @param published     when it was published, ISO text
+     * @param raw           the version as the platform sent it
      */
     private record Target(String versionId, String versionNumber, String fileName, String url, String sha1, long size,
                           String published, JsonNode raw) {

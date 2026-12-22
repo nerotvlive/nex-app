@@ -5,7 +5,6 @@ com.zyneonstudios.apex.nexapp.auth
 com.zyneonstudios.apex.nexapp.data
 com.zyneonstudios.apex.nexapp.downloads
 com.zyneonstudios.apex.nexapp.events
-com.zyneonstudios.apex.nexapp.events.module
 com.zyneonstudios.apex.nexapp.integrations.content
 com.zyneonstudios.apex.nexapp.integrations.curseforge
 com.zyneonstudios.apex.nexapp.integrations.discord
@@ -23,7 +22,6 @@ com.zyneonstudios.apex.nexapp.ipc
 com.zyneonstudios.apex.nexapp.ipc.commands
 com.zyneonstudios.apex.nexapp.logging
 com.zyneonstudios.apex.nexapp.minecraft
-com.zyneonstudios.apex.nexapp.modules
 com.zyneonstudios.apex.nexapp.notifications
 com.zyneonstudios.apex.nexapp.server
 com.zyneonstudios.apex.nexapp.shortcuts

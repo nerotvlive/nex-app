@@ -27,6 +27,12 @@ public final class GameLogs {
     static final int MAX_CHUNK = 2_000;
 
     /**
+     * Creates logs without sessions.
+     */
+    public GameLogs() {
+    }
+
+    /**
      * A session as the page lists it.
      *
      * @param id       the session id
@@ -78,6 +84,12 @@ public final class GameLogs {
 
         /** The exit code, {@code null} while it runs. */
         private Integer exitCode;
+
+        /**
+         * Creates an empty buffer with a new id.
+         */
+        Buffer() {
+        }
 
         /**
          * @return the session as the page lists it

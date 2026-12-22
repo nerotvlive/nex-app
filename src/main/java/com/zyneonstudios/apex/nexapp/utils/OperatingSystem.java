@@ -12,15 +12,22 @@ import java.util.Locale;
 /** The operating system NEX App runs on and helpers to open files and links with it. */
 public enum OperatingSystem {
 
+    /** Windows. */
     WINDOWS,
+    /** macOS. */
     MACOS,
+    /** Linux. */
     LINUX,
+    /** Any other system. */
     OTHER;
 
+    /** The logger. */
     private static final Logger LOGGER = Logger.get("System");
 
+    /** The running system. */
     private static final OperatingSystem CURRENT = detect();
 
+    /** @return the running system */
     private static OperatingSystem detect() {
         String name = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
         if (name.contains("win")) return WINDOWS;

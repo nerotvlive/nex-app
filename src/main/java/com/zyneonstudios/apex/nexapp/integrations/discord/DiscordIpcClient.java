@@ -42,6 +42,7 @@ public final class DiscordIpcClient implements Closeable {
     /** Reads the frames from Discord. */
     private final Thread reader;
 
+    /** @param transport the connection to Discord */
     private DiscordIpcClient(DiscordTransport transport) {
         this.transport = transport;
         this.reader = Thread.ofPlatform().daemon().name("nex-discord-reader").unstarted(this::readLoop);

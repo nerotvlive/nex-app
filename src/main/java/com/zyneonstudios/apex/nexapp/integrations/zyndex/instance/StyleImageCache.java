@@ -1,6 +1,7 @@
 package com.zyneonstudios.apex.nexapp.integrations.zyndex.instance;
 
 import com.zyneonstudios.apex.nexapp.Main;
+import com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.ZyndexResourceStyle;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
 import com.zyneonstudios.apex.nexapp.utils.Http;
 import com.zyneonstudios.apex.nexapp.utils.Json;
@@ -11,6 +12,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.URI;
+import java.net.URL;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
@@ -19,13 +21,22 @@ import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.FileTime;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.HexFormat;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Stream;
 
 /**
  * Keeps the pictures that the metadata of instances links to (the {@code style} URLs) on disk, so the design of an
@@ -35,6 +46,10 @@ import java.util.Locale;
  * keeps its pictures. {@link #cached(String)} only reads the disk; {@link #refresh(String)} downloads the picture and
  * replaces the entry if the server has a different one. The server is asked with {@code If-None-Match} and
  * {@code If-Modified-Since}, so an unchanged picture isn't transferred again. A failed download never removes an entry.
+ * <p>
+ * Every read and every refresh marks an entry as used (the modification time of its picture). Once per run,
+ * {@link #cleanUp(Set, Instant)} removes the entries that weren't used for {@link #UNUSED} and that no instance links
+ * to anymore, so pictures of deleted instances or changed addresses don't stay forever.
  * <p>
  * Pictures the user chose in the app are not handled here: they are copied into the instance, see
  * {@link LocalInstances#setStyleImage}.
@@ -52,6 +67,9 @@ public final class StyleImageCache {
 
     /** The suffix of a download that isn't complete. */
     private static final String TEMP_SUFFIX = ".tmp";
+
+    /** How long an entry no instance links to stays without being used. */
+    static final Duration UNUSED = Duration.ofDays(30);
 
     /** The cache of the running app, created on first use. */
     private static StyleImageCache shared;
@@ -81,8 +99,120 @@ public final class StyleImageCache {
     public static synchronized StyleImageCache shared() {
         if (shared == null) {
             shared = new StyleImageCache(Main.getAppDirectory().resolve("cache").resolve("instance-images"));
+            StyleImageCache cache = shared;
+            Thread.ofVirtual().name("nex-image-cleanup").start(() -> cache.cleanUp(linkedUrls(), Instant.now()));
         }
         return shared;
+    }
+
+    /**
+     * @return the picture addresses the instances of the app link to
+     */
+    private static Set<String> linkedUrls() {
+        Set<String> urls = new HashSet<>();
+        try {
+            for (LocalInstance instance : Main.getNEXApp().getInstances().list()) {
+                ZyndexResourceStyle style = instance.resource().style();
+                if (style == null) {
+                    continue;
+                }
+                for (URL url : new URL[]{style.iconUrl(), style.logoUrl(), style.thumbnailUrl(), style.backgroundUrl()}) {
+                    if (url != null) {
+                        urls.add(url.toString());
+                    }
+                }
+            }
+        } catch (RuntimeException e) {
+            LOGGER.warn("Couldn't read the pictures of the instances: " + e.getMessage());
+        }
+        return urls;
+    }
+
+    /**
+     * Removes the entries that weren't used for {@link #UNUSED} and that none of the given addresses belongs to,
+     * together with their download data and broken downloads.
+     *
+     * @param linked the addresses that stay, because instances link to them
+     * @param now    the current time
+     * @return how many entries were removed
+     */
+    synchronized int cleanUp(Set<String> linked, Instant now) {
+        if (!Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)) {
+            return 0;
+        }
+        Set<String> keep = new HashSet<>();
+        for (String url : linked) {
+            keep.add(key(url));
+        }
+        Map<String, List<Path>> entries = new HashMap<>();
+        try (Stream<Path> files = Files.list(directory)) {
+            for (Path file : files.toList()) {
+                String name = file.getFileName().toString();
+                int dot = name.indexOf('.');
+                if (dot > 0 && Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) {
+                    entries.computeIfAbsent(name.substring(0, dot), _ -> new ArrayList<>()).add(file);
+                }
+            }
+        } catch (IOException e) {
+            LOGGER.warn("Couldn't clean up the picture cache: " + e.getMessage());
+            return 0;
+        }
+        Instant limit = now.minus(UNUSED);
+        int removed = 0;
+        for (Map.Entry<String, List<Path>> entry : entries.entrySet()) {
+            if (keep.contains(entry.getKey()) || lastUse(entry.getValue()).isAfter(limit)) {
+                continue;
+            }
+            for (Path file : entry.getValue()) {
+                try {
+                    Files.deleteIfExists(file);
+                } catch (IOException e) {
+                    LOGGER.warn("Couldn't remove an old cached picture: " + e.getMessage());
+                }
+            }
+            removed++;
+        }
+        if (removed > 0) {
+            LOGGER.info("Removed " + removed + " unused cached pictures");
+        }
+        return removed;
+    }
+
+    /**
+     * @param files the files of an entry
+     * @return when the entry was used last: the modification time of its picture, else of its newest file
+     */
+    private static Instant lastUse(List<Path> files) {
+        Instant last = Instant.EPOCH;
+        for (Path file : files) {
+            String name = file.getFileName().toString();
+            boolean picture = !name.endsWith(META_SUFFIX) && !name.endsWith(TEMP_SUFFIX);
+            try {
+                Instant modified = Files.getLastModifiedTime(file, LinkOption.NOFOLLOW_LINKS).toInstant();
+                if (picture) {
+                    return modified;
+                }
+                if (modified.isAfter(last)) {
+                    last = modified;
+                }
+            } catch (IOException e) {
+                LOGGER.warn("Couldn't read the age of a cached picture: " + e.getMessage());
+            }
+        }
+        return last;
+    }
+
+    /**
+     * Marks an entry as used now.
+     *
+     * @param file the picture of the entry
+     */
+    private static void touch(Path file) {
+        try {
+            Files.setLastModifiedTime(file, FileTime.from(Instant.now()));
+        } catch (IOException e) {
+            LOGGER.warn("Couldn't mark a cached picture as used: " + e.getMessage());
+        }
     }
 
     /**
@@ -114,7 +244,9 @@ public final class StyleImageCache {
             return null;
         }
         try {
-            return dataUrl(file, Files.readAllBytes(file));
+            String image = dataUrl(file, Files.readAllBytes(file));
+            touch(file);
+            return image;
         } catch (IOException e) {
             LOGGER.warn("Couldn't read a cached picture: " + e.getMessage());
             return null;
@@ -198,6 +330,8 @@ public final class StyleImageCache {
                 out.write(data);
             }
             Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
+        } else {
+            touch(target);
             for (String other : LocalInstances.IMAGE_TYPES.keySet()) {
                 if (!other.equals(extension)) {
                     Files.deleteIfExists(directory.resolve(key(url) + "." + other));

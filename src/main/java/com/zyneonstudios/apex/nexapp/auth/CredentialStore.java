@@ -20,16 +20,22 @@ import java.util.regex.Pattern;
  */
 public final class CredentialStore {
 
+    /** The logger. */
     private static final Logger LOGGER = Logger.get("Accounts");
 
     /** The service name the tokens are stored under. */
     public static final String SERVICE = "NEX App Accounts";
 
+    /** The allowed keys. */
     private static final Pattern KEY = Pattern.compile("[A-Za-z0-9_-]{1,64}");
 
+    /** The tokens kept in memory, also when the system store fails. */
     private final Map<String, String> memory = new ConcurrentHashMap<>();
+    /** The secret store of the system. */
     private final SecretBackend backend;
+    /** {@code true} once the secret store failed. */
     private volatile boolean failing;
+    /** {@code false} if tokens are only kept in memory. */
     private volatile boolean remember = true;
 
     /**
@@ -186,10 +192,20 @@ public final class CredentialStore {
         return backend == null ? null : backend.name();
     }
 
+    /**
+     * @param key a key
+     * @throws IllegalArgumentException if it isn't allowed
+     */
     private static void checkKey(String key) {
         if (key == null || !KEY.matcher(key).matches()) throw new IllegalArgumentException("Invalid credential key");
     }
 
+    /**
+     * Logs that the secret store failed and remembers it.
+     *
+     * @param action what was done, for example {@code read}
+     * @param e      the error
+     */
     private void report(String action, Throwable e) {
         failing = true;
         LOGGER.error("Failed to " + action + " a token in " + backend.name() + ": " + e.getMessage());

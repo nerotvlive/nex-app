@@ -11,6 +11,7 @@ import java.util.regex.PatternSyntaxException;
  */
 final class Rules {
 
+    /** Only static methods. */
     private Rules() {
     }
 
@@ -31,6 +32,11 @@ final class Rules {
         return allowed;
     }
 
+    /**
+     * @param rule     a rule
+     * @param features the enabled features
+     * @return {@code true} if the rule applies to this system and these features
+     */
     private static boolean matches(JsonNode rule, Map<String, Boolean> features) {
         JsonNode os = rule.get("os");
         if (os != null && os.isObject()) {

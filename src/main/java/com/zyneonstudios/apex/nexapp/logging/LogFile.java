@@ -14,8 +14,11 @@ import java.nio.file.StandardOpenOption;
  */
 final class LogFile {
 
+    /** The log file. */
     private final Path file;
+    /** Where messages go if the file can't be written. */
     private final PrintStream fallback;
+    /** The open file, {@code null} once it failed. */
     private BufferedWriter writer;
 
     /**

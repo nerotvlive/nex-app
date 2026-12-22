@@ -22,35 +22,64 @@ import static java.lang.foreign.ValueLayout.JAVA_LONG;
  */
 final class MacSecretBackend implements SecretBackend {
 
+    /** The Security framework. */
     private static final String SECURITY = "/System/Library/Frameworks/Security.framework/Security";
+    /** The Core Foundation framework. */
     private static final String CORE_FOUNDATION = "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation";
+    /** {@code kCFStringEncodingUTF8}. */
     private static final int UTF8 = 0x08000100;
+    /** {@code errSecSuccess}. */
     private static final int SUCCESS = 0;
+    /** {@code errSecItemNotFound}. */
     private static final int ITEM_NOT_FOUND = -25300;
+    /** {@code errSecDuplicateItem}. */
     private static final int DUPLICATE_ITEM = -25299;
 
+    /** The service the secrets belong to. */
     private final String service;
+    /** {@code CFStringCreateWithCString}. */
     private final MethodHandle stringCreate;
+    /** {@code CFDataCreate}. */
     private final MethodHandle dataCreate;
+    /** {@code CFDataGetLength}. */
     private final MethodHandle dataLength;
+    /** {@code CFDataGetBytePtr}. */
     private final MethodHandle dataBytes;
+    /** {@code CFDictionaryCreate}. */
     private final MethodHandle dictionaryCreate;
+    /** {@code CFRelease}. */
     private final MethodHandle release;
+    /** {@code SecItemCopyMatching}. */
     private final MethodHandle copyMatching;
+    /** {@code SecItemAdd}. */
     private final MethodHandle add;
+    /** {@code SecItemUpdate}. */
     private final MethodHandle update;
+    /** {@code SecItemDelete}. */
     private final MethodHandle remove;
+    /** {@code kCFTypeDictionaryKeyCallBacks}. */
     private final MemorySegment keyCallbacks;
+    /** {@code kCFTypeDictionaryValueCallBacks}. */
     private final MemorySegment valueCallbacks;
+    /** {@code kCFBooleanTrue}. */
     private final MemorySegment booleanTrue;
+    /** {@code kSecClass}. */
     private final MemorySegment secClass;
+    /** {@code kSecClassGenericPassword}. */
     private final MemorySegment secClassGenericPassword;
+    /** {@code kSecAttrService}. */
     private final MemorySegment secAttrService;
+    /** {@code kSecAttrAccount}. */
     private final MemorySegment secAttrAccount;
+    /** {@code kSecAttrLabel}. */
     private final MemorySegment secAttrLabel;
+    /** {@code kSecValueData}. */
     private final MemorySegment secValueData;
+    /** {@code kSecReturnData}. */
     private final MemorySegment secReturnData;
+    /** {@code kSecMatchLimit}. */
     private final MemorySegment secMatchLimit;
+    /** {@code kSecMatchLimitOne}. */
     private final MemorySegment secMatchLimitOne;
 
     /**
@@ -163,14 +192,30 @@ final class MacSecretBackend implements SecretBackend {
         return "macOS Keychain";
     }
 
+    /**
+     * @param status the OSStatus of a Keychain call
+     * @param action what was done, for the message
+     * @throws SecretStoreException if the call failed
+     */
     private static void check(int status, String action) {
         if (status != SUCCESS) throw new SecretStoreException("The Keychain failed to " + action + " (OSStatus " + status + ")");
     }
 
+    /**
+     * @param lookup a library
+     * @param symbol a function name
+     * @return the function
+     * @throws SecretStoreException if the library has no such function
+     */
     private static MemorySegment find(SymbolLookup lookup, String symbol) {
         return lookup.find(symbol).orElseThrow(() -> new SecretStoreException("Missing native symbol " + symbol));
     }
 
+    /**
+     * @param lookup a library
+     * @param symbol the name of a constant pointer
+     * @return the object the constant points to
+     */
     private static MemorySegment constant(SymbolLookup lookup, String symbol) {
         return find(lookup, symbol).reinterpret(ADDRESS.byteSize()).get(ADDRESS, 0);
     }
@@ -180,20 +225,44 @@ final class MacSecretBackend implements SecretBackend {
      */
     private final class Refs implements AutoCloseable {
 
+        /** The native memory of the call, wiped and freed on close. */
         private final Arena arena = Arena.ofConfined();
+        /** The Core Foundation objects to release. */
         private final List<MemorySegment> owned = new ArrayList<>();
+        /** The buffers with secrets to wipe. */
         private final List<MemorySegment> wipe = new ArrayList<>();
 
+        /**
+         * Creates an empty collection.
+         */
+        Refs() {
+        }
+
+        /**
+         * @param ref a new Core Foundation object
+         * @return the object, now released on close
+         * @throws SecretStoreException if it is {@code null}
+         */
         MemorySegment add(MemorySegment ref) {
             if (ref.equals(MemorySegment.NULL)) throw new SecretStoreException("Core Foundation returned no object");
             owned.add(ref);
             return ref;
         }
 
+        /**
+         * @param value a text
+         * @return it as {@code CFString}
+         * @throws Throwable if Core Foundation fails
+         */
         MemorySegment string(String value) throws Throwable {
             return add((MemorySegment) stringCreate.invokeExact(MemorySegment.NULL, arena.allocateFrom(value, StandardCharsets.UTF_8), UTF8));
         }
 
+        /**
+         * @param value bytes, wiped on close
+         * @return them as {@code CFData}
+         * @throws Throwable if Core Foundation fails
+         */
         MemorySegment data(byte[] value) throws Throwable {
             MemorySegment bytes = arena.allocate(Math.max(1, value.length));
             MemorySegment.copy(value, 0, bytes, JAVA_BYTE, 0, value.length);
@@ -201,6 +270,12 @@ final class MacSecretBackend implements SecretBackend {
             return add((MemorySegment) dataCreate.invokeExact(MemorySegment.NULL, bytes, (long) value.length));
         }
 
+        /**
+         * @param keys   the keys
+         * @param values the values, same order
+         * @return them as {@code CFDictionary}
+         * @throws Throwable if Core Foundation fails
+         */
         MemorySegment dictionary(MemorySegment[] keys, MemorySegment[] values) throws Throwable {
             MemorySegment keyArray = arena.allocate(ADDRESS, keys.length);
             MemorySegment valueArray = arena.allocate(ADDRESS, values.length);

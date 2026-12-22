@@ -34,20 +34,40 @@ import java.util.concurrent.CompletableFuture;
  */
 public class Main {
 
+    /** The logger. */
     private static final Logger LOGGER = Logger.get("NEX App");
 
+    /** Completes when the application is ready for windows. */
     private static final CompletableFuture<Void> ready = new CompletableFuture<>();
+    /** The task the first thread runs once it is free, needed on macOS where the window loop owns the main thread. */
     private static final CompletableFuture<Runnable> firstThreadTask = new CompletableFuture<>();
 
+    /** The directory the application keeps its data in. */
     private static Path appDirectory;
+    /** The command line arguments. */
     private static String[] args;
+    /** The running application. */
     private static NEXApp nexApp;
+    /**
+     * The address the windows load the UI from: a development server, else the app scheme; {@code null} until resolved.
+     */
     private static String url = null;
+    /** {@code true} in development mode. */
     private static boolean dev = false;
+    /** {@code true} if the windows load the UI through the app scheme. */
     private static boolean appScheme = false;
+    /** {@code true} if the windows use the frame of the system instead of the own one. */
     private static boolean nativeFrame = false;
+    /** {@code true} once the application shuts down. */
     private static volatile boolean shutdown = false;
+    /** The start mode, {@code se} opens the skin editor instead of the main window. */
     private static String mode = "";
+
+    /**
+     * Only static methods.
+     */
+    private Main() {
+    }
 
     /**
      * Starts NEX App or hands the launch over to an already running instance.
@@ -163,7 +183,7 @@ public class Main {
     }
 
     /**
-     * Stops the background services and the modules and exits the process. Only the first call has an effect.
+     * Stops the background services and exits the process. Only the first call has an effect.
      *
      * @param exitCode the exit code
      */
@@ -173,14 +193,6 @@ public class Main {
         IpcRouter.get().setReady(false);
         if(nexApp!=null) {
             nexApp.shutdown();
-            if(nexApp.getModuleLoader()!=null) {
-                try {
-                    nexApp.getModuleLoader().deactivateModules();
-                    nexApp.getModuleLoader().unloadModules();
-                } catch (Exception e) {
-                    LOGGER.warn("Failed to deactivate modules: " + e.getMessage());
-                }
-            }
         }
         Logger.close();
         System.exit(exitCode);
@@ -282,6 +294,11 @@ public class Main {
         };
     }
 
+    /**
+     * @param name     the environment variable
+     * @param fallback the value if it is missing or blank
+     * @return the value of the environment variable, else the fallback
+     */
     private static String environment(String name, String fallback) {
         String value = System.getenv(name);
         return value != null && !value.isBlank() ? value : fallback;

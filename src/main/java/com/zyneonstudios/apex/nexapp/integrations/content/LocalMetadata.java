@@ -301,6 +301,12 @@ public record LocalMetadata(String name, String version, List<String> authors, S
         private final java.util.Map<String, String> values = new java.util.HashMap<>();
 
         /**
+         * Creates an empty document.
+         */
+        Toml() {
+        }
+
+        /**
          * @param text a {@code mods.toml}
          * @return its values
          */

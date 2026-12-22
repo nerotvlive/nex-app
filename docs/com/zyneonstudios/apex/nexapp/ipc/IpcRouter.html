@@ -97,8 +97,7 @@ promise of <code>ipcInvoke()</code> in the frontend. Failures reject it with a J
 <code>status</code> and a <code>message</code>.
 <p>
 Only pages in native windows can call commands. There is no network endpoint, so no website and no other process
-can reach them. Modules register their own commands with <a href="#register(java.lang.String,com.zyneonstudios.apex.nexapp.ipc.IpcHandler)"><code>register(String, IpcHandler)</code></a>; command names are
-dot-separated identifiers like <code>downloads.control</code>.</div>
+can reach them. Command names are dot-separated identifiers like <code>downloads.control</code>.</div>
 </div>
 </section>
 <section class="summary">
@@ -147,7 +146,7 @@ dot-separated identifiers like <code>downloads.control</code>.</div>
  tools.jackson.databind.JsonNode&nbsp;payload,
  <a href="../window/WebviewWindow.html" title="class in com.zyneonstudios.apex.nexapp.window">WebviewWindow</a>&nbsp;window)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Executes a command directly on the calling thread, for example from a module or a test.</div>
+<div class="block">Executes a command directly on the calling thread, for example from a test.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isReady()" class="member-name-link">isReady</a>()</code></div>
@@ -170,7 +169,7 @@ dot-separated identifiers like <code>downloads.control</code>.</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#unregister(java.lang.String)" class="member-name-link">unregister</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;command)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Removes a command, for example when a module is unloaded.</div>
+<div class="block">Removes a command.</div>
 </div>
 </div>
 </div>
@@ -268,7 +267,7 @@ depends on the thread, for example COM file dialogs on Windows.</div>
 <h3>unregister</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">unregister</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;command)</span></div>
-<div class="block">Removes a command, for example when a module is unloaded.</div>
+<div class="block">Removes a command.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>command</code> - the command name</dd>
@@ -336,7 +335,7 @@ depends on the thread, for example COM file dialogs on Windows.</div>
  tools.jackson.databind.JsonNode&nbsp;payload,
  <a href="../window/WebviewWindow.html" title="class in com.zyneonstudios.apex.nexapp.window">WebviewWindow</a>&nbsp;window)</span>
               throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Exception.html" title="class or interface in java.lang" class="external-link">Exception</a></span></div>
-<div class="block">Executes a command directly on the calling thread, for example from a module or a test.</div>
+<div class="block">Executes a command directly on the calling thread, for example from a test.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>command</code> - the command name</dd>

@@ -13,9 +13,12 @@ import java.util.regex.Pattern;
  */
 final class LaunchCommand {
 
+    /** A {@code ${name}} placeholder of the version files. */
     private static final Pattern PLACEHOLDER = Pattern.compile("\\$\\{([^}]+)}");
+    /** The port used if a server address has none. */
     private static final int DEFAULT_PORT = 25565;
 
+    /** Only static methods. */
     private LaunchCommand() {
     }
 
@@ -117,6 +120,11 @@ final class LaunchCommand {
         return command;
     }
 
+    /**
+     * @param arguments the arguments of a version file
+     * @param features  the enabled features of the rules
+     * @return the arguments whose rules allow them
+     */
     private static List<String> raw(List<JsonNode> arguments, Map<String, Boolean> features) {
         List<String> result = new ArrayList<>();
         for (JsonNode argument : arguments) {
@@ -132,6 +140,12 @@ final class LaunchCommand {
         return result;
     }
 
+    /**
+     * @param arguments the arguments
+     * @param values    the values of the placeholders
+     * @param game      {@code true} for game arguments, where the option before an argument that is left out goes too
+     * @return the arguments with the placeholders filled in, those with unknown placeholders left out
+     */
     private static List<String> substitute(List<String> arguments, Map<String, String> values, boolean game) {
         List<String> result = new ArrayList<>();
         for (String argument : arguments) {

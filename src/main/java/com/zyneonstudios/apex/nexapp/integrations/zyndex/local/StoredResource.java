@@ -110,7 +110,13 @@ record StoredResource(ObjectNode data) implements ZyndexResource {
         return versions("alphaVersions", ZyndexResourceVersionType.ALPHA);
     }
 
-    /** Reads all versions in the specified release channel. */
+    /**
+     * Reads all versions in the specified release channel.
+     *
+     * @param name    the property holding the versions
+     * @param channel the release channel
+     * @return the versions
+     */
     private ZyndexResourceVersion[] versions(String name, ZyndexResourceVersionType channel) {
         JsonNode versions = data.path(name);
         ZyndexResourceVersion[] result = new ZyndexResourceVersion[versions.size()];

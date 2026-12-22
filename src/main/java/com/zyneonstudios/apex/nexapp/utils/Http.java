@@ -25,15 +25,20 @@ import java.io.OutputStream;
  */
 public final class Http {
 
+    /** The logger. */
     private static final Logger LOGGER = Logger.get("Http");
 
+    /** How long a request may take. */
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(10);
+    /** The user agent of the requests. */
     private static final String USER_AGENT = "NEX App";
+    /** The shared HTTP client. */
     private static final HttpClient CLIENT = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(5))
             .followRedirects(HttpClient.Redirect.NORMAL)
             .build();
 
+    /** Only static methods. */
     private Http() {
     }
 

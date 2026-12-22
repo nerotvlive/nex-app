@@ -19,14 +19,12 @@ public final class IpcCommands {
      */
     public static void registerAll(IpcRouter router) {
         AppCommands.register(router);
-        LogCommands.register(router);
         NotificationCommands.register(router);
         AuthCommands.register(router);
         SkinCommands.register(router);
         CurseforgeCommands.register(router);
         NexCommands.register(router);
         ZyndexManagerCommands.register(router);
-        ZyndexCommands.register(router);
         InstanceCommands.register(router);
         GameLogCommands.register(router);
         ContentCommands.register(router);

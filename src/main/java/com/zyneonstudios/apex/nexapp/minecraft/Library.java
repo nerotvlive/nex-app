@@ -75,12 +75,26 @@ record Library(Path path, String relative, String url, String sha1, long size, b
         return files;
     }
 
+    /**
+     * @param paths    the shared Minecraft directory
+     * @param download the download entry of the version file
+     * @param artifact the Maven coordinates
+     * @param natives  {@code true} for a native library
+     * @return the library
+     */
     private static Library fromDownload(MinecraftPaths paths, JsonNode download, MavenArtifact artifact, boolean natives) {
         String relative = Nodes.text(download, "path");
         if (relative == null) relative = artifact.path();
         return new Library(paths.libraries().resolve(relative), relative, Nodes.text(download, "url"), Nodes.text(download, "sha1"), Nodes.number(download, "size", -1), natives, false, List.of());
     }
 
+    /**
+     * @param paths    the shared Minecraft directory
+     * @param entry    the library entry with a Maven repository
+     * @param artifact the Maven coordinates
+     * @param natives  {@code true} for a native library
+     * @return the library
+     */
     private static Library fromMaven(MinecraftPaths paths, JsonNode entry, MavenArtifact artifact, boolean natives) {
         String base = Nodes.text(entry, "url");
         if (base == null) base = MOJANG_LIBRARIES;
@@ -91,6 +105,10 @@ record Library(Path path, String relative, String url, String sha1, long size, b
         return new Library(paths.libraries().resolve(relative), relative, base + relative, natives ? null : Nodes.text(entry, "sha1"), natives ? -1 : Nodes.number(entry, "size", -1), natives, false, List.of());
     }
 
+    /**
+     * @param entry the library entry
+     * @return the paths not to extract from a native library
+     */
     private static List<String> exclusions(JsonNode entry) {
         List<String> exclude = new ArrayList<>();
         exclude.add("META-INF/");

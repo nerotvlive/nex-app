@@ -17,6 +17,7 @@ public record DiscordFrame(DiscordOpcode opcode, byte[] payload) {
     /** The largest payload that is accepted. */
     static final int MAX_PAYLOAD_SIZE = 1024 * 1024;
 
+    /** @return the frame as bytes: opcode, length and payload */
     ByteBuffer encode() {
         ByteBuffer buffer = ByteBuffer.allocate(HEADER_SIZE + payload.length).order(ByteOrder.LITTLE_ENDIAN);
         buffer.putInt(opcode.getCode()).putInt(payload.length).put(payload).flip();

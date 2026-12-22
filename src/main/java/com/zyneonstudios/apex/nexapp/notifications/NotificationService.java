@@ -45,23 +45,42 @@ public final class NotificationService implements LogListener {
     /** The notification categories in the order of their priority. */
     public static final List<String> CATEGORIES = List.of("errors", "warnings", "announcements", "news");
 
+    /** The logger. */
     private static final Logger LOGGER = Logger.get("Notifications");
+    /** How many log errors are kept as notifications. */
     private static final int MAX_LOG_ERRORS = 25;
+    /** The id of the notification shown while offline. */
     private static final String OFFLINE_ID = "notifications-offline";
 
+    /**
+     * A stored notification.
+     *
+     * @param category its category
+     * @param item     the notification
+     * @param expires  when it expires, in epoch milliseconds
+     */
     private record Stored(String category, ObjectNode item, long expires) {
     }
 
+    /** The file the notifications are kept in. */
     private final Path file;
+    /** The stored notifications by key. */
     private final Map<String, Stored> stored = new LinkedHashMap<>();
+    /** The notifications of log errors by key. */
     private final Map<String, ObjectNode> logErrors = new LinkedHashMap<>();
+    /** The keys of the log errors, oldest first. */
     private final Deque<String> logErrorOrder = new ArrayDeque<>();
     /** Messages of the app for this session, newest last; the frontend shows them in the language of the app. */
     private final Deque<Stored> notices = new ArrayDeque<>();
+    /** Run when the notifications change. */
     private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
+    /** The keys the server sent last. */
     private Set<String> serverKeys = Set.of();
+    /** The scheme of the stored notifications. */
     private String scheme = "local";
+    /** The message shown while offline, {@code null} if online. */
     private String offlineMessage;
+    /** {@code true} once the notifications were loaded. */
     private boolean loaded;
 
     /**
@@ -255,6 +274,7 @@ public final class NotificationService implements LogListener {
         listeners.remove(listener);
     }
 
+    /** Tells the listeners that the notifications changed. */
     private void notifyListeners() {
         for (Runnable listener : listeners) {
             try {
@@ -265,6 +285,7 @@ public final class NotificationService implements LogListener {
         }
     }
 
+    /** Writes the stored notifications into the file. */
     private void save() {
         ObjectNode root = Json.object().put("scheme", scheme);
         ArrayNode items = root.putArray("items");
@@ -285,11 +306,20 @@ public final class NotificationService implements LogListener {
         }
     }
 
+    /**
+     * @param category a category
+     * @param item     a notification
+     * @return the key it is stored by
+     */
     private static String key(String category, ObjectNode item) {
         String id = item.path("id").asString("");
         return category + "/" + (id.isBlank() ? item.path("header").asString("") + "|" + item.path("timestamp").asString("") : id);
     }
 
+    /**
+     * @param text a text
+     * @return its first line, trimmed
+     */
     private static String firstLine(String text) {
         if (text == null || text.isBlank()) return "";
         int end = text.indexOf('\n');
