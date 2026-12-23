@@ -5,7 +5,7 @@ import Card from "../desktopelements/Card.vue";
 import ModalDialog from "../desktopelements/ModalDialog.vue";
 import {IpcError} from "../../../assets/zyneon/scripts/api";
 import {useRouter} from "vue-router";
-import {openTab} from "../../../assets/zyneon/scripts/tabs";
+import {showOrOpenTab} from "../../../assets/zyneon/scripts/tabs";
 import {refreshInstances, useInstances, type LocalInstance} from "../../../assets/zyneon/scripts/instances";
 import {checkPack, packInfo, setPackUpdateMode, updatePack, type PackLink, type PackUpdateMode} from "../../../assets/zyneon/scripts/packs";
 import {resourcePath, SEARCH_SOURCES, type SearchSource, type SourceId} from "../../../assets/zyneon/scripts/search";
@@ -44,7 +44,7 @@ const source = computed<SearchSource | undefined>(() => SEARCH_SOURCES.find((ent
 const showPage = (): void => {
   if (!link.value) return;
   const sources = [{id: link.value.source as SourceId, projectId: link.value.projectId, url: link.value.url ?? ""}];
-  void router.push(openTab(resourcePath(sources, {kind: "modpack"})).path);
+  void router.push(showOrOpenTab(resourcePath(sources, {kind: "modpack"})).path);
 };
 
 const load = async (): Promise<void> => {

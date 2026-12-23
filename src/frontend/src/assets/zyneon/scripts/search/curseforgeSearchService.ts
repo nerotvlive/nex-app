@@ -205,6 +205,7 @@ export const curseforgeSource: SearchSource = {
         let offset: number = query.offset;
         let hasMore = true;
         let hits: SearchHit[] = [];
+        let total: number | undefined;
         for (let round = 0; round <= MAX_EXTRA_PAGES && hasMore && hits.length === 0; round++) {
             const answer = await ipcInvoke<{ data: CurseforgeProject[]; pagination: { totalCount: number } }>('curseforge.search', {
                 ...payload,
@@ -218,7 +219,8 @@ export const curseforgeSource: SearchSource = {
             offset += query.limit;
             hasMore = offset < Math.min(answer.pagination.totalCount, RESULT_WINDOW) && offset + query.limit <= RESULT_WINDOW;
             hits = applyPostFilter(answer.data, post).map(mapCurseforgeHit);
+            total = Math.min(answer.pagination.totalCount, RESULT_WINDOW);
         }
-        return {hits, nextOffset: offset, hasMore};
+        return {hits, nextOffset: offset, hasMore, total};
     },
 };

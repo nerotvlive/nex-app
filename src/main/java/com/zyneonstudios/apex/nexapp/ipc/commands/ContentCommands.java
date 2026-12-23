@@ -396,8 +396,9 @@ final class ContentCommands {
     /**
      * Installs a project with its required dependencies; the call returns when the downloads are done.
      *
-     * @param request the payload contains {@code id}, {@code kind}, {@code source}, {@code projectId} and optional
-     *                {@code versionId} (else the newest that fits)
+     * @param request the payload contains {@code id}, {@code kind}, {@code source}, {@code projectId}, optional
+     *                {@code versionId} (else the newest that fits) and optional {@code replace} ({@code true} to install
+     *                a project that is installed already again)
      * @return what was added
      * @throws IpcException with status {@code 409} if no version fits or the platform doesn't allow the download,
      *                      {@code 502} if a download failed
@@ -413,7 +414,7 @@ final class ContentCommands {
         String versionId = request.string("versionId");
         if (versionId != null && !versionId.matches("[A-Za-z0-9]{1,32}")) throw IpcException.badRequest("Invalid version");
         try {
-            return manager().install(instance, kind, source, projectId, versionId);
+            return manager().install(instance, kind, source, projectId, versionId, request.bool("replace", false));
         } catch (IllegalStateException e) {
             throw IpcException.conflict(e.getMessage());
         } catch (IOException e) {

@@ -26,6 +26,8 @@ export interface SourcePage {
     nextOffset: number;
     /** `true` if there is a next page. */
     hasMore: boolean;
+    /** How many projects the source has for the query in all, as far as it can be paged; unknown if missing. */
+    total?: number;
 }
 
 /** A place projects are searched in. */

@@ -4,13 +4,16 @@ import type {FilterGroup, ProjectKind, SearchHit, Selection, SortKey, SourceId} 
 import type {SearchSource, SourcePage} from './searchService';
 import {parseSearchParams, selectionFromTags, type SearchParams} from './searchParams';
 import {SEARCH_SOURCES} from './sources';
-import {SORT_KEY, storedSort, storedSources, storeSources} from './searchSettings';
+import {SORT_KEY, storedSort, storedSources, storeSources, type PagingMode} from './searchSettings';
 
 /** How long after the last key the search starts. */
-const DEBOUNCE = 400;
+const DEBOUNCE = 700;
 
 /** How many results are loaded from each source at once. */
 const PAGE_SIZE = 24;
+
+/** How many results a page shows at most when the results are shown in pages. */
+export const PAGE_HITS = 24;
 
 /** The cards of the sources, kept per source and kind so switching back is instant. */
 const filterCache = new Map<string, Promise<FilterGroup[]>>();
@@ -60,15 +63,28 @@ export interface SearchState {
     clearSelection: () => void;
     searchNow: () => void;
     loadMore: () => Promise<void>;
+    /** The results of the shown page while the results are shown in pages. */
+    pageHits: Ref<SearchHit[]>;
+    /** The shown page, counted from 1. */
+    pageNumber: Ref<number>;
+    /** How many pages the query has in all. */
+    pageTotal: Ref<number>;
+    /** Loads and shows a page, counted from 1. */
+    loadPage: (number: number) => Promise<void>;
 }
 
 /**
  * The state of one search: kind, text, sort, the sources that are switched on, the cards of filters of them, what is
  * selected and the merged results. Nothing is loaded before `activate` is called.
+ * <p>
+ * Results come endlessly (`hits`, `loadMore`) or in pages (`pageHits`, `loadPage`). A page takes the same share of
+ * every source that has results, `(page - 1) * share` from the start, so any page can be loaded directly and the
+ * number of pages is known from the totals of the sources.
  *
+ * @param pagingMode endless scrolling or pages
  * @returns the state and its actions
  */
-export const useSearch = (): SearchState => {
+export const useSearch = (pagingMode: Ref<PagingMode> = ref<PagingMode>('scroll')): SearchState => {
     const preset = parseSearchParams(location.search);
     const kind = ref<ProjectKind>(preset.kind);
     const query = ref(preset.query ?? '');
@@ -89,6 +105,14 @@ export const useSearch = (): SearchState => {
         }
         return entry;
     };
+
+    const pageHits = ref<SearchHit[]>([]);
+    const pageNumber = ref(1);
+    const pageTotal = ref(1);
+    /** The sources that have results for the query and how many each one has, from the first page. */
+    let pageSources: { source: SearchSource; total: number }[] = [];
+    /** How many results each source gives to a page. */
+    let pageShare: number = PAGE_HITS;
 
     let activated = false;
     let generation = 0;
@@ -134,13 +158,86 @@ export const useSearch = (): SearchState => {
                 page(id).hasMore = false;
             }
         });
-        let batch: SearchHit[] = interleave(pages);
-        if (sortKey !== 'relevance') {
-            const field: 'downloads' | 'updated' | 'created' = sortKey === 'downloads' ? 'downloads' : sortKey === 'updated' ? 'updated' : 'created';
-            batch = batch.sort((a: SearchHit, b: SearchHit) => field === 'downloads' ? b.downloads - a.downloads : b[field].localeCompare(a[field]));
-        }
-        hits.value = mergeHits(hits.value, batch);
+        hits.value = mergeHits(hits.value, sorted(pages, sortKey));
         loading.value = false;
+    };
+
+    /**
+     * @param pages the hits of the sources
+     * @param sortKey the sort
+     * @returns the hits mixed and, unless sorted by relevance, sorted
+     */
+    const sorted = (pages: SearchHit[][], sortKey: SortKey): SearchHit[] => {
+        const batch: SearchHit[] = interleave(pages);
+        if (sortKey === 'relevance') {
+            return batch;
+        }
+        const field: 'downloads' | 'updated' | 'created' = sortKey === 'downloads' ? 'downloads' : sortKey === 'updated' ? 'updated' : 'created';
+        return batch.sort((a: SearchHit, b: SearchHit) => field === 'downloads' ? b.downloads - a.downloads : b[field].localeCompare(a[field]));
+    };
+
+    /**
+     * Loads a page. The first page asks every active source and learns how many results each one has; the share of a
+     * source per page follows from how many sources have results. Later pages ask only those sources for their share.
+     *
+     * @param number the page, counted from 1
+     * @param current the generation of the search, a late answer of an older one is dropped
+     */
+    const fetchNumberedPage = async (number: number, current: number): Promise<void> => {
+        const sortKey: SortKey = sort.value;
+        const first: boolean = number === 1;
+        const offset: number = first ? 0 : (number - 1) * pageShare;
+        const reaching: { source: SearchSource; total: number }[] = first
+            ? activeSources.value.map((source: SearchSource) => ({source, total: Number.MAX_SAFE_INTEGER}))
+            : pageSources.filter((entry) => offset < entry.total);
+        const sources: SearchSource[] = reaching.map((entry) => entry.source);
+        if (sources.length === 0) {
+            pageHits.value = [];
+            pageTotal.value = 1;
+            pageNumber.value = 1;
+            return;
+        }
+        loading.value = true;
+        const limit: number = first ? PAGE_HITS : pageShare;
+        const settled: PromiseSettledResult<SourcePage>[] = await Promise.allSettled(reaching.map((entry) =>
+            entry.source.search({kind: kind.value, text: query.value, sort: sortKey, groups: groups.value, selection: selection.value, offset, limit: Math.min(limit, entry.total - offset)})));
+        if (current !== generation) {
+            return;
+        }
+        const pages: SearchHit[][] = [];
+        const found: { source: SearchSource; total: number }[] = [];
+        settled.forEach((result: PromiseSettledResult<SourcePage>, index: number) => {
+            const source: SearchSource = sources[index];
+            if (result.status === 'fulfilled') {
+                errors[source.id] = null;
+                const total: number = result.value.total ?? (result.value.hasMore ? result.value.nextOffset + limit : offset + result.value.hits.length);
+                if (total > 0) found.push({source, total});
+                pages.push(result.value.hits);
+            } else {
+                errors[source.id] = describe(result.reason);
+                pages.push([]);
+            }
+        });
+        for (const entry of pageSources) {
+            if (!sources.includes(entry.source)) errors[entry.source.id] = null;
+        }
+        if (first) {
+            pageSources = found;
+            pageShare = Math.max(1, Math.ceil(PAGE_HITS / Math.max(1, found.length)));
+        }
+        const share: number = pageShare;
+        const own: SearchHit[][] = first ? pages.map((list: SearchHit[]) => list.slice(0, share)) : pages;
+        pageHits.value = mergeHits([], sorted(own, sortKey));
+        pageNumber.value = number;
+        pageTotal.value = Math.max(1, ...pageSources.map((entry) => Math.ceil(entry.total / share)));
+        loading.value = false;
+    };
+
+    const loadPage = async (number: number): Promise<void> => {
+        if (!activated || number < 1 || (number > pageTotal.value && number !== 1)) {
+            return;
+        }
+        await fetchNumberedPage(number, ++generation);
     };
 
     /** Starts the search over with the current text, sort and selection. */
@@ -151,7 +248,14 @@ export const useSearch = (): SearchState => {
         window.clearTimeout(timer);
         const current: number = ++generation;
         hits.value = [];
+        pageHits.value = [];
+        pageTotal.value = 1;
+        pageNumber.value = 1;
         loading.value = false;
+        if (pagingMode.value === 'pages') {
+            await fetchNumberedPage(1, current);
+            return;
+        }
         for (const source of SEARCH_SOURCES) {
             page(source.id).offset = 0;
             page(source.id).hasMore = activeSources.value.includes(source);
@@ -256,6 +360,7 @@ export const useSearch = (): SearchState => {
     });
     watch(() => SEARCH_SOURCES.map((source: SearchSource) => `${source.id}:${enabled[source.id] !== false}`).join(), () => void rebuild());
     watch(selection, () => void reload());
+    watch(pagingMode, () => void reload());
     watch(sort, (value: SortKey) => {
         localStorage.setItem(SORT_KEY, value);
         void reload();
@@ -273,5 +378,6 @@ export const useSearch = (): SearchState => {
     return {
         kind, query, sort, enabled, groups, selection, hits, loading, loadingFilters, hasMore, errors, activeSources,
         activate, applyPreset, setEnabled, toggleOption, clearSelection, searchNow, loadMore,
+        pageHits, pageNumber, pageTotal, loadPage,
     };
 };

@@ -18,7 +18,6 @@
     }
   },
   "debugOverlay": {
-    "title": "Debug",
     "pause": "Pause",
     "resume": "Resume",
     "copy": "Copy shown entries",
@@ -27,7 +26,19 @@
     "collapse": "Collapse",
     "expand": "Expand",
     "close": "Close (context menu → Development to open again)",
-    "empty": "No entries yet."
+    "empty": "No entries yet.",
+    "move": "Drag to move, double-click to put back in the corner",
+    "tabs": {
+      "events": "Events",
+      "page": "Page"
+    },
+    "page": {
+      "address": "Address",
+      "route": "Route",
+      "params": "Params",
+      "query": "Query",
+      "tab": "Tab"
+    }
   },
   "contextMenu": {
     "cut": "Cut",
@@ -1347,6 +1358,10 @@
           "view": {
             "title": "Layout",
             "description": "List with details or a compact grid"
+          },
+          "paging": {
+            "title": "Loading results",
+            "description": "Keep loading while scrolling, or browse page by page"
           }
         },
         "added": {
@@ -1381,7 +1396,9 @@
       "switchSource": "Show at {source}",
       "tabs": {
         "description": "Description",
-        "versions": "Versions"
+        "versions": "Versions",
+        "gallery": "Gallery",
+        "dependencies": "Dependencies"
       },
       "versions": {
         "loading": "Loading versions…",
@@ -1407,7 +1424,6 @@
       "details": "Details",
       "created": "Created",
       "updated": "Updated",
-      "gallery": "Gallery",
       "previous": "Previous picture",
       "next": "Next picture",
       "links": {
@@ -1417,6 +1433,17 @@
         "wiki": "Wiki",
         "discord": "Discord",
         "donation": "Donate"
+      },
+      "dependencies": {
+        "of": "For version {version}",
+        "loading": "Loading dependencies…",
+        "failed": "The dependencies couldn't be loaded from {source}.",
+        "none": "This version doesn't need any other projects.",
+        "required": "Required",
+        "optional": "Optional",
+        "embedded": "Already included",
+        "incompatible": "Doesn't work with",
+        "unknown": "Unknown project ({id})"
       }
     },
     "search": {
@@ -1469,6 +1496,16 @@
       "view": {
         "list": "List",
         "grid": "Grid"
+      },
+      "paging": {
+        "scroll": "Endless scrolling",
+        "pages": "Pages",
+        "previous": "Previous page",
+        "next": "Next page",
+        "page": "Page {page}",
+        "jumpPrefix": "Page",
+        "jumpSuffix": "of {total}",
+        "jump": "Go to page"
       }
     },
     "skineditor": {
@@ -2322,7 +2359,6 @@
   "install": {
     "install": "Install",
     "installed": "Installed",
-    "alreadyInstalled": "Already in this instance",
     "close": "Close",
     "packTitle": "Install {name}",
     "version": "Version",
@@ -2357,7 +2393,11 @@
     "locked": "{name} is locked. Make it editable to install mods.",
     "lockedHere": "This instance is locked. Make it editable to install mods.",
     "lockedShort": "Locked",
-    "lockedHint": "Make the instance editable in its settings to install mods."
+    "lockedHint": "Make the instance editable in its settings to install mods.",
+    "running": "Installing…",
+    "reinstall": "Install again",
+    "reinstallHint": "Replaces the installed file with the newest fitting version",
+    "reinstallVersionHint": "Replaces the installed file with this version"
   },
   "discord": {
     "idle": "In NEX App",

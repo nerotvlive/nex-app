@@ -18,7 +18,6 @@
     }
   },
   "debugOverlay": {
-    "title": "Debug",
     "pause": "Anhalten",
     "resume": "Fortsetzen",
     "copy": "Angezeigte Einträge kopieren",
@@ -27,7 +26,19 @@
     "collapse": "Einklappen",
     "expand": "Ausklappen",
     "close": "Schließen (über Kontextmenü → Entwicklung wieder öffnen)",
-    "empty": "Noch keine Einträge."
+    "empty": "Noch keine Einträge.",
+    "move": "Ziehen zum Verschieben, Doppelklick setzt sie zurück in die Ecke",
+    "tabs": {
+      "events": "Ereignisse",
+      "page": "Seite"
+    },
+    "page": {
+      "address": "Adresse",
+      "route": "Route",
+      "params": "Parameter",
+      "query": "Query",
+      "tab": "Tab"
+    }
   },
   "contextMenu": {
     "cut": "Ausschneiden",
@@ -185,7 +196,9 @@
       "switchSource": "Auf {source} anzeigen",
       "tabs": {
         "description": "Beschreibung",
-        "versions": "Versionen"
+        "versions": "Versionen",
+        "gallery": "Galerie",
+        "dependencies": "Abhängigkeiten"
       },
       "versions": {
         "loading": "Versionen werden geladen…",
@@ -211,7 +224,6 @@
       "details": "Details",
       "created": "Erstellt",
       "updated": "Aktualisiert",
-      "gallery": "Galerie",
       "previous": "Vorheriges Bild",
       "next": "Nächstes Bild",
       "links": {
@@ -221,6 +233,17 @@
         "wiki": "Wiki",
         "discord": "Discord",
         "donation": "Spenden"
+      },
+      "dependencies": {
+        "of": "Für die Version {version}",
+        "loading": "Abhängigkeiten werden geladen…",
+        "failed": "Die Abhängigkeiten konnten nicht von {source} geladen werden.",
+        "none": "Diese Version braucht keine anderen Projekte.",
+        "required": "Wird gebraucht",
+        "optional": "Optional",
+        "embedded": "Schon enthalten",
+        "incompatible": "Funktioniert nicht mit",
+        "unknown": "Unbekanntes Projekt ({id})"
       }
     },
     "search": {
@@ -273,6 +296,16 @@
       "view": {
         "list": "Liste",
         "grid": "Raster"
+      },
+      "paging": {
+        "scroll": "Endlos scrollen",
+        "pages": "Seiten",
+        "previous": "Vorherige Seite",
+        "next": "Nächste Seite",
+        "page": "Seite {page}",
+        "jumpPrefix": "Seite",
+        "jumpSuffix": "von {total}",
+        "jump": "Zu Seite springen"
       }
     },
     "download": {
@@ -1441,6 +1474,10 @@
           "view": {
             "title": "Ansicht",
             "description": "Liste mit Details oder kompaktes Raster"
+          },
+          "paging": {
+            "title": "Ergebnisse laden",
+            "description": "Beim Scrollen immer weiter nachladen oder Seite für Seite blättern"
           }
         },
         "added": {
@@ -2322,7 +2359,6 @@
   "install": {
     "install": "Installieren",
     "installed": "Installiert",
-    "alreadyInstalled": "Schon in dieser Instanz",
     "close": "Schließen",
     "packTitle": "{name} installieren",
     "version": "Version",
@@ -2357,7 +2393,11 @@
     "locked": "{name} ist gesperrt. Mach die Instanz veränderbar, um Mods zu installieren.",
     "lockedHere": "Diese Instanz ist gesperrt. Mach sie veränderbar, um Mods zu installieren.",
     "lockedShort": "Gesperrt",
-    "lockedHint": "Mach die Instanz in ihren Einstellungen veränderbar, um Mods zu installieren."
+    "lockedHint": "Mach die Instanz in ihren Einstellungen veränderbar, um Mods zu installieren.",
+    "running": "Wird installiert…",
+    "reinstall": "Erneut installieren",
+    "reinstallHint": "Ersetzt die installierte Datei durch die neueste passende Version",
+    "reinstallVersionHint": "Ersetzt die installierte Datei durch diese Version"
   },
   "discord": {
     "idle": "In der NEX App",

@@ -339,8 +339,9 @@ public final class CurseforgeApi {
      * @param id    the id of the project
      * @param index the index of the first file
      * @return {@code files} (each with id, displayName, fileName, releaseType 1 release / 2 beta / 3 alpha, fileDate,
-     * downloadCount, fileLength and gameVersions, which mixes Minecraft versions and loader names), {@code index} and
-     * {@code totalCount}
+     * downloadCount, fileLength, gameVersions, which mixes Minecraft versions and loader names, and dependencies with
+     * modId and relationType 1 embedded / 2 optional / 3 required / 4 tool / 5 incompatible / 6 include),
+     * {@code index} and {@code totalCount}
      * @throws CurseforgeException if the files can't be loaded
      * @throws InterruptedException if the thread is interrupted while it waits
      */
@@ -363,6 +364,12 @@ public final class CurseforgeApi {
             ArrayNode versions = entry.putArray("gameVersions");
             for (JsonNode version : file.path("gameVersions")) {
                 versions.add(version.asString(""));
+            }
+            ArrayNode dependencies = entry.putArray("dependencies");
+            for (JsonNode dependency : file.path("dependencies")) {
+                ObjectNode item = dependencies.addObject();
+                item.put("modId", dependency.path("modId").asLong());
+                item.put("relationType", dependency.path("relationType").asInt());
             }
         }
         node.put("index", index);

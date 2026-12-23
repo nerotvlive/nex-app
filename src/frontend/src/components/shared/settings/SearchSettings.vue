@@ -22,6 +22,10 @@ import {
   storedSort,
   storedSources,
   storedViewType,
+  storedPaging,
+  PAGING_KEY,
+  PAGING_MODES,
+  type PagingMode,
   storeSources,
   VIEW_KEY,
   type ProjectKind,
@@ -100,6 +104,17 @@ const sort = ref<SortKey>(storedSort());
 
 /** The layout of the results. */
 const viewType = ref<ViewType>(storedViewType());
+
+/** How more results are loaded. */
+const paging = ref<PagingMode>(storedPaging());
+
+/**
+ * @param value endless scrolling or pages
+ */
+function setPaging(value: PagingMode) {
+  paging.value = value;
+  localStorage.setItem(PAGING_KEY, value);
+}
 
 /**
  * @param id      a source
@@ -218,6 +233,17 @@ function setViewType(value: ViewType) {
             <div class="flex items-center justify-center">
               <div class="zyn-segmented">
                 <button v-for="entry in VIEW_TYPES" :key="entry" type="button" :class="{'active': viewType === entry}" @click="setViewType(entry)"><i class="bi mr-1" :class="entry === 'list' ? 'bi-list-ul' : 'bi-grid'"></i>{{ t('pages.search.view.' + entry) }}</button>
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-col lg:justify-between lg:flex-row gap-2 py-2">
+            <p>
+              <span class="text-base">{{ t('pages.settings.search.defaults.paging.title') }}</span><br>
+              <span class="opacity-50">{{ t('pages.settings.search.defaults.paging.description') }}</span>
+            </p>
+            <div class="flex items-center justify-center">
+              <div class="zyn-segmented">
+                <button v-for="entry in PAGING_MODES" :key="entry" type="button" :class="{'active': paging === entry}" @click="setPaging(entry)"><i class="bi mr-1" :class="entry === 'scroll' ? 'bi-infinity' : 'bi-123'"></i>{{ t('pages.search.paging.' + entry) }}</button>
               </div>
             </div>
           </div>

@@ -239,6 +239,6 @@ export const modrinthSource: SearchSource = {
         });
         const answer = await getJson<{ hits: ModrinthHit[]; total_hits: number }>(`/search?${params.toString()}`);
         const nextOffset: number = query.offset + answer.hits.length;
-        return {hits: answer.hits.map(mapModrinthHit), nextOffset, hasMore: answer.hits.length > 0 && nextOffset < answer.total_hits};
+        return {hits: answer.hits.map(mapModrinthHit), nextOffset, hasMore: answer.hits.length > 0 && nextOffset < answer.total_hits, total: answer.total_hits};
     },
 };

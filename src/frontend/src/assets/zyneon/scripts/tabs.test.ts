@@ -43,6 +43,18 @@ describe('tabs', () => {
         expect(tabs.activeTab()?.path).toBe('/settings');
     });
 
+    it('shows a tab that already has exactly the page instead of opening another one', () => {
+        tabs.followPage('/library');
+        const resource = tabs.openTab('/resource?source=modrinth&modrinth=AAA&kind=mod');
+        tabs.openTab('/skins');
+        const shown = tabs.showOrOpenTab('/resource?kind=mod&modrinth=AAA&source=modrinth');
+        expect(shown.id).toBe(resource.id);
+        expect(tabs.activeTabId.value).toBe(resource.id);
+        expect(paths()).toHaveLength(3);
+        tabs.showOrOpenTab('/resource?source=modrinth&modrinth=AAA&kind=mod&instance=x');
+        expect(paths()).toHaveLength(4);
+    });
+
     it('opens new tabs after the shown one and shows them', () => {
         tabs.followPage('/library');
         const first = tabs.activeTabId.value;
@@ -154,6 +166,18 @@ describe('tabs', () => {
         tabs.setPinned(tabs.appTabs.value[0]!.id, true);
         const kept = JSON.parse(localStorage.getItem('nexapp.neo.tabs.open')!);
         expect(kept.tabs.map((tab: {path: string}) => tab.path)).toEqual(['/library']);
+        expect(kept.active).toBe(0);
+    });
+
+    it('keeps tab groups with their tabs for the next start', () => {
+        tabs.followPage('/library');
+        const group = tabs.groupTab(tabs.appTabs.value[0]!.id, 'green')!;
+        tabs.renameGroup(group.id, 'Work');
+        tabs.openTab('/skins');
+        tabs.openTab('/settings', null);
+        const kept = JSON.parse(localStorage.getItem('nexapp.neo.tabs.open')!);
+        expect(kept.tabs.map((tab: {path: string}) => tab.path)).toEqual(['/library', '/skins']);
+        expect(kept.groups).toMatchObject([{name: 'Work', color: 'green'}]);
         expect(kept.active).toBe(0);
     });
 

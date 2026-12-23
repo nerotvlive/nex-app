@@ -25,6 +25,9 @@ import {
   storedViewType,
   VIEW_KEY,
   type ViewType,
+  PAGING_KEY,
+  storedPaging,
+  type PagingMode,
 } from "../../../assets/zyneon/scripts/search";
 const { t, te } = useI18n();
 
@@ -50,10 +53,14 @@ const setViewType = (type_: ViewType) => {
 };
 
 
+/** Endless scrolling or pages, as the user chose last. */
+const pagingMode = ref<PagingMode>(storedPaging());
+
 const {
   kind, query, sort, enabled, groups, selection, hits, loading, loadingFilters, hasMore, errors, activeSources,
   activate, applyPreset, setEnabled, toggleOption, clearSelection, searchNow, loadMore,
-} = useSearch();
+  pageHits, pageNumber, pageTotal, loadPage,
+} = useSearch(pagingMode);
 
 /** The instance the search installs into, `null` to ask on every install. */
 const target = ref<string | null>(props.hideBar ? null : parseTargetInstance(location.search));
@@ -189,8 +196,92 @@ const scroller = ref<HTMLElement | null>(null);
 /** How close to the end of the results the next page is loaded, in pixels. */
 const LOAD_DISTANCE = 300;
 
+/** `true` while the page that was asked for is loaded. */
+const turningPage = ref(false);
+
+/** @returns the results that are shown: all loaded ones while scrolling, else the ones of the shown page */
+const shownHits = computed(() => pagingMode.value === "pages" ? pageHits.value : hits.value);
+
+/** @returns the results the empty state looks at, the same as {@link shownHits} */
+const anyHits = computed<boolean>(() => shownHits.value.length > 0);
+
+/** @returns the page numbers of the bar: the first, the last and the ones around the shown page, `0` for a gap */
+const pageNumbers = computed<number[]>(() => {
+  const numbers: number[] = [];
+  for (let number = 1; number <= pageTotal.value; number++) {
+    if (number === 1 || number === pageTotal.value || Math.abs(number - pageNumber.value) <= 2) {
+      if (numbers.length > 0 && number - numbers[numbers.length - 1]! > 1) numbers.push(0);
+      numbers.push(number);
+    }
+  }
+  return numbers;
+});
+
+/**
+ * Loads and shows a page.
+ *
+ * @param number the page, counted from 1
+ */
+const goToPage = async (number: number): Promise<void> => {
+  if (number < 1 || number > pageTotal.value || turningPage.value) {
+    return;
+  }
+  turningPage.value = true;
+  try {
+    await loadPage(number);
+    scroller.value?.scrollTo({top: 0, behavior: "instant"});
+  } finally {
+    turningPage.value = false;
+  }
+};
+
+/**
+ * The page typed into the jump field.
+ */
+const pageInput = ref<string>(String(pageNumber.value));
+
+watch(pageNumber, number => pageInput.value = String(number));
+
+/**
+ * Jumps to the typed page, clamped to the existing pages.
+ */
+const jumpToInput = (): void => {
+  const typed = Math.round(Number(pageInput.value));
+  if (pageInput.value === "" || !Number.isFinite(typed)) {
+    pageInput.value = String(pageNumber.value);
+    return;
+  }
+  const number = Math.min(Math.max(typed, 1), pageTotal.value);
+  pageInput.value = String(number);
+  if (number !== pageNumber.value) {
+    void goToPage(number);
+  }
+};
+
+/**
+ * Restores the current page in the jump field and leaves it.
+ *
+ * @param event the key event of the field
+ */
+const resetPageInput = (event: KeyboardEvent): void => {
+  pageInput.value = String(pageNumber.value);
+  (event.target as HTMLInputElement).blur();
+};
+
+/**
+ * @param mode endless scrolling or pages
+ */
+const setPagingMode = (mode: PagingMode): void => {
+  pagingMode.value = mode;
+  localStorage.setItem(PAGING_KEY, mode);
+  scroller.value?.scrollTo({top: 0, behavior: "instant"});
+};
+
 /** Loads the next page if the end of the results is near, or if they don't fill the area. */
 const loadIfNear = (): void => {
+  if (pagingMode.value === "pages") {
+    return;
+  }
   const area: HTMLElement | null = scroller.value;
   if (area && area.scrollHeight - area.scrollTop - area.clientHeight < LOAD_DISTANCE) {
     void loadMore();
@@ -329,15 +420,30 @@ watch(() => props.fix, () => {
               <i class="bi bi-grid"/>
             </button>
           </div>
-          <span v-if="target" class="search-target zyn-br-md flex items-center gap-2 px-2 absolute ml-20"><i class="bi bi-collection"/><span class="truncate">{{ t("install.target", {name: targetInstance?.name ?? target}) }}</span><button type="button" class="zyn-btn compact transparent" v-tooltip="t('install.clearTarget')" @click="clearTarget"><i class="bi bi-x-lg"/></button></span>
+          <div class="zyn-segmented">
+            <button type="button" :class="pagingMode === 'scroll' ? 'active' : ''" v-tooltip="t('pages.search.paging.scroll')" :aria-label="t('pages.search.paging.scroll')" @click="setPagingMode('scroll')"><i class="bi bi-infinity"/></button>
+            <button type="button" :class="pagingMode === 'pages' ? 'active' : ''" v-tooltip="t('pages.search.paging.pages')" :aria-label="t('pages.search.paging.pages')" @click="setPagingMode('pages')"><i class="bi bi-123"/></button>
+          </div>
+          <span v-if="target" class="search-target zyn-br-md flex items-center gap-2 px-2"><i class="bi bi-collection"/><span class="truncate">{{ t("install.target", {name: targetInstance?.name ?? target}) }}</span><button type="button" class="zyn-btn compact transparent" v-tooltip="t('install.clearTarget')" @click="clearTarget"><i class="bi bi-x-lg"/></button></span>
         </div>
         <div ref="scroller" class="search-results-scroll flex-1 min-h-0 overflow-hidden overflow-y-auto" data-gamepad-zone="search-results" data-gamepad-tabs="page" @scroll.passive="loadIfNear">
         <div v-for="source in failedSources" :key="source.id" class="search-error">
           <i class="bi bi-exclamation-triangle"/> {{ t("pages.search.states.sourceFailed", {source: source.name}) }} </div>
-        <SearchResult :hits="hits" :view-type="viewType" :kind="kind" :instance="target" :installed="installed" @installed="onInstalled"/>
+        <SearchResult :hits="shownHits" :view-type="viewType" :kind="kind" :instance="target" :installed="installed" @installed="onInstalled"/>
+        <div v-if="pagingMode === 'pages' && pageHits.length > 0 && pageTotal > 1" class="search-paging">
+        <div class="search-pages">
+          <button type="button" class="zyn-btn compact darker" :disabled="pageNumber <= 1 || turningPage" v-tooltip="t('pages.search.paging.previous')" :aria-label="t('pages.search.paging.previous')" @click="goToPage(pageNumber - 1)"><i class="bi bi-chevron-left"/></button>
+          <template v-for="(number, index) in pageNumbers" :key="number === 0 ? 'gap' + index : number">
+            <span v-if="number === 0" class="search-pages-gap">…</span>
+            <button v-else type="button" class="zyn-btn compact" :class="number === pageNumber ? 'accent' : 'darker'" :disabled="turningPage" :aria-label="t('pages.search.paging.page', {page: number})" @click="goToPage(number)">{{ number }}</button>
+          </template>
+          <button type="button" class="zyn-btn compact darker" :disabled="pageNumber >= pageTotal || turningPage" v-tooltip="t('pages.search.paging.next')" :aria-label="t('pages.search.paging.next')" @click="goToPage(pageNumber + 1)"><i class="bi bi-chevron-right"/></button>
+        </div>
+          <label class="search-pages-jump">{{ t("pages.search.paging.jumpPrefix") }}<input type="number" class="zyn-input compact shadowless" min="1" :max="pageTotal" step="1" v-model="pageInput" :disabled="turningPage" :style="{width: (String(pageTotal).length + 3) + 'ch'}" :aria-label="t('pages.search.paging.jump')" @keydown.enter="jumpToInput" @keydown.esc="resetPageInput($event)" @blur="pageInput = String(pageNumber)">{{ t("pages.search.paging.jumpSuffix", {total: pageTotal}) }}</label>
+        </div>
         <div v-if="loading || loadingFilters" class="search-note">{{ t("pages.search.states.loading") }}</div>
         <div v-else-if="activeSources.length === 0" class="search-note">{{ t("pages.search.states.noSources") }}</div>
-        <div v-else-if="hits.length === 0 && failedSources.length === 0" class="search-note">{{ t("pages.search.states.empty") }}</div>
+        <div v-else-if="!anyHits && failedSources.length === 0" class="search-note">{{ t("pages.search.states.empty") }}</div>
         </div>
       </div>
     </div>
@@ -351,18 +457,24 @@ watch(() => props.fix, () => {
   overflow: hidden;
 }
 
+/* The right side stays free for the search field, which lies above the bar (20rem input, its margin and the close button). */
 .search-menu {
   position: relative;
   flex-shrink: 0;
   background: var(--zyn-background-bright);
   border-bottom: 1px solid var(--zyn-border);
-  padding: 0.275rem;
+  padding: 0.275rem 23rem 0.275rem 0.275rem;
+}
+
+.search-menu > .zyn-segmented {
+  flex-shrink: 0;
 }
 
 .search-target {
-  min-width: 0;
-  max-width: min(50%, calc(100% - 28rem));
-  height: 2rem;
+  flex: 0 1 auto;
+  min-width: 2.5rem;
+  overflow: hidden;
+  align-self: stretch;
   background: var(--zyn-ov-darker-200);
   font-size: 0.8rem;
 }
@@ -419,6 +531,55 @@ body .side-menu .search-filter.zyn-btn.compact {
 
 .search-results-scroll .search-error {
   margin-right: 3px;
+}
+
+.search-paging {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 0.5rem;
+}
+
+.search-pages-jump {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  opacity: 0.75;
+
+  input {
+    text-align: center;
+    -moz-appearance: textfield;
+  }
+
+  input::-webkit-inner-spin-button,
+  input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
+
+.search-pages-jump:focus-within {
+  opacity: 1;
+}
+
+.search-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.search-pages .zyn-btn {
+  min-width: 2.25rem;
+  justify-content: center;
+}
+
+.search-pages-gap {
+  opacity: 0.5;
+  padding: 0 0.25rem;
 }
 
 .search-note {

@@ -16,7 +16,7 @@ export const START_NEW_TAB = "newtab";
 const LAST_PAGE_KEY = "nexapp.neo.tabs.lastPage";
 /** Pages that are never a start page or the last page: the start redirect and the setup. */
 const NO_START_PAGES = ["/", "/start", "/intro", "/setup"];
-/** Where the pinned tabs are kept between starts of the app. */
+/** Where the pinned tabs and the tab groups with their tabs are kept between starts of the app. */
 const TABS_KEY = "nexapp.neo.tabs.open";
 /** Where all open tabs and groups are kept while the app runs, so reloading the page keeps them. */
 const SESSION_TABS_KEY = "nexapp.neo.tabs.session";
@@ -98,7 +98,8 @@ function sessionTabs(): Storage | null {
 }
 
 /**
- * Restores the tabs: all of them after the page was reloaded, only the pinned ones after a new start of the app.
+ * Restores the tabs: all of them after the page was reloaded, the pinned ones and the groups with their tabs after a
+ * new start of the app.
  */
 function restore() {
     try {
@@ -107,8 +108,7 @@ function restore() {
         if (!raw) return;
         const stored = JSON.parse(raw) as StoredTabs;
         if (!session) {
-            stored.tabs = (stored.tabs ?? []).filter(tab => tab.pinned === true);
-            stored.groups = [];
+            stored.tabs = (stored.tabs ?? []).filter(tab => tab.pinned === true || typeof tab.group === "number");
         }
         const groups = (stored.groups ?? []).filter(group => typeof group.id === "number").map((group, index) => ({
             id: index + 1,
@@ -138,13 +138,14 @@ function restore() {
 }
 
 /**
- * Keeps all tabs for reloads of the page and the pinned ones for the next start of the app.
+ * Keeps all tabs for reloads of the page, and the pinned ones and the groups with their tabs for the next start of the
+ * app.
  */
 function store() {
     const stored: StoredTabs = {tabs: appTabs.value, groups: tabGroups.value, active: activeTabId.value};
     sessionTabs()?.setItem(SESSION_TABS_KEY, JSON.stringify(stored));
-    const pinned = appTabs.value.filter(tab => tab.pinned);
-    const kept: StoredTabs = {tabs: pinned, groups: [], active: pinned.some(tab => tab.id === activeTabId.value) ? activeTabId.value : 0};
+    const lasting = appTabs.value.filter(tab => tab.pinned || (tab.group !== null && tab.group !== undefined));
+    const kept: StoredTabs = {tabs: lasting, groups: tabGroups.value, active: lasting.some(tab => tab.id === activeTabId.value) ? activeTabId.value : 0};
     localStorage.setItem(TABS_KEY, JSON.stringify(kept));
 }
 
@@ -321,6 +322,36 @@ export function closeOtherTabs(id: number) {
     appTabs.value = appTabs.value.filter(entry => entry.id === id || entry.pinned);
     activeTabId.value = tab.id;
     changed();
+}
+
+/**
+ * @param path a page with its query
+ * @returns the page in a form that doesn't depend on the order of the query parameters
+ */
+function comparablePath(path: string): string {
+    const url = new URL(path, "http://nex.invalid");
+    const query = [...url.searchParams.entries()].sort(([a, valueA], [b, valueB]) => a === b ? valueA.localeCompare(valueB) : a.localeCompare(b));
+    return url.pathname + "?" + new URLSearchParams(query).toString() + url.hash;
+}
+
+/**
+ * Shows the tab that already shows exactly this page (same page and query, in any order), else opens a new one.
+ *
+ * @param path the page with its query
+ * @param group the group of a new tab, see {@link openTab}
+ * @returns the shown tab
+ */
+export function showOrOpenTab(path: string, group?: number | null): AppTab {
+    const wanted = comparablePath(path);
+    const existing = appTabs.value.find(tab => comparablePath(tab.path) === wanted);
+    if (existing) {
+        if (existing.group !== null && existing.group !== undefined && groupOf(existing.group)?.collapsed) {
+            toggleGroupCollapsed(existing.group);
+        }
+        activateTab(existing.id);
+        return existing;
+    }
+    return openTab(path, group);
 }
 
 /**

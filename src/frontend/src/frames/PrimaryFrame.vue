@@ -113,6 +113,9 @@
   const pageWrappers = new Map<string, Component>();
   /** How far each kept page was scrolled. */
   const pageScroll = new Map<string, number>();
+  /** How far the scrolling areas inside each kept page were scrolled, for example the search results; KeepAlive moves a
+   * hidden page out of the document, which resets them. */
+  const innerScroll = new Map<string, [Element, number][]>();
   const pagesElement = ref<HTMLElement | null>(null);
 
   /**
@@ -133,19 +136,40 @@
     return wrapper;
   };
 
+  /**
+   * @param root the element of the shown page
+   * @returns the scrolled areas inside it with how far they are scrolled
+   */
+  const scrolledAreas = (root: HTMLElement): [Element, number][] => {
+    const areas: [Element, number][] = [];
+    for (const area of root.querySelectorAll("*")) {
+      if (area.scrollTop > 0) areas.push([area, area.scrollTop]);
+    }
+    return areas;
+  };
+
   watch(keptPages, keys => {
     for (const key of [...pageWrappers.keys()]) {
       if (keys.includes(key)) continue;
       pageWrappers.delete(key);
       pageScroll.delete(key);
+      innerScroll.delete(key);
     }
   });
 
   watch(() => withTabs.value ? shownPage.value : '', (key, previous) => {
     const element = pagesElement.value;
     if (!element) return;
-    if (previous) pageScroll.set(previous, element.scrollTop);
-    void nextTick(() => element.scrollTop = key ? pageScroll.get(key) ?? 0 : 0);
+    if (previous) {
+      pageScroll.set(previous, element.scrollTop);
+      innerScroll.set(previous, scrolledAreas(element));
+    }
+    void nextTick(() => {
+      element.scrollTo({top: key ? pageScroll.get(key) ?? 0 : 0, behavior: "instant"});
+      for (const [area, top] of key ? innerScroll.get(key) ?? [] : []) {
+        if (area.isConnected) area.scrollTo({top, behavior: "instant"});
+      }
+    });
   });
 
   const unseenColors = {

@@ -113,11 +113,13 @@ export function useDiscordReporting(main: boolean) {
         timer = setTimeout(report, REPORT_DELAY);
     };
     const sendTexts = () => {
+        // vue-i18n fills {name}, {version} and {loader} itself; passing them back keeps the placeholders for the backend.
+        const placeholders = {name: "{name}", version: "{version}", loader: "{loader}"};
         void ipcInvoke("discord.texts", {
             idle: t("discord.idle"),
-            playing: t("discord.playing"),
+            playing: t("discord.playing", placeholders),
             playingHidden: t("discord.playingHidden"),
-            gameState: t("discord.gameState")
+            gameState: t("discord.gameState", placeholders)
         }).catch(() => undefined);
     };
     const leave = () => {

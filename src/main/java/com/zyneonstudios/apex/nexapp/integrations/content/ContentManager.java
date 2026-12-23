@@ -600,19 +600,21 @@ public final class ContentManager {
 
     /**
      * Installs a project into the folder of a kind with its required dependencies; projects that are installed already
-     * are skipped.
+     * are skipped, unless {@code replace} asks to install the project itself again.
      *
      * @param instance  the instance
      * @param kind      the kind
      * @param source    the platform
      * @param projectId the project
      * @param versionId the version, {@code null} for the newest that fits the instance
+     * @param replace   {@code true} to replace the file of the project if it is installed already (install again),
+     *                  dependencies that are installed stay as they are
      * @return what was added
      * @throws IOException if a download fails
      * @throws IllegalStateException if no version fits or the platform doesn't allow the download
      * @throws InterruptedException if the thread is interrupted while it waits
      */
-    public Installed install(LocalInstance instance, ContentKind kind, String source, String projectId, String versionId) throws IOException, InterruptedException {
+    public Installed install(LocalInstance instance, ContentKind kind, String source, String projectId, String versionId, boolean replace) throws IOException, InterruptedException {
         Map<String, List<String>> installed = installedProjects(instance, kind);
         List<String> files = new ArrayList<>();
         List<String> skipped = new ArrayList<>();
@@ -624,10 +626,14 @@ public final class ContentManager {
             String[] next = pending.removeFirst().split("\\|", -1);
             String project = next[0];
             if (!seen.add(project)) continue;
+            Path current = null;
             if (installed.getOrDefault(source, List.of()).contains(project)) {
-                skipped.add(project);
-                first = false;
-                continue;
+                current = first && replace ? installedFile(instance, kind, source, project) : null;
+                if (current == null) {
+                    skipped.add(project);
+                    first = false;
+                    continue;
+                }
             }
             String version = next[1].isEmpty() ? fitting(instance, kind, source, project) : next[1];
             if (version == null) {
@@ -636,13 +642,32 @@ public final class ContentManager {
                 continue;
             }
             Target target = target(new ContentCache.Identity(source, project, null, null, null, null, List.of(), null, null, null, 0), version);
-            files.add(download(instance, kind, source, target, null));
+            files.add(download(instance, kind, source, target, current));
             for (String dependency : requiredDependencies(source, target.raw())) {
                 pending.add(dependency);
             }
             first = false;
         }
         return new Installed(files, skipped);
+    }
+
+    /**
+     * @param instance the instance
+     * @param kind     the kind
+     * @param source   the platform
+     * @param project  the project on that platform
+     * @return the installed file of the project, {@code null} if none is found
+     * @throws IOException if the folder can't be read
+     */
+    private Path installedFile(LocalInstance instance, ContentKind kind, String source, String project) throws IOException {
+        for (ContentFile entry : list(instance, kind)) {
+            if (entry.sha1() == null) continue;
+            ContentCache.Identity identity = cache.identity(entry.sha1(), source);
+            if (identity != null && project.equals(identity.projectId())) {
+                return child(folder(instance, kind), entry.file());
+            }
+        }
+        return null;
     }
 
     /**

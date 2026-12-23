@@ -406,10 +406,36 @@ export interface ContentInstalled {
  * @param versionId the version, `null` for the newest that fits the instance
  * @returns what was added
  */
-export const installContent = async (id: string, kind: ContentFileKind, source: ContentSource, projectId: string, versionId: string | null = null): Promise<ContentInstalled> => {
-    const result = await ipcInvoke<ContentInstalled>('content.install', {id, kind, source, projectId, versionId: versionId ?? undefined});
-    contentChanged(id);
-    return result;
+export const installContent = async (id: string, kind: ContentFileKind, source: ContentSource, projectId: string, versionId: string | null = null, replace: boolean = false): Promise<ContentInstalled> => {
+    const key: string = `${id}:${source}:${projectId}`;
+    markInstall(key, true);
+    try {
+        const result = await ipcInvoke<ContentInstalled>('content.install', {id, kind, source, projectId, versionId: versionId ?? undefined, replace});
+        contentChanged(id);
+        return result;
+    } finally {
+        markInstall(key, false);
+    }
+};
+
+/**
+ * The installs that are running, so every install button of a project shows it: `<instance>:<source>:<project>` for
+ * content, `pack:<source>:<project>` for modpacks.
+ */
+export const runningInstalls = ref<Set<string>>(new Set());
+
+/**
+ * @param key the key of an install, see {@link runningInstalls}
+ * @param running `true` when it starts, `false` when it ends
+ */
+export const markInstall = (key: string, running: boolean): void => {
+    const next: Set<string> = new Set(runningInstalls.value);
+    if (running) {
+        next.add(key);
+    } else {
+        next.delete(key);
+    }
+    runningInstalls.value = next;
 };
 
 /** The last change of the files of an instance made through the app; content lists reload when it changes. */

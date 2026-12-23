@@ -207,7 +207,7 @@ export const searchNexIndex = (index: NexIndex, query: SourceQuery, source: Sour
     const all: NexIndexEntry[] = [...direct.map(({entry}) => entry), ...found.map(({entry}) => entry)];
     const page: NexIndexEntry[] = all.slice(query.offset, query.offset + query.limit);
     const nextOffset: number = query.offset + page.length;
-    return {hits: page.map((entry: NexIndexEntry) => mapNexHit(entry, source)), nextOffset, hasMore: nextOffset < all.length};
+    return {hits: page.map((entry: NexIndexEntry) => mapNexHit(entry, source)), nextOffset, hasMore: nextOffset < all.length, total: all.length};
 };
 
 /**

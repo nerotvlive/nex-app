@@ -9,8 +9,8 @@ import LibraryTabs, {type LibraryTab} from "../components/shared/library/Library
 import InstallButton from "../components/shared/install/InstallButton.vue";
 import {openExternal} from "../assets/zyneon/scripts/shared";
 import {contentKindOf, installedProjects, type ContentFileKind} from "../assets/zyneon/scripts/content";
-import {activeTabId, TAB_PAGE, useTabTitle} from "../assets/zyneon/scripts/tabs";
-import {cachedResource, cachedVersions, loadResource, loadVersions, prefetchResource, resourcePreview, SEARCH_SOURCES, type ResourceDetails, type ResourceLink, type ResourcePreview, type ResourceVersion, type ResourceVersionPage, type SearchSource, type SourceId, PROJECT_KINDS, type ProjectKind, isZyndexSource} from "../assets/zyneon/scripts/search";
+import {activeTabId, showOrOpenTab, TAB_PAGE, useTabTitle} from "../assets/zyneon/scripts/tabs";
+import {cachedResource, cachedVersions, loadDependencyProjects, loadResource, loadVersions, resourcePath, type DependencyProject, type ResourceDependency, type ResourceDependencyType, prefetchResource, resourcePreview, SEARCH_SOURCES, type ResourceDetails, type ResourceLink, type ResourcePreview, type ResourceVersion, type ResourceVersionPage, type SearchSource, type SourceId, PROJECT_KINDS, type ProjectKind, isZyndexSource} from "../assets/zyneon/scripts/search";
 
 import {useDiscordState} from "../assets/zyneon/scripts/discord";
 
@@ -186,7 +186,20 @@ const tab = ref<string>("description");
 const tabs = computed<LibraryTab[]>(() => [
   {id: "description", icon: "bi-file-text", label: t("pages.resource.tabs.description")},
   {id: "versions", icon: "bi-stack", label: t("pages.resource.tabs.versions")},
+  ...(hasDependencies.value ? [{id: "dependencies", icon: "bi-diagram-3", label: t("pages.resource.tabs.dependencies")}] : []),
+  ...((details.value?.gallery.length ?? 0) > 0 ? [{id: "gallery", icon: "bi-image", label: t("pages.resource.tabs.gallery")}] : []),
 ]);
+
+/** @returns `true` if the source tells the dependencies of a version; modpacks bring their content with them */
+const hasDependencies = computed<boolean>(() => (source.value?.id === "modrinth" || source.value?.id === "curseforge") && kind.value !== "modpack");
+
+watch(hasDependencies, (shown: boolean) => {
+  if (!shown && tab.value === "dependencies") tab.value = "description";
+});
+
+watch(() => details.value?.gallery.length ?? 0, (count: number) => {
+  if (count === 0 && tab.value === "gallery") tab.value = "description";
+});
 
 /** How many versions are shown at first and added per click. */
 const VERSION_STEP = 50;
@@ -253,10 +266,11 @@ const fetchVersions = async (more: boolean = false): Promise<void> => {
 };
 
 watch(() => [tab.value, source.value, projectId.value], () => {
-  if (tab.value === "versions" && !versions.value) {
+  if ((tab.value === "versions" || tab.value === "dependencies") && !versions.value) {
     void fetchVersions();
   }
 });
+
 
 /** @returns the Minecraft versions of the loaded versions, the newest first */
 const versionGameVersions = computed<string[]>(() => {
@@ -270,6 +284,62 @@ const versionLoaders = computed<string[]>(() => [...new Set((versions.value?.ver
 /** @returns the loaded versions that match the filters */
 const matchingVersions = computed<ResourceVersion[]>(() => (versions.value?.versions ?? []).filter((version: ResourceVersion) =>
     (!gameVersionFilter.value || version.gameVersions.includes(gameVersionFilter.value)) && (!loaderFilter.value || version.loaders.includes(loaderFilter.value))));
+
+/** The order the groups of dependencies are shown in. */
+const DEPENDENCY_ORDER: ResourceDependencyType[] = ["required", "optional", "embedded", "incompatible"];
+
+/** @returns the version whose dependencies are shown: the newest one that matches the filters */
+const dependencyVersion = computed<ResourceVersion | null>(() => matchingVersions.value[0] ?? null);
+
+/** The names and icons of the projects of the shown dependencies, by id. */
+const dependencyProjects = shallowRef<Map<string, DependencyProject>>(new Map());
+/** `true` while the projects of the dependencies load. */
+const dependenciesLoading = ref(false);
+/** `true` if loading the projects of the dependencies failed. */
+const dependenciesFailed = ref(false);
+/** Counts the loads of dependency projects, so a late answer of another version is dropped. */
+let dependencyGeneration = 0;
+
+/** Loads the names and icons of the dependencies of the shown version. */
+const fetchDependencyProjects = async (): Promise<void> => {
+  const version: ResourceVersion | null = dependencyVersion.value;
+  const current: number = ++dependencyGeneration;
+  if (!source.value || !version || version.dependencies.length === 0) {
+    dependencyProjects.value = new Map();
+    dependenciesLoading.value = false;
+    return;
+  }
+  dependenciesLoading.value = true;
+  dependenciesFailed.value = false;
+  try {
+    const projects: Map<string, DependencyProject> = await loadDependencyProjects(source.value.id as SourceId, version.dependencies.map((dependency: ResourceDependency) => dependency.project));
+    if (current === dependencyGeneration) dependencyProjects.value = projects;
+  } catch {
+    if (current === dependencyGeneration) dependenciesFailed.value = true;
+  } finally {
+    if (current === dependencyGeneration) dependenciesLoading.value = false;
+  }
+};
+
+watch(() => [tab.value, dependencyVersion.value?.id], () => {
+  if (tab.value === "dependencies") void fetchDependencyProjects();
+});
+
+/** @returns the dependencies of the shown version in groups, empty groups left out */
+const dependencyGroups = computed<{ type: ResourceDependencyType; dependencies: ResourceDependency[] }[]>(() => DEPENDENCY_ORDER
+    .map((type: ResourceDependencyType) => ({type, dependencies: (dependencyVersion.value?.dependencies ?? []).filter((dependency: ResourceDependency) => dependency.type === type)}))
+    .filter((group) => group.dependencies.length > 0));
+
+/**
+ * Opens the page of a dependency.
+ *
+ * @param dependency the dependency
+ */
+const openDependency = (dependency: ResourceDependency): void => {
+  if (!source.value) return;
+  const project: DependencyProject | undefined = dependencyProjects.value.get(dependency.project);
+  void router.push(showOrOpenTab(resourcePath([{id: source.value.id as SourceId, projectId: dependency.project, url: ""}], {kind: project?.kind ?? undefined, instance: targetInstance.value})).path);
+};
 
 watch([gameVersionFilter, loaderFilter], () => {
   shownVersions.value = VERSION_STEP;
@@ -381,6 +451,41 @@ const linkLabel = (link: ResourceLink): string => te(`pages.resource.links.${lin
               <MarkdownView v-if="details.body.trim() !== ''" :source="details.body"/>
               <p v-else class="opacity-70">{{ t("pages.resource.noDescription") }}</p>
             </div>
+            <div v-else-if="tab === 'gallery'" class="p-3">
+              <div class="resource-gallery">
+                <button v-for="(entry, index) in details.gallery" :key="entry.url" v-tooltip="entry.title" type="button" class="resource-picture zyn-br-md" :aria-label="entry.title" @click="shownPicture = index">
+                  <img :src="entry.url" :alt="entry.title" loading="lazy" draggable="false">
+                </button>
+              </div>
+            </div>
+            <div v-else-if="tab === 'dependencies'" class="flex flex-col gap-2 p-3">
+              <div v-if="versions && versions.versions.length > 0" class="flex flex-wrap gap-2">
+                <select v-model="gameVersionFilter" class="zyn-select resource-select"><option value="">{{ t("pages.resource.versions.allGameVersions") }}</option><option v-for="version in versionGameVersions" :key="version" :value="version">{{ version }}</option></select>
+                <select v-if="versionLoaders.length > 0" v-model="loaderFilter" class="zyn-select resource-select"><option value="">{{ t("pages.resource.versions.allLoaders") }}</option><option v-for="loader in versionLoaders" :key="loader" :value="loader">{{ loader }}</option></select>
+              </div>
+              <p v-if="dependencyVersion" class="opacity-50 text-sm px-1">{{ t("pages.resource.dependencies.of", {version: dependencyVersion.name}) }}</p>
+              <p v-if="versionsLoading || dependenciesLoading" class="opacity-70 p-1"><i class="bi bi-arrow-repeat resource-spin"></i> {{ t("pages.resource.dependencies.loading") }}</p>
+              <div v-else-if="versionsFailed || dependenciesFailed" class="flex flex-col items-start gap-2 p-1">
+                <p class="zyn-text-danger-alt">{{ t("pages.resource.dependencies.failed", {source: source.name}) }}</p>
+                <button type="button" class="zyn-btn compact darker" @click="versionsFailed ? fetchVersions() : fetchDependencyProjects()"><i class="bi bi-arrow-clockwise"></i>{{ t("pages.resource.retry") }}</button>
+              </div>
+              <p v-else-if="versions && !dependencyVersion" class="opacity-70 p-1">{{ t("pages.resource.versions.empty") }}</p>
+              <p v-else-if="dependencyVersion && dependencyGroups.length === 0" class="opacity-70 p-1">{{ t("pages.resource.dependencies.none") }}</p>
+              <template v-else>
+                <div v-for="group in dependencyGroups" :key="group.type" class="flex flex-col gap-1">
+                  <strong class="px-1 pt-1">{{ t(`pages.resource.dependencies.${group.type}`) }}</strong>
+                  <template v-for="dependency in group.dependencies" :key="dependency.project">
+                    <button v-if="dependencyProjects.get(dependency.project)" type="button" class="resource-dependency zyn-ov-darker-200 zyn-br-md" @click="openDependency(dependency)">
+                      <img v-if="dependencyProjects.get(dependency.project)?.iconUrl" :src="dependencyProjects.get(dependency.project)?.iconUrl ?? ''" alt="" class="resource-dependency-icon zyn-br-sm" loading="lazy" draggable="false">
+                      <span v-else class="resource-dependency-icon zyn-br-sm resource-dependency-placeholder"><i class="bi bi-box"></i></span>
+                      <span class="flex flex-col min-w-0 text-left"><span class="font-bold truncate">{{ dependencyProjects.get(dependency.project)?.title }}</span><span class="text-xs opacity-50 truncate">{{ dependencyProjects.get(dependency.project)?.summary }}</span></span>
+                      <i class="bi bi-chevron-right opacity-50 ml-auto"></i>
+                    </button>
+                    <div v-else class="resource-dependency zyn-ov-darker-200 zyn-br-md opacity-50"><span class="resource-dependency-icon zyn-br-sm resource-dependency-placeholder"><i class="bi bi-question"></i></span><span class="truncate">{{ t("pages.resource.dependencies.unknown", {id: dependency.project}) }}</span></div>
+                  </template>
+                </div>
+              </template>
+            </div>
             <div v-else class="flex flex-col gap-2 p-3">
               <div v-if="versions && versions.versions.length > 0" class="flex flex-wrap gap-2">
                 <select v-model="gameVersionFilter" class="zyn-select resource-select"><option value="">{{ t("pages.resource.versions.allGameVersions") }}</option><option v-for="version in versionGameVersions" :key="version" :value="version">{{ version }}</option></select>
@@ -445,16 +550,6 @@ const linkLabel = (link: ResourceLink): string => te(`pages.resource.links.${lin
             </Card>
           </div>
         </div>
-        <Card v-if="details && tab === 'description' && details.gallery.length > 0">
-          <div class="flex flex-col gap-2 p-3">
-            <strong>{{ t("pages.resource.gallery") }}</strong>
-            <div class="resource-gallery">
-              <button v-for="(entry, index) in details.gallery" :key="entry.url" type="button" class="resource-picture zyn-br-md" :title="entry.title" @click="shownPicture = index">
-                <img :src="entry.url" :alt="entry.title" loading="lazy" draggable="false">
-              </button>
-            </div>
-          </div>
-        </Card>
       </template>
     </div>
     <ImageViewer v-if="shownPicture !== null && details" :items="viewerItems" :index="shownPicture" @update:index="(index: number) => shownPicture = index" @close="shownPicture = null"/>
@@ -590,6 +685,15 @@ const linkLabel = (link: ResourceLink): string => te(`pages.resource.links.${lin
   white-space: nowrap;
 }
 
+.resource-version :deep(.resource-version-install) {
+  cursor: pointer;
+  transition: filter 0.15s ease, background-color 0.15s ease;
+}
+
+.resource-version :deep(.resource-version-install:hover:not(:disabled)) {
+  filter: brightness(1.2);
+}
+
 .resource-version-install:disabled,
 .resource-version :deep(.resource-version-install:disabled) {
   opacity: 0.55;
@@ -607,10 +711,19 @@ const linkLabel = (link: ResourceLink): string => te(`pages.resource.links.${lin
   font-weight: 600;
 }
 
-.resource-actions :deep(.resource-install.install-button-done:disabled) {
+.resource-actions :deep(.resource-install:hover:not(:disabled)) {
+  filter: brightness(1.2);
+}
+
+.resource-actions :deep(.resource-install.install-button-done) {
   background: var(--zyn-ov-darker-200) !important;
   color: inherit !important;
   opacity: 1 !important;
+}
+
+.resource-actions :deep(.resource-install.install-button-done:hover) {
+  background: var(--zyn-ov-brighter-200) !important;
+  filter: none;
 }
 
 .resource-install:disabled,
@@ -669,6 +782,38 @@ const linkLabel = (link: ResourceLink): string => te(`pages.resource.links.${lin
 
 .resource-link:hover {
   background: var(--zyn-ov-darker-300, var(--zyn-ov-darker-200));
+}
+
+.resource-dependency {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+div.resource-dependency {
+  cursor: default;
+}
+
+button.resource-dependency:hover {
+  background: var(--zyn-ov-darker-300, var(--zyn-ov-darker-200));
+}
+
+.resource-dependency-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  object-fit: cover;
+}
+
+.resource-dependency-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--zyn-ov-darker-200);
 }
 
 .resource-gallery {

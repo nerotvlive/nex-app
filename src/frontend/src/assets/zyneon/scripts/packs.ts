@@ -2,7 +2,7 @@ import {ref} from 'vue';
 import {ipcInvoke} from './api';
 import type {ContentSource} from './content';
 import {refreshInstances, type ModLoader} from './instances';
-import {contentChanged} from './content';
+import {contentChanged, markInstall} from './content';
 
 /** A file of a pack the user has to download by hand, because the platform doesn't let apps download it. */
 export interface BlockedFile {
@@ -97,9 +97,15 @@ export interface PackInstallResult {
  * @returns the new instance and the files the user has to download by hand
  */
 export const installPack = async (request: PackInstallRequest): Promise<PackInstallResult> => {
-    const result = await ipcInvoke<PackInstallResult>('packs.install', {...request, name: request.name?.trim() || undefined});
-    await refreshInstances();
-    return result;
+    const key: string = `pack:${request.source}:${request.projectId}`;
+    markInstall(key, true);
+    try {
+        const result = await ipcInvoke<PackInstallResult>('packs.install', {...request, name: request.name?.trim() || undefined});
+        await refreshInstances();
+        return result;
+    } finally {
+        markInstall(key, false);
+    }
 };
 
 /**

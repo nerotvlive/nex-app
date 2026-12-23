@@ -170,7 +170,8 @@ export function createPrimaryRouter() {
     router.beforeEach((to) => {
         if (to.name !== 'index') return;
         if (isSetupFinished()) {
-            return {path: resolvedStartPage(router), query: to.query, replace: true};
+            const start = router.resolve(resolvedStartPage(router));
+            return {path: start.path, query: {...start.query, ...to.query}, hash: start.hash, replace: true};
         }
         return {path: '/setup', query: to.query, replace: true};
     });

@@ -57,4 +57,17 @@ describe('resourceDetails', () => {
         expect(version.loaders).toEqual(['Forge', 'NeoForge']);
         expect(version.number).toBe('jei.jar');
     });
+    it('keeps the dependencies of a version that the page shows', () => {
+        const modrinth = mapModrinthVersion({id: 'v', name: 'A', version_number: '1', version_type: 'release', date_published: 'd', downloads: 0,
+            game_versions: ['1.21'], loaders: ['fabric'], dependencies: [
+                {project_id: 'P1', version_id: null, dependency_type: 'required'},
+                {project_id: null, version_id: 'V2', dependency_type: 'required'},
+                {project_id: 'P3', version_id: null, dependency_type: 'incompatible'},
+                {project_id: 'P4', version_id: null, dependency_type: 'something'},
+            ]});
+        expect(modrinth.dependencies).toEqual([{project: 'P1', type: 'required'}, {project: 'P3', type: 'incompatible'}]);
+        const curseforge = mapCurseforgeFile({id: 1, displayName: 'B', fileName: 'b.jar', releaseType: 1, fileDate: 'd', downloadCount: 0,
+            gameVersions: ['1.21'], dependencies: [{modId: 10, relationType: 3}, {modId: 11, relationType: 2}, {modId: 12, relationType: 4}, {modId: 13, relationType: 6}]});
+        expect(curseforge.dependencies).toEqual([{project: '10', type: 'required'}, {project: '11', type: 'optional'}, {project: '13', type: 'embedded'}]);
+    });
 });

@@ -2,7 +2,7 @@
 import {useI18n} from "vue-i18n";
 import {onBeforeUnmount} from "vue";
 import {useRouter} from "vue-router";
-import {openTab} from "../../../assets/zyneon/scripts/tabs";
+import {showOrOpenTab} from "../../../assets/zyneon/scripts/tabs";
 import {isZyndexSource, prefetchResource, rememberPreview, resourcePath, SEARCH_SOURCES, type ProjectKind, type SearchHit, type SearchSource, type SourceId, type SourceRef} from "../../../assets/zyneon/scripts/search";
 import InstallButton from "../install/InstallButton.vue";
 
@@ -54,7 +54,25 @@ const openInApp = (hit: SearchHit): void => {
   for (const ref of hit.sources) {
     rememberPreview(ref.id, ref.projectId, {title: hit.title, summary: hit.summary, iconUrl: hit.iconUrl, downloads: hit.downloads, authors: hit.authors, updated: hit.updated, url: ref.url});
   }
-  void router.push(openTab(resourcePath(hit.sources, {kind: props.kind, instance: props.instance})).path);
+  void router.push(showOrOpenTab(resourcePath(hit.sources, {kind: props.kind, instance: props.instance})).path);
+};
+
+/**
+ * Opens the project of a card on a double click or a middle click, unless the click was on a control inside the card.
+ *
+ * @param event the click
+ * @param hit the project of the card
+ */
+const openFromCard = (event: MouseEvent, hit: SearchHit): void => {
+  if (event.type === "auxclick" && event.button !== 1) {
+    return;
+  }
+  const target: Element | null = event.target instanceof Element ? event.target : null;
+  if (target?.closest("button, a, input, select, textarea")) {
+    return;
+  }
+  event.preventDefault();
+  openInApp(hit);
 };
 
 /** How long the pointer has to rest on a row before its project is prefetched, in milliseconds. */
@@ -98,7 +116,7 @@ onBeforeUnmount(cancelPrefetch);
 
 <template>
   <div class="results" :class="viewType">
-    <article v-for="hit in hits" :key="hit.key" class="result zyn-br-md" @pointerenter="prefetch(hit)" @pointerleave="cancelPrefetch()">
+    <article v-for="hit in hits" :key="hit.key" class="result zyn-br-md" @pointerenter="prefetch(hit)" @pointerleave="cancelPrefetch()" @dblclick="openFromCard($event, hit)" @auxclick="openFromCard($event, hit)" @mousedown.middle.prevent>
       <div class="result-main">
         <div class="result-icon zyn-br-md">
           <img v-if="hit.iconUrl" :src="hit.iconUrl" alt="" loading="lazy">
@@ -196,7 +214,7 @@ onBeforeUnmount(cancelPrefetch);
 
 .result-actions :deep(.result-install:hover:not(:disabled)) {
   background: var(--install-bg);
-  filter: brightness(1.1);
+  filter: brightness(1.2);
 }
 
 .result-actions :deep(.result-install:disabled) {
@@ -208,7 +226,7 @@ onBeforeUnmount(cancelPrefetch);
   background: var(--zyn-ov-darker-200);
   color: inherit;
   opacity: 1;
-  cursor: default;
+  cursor: pointer;
 }
 
 .results.grid .result {

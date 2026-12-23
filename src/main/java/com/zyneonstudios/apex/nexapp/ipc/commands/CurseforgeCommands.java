@@ -7,6 +7,8 @@ import com.zyneonstudios.apex.nexapp.ipc.IpcRouter;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
 import com.zyneonstudios.apex.nexapp.utils.Json;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -61,6 +63,7 @@ public final class CurseforgeCommands {
         router.register("curseforge.search", CurseforgeCommands::search);
         router.register("curseforge.project", CurseforgeCommands::project);
         router.register("curseforge.files", CurseforgeCommands::files);
+        router.register("curseforge.mods", CurseforgeCommands::mods);
         router.register("curseforge.categories", CurseforgeCommands::categories);
         router.register("curseforge.versions", _ -> versions());
     }
@@ -116,6 +119,43 @@ public final class CurseforgeCommands {
             throw IpcException.badRequest("Invalid id or index");
         }
         return call(() -> API.files(id, index));
+    }
+
+    /**
+     * @param request the payload contains {@code ids}, at most {@link CurseforgeApi#MAX_LIST_SIZE} project ids
+     * @return the projects with {@code id}, {@code name}, {@code slug}, {@code summary}, {@code logo} (a URL, empty if
+     * there is none) and {@code classId}, in any order
+     * @throws IpcException with status {@code 400} for invalid ids, {@code 503} without an API key and {@code 502} if the
+     *                      request failed
+     */
+    private static Object mods(IpcRequest request) {
+        List<Long> ids = new ArrayList<>();
+        try {
+            for (int id : integers(request, "ids")) {
+                if (id <= 0) {
+                    throw IpcException.badRequest("Invalid id");
+                }
+                ids.add((long) id);
+            }
+        } catch (IllegalArgumentException e) {
+            throw IpcException.badRequest(e.getMessage());
+        }
+        if (ids.isEmpty() || ids.size() > CurseforgeApi.MAX_LIST_SIZE) {
+            throw IpcException.badRequest("Between 1 and " + CurseforgeApi.MAX_LIST_SIZE + " ids are allowed");
+        }
+        return call(() -> {
+            ArrayNode projects = Json.array();
+            for (JsonNode mod : API.mods(ids)) {
+                ObjectNode project = projects.addObject();
+                project.put("id", mod.path("id").asLong());
+                project.put("name", mod.path("name").asString(""));
+                project.put("slug", mod.path("slug").asString(""));
+                project.put("summary", mod.path("summary").asString(""));
+                project.put("logo", mod.path("logo").path("thumbnailUrl").asString(""));
+                project.put("classId", mod.path("classId").asInt());
+            }
+            return projects;
+        });
     }
 
     /**

@@ -9,6 +9,9 @@ export const SORT_KEY = 'nexapp.neo.settings.search.sort';
 /** Where the layout of the results (list or grid) is stored. */
 export const VIEW_KEY = 'nexapp.neo.settings.search.viewType';
 
+/** Where the way more results are loaded (endless scrolling or pages) is stored. */
+export const PAGING_KEY = 'nexapp.neo.settings.search.paging';
+
 /** Where the category a search starts with is stored, if a link names none. */
 export const KIND_KEY = 'nexapp.neo.settings.search.kind';
 
@@ -17,6 +20,12 @@ export const DEFAULT_KIND: ProjectKind = 'modpack';
 
 /** How the results are shown. */
 export type ViewType = 'list' | 'grid';
+
+/** How more results are loaded: endlessly while scrolling, or page by page. */
+export type PagingMode = 'scroll' | 'pages';
+
+/** The ways more results can be loaded, in the order the settings show them. */
+export const PAGING_MODES: readonly PagingMode[] = ['scroll', 'pages'];
 
 /**
  * @param key a key of the local storage
@@ -45,6 +54,11 @@ export const storedKind = (): ProjectKind => PROJECT_KINDS.find((kind: ProjectKi
  * @returns the sort a search starts with if a link names none
  */
 export const storedSort = (): SortKey => SORT_KEYS.find((key: SortKey) => key === read(SORT_KEY)) ?? 'relevance';
+
+/**
+ * @returns how more results are loaded, endless scrolling by default
+ */
+export const storedPaging = (): PagingMode => read(PAGING_KEY) === 'pages' ? 'pages' : 'scroll';
 
 /**
  * @returns the layout of the results

@@ -1,5 +1,5 @@
 import {ipcInvoke} from '../api';
-import {CURSEFORGE_LOADERS} from './curseforgeSearchService';
+import {CURSEFORGE_CLASSES, CURSEFORGE_LOADERS} from './curseforgeSearchService';
 import {loaderLabel} from './modrinthSearchService';
 import {isZyndexSource, type NexStyle} from './nexSearchService';
 import {compareVersions, isReleaseVersion, prettifyLabel} from './searchMerge';
@@ -460,6 +460,17 @@ export const resourcePath = (sources: SourceRef[], context: ResourceContext = {}
 /** How stable a version is. */
 export type ResourceVersionType = 'release' | 'beta' | 'alpha';
 
+/** How a version needs another project. */
+export type ResourceDependencyType = 'required' | 'optional' | 'incompatible' | 'embedded';
+
+/** Another project a version needs, can use or doesn't work with. */
+export interface ResourceDependency {
+    /** The id of the other project at the same source. */
+    project: string;
+    /** How the version needs it. */
+    type: ResourceDependencyType;
+}
+
 /** A version (a file) of a project. */
 export interface ResourceVersion {
     /** The id of the version at the source. */
@@ -478,6 +489,8 @@ export interface ResourceVersion {
     gameVersions: string[];
     /** The mod loaders. */
     loaders: string[];
+    /** The other projects it needs, can use or doesn't work with. */
+    dependencies: ResourceDependency[];
 }
 
 /** The versions of a project that are loaded so far. */
@@ -498,7 +511,25 @@ export interface ModrinthProjectVersion {
     downloads: number;
     game_versions: string[];
     loaders: string[];
+    dependencies?: { project_id: string | null; version_id: string | null; dependency_type: string }[];
 }
+
+/** The dependency types of Modrinth the app shows. */
+const MODRINTH_DEPENDENCY_TYPES: Record<string, ResourceDependencyType> = {
+    required: 'required',
+    optional: 'optional',
+    incompatible: 'incompatible',
+    embedded: 'embedded',
+};
+
+/** The relation types of CurseForge the app shows; tools (4) are left out. */
+const CURSEFORGE_DEPENDENCY_TYPES: Record<number, ResourceDependencyType> = {
+    1: 'embedded',
+    2: 'optional',
+    3: 'required',
+    5: 'incompatible',
+    6: 'embedded',
+};
 
 /**
  * @param type the type as a source writes it
@@ -519,6 +550,10 @@ export const mapModrinthVersion = (version: ModrinthProjectVersion): ResourceVer
     downloads: version.downloads ?? 0,
     gameVersions: sortGameVersions(version.game_versions ?? []),
     loaders: (version.loaders ?? []).filter((loader: string) => loader !== 'minecraft').map(loaderLabel),
+    dependencies: (version.dependencies ?? []).flatMap((dependency): ResourceDependency[] => {
+        const type: ResourceDependencyType | undefined = MODRINTH_DEPENDENCY_TYPES[dependency.dependency_type];
+        return dependency.project_id && type ? [{project: dependency.project_id, type}] : [];
+    }),
 });
 
 /** What the backend sends about a CurseForge file. */
@@ -530,6 +565,7 @@ export interface CurseforgeFile {
     fileDate: string;
     downloadCount: number;
     gameVersions: string[];
+    dependencies?: { modId: number; relationType: number }[];
 }
 
 /** The loader names CurseForge mixes into the game versions of a file, in lower case. */
@@ -553,6 +589,10 @@ export const mapCurseforgeFile = (file: CurseforgeFile): ResourceVersion => {
         downloads: file.downloadCount ?? 0,
         gameVersions: sortGameVersions(names.filter((name: string) => MINECRAFT_VERSION.test(name))),
         loaders: names.filter((name: string) => CURSEFORGE_FILE_LOADERS.has(name.toLowerCase())).map((name: string) => loaderLabel(name.toLowerCase())),
+        dependencies: (file.dependencies ?? []).flatMap((dependency): ResourceDependency[] => {
+            const type: ResourceDependencyType | undefined = CURSEFORGE_DEPENDENCY_TYPES[dependency.relationType];
+            return dependency.modId > 0 && type ? [{project: String(dependency.modId), type}] : [];
+        }),
     };
 };
 
@@ -569,6 +609,7 @@ export const mapNexVersions = (project: NexProject): ResourceVersion[] => nexVer
     downloads: 0,
     gameVersions: sortGameVersions(version.gameVersions ?? []),
     loaders: (version.modLoaders ?? []).map((loader: string) => loaderLabel(loader.toLowerCase())),
+    dependencies: [],
 }));
 
 /** Versions loaded so far, by source and id. */
@@ -615,4 +656,80 @@ export const loadVersions = async (source: SourceId, id: string, more: boolean =
     }
     versionPages.set(key, {at: Date.now(), page});
     return page;
+};
+
+/** What the dependencies tab shows of another project. */
+export interface DependencyProject {
+    /** The id at the source. */
+    id: string;
+    /** The name. */
+    title: string;
+    /** The short description. */
+    summary: string;
+    /** The icon, `null` without one. */
+    iconUrl: string | null;
+    /** The kind, `null` if the app doesn't know it. */
+    kind: ProjectKind | null;
+}
+
+/** The kinds of Modrinth project types. */
+const MODRINTH_KINDS: Record<string, ProjectKind> = {mod: 'mod', modpack: 'modpack', resourcepack: 'resourcepack', shader: 'shader'};
+
+/** Projects of dependencies loaded so far, by source and id. */
+const dependencyProjects = new Map<string, DependencyProject>();
+
+/** How many projects are asked for at once. */
+const DEPENDENCY_CHUNK = 50;
+
+/**
+ * @param url an address of a picture
+ * @returns it if it is https, else `null`
+ */
+const httpsOnly = (url: string | null | undefined): string | null => url && url.startsWith('https://') ? url : null;
+
+/**
+ * Loads the names and icons of the projects a version depends on. Modrinth and CurseForge are asked for many projects
+ * at once; projects loaded before come from memory.
+ *
+ * @param source the source of the projects, `modrinth` or `curseforge`
+ * @param ids the ids of the projects at the source
+ * @returns the projects that were found, by id
+ * @throws Error if the source can't be reached
+ */
+export const loadDependencyProjects = async (source: SourceId, ids: string[]): Promise<Map<string, DependencyProject>> => {
+    const missing: string[] = [...new Set(ids)].filter((id: string) => !dependencyProjects.has(cacheKey(source, id)));
+    for (let start = 0; start < missing.length; start += DEPENDENCY_CHUNK) {
+        const chunk: string[] = missing.slice(start, start + DEPENDENCY_CHUNK);
+        if (source === 'modrinth') {
+            const projects = await getModrinth<{ id: string; title: string; description: string; icon_url: string | null; project_type: string }[]>(
+                `/projects?ids=${encodeURIComponent(JSON.stringify(chunk))}`);
+            for (const project of projects) {
+                dependencyProjects.set(cacheKey(source, project.id), {
+                    id: project.id,
+                    title: project.title,
+                    summary: project.description ?? '',
+                    iconUrl: httpsOnly(project.icon_url),
+                    kind: MODRINTH_KINDS[project.project_type] ?? null,
+                });
+            }
+        } else if (source === 'curseforge') {
+            const projects = await ipcInvoke<{ id: number; name: string; summary: string; logo: string; classId: number }[]>('curseforge.mods', {ids: chunk.map(Number)});
+            for (const project of projects) {
+                const kind: ProjectKind | undefined = (Object.keys(CURSEFORGE_CLASSES) as ProjectKind[]).find((entry: ProjectKind) => CURSEFORGE_CLASSES[entry] === project.classId);
+                dependencyProjects.set(cacheKey(source, String(project.id)), {
+                    id: String(project.id),
+                    title: project.name,
+                    summary: project.summary ?? '',
+                    iconUrl: httpsOnly(project.logo),
+                    kind: kind ?? null,
+                });
+            }
+        }
+    }
+    const found = new Map<string, DependencyProject>();
+    for (const id of ids) {
+        const project: DependencyProject | undefined = dependencyProjects.get(cacheKey(source, id));
+        if (project) found.set(id, project);
+    }
+    return found;
 };
