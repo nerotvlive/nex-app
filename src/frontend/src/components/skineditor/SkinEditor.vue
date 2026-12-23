@@ -24,7 +24,8 @@ import SkinEditorSettings from "../shared/settings/SkinEditorSettings.vue";
 import SkinEditorAdjustDialog from "./SkinEditorAdjustDialog.vue";
 import SkinEditorAutoShadeDialog from "./SkinEditorAutoShadeDialog.vue";
 import SkinEditorPalette from "./SkinEditorPalette.vue";
-import ModalDialog from "../shared/desktopelements/ModalDialog.vue";
+import ModalDialog from "../shared/desktopelements/ModalDialog.vue";
+
 import {useDiscordState} from "../../assets/zyneon/scripts/discord";
 
 withDefaults(defineProps<{

@@ -1,0 +1,34 @@
+# Line endings: git stores text files with LF and every checkout gets the line ending of its system,
+# so nobody has to care about CRLF or LF by hand.
+* text=auto
+
+# Windows scripts keep CRLF everywhere.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Files that run or are read on Linux and macOS keep LF everywhere.
+*.sh text eol=lf
+gradlew text eol=lf
+src/main/packaging/linux/** text eol=lf
+
+# Binary files.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.bmp binary
+*.ico binary
+*.icns binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.jar binary
+*.zip binary
+*.nexskin binary
+*.nexpack binary
+*.mrpack binary
+*.pfx binary
+*.p12 binary
