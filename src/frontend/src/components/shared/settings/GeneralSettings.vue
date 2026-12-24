@@ -121,7 +121,7 @@ const setStartPage = (page: string) => {
     <Card v-if="!isApp">
       <div class="flex flex-col gap-2 p-4">
         <div class="flex gap-4 items-center">
-          <i class="bi bi-rocket-takeoff flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+          <i class="icon-rocket flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
           <span class="font-bold grow">{{ t('pages.settings.general.install.title') }}</span>
         </div>
         <p class="px-2 pt-2">{{ t('pages.settings.general.install.description') }}</p>
@@ -129,7 +129,7 @@ const setStartPage = (page: string) => {
           <div class="flex justify-end py-2">
             <div class="flex items-center justify-center">
               <router-link to="/download" class="zyn-btn compact accent">
-                <i class="bi bi-download"></i>
+                <i class="icon-download"></i>
                 {{ t('menu.download') }}
               </router-link>
             </div>

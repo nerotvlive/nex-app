@@ -114,12 +114,12 @@ watch(() => props.instance, () => {
   <Card v-if="link" border-override="none" background-override="var(--zyn-ov-brighter-100)">
     <div class="flex flex-col gap-2 p-4">
       <div class="flex gap-4 items-center">
-        <i class="bi bi-box-seam flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+        <i class="icon-package flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
         <span class="font-bold grow">{{ t('pages.library.instance.pack.title') }}</span>
       </div>
       <div class="zyn-ov-darker-200 zyn-br-md p-1 px-2 flex justify-between items-center gap-3">
         <span class="flex items-center gap-2 min-w-0"><span v-if="source" class="pack-badge" :style="{'--badge-color': source.color, '--badge-text': source.textColor}">{{ source.name }}</span><span class="truncate">{{ link.title }}</span><span class="text-xs opacity-50 truncate">{{ link.versionNumber }}</span></span>
-        <button type="button" class="zyn-btn compact transparent shrink-0" v-tooltip="t('pages.library.instance.pack.showPage')" @click="showPage()"><i class="bi bi-box-arrow-up-right"></i></button>
+        <button type="button" class="zyn-btn compact transparent shrink-0" v-tooltip="t('pages.library.instance.pack.showPage')" @click="showPage()"><i class="icon-square-arrow-out-up-right"></i></button>
       </div>
       <div class="zyn-ov-darker-200 zyn-br-md p-1 px-2 flex justify-between items-center gap-3">
         <span class="flex flex-col min-w-0">
@@ -128,13 +128,13 @@ watch(() => props.instance, () => {
           <span v-if="link.update" class="text-xs opacity-50">{{ t('pages.library.instance.pack.checked', {date: d(new Date(link.update.checked), {dateStyle: 'medium', timeStyle: 'short'})}) }}</span>
         </span>
         <span class="flex gap-1 shrink-0">
-          <button type="button" class="zyn-btn compact darker" :disabled="checking || updating" v-tooltip="t('pages.library.instance.pack.check')" @click="check"><i class="bi" :class="checking ? 'bi-arrow-repeat pack-spin' : 'bi-cloud-arrow-down'"></i></button>
-          <button v-if="link.update" type="button" class="zyn-btn compact accent" :disabled="updating" @click="update()"><i class="bi" :class="updating ? 'bi-arrow-repeat pack-spin' : 'bi-arrow-up-circle'"></i>{{ t('pages.library.instance.pack.updateNow') }}</button>
+          <button type="button" class="zyn-btn compact darker" :disabled="checking || updating" v-tooltip="t('pages.library.instance.pack.check')" @click="check"><i :class="checking ? 'icon-refresh-cw pack-spin' : 'icon-cloud-download'"></i></button>
+          <button v-if="link.update" type="button" class="zyn-btn compact accent" :disabled="updating" @click="update()"><i :class="updating ? 'icon-refresh-cw pack-spin' : 'icon-circle-arrow-up'"></i>{{ t('pages.library.instance.pack.updateNow') }}</button>
         </span>
       </div>
       <div v-if="link.upgrade" class="zyn-ov-darker-200 zyn-br-md p-1 px-2 flex justify-between items-center gap-3">
         <span class="flex flex-col min-w-0"><span>{{ t('pages.library.instance.pack.upgrade', {minecraft: link.upgrade.minecraftVersion, version: link.upgrade.versionNumber}) }}</span><span class="text-xs opacity-50">{{ t('pages.library.instance.pack.upgradeHint', {minecraft: selected?.minecraftVersion ?? ''}) }}</span></span>
-        <button type="button" class="zyn-btn compact darker shrink-0" :disabled="updating" @click="confirmUpgrade = true"><i class="bi bi-arrow-up-right-circle"></i>{{ t('pages.library.instance.pack.upgradeNow') }}</button>
+        <button type="button" class="zyn-btn compact darker shrink-0" :disabled="updating" @click="confirmUpgrade = true"><i class="icon-circle-arrow-out-up-right"></i>{{ t('pages.library.instance.pack.upgradeNow') }}</button>
       </div>
       <label class="zyn-ov-darker-200 zyn-br-md p-1 px-2 flex justify-between items-center gap-3">
         <span class="flex flex-col min-w-0"><span>{{ t('pages.library.instance.pack.mode') }}</span><span class="text-xs opacity-50">{{ selected?.autoUpdate === false ? t('pages.library.instance.pack.autoUpdateOff') : t('pages.library.instance.pack.modeHint') }}</span></span>
@@ -142,12 +142,12 @@ watch(() => props.instance, () => {
       </label>
       <p v-if="message" class="text-sm px-1" :class="message.error ? 'zyn-text-danger-alt' : 'opacity-70'" role="status">{{ message.text }}</p>
     </div>
-    <ModalDialog v-if="confirmUpgrade && link.upgrade" icon="bi bi-arrow-up-right-circle" :title="t('pages.library.instance.pack.upgradeTitle')" width="min(30rem, 92vw)" :draggable="false" close-on-backdrop fixed @close="confirmUpgrade = false">
+    <ModalDialog v-if="confirmUpgrade && link.upgrade" icon="icon-circle-arrow-out-up-right" :title="t('pages.library.instance.pack.upgradeTitle')" width="min(30rem, 92vw)" :draggable="false" close-on-backdrop fixed @close="confirmUpgrade = false">
       <p class="py-2">{{ t('pages.library.instance.pack.upgradeMessage', {name: link.title, version: link.upgrade.versionNumber, minecraft: link.upgrade.minecraftVersion, current: selected?.minecraftVersion ?? ''}) }}</p>
       <template #footer>
         <div class="flex justify-end gap-2 w-full">
           <button type="button" class="zyn-btn compact darker" @click="confirmUpgrade = false">{{ t('pages.library.instance.pack.upgradeCancel') }}</button>
-          <button type="button" class="zyn-btn compact accent" @click="update(link.upgrade.versionId)"><i class="bi bi-arrow-up-right-circle"></i>{{ t('pages.library.instance.pack.upgradeNow') }}</button>
+          <button type="button" class="zyn-btn compact accent" @click="update(link.upgrade.versionId)"><i class="icon-circle-arrow-out-up-right"></i>{{ t('pages.library.instance.pack.upgradeNow') }}</button>
         </div>
       </template>
     </ModalDialog>

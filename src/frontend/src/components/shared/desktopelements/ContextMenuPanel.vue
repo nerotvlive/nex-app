@@ -151,9 +151,9 @@ watch(() => props.anchor, async () => {
             <i v-else-if="entry.icon" class="zyn-context-menu-icon" :class="entry.icon"></i>
             <i v-else class="zyn-context-menu-icon"></i>
             <span class="zyn-context-menu-label">{{ entry.label }}</span>
-            <i v-if="entry.checked" class="bi bi-check2 zyn-context-menu-check"></i>
+            <i v-if="entry.checked" class="icon-check zyn-context-menu-check"></i>
             <kbd v-if="entry.shortcut">{{ entry.shortcut }}</kbd>
-            <i v-if="entry.children" class="bi bi-chevron-right zyn-context-menu-arrow"></i>
+            <i v-if="entry.children" class="icon-chevron-right zyn-context-menu-arrow"></i>
           </button>
         </li>
       </template>

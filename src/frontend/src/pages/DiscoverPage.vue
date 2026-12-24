@@ -41,14 +41,14 @@ onMounted(() => {
             <div class="flex justify-end gap-2">
               <button class="w-8 h-8 flex justify-center items-center opacity-70 hover:opacity-100 transition cursor-pointer zyn-foreground-alt" @click="showAccountCard = true" :aria-describedby="username">
                 <SkinSkull v-if="loggedIn" :uuid="uuid" :rotation="-15"/>
-                <i v-else class="bi bi-person-circle text-lg"></i>
+                <i v-else class="icon-circle-user text-lg"></i>
               </button>
             </div>
           </template>
         </MenuBar>
         <div class="p-4 flex flex-col gap-4 w-full h-full">
           <div class="flex flex-col gap-2 p-4 w-full h-full text-center justify-center items-center zyn-text-danger-alt text-6xl">
-            <i class="bi bi-exclamation-triangle-fill"></i> W.I.P.
+            <i class="icon-triangle-alert"></i> W.I.P.
           </div>
         </div>
       </div>

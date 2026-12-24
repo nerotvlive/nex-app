@@ -82,7 +82,7 @@ const describe = (entry: LocalInstance): string => `${LOADERS[entry.loader] ?? e
  * @param entry an instance
  * @returns its entries of the right-click menu
  */
-const menu = (entry: LocalInstance): ContextMenuEntry[] => [{id: "instance", label: entry.name, icon: "bi bi-box", children: instanceMenu(entry, {open: () => emit("open", entry.id)})}];
+const menu = (entry: LocalInstance): ContextMenuEntry[] => [{id: "instance", label: entry.name, icon: "icon-box", children: instanceMenu(entry, {open: () => emit("open", entry.id)})}];
 
 /**
  * Opens the menu of an instance below its button.
@@ -101,8 +101,8 @@ function openMenu(entry: LocalInstance, event: MouseEvent) {
     <div class="overview-menu flex items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <div class="zyn-segmented">
-          <button :class="layout === 'list' ? 'active' : ''" v-tooltip="t('pages.library.overview.list')" :aria-label="t('pages.library.overview.list')" @click="setLayout('list')"><i class="bi bi-list-ul"/></button>
-          <button :class="layout === 'grid' ? 'active' : ''" v-tooltip="t('pages.library.overview.grid')" :aria-label="t('pages.library.overview.grid')" @click="setLayout('grid')"><i class="bi bi-grid"/></button>
+          <button :class="layout === 'list' ? 'active' : ''" v-tooltip="t('pages.library.overview.list')" :aria-label="t('pages.library.overview.list')" @click="setLayout('list')"><i class="icon-list"/></button>
+          <button :class="layout === 'grid' ? 'active' : ''" v-tooltip="t('pages.library.overview.grid')" :aria-label="t('pages.library.overview.grid')" @click="setLayout('grid')"><i class="icon-layout-grid"/></button>
         </div>
         <select v-model="sort" class="zyn-select overview-sort" :aria-label="t('pages.library.overview.sort.title')">
           <option v-for="key in SORTS" :key="key" :value="key">{{ t("pages.library.overview.sort." + key) }}</option>
@@ -129,13 +129,13 @@ function openMenu(entry: LocalInstance, event: MouseEvent) {
               <p class="result-summary">{{ entry.summary || t("pages.library.overview.noSummary") }}</p>
               <div class="result-meta">
                 <span class="result-badge">{{ describe(entry) }}</span>
-                <span class="result-info"><i class="bi bi-tag"/> {{ entry.version }}</span>
-                <span class="result-info"><i class="bi bi-clock-history"/> {{ entry.lastPlayed ? d(new Date(entry.lastPlayed), {dateStyle: "medium"}) : t("pages.library.overview.neverPlayed") }}</span>
+                <span class="result-info"><i class="icon-tag"/> {{ entry.version }}</span>
+                <span class="result-info"><i class="icon-history"/> {{ entry.lastPlayed ? d(new Date(entry.lastPlayed), {dateStyle: "medium"}) : t("pages.library.overview.neverPlayed") }}</span>
               </div>
             </div>
           </div>
           <div class="result-actions">
-            <button type="button" class="result-action" v-tooltip="t('pages.library.menu.instance.more')" :aria-label="t('pages.library.menu.instance.more')" @click.stop="openMenu(entry, $event)"><i class="bi bi-three-dots"/></button>
+            <button type="button" class="result-action" v-tooltip="t('pages.library.menu.instance.more')" :aria-label="t('pages.library.menu.instance.more')" @click.stop="openMenu(entry, $event)"><i class="icon-ellipsis"/></button>
             <InstancePlayButton :instance="entry" @login-required="emit('loginRequired')" @open="emit('open', entry.id)"/>
           </div>
         </article>

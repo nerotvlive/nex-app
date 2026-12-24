@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import "bootstrap-icons/font/bootstrap-icons.min.css";
 import {nextTick, onBeforeUnmount, ref, watch} from "vue";
 import {useRoute} from "vue-router";
 import {ContextMenu, isSelectable, type ResolvedEntry, type ResolvedItem} from "../../../assets/zyneon/scripts";

@@ -62,7 +62,7 @@ const dotsOf = (option: FilterOption): SourceDot[] => {
         <strong>{{ title }}</strong>
         <span class="flex items-center gap-2">
           <span v-if="selected.length > 0" class="filter-count">{{ selected.length }}</span>
-          <i class="bi bi-chevron-down filter-caret" :class="{open: isOpen()}"/>
+          <i class="icon-chevron-down filter-caret" :class="{open: isOpen()}"/>
         </span>
       </button>
       <div class="filter-body" :class="{open: isOpen()}">
@@ -70,7 +70,7 @@ const dotsOf = (option: FilterOption): SourceDot[] => {
           <div class="filter-list flex flex-col gap-1" :class="{scrolls: maxHeight > 0}" :style="maxHeight > 0 ? {maxHeight: maxHeight + 'rem'} : undefined">
             <div v-for="option in options" :key="option.key" class="zyn-ov-darker-200 zyn-br-md p-1 px-2 flex justify-between items-center">
               <span class="flex items-center gap-2 min-w-0">
-                <i v-for="dot in dotsOf(option)" :key="dot.id" class="filter-dot" :style="{background: dot.color}" :title="dot.name"/>
+                <i v-for="dot in dotsOf(option)" :key="dot.id" class="filter-dot" :style="{background: dot.color}" v-tooltip="dot.name"/>
                 <span class="filter-label">{{ option.label }}</span>
               </span>
               <input type="checkbox" class="zyn-switch" :checked="selected.includes(option.key)" @change="emit('toggle', option.key)">

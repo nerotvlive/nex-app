@@ -46,16 +46,16 @@ function plan(page: string, go = true) {
 
 <template>
   <div class="flex flex-col gap-6">
-    <SetupHeading icon="bi-box-arrow-in-down" :title="t('pages.setup.import.title')" :description="t('pages.setup.import.description')"/>
-    <div v-if="launchers === null" class="flex items-center gap-3 opacity-60 p-4"><i class="bi bi-arrow-repeat animate-spin text-xl"></i>{{ t('pages.setup.import.searching') }}</div>
+    <SetupHeading icon="icon-import" :title="t('pages.setup.import.title')" :description="t('pages.setup.import.description')"/>
+    <div v-if="launchers === null" class="flex items-center gap-3 opacity-60 p-4"><i class="icon-refresh-cw animate-spin text-xl"></i>{{ t('pages.setup.import.searching') }}</div>
     <template v-else-if="launchers.length > 0">
       <div class="found zyn-br-md p-4 flex items-center justify-between gap-4 flex-wrap">
         <span class="flex flex-col"><span class="text-lg font-bold">{{ t('pages.setup.import.found', {count}, count) }}</span><span class="opacity-70 text-sm">{{ t('pages.setup.import.foundHint') }}</span></span>
-        <button type="button" class="zyn-btn compact" :class="planned ? 'accent' : 'darker'" :aria-pressed="planned" @click="plan(IMPORT_PAGE, false)"><i class="bi" :class="planned ? 'bi-check-lg' : 'bi-box-arrow-in-down'"></i>{{ t(planned ? 'pages.setup.import.planned' : 'pages.setup.import.plan') }}</button>
+        <button type="button" class="zyn-btn compact" :class="planned ? 'accent' : 'darker'" :aria-pressed="planned" @click="plan(IMPORT_PAGE, false)"><i :class="planned ? 'icon-check' : 'icon-import'"></i>{{ t(planned ? 'pages.setup.import.planned' : 'pages.setup.import.plan') }}</button>
       </div>
       <div class="launchers grid gap-2">
         <div v-for="(launcher, index) in launchers" :key="launcher.folder" class="launcher zyn-ov-darker-200 zyn-br-md p-2 flex items-center gap-3" :style="{'--index': index}">
-          <i class="bi flex justify-center items-center zyn-br-md text-lg w-10 h-10 shrink-0" :class="launcherStyle(launcher.id).icon" :style="{background: launcherStyle(launcher.id).color, color: launcherStyle(launcher.id).text}"></i>
+          <i class="flex justify-center items-center zyn-br-md text-lg w-10 h-10 shrink-0" :class="launcherStyle(launcher.id).icon" :style="{background: launcherStyle(launcher.id).color, color: launcherStyle(launcher.id).text}"></i>
           <span class="flex flex-col min-w-0"><span class="truncate">{{ launcher.name }}</span><span class="text-xs opacity-50">{{ t('pages.setup.import.instances', {count: launcher.instances.length}, launcher.instances.length) }}</span></span>
         </div>
       </div>
@@ -63,8 +63,8 @@ function plan(page: string, go = true) {
     <div v-else class="flex flex-col gap-3">
       <p class="opacity-70">{{ t('pages.setup.import.none') }}</p>
       <div class="ideas grid gap-2">
-        <button type="button" class="idea zyn-ov-darker-200 zyn-br-md p-3 flex items-center gap-3 text-left" :class="{chosen: setupNextPage === '/discover'}" @click="plan('/discover')"><i class="bi bi-compass text-xl"></i><span class="flex flex-col"><span>{{ t('pages.setup.import.discover') }}</span><span class="text-xs opacity-50">{{ t('pages.setup.import.discoverHint') }}</span></span></button>
-        <button type="button" class="idea zyn-ov-darker-200 zyn-br-md p-3 flex items-center gap-3 text-left" :class="{chosen: setupNextPage === '/library?view=overview'}" @click="plan('/library?view=overview')"><i class="bi bi-plus-square text-xl"></i><span class="flex flex-col"><span>{{ t('pages.setup.import.create') }}</span><span class="text-xs opacity-50">{{ t('pages.setup.import.createHint') }}</span></span></button>
+        <button type="button" class="idea zyn-ov-darker-200 zyn-br-md p-3 flex items-center gap-3 text-left" :class="{chosen: setupNextPage === '/discover'}" @click="plan('/discover')"><i class="icon-compass text-xl"></i><span class="flex flex-col"><span>{{ t('pages.setup.import.discover') }}</span><span class="text-xs opacity-50">{{ t('pages.setup.import.discoverHint') }}</span></span></button>
+        <button type="button" class="idea zyn-ov-darker-200 zyn-br-md p-3 flex items-center gap-3 text-left" :class="{chosen: setupNextPage === '/library?view=overview'}" @click="plan('/library?view=overview')"><i class="icon-square-plus text-xl"></i><span class="flex flex-col"><span>{{ t('pages.setup.import.create') }}</span><span class="text-xs opacity-50">{{ t('pages.setup.import.createHint') }}</span></span></button>
       </div>
     </div>
   </div>

@@ -390,7 +390,7 @@ watch(() => props.fix, () => {
 <template>
   <div v-if="show || closing || !hideBar" class="search-bar absolute z-2 flex justify" :class="[show ? 'search-header' : 'search-input', {animate, closing}]">
     <input type="text" class="zyn-input" :class="closable ? 'mr-8' : ''" v-model="query" @keydown.enter="searchNow()" @click="showSearch(true)" @input="showSearch(true)" :placeholder="t('pages.search.placeholder')">
-    <button class="zyn-btn compact transparent absolute right-0 hover-danger" v-if="show && closable" @click="showSearch(false)"><i class="bi bi-x-lg"/></button>
+    <button class="zyn-btn compact transparent absolute right-0 hover-danger" v-if="show && closable" @click="showSearch(false)"><i class="icon-x"/></button>
   </div>
   <div v-if="show || closing" ref="searchArea" class="search absolute left-0 top-0 w-full h-full z-1" :class="[animate ? 'animate' : '', {closing: closing && !show}]">
     <div class="search-layer"></div>
@@ -401,7 +401,7 @@ watch(() => props.fix, () => {
             <strong class="zyn-foreground-alt" style="padding: 0.475rem 1rem;">
               {{ t("pages.search.title") }}
             </strong>
-            <button v-if="selectedCount > 0" type="button" class="search-clear-filters" v-tooltip="t('pages.search.menu.clearFilters', {count: selectedCount})" :aria-label="t('pages.search.menu.clearFilters', {count: selectedCount})" @click="clearSelection()"><i class="bi bi-funnel"></i><span>{{ selectedCount }}</span><i class="bi bi-x-lg"></i></button>
+            <button v-if="selectedCount > 0" type="button" class="search-clear-filters" v-tooltip="t('pages.search.menu.clearFilters', {count: selectedCount})" :aria-label="t('pages.search.menu.clearFilters', {count: selectedCount})" @click="clearSelection()"><i class="icon-funnel"></i><span>{{ selectedCount }}</span><i class="icon-x"></i></button>
           </div>
         </template>
         <template #center>
@@ -423,7 +423,7 @@ watch(() => props.fix, () => {
                   <strong>{{ t("pages.search.menu.sources") }}</strong>
                   <div v-for="source in SEARCH_SOURCES" :key="source.id" class="zyn-ov-darker-200 zyn-br-md p-1 px-2 flex justify-between items-center">
                     <span class="flex items-center gap-2"><i class="source-dot" :style="{background: source.color}"/>{{ source.name }}</span>
-                    <input type="checkbox" class="zyn-switch" :checked="enabled[source.id] !== false && source.supports(kind)" :disabled="!source.supports(kind)" :title="source.supports(kind) ? '' : t('pages.search.sources.unsupported')" @change="setEnabled(source.id, ($event.target as HTMLInputElement).checked)">
+                    <span class="flex" v-tooltip="source.supports(kind) ? '' : t('pages.search.sources.unsupported')"><input type="checkbox" class="zyn-switch" :checked="enabled[source.id] !== false && source.supports(kind)" :disabled="!source.supports(kind)" @change="setEnabled(source.id, ($event.target as HTMLInputElement).checked)"></span>
                   </div>
                 </div>
               </Card>
@@ -437,30 +437,30 @@ watch(() => props.fix, () => {
         <div class="search-menu flex items-center gap-2">
           <div class="zyn-segmented">
             <button :class="viewType === 'list' ? 'active' : ''" @click="setViewType('list')">
-              <i class="bi bi-list-ul"/>
+              <i class="icon-list"/>
             </button>
             <button :class="viewType === 'grid' ? 'active' : ''" @click="setViewType('grid')">
-              <i class="bi bi-grid"/>
+              <i class="icon-layout-grid"/>
             </button>
           </div>
           <div class="zyn-segmented">
-            <button type="button" :class="pagingMode === 'scroll' ? 'active' : ''" v-tooltip="t('pages.search.paging.scroll')" :aria-label="t('pages.search.paging.scroll')" @click="setPagingMode('scroll')"><i class="bi bi-infinity"/></button>
-            <button type="button" :class="pagingMode === 'pages' ? 'active' : ''" v-tooltip="t('pages.search.paging.pages')" :aria-label="t('pages.search.paging.pages')" @click="setPagingMode('pages')"><i class="bi bi-123"/></button>
+            <button type="button" :class="pagingMode === 'scroll' ? 'active' : ''" v-tooltip="t('pages.search.paging.scroll')" :aria-label="t('pages.search.paging.scroll')" @click="setPagingMode('scroll')"><i class="icon-infinity"/></button>
+            <button type="button" :class="pagingMode === 'pages' ? 'active' : ''" v-tooltip="t('pages.search.paging.pages')" :aria-label="t('pages.search.paging.pages')" @click="setPagingMode('pages')"><i class="icon-list-ordered"/></button>
           </div>
-          <span v-if="target" class="search-target zyn-br-md flex items-center gap-2 px-2"><i class="bi bi-collection"/><span class="truncate">{{ t("install.target", {name: targetInstance?.name ?? target}) }}</span><button type="button" class="zyn-btn compact transparent" v-tooltip="t('install.clearTarget')" @click="clearTarget"><i class="bi bi-x-lg"/></button></span>
+          <span v-if="target" class="search-target zyn-br-md flex items-center gap-2 px-2"><i class="icon-library"/><span class="truncate">{{ t("install.target", {name: targetInstance?.name ?? target}) }}</span><button type="button" class="zyn-btn compact transparent" v-tooltip="t('install.clearTarget')" @click="clearTarget"><i class="icon-x"/></button></span>
         </div>
         <div ref="scroller" class="search-results-scroll flex-1 min-h-0 overflow-hidden overflow-y-auto" data-gamepad-zone="search-results" data-gamepad-tabs="page" @scroll.passive="loadIfNear">
         <div v-for="source in failedSources" :key="source.id" class="search-error">
-          <i class="bi bi-exclamation-triangle"/> {{ t("pages.search.states.sourceFailed", {source: source.name}) }} </div>
+          <i class="icon-triangle-alert"/> {{ t("pages.search.states.sourceFailed", {source: source.name}) }} </div>
         <SearchResult :hits="shownHits" :view-type="viewType" :kind="kind" :instance="target" :installed="installed" @installed="onInstalled"/>
         <div v-if="pagingMode === 'pages' && pageHits.length > 0 && pageTotal > 1" class="search-paging">
         <div class="search-pages">
-          <button type="button" class="zyn-btn compact darker" :disabled="pageNumber <= 1 || turningPage" v-tooltip="t('pages.search.paging.previous')" :aria-label="t('pages.search.paging.previous')" @click="goToPage(pageNumber - 1)"><i class="bi bi-chevron-left"/></button>
+          <button type="button" class="zyn-btn compact darker" :disabled="pageNumber <= 1 || turningPage" v-tooltip="t('pages.search.paging.previous')" :aria-label="t('pages.search.paging.previous')" @click="goToPage(pageNumber - 1)"><i class="icon-chevron-left"/></button>
           <template v-for="(number, index) in pageNumbers" :key="number === 0 ? 'gap' + index : number">
             <span v-if="number === 0" class="search-pages-gap">…</span>
             <button v-else type="button" class="zyn-btn compact" :class="number === pageNumber ? 'accent' : 'darker'" :disabled="turningPage" :aria-label="t('pages.search.paging.page', {page: number})" @click="goToPage(number)">{{ number }}</button>
           </template>
-          <button type="button" class="zyn-btn compact darker" :disabled="pageNumber >= pageTotal || turningPage" v-tooltip="t('pages.search.paging.next')" :aria-label="t('pages.search.paging.next')" @click="goToPage(pageNumber + 1)"><i class="bi bi-chevron-right"/></button>
+          <button type="button" class="zyn-btn compact darker" :disabled="pageNumber >= pageTotal || turningPage" v-tooltip="t('pages.search.paging.next')" :aria-label="t('pages.search.paging.next')" @click="goToPage(pageNumber + 1)"><i class="icon-chevron-right"/></button>
         </div>
           <label class="search-pages-jump">{{ t("pages.search.paging.jumpPrefix") }}<input type="number" class="zyn-input compact shadowless" min="1" :max="pageTotal" step="1" v-model="pageInput" :disabled="turningPage" :style="{width: (String(pageTotal).length + 3) + 'ch'}" :aria-label="t('pages.search.paging.jump')" @keydown.enter="jumpToInput" @keydown.esc="resetPageInput($event)" @blur="pageInput = String(pageNumber)">{{ t("pages.search.paging.jumpSuffix", {total: pageTotal}) }}</label>
         </div>
@@ -497,7 +497,7 @@ watch(() => props.fix, () => {
   cursor: pointer;
   transition: background-color 0.15s ease;
 
-  .bi-x-lg {
+  .icon-x {
     font-size: 0.65rem;
     opacity: 0.6;
   }
@@ -506,7 +506,7 @@ watch(() => props.fix, () => {
 .search-clear-filters:hover {
   background: var(--zyn-ov-brighter-200);
 
-  .bi-x-lg {
+  .icon-x {
     opacity: 1;
   }
 }

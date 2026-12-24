@@ -33,7 +33,7 @@ const state = ref<'empty' | 'loading' | 'ready' | 'error' | 'unsupported'>('empt
 const pose = ref<Pose>(props.pose);
 const model = ref<SkinModel>(props.model ?? 'classic');
 const poses: { id: Pose, icon: string }[] = [
-  {id: 'stand', icon: 'bi bi-person-standing'},
+  {id: 'stand', icon: 'icon-person'},
   {id: 'idle', icon: 'icon-wind'},
   {id: 'walk', icon: 'icon-footprints'}
 ];

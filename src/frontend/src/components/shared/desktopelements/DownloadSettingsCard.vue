@@ -65,7 +65,7 @@ function changeLimit(event: Event) {
   <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
     <div class="flex flex-col gap-2 p-4 settings">
       <div class="flex gap-4 items-center">
-        <i class="bi bi-download flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+        <i class="icon-download flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
         <span class="font-bold grow">{{ t('pages.settings.downloads.title') }}</span>
       </div>
       <p class="px-2 pt-2">{{ t('pages.settings.downloads.description') }}</p>

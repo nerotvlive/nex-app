@@ -3,7 +3,7 @@ import {useI18n} from "vue-i18n";
 import {onBeforeUnmount} from "vue";
 import {useRouter} from "vue-router";
 import {showOrOpenTab} from "../../../assets/zyneon/scripts/tabs";
-import {isZyndexSource, prefetchResource, rememberPreview, resourcePath, SEARCH_SOURCES, type ProjectKind, type SearchHit, type SearchSource, type SourceId, type SourceRef} from "../../../assets/zyneon/scripts/search";
+import {isZyndexSource, prefetchResource, rememberPreview, resourcePath, SEARCH_SOURCES, shortAuthors, type ProjectKind, type SearchHit, type SearchSource, type SourceId, type SourceRef} from "../../../assets/zyneon/scripts/search";
 import InstallButton from "../install/InstallButton.vue";
 
 const {t, n} = useI18n();
@@ -120,22 +120,22 @@ onBeforeUnmount(cancelPrefetch);
       <div class="result-main">
         <div class="result-icon zyn-br-md">
           <img v-if="hit.iconUrl" :src="hit.iconUrl" alt="" loading="lazy">
-          <i v-else class="bi bi-box-seam"/>
+          <i v-else class="icon-package"/>
         </div>
         <div class="result-body">
           <div class="result-title">
             <strong>{{ hit.title }}</strong>
-            <span v-if="hit.authors.length > 0" class="result-author">{{ t("pages.search.results.by", {author: hit.authors.join(", ")}) }}</span>
+            <span v-if="hit.authors.length > 0" class="result-author" v-tooltip="shortAuthors(hit.authors).more > 0 ? hit.authors.join(', ') : ''">{{ t("pages.search.results.by", {author: shortAuthors(hit.authors).shown}) }}<template v-if="shortAuthors(hit.authors).more > 0">{{ t("pages.resource.moreAuthors", {count: shortAuthors(hit.authors).more}) }}</template></span>
           </div>
           <p class="result-summary">{{ hit.summary }}</p>
           <div class="result-meta">
-            <span v-if="hit.sources.some((ref) => !isZyndexSource(ref.id))" class="result-downloads" :title="n(hit.downloads)"><i class="bi bi-download"/> {{ COMPACT.format(hit.downloads) }}</span>
+            <span v-if="hit.sources.some((ref) => !isZyndexSource(ref.id))" class="result-downloads" v-tooltip="n(hit.downloads)"><i class="icon-download"/> {{ COMPACT.format(hit.downloads) }}</span>
             <span v-for="source in hit.sources" :key="source.id" class="result-badge" :style="{background: sourceOf(source.id).color, color: sourceOf(source.id).textColor}">{{ sourceOf(source.id).name }}</span>
           </div>
         </div>
       </div>
       <div class="result-actions">
-        <button type="button" class="result-action" v-tooltip="t('pages.search.results.openTab')" @click="openInApp(hit)"><i class="bi bi-window-plus"/></button>
+        <button type="button" class="result-action" v-tooltip="t('pages.search.results.openTab')" @click="openInApp(hit)"><i class="icon-app-window"/></button>
         <InstallButton class="result-action result-install" :style="{'--install-bg': installSource(hit).color, '--install-fg': installSource(hit).textColor}" :kind="kind" :source="hit.sources[0]!.id" :project-id="hit.sources[0]!.projectId" :title="hit.title" :icon-url="hit.iconUrl" :instance="instance" :installed="isInstalled(hit)" @installed="emit('installed', $event)"/>
       </div>
     </article>

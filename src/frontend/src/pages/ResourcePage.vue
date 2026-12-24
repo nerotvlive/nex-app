@@ -5,12 +5,14 @@ import {useI18n} from "vue-i18n";
 import Card from "../components/shared/desktopelements/Card.vue";
 import MarkdownView from "../components/shared/desktopelements/MarkdownView.vue";
 import ImageViewer from "../components/shared/desktopelements/ImageViewer.vue";
+import GalleryGrid from "../components/shared/gallery/GalleryGrid.vue";
+import GalleryTile from "../components/shared/gallery/GalleryTile.vue";
 import LibraryTabs, {type LibraryTab} from "../components/shared/library/LibraryTabs.vue";
 import InstallButton from "../components/shared/install/InstallButton.vue";
 import {openExternal} from "../assets/zyneon/scripts/shared";
-import {contentKindOf, installedProjects, type ContentFileKind} from "../assets/zyneon/scripts/content";
+import {contentKindOf, copyPicture, installedProjects, type ContentFileKind} from "../assets/zyneon/scripts/content";
 import {activeTabId, showOrOpenTab, TAB_PAGE, useTabTitle} from "../assets/zyneon/scripts/tabs";
-import {cachedResource, cachedVersions, loadDependencyProjects, loadResource, loadVersions, resourcePath, type DependencyProject, type ResourceDependency, type ResourceDependencyType, prefetchResource, resourcePreview, SEARCH_SOURCES, type ResourceDetails, type ResourceLink, type ResourcePreview, type ResourceVersion, type ResourceVersionPage, type SearchSource, type SourceId, PROJECT_KINDS, type ProjectKind, isZyndexSource} from "../assets/zyneon/scripts/search";
+import {cachedResource, cachedVersions, loadDependencyProjects, loadResource, loadVersions, resourcePath, type DependencyProject, type ResourceDependency, type ResourceDependencyType, prefetchResource, resourcePreview, SEARCH_SOURCES, type ResourceDetails, type ResourceLink, type ResourcePicture, shortAuthors, type ResourcePreview, type ResourceVersion, type ResourceVersionPage, type SearchSource, type SourceId, PROJECT_KINDS, type ProjectKind, isZyndexSource} from "../assets/zyneon/scripts/search";
 
 import {useDiscordState} from "../assets/zyneon/scripts/discord";
 
@@ -184,10 +186,10 @@ const tab = ref<string>("description");
 
 /** @returns the tabs of the page */
 const tabs = computed<LibraryTab[]>(() => [
-  {id: "description", icon: "bi-file-text", label: t("pages.resource.tabs.description")},
-  {id: "versions", icon: "bi-stack", label: t("pages.resource.tabs.versions")},
-  ...(hasDependencies.value ? [{id: "dependencies", icon: "bi-diagram-3", label: t("pages.resource.tabs.dependencies")}] : []),
-  ...((details.value?.gallery.length ?? 0) > 0 ? [{id: "gallery", icon: "bi-image", label: t("pages.resource.tabs.gallery")}] : []),
+  {id: "description", icon: "icon-file-text", label: t("pages.resource.tabs.description")},
+  {id: "versions", icon: "icon-layers", label: t("pages.resource.tabs.versions")},
+  ...(hasDependencies.value ? [{id: "dependencies", icon: "icon-network", label: t("pages.resource.tabs.dependencies")}] : []),
+  ...((details.value?.gallery.length ?? 0) > 0 ? [{id: "gallery", icon: "icon-image", label: t("pages.resource.tabs.gallery")}] : []),
 ]);
 
 /** @returns `true` if the source tells the dependencies of a version; modpacks bring their content with them */
@@ -374,7 +376,20 @@ useTabTitle(() => head.value?.title ?? null, () => "icon-package");
 const shownPicture = ref<number | null>(null);
 
 /** @returns the pictures of the gallery for the viewer */
-const viewerItems = computed(() => (details.value?.gallery ?? []).map((entry) => ({src: entry.full, title: entry.title})));
+const viewerItems = computed(() => (details.value?.gallery ?? []).map((entry) => ({src: entry.full, title: entry.title, name: entry.title || head.value?.title || "picture", source: /^https?:\/\//.test(entry.full) ? {url: entry.full} : undefined})));
+
+/** A short note after copying a gallery picture, `null` without one. */
+const galleryNote = ref<{ text: string, error: boolean } | null>(null);
+
+/**
+ * Copies a picture of the gallery in full size to the clipboard.
+ *
+ * @param picture the picture
+ */
+const copyGalleryPicture = async (picture: ResourcePicture): Promise<void> => {
+  const copied: boolean = await copyPicture(picture.full);
+  galleryNote.value = {text: t(copied ? "pages.library.instance.content.copied" : "pages.library.instance.content.copyError"), error: !copied};
+};
 
 watch(details, () => {
   shownPicture.value = null;
@@ -402,7 +417,7 @@ const linkLabel = (link: ResourceLink): string => te(`pages.resource.links.${lin
       <Card v-else-if="failed && !head">
         <div class="flex flex-col items-start gap-2 p-4">
           <p class="zyn-text-danger-alt">{{ t("pages.resource.failed", {source: source.name}) }}</p>
-          <button type="button" class="zyn-btn compact darker" @click="load()"><i class="bi bi-arrow-clockwise"></i>{{ t("pages.resource.retry") }}</button>
+          <button type="button" class="zyn-btn compact darker" @click="load()"><i class="icon-rotate-cw"></i>{{ t("pages.resource.retry") }}</button>
         </div>
       </Card>
       <Card v-else-if="!head">
@@ -413,25 +428,25 @@ const linkLabel = (link: ResourceLink): string => te(`pages.resource.links.${lin
           <div class="resource-head flex gap-4 p-4">
             <div class="resource-icon zyn-br-md">
               <img v-if="head.iconUrl" :src="head.iconUrl" alt="" draggable="false">
-              <i v-else class="bi bi-box-seam"></i>
+              <i v-else class="icon-package"></i>
             </div>
             <div class="flex flex-col gap-1 min-w-0 grow">
               <div class="flex flex-wrap items-baseline gap-2">
                 <h1 class="resource-title">{{ head.title }}</h1>
-                <span v-if="head.authors.length > 0" class="opacity-70">{{ t("pages.search.results.by", {author: head.authors.join(", ")}) }}</span>
+                <span v-if="head.authors.length > 0" class="opacity-70" v-tooltip="shortAuthors(head.authors).more > 0 ? head.authors.join(', ') : ''">{{ t("pages.search.results.by", {author: shortAuthors(head.authors).shown}) }}<template v-if="shortAuthors(head.authors).more > 0">{{ t("pages.resource.moreAuthors", {count: shortAuthors(head.authors).more}) }}</template></span>
               </div>
               <p class="opacity-85">{{ head.summary }}</p>
               <div class="resource-stats flex flex-wrap items-center gap-3 mt-auto">
                 <button v-for="entry in available" :key="entry.source.id" type="button" class="resource-badge" :class="{active: entry.source.id === source.id}" :style="{'--badge-color': entry.source.color, '--badge-text': entry.source.textColor}" v-tooltip="entry.source.id === source.id || available.length < 2 ? null : t('pages.resource.switchSource', {source: entry.source.name})" @click="switchSource(entry)">{{ entry.source.name }}</button>
-                <span v-if="!isZyndexSource(source.id)" v-tooltip="n(head.downloads)"><i class="bi bi-download"></i> {{ n(head.downloads) }}</span>
-                <span v-if="details && details.followers !== null"><i class="bi bi-heart"></i> {{ n(details.followers) }}</span>
-                <span v-if="head.updated"><i class="bi bi-arrow-repeat"></i> {{ formatDate(head.updated) }}</span>
+                <span v-if="!isZyndexSource(source.id)" v-tooltip="n(head.downloads)"><i class="icon-download"></i> {{ n(head.downloads) }}</span>
+                <span v-if="details && details.followers !== null"><i class="icon-heart"></i> {{ n(details.followers) }}</span>
+                <span v-if="head.updated"><i class="icon-refresh-cw"></i> {{ formatDate(head.updated) }}</span>
               </div>
             </div>
             <div class="resource-actions flex flex-col gap-1">
-              <button v-if="!isZyndexSource(source.id)" type="button" class="zyn-btn compact darker" :disabled="!head.url" @click="openExternal(head.url)"><i class="bi bi-box-arrow-up-right"></i>{{ t("pages.search.results.showAt", {source: source.name}) }}</button>
+              <button v-if="!isZyndexSource(source.id)" type="button" class="zyn-btn compact darker" :disabled="!head.url" @click="openExternal(head.url)"><i class="icon-square-arrow-out-up-right"></i>{{ t("pages.search.results.showAt", {source: source.name}) }}</button>
               <InstallButton v-if="kind" class="zyn-btn compact resource-install" :style="{'--install-bg': source.color, '--install-fg': source.textColor}" :kind="kind" :source="source.id as SourceId" :project-id="projectId" :title="head.title" :icon-url="head.iconUrl" :instance="targetInstance" :installed="installed" @installed="loadInstalled()"/>
-              <button v-else type="button" class="zyn-btn compact resource-install" :style="{'--install-bg': source.color, '--install-fg': source.textColor}" v-tooltip="t('pages.search.results.installSoon')" disabled><i class="bi bi-download"></i>{{ t("pages.search.results.install") }}</button>
+              <button v-else type="button" class="zyn-btn compact resource-install" :style="{'--install-bg': source.color, '--install-fg': source.textColor}" v-tooltip="t('pages.search.results.installSoon')" disabled><i class="icon-download"></i>{{ t("pages.search.results.install") }}</button>
             </div>
           </div>
         </Card>
@@ -439,9 +454,9 @@ const linkLabel = (link: ResourceLink): string => te(`pages.resource.links.${lin
           <div class="flex flex-col items-start gap-2 p-4">
             <template v-if="failed">
               <p class="zyn-text-danger-alt">{{ t("pages.resource.failed", {source: source.name}) }}</p>
-              <button type="button" class="zyn-btn compact darker" @click="load()"><i class="bi bi-arrow-clockwise"></i>{{ t("pages.resource.retry") }}</button>
+              <button type="button" class="zyn-btn compact darker" @click="load()"><i class="icon-rotate-cw"></i>{{ t("pages.resource.retry") }}</button>
             </template>
-            <p v-else class="opacity-70"><i class="bi bi-arrow-repeat resource-spin"></i> {{ t("pages.resource.loading") }}</p>
+            <p v-else class="opacity-70"><i class="icon-refresh-cw resource-spin"></i> {{ t("pages.resource.loading") }}</p>
           </div>
         </Card>
         <div v-else class="resource-columns flex gap-4">
@@ -451,12 +466,13 @@ const linkLabel = (link: ResourceLink): string => te(`pages.resource.links.${lin
               <MarkdownView v-if="details.body.trim() !== ''" :source="details.body"/>
               <p v-else class="opacity-70">{{ t("pages.resource.noDescription") }}</p>
             </div>
-            <div v-else-if="tab === 'gallery'" class="p-3">
-              <div class="resource-gallery">
-                <button v-for="(entry, index) in details.gallery" :key="entry.url" v-tooltip="entry.title" type="button" class="resource-picture zyn-br-md" :aria-label="entry.title" @click="shownPicture = index">
-                  <img :src="entry.url" :alt="entry.title" loading="lazy" draggable="false">
-                </button>
-              </div>
+            <div v-else-if="tab === 'gallery'" class="flex flex-col gap-2 p-3">
+              <p v-if="galleryNote" class="text-xs" :class="galleryNote.error ? 'zyn-text-danger-alt' : 'opacity-70'" role="status">{{ galleryNote.text }}</p>
+              <GalleryGrid>
+                <GalleryTile v-for="(entry, index) in details.gallery" :key="entry.url" :src="entry.url" :alt="entry.title || head.title" :caption="entry.title" @open="shownPicture = index">
+                  <button type="button" class="zyn-btn compact transparent" v-tooltip="t('pages.library.instance.content.copyPicture')" @click="copyGalleryPicture(entry)"><i class="icon-clipboard"></i></button>
+                </GalleryTile>
+              </GalleryGrid>
             </div>
             <div v-else-if="tab === 'dependencies'" class="flex flex-col gap-2 p-3">
               <div v-if="versions && versions.versions.length > 0" class="flex flex-wrap gap-2">
@@ -464,10 +480,10 @@ const linkLabel = (link: ResourceLink): string => te(`pages.resource.links.${lin
                 <select v-if="versionLoaders.length > 0" v-model="loaderFilter" class="zyn-select resource-select"><option value="">{{ t("pages.resource.versions.allLoaders") }}</option><option v-for="loader in versionLoaders" :key="loader" :value="loader">{{ loader }}</option></select>
               </div>
               <p v-if="dependencyVersion" class="opacity-50 text-sm px-1">{{ t("pages.resource.dependencies.of", {version: dependencyVersion.name}) }}</p>
-              <p v-if="versionsLoading || dependenciesLoading" class="opacity-70 p-1"><i class="bi bi-arrow-repeat resource-spin"></i> {{ t("pages.resource.dependencies.loading") }}</p>
+              <p v-if="versionsLoading || dependenciesLoading" class="opacity-70 p-1"><i class="icon-refresh-cw resource-spin"></i> {{ t("pages.resource.dependencies.loading") }}</p>
               <div v-else-if="versionsFailed || dependenciesFailed" class="flex flex-col items-start gap-2 p-1">
                 <p class="zyn-text-danger-alt">{{ t("pages.resource.dependencies.failed", {source: source.name}) }}</p>
-                <button type="button" class="zyn-btn compact darker" @click="versionsFailed ? fetchVersions() : fetchDependencyProjects()"><i class="bi bi-arrow-clockwise"></i>{{ t("pages.resource.retry") }}</button>
+                <button type="button" class="zyn-btn compact darker" @click="versionsFailed ? fetchVersions() : fetchDependencyProjects()"><i class="icon-rotate-cw"></i>{{ t("pages.resource.retry") }}</button>
               </div>
               <p v-else-if="versions && !dependencyVersion" class="opacity-70 p-1">{{ t("pages.resource.versions.empty") }}</p>
               <p v-else-if="dependencyVersion && dependencyGroups.length === 0" class="opacity-70 p-1">{{ t("pages.resource.dependencies.none") }}</p>
@@ -477,11 +493,11 @@ const linkLabel = (link: ResourceLink): string => te(`pages.resource.links.${lin
                   <template v-for="dependency in group.dependencies" :key="dependency.project">
                     <button v-if="dependencyProjects.get(dependency.project)" type="button" class="resource-dependency zyn-ov-darker-200 zyn-br-md" @click="openDependency(dependency)">
                       <img v-if="dependencyProjects.get(dependency.project)?.iconUrl" :src="dependencyProjects.get(dependency.project)?.iconUrl ?? ''" alt="" class="resource-dependency-icon zyn-br-sm" loading="lazy" draggable="false">
-                      <span v-else class="resource-dependency-icon zyn-br-sm resource-dependency-placeholder"><i class="bi bi-box"></i></span>
+                      <span v-else class="resource-dependency-icon zyn-br-sm resource-dependency-placeholder"><i class="icon-box"></i></span>
                       <span class="flex flex-col min-w-0 text-left"><span class="font-bold truncate">{{ dependencyProjects.get(dependency.project)?.title }}</span><span class="text-xs opacity-50 truncate">{{ dependencyProjects.get(dependency.project)?.summary }}</span></span>
-                      <i class="bi bi-chevron-right opacity-50 ml-auto"></i>
+                      <i class="icon-chevron-right opacity-50 ml-auto"></i>
                     </button>
-                    <div v-else class="resource-dependency zyn-ov-darker-200 zyn-br-md opacity-50"><span class="resource-dependency-icon zyn-br-sm resource-dependency-placeholder"><i class="bi bi-question"></i></span><span class="truncate">{{ t("pages.resource.dependencies.unknown", {id: dependency.project}) }}</span></div>
+                    <div v-else class="resource-dependency zyn-ov-darker-200 zyn-br-md opacity-50"><span class="resource-dependency-icon zyn-br-sm resource-dependency-placeholder"><i class="icon-circle-question-mark"></i></span><span class="truncate">{{ t("pages.resource.dependencies.unknown", {id: dependency.project}) }}</span></div>
                   </template>
                 </div>
               </template>
@@ -494,18 +510,18 @@ const linkLabel = (link: ResourceLink): string => te(`pages.resource.links.${lin
               <div v-for="version in matchingVersions.slice(0, shownVersions)" :key="version.id" class="zyn-ov-darker-200 zyn-br-md p-1 px-2 flex justify-between items-center gap-3 resource-version">
                 <div class="flex flex-col min-w-0">
                   <div class="flex items-center gap-2 min-w-0"><span class="resource-version-type" :class="version.type" v-tooltip="t(`pages.resource.versions.${version.type}`)">{{ t(`pages.resource.versions.${version.type}`).charAt(0) }}</span><strong class="resource-version-name">{{ version.name }}</strong><span v-if="version.number" class="resource-version-number">{{ version.number }}</span></div>
-                  <div class="resource-version-meta"><span v-if="version.gameVersions.length > 0" v-tooltip="version.gameVersions.join(', ')">{{ gameVersionSummary(version.gameVersions) }}</span><span v-if="version.loaders.length > 0">{{ version.loaders.join(", ") }}</span><span v-if="version.date">{{ formatDate(version.date) }}</span><span v-if="!isZyndexSource(source.id)"><i class="bi bi-download"></i> {{ n(version.downloads) }}</span></div>
+                  <div class="resource-version-meta"><span v-if="version.gameVersions.length > 0" v-tooltip="version.gameVersions.join(', ')">{{ gameVersionSummary(version.gameVersions) }}</span><span v-if="version.loaders.length > 0">{{ version.loaders.join(", ") }}</span><span v-if="version.date">{{ formatDate(version.date) }}</span><span v-if="!isZyndexSource(source.id)"><i class="icon-download"></i> {{ n(version.downloads) }}</span></div>
                 </div>
                 <InstallButton v-if="kind" class="resource-version-install" :style="{'--install-bg': source.color, '--install-fg': source.textColor}" :kind="kind" :source="source.id as SourceId" :project-id="projectId" :title="head.title" :icon-url="head.iconUrl" :instance="targetInstance" :installed="installed" :version-id="version.id" @installed="loadInstalled()"/>
-                <button v-else type="button" class="resource-version-install" :style="{'--install-bg': source.color, '--install-fg': source.textColor}" v-tooltip="t('pages.search.results.installSoon')" disabled><i class="bi bi-download"></i>{{ t("pages.search.results.install") }}</button>
+                <button v-else type="button" class="resource-version-install" :style="{'--install-bg': source.color, '--install-fg': source.textColor}" v-tooltip="t('pages.search.results.installSoon')" disabled><i class="icon-download"></i>{{ t("pages.search.results.install") }}</button>
               </div>
-              <p v-if="versionsLoading" class="opacity-70 p-1"><i class="bi bi-arrow-repeat resource-spin"></i> {{ t("pages.resource.versions.loading") }}</p>
+              <p v-if="versionsLoading" class="opacity-70 p-1"><i class="icon-refresh-cw resource-spin"></i> {{ t("pages.resource.versions.loading") }}</p>
               <div v-else-if="versionsFailed" class="flex flex-col items-start gap-2 p-1">
                 <p class="zyn-text-danger-alt">{{ t("pages.resource.versions.failed", {source: source.name}) }}</p>
-                <button type="button" class="zyn-btn compact darker" @click="fetchVersions(!!versions)"><i class="bi bi-arrow-clockwise"></i>{{ t("pages.resource.retry") }}</button>
+                <button type="button" class="zyn-btn compact darker" @click="fetchVersions(!!versions)"><i class="icon-rotate-cw"></i>{{ t("pages.resource.retry") }}</button>
               </div>
               <p v-else-if="versions && matchingVersions.length === 0" class="opacity-70 p-1">{{ t("pages.resource.versions.empty") }}</p>
-              <button v-if="!versionsLoading && !versionsFailed && (shownVersions < matchingVersions.length || moreAtSource)" type="button" class="zyn-btn compact darker self-center" @click="showMoreVersions()"><i class="bi bi-chevron-down"></i>{{ t("pages.resource.versions.more") }}</button>
+              <button v-if="!versionsLoading && !versionsFailed && (shownVersions < matchingVersions.length || moreAtSource)" type="button" class="zyn-btn compact darker self-center" @click="showMoreVersions()"><i class="icon-chevron-down"></i>{{ t("pages.resource.versions.more") }}</button>
             </div>
           </Card>
           <div class="resource-side flex flex-col gap-4">
@@ -537,7 +553,7 @@ const linkLabel = (link: ResourceLink): string => te(`pages.resource.links.${lin
               <div class="flex flex-col gap-2 p-3">
                 <strong>{{ t("pages.resource.linksTitle") }}</strong>
                 <button v-for="link in details.links" :key="link.url" type="button" class="zyn-ov-darker-200 zyn-br-md p-1 px-2 flex justify-between items-center resource-link" @click="openExternal(link.url)">
-                  {{ linkLabel(link) }}<i class="bi bi-box-arrow-up-right"></i>
+                  {{ linkLabel(link) }}<i class="icon-square-arrow-out-up-right"></i>
                 </button>
               </div>
             </Card>
@@ -814,26 +830,6 @@ button.resource-dependency:hover {
   align-items: center;
   justify-content: center;
   background: var(--zyn-ov-darker-200);
-}
-
-.resource-gallery {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-  gap: 0.5rem;
-}
-
-.resource-picture {
-  overflow: hidden;
-  cursor: pointer;
-  padding: 0;
-  background: var(--zyn-ov-darker-200);
-  aspect-ratio: 16 / 9;
-}
-
-.resource-picture img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 
 @media (max-width: 52rem) {

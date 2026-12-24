@@ -34,11 +34,11 @@ const emit = defineEmits<{
 const {t, n} = useI18n();
 
 const icons: Record<DownloadEntry["kind"], string> = {
-  minecraft: "bi-box",
-  java: "bi-cup-hot",
-  update: "bi-arrow-down-circle",
-  modpack: "bi-box-seam",
-  content: "bi-puzzle"
+  minecraft: "icon-box",
+  java: "icon-coffee",
+  update: "icon-circle-arrow-down",
+  modpack: "icon-package",
+  content: "icon-puzzle"
 };
 
 const status = computed(() => {
@@ -100,8 +100,8 @@ const sizeLabel = computed(() => {
 <template>
   <Card class="download-card" border-override="none" background-override="var(--zyn-ov-brighter-100)">
     <div class="flex flex-wrap items-center gap-4 p-4">
-      <i v-if="!active && !finished && !failed" aria-hidden="true" class="bi bi-grip-vertical grip"></i>
-      <i class="bi flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans" :class="icons[job.kind]"></i>
+      <i v-if="!active && !finished && !failed" aria-hidden="true" class="icon-grip-vertical grip"></i>
+      <i class="flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans" :class="icons[job.kind]"></i>
 
       <div class="details flex flex-col gap-1 grow">
         <span class="font-bold">{{ t('pages.downloads.kinds.' + job.kind, {version: job.version}) }}</span>
@@ -115,28 +115,28 @@ const sizeLabel = computed(() => {
 
       <div v-if="finished" class="flex flex-wrap items-center gap-1 ml-auto">
         <button class="zyn-btn compact transparent" v-tooltip="t('pages.downloads.actions.dismiss')" :aria-label="t('pages.downloads.actions.dismiss')" @click="emit('dismiss')">
-          <i class="bi bi-x-lg"></i>
+          <i class="icon-x"></i>
         </button>
       </div>
       <div v-else class="flex flex-wrap items-center gap-1 ml-auto">
         <button v-if="!active && !failed" class="zyn-btn compact transparent" v-tooltip="t('pages.downloads.actions.promote')" :aria-label="t('pages.downloads.actions.promote')" @click="emit('promote')">
-          <i class="bi bi-chevron-bar-up"></i>
+          <i class="icon-arrow-up-to-line"></i>
         </button>
         <button v-if="canMoveUp" class="zyn-btn compact transparent" v-tooltip="t('pages.downloads.actions.up')" :aria-label="t('pages.downloads.actions.up')" @click="emit('up')">
-          <i class="bi bi-chevron-up"></i>
+          <i class="icon-chevron-up"></i>
         </button>
         <button v-if="canMoveDown" class="zyn-btn compact transparent" v-tooltip="t('pages.downloads.actions.down')" :aria-label="t('pages.downloads.actions.down')" @click="emit('down')">
-          <i class="bi bi-chevron-down"></i>
+          <i class="icon-chevron-down"></i>
         </button>
         <button v-if="failed" class="zyn-btn compact" @click="emit('retry')">
-          <i class="bi bi-arrow-clockwise"></i>
+          <i class="icon-rotate-cw"></i>
           <span>{{ t('pages.downloads.actions.retry') }}</span>
         </button>
         <button v-else class="zyn-btn compact transparent" v-tooltip="pauseLabel" :aria-label="pauseLabel" @click="emit('pause')">
-          <i class="bi" :class="job.paused ? 'bi-play-fill' : 'bi-pause-fill'"></i>
+          <i :class="job.paused ? 'icon-play' : 'icon-pause'"></i>
         </button>
         <button class="zyn-btn compact transparent hover-danger" v-tooltip="t('pages.downloads.actions.cancel')" :aria-label="t('pages.downloads.actions.cancel')" @click="emit('cancel')">
-          <i class="bi bi-x-lg"></i>
+          <i class="icon-x"></i>
         </button>
       </div>
     </div>

@@ -23,7 +23,7 @@ const dice = diceClass(rollDice());
 
 <template>
   <img v-if="picture" :src="picture" class="instance-icon zyn-br-xs" alt="" draggable="false">
-  <i v-else-if="settled" class="bi instance-icon instance-icon-dice" :class="dice"/>
+  <i v-else-if="settled" class="instance-icon instance-icon-dice" :class="dice"/>
   <span v-else class="instance-icon"></span>
 </template>
 

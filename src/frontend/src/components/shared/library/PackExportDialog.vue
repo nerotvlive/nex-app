@@ -89,17 +89,17 @@ function confirm() {
 </script>
 
 <template>
-  <ModalDialog v-if="exportRequest" icon="bi bi-box-arrow-up" :title="t('pages.library.menu.instance.exportTitle', {name: exportRequest.instance.name})" width="min(36rem, 94vw)" :draggable="false" close-on-backdrop fixed @close="exportRequest = null">
+  <ModalDialog v-if="exportRequest" icon="icon-share" :title="t('pages.library.menu.instance.exportTitle', {name: exportRequest.instance.name})" width="min(36rem, 94vw)" :draggable="false" close-on-backdrop fixed @close="exportRequest = null">
     <div class="flex flex-col gap-2 py-2">
       <p class="text-sm opacity-70">{{ t("pages.library.menu.instance.exportHint") }}</p>
       <p v-if="failed" class="text-sm zyn-text-danger-alt">{{ t("pages.library.menu.instance.exportListFailed") }}</p>
-      <div v-if="nodes === null" class="flex justify-center p-4 opacity-50"><i class="bi bi-arrow-repeat text-xl"></i></div>
+      <div v-if="nodes === null" class="flex justify-center p-4 opacity-50"><i class="icon-refresh-cw text-xl"></i></div>
       <div v-else class="export-list flex flex-col gap-1">
         <div v-for="row in rows" :key="row.node.path" class="zyn-ov-darker-200 zyn-br-md p-1 px-2 flex justify-between items-center gap-2" :style="{marginLeft: row.depth * 1.25 + 'rem'}">
           <span class="flex items-center gap-1 min-w-0">
-            <button v-if="row.node.folder" type="button" class="zyn-btn compact transparent export-toggle" :aria-expanded="open.has(row.node.path)" v-tooltip="t(open.has(row.node.path) ? 'pages.library.menu.instance.exportCollapse' : 'pages.library.menu.instance.exportExpand')" @click="toggleOpen(row.node)"><i class="bi" :class="loading.has(row.node.path) ? 'bi-arrow-repeat' : open.has(row.node.path) ? 'bi-chevron-down' : 'bi-chevron-right'"></i></button>
+            <button v-if="row.node.folder" type="button" class="zyn-btn compact transparent export-toggle" :aria-expanded="open.has(row.node.path)" v-tooltip="t(open.has(row.node.path) ? 'pages.library.menu.instance.exportCollapse' : 'pages.library.menu.instance.exportExpand')" @click="toggleOpen(row.node)"><i :class="loading.has(row.node.path) ? 'icon-refresh-cw' : open.has(row.node.path) ? 'icon-chevron-down' : 'icon-chevron-right'"></i></button>
             <span v-else class="export-toggle"></span>
-            <i class="bi" :class="row.node.folder ? 'bi-folder' : 'bi-file-earmark'"></i>
+            <i :class="row.node.folder ? 'icon-folder' : 'icon-file'"></i>
             <span class="truncate">{{ row.node.name }}</span>
             <span v-if="isPartial(row.node, row.inherited, choices)" class="text-xs opacity-50 shrink-0">{{ t("pages.library.menu.instance.exportPartial") }}</span>
           </span>
@@ -112,7 +112,7 @@ function confirm() {
         <span class="text-xs opacity-60">{{ t("pages.library.menu.instance.exportSize", {size: formatSize(selection.size)}) }}</span>
         <div class="flex gap-2">
           <button type="button" class="zyn-btn compact transparent" @click="exportRequest = null">{{ t("pages.library.home.cancel") }}</button>
-          <button type="button" class="zyn-btn compact accent" :disabled="nodes === null" @click="confirm"><i class="bi bi-box-arrow-up"></i>{{ t("pages.library.menu.instance.exportConfirm") }}</button>
+          <button type="button" class="zyn-btn compact accent" :disabled="nodes === null" @click="confirm"><i class="icon-share"></i>{{ t("pages.library.menu.instance.exportConfirm") }}</button>
         </div>
       </div>
     </template>

@@ -28,7 +28,7 @@ const {instances} = useInstances();
 const openSearch = inject(INSTANCE_SEARCH, undefined);
 
 /** The icon of the kind, for files without an icon. */
-const KIND_ICONS: Record<ContentFileKind, string> = {mods: "bi-code-slash", resourcepacks: "bi-brush", shaders: "bi-cloud-fog2"};
+const KIND_ICONS: Record<ContentFileKind, string> = {mods: "icon-code-xml", resourcepacks: "icon-paintbrush", shaders: "icon-cloud-fog"};
 
 /** The search category of the kind. */
 const SEARCH_CATEGORIES: Record<ContentFileKind, string> = {mods: "mod", resourcepacks: "resourcepack", shaders: "shader"};
@@ -428,59 +428,59 @@ watch(() => [props.instance, props.kind], () => {
 <template>
   <div class="content-files flex flex-col gap-2" :class="{locked}">
     <div v-if="locked" class="content-locked zyn-br-md flex items-center gap-3 p-2 px-3" role="status">
-      <i class="bi bi-lock-fill"></i>
+      <i class="icon-lock"></i>
       <span class="flex flex-col grow min-w-0"><strong class="text-sm">{{ t('pages.library.instance.content.lockedTitle') }}</strong><span class="text-xs opacity-70">{{ t('pages.library.instance.content.lockedText') }}</span></span>
-      <button type="button" class="zyn-btn compact accent shrink-0" :disabled="unlocking" @click="unlock"><i class="bi" :class="unlocking ? 'bi-arrow-repeat content-spin' : 'bi-unlock'"></i>{{ t('pages.library.instance.content.unlock') }}</button>
+      <button type="button" class="zyn-btn compact accent shrink-0" :disabled="unlocking" @click="unlock"><i :class="unlocking ? 'icon-refresh-cw content-spin' : 'icon-lock-open'"></i>{{ t('pages.library.instance.content.unlock') }}</button>
     </div>
     <div class="content-toolbar flex items-center gap-2">
       <input v-model="filter" type="search" class="zyn-input content-filter" :placeholder="t('pages.library.instance.content.filterCount', {count: list?.files.length ?? 0})">
       <div class="content-tools flex items-center zyn-br-md">
-        <button type="button" class="zyn-btn compact transparent" :disabled="checking || !list" v-tooltip="t('pages.library.instance.content.checkUpdates')" @click="checkUpdates"><i class="bi" :class="checking ? 'bi-arrow-repeat content-spin' : 'bi-cloud-arrow-down'"></i></button>
-        <button type="button" class="zyn-btn compact transparent" :disabled="identifying || !list" v-tooltip="t('pages.library.instance.content.recognise')" @click="recogniseFiles(true)"><i class="bi" :class="identifying ? 'bi-arrow-repeat content-spin' : 'bi-fingerprint'"></i></button>
-        <button type="button" class="zyn-btn compact transparent" :disabled="adding || locked" v-tooltip="t('pages.library.instance.content.addFiles')" @click="addFiles"><i class="bi bi-file-earmark-plus"></i></button>
-        <button type="button" class="zyn-btn compact transparent" v-tooltip="t('pages.library.instance.content.openFolder')" @click="openContentFolder(instance, kind)"><i class="bi bi-folder2-open"></i></button>
+        <button type="button" class="zyn-btn compact transparent" :disabled="checking || !list" v-tooltip="t('pages.library.instance.content.checkUpdates')" @click="checkUpdates"><i :class="checking ? 'icon-refresh-cw content-spin' : 'icon-cloud-download'"></i></button>
+        <button type="button" class="zyn-btn compact transparent" :disabled="identifying || !list" v-tooltip="t('pages.library.instance.content.recognise')" @click="recogniseFiles(true)"><i :class="identifying ? 'icon-refresh-cw content-spin' : 'icon-fingerprint'"></i></button>
+        <button type="button" class="zyn-btn compact transparent" :disabled="adding || locked" v-tooltip="t('pages.library.instance.content.addFiles')" @click="addFiles"><i class="icon-file-plus"></i></button>
+        <button type="button" class="zyn-btn compact transparent" v-tooltip="t('pages.library.instance.content.openFolder')" @click="openContentFolder(instance, kind)"><i class="icon-folder-open"></i></button>
       </div>
-      <button v-if="updatable.length > 0" type="button" class="zyn-btn compact darker" :disabled="busy.size > 0 || locked" v-tooltip="t('pages.library.instance.content.updateAll', {count: updatable.length})" @click="updateAll"><i class="bi bi-arrow-up-circle"></i><span class="content-label">{{ t('pages.library.instance.content.updateAllShort') }}</span><span class="content-pill">{{ updatable.length }}</span></button>
-      <button type="button" class="zyn-btn compact accent" :disabled="locked" v-tooltip="t('pages.library.instance.content.browse')" @click="browse"><i class="bi bi-search"></i><span class="content-label">{{ t('pages.library.instance.content.browse') }}</span></button>
+      <button v-if="updatable.length > 0" type="button" class="zyn-btn compact darker" :disabled="busy.size > 0 || locked" v-tooltip="t('pages.library.instance.content.updateAll', {count: updatable.length})" @click="updateAll"><i class="icon-circle-arrow-up"></i><span class="content-label">{{ t('pages.library.instance.content.updateAllShort') }}</span><span class="content-pill">{{ updatable.length }}</span></button>
+      <button type="button" class="zyn-btn compact accent" :disabled="locked" v-tooltip="t('pages.library.instance.content.browse')" @click="browse"><i class="icon-search"></i><span class="content-label">{{ t('pages.library.instance.content.browse') }}</span></button>
     </div>
     <PackBlockedFiles :instance="instance" :folder="FOLDERS[kind]" @resolved="load(true)"/>
     <p v-if="notice" class="text-xs" :class="notice.error ? 'zyn-text-danger-alt' : 'opacity-70'" role="status">{{ notice.text }}</p>
-    <div v-if="!list" class="flex justify-center p-6 opacity-50"><i class="bi bi-arrow-repeat content-spin text-xl"></i></div>
+    <div v-if="!list" class="flex justify-center p-6 opacity-50"><i class="icon-refresh-cw content-spin text-xl"></i></div>
     <div v-else-if="list.files.length === 0" class="content-empty flex flex-col items-center gap-2 p-6 text-center opacity-50">
-      <i class="bi text-3xl" :class="KIND_ICONS[kind]"></i>
+      <i class="text-3xl" :class="KIND_ICONS[kind]"></i>
       <span>{{ t('pages.library.instance.content.empty.' + kind) }}</span>
     </div>
     <div v-else class="content-list flex flex-col gap-1">
       <div v-for="file in shown" :key="file.file" class="content-row zyn-br-md" :class="{disabled: !file.enabled, busy: busy.has(file.file)}">
         <div class="content-icon zyn-br-md">
           <img v-if="iconOf(file)" :src="iconOf(file)!" alt="" loading="lazy" draggable="false">
-          <i v-else class="bi" :class="file.folder ? 'bi-folder2' : KIND_ICONS[kind]"></i>
+          <i v-else :class="file.folder ? 'icon-folder' : KIND_ICONS[kind]"></i>
         </div>
         <div class="content-text">
           <div class="flex items-center gap-2 min-w-0">
             <strong class="content-name">{{ file.name }}</strong>
             <template v-if="file.match">
               <button type="button" class="content-badge" :style="{'--badge-color': sourceOf(file.match.source)?.color, '--badge-text': sourceOf(file.match.source)?.textColor}" :disabled="!file.match.url" v-tooltip="t('pages.library.instance.content.openSource', {source: sourceOf(file.match.source)?.name})" @click="openExternal(file.match.url!)">{{ sourceOf(file.match.source)?.name }}</button>
-              <button v-if="file.sources.length > 1" type="button" class="content-switch" :disabled="busy.has(file.file) || locked" v-tooltip="t('pages.library.instance.content.chooseSource')" @click="sourcePicker = file"><i class="bi bi-arrow-left-right"></i></button>
+              <button v-if="file.sources.length > 1" type="button" class="content-switch" :disabled="busy.has(file.file) || locked" v-tooltip="t('pages.library.instance.content.chooseSource')" @click="sourcePicker = file"><i class="icon-arrow-left-right"></i></button>
             </template>
-            <button v-if="file.update" type="button" class="content-update" v-tooltip="t('pages.library.instance.content.updateTo', {version: file.update.versionNumber})" :disabled="busy.has(file.file) || locked" @click="changeVersion(file, file.update.versionId)"><i class="bi bi-arrow-up"></i><span class="truncate">{{ file.update.versionNumber }}</span></button>
+            <button v-if="file.update" type="button" class="content-update" v-tooltip="t('pages.library.instance.content.updateTo', {version: file.update.versionNumber})" :disabled="busy.has(file.file) || locked" @click="changeVersion(file, file.update.versionId)"><i class="icon-arrow-up"></i><span class="truncate">{{ file.update.versionNumber }}</span></button>
           </div>
           <span class="content-details">{{ details(file) }}</span>
         </div>
         <span class="content-size">{{ file.folder ? t('pages.library.instance.content.folder') : formatSize(file.size) }}</span>
-        <i v-if="busy.has(file.file)" class="bi bi-arrow-repeat content-spin content-busy"></i>
-        <button v-else-if="file.match" type="button" class="zyn-btn compact transparent" :disabled="locked" v-tooltip="t('pages.library.instance.content.changeVersion')" @click="versionsOf = {file, project: null}"><i class="bi bi-clock-history"></i></button>
+        <i v-if="busy.has(file.file)" class="icon-refresh-cw content-spin content-busy"></i>
+        <button v-else-if="file.match" type="button" class="zyn-btn compact transparent" :disabled="locked" v-tooltip="t('pages.library.instance.content.changeVersion')" @click="versionsOf = {file, project: null}"><i class="icon-history"></i></button>
         <span v-else class="content-placeholder"></span>
         <input v-if="!file.folder" type="checkbox" class="zyn-switch" :checked="file.enabled" :disabled="busy.has(file.file) || locked" v-tooltip="file.enabled ? t('pages.library.instance.content.disable') : t('pages.library.instance.content.enable')" @change="toggle(file)">
         <span v-else class="content-placeholder"></span>
-        <button type="button" class="zyn-btn compact transparent hover-danger" :disabled="busy.has(file.file) || locked" v-tooltip="t('pages.library.instance.content.delete')" @click="deleting = file"><i class="bi bi-trash3"></i></button>
+        <button type="button" class="zyn-btn compact transparent hover-danger" :disabled="busy.has(file.file) || locked" v-tooltip="t('pages.library.instance.content.delete')" @click="deleting = file"><i class="icon-trash-2"></i></button>
       </div>
       <p v-if="shown.length === 0" class="text-sm opacity-50 p-2">{{ t('pages.library.instance.content.noMatch') }}</p>
     </div>
-    <ModalDialog v-if="sourcePicker" icon="bi bi-arrow-left-right" :title="t('pages.library.instance.content.chooseSource')" width="min(26rem, 92vw)" :draggable="false" close-on-backdrop fixed @close="sourcePicker = null">
+    <ModalDialog v-if="sourcePicker" icon="icon-arrow-left-right" :title="t('pages.library.instance.content.chooseSource')" width="min(26rem, 92vw)" :draggable="false" close-on-backdrop fixed @close="sourcePicker = null">
       <div class="flex flex-col gap-2 py-2">
         <p class="text-sm opacity-70">{{ sourcePicker.name }}</p>
-        <button v-for="source in CONTENT_SOURCES" :key="source.id" type="button" class="content-source zyn-ov-darker-200 zyn-br-md p-1 px-2 flex justify-between items-center gap-2" :class="{active: sourcePicker.match?.source === source.id}" @click="pickSource(source)"><span class="flex items-center gap-2"><span class="content-badge" :style="{'--badge-color': source.color, '--badge-text': source.textColor}">{{ source.name }}</span><span class="text-xs opacity-60">{{ sourceState(sourcePicker, source) }}</span></span><i class="bi" :class="sourcePicker.match?.source === source.id ? 'bi-check-lg' : 'bi-chevron-right'"></i></button>
+        <button v-for="source in CONTENT_SOURCES" :key="source.id" type="button" class="content-source zyn-ov-darker-200 zyn-br-md p-1 px-2 flex justify-between items-center gap-2" :class="{active: sourcePicker.match?.source === source.id}" @click="pickSource(source)"><span class="flex items-center gap-2"><span class="content-badge" :style="{'--badge-color': source.color, '--badge-text': source.textColor}">{{ source.name }}</span><span class="text-xs opacity-60">{{ sourceState(sourcePicker, source) }}</span></span><i :class="sourcePicker.match?.source === source.id ? 'icon-check' : 'icon-chevron-right'"></i></button>
       </div>
     </ModalDialog>
     <ContentVersionDialog v-if="versionsOf" :instance="instance" :kind="kind" :file="versionsOf.file" :project="versionsOf.project" @close="versionsOf = null" @choose="(versionId: string) => changeVersion(versionsOf!.file, versionId, versionsOf!.project)"/>
@@ -498,7 +498,7 @@ watch(() => [props.instance, props.kind], () => {
   border: 1px solid color-mix(in srgb, var(--zyn-warning) 40%, transparent);
 }
 
-.content-locked > .bi {
+.content-locked > .icon-lock {
   color: var(--zyn-warning);
 }
 

@@ -69,14 +69,14 @@ watch(all, () => void load(), {immediate: true});
 </script>
 
 <template>
-  <ModalDialog icon="bi bi-clock-history" :title="project ? t('pages.library.instance.content.versionsOn', {name: project.title, source: project.source === 'modrinth' ? 'Modrinth' : 'CurseForge'}) : t('pages.library.instance.content.versionsTitle', {name: file.name})" width="min(44rem, 92vw)" max-height="80vh" :draggable="false" close-on-backdrop fixed @close="emit('close')">
+  <ModalDialog icon="icon-history" :title="project ? t('pages.library.instance.content.versionsOn', {name: project.title, source: project.source === 'modrinth' ? 'Modrinth' : 'CurseForge'}) : t('pages.library.instance.content.versionsTitle', {name: file.name})" width="min(44rem, 92vw)" max-height="80vh" :draggable="false" close-on-backdrop fixed @close="emit('close')">
     <div class="flex flex-col gap-2 py-2">
       <label class="zyn-ov-darker-200 zyn-br-md p-1 px-2 flex justify-between items-center gap-2"><span>{{ t('pages.library.instance.content.allVersions') }}</span><input v-model="all" type="checkbox" class="zyn-switch"></label>
       <div v-if="failed" class="flex flex-col items-start gap-2">
         <p class="text-sm zyn-text-danger-alt">{{ t('pages.library.instance.content.offline') }}</p>
-        <button type="button" class="zyn-btn compact darker" @click="load"><i class="bi bi-arrow-clockwise"></i>{{ t('pages.library.instance.content.retry') }}</button>
+        <button type="button" class="zyn-btn compact darker" @click="load"><i class="icon-rotate-cw"></i>{{ t('pages.library.instance.content.retry') }}</button>
       </div>
-      <div v-else-if="!versions" class="flex justify-center p-6 opacity-50"><i class="bi bi-arrow-repeat version-spin text-xl"></i></div>
+      <div v-else-if="!versions" class="flex justify-center p-6 opacity-50"><i class="icon-refresh-cw version-spin text-xl"></i></div>
       <p v-else-if="versions.length === 0" class="text-sm opacity-50 p-2">{{ t('pages.library.instance.content.noVersions') }}</p>
       <div v-for="version in versions ?? []" :key="version.id" class="version-row zyn-ov-darker-200 zyn-br-md">
         <span class="version-type" :class="version.type" v-tooltip="t('pages.library.instance.content.types.' + version.type)">{{ t('pages.library.instance.content.types.' + version.type).charAt(0) }}</span>
@@ -85,7 +85,7 @@ watch(all, () => void load(), {immediate: true});
           <span class="version-meta">{{ [version.number !== version.name ? version.number : '', summary(version.gameVersions), version.loaders.join(', '), formatDate(version.date)].filter(value => value).join(' · ') }}</span>
         </div>
         <span v-if="version.id === current" class="text-xs opacity-60 px-2">{{ t('pages.library.instance.content.current') }}</span>
-        <button v-else type="button" class="zyn-btn compact darker" :disabled="!version.available" v-tooltip="version.available ? null : t('pages.library.instance.content.notDownloadable')" @click="emit('choose', version.id)"><i class="bi bi-download"></i>{{ t('pages.library.instance.content.install') }}</button>
+        <button v-else type="button" class="zyn-btn compact darker" :disabled="!version.available" v-tooltip="version.available ? null : t('pages.library.instance.content.notDownloadable')" @click="emit('choose', version.id)"><i class="icon-download"></i>{{ t('pages.library.instance.content.install') }}</button>
       </div>
     </div>
   </ModalDialog>

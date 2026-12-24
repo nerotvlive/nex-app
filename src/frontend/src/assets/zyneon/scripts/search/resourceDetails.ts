@@ -71,6 +71,18 @@ export interface ResourceDetails {
 const CURSEFORGE_LOADER_NAMES: Record<number, string> = Object.fromEntries(
     Object.entries(CURSEFORGE_LOADERS).map(([name, id]: [string, number]): [number, string] => [id, loaderLabel(name)]));
 
+/** How many authors a project shows before the rest is counted, some Modrinth packs list dozens of members. */
+export const SHOWN_AUTHORS = 3;
+
+/**
+ * @param authors the authors of a project
+ * @returns the first {@link SHOWN_AUTHORS} joined with commas and how many are left out
+ */
+export const shortAuthors = (authors: string[]): { shown: string, more: number } => ({
+    shown: authors.slice(0, SHOWN_AUTHORS).join(", "),
+    more: Math.max(0, authors.length - SHOWN_AUTHORS)
+});
+
 /**
  * @param versions Minecraft versions in any order, without duplicates
  * @returns the releases with the newest first, then the other versions by name

@@ -30,7 +30,8 @@
     "move": "Ziehen zum Verschieben, Doppelklick setzt sie zurück in die Ecke",
     "tabs": {
       "events": "Ereignisse",
-      "page": "Seite"
+      "page": "Seite",
+      "metrics": "Messwerte"
     },
     "page": {
       "address": "Adresse",
@@ -38,6 +39,15 @@
       "params": "Parameter",
       "query": "Query",
       "tab": "Tab"
+    },
+    "metrics": {
+      "startup": "Start (ms nach Prozessstart)",
+      "memory": "Java-Prozess",
+      "frontend": "Frontend (letzte Messung)",
+      "pages": "Seitenwechsel (* = zum ersten Mal)",
+      "commands": "IPC-Befehle (Gesamtzeit)",
+      "loading": "Wird geladen…",
+      "off": "Messwerte werden nur im Dev-Modus geschrieben."
     }
   },
   "contextMenu": {
@@ -244,7 +254,8 @@
         "embedded": "Schon enthalten",
         "incompatible": "Funktioniert nicht mit",
         "unknown": "Unbekanntes Projekt ({id})"
-      }
+      },
+      "moreAuthors": " und {count} weitere"
     },
     "search": {
       "title": "Suche",
@@ -2346,7 +2357,15 @@
     "fit": "An Fenster anpassen (0)",
     "close": "Schließen (Esc)",
     "previous": "Zurück (←)",
-    "next": "Weiter (→)"
+    "next": "Weiter (→)",
+    "copy": "Kopieren",
+    "save": "Speichern unter…",
+    "background": "Als Instanzhintergrund verwenden",
+    "delete": "Löschen",
+    "copied": "Bild kopiert",
+    "copyFailed": "Das Bild konnte nicht kopiert werden",
+    "saved": "Gespeichert als {name}",
+    "saveFailed": "Das Bild konnte nicht gespeichert werden"
   },
   "install": {
     "install": "Installieren",

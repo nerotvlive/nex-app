@@ -1,0 +1,48 @@
+/*
+Icons of the app. Lucide (font, classes `icon-*`) is the only icon set. This file lines its glyphs up with the text
+and adds what the font doesn't have: a filled dot (colors of tab groups) and the marks of Discord and GitHub, which
+take the color and size of the text like the font icons. The paths of the marks are from Bootstrap Icons (MIT License,
+Copyright 2019-2024 The Bootstrap Authors).
+*/
+
+/*
+The font goes on the ::before only, the element itself keeps the font and line metrics of the text around it (the
+same as Bootstrap Icons did). The glyphs sit on the baseline and are one em high, lowered a bit they are centered on
+the text.
+*/
+[class^="icon-"]::before,
+[class*=" icon-"]::before {
+  display: inline-block;
+  font-family: "lucide" !important;
+  font-style: normal;
+  font-weight: normal !important;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  vertical-align: -0.125em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.zyn-icon-dot::before,
+.zyn-icon-discord::before,
+.zyn-icon-github::before {
+  content: "";
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  background: currentColor;
+}
+
+.zyn-icon-dot::before {
+  border-radius: 50%;
+}
+
+.zyn-icon-discord::before {
+  mask: url("../img/brands/discord.svg") center / contain no-repeat;
+}
+
+.zyn-icon-github::before {
+  mask: url("../img/brands/github.svg") center / contain no-repeat;
+}

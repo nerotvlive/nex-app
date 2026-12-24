@@ -9,9 +9,12 @@ import {
     debugLog, installDebug, onLog
 } from './assets/zyneon/scripts'
 import {loadAddedSources} from './assets/zyneon/scripts/search/sources';
+import {markStartup, startMetrics} from './assets/zyneon/scripts/metrics';
 import PrimaryFrame from './frames/PrimaryFrame.vue';
 import SecondaryFrame from './frames/SecondaryFrame.vue';
 
+/** When the scripts of the page were loaded, for the measurements of the development mode. */
+const scriptsLoaded = performance.timeOrigin + performance.now();
 const urlParams = new URLSearchParams(window.location.search)
 const isSecondary = isApp && urlParams.get('mode') === 'secondary'
 
@@ -31,7 +34,11 @@ if(!isApp) {
 }
 installDebug(app.config.globalProperties.$router ?? null);
 onLog((entry) => debugLog('log', `${entry.source}: ${entry.message}`, entry.level === 'ERROR' ? 'error' : entry.level === 'WARN' ? 'warn' : 'info'));
+if (isApp && !isSecondary && app.config.globalProperties.$router) {
+    startMetrics(app.config.globalProperties.$router, scriptsLoaded);
+}
 app.mount('#app');
+markStartup('appMounted');
 if (isApp) {
     void loadAddedSources();
 }

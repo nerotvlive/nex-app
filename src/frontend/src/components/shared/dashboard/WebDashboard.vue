@@ -17,7 +17,7 @@ const { t } = useI18n();
           <button class="zyn-btn compact" @click="$router.push('/skins')">{{ t("menu.skins") }}</button>
           <button class="zyn-btn compact" @click="$router.push('/skins?view=editor')">{{ t("menu.skineditor") }}</button>
           <button class="zyn-btn compact accent" @click="$router.push('/download')">
-            <i class="bi bi-download"></i>
+            <i class="icon-download"></i>
             <span>{{ t("menu.download") }}</span>
           </button>
         </div>

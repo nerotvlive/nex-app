@@ -62,7 +62,7 @@ const signOutAll = async () => {
       </p>
       <div class="flex items-center justify-center">
         <button type="button" class="zyn-btn compact" :class="logoutState === 'confirm' ? 'danger' : ''" :disabled="!isApp" @click="signOutAll" @mouseleave="logoutState = logoutState === 'confirm' ? 'idle' : logoutState">
-          <i class="bi" :class="logoutState === 'done' ? 'bi-check-lg' : 'bi-box-arrow-right'"></i>
+          <i :class="logoutState === 'done' ? 'icon-check' : 'icon-folder-output'"></i>
           <span>{{ t('pages.settings.general.privacy.signOutAll.' + logoutState) }}</span>
         </button>
       </div>

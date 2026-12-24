@@ -1,5 +1,5 @@
 import {describe, expect, it} from "vitest";
-import {escapeHtml, isEmbed, renderMarkdown, safeUrl} from "./markdown";
+import {escapeHtml, isEmbed, MAX_MARKDOWN_LENGTH, renderMarkdown, safeUrl} from "./markdown";
 
 describe("markdown", () => {
     it("keeps only http, https and mailto addresses", () => {
@@ -17,6 +17,12 @@ describe("markdown", () => {
         expect(isEmbed("https://www.youtube.com/watch?v=abc")).toBe(false);
         expect(isEmbed("https://evil.example/embed/")).toBe(false);
         expect(isEmbed("https://www.youtube.com.evil.example/embed/")).toBe(false);
+    });
+
+    it("cuts huge texts and never throws for deeply nested quotes", () => {
+        const huge = renderMarkdown("a".repeat(MAX_MARKDOWN_LENGTH * 2));
+        expect(huge.length).toBeLessThan(MAX_MARKDOWN_LENGTH + 20);
+        expect(() => renderMarkdown(">".repeat(200_000))).not.toThrow();
     });
 
     it("escapes HTML special characters", () => {

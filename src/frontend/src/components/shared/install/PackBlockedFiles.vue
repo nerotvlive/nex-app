@@ -64,17 +64,17 @@ defineExpose({load});
 <template>
   <div v-if="shown.length > 0" class="blocked-banner zyn-br-md p-2 flex flex-col gap-2">
     <div class="flex items-center gap-2 flex-wrap">
-      <i class="bi bi-exclamation-triangle"></i>
+      <i class="icon-triangle-alert"></i>
       <span class="grow text-sm">{{ t('install.blockedBanner', shown.length) }}</span>
-      <button type="button" class="zyn-btn compact darker" @click="open = !open"><i class="bi" :class="open ? 'bi-chevron-up' : 'bi-chevron-down'"></i>{{ t('install.showFiles') }}</button>
-      <button type="button" class="zyn-btn compact darker" @click="openDownloadsFolder()"><i class="bi bi-folder2-open"></i>{{ t('install.openDownloads') }}</button>
-      <button type="button" class="zyn-btn compact darker" :disabled="checking" @click="takeOver"><i class="bi" :class="checking ? 'bi-arrow-repeat blocked-spin' : 'bi-arrow-down-circle'"></i>{{ t('install.takeOver') }}</button>
+      <button type="button" class="zyn-btn compact darker" @click="open = !open"><i :class="open ? 'icon-chevron-up' : 'icon-chevron-down'"></i>{{ t('install.showFiles') }}</button>
+      <button type="button" class="zyn-btn compact darker" @click="openDownloadsFolder()"><i class="icon-folder-open"></i>{{ t('install.openDownloads') }}</button>
+      <button type="button" class="zyn-btn compact darker" :disabled="checking" @click="takeOver"><i :class="checking ? 'icon-refresh-cw blocked-spin' : 'icon-circle-arrow-down'"></i>{{ t('install.takeOver') }}</button>
     </div>
     <p v-if="result" class="text-xs opacity-70" role="status">{{ result }}</p>
     <div v-if="open" class="flex flex-col gap-1">
       <div v-for="file in shown" :key="file.target" class="zyn-ov-darker-200 zyn-br-md p-1 px-2 flex justify-between items-center gap-2 text-sm">
         <span class="flex flex-col min-w-0"><strong class="truncate">{{ file.projectName }}</strong><span class="text-xs opacity-50 truncate">{{ file.fileName }}</span></span>
-        <button v-if="file.url" type="button" class="zyn-btn compact darker" @click="openExternal(file.url)"><i class="bi bi-box-arrow-up-right"></i>{{ t('install.download') }}</button>
+        <button v-if="file.url" type="button" class="zyn-btn compact darker" @click="openExternal(file.url)"><i class="icon-square-arrow-out-up-right"></i>{{ t('install.download') }}</button>
       </div>
     </div>
   </div>

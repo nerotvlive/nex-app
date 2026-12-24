@@ -29,10 +29,10 @@ const images = useInstanceImages(() => selected.value);
 
 /** The icon of each kind of picture. */
 const ICONS: Record<InstanceImageKind, string> = {
-  icon: "bi-app",
-  logo: "bi-type",
-  thumbnail: "bi-card-image",
-  background: "bi-image"
+  icon: "icon-square-round-corner",
+  logo: "icon-type",
+  thumbnail: "icon-gallery-thumbnails",
+  background: "icon-image"
 };
 
 /** The address field of the style for each kind of picture. */
@@ -124,7 +124,7 @@ function saveUrl(kind: InstanceImageKind, event: Event) {
 <template>
   <div v-if="selected" :key="revision" class="p-4 flex flex-col gap-4 w-full">
     <p v-if="locked" class="px-3 py-2 text-sm zyn-br-md locked-notice" role="status">
-      <i class="bi bi-lock"></i> {{ t('pages.library.instance.edit.locked') }}
+      <i class="icon-lock"></i> {{ t('pages.library.instance.edit.locked') }}
     </p>
     <p v-if="error" class="px-3 py-2 text-sm zyn-foreground-alt zyn-bg-danger zyn-br-md" role="alert">
       {{ t(error) }}<span v-if="errorDetail"> ({{ errorDetail }})</span>
@@ -132,7 +132,7 @@ function saveUrl(kind: InstanceImageKind, event: Event) {
     <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
       <div class="flex flex-col gap-2 p-4">
         <div class="flex gap-4 items-center">
-          <i class="bi bi-palette flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+          <i class="icon-palette flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
           <span class="font-bold grow">{{ t('pages.library.instance.design.title') }}</span>
         </div>
         <p class="px-2 pt-2">{{ t('pages.library.instance.design.description') }}</p>
@@ -141,20 +141,20 @@ function saveUrl(kind: InstanceImageKind, event: Event) {
             <div class="flex gap-3 items-center">
               <div class="preview zyn-br-md shrink-0 flex justify-center items-center" :class="'preview-' + kind">
                 <img v-if="images[kind]" :src="images[kind]!" :alt="t('pages.library.instance.design.kinds.' + kind + '.title')">
-                <i v-else class="bi opacity-50" :class="ICONS[kind]"></i>
+                <i v-else class="opacity-50" :class="ICONS[kind]"></i>
               </div>
               <p class="grow min-w-0">
                 <span class="text-base">{{ t('pages.library.instance.design.kinds.' + kind + '.title') }}</span><br>
                 <span class="opacity-50">{{ t('pages.library.instance.design.kinds.' + kind + '.description') }}</span><br>
-                <span v-if="isLocal(kind)" class="opacity-75"><i class="bi bi-hdd"></i> {{ t('pages.library.instance.design.local') }}</span>
+                <span v-if="isLocal(kind)" class="opacity-75"><i class="icon-hard-drive"></i> {{ t('pages.library.instance.design.local') }}</span>
               </p>
               <div class="flex items-center gap-2 shrink-0">
                 <button v-if="isLocal(kind)" class="zyn-btn compact hover-danger" :disabled="busy || locked" @click="removeLocal(kind)">
-                  <i class="bi bi-x-lg"></i>
+                  <i class="icon-x"></i>
                   <span>{{ t('pages.library.instance.design.remove') }}</span>
                 </button>
                 <button class="zyn-btn compact" :disabled="busy || locked" @click="choose(kind)">
-                  <i class="bi bi-folder2-open"></i>
+                  <i class="icon-folder-open"></i>
                   <span>{{ t('pages.library.instance.design.choose') }}</span>
                 </button>
               </div>

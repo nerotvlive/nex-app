@@ -117,7 +117,7 @@ function openInstance(id: string) {
  * @param entry an instance of the list
  * @returns its entries of the right-click menu
  */
-const entryMenu = (entry: LocalInstance): ContextMenuEntry[] => [{id: "instance", label: entry.name, icon: "bi bi-box", children: instanceMenu(entry, {open: () => openInstance(entry.id)})}];
+const entryMenu = (entry: LocalInstance): ContextMenuEntry[] => [{id: "instance", label: entry.name, icon: "icon-box", children: instanceMenu(entry, {open: () => openInstance(entry.id)})}];
 
 function onCreated(created: LocalInstance) {
   instanceCreator.value = false;
@@ -152,10 +152,10 @@ onMounted(()=>{
           </strong>
           <div class="zyn-segmented mr-1">
             <button :class="{'active': view === 'overview'}" v-tooltip="t('pages.library.overview.title')" @click="setView('overview')">
-              <i class="bi bi-house"></i>
+              <i class="icon-house"></i>
             </button>
             <button :class="{'active': view === 'import'}" v-tooltip="t('tooltips.import')" @click="setView('import')">
-              <i class="bi bi-arrow-down-square"></i>
+              <i class="icon-square-arrow-down"></i>
             </button>
           </div>
         </div>
@@ -163,11 +163,11 @@ onMounted(()=>{
       <template #center>
         <div class="flex pt-2">
           <button @click="showInstanceCreator()" class="zyn-btn darker compact flex-1">
-            <i class="bi bi-plus-lg"></i>
+            <i class="icon-plus"></i>
             <span class="grow">{{ t("pages.library.menu.add") }}</span>
           </button>
           <a class="zyn-btn darker compact" style="width: fit-content; margin-left: 0;" v-tooltip="t('contextMenu.reload')" @click="WindowControls.reload">
-            <i class="bi bi-arrow-clockwise"></i>
+            <i class="icon-rotate-cw"></i>
           </a>
         </div>
         <div style="border-bottom: 1px solid var(--zyn-ov-brighter-200);">
@@ -186,7 +186,7 @@ onMounted(()=>{
         <div class="py-2 pb-0" style="border-top: 1px solid var(--zyn-ov-brighter-200);">
           <button class="zyn-btn darker compact w-full" @click="showAccountCard = true">
             <SkinFace v-if="loggedIn" :size=24 :uuid="uuid" class="zyn-br-xs"/>
-            <i v-else class="bi bi-person-circle"></i>
+            <i v-else class="icon-circle-user"></i>
             <span v-if="loggedIn" class="grow">{{ username }}</span>
             <span v-else class="grow">{{ t("pages.library.menu.login") }}</span>
           </button>
@@ -205,7 +205,7 @@ onMounted(()=>{
     <PackExportDialog v-if="exportRequest" :key="exportRequest.instance.id + exportRequest.format"/>
     <div v-if="libraryNotice" class="library-notice zyn-br-md text-sm" :class="{'zyn-text-danger-alt': libraryNotice.error}" role="status">{{ t(libraryNotice.key, libraryNotice.params ?? {}) }}</div>
   </div>
-  <ModalDialog v-if="nexApp3Pending.length && !showAccountCard" icon="bi bi-box-arrow-in-down" :title="t('pages.library.nexApp3.title')" width="min(30rem, 92vw)" :draggable="false" fixed :closable="false">
+  <ModalDialog v-if="nexApp3Pending.length && !showAccountCard" icon="icon-import" :title="t('pages.library.nexApp3.title')" width="min(30rem, 92vw)" :draggable="false" fixed :closable="false">
     <p class="py-2">{{ t('pages.library.nexApp3.message', {count: nexApp3Pending.length}, nexApp3Pending.length) }}</p>
     <ul class="nex-app-3-list slim-scroll text-sm zyn-foreground-alt">
       <li v-for="entry in nexApp3Pending" :key="entry.instance" class="truncate">{{ entry.name }}</li>
@@ -214,7 +214,7 @@ onMounted(()=>{
     <template #footer>
       <div class="flex justify-end gap-2 w-full">
         <button type="button" class="zyn-btn compact darker" :disabled="nexApp3.busy.value" @click="nexApp3.answer(false)">{{ t('pages.library.nexApp3.keep') }}</button>
-        <button type="button" class="zyn-btn compact accent" :disabled="nexApp3.busy.value" @click="nexApp3.answer(true)"><i class="bi bi-trash"></i>{{ t('pages.library.nexApp3.delete') }}</button>
+        <button type="button" class="zyn-btn compact accent" :disabled="nexApp3.busy.value" @click="nexApp3.answer(true)"><i class="icon-trash-2"></i>{{ t('pages.library.nexApp3.delete') }}</button>
       </div>
     </template>
   </ModalDialog>

@@ -27,13 +27,13 @@
   const titlebarMenu = (): ContextMenuEntry[] => {
     return [
       {
-        id: "windowOptions", labelKey: "contextMenu.windowOptions.title", icon: "bi bi-window",
+        id: "windowOptions", labelKey: "contextMenu.windowOptions.title", icon: "icon-app-window",
         children: [
           {
-            id: "center", labelKey: "contextMenu.windowOptions.center", icon: "bi bi-crosshair", visible: canPlace.value, action: () => WindowControls.center()
+            id: "center", labelKey: "contextMenu.windowOptions.center", icon: "icon-crosshair", visible: canPlace.value, action: () => WindowControls.center()
           },
           {
-            id: "resetSize", labelKey: "contextMenu.windowOptions.resetSize", icon: "bi bi-arrows-angle-contract", action: () => WindowControls.resetSize()
+            id: "resetSize", labelKey: "contextMenu.windowOptions.resetSize", icon: "icon-minimize-2", action: () => WindowControls.resetSize()
           }
         ]
       }

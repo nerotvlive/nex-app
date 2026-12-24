@@ -93,7 +93,7 @@ watch(() => props.instance, () => {
   <div class="flex flex-col gap-2">
     <div class="flex flex-wrap items-center gap-2">
       <span class="text-xs opacity-50 grow">{{ t('pages.library.instance.content.serverCount', {count: servers?.length ?? 0}) }}</span>
-      <button type="button" class="zyn-btn compact accent" :disabled="editing !== null" @click="edit(null)"><i class="bi bi-plus-lg"></i>{{ t('pages.library.instance.content.addServer') }}</button>
+      <button type="button" class="zyn-btn compact accent" :disabled="editing !== null" @click="edit(null)"><i class="icon-plus"></i>{{ t('pages.library.instance.content.addServer') }}</button>
     </div>
     <p v-if="error" class="text-xs zyn-text-danger-alt" role="alert">{{ error }}</p>
     <form v-if="editing !== null" class="server-form zyn-ov-darker-200 zyn-br-md" @submit.prevent="save">
@@ -101,29 +101,29 @@ watch(() => props.instance, () => {
       <input v-model="address" class="zyn-input" maxlength="255" required :placeholder="t('pages.library.instance.content.serverAddress')">
       <div class="flex gap-2 justify-end">
         <button type="button" class="zyn-btn compact darker" @click="editing = null">{{ t('pages.library.instance.content.cancel') }}</button>
-        <button type="submit" class="zyn-btn compact accent" :disabled="saving"><i class="bi bi-check-lg"></i>{{ t('pages.library.instance.content.save') }}</button>
+        <button type="submit" class="zyn-btn compact accent" :disabled="saving"><i class="icon-check"></i>{{ t('pages.library.instance.content.save') }}</button>
       </div>
     </form>
-    <div v-if="!servers" class="flex justify-center p-6 opacity-50"><i class="bi bi-arrow-repeat text-xl"></i></div>
+    <div v-if="!servers" class="flex justify-center p-6 opacity-50"><i class="icon-refresh-cw text-xl"></i></div>
     <div v-else-if="servers.length === 0 && editing === null" class="flex flex-col items-center gap-2 p-6 text-center opacity-50">
-      <i class="bi bi-server text-3xl"></i>
+      <i class="icon-server text-3xl"></i>
       <span>{{ t('pages.library.instance.content.empty.servers') }}</span>
     </div>
     <div v-else class="flex flex-col gap-1">
       <div v-for="server in servers" :key="server.index + server.address" class="server-row zyn-br-md">
         <div class="server-icon zyn-br-md">
           <img v-if="server.icon" :src="server.icon" alt="" draggable="false">
-          <i v-else class="bi bi-server"></i>
+          <i v-else class="icon-server"></i>
         </div>
         <div class="flex flex-col grow min-w-0">
           <strong class="server-text">{{ server.name }}</strong>
           <span class="server-text server-address">{{ server.address }}</span>
         </div>
         <JoinButton :instance="instance" :server="server.address"/>
-        <button type="button" class="zyn-btn compact transparent" :disabled="saving || server.index === 0" v-tooltip="t('pages.library.instance.content.moveUp')" @click="run(() => moveServer(instance, server.index, server.index - 1))"><i class="bi bi-chevron-up"></i></button>
-        <button type="button" class="zyn-btn compact transparent" :disabled="saving || server.index === servers.length - 1" v-tooltip="t('pages.library.instance.content.moveDown')" @click="run(() => moveServer(instance, server.index, server.index + 1))"><i class="bi bi-chevron-down"></i></button>
-        <button type="button" class="zyn-btn compact transparent" :disabled="saving" v-tooltip="t('pages.library.instance.content.editServer')" @click="edit(server)"><i class="bi bi-pencil"></i></button>
-        <button type="button" class="zyn-btn compact transparent hover-danger" :disabled="saving" v-tooltip="t('pages.library.instance.content.delete')" @click="run(() => removeServer(instance, server.index))"><i class="bi bi-trash3"></i></button>
+        <button type="button" class="zyn-btn compact transparent" :disabled="saving || server.index === 0" v-tooltip="t('pages.library.instance.content.moveUp')" @click="run(() => moveServer(instance, server.index, server.index - 1))"><i class="icon-chevron-up"></i></button>
+        <button type="button" class="zyn-btn compact transparent" :disabled="saving || server.index === servers.length - 1" v-tooltip="t('pages.library.instance.content.moveDown')" @click="run(() => moveServer(instance, server.index, server.index + 1))"><i class="icon-chevron-down"></i></button>
+        <button type="button" class="zyn-btn compact transparent" :disabled="saving" v-tooltip="t('pages.library.instance.content.editServer')" @click="edit(server)"><i class="icon-pencil"></i></button>
+        <button type="button" class="zyn-btn compact transparent hover-danger" :disabled="saving" v-tooltip="t('pages.library.instance.content.delete')" @click="run(() => removeServer(instance, server.index))"><i class="icon-trash-2"></i></button>
       </div>
     </div>
   </div>

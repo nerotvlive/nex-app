@@ -133,7 +133,7 @@ function openEntry(page: string): ContextMenuEntry[] {
         {
             id: "open-" + page,
             labelKey: "contextMenu.settings.open",
-            icon: "bi bi-box-arrow-up-right",
+            icon: "icon-square-arrow-out-up-right",
             action: () => {
                 openTab("/settings?view=" + page);
             }
@@ -168,7 +168,7 @@ function generalEntries(): ContextMenuItem {
         {
             id: "language",
             labelKey: "pages.start.setup.language.title",
-            icon: "bi bi-translate",
+            icon: "icon-languages",
             children: LANGUAGES.map(code => ({
                 id: "language-" + code,
                 labelKey: "languages." + code + ".name",
@@ -179,7 +179,7 @@ function generalEntries(): ContextMenuItem {
         {
             id: "startPage",
             labelKey: "pages.settings.general.basics.landingPage.title",
-            icon: "bi bi-house",
+            icon: "icon-house",
             children: START_PAGES.filter(page => isApp || !page.app).map(page => ({
                 id: "startPage-" + page.path,
                 labelKey: page.labelKey,
@@ -190,7 +190,7 @@ function generalEntries(): ContextMenuItem {
         {
             id: "launchPage",
             labelKey: "pages.settings.general.basics.startPage.title",
-            icon: "bi bi-rocket-takeoff",
+            icon: "icon-rocket",
             children: [
                 {id: "launchPage-" + START_NEW_TAB, labelKey: "pages.settings.general.basics.startPage.newTab"},
                 {id: "launchPage-" + START_LAST_PAGE, labelKey: "pages.settings.general.basics.startPage.last"},
@@ -203,7 +203,7 @@ function generalEntries(): ContextMenuItem {
         {
             id: "menuExpanded",
             labelKey: "contextMenu.settings.menuExpanded",
-            icon: "bi bi-layout-sidebar",
+            icon: "icon-panel-left",
             checked: ZyneonSettings.isMenuExpanded,
             action: () => ZyneonSettings.setMenuExpanded(!ZyneonSettings.isMenuExpanded)
         }
@@ -212,7 +212,7 @@ function generalEntries(): ContextMenuItem {
         children.push({
             id: "discordRpc",
             labelKey: "pages.settings.general.privacy.discordRPC.title",
-            icon: "bi bi-discord",
+            icon: "zyn-icon-discord",
             checked: backend.discordEnabled,
             disabled: !backend.discordAvailable,
             action: () => {
@@ -222,7 +222,7 @@ function generalEntries(): ContextMenuItem {
         });
     }
     children.push(...openEntry("general"));
-    return {id: "settings-general", labelKey: "pages.settings.menu.general", icon: "bi bi-gear-wide-connected", children};
+    return {id: "settings-general", labelKey: "pages.settings.menu.general", icon: "icon-cog", children};
 }
 
 /** @returns the entries of the appearance settings */
@@ -244,7 +244,7 @@ function appearanceEntries(): ContextMenuItem {
         {
             id: "theme",
             labelKey: "pages.settings.appearance.themes.title",
-            icon: "bi bi-palette",
+            icon: "icon-palette",
             children: ZyneonSettings.themes.map(theme => ({
                 id: "theme-" + theme.id,
                 label: theme.builtIn ? undefined : theme.name,
@@ -256,14 +256,14 @@ function appearanceEntries(): ContextMenuItem {
         {
             id: "appearance-light",
             labelKey: "pages.settings.appearance.colors.light.title",
-            icon: "bi bi-sun",
+            icon: "icon-sun",
             checked: appearance.light,
             action: () => ZyneonSettings.setLight(!appearance.light)
         },
         {
             id: "animations",
             labelKey: "pages.settings.appearance.personal.animations.title",
-            icon: "bi bi-magic",
+            icon: "icon-wand-sparkles",
             children: ANIMATION_LEVELS.map(level => ({
                 id: "animations-" + level,
                 labelKey: "pages.settings.appearance.personal.animations." + level,
@@ -276,7 +276,7 @@ function appearanceEntries(): ContextMenuItem {
         {
             id: "scale",
             labelKey: "pages.settings.appearance.display.scale.title",
-            icon: "bi bi-arrows-angle-expand",
+            icon: "icon-maximize-2",
             children: SCALES.filter(value => value >= SCALE_RANGE.min * 100 && value <= SCALE_RANGE.max * 100).map(value => ({
                 id: "scale-" + value,
                 label: value + " %",
@@ -289,7 +289,7 @@ function appearanceEntries(): ContextMenuItem {
         {
             id: "rounding",
             labelKey: "pages.settings.appearance.display.borderRadiusMultiplier.title",
-            icon: "bi bi-app",
+            icon: "icon-square-round-corner",
             children: ROUNDINGS.filter(value => value >= ROUNDING_RANGE.min * 100 && value <= ROUNDING_RANGE.max * 100).map(value => ({
                 id: "rounding-" + value,
                 label: value + " %",
@@ -300,15 +300,15 @@ function appearanceEntries(): ContextMenuItem {
             }))
         },
         {separator: true},
-        toggle("renderEffects", "pages.settings.appearance.personal.renderEffects.title", "bi bi-stars"),
-        toggle("classicMenu", "pages.settings.appearance.display.classicMenu.title", "bi bi-layout-sidebar-inset"),
-        toggle("nativeWindowBackdrop", "pages.settings.appearance.display.backdrop.title", "bi bi-window-stack")
+        toggle("renderEffects", "pages.settings.appearance.personal.renderEffects.title", "icon-sparkles"),
+        toggle("classicMenu", "pages.settings.appearance.display.classicMenu.title", "icon-panel-left-dashed"),
+        toggle("nativeWindowBackdrop", "pages.settings.appearance.display.backdrop.title", "icon-layers-2")
     ];
     if (ZyneonSettings.canChangeFrame) {
         children.push({
             id: "nativeFrame",
             labelKey: "pages.settings.appearance.display.nativeFrame.title",
-            icon: "bi bi-window",
+            icon: "icon-app-window",
             checked: !ZyneonSettings.isBorderless,
             action: () => ZyneonSettings.setNativeFrame(ZyneonSettings.isBorderless)
         });
@@ -317,7 +317,7 @@ function appearanceEntries(): ContextMenuItem {
         children.push({
             id: "rememberWindow",
             labelKey: "pages.settings.appearance.display.rememberWindow.title",
-            icon: "bi bi-aspect-ratio",
+            icon: "icon-ratio",
             checked: backend.rememberWindow,
             action: () => {
                 backend.rememberWindow = !backend.rememberWindow;
@@ -330,13 +330,13 @@ function appearanceEntries(): ContextMenuItem {
         {
             id: "appearance-reset",
             labelKey: "pages.settings.appearance.reset",
-            icon: "bi bi-arrow-counterclockwise",
+            icon: "icon-rotate-ccw",
             danger: true,
             action: () => ZyneonSettings.resetAppearance()
         },
         ...openEntry("appearance")
     );
-    return {id: "settings-appearance", labelKey: "pages.settings.menu.appearance", icon: "bi bi-palette", children};
+    return {id: "settings-appearance", labelKey: "pages.settings.menu.appearance", icon: "icon-palette", children};
 }
 
 /** @returns the entries of the skin editor settings, one submenu per group as on the settings page */
@@ -352,14 +352,14 @@ function skinEditorEntries(): ContextMenuItem {
     return {
         id: "settings-skinEditor",
         labelKey: "pages.settings.menu.skineditor",
-        icon: "bi bi-brush",
+        icon: "icon-paintbrush",
         children: [
             ...groups,
             {separator: true},
             {
                 id: "skinEditor-reset",
                 labelKey: "pages.settings.appearance.reset",
-                icon: "bi bi-arrow-counterclockwise",
+                icon: "icon-rotate-ccw",
                 danger: true,
                 action: () => resetSkinEditorSettings(...(Object.keys(DEFAULT_SKIN_EDITOR_SETTINGS) as (keyof SkinEditorSettings)[]))
             },
@@ -434,13 +434,13 @@ function instanceEntries(): ContextMenuItem[] {
     return [{
         id: "settings-instances",
         labelKey: "pages.settings.menu.instance",
-        icon: "bi bi-controller",
+        icon: "icon-gamepad-2",
         children: [
-            toggle("fullscreen", "pages.settings.instance.window.fullscreen.title", "bi bi-fullscreen"),
+            toggle("fullscreen", "pages.settings.instance.window.fullscreen.title", "icon-fullscreen"),
             {
                 id: "instances-resolution",
                 labelKey: "contextMenu.settings.resolution",
-                icon: "bi bi-aspect-ratio",
+                icon: "icon-ratio",
                 children: RESOLUTIONS.map(([width, height]) => ({
                     id: "instances-resolution-" + width + "x" + height,
                     label: width === 0 ? undefined : width + " × " + height,
@@ -455,7 +455,7 @@ function instanceEntries(): ContextMenuItem[] {
             {
                 id: "instances-memory",
                 labelKey: "pages.settings.java.arguments.memory.title",
-                icon: "bi bi-memory",
+                icon: "icon-memory-stick",
                 children: MEMORY_PRESETS.map(memory => ({
                     id: "instances-memory-" + memory,
                     label: (memory / 1024) + " GB",
@@ -464,8 +464,8 @@ function instanceEntries(): ContextMenuItem[] {
                 }))
             },
             {separator: true},
-            toggle("minimizeOnStart", "pages.settings.instance.startStopBehavior.minimize.title", "bi bi-dash-square"),
-            toggle("restoreOnExit", "pages.settings.instance.startStopBehavior.restore.title", "bi bi-window-fullscreen"),
+            toggle("minimizeOnStart", "pages.settings.instance.startStopBehavior.minimize.title", "icon-square-minus"),
+            toggle("restoreOnExit", "pages.settings.instance.startStopBehavior.restore.title", "icon-maximize"),
             ...openEntry("instance")
         ]
     }];
@@ -480,7 +480,7 @@ export function settingsEntries(): ContextMenuItem {
     return {
         id: "settings",
         labelKey: "contextMenu.settings.title",
-        icon: "bi bi-sliders",
+        icon: "icon-sliders-horizontal",
         children: [
             generalEntries(),
             appearanceEntries(),
@@ -490,7 +490,7 @@ export function settingsEntries(): ContextMenuItem {
             {
                 id: "settings-open",
                 labelKey: "contextMenu.settings.openAll",
-                icon: "bi bi-gear",
+                icon: "icon-settings",
                 action: () => {
                     openTab("/settings");
                 }

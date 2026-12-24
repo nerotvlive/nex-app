@@ -10,24 +10,31 @@ import com.zyneonstudios.apex.nexapp.integrations.content.ServerList;
 import com.zyneonstudios.apex.nexapp.integrations.content.WorldList;
 import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance;
 import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstances;
+import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.StyleImageCache;
 import com.zyneonstudios.apex.nexapp.ipc.IpcException;
 import com.zyneonstudios.apex.nexapp.ipc.IpcRequest;
 import com.zyneonstudios.apex.nexapp.ipc.IpcRouter;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
+import com.zyneonstudios.apex.nexapp.utils.Http;
 import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 import com.zyneonstudios.apex.nexapp.window.NativeFileDialog;
 import com.zyneonstudios.apex.nexapp.window.WebviewWindow;
 import tools.jackson.databind.JsonNode;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -36,12 +43,16 @@ import java.util.Map;
  * {@code content.versions}, {@code content.setVersion}, {@code content.setSource}, {@code content.counterpart},
  * {@code content.openFolder}, the worlds
  * ({@code content.worlds}, {@code content.worldIcon}), the screenshots ({@code content.screenshots},
- * {@code content.screenshot}, {@code content.screenshotAsImage}) and the server list ({@code content.servers},
+ * {@code content.screenshot}, {@code content.screenshotAsImage}), {@code content.savePicture} and
+ * {@code content.pictureData} for any picture of the interface (a screenshot or a web address) and the server list ({@code content.servers},
  * {@code content.servers.add|update|remove|move}). Every command takes the instance {@code id}; file commands also
  * a {@code kind} ({@code mods}, {@code resourcepacks}, {@code shaders} or {@code worlds}).
  * Commands that change mods answer {@code 403} for an instance that isn't changeable.
  */
 final class ContentCommands {
+
+    /** The largest picture {@code content.savePicture} and {@code content.pictureData} handle, in bytes. */
+    private static final int MAX_PICTURE_SIZE = 64 * 1024 * 1024;
 
     /** The logger. */
     private static final Logger LOGGER = Logger.get("ContentCommands");
@@ -111,6 +122,8 @@ final class ContentCommands {
         router.register("content.screenshots", ContentCommands::screenshots);
         router.register("content.screenshot", ContentCommands::screenshot);
         router.register("content.screenshotAsImage", ContentCommands::screenshotAsImage);
+        router.registerNative("content.savePicture", ContentCommands::savePicture);
+        router.register("content.pictureData", ContentCommands::pictureData);
         router.register("content.servers", ContentCommands::servers);
         router.register("content.servers.add", ContentCommands::addServer);
         router.register("content.servers.update", ContentCommands::updateServer);
@@ -561,6 +574,118 @@ final class ContentCommands {
             throw IpcException.badRequest(e.getMessage());
         } catch (IOException e) {
             throw failure("Couldn't read the screenshot", e);
+        }
+    }
+
+    /**
+     * Saves a picture where the user chooses with the native save dialog, for example a screenshot or a gallery
+     * picture from the picture viewer.
+     *
+     * @param request the payload contains {@code name}, the suggested file name, and the picture: a screenshot of an
+     *                instance ({@code id} and {@code file}), a web address ({@code url}) or a {@code data:} address
+     *                ({@code data}), always a PNG, JPEG, WebP or GIF picture
+     * @return the name of the saved file, {@code null} if the dialog was cancelled
+     * @throws IpcException with status {@code 400} for a missing or unsupported picture, {@code 413} for a picture
+     *                      above {@link #MAX_PICTURE_SIZE}, {@code 502} if the web address can't be loaded and
+     *                      {@code 503} if there is no file dialog
+     */
+    private static String savePicture(IpcRequest request) {
+        byte[] bytes = pictureBytes(request);
+        String extension = StyleImageCache.detect(bytes);
+        if (extension == null) throw IpcException.badRequest("Unsupported picture");
+        String name = request.string("name");
+        String base = name == null ? "" : name.replaceAll("[\\\\/:*?\"<>|]", "_").trim();
+        int dot = base.lastIndexOf('.');
+        if (dot > 0) base = base.substring(0, dot);
+        if (base.isBlank()) base = "picture";
+        WebviewWindow window = request.window() == null ? Main.getNEXApp().getWindow() : request.window();
+        NativeFileDialog.Options options = new NativeFileDialog.Options("Save picture", "Pictures", List.of(extension), null, base + "." + extension);
+        NativeFileDialog.Result chosen = NativeFileDialog.save(options, window.getWebview());
+        if (!chosen.available()) throw IpcException.unavailable("File dialog unavailable");
+        if (chosen.cancelled()) return null;
+        Path target = chosen.path();
+        if (!target.getFileName().toString().toLowerCase(Locale.ROOT).endsWith("." + extension)) {
+            target = target.resolveSibling(target.getFileName() + "." + extension);
+        }
+        try {
+            Files.write(target, bytes);
+        } catch (IOException e) {
+            throw failure("Couldn't save the picture", e);
+        }
+        return target.getFileName().toString();
+    }
+
+    /**
+     * Loads a picture from the web for the interface, for pictures whose server doesn't let the page read them itself,
+     * for example to copy them.
+     *
+     * @param request the payload contains {@code url}
+     * @return the picture as a {@code data:} address
+     * @throws IpcException with status {@code 400} for an address that isn't a web address or no picture,
+     *                      {@code 413} for a picture above {@link #MAX_PICTURE_SIZE} and {@code 502} if it can't be
+     *                      loaded
+     */
+    private static String pictureData(IpcRequest request) {
+        byte[] bytes = downloadPicture(request.string("url"));
+        String extension = StyleImageCache.detect(bytes);
+        if (extension == null) throw IpcException.badRequest("Unsupported picture");
+        String mime = "jpg".equals(extension) ? "image/jpeg" : "image/" + extension;
+        return "data:" + mime + ";base64," + Base64.getEncoder().encodeToString(bytes);
+    }
+
+    /**
+     * @param request the payload with the picture, see {@link #savePicture(IpcRequest)}
+     * @return the bytes of the picture
+     */
+    private static byte[] pictureBytes(IpcRequest request) {
+        String file = request.string("file");
+        if (file != null && request.string("id") != null) {
+            try {
+                Path path = ScreenshotList.file(instance(request), file);
+                if (Files.size(path) > MAX_PICTURE_SIZE) throw new IpcException(413, "The picture is too large");
+                return Files.readAllBytes(path);
+            } catch (IllegalArgumentException e) {
+                throw IpcException.badRequest(e.getMessage());
+            } catch (IOException e) {
+                throw failure("Couldn't read the screenshot", e);
+            }
+        }
+        String url = request.string("url");
+        if (url != null) return downloadPicture(url);
+        String data = request.string("data");
+        int comma = data == null ? -1 : data.indexOf(',');
+        if (comma < 0 || !data.startsWith("data:image/") || !data.substring(0, comma).endsWith(";base64")) {
+            throw IpcException.badRequest("No picture");
+        }
+        try {
+            byte[] bytes = Base64.getDecoder().decode(data.substring(comma + 1));
+            if (bytes.length > MAX_PICTURE_SIZE) throw new IpcException(413, "The picture is too large");
+            return bytes;
+        } catch (IllegalArgumentException e) {
+            throw IpcException.badRequest("No picture");
+        }
+    }
+
+    /**
+     * @param url a web address of a picture
+     * @return the bytes of the picture
+     */
+    private static byte[] downloadPicture(String url) {
+        if (!StyleImageCache.cacheable(url)) throw IpcException.badRequest("url has to be a web address");
+        try {
+            HttpRequest request = Http.request(url).timeout(Duration.ofSeconds(30)).header("Accept", "image/*").GET().build();
+            HttpResponse<InputStream> response = Http.client().send(request, HttpResponse.BodyHandlers.ofInputStream());
+            try (InputStream body = response.body()) {
+                if (response.statusCode() != 200) throw new IpcException(502, "The server answered " + response.statusCode());
+                byte[] bytes = body.readNBytes(MAX_PICTURE_SIZE + 1);
+                if (bytes.length > MAX_PICTURE_SIZE) throw new IpcException(413, "The picture is too large");
+                return bytes;
+            }
+        } catch (IOException e) {
+            throw new IpcException(502, "Couldn't load the picture");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IpcException(502, "Couldn't load the picture");
         }
     }
 

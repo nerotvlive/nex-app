@@ -30,7 +30,8 @@
     "move": "Faites glisser pour déplacer, double-cliquez pour la remettre dans le coin",
     "tabs": {
       "events": "Événements",
-      "page": "Page"
+      "page": "Page",
+      "metrics": "Mesures"
     },
     "page": {
       "address": "Adresse",
@@ -38,6 +39,15 @@
       "params": "Paramètres",
       "query": "Requête",
       "tab": "Onglet"
+    },
+    "metrics": {
+      "startup": "Démarrage (ms après le lancement du processus)",
+      "memory": "Processus Java",
+      "frontend": "Interface (dernière mesure)",
+      "pages": "Changements de page (* = première fois)",
+      "commands": "Commandes IPC (temps total)",
+      "loading": "Chargement…",
+      "off": "Les mesures ne sont enregistrées qu’en mode développement."
     }
   },
   "contextMenu": {
@@ -244,7 +254,8 @@
         "embedded": "Déjà incluses",
         "incompatible": "Incompatibles avec",
         "unknown": "Projet inconnu ({id})"
-      }
+      },
+      "moreAuthors": " et {count} autres"
     },
     "search": {
       "title": "Recherche",
@@ -2346,7 +2357,15 @@
     "fit": "Ajuster à la fenêtre (0)",
     "close": "Fermer (Échap)",
     "previous": "Précédente (←)",
-    "next": "Suivante (→)"
+    "next": "Suivante (→)",
+    "copy": "Copier",
+    "save": "Enregistrer sous…",
+    "background": "Utiliser comme arrière-plan de l’instance",
+    "delete": "Supprimer",
+    "copied": "Image copiée",
+    "copyFailed": "L’image n’a pas pu être copiée",
+    "saved": "Enregistrée sous {name}",
+    "saveFailed": "L’image n’a pas pu être enregistrée"
   },
   "install": {
     "install": "Installer",

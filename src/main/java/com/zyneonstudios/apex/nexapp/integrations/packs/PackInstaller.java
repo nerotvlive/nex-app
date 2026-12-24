@@ -59,6 +59,9 @@ public final class PackInstaller {
     /** The logger. */
     private static final Logger LOGGER = Logger.get("PackInstaller");
 
+    /** The largest manifest of a pack that is read, in bytes, so a broken or hostile pack can't fill the memory. */
+    private static final int MAX_MANIFEST_SIZE = 32 * 1024 * 1024;
+
     /** The kind of the download group. */
     public static final String DOWNLOAD_KIND = "modpack";
 
@@ -1332,7 +1335,8 @@ public final class PackInstaller {
             JsonNode mod = mods.get(file.path("modId").asLong());
             String folder = folderOf(mod == null ? 6 : mod.path("classId").asInt(6));
             String fileName = file.path("fileName").asString("");
-            if (fileName.isBlank() || fileName.contains("/") || fileName.contains("\\")) continue;
+            if (fileName.isBlank() || fileName.contains("/") || fileName.contains("\\") || fileName.contains(":")
+                    || fileName.equals(".") || fileName.equals("..")) continue;
             String path = folder + "/" + fileName;
             projects.put(path, ContentPlatforms.CURSEFORGE + ":" + file.path("modId").asLong());
             String sha1 = sha1(file);
@@ -1407,13 +1411,16 @@ public final class PackInstaller {
      * @param zip  the pack
      * @param name the name of a JSON file in it
      * @return the parsed file
-     * @throws IOException if it is missing or broken
+     * @throws IOException if it is missing, broken or larger than {@link #MAX_MANIFEST_SIZE}
      */
     private static JsonNode readJson(ZipFile zip, String name) throws IOException {
         ZipEntry entry = zip.getEntry(name);
         if (entry == null) throw new IOException("The pack has no " + name);
+        if (entry.getSize() > MAX_MANIFEST_SIZE) throw new IOException("The " + name + " of the pack is too large");
         try (InputStream input = zip.getInputStream(entry)) {
-            return Json.mapper().readTree(input);
+            byte[] bytes = input.readNBytes(MAX_MANIFEST_SIZE + 1);
+            if (bytes.length > MAX_MANIFEST_SIZE) throw new IOException("The " + name + " of the pack is too large");
+            return Json.mapper().readTree(bytes);
         }
     }
 

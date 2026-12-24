@@ -67,6 +67,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#cacheable(java.lang.String)" tabindex="0">cacheable(String)</a></li>
 <li><a href="#cached(java.lang.String)" tabindex="0">cached(String)</a></li>
 <li><a href="#refresh(java.lang.String)" tabindex="0">refresh(String)</a></li>
+<li><a href="#detect(byte%5B%5D)" tabindex="0">detect(byte[])</a></li>
 </ol>
 </li>
 </ol>
@@ -149,14 +150,17 @@ Pictures the user chose in the app are not handled here: they are copied into th
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#cached(java.lang.String)" class="member-name-link">cached</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;url)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="StyleImageCache.Refresh.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">StyleImageCache.Refresh</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#refresh(java.lang.String)" class="member-name-link">refresh</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;url)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#detect(byte%5B%5D)" class="member-name-link">detect</a><wbr>(byte[]&nbsp;data)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="StyleImageCache.Refresh.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">StyleImageCache.Refresh</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#refresh(java.lang.String)" class="member-name-link">refresh</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;url)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Loads a picture from its address and keeps it.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="StyleImageCache.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">StyleImageCache</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#shared()" class="member-name-link">shared</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="StyleImageCache.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">StyleImageCache</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#shared()" class="member-name-link">shared</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -252,6 +256,21 @@ same as before, nothing is written.</div>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if the server can't be reached, answers with an error or the answer isn't a
                              supported picture or is too large</dd>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/InterruptedException.html" title="class or interface in java.lang" class="external-link">InterruptedException</a></code> - if the thread is interrupted while it waits</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="detect(byte[])">
+<h3>detect</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">detect</span><wbr><span class="parameters">(byte[]&nbsp;data)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>data</code> - the start of a file</dd>
+<dt>Returns:</dt>
+<dd>the file type the bytes say they are (<code>png</code>, <code>jpg</code>, <code>gif</code> or <code>webp</code>), <code>null</code>
+for anything else; servers often send a wrong media type, so the bytes decide</dd>
 </dl>
 </div>
 </section>

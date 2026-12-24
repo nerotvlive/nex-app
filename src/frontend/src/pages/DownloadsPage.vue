@@ -255,15 +255,15 @@ function drop(target?: string) {
               :aria-label="t('pages.settings.downloads.title')"
               v-tooltip="t('pages.settings.downloads.title')"
               @click="showSettings = !showSettings">
-        <i class="bi" :class="showSettings ? 'bi-x-lg' : 'bi-gear'"/>
+        <i :class="showSettings ? 'icon-x' : 'icon-settings'"/>
       </button>
       <DownloadSettingsCard v-if="showSettings"/>
       <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
         <div class="metrics">
-          <div><small><i class="bi bi-arrow-down network"/> {{ t('pages.downloads.metrics.network') }}</small><strong>{{ rate(state?.current?.network) }}</strong></div>
-          <div><small><i class="bi bi-graph-up"/> {{ t('pages.downloads.metrics.peak') }}</small><strong>{{ rate(state?.peak) }}</strong></div>
-          <div><small><i class="bi bi-hdd disk"/> {{ t('pages.downloads.metrics.disk') }}</small><strong>{{ rate(state?.current?.disk) }}</strong></div>
-          <div><small><i class="bi bi-graph-up"/> {{ t('pages.downloads.metrics.diskPeak') }}</small><strong>{{ rate(state?.diskPeak) }}</strong></div>
+          <div><small><i class="icon-arrow-down network"/> {{ t('pages.downloads.metrics.network') }}</small><strong>{{ rate(state?.current?.network) }}</strong></div>
+          <div><small><i class="icon-chart-line"/> {{ t('pages.downloads.metrics.peak') }}</small><strong>{{ rate(state?.peak) }}</strong></div>
+          <div><small><i class="icon-hard-drive disk"/> {{ t('pages.downloads.metrics.disk') }}</small><strong>{{ rate(state?.current?.disk) }}</strong></div>
+          <div><small><i class="icon-chart-line"/> {{ t('pages.downloads.metrics.diskPeak') }}</small><strong>{{ rate(state?.diskPeak) }}</strong></div>
         </div>
         <svg v-if="hasChart" class="chart" viewBox="0 0 100 40" preserveAspectRatio="none" role="img" :aria-label="t('pages.downloads.metrics.chart')">
           <g :key="chartRevision" class="chart-lines" :style="{'--chart-step': chartStep}">
@@ -274,7 +274,7 @@ function drop(target?: string) {
         </svg>
       </Card>
       <DownloadCard v-if="active" :job="active" active :update-queued="updateQueued" @pause="toggle(active)" @cancel="control(active.id, 'CANCEL')"/>
-      <p v-else-if="state" class="empty"><i class="bi bi-check2-circle"/> {{ t('pages.downloads.empty') }}</p>
+      <p v-else-if="state" class="empty"><i class="icon-circle-check"/> {{ t('pages.downloads.empty') }}</p>
     </section>
     <section v-if="waiting.length" class="queue">
       <h2 class="font-bold">{{ t('pages.downloads.queue') }} · {{ n(waiting.length) }}</h2>

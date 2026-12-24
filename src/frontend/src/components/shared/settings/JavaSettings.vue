@@ -121,7 +121,7 @@ onUnmounted(() => {
     <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
       <div class="flex flex-col gap-2 p-4 settings">
         <div class="flex gap-4 items-center">
-          <i class="bi bi-cup-hot flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+          <i class="icon-coffee flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
           <span class="font-bold grow">{{ t('pages.settings.java.title') }}</span>
         </div>
         <p class="px-2 pt-2">{{ t('pages.settings.java.description') }}</p>
@@ -146,7 +146,7 @@ onUnmounted(() => {
                       :disabled="pending.has(key(row))"
                       v-tooltip="t('pages.settings.java.openFolder')"
                       @click="change(row, 'folder', row.customValid)">
-                <i class="bi bi-folder2"></i>
+                <i class="icon-folder"></i>
                 <span>{{ path(row) }}</span>
               </button>
               <p v-if="row.customPath && !row.customValid" class="zyn-text-warning-alt">{{ t('pages.settings.java.fallback') }}</p>
@@ -157,37 +157,37 @@ onUnmounted(() => {
             </div>
 
             <p v-if="row.state === 'INSTALLING'" class="flex items-center gap-2 opacity-50" role="status">
-              <i class="bi bi-arrow-repeat spin"></i>
+              <i class="icon-refresh-cw spin"></i>
               <span>{{ t('pages.settings.java.installing') }}</span>
             </p>
             <fieldset v-else class="flex items-center gap-1"
                       :aria-label="t('pages.settings.java.version', {major: row.major})"
                       :disabled="busy(row)">
               <button v-if="!row.managedPath" class="zyn-btn compact" @click="change(row, 'install')">
-                <i class="bi bi-download"></i>
+                <i class="icon-download"></i>
                 <span>{{ t('pages.settings.java.install') }}</span>
               </button>
               <template v-else>
                 <button class="zyn-btn compact transparent" :disabled="row.inUse"
                         v-tooltip="t('pages.settings.java.reinstall')" :aria-label="t('pages.settings.java.reinstall')"
                         @click="change(row, 'install')">
-                  <i class="bi bi-arrow-clockwise"></i>
+                  <i class="icon-rotate-cw"></i>
                 </button>
                 <button class="zyn-btn compact transparent hover-danger" :disabled="row.inUse"
                         v-tooltip="t('pages.settings.java.remove')" :aria-label="t('pages.settings.java.remove')"
                         @click="change(row, 'remove')">
-                  <i class="bi bi-trash"></i>
+                  <i class="icon-trash-2"></i>
                 </button>
               </template>
               <button class="zyn-btn compact transparent"
                       v-tooltip="t('pages.settings.java.choose')" :aria-label="t('pages.settings.java.choose')"
                       @click="change(row, 'choose')">
-                <i class="bi bi-folder2-open"></i>
+                <i class="icon-folder-open"></i>
               </button>
               <button v-if="row.customPath" class="zyn-btn compact transparent"
                       v-tooltip="t('pages.settings.java.reset')" :aria-label="t('pages.settings.java.reset')"
                       @click="change(row, 'reset')">
-                <i class="bi bi-arrow-counterclockwise"></i>
+                <i class="icon-rotate-ccw"></i>
               </button>
             </fieldset>
           </section>

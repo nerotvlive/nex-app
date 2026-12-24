@@ -33,5 +33,5 @@ const join = (): void => {
 </script>
 
 <template>
-  <button v-if="launcher && supported" type="button" class="zyn-btn compact transparent" :disabled="launcher.busy.value" v-tooltip="launcher.busy.value ? t('pages.library.instance.content.joinBusy') : t(server !== null ? 'pages.library.instance.content.joinServer' : 'pages.library.instance.content.joinWorld')" @click="join"><i class="bi bi-play-fill"></i></button>
+  <button v-if="launcher && supported" type="button" class="zyn-btn compact transparent" :disabled="launcher.busy.value" v-tooltip="launcher.busy.value ? t('pages.library.instance.content.joinBusy') : t(server !== null ? 'pages.library.instance.content.joinServer' : 'pages.library.instance.content.joinWorld')" @click="join"><i class="icon-play"></i></button>
 </template>

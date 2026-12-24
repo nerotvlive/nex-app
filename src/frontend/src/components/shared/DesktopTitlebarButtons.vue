@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import '../../assets/zyneon/css/components/desktop-titlebar-buttons.css';
-import "bootstrap-icons/font/bootstrap-icons.min.css"
 import { WindowControls } from "../../assets/zyneon/scripts/windowControls.ts"
 import {isApp, ZyneonSettings} from "../../assets/zyneon/scripts";
 import {useSlots} from "vue";

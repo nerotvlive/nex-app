@@ -146,7 +146,7 @@ const finishRename = (save: boolean) => {
 const colorEntries = (group: TabGroup): ContextMenuEntry[] => GROUP_COLORS.map(color => ({
   id: 'groupColor-' + color,
   labelKey: 'titlebar.tabs.colors.' + color,
-  icon: 'bi bi-circle-fill titlebar-group-color-' + color,
+  icon: 'zyn-icon-dot titlebar-group-color-' + color,
   checked: group.color === color,
   action: () => setGroupColor(group.id, color)
 }));
@@ -166,7 +166,7 @@ const tabMenu = (tab: AppTab): ContextMenuEntry[] => [
   {
     id: 'addToGroup', labelKey: 'titlebar.tabs.addToGroup', icon: 'icon-folder-input', visible: tabGroups.value.some(group => group.id !== tab.group),
     children: tabGroups.value.filter(group => group.id !== tab.group).map(group => ({
-      id: 'addToGroup-' + group.id, label: groupNameOf(group), icon: 'bi bi-circle-fill titlebar-group-color-' + group.color, action: () => addToGroup(tab.id, group.id)
+      id: 'addToGroup-' + group.id, label: groupNameOf(group), icon: 'zyn-icon-dot titlebar-group-color-' + group.color, action: () => addToGroup(tab.id, group.id)
     }))
   },
   {id: 'removeFromGroup', labelKey: 'titlebar.tabs.removeFromGroup', icon: 'icon-folder-minus', visible: tab.group !== null && tab.group !== undefined, action: () => removeFromGroup(tab.id)},

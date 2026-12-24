@@ -1,7 +1,12 @@
 import {describe, expect, it} from 'vitest';
-import {mapCurseforgeFile, mapCurseforgeProject, mapModrinthProject, mapModrinthVersion, resourcePath, sortGameVersions} from './resourceDetails';
+import {mapCurseforgeFile, mapCurseforgeProject, mapModrinthProject, mapModrinthVersion, resourcePath, shortAuthors, sortGameVersions} from './resourceDetails';
 
 describe('resourceDetails', () => {
+    it('shows the first three authors and counts the rest', () => {
+        expect(shortAuthors(['A', 'B'])).toEqual({shown: 'A, B', more: 0});
+        expect(shortAuthors(['A', 'B', 'C', 'D', 'E'])).toEqual({shown: 'A, B, C', more: 2});
+    });
+
     it('sorts releases newest first, then the rest', () => {
         expect(sortGameVersions(['1.9', '1.20.1', '24w01a', '1.20.1', '1.21'])).toEqual(['1.21', '1.20.1', '1.9', '24w01a']);
     });

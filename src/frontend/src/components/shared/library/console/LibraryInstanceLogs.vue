@@ -87,12 +87,12 @@ const sessionLabel = (session: GameLogSession): string => {
 const tabs = computed(() => [
   ...sessions.value.map(session => ({
     id: "s:" + session.id,
-    icon: session.ended === null ? "bi-terminal" : session.exitCode ? "bi-exclamation-octagon" : "bi-terminal-dash",
+    icon: session.ended === null ? "icon-terminal" : session.exitCode ? "icon-octagon-alert" : "icon-square-terminal",
     label: sessionLabel(session),
     live: session.ended === null,
     closable: session.ended !== null
   })),
-  ...files.value.map(file => ({id: "f:" + file.path, icon: file.path.startsWith("crash-reports/") ? "bi-bug" : "bi-file-earmark-text", label: file.name, closable: true}))
+  ...files.value.map(file => ({id: "f:" + file.path, icon: file.path.startsWith("crash-reports/") ? "icon-bug" : "icon-file-text", label: file.name, closable: true}))
 ]);
 
 /** The session of the shown tab, `undefined` for a file. */
@@ -220,17 +220,17 @@ async function openFileMenu(event: MouseEvent) {
   const entry = (file: GameLogFile): ContextMenuEntry => ({
     id: "file-" + file.path,
     label: file.name + " · " + d(new Date(file.modified), {dateStyle: "short", timeStyle: "short"}),
-    icon: file.folder === "crash-reports" ? "bi bi-bug" : file.name.endsWith(".gz") ? "bi bi-file-earmark-zip" : "bi bi-file-earmark-text",
+    icon: file.folder === "crash-reports" ? "icon-bug" : file.name.endsWith(".gz") ? "icon-file-archive" : "icon-file-text",
     action: () => void openFile(file.path, file.name)
   });
   const logs = available.value.filter(file => file.folder === "logs").slice(0, 40);
   const crashes = available.value.filter(file => file.folder !== "logs").slice(0, 20);
   const entries: ContextMenuEntry[] = [];
-  if (logs.length > 0) entries.push({id: "logs", labelKey: "pages.library.instance.console.logFiles", icon: "bi bi-journal-text", children: logs.map(entry)});
-  if (crashes.length > 0) entries.push({id: "crashes", labelKey: "pages.library.instance.console.crashReports", icon: "bi bi-bug", children: crashes.map(entry)});
-  if (entries.length === 0) entries.push({id: "none", labelKey: "pages.library.instance.console.noFiles", icon: "bi bi-dash-circle", disabled: true, action: () => undefined});
+  if (logs.length > 0) entries.push({id: "logs", labelKey: "pages.library.instance.console.logFiles", icon: "icon-notebook-text", children: logs.map(entry)});
+  if (crashes.length > 0) entries.push({id: "crashes", labelKey: "pages.library.instance.console.crashReports", icon: "icon-bug", children: crashes.map(entry)});
+  if (entries.length === 0) entries.push({id: "none", labelKey: "pages.library.instance.console.noFiles", icon: "icon-circle-minus", disabled: true, action: () => undefined});
   entries.push({separator: true});
-  entries.push({id: "folder", labelKey: "pages.library.instance.console.openFolder", icon: "bi bi-folder2-open", action: () => void openInstanceFolder(props.instance)});
+  entries.push({id: "folder", labelKey: "pages.library.instance.console.openFolder", icon: "icon-folder-open", action: () => void openInstanceFolder(props.instance)});
   ContextMenu.openAt(anchor.left, anchor.bottom + 4, entries);
 }
 
@@ -325,22 +325,22 @@ watch(() => props.instance, () => {
         <option value="warn">{{ t("pages.library.instance.console.levels.warn") }}</option>
         <option value="error">{{ t("pages.library.instance.console.levels.error") }}</option>
       </select>
-      <button type="button" class="zyn-btn compact transparent" :class="{'active-darker': follow}" v-tooltip="t('pages.library.instance.console.follow')" :aria-label="t('pages.library.instance.console.follow')" :aria-pressed="follow" @click="follow = !follow"><i class="bi bi-arrow-bar-down"/></button>
-      <button type="button" class="zyn-btn compact transparent" :disabled="activeLines.length === 0" v-tooltip="t('pages.library.instance.console.copy')" :aria-label="t('pages.library.instance.console.copy')" @click="copyLines"><i class="bi bi-clipboard"/></button>
-      <button type="button" class="zyn-btn compact darker" @click="openFileMenu"><i class="bi bi-folder2-open"/><span>{{ t("pages.library.instance.console.open") }}</span></button>
+      <button type="button" class="zyn-btn compact transparent" :class="{'active-darker': follow}" v-tooltip="t('pages.library.instance.console.follow')" :aria-label="t('pages.library.instance.console.follow')" :aria-pressed="follow" @click="follow = !follow"><i class="icon-arrow-down-to-line"/></button>
+      <button type="button" class="zyn-btn compact transparent" :disabled="activeLines.length === 0" v-tooltip="t('pages.library.instance.console.copy')" :aria-label="t('pages.library.instance.console.copy')" @click="copyLines"><i class="icon-clipboard"/></button>
+      <button type="button" class="zyn-btn compact darker" @click="openFileMenu"><i class="icon-folder-open"/><span>{{ t("pages.library.instance.console.open") }}</span></button>
     </div>
     <p v-if="notice" class="logs-notice text-xs" role="status">{{ notice }}</p>
     <p v-if="activeFile?.truncated" class="logs-notice text-xs">{{ t("pages.library.instance.console.truncated") }}</p>
     <div v-if="tabs.length === 0" class="logs-empty flex flex-col items-center justify-center gap-2 text-center">
-      <i class="bi bi-terminal text-3xl"/>
+      <i class="icon-terminal text-3xl"/>
       <strong>{{ t("pages.library.instance.console.emptyTitle") }}</strong>
       <span class="text-sm opacity-60">{{ t("pages.library.instance.console.emptyText") }}</span>
       <div class="flex gap-2 mt-2">
-        <button type="button" class="zyn-btn compact darker" @click="openFile('logs/latest.log', 'latest.log')"><i class="bi bi-file-earmark-text"/><span>{{ t("pages.library.instance.console.latest") }}</span></button>
-        <button type="button" class="zyn-btn compact transparent" @click="openFileMenu"><i class="bi bi-folder2-open"/><span>{{ t("pages.library.instance.console.open") }}</span></button>
+        <button type="button" class="zyn-btn compact darker" @click="openFile('logs/latest.log', 'latest.log')"><i class="icon-file-text"/><span>{{ t("pages.library.instance.console.latest") }}</span></button>
+        <button type="button" class="zyn-btn compact transparent" @click="openFileMenu"><i class="icon-folder-open"/><span>{{ t("pages.library.instance.console.open") }}</span></button>
       </div>
     </div>
-    <div v-else-if="activeFile && activeFile.lines === null" class="logs-empty flex items-center justify-center opacity-60"><i class="bi bi-arrow-repeat logs-spin"/></div>
+    <div v-else-if="activeFile && activeFile.lines === null" class="logs-empty flex items-center justify-center opacity-60"><i class="icon-refresh-cw logs-spin"/></div>
     <div v-else-if="activeFile?.failed" class="logs-empty flex items-center justify-center zyn-text-danger-alt text-sm">{{ t("pages.library.instance.console.readFailed") }}</div>
     <LogLines v-else v-model:follow="follow" :lines="activeLines" :filter="filter" :level="level"/>
   </div>

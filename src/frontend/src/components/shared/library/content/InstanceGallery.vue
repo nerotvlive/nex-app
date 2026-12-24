@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import {computed, onBeforeUnmount, onMounted, ref, watch} from "vue";
+import {computed, onBeforeUnmount, onMounted, ref, watch, type ComponentPublicInstance} from "vue";
 import {useI18n} from "vue-i18n";
 import ImageViewer from "../../desktopelements/ImageViewer.vue";
+import GalleryGrid from "../../gallery/GalleryGrid.vue";
+import GalleryTile from "../../gallery/GalleryTile.vue";
 import ContentConfirmDialog from "./ContentConfirmDialog.vue";
 import {copyPicture, deleteContent, listScreenshots, openContentFolder, screenshotData, useScreenshotAsImage, type ContentScreenshot} from "../../../../assets/zyneon/scripts/content";
 import {refreshInstances, useInstances, type LocalInstance} from "../../../../assets/zyneon/scripts/instances";
@@ -36,6 +38,8 @@ const deleting = ref<ContentScreenshot | null>(null);
 const error = ref<string | null>(null);
 /** A short note after an action, `null` without one. */
 const notice = ref<string | null>(null);
+/** A short note for the viewer after an action in it, `null` without one. */
+const viewerMessage = ref<string | null>(null);
 
 const {instances} = useInstances();
 
@@ -72,13 +76,25 @@ const useAsBackground = async (shot: ContentScreenshot): Promise<void> => {
   } catch {
     error.value = t("pages.library.instance.content.actionError");
   }
+  viewerMessage.value = error.value ?? notice.value;
+};
+
+/**
+ * Asks to delete the picture of the viewer; the viewer closes, so the question can be seen.
+ *
+ * @param index the picture in the viewer
+ */
+const deleteFromViewer = (index: number): void => {
+  const shot: ContentScreenshot | undefined = screenshots.value?.[index];
+  viewing.value = null;
+  if (shot) deleting.value = shot;
 };
 
 /** Watches which tiles are visible, so only those load their picture. */
 let observer: IntersectionObserver | null = null;
 
 /** @returns the pictures for the viewer */
-const viewerItems = computed(() => (screenshots.value ?? []).map((shot: ContentScreenshot) => ({src: full.value[shot.file] ?? null, title: shot.file})));
+const viewerItems = computed(() => (screenshots.value ?? []).map((shot: ContentScreenshot) => ({src: full.value[shot.file] ?? null, title: shot.file, name: shot.file, source: {id: props.instance, file: shot.file}})));
 
 /** The tiles that are drawn. */
 const shownShots = computed<ContentScreenshot[]>(() => (screenshots.value ?? []).slice(0, limit.value));
@@ -144,10 +160,11 @@ const releaseThumbs = (): void => {
 const sentinel = ref<HTMLElement | null>(null);
 
 /**
- * @param element a tile
- * @param file    its file name
+ * @param tile a tile
+ * @param file its file name
  */
-const watchTile = (element: Element | null, file: string): void => {
+const watchTile = (tile: Element | ComponentPublicInstance | null, file: string): void => {
+  const element: Element | null = tile instanceof Element ? tile : (tile?.$el as Element | undefined) ?? null;
   if (!element || !observer || (element as HTMLElement).dataset.file === file) return;
   (element as HTMLElement).dataset.file = file;
   observer.observe(element);
@@ -219,89 +236,33 @@ watch(() => props.instance, () => {
   <div class="flex flex-col gap-2">
     <div class="flex items-center gap-2">
       <span class="text-xs opacity-50 grow">{{ t('pages.library.instance.content.screenshotCount', {count: screenshots?.length ?? 0}) }}</span>
-      <button type="button" class="zyn-btn compact darker" @click="openContentFolder(instance, 'screenshots')"><i class="bi bi-folder2-open"></i>{{ t('pages.library.instance.content.openFolder') }}</button>
+      <button type="button" class="zyn-btn compact darker" @click="openContentFolder(instance, 'screenshots')"><i class="icon-folder-open"></i>{{ t('pages.library.instance.content.openFolder') }}</button>
     </div>
     <p v-if="error" class="text-xs zyn-text-danger-alt" role="alert">{{ error }}</p>
     <p v-else-if="notice" class="text-xs opacity-70" role="status">{{ notice }}</p>
-    <div v-if="!screenshots" class="flex justify-center p-6 opacity-50"><i class="bi bi-arrow-repeat text-xl"></i></div>
+    <div v-if="!screenshots" class="flex justify-center p-6 opacity-50"><i class="icon-refresh-cw text-xl"></i></div>
     <div v-else-if="screenshots.length === 0" class="flex flex-col items-center gap-2 p-6 text-center opacity-50">
-      <i class="bi bi-image text-3xl"></i>
+      <i class="icon-image text-3xl"></i>
       <span>{{ t('pages.library.instance.content.empty.gallery') }}</span>
     </div>
-    <div v-else class="gallery-grid">
-      <div v-for="(shot, position) in shownShots" :key="shot.file" :ref="(element) => watchTile(element as Element | null, shot.file)" class="gallery-tile zyn-br-md">
-        <button type="button" class="gallery-picture" @click="viewing = position; loadFull(shot.file)">
-          <img v-if="thumbs[shot.file]" :src="thumbs[shot.file]!" :alt="shot.file" draggable="false" decoding="async">
-          <i v-else class="bi bi-image opacity-30"></i>
-        </button>
-        <div class="gallery-caption">
-          <span class="truncate grow">{{ takenAt(shot) }}</span>
-          <button type="button" class="zyn-btn compact transparent" v-tooltip="t('pages.library.instance.content.copyPicture')" @click="copy(shot)"><i class="bi bi-clipboard"></i></button>
-          <button type="button" class="zyn-btn compact transparent" :disabled="!editable" v-tooltip="editable ? t('pages.library.instance.content.useAsBackground') : t('pages.library.instance.content.useAsBackgroundLocked')" @click="useAsBackground(shot)"><i class="bi bi-image-alt"></i></button>
-          <button type="button" class="zyn-btn compact transparent hover-danger" v-tooltip="t('pages.library.instance.content.delete')" @click="deleting = shot"><i class="bi bi-trash3"></i></button>
-        </div>
-      </div>
-      <div v-if="screenshots.length > limit" ref="sentinel" class="gallery-more"><i class="bi bi-arrow-repeat opacity-50"></i></div>
-    </div>
-    <ImageViewer v-if="viewing !== null" :items="viewerItems" :index="viewing" @update:index="(index: number) => viewing = index" @request="(index: number) => screenshots && loadFull(screenshots[index]!.file)" @close="viewing = null"/>
+    <GalleryGrid v-else>
+      <GalleryTile v-for="(shot, position) in shownShots" :key="shot.file" :ref="(tile) => watchTile(tile as ComponentPublicInstance | null, shot.file)" :src="thumbs[shot.file] ?? null" :alt="shot.file" :caption="takenAt(shot)" @open="viewing = position; viewerMessage = null; loadFull(shot.file)">
+        <button type="button" class="zyn-btn compact transparent" v-tooltip="t('pages.library.instance.content.copyPicture')" @click="copy(shot)"><i class="icon-clipboard"></i></button>
+        <button type="button" class="zyn-btn compact transparent" :disabled="!editable" v-tooltip="editable ? t('pages.library.instance.content.useAsBackground') : t('pages.library.instance.content.useAsBackgroundLocked')" @click="useAsBackground(shot)"><i class="icon-wallpaper"></i></button>
+        <button type="button" class="zyn-btn compact transparent hover-danger" v-tooltip="t('pages.library.instance.content.delete')" @click="deleting = shot"><i class="icon-trash-2"></i></button>
+      </GalleryTile>
+      <div v-if="screenshots.length > limit" ref="sentinel" class="gallery-more"><i class="icon-refresh-cw opacity-50"></i></div>
+    </GalleryGrid>
+    <ImageViewer v-if="viewing !== null" :items="viewerItems" :index="viewing" deletable :background="editable" :message="viewerMessage" @delete="deleteFromViewer" @background="(index: number) => screenshots && useAsBackground(screenshots[index]!)" @update:index="(index: number) => { viewing = index; viewerMessage = null; }" @request="(index: number) => screenshots && loadFull(screenshots[index]!.file)" @close="viewing = null"/>
     <ContentConfirmDialog v-if="deleting" :title="t('pages.library.instance.content.deleteScreenshotTitle')" :message="t('pages.library.instance.content.deleteConfirm', {name: deleting.file})" :confirm="t('pages.library.instance.content.delete')" @close="deleting = null" @confirm="remove"/>
   </div>
 </template>
 
 <style scoped>
-.gallery-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
-  gap: 0.5rem;
-}
-
-.gallery-tile {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  background: var(--zyn-ov-darker-200);
-}
-
-.gallery-picture {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 16 / 9;
-  padding: 0;
-  border: none;
-  background: var(--zyn-ov-darker-200);
-  cursor: zoom-in;
-  overflow: hidden;
-}
-
-.gallery-picture img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.2s ease;
-}
-
-.gallery-picture:hover img {
-  transform: scale(1.04);
-}
-
 .gallery-more {
   grid-column: 1 / -1;
   display: flex;
   justify-content: center;
   padding: 1rem;
-}
-
-.gallery-caption {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.15rem 0.25rem 0.15rem 0.6rem;
-  font-size: 0.75rem;
-  opacity: 0.8;
-}
-
-.gallery-caption span {
-  flex: 1 1 auto;
 }
 </style>

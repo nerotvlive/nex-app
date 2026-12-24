@@ -4,6 +4,7 @@ import {useI18n} from "vue-i18n";
 import {useRoute} from "vue-router";
 import {clearDebugLog, debugState, formatDebugEntries, formatDebugTime, setDebugOverlay, ZyneonSettings, type DebugEntry} from "../../../assets/zyneon/scripts";
 import {activeTabId, appTabs, groupOf} from "../../../assets/zyneon/scripts/tabs";
+import {hasBackend, ipcInvoke} from "../../../assets/zyneon/scripts/api";
 
 const {t} = useI18n();
 
@@ -17,7 +18,26 @@ const POSITION_KEY = "nexapp.neo.dev.debugOverlay.position";
 const EDGE = 8;
 
 /** A part of the overlay. */
-type DebugView = "events" | "page";
+type DebugView = "events" | "page" | "metrics";
+
+/** What the backend measured, see `Metrics.snapshot()` in the backend. */
+interface MetricsSnapshot {
+  /** `true` while the development mode writes the measurements. */
+  enabled: boolean;
+  /** The startup phases, milliseconds after the process start. */
+  startup: Record<string, number>;
+  /** The memory of the Java process. */
+  memory: Record<string, number>;
+  /** The commands that took the most time together. */
+  commands: { name: string, count: number, avgMs: number, maxMs: number, totalMs: number }[];
+  /** The last page switches. */
+  pages: { path: string, ms: number, first: boolean }[];
+  /** The last sample of the frontend. */
+  frontend?: Record<string, number>;
+}
+
+/** How often the measurements are loaded again while they are shown, in milliseconds. */
+const METRICS_REFRESH = 2000;
 
 /** One line of the page view. */
 interface PageRow {
@@ -305,9 +325,51 @@ const stick = (): void => {
 watch(() => [visible.value.length, debugState.entries[debugState.entries.length - 1]?.id, collapsed.value, shown.value], stick);
 
 /** Copies the shown entries or the page view as text. */
+/** The last measurements, `null` until they are loaded. */
+const metrics = ref<MetricsSnapshot | null>(null);
+/** Loads the measurements again while they are shown. */
+let metricsTimer = 0;
+
+/** Loads the measurements of the backend. */
+const loadMetrics = async (): Promise<void> => {
+  if (!hasBackend()) return;
+  try {
+    metrics.value = await ipcInvoke<MetricsSnapshot>("metrics.snapshot");
+  } catch {
+    metrics.value = null;
+  }
+};
+
+watch(() => shown.value && !collapsed.value && view.value === "metrics", (visible: boolean) => {
+  window.clearInterval(metricsTimer);
+  metricsTimer = 0;
+  if (!visible) return;
+  void loadMetrics();
+  metricsTimer = window.setInterval(() => void loadMetrics(), METRICS_REFRESH);
+}, {immediate: true});
+
+/** @returns the measurements as sections of label and value, like the page view */
+const metricRows = computed<PageSection[]>(() => {
+  const snapshot = metrics.value;
+  if (!snapshot) return [];
+  const startup = Object.entries(snapshot.startup).sort((a, b) => a[1] - b[1]).map(([label, ms]) => ({label, value: `${ms} ms`}));
+  const memory = Object.entries(snapshot.memory).map(([label, value]) => ({label, value: String(value)}));
+  const frontend = Object.entries(snapshot.frontend ?? {}).filter(([label]) => label !== "at").map(([label, value]) => ({label, value: String(value)}));
+  const pages = [...snapshot.pages].reverse().map(page => ({label: `${page.ms} ms${page.first ? " *" : ""}`, value: page.path}));
+  const commands = snapshot.commands.map(command => ({label: `${command.totalMs} ms`, value: `${command.name} · ${command.count}× · ⌀ ${command.avgMs} · max ${command.maxMs}`}));
+  return [
+    {title: t("debugOverlay.metrics.startup"), rows: startup.length ? startup : [{label: "", value: "–"}]},
+    {title: t("debugOverlay.metrics.memory"), rows: memory},
+    {title: t("debugOverlay.metrics.frontend"), rows: frontend.length ? frontend : [{label: "", value: "–"}]},
+    {title: t("debugOverlay.metrics.pages"), rows: pages.length ? pages : [{label: "", value: "–"}]},
+    {title: t("debugOverlay.metrics.commands"), rows: commands.length ? commands : [{label: "", value: "–"}]}
+  ];
+});
+
 const copy = async (): Promise<void> => {
   try {
-    await navigator.clipboard.writeText(view.value === "page" ? pageText() : formatDebugEntries(visible.value));
+    const text = view.value === "page" ? pageText() : view.value === "metrics" ? JSON.stringify(metrics.value, null, 2) : formatDebugEntries(visible.value);
+    await navigator.clipboard.writeText(text);
     copied.value = true;
     setTimeout(() => copied.value = false, 1200);
   } catch {
@@ -360,6 +422,7 @@ watch(shown, (value: boolean) => value ? startStats() : stopStats(), {immediate:
 
 onBeforeUnmount(() => {
   stopStats();
+  window.clearInterval(metricsTimer);
   window.removeEventListener("resize", keepInside);
 });
 </script>
@@ -367,20 +430,28 @@ onBeforeUnmount(() => {
 <template>
   <div v-if="shown" ref="overlay" class="debug-overlay" :class="{collapsed}" :style="position ? {left: position.x + 'px', top: position.y + 'px'} : undefined" data-gamepad-ignore>
     <div class="debug-head" @pointerdown="startDrag" @pointermove="drag" @pointerup="stopDrag" @pointercancel="stopDrag" @dblclick="resetPosition">
-      <i class="bi bi-grip-vertical debug-grip" v-tooltip="t('debugOverlay.move')"></i>
-      <span class="debug-tabs"><button type="button" class="debug-tab" :class="{active: view === 'events'}" @click="view = 'events'">{{ t("debugOverlay.tabs.events") }}</button><button type="button" class="debug-tab" :class="{active: view === 'page'}" @click="view = 'page'">{{ t("debugOverlay.tabs.page") }}</button></span>
+      <i class="icon-grip-vertical debug-grip" v-tooltip="t('debugOverlay.move')"></i>
+      <span class="debug-tabs"><button type="button" class="debug-tab" :class="{active: view === 'events'}" @click="view = 'events'">{{ t("debugOverlay.tabs.events") }}</button><button type="button" class="debug-tab" :class="{active: view === 'page'}" @click="view = 'page'">{{ t("debugOverlay.tabs.page") }}</button><button type="button" class="debug-tab" :class="{active: view === 'metrics'}" @click="view = 'metrics'">{{ t("debugOverlay.tabs.metrics") }}</button></span>
       <span class="debug-stat" :class="{bad: fps < 30}">{{ fps }} fps</span>
       <span v-if="heap !== null" class="debug-stat">{{ heap }} MiB</span>
       <span class="debug-stat">{{ nodes }} DOM</span>
       <span v-if="view === 'events'" class="debug-stat">{{ visible.length }}/{{ debugState.entries.length }}</span>
       <span class="grow"></span>
-      <button v-if="view === 'events'" type="button" class="debug-button" v-tooltip="debugState.paused ? t('debugOverlay.resume') : t('debugOverlay.pause')" @click="debugState.paused = !debugState.paused"><i class="bi" :class="debugState.paused ? 'bi-play-fill' : 'bi-pause-fill'"></i></button>
-      <button type="button" class="debug-button" v-tooltip="copied ? t('debugOverlay.copied') : t('debugOverlay.copy')" @click="copy()"><i class="bi" :class="copied ? 'bi-check2' : 'bi-clipboard'"></i></button>
-      <button v-if="view === 'events'" type="button" class="debug-button" v-tooltip="t('debugOverlay.clear')" @click="clearDebugLog()"><i class="bi bi-trash"></i></button>
-      <button type="button" class="debug-button" v-tooltip="collapsed ? t('debugOverlay.expand') : t('debugOverlay.collapse')" @click="collapsed = !collapsed"><i class="bi" :class="collapsed ? 'bi-chevron-up' : 'bi-chevron-down'"></i></button>
-      <button type="button" class="debug-button" v-tooltip="t('debugOverlay.close')" @click="setDebugOverlay(false)"><i class="bi bi-x-lg"></i></button>
+      <button v-if="view === 'events'" type="button" class="debug-button" v-tooltip="debugState.paused ? t('debugOverlay.resume') : t('debugOverlay.pause')" @click="debugState.paused = !debugState.paused"><i :class="debugState.paused ? 'icon-play' : 'icon-pause'"></i></button>
+      <button type="button" class="debug-button" v-tooltip="copied ? t('debugOverlay.copied') : t('debugOverlay.copy')" @click="copy()"><i :class="copied ? 'icon-check' : 'icon-clipboard'"></i></button>
+      <button v-if="view === 'events'" type="button" class="debug-button" v-tooltip="t('debugOverlay.clear')" @click="clearDebugLog()"><i class="icon-trash-2"></i></button>
+      <button type="button" class="debug-button" v-tooltip="collapsed ? t('debugOverlay.expand') : t('debugOverlay.collapse')" @click="collapsed = !collapsed"><i :class="collapsed ? 'icon-chevron-up' : 'icon-chevron-down'"></i></button>
+      <button type="button" class="debug-button" v-tooltip="t('debugOverlay.close')" @click="setDebugOverlay(false)"><i class="icon-x"></i></button>
     </div>
-    <div v-if="!collapsed && view === 'page'" class="debug-page">
+    <div v-if="!collapsed && view === 'metrics'" class="debug-page">
+      <p v-if="!metrics" class="debug-page-title">{{ t("debugOverlay.metrics.loading") }}</p>
+      <p v-else-if="!metrics.enabled" class="debug-page-note">{{ t("debugOverlay.metrics.off") }}</p>
+      <template v-for="section in metricRows" :key="section.title">
+        <div class="debug-page-title">{{ section.title }}</div>
+        <div v-for="(row, index) in section.rows" :key="section.title + index" class="debug-page-row"><span class="debug-page-label">{{ row.label }}</span><span class="debug-page-value">{{ row.value }}</span></div>
+      </template>
+    </div>
+    <div v-else-if="!collapsed && view === 'page'" class="debug-page">
       <template v-for="section in page" :key="section.title">
         <div class="debug-page-title">{{ section.title }}</div>
         <div v-for="(row, index) in section.rows" :key="section.title + index" class="debug-page-row"><span class="debug-page-label">{{ row.label }}</span><span class="debug-page-value">{{ row.value }}</span></div>
@@ -477,6 +548,11 @@ onBeforeUnmount(() => {
   padding: 0.25rem 0.5rem 0.5rem;
   scrollbar-width: thin;
   user-select: text;
+}
+
+.debug-page-note {
+  margin-top: 0.4rem;
+  opacity: 0.7;
 }
 
 .debug-page-title {

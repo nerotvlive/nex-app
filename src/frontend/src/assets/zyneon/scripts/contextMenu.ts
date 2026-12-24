@@ -24,7 +24,7 @@ export interface ContextMenuItem {
     labelKey?: string;
     /** The values of the translation key. */
     labelParams?: Record<string, unknown>;
-    /** The CSS classes of an icon, for example `bi bi-trash`. */
+    /** The CSS classes of an icon, for example `icon-trash-2`. */
     icon?: string;
     /** A small colored mark instead of an icon, with the CSS classes of the mark. */
     badge?: { text: string, className?: string };

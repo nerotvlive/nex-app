@@ -150,7 +150,7 @@ function saveText(field: InstanceField, event: Event) {
   <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
     <div class="flex flex-col gap-2 p-4">
       <div class="flex gap-4 items-center">
-        <i class="bi bi-terminal flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+        <i class="icon-terminal flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
         <span class="font-bold grow">{{ t('pages.settings.java.arguments.title') }}</span>
       </div>
       <p class="px-2 pt-2">
@@ -179,7 +179,7 @@ function saveText(field: InstanceField, event: Event) {
                      class="memory-input" :value="shownMemory" :disabled="!settings.data.value"
                      @change="saveMemory"/>
               <button type="button" class="memory-unit" @click.prevent="toggleUnit">
-                {{ unitLabel }}<i class="bi bi-arrow-left-right memory-unit-icon"></i>
+                {{ unitLabel }}<i class="icon-arrow-left-right memory-unit-icon"></i>
               </button>
             </label>
           </div>

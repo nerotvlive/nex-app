@@ -234,11 +234,11 @@ onMounted(async () => {
                 </p>
                 <div class="flex items-center justify-center gap-2 shrink-0">
                   <button v-if="shortcuts[place]" class="zyn-btn compact transparent" :disabled="shortcutBusy !== null" @click="changeShortcut(place, false)">
-                    <i class="bi bi-trash"></i>
+                    <i class="icon-trash-2"></i>
                     <span>{{ t('pages.settings.skineditor.shortcuts.remove') }}</span>
                   </button>
                   <button class="zyn-btn compact" :disabled="shortcutBusy !== null" @click="changeShortcut(place, true)">
-                    <i :class="shortcuts[place] ? 'bi bi-arrow-repeat' : 'bi bi-plus-lg'"></i>
+                    <i :class="shortcuts[place] ? 'icon-refresh-cw' : 'icon-plus'"></i>
                     <span>{{ t(shortcuts[place] ? 'pages.settings.skineditor.shortcuts.recreate' : 'pages.settings.skineditor.shortcuts.create') }}</span>
                   </button>
                 </div>
@@ -255,7 +255,7 @@ onMounted(async () => {
           <i :class="section.icon" class="flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
           <span class="font-bold grow">{{ t('pages.settings.skineditor.' + section.id + '.title') }}</span>
           <button v-if="isSkinEditorSettingChanged(...SKIN_EDITOR_SETTING_GROUPS[section.id])" class="zyn-btn compact transparent" @click="resetSkinEditorSettings(...SKIN_EDITOR_SETTING_GROUPS[section.id])">
-            <i class="bi bi-arrow-counterclockwise"></i>
+            <i class="icon-rotate-ccw"></i>
             <span>{{ t('pages.settings.appearance.reset') }}</span>
           </button>
         </div>

@@ -131,20 +131,20 @@ watch(() => props.instance, () => {
     <div class="flex flex-wrap items-center gap-2">
       <input v-model="filter" type="search" class="zyn-input world-filter" :placeholder="t('pages.library.instance.content.filter')">
       <span class="text-xs opacity-50 grow">{{ t('pages.library.instance.content.worldCount', {count: worlds?.length ?? 0}) }}</span>
-      <button type="button" class="zyn-btn compact darker" :disabled="adding" @click="addWorlds"><i class="bi bi-file-earmark-zip"></i>{{ t('pages.library.instance.content.addWorld') }}</button>
-      <button type="button" class="zyn-btn compact darker" v-tooltip="t('pages.library.instance.content.openFolder')" @click="openContentFolder(instance, 'worlds')"><i class="bi bi-folder2-open"></i></button>
+      <button type="button" class="zyn-btn compact darker" :disabled="adding" @click="addWorlds"><i class="icon-file-archive"></i>{{ t('pages.library.instance.content.addWorld') }}</button>
+      <button type="button" class="zyn-btn compact darker" v-tooltip="t('pages.library.instance.content.openFolder')" @click="openContentFolder(instance, 'worlds')"><i class="icon-folder-open"></i></button>
     </div>
     <p v-if="notice" class="text-xs" :class="notice.error ? 'zyn-text-danger-alt' : 'opacity-70'" role="status">{{ notice.text }}</p>
-    <div v-if="!worlds" class="flex justify-center p-6 opacity-50"><i class="bi bi-arrow-repeat world-spin text-xl"></i></div>
+    <div v-if="!worlds" class="flex justify-center p-6 opacity-50"><i class="icon-refresh-cw world-spin text-xl"></i></div>
     <div v-else-if="worlds.length === 0" class="flex flex-col items-center gap-2 p-6 text-center opacity-50">
-      <i class="bi bi-map text-3xl"></i>
+      <i class="icon-map text-3xl"></i>
       <span>{{ t('pages.library.instance.content.empty.worlds') }}</span>
     </div>
     <div v-else class="flex flex-col gap-1">
       <div v-for="world in shown" :key="world.folder" class="world-row zyn-br-md">
         <div class="world-icon zyn-br-md">
           <img v-if="icons[world.folder]" :src="icons[world.folder]!" alt="" draggable="false">
-          <i v-else class="bi bi-map"></i>
+          <i v-else class="icon-map"></i>
         </div>
         <div class="flex flex-col grow min-w-0">
           <strong class="world-name">{{ world.name }}</strong>
@@ -152,7 +152,7 @@ watch(() => props.instance, () => {
         </div>
         <span class="world-size">{{ formatSize(world.size) }}</span>
         <JoinButton :instance="instance" :world="world.folder"/>
-        <button type="button" class="zyn-btn compact transparent hover-danger" v-tooltip="t('pages.library.instance.content.delete')" @click="deleting = world"><i class="bi bi-trash3"></i></button>
+        <button type="button" class="zyn-btn compact transparent hover-danger" v-tooltip="t('pages.library.instance.content.delete')" @click="deleting = world"><i class="icon-trash-2"></i></button>
       </div>
       <p v-if="shown.length === 0" class="text-sm opacity-50 p-2">{{ t('pages.library.instance.content.noMatch') }}</p>
     </div>

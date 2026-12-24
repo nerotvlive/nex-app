@@ -8,6 +8,7 @@ import com.zyneonstudios.apex.nexapp.integrations.packs.PendingPacks;
 import com.zyneonstudios.apex.nexapp.ipc.IpcRouter;
 import com.zyneonstudios.apex.nexapp.ipc.commands.IpcCommands;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
+import com.zyneonstudios.apex.nexapp.metrics.Metrics;
 import com.zyneonstudios.apex.nexapp.server.FrontendAssets;
 import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 import com.zyneonstudios.apex.nexapp.window.SkinEditorBridge;
@@ -79,6 +80,7 @@ public class Main {
             printHelp();
             return;
         }
+        Metrics.get().mark("main");
         Main.args = args;
         String[] launchArgs = args.clone();
         resolveArgs();
@@ -91,6 +93,7 @@ public class Main {
             return;
         }
         Logger.writeToFile(getAppDirectory().resolve("logs"));
+        if (dev) Metrics.get().enable(getAppDirectory().resolve("metrics"));
         LaunchRequest launchRequest = LaunchRequest.parse(launchArgs, Path.of("").toAbsolutePath());
         if(launchRequest.skinEditor()) {
             mode = "se";
@@ -121,6 +124,7 @@ public class Main {
     private static void start() {
         try {
             nexApp = new NEXApp();
+            Metrics.get().mark("appCreated");
             InstanceManager.setHandler(nexApp::handleLaunchRequest);
             nexApp.setStartMode(mode);
             nexApp.launch();
@@ -128,6 +132,7 @@ public class Main {
             IpcCommands.registerAll(router);
             router.setReady(true);
             ready.complete(null);
+            Metrics.get().mark("backendReady");
         } catch (Throwable e) {
             ready.completeExceptionally(e);
             LOGGER.error("Failed to start NEX App: {}", e.getMessage(), e);

@@ -155,7 +155,7 @@ function setViewType(value: ViewType) {
     <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
       <div class="flex flex-col gap-2 p-4">
         <div class="flex gap-4 items-center">
-          <i class="bi bi-search flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+          <i class="icon-search flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
           <span class="font-bold grow">{{ t('pages.settings.search.sources.title') }}</span>
         </div>
         <p class="px-2 pt-2">{{ t('pages.settings.search.sources.description') }}</p>
@@ -175,9 +175,9 @@ function setViewType(value: ViewType) {
     <Card v-if="isApp" border-override="none" background-override="var(--zyn-ov-brighter-100)">
       <div class="flex flex-col gap-2 p-4">
         <div class="flex gap-4 items-center">
-          <i class="bi bi-collection flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+          <i class="icon-library flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
           <span class="font-bold grow">{{ t('pages.settings.search.added.title') }}</span>
-          <button type="button" class="zyn-btn compact darker" @click="openAdd()"><i class="bi bi-plus-lg"></i>{{ t('pages.settings.search.added.add') }}</button>
+          <button type="button" class="zyn-btn compact darker" @click="openAdd()"><i class="icon-plus"></i>{{ t('pages.settings.search.added.add') }}</button>
         </div>
         <p class="px-2 pt-2">{{ t('pages.settings.search.added.description') }}</p>
         <div class="flex flex-col px-2 text-sm">
@@ -188,8 +188,8 @@ function setViewType(value: ViewType) {
               <span class="opacity-50 break-all">{{ source.url }}</span>
             </p>
             <div class="flex items-center justify-center gap-1 shrink-0">
-              <button type="button" class="zyn-btn compact transparent" v-tooltip="t('pages.settings.search.added.change')" @click="openChange(source)"><i class="bi bi-pencil"></i></button>
-              <button type="button" class="zyn-btn compact transparent" v-tooltip="t('pages.settings.search.added.remove')" @click="removing = source"><i class="bi bi-trash3"></i></button>
+              <button type="button" class="zyn-btn compact transparent" v-tooltip="t('pages.settings.search.added.change')" @click="openChange(source)"><i class="icon-pencil"></i></button>
+              <button type="button" class="zyn-btn compact transparent" v-tooltip="t('pages.settings.search.added.remove')" @click="removing = source"><i class="icon-trash-2"></i></button>
             </div>
           </div>
         </div>
@@ -198,7 +198,7 @@ function setViewType(value: ViewType) {
     <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
       <div class="flex flex-col gap-2 p-4">
         <div class="flex gap-4 items-center">
-          <i class="bi bi-sliders flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+          <i class="icon-sliders-horizontal flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
           <span class="font-bold grow">{{ t('pages.settings.search.defaults.title') }}</span>
         </div>
         <p class="px-2 pt-2">{{ t('pages.settings.search.defaults.description') }}</p>
@@ -232,7 +232,7 @@ function setViewType(value: ViewType) {
             </p>
             <div class="flex items-center justify-center">
               <div class="zyn-segmented">
-                <button v-for="entry in VIEW_TYPES" :key="entry" type="button" :class="{'active': viewType === entry}" @click="setViewType(entry)"><i class="bi mr-1" :class="entry === 'list' ? 'bi-list-ul' : 'bi-grid'"></i>{{ t('pages.search.view.' + entry) }}</button>
+                <button v-for="entry in VIEW_TYPES" :key="entry" type="button" :class="{'active': viewType === entry}" @click="setViewType(entry)"><i class="mr-1" :class="entry === 'list' ? 'icon-list' : 'icon-layout-grid'"></i>{{ t('pages.search.view.' + entry) }}</button>
               </div>
             </div>
           </div>
@@ -243,16 +243,16 @@ function setViewType(value: ViewType) {
             </p>
             <div class="flex items-center justify-center">
               <div class="zyn-segmented">
-                <button v-for="entry in PAGING_MODES" :key="entry" type="button" :class="{'active': paging === entry}" @click="setPaging(entry)"><i class="bi mr-1" :class="entry === 'scroll' ? 'bi-infinity' : 'bi-123'"></i>{{ t('pages.search.paging.' + entry) }}</button>
+                <button v-for="entry in PAGING_MODES" :key="entry" type="button" :class="{'active': paging === entry}" @click="setPaging(entry)"><i class="mr-1" :class="entry === 'scroll' ? 'icon-infinity' : 'icon-list-ordered'"></i>{{ t('pages.search.paging.' + entry) }}</button>
               </div>
             </div>
           </div>
         </div>
       </div>
     </Card>
-    <ModalDialog v-if="form" icon="bi bi-collection" :title="t(form.id ? 'pages.settings.search.added.changeTitle' : 'pages.settings.search.added.addTitle')" width="min(32rem, 92vw)" :draggable="false" :closable="!saving" fixed @close="form = null">
+    <ModalDialog v-if="form" icon="icon-library" :title="t(form.id ? 'pages.settings.search.added.changeTitle' : 'pages.settings.search.added.addTitle')" width="min(32rem, 92vw)" :draggable="false" :closable="!saving" fixed @close="form = null">
       <div class="flex flex-col gap-3 py-2">
-        <div v-if="!form.id" class="source-warning zyn-br-md p-2 px-3 flex gap-3 items-start"><i class="bi bi-exclamation-triangle-fill"></i><span>{{ t('pages.settings.search.added.warning') }}</span></div>
+        <div v-if="!form.id" class="source-warning zyn-br-md p-2 px-3 flex gap-3 items-start"><i class="icon-triangle-alert"></i><span>{{ t('pages.settings.search.added.warning') }}</span></div>
         <label v-if="!form.id" class="flex flex-col gap-1"><span class="text-sm opacity-70">{{ t('pages.settings.search.added.url') }}</span><input v-model="form.url" class="zyn-input" type="url" maxlength="512" placeholder="https://example.github.io/repository/zyndex/index.json"></label>
         <label class="flex flex-col gap-1"><span class="text-sm opacity-70">{{ t('pages.settings.search.added.name') }}</span><input v-model="form.name" class="zyn-input" maxlength="32" :placeholder="form.id ? '' : t('pages.settings.search.added.namePlaceholder')"></label>
         <label class="zyn-ov-darker-200 zyn-br-md p-1 px-2 flex justify-between items-center gap-2"><span>{{ t('pages.settings.search.added.color') }}</span><input v-model="form.color" type="color" class="source-color"></label>
@@ -262,16 +262,16 @@ function setViewType(value: ViewType) {
       <template #footer>
         <div class="flex justify-end gap-2 w-full">
           <button type="button" class="zyn-btn compact darker" :disabled="saving" @click="form = null">{{ t('pages.settings.search.added.cancel') }}</button>
-          <button type="button" class="zyn-btn compact accent" :disabled="saving || (!form.id && (!form.trusted || form.url.trim() === '')) || (!!form.id && form.name.trim() === '')" @click="saveForm()"><i class="bi" :class="saving ? 'bi-arrow-repeat source-spin' : 'bi-check-lg'"></i>{{ t(form.id ? 'pages.settings.search.added.save' : 'pages.settings.search.added.add') }}</button>
+          <button type="button" class="zyn-btn compact accent" :disabled="saving || (!form.id && (!form.trusted || form.url.trim() === '')) || (!!form.id && form.name.trim() === '')" @click="saveForm()"><i :class="saving ? 'icon-refresh-cw source-spin' : 'icon-check'"></i>{{ t(form.id ? 'pages.settings.search.added.save' : 'pages.settings.search.added.add') }}</button>
         </div>
       </template>
     </ModalDialog>
-    <ModalDialog v-if="removing" icon="bi bi-trash3" :title="t('pages.settings.search.added.removeTitle')" width="min(28rem, 92vw)" :draggable="false" close-on-backdrop fixed @close="removing = null">
+    <ModalDialog v-if="removing" icon="icon-trash-2" :title="t('pages.settings.search.added.removeTitle')" width="min(28rem, 92vw)" :draggable="false" close-on-backdrop fixed @close="removing = null">
       <p class="py-2">{{ t('pages.settings.search.added.removeMessage', {name: removing.name}) }}</p>
       <template #footer>
         <div class="flex justify-end gap-2 w-full">
           <button type="button" class="zyn-btn compact darker" @click="removing = null">{{ t('pages.settings.search.added.cancel') }}</button>
-          <button type="button" class="zyn-btn compact accent" @click="confirmRemove()"><i class="bi bi-trash3"></i>{{ t('pages.settings.search.added.remove') }}</button>
+          <button type="button" class="zyn-btn compact accent" @click="confirmRemove()"><i class="icon-trash-2"></i>{{ t('pages.settings.search.added.remove') }}</button>
         </div>
       </template>
     </ModalDialog>

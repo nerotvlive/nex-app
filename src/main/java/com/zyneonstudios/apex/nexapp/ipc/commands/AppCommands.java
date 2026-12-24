@@ -9,7 +9,8 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The command {@code app.status}: version, update state, system and development mode of the app.
+ * The commands {@code app.status} (version, update state, system and development mode of the app) and
+ * {@code app.focused} (a window got the focus, the updater checks again if its last check is old enough).
  */
 public final class AppCommands {
 
@@ -24,6 +25,10 @@ public final class AppCommands {
      */
     static void register(IpcRouter router) {
         router.register("app.status", _ -> status());
+        router.register("app.focused", _ -> {
+            Main.getNEXApp().getUpdater().checkOnFocus();
+            return Map.of();
+        });
     }
 
     /**

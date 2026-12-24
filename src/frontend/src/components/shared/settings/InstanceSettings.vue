@@ -94,14 +94,14 @@ function sizeText(field: "width" | "height") {
     <Card v-if="!instance" border-override="none" background-override="var(--zyn-ov-brighter-100)">
       <div class="flex flex-col gap-2 p-4">
         <div class="flex gap-4 items-center">
-          <i class="bi bi-folder flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+          <i class="icon-folder flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
           <span class="font-bold grow">{{ t('pages.settings.instance.path.title') }}</span>
         </div>
         <p class="px-2 pt-2">
           {{ t('pages.settings.instance.path.description') }}<br>
           <button v-if="folder" type="button" class="folder-path"
                   v-tooltip="t('pages.settings.instance.path.open')" @click="openFolder">
-            <i class="bi bi-folder2"></i>
+            <i class="icon-folder"></i>
             <span>{{ folder }}</span>
             <span v-if="!settings.data.value?.path">({{ t('pages.settings.instance.path.default') }})</span>
           </button>
@@ -118,10 +118,10 @@ function sizeText(field: "width" | "height") {
                       v-tooltip="t('pages.settings.instance.path.reset')"
                       :aria-label="t('pages.settings.instance.path.reset')"
                       @click="resetPath">
-                <i class="bi bi-arrow-counterclockwise"></i>
+                <i class="icon-rotate-ccw"></i>
               </button>
               <button type="button" class="zyn-btn compact" :disabled="!settings.data.value" @click="choosePath">
-                <i class="bi bi-folder"></i>
+                <i class="icon-folder"></i>
                 <span>{{ t("pages.settings.instance.path.select.button") }}</span>
               </button>
             </div>
@@ -138,7 +138,7 @@ function sizeText(field: "width" | "height") {
     <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
       <div class="flex flex-col gap-2 p-4">
         <div class="flex gap-4 items-center">
-          <i class="bi bi-window flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+          <i class="icon-app-window flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
           <span class="font-bold grow">{{ t('pages.settings.instance.window.title') }}</span>
         </div>
         <p class="px-2 pt-2">
@@ -193,7 +193,7 @@ function sizeText(field: "width" | "height") {
     <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
       <div class="flex flex-col gap-2 p-4">
         <div class="flex gap-4 items-center">
-          <i class="bi bi-box-seam flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+          <i class="icon-package flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
           <span class="font-bold grow">{{ t('pages.settings.instance.packUpdates.title') }}</span>
         </div>
         <p class="px-2 pt-2">{{ t('pages.settings.instance.packUpdates.description') }}</p>

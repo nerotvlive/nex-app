@@ -3,7 +3,7 @@
 export interface LibraryTab {
   /** Identifies the tab, it is the value of `v-model`. */
   id: string;
-  /** The Bootstrap icon, for example `bi-gear`. */
+  /** The Lucide icon class, for example `icon-settings`. */
   icon: string;
   /** The translated name, it is hidden on narrow windows. */
   label: string;
@@ -33,10 +33,10 @@ const active = defineModel<string>({required: true});
   <div class="shrink-0 border-b" style="border-bottom-color: var(--zyn-border)">
     <div class="zyn-library-tabs text-sm" role="tablist">
       <button v-for="tab in tabs" :key="tab.id" role="tab" :class="{active: active === tab.id}" :aria-selected="active === tab.id" :aria-label="tab.label" @click="active = tab.id">
-        <i class="bi" :class="tab.icon"/>
+        <i :class="tab.icon"/>
         <span :class="labels ? 'block' : 'hidden xl:block'">{{ tab.label }}</span>
         <span v-if="tab.live" class="tab-live" aria-hidden="true"></span>
-        <span v-if="tab.closable" class="tab-close" role="button" tabindex="0" :aria-label="tab.label" @click.stop="emit('close', tab.id)" @keydown.enter.stop="emit('close', tab.id)"><i class="bi bi-x"/></span>
+        <span v-if="tab.closable" class="tab-close" role="button" tabindex="0" :aria-label="tab.label" @click.stop="emit('close', tab.id)" @keydown.enter.stop="emit('close', tab.id)"><i class="icon-x"/></span>
       </button>
     </div>
   </div>

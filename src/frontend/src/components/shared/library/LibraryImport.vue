@@ -120,9 +120,9 @@ const describe = (instance: ForeignInstance): string => `${LOADERS[instance.load
  * @returns the import modes as menu entries; moving is only offered if every instance can be moved
  */
 const modeMenu = (instances: ForeignInstance[]): ContextMenuEntry[] => [
-  {id: "copy", labelKey: "pages.library.home.modes.copy", icon: "bi bi-files", action: () => void start(instances, "copy")},
-  {id: "move", labelKey: "pages.library.home.modes.move", icon: "bi bi-box-arrow-right", disabled: !instances.every(instance => instance.movable), action: () => void start(instances, "move")},
-  {id: "link", labelKey: "pages.library.home.modes.link", icon: "bi bi-link-45deg", action: () => void start(instances, "link")}
+  {id: "copy", labelKey: "pages.library.home.modes.copy", icon: "icon-files", action: () => void start(instances, "copy")},
+  {id: "move", labelKey: "pages.library.home.modes.move", icon: "icon-folder-output", disabled: !instances.every(instance => instance.movable), action: () => void start(instances, "move")},
+  {id: "link", labelKey: "pages.library.home.modes.link", icon: "icon-link", action: () => void start(instances, "link")}
 ];
 
 /**
@@ -223,8 +223,8 @@ const moveFrom = computed(() => [...new Set((confirmMove.value ?? []).map(instan
     <div class="home-menu flex items-center gap-2 justify-between">
       <div class="flex items-center gap-2">
         <div class="zyn-segmented">
-          <button :class="layout === 'list' ? 'active' : ''" v-tooltip="t('pages.library.overview.list')" :aria-label="t('pages.library.overview.list')" @click="setLayout('list')"><i class="bi bi-list-ul"/></button>
-          <button :class="layout === 'grid' ? 'active' : ''" v-tooltip="t('pages.library.overview.grid')" :aria-label="t('pages.library.overview.grid')" @click="setLayout('grid')"><i class="bi bi-grid"/></button>
+          <button :class="layout === 'list' ? 'active' : ''" v-tooltip="t('pages.library.overview.list')" :aria-label="t('pages.library.overview.list')" @click="setLayout('list')"><i class="icon-list"/></button>
+          <button :class="layout === 'grid' ? 'active' : ''" v-tooltip="t('pages.library.overview.grid')" :aria-label="t('pages.library.overview.grid')" @click="setLayout('grid')"><i class="icon-layout-grid"/></button>
         </div>
         <select v-model="launcherFilter" class="zyn-select home-select" :aria-label="t('pages.library.home.launcher')">
           <option value="">{{ t("pages.library.home.allLaunchers") }}</option>
@@ -232,32 +232,32 @@ const moveFrom = computed(() => [...new Set((confirmMove.value ?? []).map(instan
         </select>
       </div>
       <div class="flex items-center gap-2 w-full justify-end">
-        <button type="button" class="zyn-btn compact transparent shrink-0" :class="{'active-darker': hideImported}" v-tooltip="t('pages.library.home.hideImported')" :aria-label="t('pages.library.home.hideImported')" :aria-pressed="hideImported" @click="hideImported = !hideImported"><i class="bi" :class="hideImported ? 'bi-eye-slash' : 'bi-eye'"/></button>
-        <button type="button" class="zyn-btn compact transparent shrink-0" v-tooltip="t('pages.library.home.addFolder')" :aria-label="t('pages.library.home.addFolder')" @click="addFolder"><i class="bi bi-folder-plus"/></button>
-        <button type="button" class="zyn-btn compact transparent shrink-0" v-tooltip="t('pages.library.home.rescan')" :aria-label="t('pages.library.home.rescan')" @click="load"><i class="bi bi-arrow-clockwise"/></button>
-        <button type="button" class="zyn-btn compact transparent shrink-0" :disabled="importingFile" v-tooltip="t('pages.library.home.importFileHint')" @click="importFile"><i class="bi" :class="importingFile ? 'bi-arrow-repeat home-spin' : 'bi-file-earmark-arrow-down'"/></button>
+        <button type="button" class="zyn-btn compact transparent shrink-0" :class="{'active-darker': hideImported}" v-tooltip="t('pages.library.home.hideImported')" :aria-label="t('pages.library.home.hideImported')" :aria-pressed="hideImported" @click="hideImported = !hideImported"><i :class="hideImported ? 'icon-eye-off' : 'icon-eye'"/></button>
+        <button type="button" class="zyn-btn compact transparent shrink-0" v-tooltip="t('pages.library.home.addFolder')" :aria-label="t('pages.library.home.addFolder')" @click="addFolder"><i class="icon-folder-plus"/></button>
+        <button type="button" class="zyn-btn compact transparent shrink-0" v-tooltip="t('pages.library.home.rescan')" :aria-label="t('pages.library.home.rescan')" @click="load"><i class="icon-rotate-cw"/></button>
+        <button type="button" class="zyn-btn compact transparent shrink-0" :disabled="importingFile" v-tooltip="t('pages.library.home.importFileHint')" @click="importFile"><i :class="importingFile ? 'icon-refresh-cw home-spin' : 'icon-file-down'"/></button>
         <input v-model="query" type="text" class="zyn-input home-search" :placeholder="t('pages.library.home.search')" :aria-label="t('pages.library.home.search')">
       </div>
     </div>
     <div v-if="selection.length > 0" class="home-selection flex items-center gap-2">
-      <i class="bi bi-check2-square"/>
+      <i class="icon-square-check"/>
       <span class="grow">{{ t("pages.library.home.selected", selection.length) }}</span>
       <button type="button" class="zyn-btn compact transparent" @click="selected.clear()">{{ t("pages.library.home.clearSelection") }}</button>
       <div class="home-split">
-        <button type="button" class="result-action result-import" @click="start(selection, 'copy')"><i class="bi bi-box-arrow-in-down"/>{{ t("pages.library.home.importSelected") }}</button>
-        <button type="button" class="result-action result-import result-caret" :aria-label="t('pages.library.home.modes.title')" @click="openModes(selection, $event)"><i class="bi bi-chevron-down"/></button>
+        <button type="button" class="result-action result-import" @click="start(selection, 'copy')"><i class="icon-import"/>{{ t("pages.library.home.importSelected") }}</button>
+        <button type="button" class="result-action result-import result-caret" :aria-label="t('pages.library.home.modes.title')" @click="openModes(selection, $event)"><i class="icon-chevron-down"/></button>
       </div>
     </div>
     <p v-if="notice" class="home-notice text-xs" :class="notice.error ? 'zyn-text-danger-alt' : ''" role="status">
       {{ notice.text }}
-      <button v-if="notice.open" type="button" class="zyn-btn compact transparent home-open" @click="emit('open', notice.open)">{{ t("pages.library.home.openImported") }} <i class="bi bi-arrow-right"/></button>
+      <button v-if="notice.open" type="button" class="zyn-btn compact transparent home-open" @click="emit('open', notice.open)">{{ t("pages.library.home.openImported") }} <i class="icon-arrow-right"/></button>
     </p>
     <div class="flex-1 min-h-0 overflow-hidden overflow-y-auto">
-      <div v-if="launchers === null" class="home-note"><i class="bi bi-arrow-repeat home-spin"/> {{ t("pages.library.home.searching") }}</div>
+      <div v-if="launchers === null" class="home-note"><i class="icon-refresh-cw home-spin"/> {{ t("pages.library.home.searching") }}</div>
       <div v-else-if="launchers.length === 0" class="home-note flex flex-col items-center gap-2">
-        <i class="bi bi-box-arrow-in-down text-3xl"/>
+        <i class="icon-import text-3xl"/>
         <span>{{ t("pages.library.home.noLaunchers") }}</span>
-        <button type="button" class="zyn-btn compact darker" @click="addFolder"><i class="bi bi-folder-plus"/><span>{{ t("pages.library.home.addFolder") }}</span></button>
+        <button type="button" class="zyn-btn compact darker" @click="addFolder"><i class="icon-folder-plus"/><span>{{ t("pages.library.home.addFolder") }}</span></button>
       </div>
       <div v-else-if="shown.length === 0" class="home-note">{{ t("pages.library.home.noMatch") }}</div>
       <div v-else class="results" :class="layout">
@@ -265,7 +265,7 @@ const moveFrom = computed(() => [...new Set((confirmMove.value ?? []).map(instan
           <div class="result-main">
             <div class="result-icon zyn-br-md">
               <img v-if="instance.icon" :src="instance.icon" alt="" loading="lazy">
-              <i v-else class="bi" :class="launcherStyle(launcher.id).icon"/>
+              <i v-else :class="launcherStyle(launcher.id).icon"/>
             </div>
             <div class="result-body">
               <div class="result-title">
@@ -276,32 +276,32 @@ const moveFrom = computed(() => [...new Set((confirmMove.value ?? []).map(instan
               <div class="result-meta">
                 <span class="result-badge" :style="{background: launcherStyle(launcher.id).color, color: launcherStyle(launcher.id).text}">{{ launcher.name }}</span>
                 <span class="result-badge neutral">{{ describe(instance) }}</span>
-                <span v-if="instance.pack" class="result-info"><i class="bi bi-box-seam"/> {{ instance.pack.title ?? t("pages.library.home.pack") }}</span>
-                <span v-if="instance.mods > 0" class="result-info"><i class="bi bi-puzzle"/> {{ t("pages.library.home.mods", instance.mods) }}</span>
-                <span v-if="instance.lastPlayed" class="result-info"><i class="bi bi-clock-history"/> {{ d(new Date(instance.lastPlayed), {dateStyle: "medium"}) }}</span>
+                <span v-if="instance.pack" class="result-info"><i class="icon-package"/> {{ instance.pack.title ?? t("pages.library.home.pack") }}</span>
+                <span v-if="instance.mods > 0" class="result-info"><i class="icon-puzzle"/> {{ t("pages.library.home.mods", instance.mods) }}</span>
+                <span v-if="instance.lastPlayed" class="result-info"><i class="icon-history"/> {{ d(new Date(instance.lastPlayed), {dateStyle: "medium"}) }}</span>
               </div>
             </div>
           </div>
           <div class="result-actions">
-            <button v-if="launcher.added" type="button" class="result-action" v-tooltip="t('pages.library.home.removeFolder')" :aria-label="t('pages.library.home.removeFolder')" @click="removeFolder(launcher)"><i class="bi bi-folder-minus"/></button>
-            <button v-if="canImport(instance)" type="button" class="result-action result-check" :class="{checked: selected.has(instance.folder)}" v-tooltip="t('pages.library.home.select')" :aria-label="t('pages.library.home.select')" :aria-pressed="selected.has(instance.folder)" @click="toggle(instance, !selected.has(instance.folder))"><i class="bi" :class="selected.has(instance.folder) ? 'bi-check-square-fill' : 'bi-square'"/></button>
-            <button v-if="instance.imported" type="button" class="result-action" @click="emit('open', instance.imported)"><i class="bi bi-check2"/>{{ t("pages.library.home.importedOpen") }}</button>
+            <button v-if="launcher.added" type="button" class="result-action" v-tooltip="t('pages.library.home.removeFolder')" :aria-label="t('pages.library.home.removeFolder')" @click="removeFolder(launcher)"><i class="icon-folder-minus"/></button>
+            <button v-if="canImport(instance)" type="button" class="result-action result-check" :class="{checked: selected.has(instance.folder)}" v-tooltip="t('pages.library.home.select')" :aria-label="t('pages.library.home.select')" :aria-pressed="selected.has(instance.folder)" @click="toggle(instance, !selected.has(instance.folder))"><i :class="selected.has(instance.folder) ? 'icon-square-check' : 'icon-square'"/></button>
+            <button v-if="instance.imported" type="button" class="result-action" @click="emit('open', instance.imported)"><i class="icon-check"/>{{ t("pages.library.home.importedOpen") }}</button>
             <div v-else class="home-split" v-tooltip="instance.minecraft === null ? t('pages.library.home.unknownHint') : ''">
-              <button type="button" class="result-action result-import" :disabled="!canImport(instance)" @click="start([instance], 'copy')"><i class="bi" :class="busy.has(instance.folder) ? 'bi-arrow-repeat home-spin' : 'bi-box-arrow-in-down'"/>{{ busy.has(instance.folder) ? t("pages.library.home.importing") : t("pages.library.home.import") }}</button>
-              <button type="button" class="result-action result-import result-caret" :disabled="!canImport(instance)" :aria-label="t('pages.library.home.modes.title')" @click="openModes([instance], $event)"><i class="bi bi-chevron-down"/></button>
+              <button type="button" class="result-action result-import" :disabled="!canImport(instance)" @click="start([instance], 'copy')"><i :class="busy.has(instance.folder) ? 'icon-refresh-cw home-spin' : 'icon-import'"/>{{ busy.has(instance.folder) ? t("pages.library.home.importing") : t("pages.library.home.import") }}</button>
+              <button type="button" class="result-action result-import result-caret" :disabled="!canImport(instance)" :aria-label="t('pages.library.home.modes.title')" @click="openModes([instance], $event)"><i class="icon-chevron-down"/></button>
             </div>
           </div>
         </article>
       </div>
     </div>
 
-    <ModalDialog v-if="confirmMove" icon="bi bi-box-arrow-right" :title="t('pages.library.home.moveTitle')" width="min(28rem, 92vw)" :draggable="false" close-on-backdrop fixed @close="confirmMove = null">
+    <ModalDialog v-if="confirmMove" icon="icon-folder-output" :title="t('pages.library.home.moveTitle')" width="min(28rem, 92vw)" :draggable="false" close-on-backdrop fixed @close="confirmMove = null">
       <div class="flex flex-col gap-3 py-2">
         <p class="text-sm">{{ t("pages.library.home.moveMessage", {count: confirmMove.length, launcher: moveFrom}, confirmMove.length) }}</p>
         <p class="text-xs opacity-70">{{ t("pages.library.home.moveHint") }}</p>
         <div class="flex justify-end gap-2">
           <button type="button" class="zyn-btn compact transparent" @click="confirmMove = null">{{ t("pages.library.home.cancel") }}</button>
-          <button type="button" class="zyn-btn compact accent" @click="start(confirmMove, 'move')"><i class="bi bi-box-arrow-right"/><span>{{ t("pages.library.home.move") }}</span></button>
+          <button type="button" class="zyn-btn compact accent" @click="start(confirmMove, 'move')"><i class="icon-folder-output"/><span>{{ t("pages.library.home.move") }}</span></button>
         </div>
       </div>
     </ModalDialog>

@@ -22,12 +22,12 @@ const {t} = useI18n();
 </script>
 
 <template>
-  <ModalDialog icon="bi bi-exclamation-triangle" :title="title" :draggable="false" close-on-backdrop fixed @close="emit('close')">
+  <ModalDialog icon="icon-triangle-alert" :title="title" :draggable="false" close-on-backdrop fixed @close="emit('close')">
     <p class="py-2">{{ message }}</p>
     <template #footer>
       <div class="flex justify-end gap-2 w-full">
         <button type="button" class="zyn-btn compact darker" @click="emit('close')">{{ t('pages.library.instance.content.cancel') }}</button>
-        <button type="button" class="zyn-btn compact danger" @click="emit('confirm')"><i class="bi bi-trash3"></i>{{ confirm }}</button>
+        <button type="button" class="zyn-btn compact danger" @click="emit('confirm')"><i class="icon-trash-2"></i>{{ confirm }}</button>
       </div>
     </template>
   </ModalDialog>

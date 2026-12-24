@@ -1,5 +1,5 @@
 import {ref} from 'vue';
-import {ipcInvoke} from './api';
+import {hasBackend, ipcInvoke} from './api';
 import type {ProjectKind} from './search';
 
 /** A kind of file content in the folder of an instance. */
@@ -490,15 +490,49 @@ export const contentKindOf = (kind: ProjectKind): ContentFileKind | null => {
  */
 export const useScreenshotAsImage = (id: string, file: string, kind: 'icon' | 'logo' | 'thumbnail' | 'background'): Promise<void> => ipcInvoke<void>('content.screenshotAsImage', {id, file, kind});
 
+/** Where a picture to save comes from: a screenshot of an instance, a web address or a `data:` URL. */
+export type PictureSource = { id: string, file: string } | { url: string } | { data: string };
+
+/**
+ * Lets the user save a picture with the native save dialog. The backend reads screenshots and web addresses itself.
+ *
+ * @param name    the suggested file name, the extension follows the picture
+ * @param picture where the picture comes from
+ * @returns the name of the saved file, `null` if the dialog was cancelled
+ */
+export const savePicture = (name: string, picture: PictureSource): Promise<string | null> => ipcInvoke<string | null>('content.savePicture', {name, ...picture});
+
+/**
+ * @param src a picture as a `data:` URL or a web address
+ * @returns the picture as a `data:` URL, `null` if it couldn't be loaded
+ */
+export const pictureDataUrl = async (src: string): Promise<string | null> => {
+    if (src.startsWith('data:')) return src;
+    try {
+        const blob: Blob = await (await fetch(src)).blob();
+        return await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result));
+            reader.onerror = () => reject(reader.error);
+            reader.readAsDataURL(blob);
+        });
+    } catch {
+        if (!hasBackend() || !/^https?:\/\//.test(src)) return null;
+        return ipcInvoke<string>('content.pictureData', {url: src}).catch((): null => null);
+    }
+};
+
 /**
  * Copies a picture to the clipboard.
  *
- * @param dataUrl the picture as a `data:` URL
+ * @param dataUrl the picture as a `data:` URL or a web address
  * @returns `true` if it was copied
  */
 export const copyPicture = async (dataUrl: string): Promise<boolean> => {
     try {
-        const blob: Blob = await (await fetch(dataUrl)).blob();
+        const data: string | null = await pictureDataUrl(dataUrl);
+        if (!data) return false;
+        const blob: Blob = await (await fetch(data)).blob();
         const png: Blob = blob.type === 'image/png' ? blob : await toPng(blob);
         await navigator.clipboard.write([new ClipboardItem({'image/png': png})]);
         return true;

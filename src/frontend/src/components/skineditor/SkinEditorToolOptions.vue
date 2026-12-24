@@ -22,10 +22,10 @@ const pressureModes: PressureMode[] = ['off', 'opacity', 'size'];
 const wandModes: WandMode[] = ['color', 'face', 'part'];
 const densities = [0.25, 0.5, 0.75];
 const poses: { id: Pose, icon: string }[] = [
-  {id: 'stand', icon: 'bi bi-person-standing'},
+  {id: 'stand', icon: 'icon-person'},
   {id: 'idle', icon: 'icon-wind'},
   {id: 'walk', icon: 'icon-footprints'},
-  {id: 'tpose', icon: 'bi bi-person-arms-up'}
+  {id: 'tpose', icon: 'icon-person-arms-spread'}
 ];
 const backs: BackAccessory[] = ['none', 'cape', 'elytra'];
 

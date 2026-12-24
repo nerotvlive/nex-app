@@ -369,7 +369,7 @@ public final class StyleImageCache {
      * @return the file type the bytes say they are ({@code png}, {@code jpg}, {@code gif} or {@code webp}), {@code null}
      * for anything else; servers often send a wrong media type, so the bytes decide
      */
-    static String detect(byte[] data) {
+    public static String detect(byte[] data) {
         if (data.length >= 8 && (data[0] & 0xFF) == 0x89 && data[1] == 'P' && data[2] == 'N' && data[3] == 'G') {
             return "png";
         }

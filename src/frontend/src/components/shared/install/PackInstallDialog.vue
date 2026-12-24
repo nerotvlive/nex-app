@@ -123,10 +123,10 @@ watch(() => props.projectId, () => void load(), {immediate: true});
 </script>
 
 <template>
-  <ModalDialog icon="bi bi-box-seam" :title="t('install.packTitle', {name: title})" width="min(34rem, 92vw)" :draggable="false" :closable="state !== 'installing'" fixed @close="emit('close')">
+  <ModalDialog icon="icon-package" :title="t('install.packTitle', {name: title})" width="min(34rem, 92vw)" :draggable="false" :closable="state !== 'installing'" fixed @close="emit('close')">
     <div class="flex flex-col gap-3 py-2">
       <div class="flex items-center gap-3">
-        <div class="install-icon zyn-br-md"><img v-if="iconUrl" :src="iconUrl" alt="" draggable="false"><i v-else class="bi bi-box-seam"></i></div>
+        <div class="install-icon zyn-br-md"><img v-if="iconUrl" :src="iconUrl" alt="" draggable="false"><i v-else class="icon-package"></i></div>
         <div class="flex flex-col min-w-0"><strong class="truncate">{{ title }}</strong><span class="text-xs opacity-50">{{ sourceName }}</span></div>
       </div>
       <template v-if="state === 'form'">
@@ -137,23 +137,23 @@ watch(() => props.projectId, () => void load(), {immediate: true});
         <p v-if="error" class="text-xs zyn-text-danger-alt">{{ error }}</p>
       </template>
       <div v-else-if="state === 'installing'" class="flex flex-col items-center gap-2 p-4 text-center">
-        <i class="bi bi-arrow-repeat install-spin text-2xl"></i>
+        <i class="icon-refresh-cw install-spin text-2xl"></i>
         <span>{{ t('install.installing') }}</span>
         <span class="text-xs opacity-50">{{ t('install.progressHint') }}</span>
       </div>
       <div v-else-if="state === 'done'" class="flex flex-col gap-2">
-        <p class="flex items-center gap-2"><i class="bi bi-check-circle-fill install-ok"></i>{{ t('install.done') }}</p>
+        <p class="flex items-center gap-2"><i class="icon-circle-check install-ok"></i>{{ t('install.done') }}</p>
         <template v-if="blocked.length > 0">
           <p class="text-sm">{{ t('install.blockedIntro', blocked.length) }}</p>
           <div class="install-blocked flex flex-col gap-1">
             <div v-for="file in blocked" :key="file.target" class="zyn-ov-darker-200 zyn-br-md p-1 px-2 flex justify-between items-center gap-2 text-sm">
               <span class="flex flex-col min-w-0"><strong class="truncate">{{ file.projectName }}</strong><span class="text-xs opacity-50 truncate">{{ file.fileName }}</span></span>
-              <button v-if="file.url" type="button" class="zyn-btn compact darker" @click="openExternal(file.url)"><i class="bi bi-box-arrow-up-right"></i>{{ t('install.download') }}</button>
+              <button v-if="file.url" type="button" class="zyn-btn compact darker" @click="openExternal(file.url)"><i class="icon-square-arrow-out-up-right"></i>{{ t('install.download') }}</button>
             </div>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" class="zyn-btn compact darker" @click="openDownloadsFolder()"><i class="bi bi-folder2-open"></i>{{ t('install.openDownloads') }}</button>
-            <button type="button" class="zyn-btn compact darker" :disabled="checking" @click="takeOver"><i class="bi" :class="checking ? 'bi-arrow-repeat install-spin' : 'bi-arrow-down-circle'"></i>{{ t('install.takeOver') }}</button>
+            <button type="button" class="zyn-btn compact darker" @click="openDownloadsFolder()"><i class="icon-folder-open"></i>{{ t('install.openDownloads') }}</button>
+            <button type="button" class="zyn-btn compact darker" :disabled="checking" @click="takeOver"><i :class="checking ? 'icon-refresh-cw install-spin' : 'icon-circle-arrow-down'"></i>{{ t('install.takeOver') }}</button>
           </div>
         </template>
       </div>
@@ -163,12 +163,12 @@ watch(() => props.projectId, () => void load(), {immediate: true});
       <div class="flex justify-end gap-2 w-full">
         <template v-if="state === 'form'">
           <button type="button" class="zyn-btn compact darker" @click="emit('close')">{{ t('pages.library.instance.content.cancel') }}</button>
-          <button type="button" class="zyn-btn compact accent" :disabled="!version" @click="install(); emit('close')"><i class="bi bi-download"></i>{{ t('install.install') }}</button>
+          <button type="button" class="zyn-btn compact accent" :disabled="!version" @click="install(); emit('close')"><i class="icon-download"></i>{{ t('install.install') }}</button>
         </template>
         <button v-else-if="state === 'installing'" type="button" class="zyn-btn compact darker" @click="emit('close')">{{ t('install.background') }}</button>
         <template v-else-if="state === 'done'">
           <button type="button" class="zyn-btn compact darker" @click="emit('close')">{{ t('install.close') }}</button>
-          <button type="button" class="zyn-btn compact accent" @click="openInstance"><i class="bi bi-collection"></i>{{ t('install.openInstance') }}</button>
+          <button type="button" class="zyn-btn compact accent" @click="openInstance"><i class="icon-library"></i>{{ t('install.openInstance') }}</button>
         </template>
         <template v-else>
           <button type="button" class="zyn-btn compact darker" @click="emit('close')">{{ t('install.close') }}</button>

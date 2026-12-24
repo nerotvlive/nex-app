@@ -38,12 +38,12 @@ const preview = (theme: Theme) => {
 
 <template>
   <div class="flex flex-col gap-6">
-    <SetupHeading icon="bi-palette" :title="t('pages.setup.theme.title')" :description="t('pages.setup.theme.description')"/>
+    <SetupHeading icon="icon-palette" :title="t('pages.setup.theme.title')" :description="t('pages.setup.theme.description')"/>
     <div class="themes">
       <button v-for="(theme, index) in themes" :key="theme.id" type="button" class="theme flex flex-col gap-2 text-left" :class="{active: activeTheme?.id === theme.id}" :style="{'--index': index}" :aria-pressed="activeTheme?.id === theme.id" @click="ZyneonSettings.applyTheme(theme)">
         <span class="theme-preview flex flex-col justify-between p-3" :style="preview(theme)">
           <span class="flex items-center gap-1"><span class="theme-bar" :style="{background: theme.values.accent}"></span><span class="theme-bar short" :style="{background: theme.values.foreground}"></span></span>
-          <span class="flex items-end justify-between"><span class="text-lg font-bold">Aa</span><span class="theme-check flex items-center justify-center" :style="{background: theme.values.accent}"><i class="bi bi-check-lg"></i></span></span>
+          <span class="flex items-end justify-between"><span class="text-lg font-bold">Aa</span><span class="theme-check flex items-center justify-center" :style="{background: theme.values.accent}"><i class="icon-check"></i></span></span>
         </span>
         <span class="truncate text-sm px-1">{{ themeName(theme) }}</span>
       </button>

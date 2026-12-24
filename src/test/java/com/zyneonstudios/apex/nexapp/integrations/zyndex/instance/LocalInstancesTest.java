@@ -155,6 +155,31 @@ class LocalInstancesTest {
     }
 
     /**
+     * Names from the internet lose control characters and direction marks and are shortened without splitting an
+     * emoji; a name with nothing left becomes "Instance" and still gets a valid id.
+     *
+     * @throws IOException if the files can't be written
+     */
+    @Test
+    void namesAreCleaned() throws IOException {
+        assertEquals("Evil Pack", LocalInstances.cleanText("  Evil\u202E\u0000\n Pack\t ", 64));
+        assertEquals("ab", LocalInstances.cleanText("ab\uD83D\uDE00", 2));
+        assertEquals("ab\uD83D\uDE00", LocalInstances.cleanText("ab\uD83D\uDE00c", 3));
+        assertEquals(64, LocalInstances.cleanText("x".repeat(10_000), 64).length());
+
+        LocalInstances instances = open();
+        LocalInstance blank = instances.create("\u202E\u0001  ", "1.0", "1.21.4", ModLoader.VANILLA, null);
+        LocalInstance reserved = instances.create("CON", "1.0", "1.21.4", ModLoader.VANILLA, null);
+        LocalInstance traversal = instances.create("../../x", "1.0", "1.21.4", ModLoader.VANILLA, null);
+
+        assertEquals("Instance", blank.name());
+        assertTrue(LocalInstances.isId(blank.id()));
+        assertTrue(LocalInstances.isId(reserved.id()));
+        assertTrue(LocalInstances.isId(traversal.id()));
+        assertEquals(folder.resolve("games"), traversal.directory().getParent());
+    }
+
+    /**
      * A folder that is copied into the instances folder becomes an instance, with the id of its folder.
      *
      * @throws IOException if the files can't be written

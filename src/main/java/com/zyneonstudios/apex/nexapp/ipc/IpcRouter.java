@@ -1,6 +1,7 @@
 package com.zyneonstudios.apex.nexapp.ipc;
 
 import com.zyneonstudios.apex.nexapp.logging.Logger;
+import com.zyneonstudios.apex.nexapp.metrics.Metrics;
 import com.zyneonstudios.apex.nexapp.utils.Json;
 import com.zyneonstudios.apex.nexapp.window.WebviewWindow;
 import io.avaje.webview.WebviewBindingException;
@@ -201,11 +202,29 @@ public final class IpcRouter {
         if (registration != null && registration.platformThread()) {
             target = task -> Thread.ofPlatform().daemon().name("nex-ipc-" + command).start(task);
         }
-        return CompletableFuture.supplyAsync(() -> complete(window, command, payload), target);
+        return CompletableFuture.supplyAsync(() -> answer(window, command, payload), target);
     }
 
     /**
-     * Executes a call.
+     * Executes a call and counts its time for the measurements of the development mode ({@link Metrics}).
+     *
+     * @param window  the calling window
+     * @param command the command name
+     * @param payload the payload, may be {@code null}
+     * @return the result as JSON
+     * @throws Exception if the command is unknown, the backend isn't ready or the handler failed
+     */
+    private String complete(WebviewWindow window, String command, JsonNode payload) throws Exception {
+        long started = System.nanoTime();
+        try {
+            return Json.mapper().writeValueAsString(invoke(command, payload, window));
+        } finally {
+            Metrics.get().command(command, System.nanoTime() - started);
+        }
+    }
+
+    /**
+     * Turns the result or the failure of a call into the answer for the page.
      *
      * @param window  the calling window
      * @param command the command name
@@ -213,9 +232,9 @@ public final class IpcRouter {
      * @return the result as JSON
      * @throws WebviewBindingException with the error as JSON object if the command failed
      */
-    private String complete(WebviewWindow window, String command, JsonNode payload) {
+    private String answer(WebviewWindow window, String command, JsonNode payload) {
         try {
-            return Json.mapper().writeValueAsString(invoke(command, payload, window));
+            return complete(window, command, payload);
         } catch (IpcException e) {
             throw new WebviewBindingException(error(e.status(), e.getMessage()));
         } catch (IllegalArgumentException e) {

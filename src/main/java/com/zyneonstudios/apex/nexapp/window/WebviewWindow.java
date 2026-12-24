@@ -3,6 +3,7 @@ package com.zyneonstudios.apex.nexapp.window;
 import com.zyneonstudios.apex.nexapp.Main;
 import com.zyneonstudios.apex.nexapp.app.NEXApp;
 import com.zyneonstudios.apex.nexapp.ipc.IpcRouter;
+import com.zyneonstudios.apex.nexapp.metrics.Metrics;
 import com.zyneonstudios.apex.nexapp.server.FrontendAssets;
 import com.zyneonstudios.apex.nexapp.auth.AccountManager;
 import com.zyneonstudios.apex.nexapp.events.PageLoadEvent;
@@ -316,6 +317,7 @@ public class WebviewWindow {
 
     /** Creates the webview and runs its window loop until it closes. */
     private void runWindow() {
+        Metrics.get().mark(secondary ? "secondaryWindowStart" : "windowStart");
         try {
             boolean earlyStart = !Main.isReady();
             Webview.Builder builder = Webview.builder()
@@ -340,6 +342,7 @@ public class WebviewWindow {
             }
             if (Main.usesAppScheme()) builder.assets(FrontendAssets.SCHEME, FrontendAssets::handle);
             this.webview = builder.build();
+            Metrics.get().mark(secondary ? "secondaryWindowCreated" : "windowCreated");
             if (earlyStart) webview.setHTML(LOADING_PAGE);
 
             initWindowControls();

@@ -41,13 +41,13 @@ function choose(code: typeof LANGUAGES[number]) {
       <p class="opacity-70 max-w-xl font-mono">{{ t('pages.setup.welcome.description') }}</p>
     </div>
     <div class="flex flex-col items-center gap-2 welcome-rise" style="--delay: 0.55s">
-      <span class="text-xs uppercase opacity-50"><i class="bi bi-translate mr-1"></i>{{ t('pages.setup.welcome.language') }}</span>
+      <span class="text-xs uppercase opacity-50"><i class="icon-languages mr-1"></i>{{ t('pages.setup.welcome.language') }}</span>
       <div class="flex flex-wrap justify-center gap-2" role="radiogroup" :aria-label="t('pages.setup.welcome.language')">
         <button v-for="code in LANGUAGES" :key="code" type="button" role="radio" class="zyn-btn compact welcome-language" :class="chosen === code ? 'accent' : 'darker'" :aria-checked="chosen === code" @click="choose(code)">{{ t('languages.' + code + '.name') }}</button>
       </div>
     </div>
     <div class="flex flex-col items-center gap-3 welcome-rise" style="--delay: 0.75s">
-      <button type="button" class="zyn-btn accent welcome-start zyn-br" @click="emit('next')">{{ t('pages.setup.welcome.start') }}<i class="bi bi-arrow-right"></i></button>
+      <button type="button" class="zyn-btn accent welcome-start zyn-br" @click="emit('next')">{{ t('pages.setup.welcome.start') }}<i class="icon-arrow-right"></i></button>
     </div>
   </div>
 </template>

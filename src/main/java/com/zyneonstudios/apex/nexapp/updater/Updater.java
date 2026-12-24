@@ -29,7 +29,8 @@ import java.util.stream.Stream;
  * <p>
  * The update metadata is loaded in the background and cached for {@link #CACHE_TIME} milliseconds, so asking for the
  * update state never blocks the caller on the network. Outside the development mode it is checked again every
- * {@link #CHECK_INTERVAL} milliseconds, so an update released while the app runs shows up too; listeners hear about
+ * {@link #CHECK_INTERVAL} milliseconds and whenever a window of the app gets the focus ({@link #checkOnFocus()}, at
+ * most once per {@link #CACHE_TIME}), so an update released while the app runs shows up too; listeners hear about
  * every change of the update state.
  * <p>
  * How an update is installed depends on the package the app comes from ({@link UpdatePackage}). Where NEX App can
@@ -62,7 +63,7 @@ public final class Updater {
     public static final long CACHE_TIME = 5 * 60 * 1000;
 
     /** How often the metadata is checked again while the app runs, in milliseconds. */
-    public static final long CHECK_INTERVAL = 30 * 60 * 1000;
+    public static final long CHECK_INTERVAL = 15 * 60 * 1000;
 
     /** The channel used when the configured one doesn't exist. */
     public static final String DEFAULT_CHANNEL = "stable";
@@ -237,6 +238,19 @@ public final class Updater {
                 refresh();
             }
         });
+    }
+
+    /**
+     * Checks again because a window of the app got the focus, so an update shows up soon after the user comes back.
+     * Like the regular checks this only happens after {@link #start()} and outside the development mode, and
+     * {@link #refresh()} skips it while the metadata is younger than {@link #CACHE_TIME}.
+     */
+    public void checkOnFocus() {
+        synchronized (lock) {
+            if (!started) return;
+        }
+        if (Main.isDev() || installation == Installation.DEVELOPMENT) return;
+        refresh();
     }
 
     /**

@@ -12,12 +12,12 @@ const {t} = useI18n();
 
 /** Things worth knowing, each opens the page it is about. */
 const TIPS = [
-  {key: "tabs", icon: "bi-window-stack", page: null},
-  {key: "menus", icon: "bi-mouse2", page: null},
-  {key: "discover", icon: "bi-compass", page: "/discover"},
-  {key: "skins", icon: "bi-person-bounding-box", page: "/skins"},
-  {key: "controller", icon: "bi-controller", page: null},
-  {key: "settings", icon: "bi-gear", page: "/settings"}
+  {key: "tabs", icon: "icon-layers-2", page: null},
+  {key: "menus", icon: "icon-mouse", page: null},
+  {key: "discover", icon: "icon-compass", page: "/discover"},
+  {key: "skins", icon: "icon-shirt", page: "/skins"},
+  {key: "controller", icon: "icon-gamepad-2", page: null},
+  {key: "settings", icon: "icon-settings", page: "/settings"}
 ];
 
 /** The label of the main button, it names the page chosen on the way. */
@@ -39,11 +39,11 @@ const label = computed(() => {
     </div>
     <div class="tips grid gap-2 w-full text-left">
       <component :is="tip.page ? 'button' : 'div'" v-for="(tip, index) in TIPS" :key="tip.key" :type="tip.page ? 'button' : undefined" class="tip zyn-ov-darker-200 zyn-br-md p-3 flex items-start gap-3 text-left" :class="{link: tip.page}" :style="{'--index': index}" @click="tip.page && emit('finish', tip.page)">
-        <i class="bi text-xl" :class="tip.icon"></i>
+        <i class="text-xl" :class="tip.icon"></i>
         <span class="flex flex-col gap-1"><span class="font-bold text-sm">{{ t('pages.setup.done.tips.' + tip.key + '.title') }}</span><span class="text-xs opacity-60">{{ t('pages.setup.done.tips.' + tip.key + '.text') }}</span></span>
       </component>
     </div>
-    <button type="button" class="zyn-btn accent done-start done-rise" style="--delay: 1.1s" @click="emit('finish')">{{ label }}<i class="bi bi-arrow-right"></i></button>
+    <button type="button" class="zyn-btn accent done-start done-rise" style="--delay: 1.1s" @click="emit('finish')">{{ label }}<i class="icon-arrow-right"></i></button>
   </div>
 </template>
 

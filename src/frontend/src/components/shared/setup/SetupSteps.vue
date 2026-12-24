@@ -8,13 +8,13 @@ const finish = useSetupFinish();
 
 /** The icons of the steps. */
 const ICONS: Record<SetupStep, string> = {
-  welcome: "bi-stars",
-  theme: "bi-palette",
-  appearance: "bi-sliders",
-  account: "bi-person-circle",
-  import: "bi-box-arrow-in-down",
-  start: "bi-house",
-  done: "bi-check2-circle"
+  welcome: "icon-sparkles",
+  theme: "icon-palette",
+  appearance: "icon-sliders-horizontal",
+  account: "icon-circle-user",
+  import: "icon-import",
+  start: "icon-house",
+  done: "icon-circle-check"
 };
 </script>
 
@@ -28,7 +28,7 @@ const ICONS: Record<SetupStep, string> = {
     <template #center>
       <div class="flex flex-col pt-2">
         <button v-for="entry in SETUP_STEPS" :key="entry" type="button" class="zyn-btn compact transparent" :class="{active: setupState.step === entry, done: stepIndex(entry) < stepIndex(setupState.step)}" :disabled="!setupState.visited.has(entry)" :aria-current="setupState.step === entry ? 'step' : undefined" @click="goToStep(entry)">
-          <i class="bi" :class="stepIndex(entry) < stepIndex(setupState.step) ? 'bi-check-circle-fill' : ICONS[entry]"></i>
+          <i :class="stepIndex(entry) < stepIndex(setupState.step) ? 'icon-circle-check' : ICONS[entry]"></i>
           <span class="grow">{{ t('pages.setup.steps.' + entry) }}</span>
         </button>
       </div>
@@ -36,7 +36,7 @@ const ICONS: Record<SetupStep, string> = {
     <template #bottom>
       <div class="w-full pt-2">
         <button v-if="setupState.step !== 'done'" type="button" class="zyn-btn compact transparent" @click="finish()">
-          <i class="bi bi-skip-forward"></i>
+          <i class="icon-skip-forward"></i>
           <span class="grow">{{ t('pages.setup.skip') }}</span>
         </button>
       </div>

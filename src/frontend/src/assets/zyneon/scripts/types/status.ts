@@ -119,6 +119,13 @@ window.nexStatusChanged = () => {
   }, 250);
 };
 
+/** Tells the backend that a window of the app got the focus, it checks for updates again if its last check is old enough. */
+window.addEventListener('focus', () => {
+  if (hasBackend()) {
+    ipcInvoke('app.focused').catch(() => undefined);
+  }
+});
+
 async function fetchApplicationStatus(): Promise<ApplicationStatus> {
   let applicationStatus_: ApplicationStatus = dummyApplicationStatus;
   try {

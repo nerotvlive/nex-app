@@ -78,11 +78,11 @@ const openGame = () => {
         </div>
         <div class="flex gap-4 p-4 pt-8">
           <a @click="redirect('/')" class="zyn-btn" v-if="showHomeButton">
-            <i class="bi bi-caret-left-fill mr-0.5"></i>
+            <i class="icon-chevron-left mr-0.5"></i>
             {{ t('pages.error.buttons.home') }}
           </a>
           <a onclick="window.location.reload()" class="zyn-btn" v-if="showRetryButton">
-            <i class="bi bi-arrow-clockwise mr-0.5"></i>
+            <i class="icon-rotate-cw mr-0.5"></i>
             {{ t('pages.error.buttons.retry') }}
           </a>
           <slot name="buttons">
@@ -92,7 +92,7 @@ const openGame = () => {
       </div>
       <div>
         <a @click="openGame" :class="{allowGame : 'cursor-crosshair'}">
-          <i class="bi text-2xl" :class="allowGame ? 'bi-emoji-tear cursor-crosshair' : 'bi-emoji-grin'"></i>
+          <i class="text-2xl" :class="allowGame ? 'icon-frown cursor-crosshair' : 'icon-laugh'"></i>
         </a>
       </div>
     </div>

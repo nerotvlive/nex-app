@@ -14,15 +14,15 @@ const active = computed(() => status.value.authenticated ? status.value.active ?
 
 /** What an account is good for. */
 const BENEFITS = [
-  {icon: "bi-play-circle", key: "play"},
-  {icon: "bi-person-bounding-box", key: "skins"},
-  {icon: "bi-shield-check", key: "safe"}
+  {icon: "icon-circle-play", key: "play"},
+  {icon: "icon-shirt", key: "skins"},
+  {icon: "icon-shield-check", key: "safe"}
 ];
 </script>
 
 <template>
   <div class="flex flex-col gap-6">
-    <SetupHeading icon="bi-person-circle" :title="t('pages.setup.account.title')" :description="t('pages.setup.account.description')"/>
+    <SetupHeading icon="icon-circle-user" :title="t('pages.setup.account.title')" :description="t('pages.setup.account.description')"/>
     <Transition name="account-hello" mode="out-in">
       <div v-if="active" :key="active.uuid ?? active.username ?? 'account'" class="hello zyn-br-md p-4 flex items-center gap-4">
         <SkinFace :uuid="active.uuid" :size="56" class="zyn-br-md hello-face"/>
@@ -30,13 +30,13 @@ const BENEFITS = [
       </div>
       <div v-else class="benefits grid gap-2">
         <div v-for="(benefit, index) in BENEFITS" :key="benefit.key" class="benefit zyn-ov-darker-200 zyn-br-md p-3 flex items-center gap-3" :style="{'--index': index}">
-          <i class="bi text-xl" :class="benefit.icon"></i>
+          <i class="text-xl" :class="benefit.icon"></i>
           <span class="text-sm">{{ t('pages.setup.account.benefits.' + benefit.key) }}</span>
         </div>
       </div>
     </Transition>
     <AccountManagerCard compact/>
-    <p class="text-sm opacity-50"><i class="bi bi-info-circle mr-1"></i>{{ t('pages.setup.account.later') }}</p>
+    <p class="text-sm opacity-50"><i class="icon-info mr-1"></i>{{ t('pages.setup.account.later') }}</p>
   </div>
 </template>
 

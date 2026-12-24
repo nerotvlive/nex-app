@@ -24,17 +24,17 @@ const view = ref("general");
 
 /** The name in the menu and the icon of each section, a tab of the app is named after the open section. */
 const SECTIONS: Record<string, { labelKey: string, icon: string }> = {
-  general: {labelKey: 'pages.settings.menu.general', icon: 'bi bi-gear-wide-connected'},
-  appearance: {labelKey: 'pages.settings.menu.appearance', icon: 'bi bi-palette'},
-  search: {labelKey: 'pages.settings.menu.search', icon: 'bi bi-search'},
-  skineditor: {labelKey: 'pages.settings.menu.skineditor', icon: 'bi bi-brush'},
-  account: {labelKey: 'pages.settings.menu.account', icon: 'bi bi-person-circle'},
-  java: {labelKey: 'pages.settings.menu.java', icon: 'bi bi-cup-hot'},
-  instance: {labelKey: 'pages.settings.menu.instance', icon: 'bi bi-controller'},
-  experimental: {labelKey: 'pages.settings.menu.tools', icon: 'bi bi-wrench'},
-  about: {labelKey: 'pages.settings.menu.about', icon: 'bi bi-question-circle'},
-  install: {labelKey: 'pages.settings.menu.update', icon: 'bi bi-download'},
-  setup: {labelKey: 'pages.settings.menu.setup', icon: 'bi bi-wrench-adjustable'}
+  general: {labelKey: 'pages.settings.menu.general', icon: 'icon-cog'},
+  appearance: {labelKey: 'pages.settings.menu.appearance', icon: 'icon-palette'},
+  search: {labelKey: 'pages.settings.menu.search', icon: 'icon-search'},
+  skineditor: {labelKey: 'pages.settings.menu.skineditor', icon: 'icon-paintbrush'},
+  account: {labelKey: 'pages.settings.menu.account', icon: 'icon-circle-user'},
+  java: {labelKey: 'pages.settings.menu.java', icon: 'icon-coffee'},
+  instance: {labelKey: 'pages.settings.menu.instance', icon: 'icon-gamepad-2'},
+  experimental: {labelKey: 'pages.settings.menu.tools', icon: 'icon-wrench'},
+  about: {labelKey: 'pages.settings.menu.about', icon: 'icon-circle-help'},
+  install: {labelKey: 'pages.settings.menu.update', icon: 'icon-download'},
+  setup: {labelKey: 'pages.settings.menu.setup', icon: 'icon-list-restart'}
 };
 
 useTabTitle(() => {
@@ -94,41 +94,41 @@ onMounted(()=>{
         <div class="slim-scroll flex flex-col h-full w-full pt-2 overflow-hidden overflow-y-auto" data-gamepad-zone="settings-menu" data-gamepad-tabs="page">
           <p>{{ t("pages.settings.menu.application") }}</p>
           <button class="zyn-btn darker compact" :class="view === 'general' ? 'active-darker' : ' '" @click="setView('general')">
-            <i class="bi bi-gear-wide-connected"></i>
+            <i class="icon-cog"></i>
             <span class="grow">{{ t("pages.settings.menu.general") }}</span>
           </button>
           <button class="zyn-btn darker compact" :class="view === 'appearance' ? 'active-darker' : ' '" @click="setView('appearance')">
-            <i class="bi bi-palette"></i>
+            <i class="icon-palette"></i>
             <span class="grow">{{ t("pages.settings.menu.appearance") }}</span>
           </button>
           <button :disabled="!isApp" class="zyn-btn darker compact" :class="view === 'search' ? 'active-darker' : ' '" @click="setView('search')">
-            <i class="bi bi-search"></i>
+            <i class="icon-search"></i>
             <span class="grow">{{ t("pages.settings.menu.search") }}</span>
           </button>
           <button class="zyn-btn darker compact" :class="view === 'skineditor' ? 'active-darker' : ' '" @click="setView('skineditor')">
-            <i class="bi bi-brush"></i>
+            <i class="icon-paintbrush"></i>
             <span class="grow">{{ t("pages.settings.menu.skineditor") }}</span>
           </button>
           <p>{{ t("pages.settings.menu.game") }}</p>
           <button :disabled="!isApp" class="zyn-btn darker compact" :class="view === 'account' ? 'active-darker' : ' '" @click="setView('account')">
-            <i class="bi bi-person-circle"></i>
+            <i class="icon-circle-user"></i>
             <span class="grow">{{ t("pages.settings.menu.account") }}</span>
           </button>
           <button :disabled="!isApp" class="zyn-btn darker compact" :class="view === 'java' ? 'active-darker' : ' '" @click="setView('java')">
-            <i class="bi bi-cup-hot"></i>
+            <i class="icon-coffee"></i>
             <span class="grow">{{ t("pages.settings.menu.java") }}</span>
           </button>
           <button :disabled="!isApp" class="zyn-btn darker compact" :class="view === 'instance' ? 'active-darker' : ' '" @click="setView('instance')">
-            <i class="bi bi-controller"></i>
+            <i class="icon-gamepad-2"></i>
             <span class="grow">{{ t("pages.settings.menu.instance") }}</span>
           </button>
           <p>{{ t("pages.settings.menu.more") }}</p>
           <button :disabled="!isApp" class="zyn-btn darker compact" :class="view === 'experimental' ? 'active-darker' : ' '" @click="setView('experimental')">
-            <i class="bi bi-wrench"></i>
+            <i class="icon-wrench"></i>
             <span class="grow">{{ t("pages.settings.menu.tools") }}</span>
           </button>
           <button class="zyn-btn darker compact" :class="view === 'about' ? 'active-darker' : ' '" @click="setView('about')">
-            <i class="bi bi-question-circle"></i>
+            <i class="icon-circle-help"></i>
             <span class="grow">{{ t("pages.settings.menu.about") }}</span>
           </button>
         </div>
@@ -137,22 +137,22 @@ onMounted(()=>{
         <div class="pt-2 pb-1">
           <p>{{ t("pages.settings.menu.actions") }}</p>
           <button v-if="!isApp || getApiStatus().version.update" class="zyn-btn accent compact" @click="view = 'install'">
-            <i class="bi bi-download"></i>
+            <i class="icon-download"></i>
             <span class="grow">{{ isApp ? t("pages.settings.menu.update") : t("menu.download") }}</span>
           </button>
           <button :disabled="!isApp" class="zyn-btn darker compact" :class="view === 'report' ? 'active-alt' : ''" @click="reportIssue('','')">
-            <i class="bi bi-bug"></i>
+            <i class="icon-bug"></i>
             <span class="grow">{{ t("buttons.issue") }}</span>
           </button>
           <button :disabled="!isApp" class="zyn-btn darker compact" @click="pageRouter.push('/setup')">
-            <i class="bi bi-wrench-adjustable"></i>
+            <i class="icon-list-restart"></i>
             <span class="grow">{{ t("pages.settings.menu.setup") }}</span>
           </button>
         </div>
         <div class="py-2 pb-0" style="border-top: 1px solid var(--zyn-ov-brighter-200);">
           <button class="zyn-btn darker compact w-full" @click="view = 'account'">
             <SkinFace v-if="loggedIn" :size=24 :uuid="uuid" class="zyn-br-xs"/>
-            <i v-else class="bi bi-person-circle"></i>
+            <i v-else class="icon-circle-user"></i>
             <span v-if="loggedIn" class="grow">{{ username }}</span>
             <span v-else class="grow">{{ t("pages.library.menu.login") }}</span>
           </button>

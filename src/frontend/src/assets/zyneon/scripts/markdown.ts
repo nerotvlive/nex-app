@@ -34,6 +34,9 @@ const EMBED_ATTRIBUTES = ["allow", "allowfullscreen", "frameborder", "referrerpo
 /** The attributes that are always removed. */
 const FORBIDDEN_ATTRIBUTES = ["style", "id", "name", "action", "formaction"];
 
+/** The longest text that is rendered, longer texts are cut, so a huge description can't freeze the page. */
+export const MAX_MARKDOWN_LENGTH = 300_000;
+
 /** `true` once the hook that checks addresses is added to DOMPurify. */
 let hooked = false;
 
@@ -108,18 +111,25 @@ function addHook() {
 }
 
 /**
- * Renders Markdown to HTML.
+ * Renders Markdown to HTML. Texts longer than {@link MAX_MARKDOWN_LENGTH} are cut. Text that `marked` can't render,
+ * for example quotes nested thousands of levels deep, is shown as plain text instead.
  *
  * @param markdown the Markdown text
  * @returns the cleaned HTML, safe to insert with `v-html`; where DOMPurify can't run (without a DOM) the text is only
  * escaped
  */
 export function renderMarkdown(markdown: string): string {
+    const text = markdown.length > MAX_MARKDOWN_LENGTH ? markdown.slice(0, MAX_MARKDOWN_LENGTH) + "…" : markdown;
     if (!DOMPurify.isSupported) {
-        return `<p>${escapeHtml(markdown)}</p>`;
+        return `<p>${escapeHtml(text)}</p>`;
     }
     addHook();
-    const html = marked.parse(markdown, {async: false, gfm: true});
+    let html: string;
+    try {
+        html = marked.parse(text, {async: false, gfm: true});
+    } catch {
+        return `<p>${escapeHtml(text)}</p>`;
+    }
     return DOMPurify.sanitize(html, {
         ADD_TAGS: ["iframe"],
         ADD_ATTR: EMBED_ATTRIBUTES,

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 defineProps<{
-  /** The Bootstrap icon class, for example `bi-palette`. */
+  /** The Lucide icon class, for example `icon-palette`. */
   icon: string
   /** The heading. */
   title: string
@@ -11,7 +11,7 @@ defineProps<{
 
 <template>
   <div class="heading flex items-start gap-4">
-    <i class="bi heading-icon flex justify-center items-center zyn-br-md text-2xl w-12 h-12 shrink-0 zyn-bg-accent-trans" :class="icon"></i>
+    <i class="heading-icon flex justify-center items-center zyn-br-md text-2xl w-12 h-12 shrink-0 zyn-bg-accent-trans" :class="icon"></i>
     <div class="flex flex-col gap-1">
       <h2 class="text-2xl font-bold">{{ title }}</h2>
       <p class="opacity-70">{{ description }}</p>

@@ -130,17 +130,17 @@ const label = computed<string>(() => {
 /** @returns the icon of the button */
 const icon = computed<string>(() => {
   if (busy.value) {
-    return "bi-arrow-repeat install-button-spin";
+    return "icon-refresh-cw install-button-spin";
   }
   if (props.installed) {
-    return "bi-arrow-clockwise";
+    return "icon-rotate-cw";
   }
-  return error.value ? "bi-exclamation-triangle" : "bi-download";
+  return error.value ? "icon-triangle-alert" : "icon-download";
 });
 </script>
 
 <template>
-  <button v-bind="$attrs" type="button" :class="{'install-button-done': installed && !busy}" :disabled="!usable" v-tooltip="tooltip" @click.stop="install"><i class="bi" :class="icon"/><template v-if="!iconOnly">{{ label }}</template></button>
+  <button v-bind="$attrs" type="button" :class="{'install-button-done': installed && !busy}" :disabled="!usable" v-tooltip="tooltip" @click.stop="install"><i :class="icon"/><template v-if="!iconOnly">{{ label }}</template></button>
   <PackInstallDialog v-if="dialog === 'pack'" :source="source" :project-id="projectId" :title="title" :icon-url="iconUrl" :version-id="versionId" @close="dialog = null"/>
   <ContentInstallDialog v-else-if="dialog === 'content' && contentKind && contentSource" :kind="contentKind" :source="contentSource" :project-id="projectId" :title="title" :version-id="versionId" @close="dialog = null" @installed="emit('installed', $event)"/>
 </template>

@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import {computed, onBeforeUnmount, onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
+import {hasBackend} from "../../../assets/zyneon/scripts/api";
+import {ContextMenu, type ContextMenuEntry} from "../../../assets/zyneon/scripts/contextMenu";
+import {copyPicture, pictureDataUrl, savePicture, type PictureSource} from "../../../assets/zyneon/scripts/content";
 
 /** A picture of the viewer. */
 interface ViewerImage {
@@ -8,6 +11,10 @@ interface ViewerImage {
   src: string | null;
   /** The title, may be empty. */
   title: string;
+  /** The file name suggested when the picture is saved, the title or "picture" if omitted. */
+  name?: string;
+  /** Where the backend reads the picture from when it is saved, a `data:` URL of {@link src} is sent if omitted. */
+  source?: PictureSource;
 }
 
 const props = defineProps<{
@@ -15,6 +22,12 @@ const props = defineProps<{
   items: ViewerImage[];
   /** The index of the shown picture. */
   index: number;
+  /** Offers to delete the picture in the context menu. */
+  deletable?: boolean;
+  /** Offers to use the picture as background in the context menu. */
+  background?: boolean;
+  /** A short note of the page after an action, `null` without one. */
+  message?: string | null;
 }>();
 
 const emit = defineEmits<{
@@ -24,6 +37,10 @@ const emit = defineEmits<{
   "update:index": [index: number];
   /** A picture without `src` is shown and should be loaded. */
   request: [index: number];
+  /** Delete was chosen in the context menu. */
+  delete: [index: number];
+  /** Use as background was chosen in the context menu. */
+  background: [index: number];
 }>();
 
 const {t} = useI18n();
@@ -43,6 +60,70 @@ const stage = ref<HTMLElement | null>(null);
 let drag: { id: number; x: number; y: number } | null = null;
 /** `true` while the picture is dragged. */
 const dragging = ref(false);
+
+/** A short note after copying or saving, `null` without one. */
+const note = ref<string | null>(null);
+/** Hides {@link note} again. */
+let noteTimer: number | undefined;
+
+/** @returns the note that is shown, the own one first */
+const shownNote = computed<string | null>(() => note.value ?? props.message ?? null);
+
+/**
+ * Shows a short note for a few seconds.
+ *
+ * @param text the note
+ */
+const showNote = (text: string): void => {
+  window.clearTimeout(noteTimer);
+  note.value = text;
+  noteTimer = window.setTimeout(() => note.value = null, 2500);
+};
+
+/** Copies the shown picture to the clipboard. */
+const copyShown = async (): Promise<void> => {
+  const src: string | null | undefined = current.value?.src;
+  const copied: boolean = !!src && await copyPicture(src);
+  showNote(t(copied ? "viewer.copied" : "viewer.copyFailed"));
+};
+
+/** Lets the user save the shown picture with the save dialog. */
+const saveShown = async (): Promise<void> => {
+  const shown: ViewerImage | null = current.value;
+  const data: string | null = shown && !shown.source && shown.src ? await pictureDataUrl(shown.src) : null;
+  const source: PictureSource | null = shown?.source ?? (data ? {data} : null);
+  if (!shown || !source) {
+    showNote(t("viewer.saveFailed"));
+    return;
+  }
+  try {
+    const saved: string | null = await savePicture(shown.name || shown.title || "picture", source);
+    if (saved) showNote(t("viewer.saved", {name: saved}));
+  } catch {
+    showNote(t("viewer.saveFailed"));
+  }
+};
+
+/**
+ * Opens the context menu of the picture.
+ *
+ * @param event the right click
+ */
+const onContextMenu = (event: MouseEvent): void => {
+  const index: number = props.index;
+  const entries: ContextMenuEntry[] = [
+    {id: "viewer-copy", labelKey: "viewer.copy", icon: "icon-clipboard", action: () => void copyShown()},
+    {id: "viewer-save", labelKey: "viewer.save", icon: "icon-download", visible: hasBackend(), action: () => void saveShown()}
+  ];
+  if (props.background || props.deletable) entries.push({separator: true});
+  if (props.background) {
+    entries.push({id: "viewer-background", labelKey: "viewer.background", icon: "icon-wallpaper", action: () => emit("background", index)});
+  }
+  if (props.deletable) {
+    entries.push({id: "viewer-delete", labelKey: "viewer.delete", icon: "icon-trash-2", danger: true, action: () => emit("delete", index)});
+  }
+  ContextMenu.openAt(event.clientX, event.clientY, entries);
+};
 
 /** @returns the shown picture */
 const current = computed<ViewerImage | null>(() => props.items[props.index] ?? null);
@@ -172,7 +253,10 @@ watch(() => props.index, () => {
 }, {immediate: true});
 
 onMounted(() => window.addEventListener("keydown", onKey, true));
-onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
+onBeforeUnmount(() => {
+  window.removeEventListener("keydown", onKey, true);
+  window.clearTimeout(noteTimer);
+});
 </script>
 
 <template>
@@ -181,18 +265,19 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
       <div class="image-viewer-bar">
         <span class="image-viewer-title">{{ current?.title }}</span>
         <span v-if="items.length > 1" class="image-viewer-count">{{ index + 1 }} / {{ items.length }}</span>
+        <span v-if="shownNote" class="image-viewer-note" role="status">{{ shownNote }}</span>
         <span class="grow"></span>
-        <button type="button" class="image-viewer-button" v-tooltip="t('viewer.zoomOut')" @click="zoomAt(1 / 1.25)"><i class="bi bi-zoom-out"></i></button>
+        <button type="button" class="image-viewer-button" v-tooltip="t('viewer.zoomOut')" @click="zoomAt(1 / 1.25)"><i class="icon-zoom-out"></i></button>
         <button type="button" class="image-viewer-zoom" v-tooltip="t('viewer.fit')" @click="reset">{{ Math.round(scale * 100) }} %</button>
-        <button type="button" class="image-viewer-button" v-tooltip="t('viewer.zoomIn')" @click="zoomAt(1.25)"><i class="bi bi-zoom-in"></i></button>
-        <button type="button" class="image-viewer-button" v-tooltip="t('viewer.close')" @click="emit('close')"><i class="bi bi-x-lg"></i></button>
+        <button type="button" class="image-viewer-button" v-tooltip="t('viewer.zoomIn')" @click="zoomAt(1.25)"><i class="icon-zoom-in"></i></button>
+        <button type="button" class="image-viewer-button" v-tooltip="t('viewer.close')" @click="emit('close')"><i class="icon-x"></i></button>
       </div>
       <div ref="stage" class="image-viewer-stage" @click.self="emit('close')" @wheel="onWheel">
-        <img v-if="current?.src" :key="current.src" :src="current.src" :alt="current.title" draggable="false" class="image-viewer-image" :class="{zoomed: scale > 1, dragging: dragging}" :style="{transform: `translate(${shiftX}px, ${shiftY}px) scale(${scale})`}" @dblclick="onDoubleClick" @pointerdown="onPointerDown" @pointermove="onPointerMove" @pointerup="onPointerUp" @pointercancel="onPointerUp">
-        <i v-else class="bi bi-arrow-repeat image-viewer-spin"></i>
+        <img v-if="current?.src" :key="current.src" :src="current.src" :alt="current.title" draggable="false" class="image-viewer-image" :class="{zoomed: scale > 1, dragging: dragging}" :style="{transform: `translate(${shiftX}px, ${shiftY}px) scale(${scale})`}" @dblclick="onDoubleClick" @pointerdown="onPointerDown" @pointermove="onPointerMove" @pointerup="onPointerUp" @pointercancel="onPointerUp" @contextmenu.prevent="onContextMenu">
+        <i v-else class="icon-refresh-cw image-viewer-spin"></i>
       </div>
-      <button v-if="items.length > 1" type="button" class="image-viewer-step left" v-tooltip="t('viewer.previous')" @click="step(-1)"><i class="bi bi-chevron-left"></i></button>
-      <button v-if="items.length > 1" type="button" class="image-viewer-step right" v-tooltip="t('viewer.next')" @click="step(1)"><i class="bi bi-chevron-right"></i></button>
+      <button v-if="items.length > 1" type="button" class="image-viewer-step left" v-tooltip="t('viewer.previous')" @click="step(-1)"><i class="icon-chevron-left"></i></button>
+      <button v-if="items.length > 1" type="button" class="image-viewer-step right" v-tooltip="t('viewer.next')" @click="step(1)"><i class="icon-chevron-right"></i></button>
     </div>
   </Teleport>
 </template>
@@ -233,6 +318,13 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
 .image-viewer-count {
   font-size: 0.85rem;
   opacity: 0.7;
+}
+
+.image-viewer-note {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 0.8rem;
 }
 
 .image-viewer-button,

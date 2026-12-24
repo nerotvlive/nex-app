@@ -61,9 +61,9 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
     </div>
     <Transition name="setup-footer">
       <footer v-if="setupState.step !== 'welcome' && setupState.step !== 'done'" class="setup-footer relative z-1 flex items-center gap-3 px-6 py-4">
-        <button type="button" class="zyn-btn compact transparent" @click="back"><i class="bi bi-arrow-left"></i>{{ t('pages.setup.back') }}</button>
+        <button type="button" class="zyn-btn compact transparent" @click="back"><i class="icon-arrow-left"></i>{{ t('pages.setup.back') }}</button>
         <div class="setup-progress grow zyn-br-md" role="progressbar" :aria-valuenow="Math.round(progress * 100)" aria-valuemin="0" aria-valuemax="100"><span :style="{width: progress * 100 + '%'}"></span></div>
-        <button type="button" class="zyn-btn compact accent" @click="next">{{ t('pages.setup.next') }}<i class="bi bi-arrow-right"></i></button>
+        <button type="button" class="zyn-btn compact accent" @click="next">{{ t('pages.setup.next') }}<i class="icon-arrow-right"></i></button>
       </footer>
     </Transition>
   </div>

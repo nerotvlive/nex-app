@@ -30,7 +30,8 @@
     "move": "Drag to move, double-click to put back in the corner",
     "tabs": {
       "events": "Events",
-      "page": "Page"
+      "page": "Page",
+      "metrics": "Metrics"
     },
     "page": {
       "address": "Address",
@@ -38,6 +39,15 @@
       "params": "Params",
       "query": "Query",
       "tab": "Tab"
+    },
+    "metrics": {
+      "startup": "Startup (ms after the process start)",
+      "memory": "Java process",
+      "frontend": "Frontend (last sample)",
+      "pages": "Page switches (* = first time)",
+      "commands": "IPC commands (total time)",
+      "loading": "Loading…",
+      "off": "Measurements are only written in the development mode."
     }
   },
   "contextMenu": {
@@ -1437,7 +1447,8 @@
         "embedded": "Already included",
         "incompatible": "Doesn't work with",
         "unknown": "Unknown project ({id})"
-      }
+      },
+      "moreAuthors": " and {count} more"
     },
     "search": {
       "title": "Search",
@@ -2346,7 +2357,15 @@
     "fit": "Fit to window (0)",
     "close": "Close (Esc)",
     "previous": "Previous (←)",
-    "next": "Next (→)"
+    "next": "Next (→)",
+    "copy": "Copy",
+    "save": "Save as…",
+    "background": "Use as instance background",
+    "delete": "Delete",
+    "copied": "Picture copied",
+    "copyFailed": "The picture couldn’t be copied",
+    "saved": "Saved as {name}",
+    "saveFailed": "The picture couldn’t be saved"
   },
   "install": {
     "install": "Install",

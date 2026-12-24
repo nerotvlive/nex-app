@@ -76,16 +76,16 @@ async function repair() {
   <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
     <div class="flex flex-col gap-2 p-4">
       <div class="flex gap-4 items-center">
-        <i class="bi bi-exclamation-octagon flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-danger-trans"></i>
+        <i class="icon-octagon-alert flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-danger-trans"></i>
         <span class="font-bold grow">{{ t('pages.library.instance.danger.title') }}</span>
       </div>
       <div class="zyn-ov-darker-200 zyn-br-md p-1 px-2 flex justify-between items-center gap-3">
         <span class="flex flex-col min-w-0"><span>{{ t('pages.library.instance.danger.repair') }}</span><span class="text-xs opacity-50">{{ t('pages.library.instance.danger.repairHint') }}</span></span>
-        <button type="button" class="zyn-btn compact darker shrink-0" :disabled="repairing" @click="repair"><i class="bi" :class="repairing ? 'bi-arrow-repeat danger-spin' : 'bi-wrench-adjustable'"></i>{{ t('pages.library.instance.danger.repairButton') }}</button>
+        <button type="button" class="zyn-btn compact darker shrink-0" :disabled="repairing" @click="repair"><i :class="repairing ? 'icon-refresh-cw danger-spin' : 'icon-wrench'"></i>{{ t('pages.library.instance.danger.repairButton') }}</button>
       </div>
       <div class="zyn-ov-darker-200 zyn-br-md p-1 px-2 flex justify-between items-center gap-3">
         <span class="flex flex-col min-w-0"><span>{{ t('pages.library.instance.delete') }}</span><span class="text-xs opacity-50">{{ t('pages.library.instance.danger.deleteHint') }}</span></span>
-        <button type="button" class="zyn-btn compact hover-danger shrink-0" :class="{danger: confirmDelete}" :disabled="deleting" @click="remove" @blur="confirmDelete = false"><i class="bi bi-trash"></i>{{ confirmDelete ? t('pages.library.instance.confirmDelete') : t('pages.library.instance.danger.deleteButton') }}</button>
+        <button type="button" class="zyn-btn compact hover-danger shrink-0" :class="{danger: confirmDelete}" :disabled="deleting" @click="remove" @blur="confirmDelete = false"><i class="icon-trash-2"></i>{{ confirmDelete ? t('pages.library.instance.confirmDelete') : t('pages.library.instance.danger.deleteButton') }}</button>
       </div>
       <p v-if="message" class="text-sm px-1" :class="message.error ? 'zyn-text-danger-alt' : 'opacity-70'" role="status">{{ message.text }}</p>
     </div>

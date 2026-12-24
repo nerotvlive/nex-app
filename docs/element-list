@@ -21,6 +21,7 @@ com.zyneonstudios.apex.nexapp.integrations.zyndex.resource.types
 com.zyneonstudios.apex.nexapp.ipc
 com.zyneonstudios.apex.nexapp.ipc.commands
 com.zyneonstudios.apex.nexapp.logging
+com.zyneonstudios.apex.nexapp.metrics
 com.zyneonstudios.apex.nexapp.minecraft
 com.zyneonstudios.apex.nexapp.notifications
 com.zyneonstudios.apex.nexapp.server

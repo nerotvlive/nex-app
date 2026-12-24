@@ -79,7 +79,7 @@ val packageJson = frontendDir.resolve("package.json")
 
 node {
     version = "24.20.0"
-    pnpmVersion = "12.9.0"
+    pnpmVersion = "12.30.1"
     download = true
     nodeProjectDir = frontendDir
 }
@@ -312,6 +312,18 @@ val runApp = tasks.register<JavaExec>("runApp") {
     mainClass.set(appMainClass)
     args("-v", "-d", "-p", ".run/")
     jvmArgs("--enable-native-access=ALL-UNNAMED")
+    if (isMacOS) {
+        jvmArgs("-XstartOnFirstThread")
+    }
+}
+
+tasks.register<JavaExec>("runBuilt") {
+    group = "application"
+    description = "Starts the application with the built frontend and the memory options of the installers, in development mode with its data in .run/ (for measurements)"
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set(appMainClass)
+    args("-d", "-p", ".run/")
+    jvmArgs("--enable-native-access=ALL-UNNAMED", "-Xms64m", "-Xmx256m", "-Xss256k", "-XX:+UseG1GC", "-XX:G1PeriodicGCInterval=5000")
     if (isMacOS) {
         jvmArgs("-XstartOnFirstThread")
     }

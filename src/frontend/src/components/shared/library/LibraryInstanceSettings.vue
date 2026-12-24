@@ -29,9 +29,9 @@ const selected = computed(() => instances.value.find(entry => entry.id === props
 
 /** The tabs of the settings, in the order they are shown. */
 const TABS = [
-  {id: "instance", icon: "bi-box"},
-  {id: "design", icon: "bi-palette"},
-  {id: "game", icon: "bi-controller"}
+  {id: "instance", icon: "icon-box"},
+  {id: "design", icon: "icon-palette"},
+  {id: "game", icon: "icon-gamepad-2"}
 ] as const;
 
 /** The id of a tab of the settings. */

@@ -40,9 +40,9 @@ export const exportRequest = ref<{ instance: LocalInstance; format: PackExportFo
 
 /** The export formats in the order of the menu, with their icons. */
 const EXPORT_FORMATS: { format: PackExportFormat; icon: string }[] = [
-    {format: 'nexpack', icon: 'bi bi-box-seam'},
-    {format: 'mrpack', icon: 'bi bi-file-earmark-zip'},
-    {format: 'curseforge', icon: 'bi bi-file-earmark-zip'}
+    {format: 'nexpack', icon: 'icon-package'},
+    {format: 'mrpack', icon: 'icon-file-archive'},
+    {format: 'curseforge', icon: 'icon-file-archive'}
 ];
 
 /**
@@ -97,14 +97,14 @@ export interface InstanceMenuActions {
  * @returns the entries
  */
 export const instanceMenu = (instance: LocalInstance, actions: InstanceMenuActions = {}): ContextMenuEntry[] => [
-    {id: 'open', labelKey: 'pages.library.menu.instance.open', icon: 'bi bi-box-arrow-in-right', visible: !!actions.open, action: () => actions.open?.()},
-    {id: 'play', labelKey: 'pages.library.menu.instance.play', icon: 'bi bi-play-fill', visible: !!actions.play, action: () => actions.play?.()},
+    {id: 'open', labelKey: 'pages.library.menu.instance.open', icon: 'icon-log-in', visible: !!actions.open, action: () => actions.open?.()},
+    {id: 'play', labelKey: 'pages.library.menu.instance.play', icon: 'icon-play', visible: !!actions.play, action: () => actions.play?.()},
     {separator: true},
-    {id: 'folder', labelKey: 'pages.library.menu.instance.folder', icon: 'bi bi-folder2-open', action: () => void openInstanceFolder(instance.id)},
+    {id: 'folder', labelKey: 'pages.library.menu.instance.folder', icon: 'icon-folder-open', action: () => void openInstanceFolder(instance.id)},
     {
         id: 'export',
         labelKey: 'pages.library.menu.instance.export',
-        icon: 'bi bi-box-arrow-up',
+        icon: 'icon-share',
         children: EXPORT_FORMATS.map(entry => ({
             id: 'export-' + entry.format,
             labelKey: 'pages.library.menu.instance.formats.' + entry.format,
@@ -114,5 +114,5 @@ export const instanceMenu = (instance: LocalInstance, actions: InstanceMenuActio
             }
         }))
     },
-    {id: 'repair', labelKey: 'pages.library.menu.instance.repair', icon: 'bi bi-wrench-adjustable', action: () => void runRepair(instance)}
+    {id: 'repair', labelKey: 'pages.library.menu.instance.repair', icon: 'icon-wrench', action: () => void runRepair(instance)}
 ];

@@ -90,7 +90,7 @@ onMounted(async () => {
   <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
     <div class="flex flex-col" :class="compact ? 'p-2 gap-0' : 'p-4 gap-2'">
       <div class="flex gap-4 items-center" v-if="!compact">
-        <i class="bi bi-person-circle flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+        <i class="icon-circle-user flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
         <span class="font-bold">{{ t('pages.tools.accounts.title') }}</span>
       </div>
       <div class="p-2 flex flex-col gap-2">
@@ -109,9 +109,9 @@ onMounted(async () => {
             {{ t('pages.tools.accounts.expired') }}
           </span>
             <span v-if="account.active" class="text-xs opacity-75">{{ t('pages.tools.accounts.active') }}</span>
-            <i v-if="busy === account.uuid" class="bi bi-arrow-repeat icon-loader"/>
+            <i v-if="busy === account.uuid" class="icon-refresh-cw icon-loader"/>
             <button v-else class="zyn-btn compact transparent" :class="{'remove-confirm': confirmRemove === account.uuid}" v-tooltip="t('pages.tools.accounts.remove')" @click.stop="removeAccount(account.uuid)" @mouseleave="confirmRemove === account.uuid && (confirmRemove = null)">
-              <i class="bi" :class="confirmRemove === account.uuid ? 'bi-trash-fill' : 'bi-trash'"/>
+              <i :class="confirmRemove === account.uuid ? 'icon-trash-2' : 'icon-trash-2'"/>
               <span v-if="confirmRemove === account.uuid">{{ t('pages.tools.accounts.confirm') }}</span>
             </button>
           </div>
@@ -120,7 +120,7 @@ onMounted(async () => {
       </div>
       <div class="flex flex-wrap gap-2 mb-2 h-full flex-1 ml-2 items-end">
         <button @click="addAccount" class="zyn-btn compact" :disabled="loggingIn">
-          <i class="bi" :class="loggingIn ? 'bi-arrow-repeat icon-loader' : 'bi-person-plus'"/>
+          <i :class="loggingIn ? 'icon-refresh-cw icon-loader' : 'icon-user-plus'"/>
           {{ loggingIn ? t('pages.tools.accounts.running') : t('pages.tools.accounts.add') }}
         </button>
       </div>

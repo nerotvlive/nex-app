@@ -292,8 +292,8 @@
         <div class="w-full h-full gap-2 flex justify-start items-center min-w-0">
           <img alt="" class="z-n1 h-4 ml-3 shrink-0" :src="titleLogo">
           <div v-if="!isSetup" class="flex gap-1 shrink-0">
-            <button type="button" class="bi bi-chevron-left px-1 transition" :class="canGoBack ? 'opacity-50 hover:opacity-100 cursor-pointer' : 'opacity-25 cursor-default'" :disabled="!canGoBack" v-tooltip="t('titlebar.back')" :aria-label="t('titlebar.back')" @click="router.back()"></button>
-            <button type="button" class="bi bi-chevron-right px-1 transition" :class="canGoForward ? 'opacity-50 hover:opacity-100 cursor-pointer' : 'opacity-25 cursor-default'" :disabled="!canGoForward" v-tooltip="t('titlebar.forward')" :aria-label="t('titlebar.forward')" @click="router.forward()"></button>
+            <button type="button" class="icon-chevron-left px-1 transition" :class="canGoBack ? 'opacity-50 hover:opacity-100 cursor-pointer' : 'opacity-25 cursor-default'" :disabled="!canGoBack" v-tooltip="t('titlebar.back')" :aria-label="t('titlebar.back')" @click="router.back()"></button>
+            <button type="button" class="icon-chevron-right px-1 transition" :class="canGoForward ? 'opacity-50 hover:opacity-100 cursor-pointer' : 'opacity-25 cursor-default'" :disabled="!canGoForward" v-tooltip="t('titlebar.forward')" :aria-label="t('titlebar.forward')" @click="router.forward()"></button>
           </div>
           <TitlebarTabs v-if="withTabs"/>
         </div>
@@ -303,7 +303,7 @@
       </template>
       <template #end>
         <div class="w-full h-full flex justify-end items-center gap-2 pr-3">
-          <button v-if="getApiStatus().version.update" @click="showUpdateDialog(true);" class="zyn-btn compact scale-75"><span class="px-2 flex gap-3"><i class="bi bi-download zyn-text-accent-alt"/>{{t("pages.settings.menu.update")}}</span></button>
+          <button v-if="getApiStatus().version.update" @click="showUpdateDialog(true);" class="zyn-btn compact scale-75"><span class="px-2 flex gap-3"><i class="icon-download zyn-text-accent-alt"/>{{t("pages.settings.menu.update")}}</span></button>
           <router-link v-if="runningDownload" to="/downloads" class="titlebar-downloads zyn-btn compact transparent text-sm"
                        :aria-label="downloadsLabel" v-tooltip="downloadsLabel">
             <i aria-hidden="true" class="icon-download"/>
@@ -337,7 +337,7 @@
                <span class="grow">{{ t('menu.dashboard') }}</span>
              </router-link>
              <router-link v-if="!isApp" to="/dashboard" id="dashboard-button" class="zyn-btn compact transparent" active-class="active">
-               <i class="bi bi-house-door"></i>
+               <i class="icon-house"></i>
                <span class="grow">{{ t('menu.start') }}</span>
              </router-link>
              <router-link v-if="isApp" to="/discover" id="discover-button" class="zyn-btn compact transparent" active-class="active">

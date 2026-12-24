@@ -63,26 +63,26 @@ function editEntries(context: ContextMenuContext): ContextMenuEntry[] {
     const editable = editableOf(context);
     const selected = selectionOf(editable);
     if (!editable) {
-        return selected === "" ? [] : [{id: "copy", labelKey: "contextMenu.copy", icon: "bi bi-copy", action: () => void copyText(selected)}];
+        return selected === "" ? [] : [{id: "copy", labelKey: "contextMenu.copy", icon: "icon-copy", action: () => void copyText(selected)}];
     }
     const readOnly = isReadOnly(editable);
     return [
         {
-            id: "cut", labelKey: "contextMenu.cut", icon: "bi bi-scissors", shortcut: "Ctrl+X", disabled: readOnly || selected === "",
+            id: "cut", labelKey: "contextMenu.cut", icon: "icon-scissors", shortcut: "Ctrl+X", disabled: readOnly || selected === "",
             action: () => {
                 void copyText(selected);
                 insertText(editable, "");
             }
         },
-        {id: "copy", labelKey: "contextMenu.copy", icon: "bi bi-copy", shortcut: "Ctrl+C", disabled: selected === "", action: () => void copyText(selected)},
+        {id: "copy", labelKey: "contextMenu.copy", icon: "icon-copy", shortcut: "Ctrl+C", disabled: selected === "", action: () => void copyText(selected)},
         {
-            id: "paste", labelKey: "contextMenu.paste", icon: "bi bi-clipboard", shortcut: "Ctrl+V", disabled: readOnly,
+            id: "paste", labelKey: "contextMenu.paste", icon: "icon-clipboard", shortcut: "Ctrl+V", disabled: readOnly,
             action: () => {
                 navigator.clipboard.readText().then(text => insertText(editable, text)).catch(() => undefined);
             }
         },
         {
-            id: "selectAll", labelKey: "contextMenu.selectAll", icon: "bi bi-input-cursor-text", shortcut: "Ctrl+A",
+            id: "selectAll", labelKey: "contextMenu.selectAll", icon: "icon-text-cursor-input", shortcut: "Ctrl+A",
             action: () => {
                 if (isTextField(editable)) {
                     editable.select();
@@ -97,7 +97,7 @@ function editEntries(context: ContextMenuContext): ContextMenuEntry[] {
 function generalEntries(): ContextMenuEntry[] {
     return [
         ...developmentEntries(),
-        {id: "reload", labelKey: "contextMenu.reload", icon: "bi bi-arrow-clockwise", shortcut: ZyneonSettings.isDev ? "F5" : undefined, action: () => location.reload()}
+        {id: "reload", labelKey: "contextMenu.reload", icon: "icon-rotate-cw", shortcut: ZyneonSettings.isDev ? "F5" : undefined, action: () => location.reload()}
     ];
 }
 
@@ -108,12 +108,12 @@ function developmentEntries(): ContextMenuItem[] {
     return [{
         id: "developmentOptions",
         labelKey: "contextMenu.development",
-        icon: "bi bi-code",
+        icon: "icon-code",
         children: [
             {
                 id: "devTools",
                 labelKey: "contextMenu.devTools",
-                icon: "bi bi-bug",
+                icon: "icon-bug",
                 shortcut: "F12",
                 visible: () => typeof window.openDevTools === "function",
                 action: () => void window.openDevTools?.()
@@ -121,7 +121,7 @@ function developmentEntries(): ContextMenuItem[] {
             {
                 id: "debugOverlay",
                 labelKey: "contextMenu.debugOverlay",
-                icon: "bi bi-activity",
+                icon: "icon-activity",
                 checked: () => debugState.enabled,
                 action: () => setDebugOverlay(!debugState.enabled)
             },
@@ -132,13 +132,13 @@ function developmentEntries(): ContextMenuItem[] {
             {
                 id: "clearStorage",
                 labelKey: "contextMenu.clearCache.storage",
-                icon: "bi bi-trash",
+                icon: "icon-trash-2",
                 action: () => localStorage.clear()
             },
             {
                 id: "clearStorageReload",
                 labelKey: "contextMenu.clearCache.storageReload",
-                icon: "bi bi-arrow-clockwise",
+                icon: "icon-rotate-cw",
                 danger: true,
                 action: () => {
                     localStorage.clear();

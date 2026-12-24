@@ -32,6 +32,7 @@ public final class IpcCommands {
         NexApp3Commands.register(router);
         ShortcutCommands.register(router);
         DiscordCommands.register(router);
+        MetricsCommands.register(router);
         JavaRuntimeCommands javaRuntimes = new JavaRuntimeCommands();
         javaRuntimes.register(router);
         DownloadCommands downloads = new DownloadCommands(javaRuntimes);

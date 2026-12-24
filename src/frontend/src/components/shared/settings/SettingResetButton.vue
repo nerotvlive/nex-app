@@ -20,6 +20,6 @@ const {t} = useI18n();
           v-tooltip="t(label ?? 'pages.settings.instance.reset')"
           :aria-label="t(label ?? 'pages.settings.instance.reset')"
           @click="emit('reset')">
-    <i class="bi bi-arrow-counterclockwise"></i>
+    <i class="icon-rotate-ccw"></i>
   </button>
 </template>

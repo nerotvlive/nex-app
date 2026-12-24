@@ -8,6 +8,7 @@ import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance;
 import com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstances;
 import com.zyneonstudios.apex.nexapp.logging.Logger;
 import com.zyneonstudios.apex.nexapp.minecraft.ModLoader;
+import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
@@ -754,7 +755,7 @@ public final class ContentManager {
         Files.createDirectories(folder);
         boolean enabled = replaced == null || !replaced.getFileName().toString().endsWith(ContentKind.DISABLED_SUFFIX);
         String newName = target.fileName() + (enabled ? "" : ContentKind.DISABLED_SUFFIX);
-        if (target.fileName().isBlank() || newName.contains("/") || newName.contains("\\") || newName.startsWith(".")) {
+        if (target.fileName().isBlank() || newName.contains("/") || newName.contains("\\") || (OperatingSystem.isWindows() && newName.contains(":")) || newName.startsWith(".")) {
             throw new IOException("The platform sent an invalid file name");
         }
         Path staging = Files.createDirectories(LocalInstances.dataFolder(instance.directory()).resolve("downloads"));
@@ -977,7 +978,7 @@ public final class ContentManager {
      * @throws IllegalArgumentException if the name isn't a plain file name of that folder
      */
     public static Path child(Path folder, String name) {
-        if (name == null || name.isBlank() || name.contains("/") || name.contains("\\") || name.equals(".") || name.equals("..")) {
+        if (name == null || name.isBlank() || name.contains("/") || name.contains("\\") || (OperatingSystem.isWindows() && name.contains(":")) || name.equals(".") || name.equals("..")) {
             throw new IllegalArgumentException("Invalid file name");
         }
         Path file = folder.resolve(name).normalize();

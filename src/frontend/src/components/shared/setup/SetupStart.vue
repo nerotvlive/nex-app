@@ -10,10 +10,10 @@ const {t} = useI18n();
 
 /** The pages that can be a start page or the page of new tabs. */
 const PAGES = [
-  {path: "/dashboard", icon: "bi-grid-1x2", labelKey: "menu.dashboard"},
-  {path: "/discover", icon: "bi-compass", labelKey: "menu.discover"},
-  {path: "/library", icon: "bi-collection", labelKey: "menu.library"},
-  {path: "/skins", icon: "bi-person-bounding-box", labelKey: "menu.skins"}
+  {path: "/dashboard", icon: "icon-gallery-vertical-end", labelKey: "menu.dashboard"},
+  {path: "/discover", icon: "icon-compass", labelKey: "menu.discover"},
+  {path: "/library", icon: "icon-library", labelKey: "menu.library"},
+  {path: "/skins", icon: "icon-shirt", labelKey: "menu.skins"}
 ];
 
 /** The page of new tabs. */
@@ -65,11 +65,11 @@ function setDiscord(enabled: boolean) {
 
 <template>
   <div class="flex flex-col gap-6">
-    <SetupHeading icon="bi-house" :title="t('pages.setup.start.title')" :description="t('pages.setup.start.description')"/>
+    <SetupHeading icon="icon-house" :title="t('pages.setup.start.title')" :description="t('pages.setup.start.description')"/>
     <div class="flex flex-col gap-2">
       <span class="text-sm font-bold">{{ t('pages.settings.general.basics.landingPage.title') }}</span>
       <div class="pages grid gap-2" role="radiogroup" :aria-label="t('pages.settings.general.basics.landingPage.title')">
-        <button v-for="(page, index) in PAGES" :key="page.path" type="button" role="radio" class="page zyn-br-md p-3 flex flex-col items-start gap-2" :class="{chosen: newTabPage === page.path}" :style="{'--index': index}" :aria-checked="newTabPage === page.path" @click="setNewTabPage(page.path)"><i class="bi text-xl" :class="page.icon"></i><span>{{ t(page.labelKey) }}</span></button>
+        <button v-for="(page, index) in PAGES" :key="page.path" type="button" role="radio" class="page zyn-br-md p-3 flex flex-col items-start gap-2" :class="{chosen: newTabPage === page.path}" :style="{'--index': index}" :aria-checked="newTabPage === page.path" @click="setNewTabPage(page.path)"><i class="text-xl" :class="page.icon"></i><span>{{ t(page.labelKey) }}</span></button>
       </div>
     </div>
     <div class="flex flex-col gap-2">

@@ -19,13 +19,13 @@ const {t} = useI18n();
 
 /** The tabs of the contents with their icons, in the order of `CONTENTS_TABS`. */
 const TABS = [
-  {id: "about", icon: "bi-text-paragraph"},
-  {id: "mods", icon: "bi-code-slash"},
-  {id: "worlds", icon: "bi-map"},
-  {id: "servers", icon: "bi-server"},
-  {id: "resourcepacks", icon: "bi-brush"},
-  {id: "shaders", icon: "bi-cloud-fog2"},
-  {id: "gallery", icon: "bi-image"}
+  {id: "about", icon: "icon-text-align-start"},
+  {id: "mods", icon: "icon-code-xml"},
+  {id: "worlds", icon: "icon-map"},
+  {id: "servers", icon: "icon-server"},
+  {id: "resourcepacks", icon: "icon-paintbrush"},
+  {id: "shaders", icon: "icon-cloud-fog"},
+  {id: "gallery", icon: "icon-image"}
 ] as const;
 
 /** The tab that is shown, remembered per instance; `about` for instances where none was chosen yet. */

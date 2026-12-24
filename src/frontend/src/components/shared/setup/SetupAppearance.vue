@@ -35,13 +35,13 @@ const sameColor = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
 <template>
   <div class="flex flex-col gap-6">
-    <SetupHeading icon="bi-sliders" :title="t('pages.setup.appearance.title')" :description="t('pages.setup.appearance.description')"/>
+    <SetupHeading icon="icon-sliders-horizontal" :title="t('pages.setup.appearance.title')" :description="t('pages.setup.appearance.description')"/>
     <div class="flex flex-col gap-2">
       <div class="zyn-ov-darker-200 zyn-br-md p-1 px-2 flex justify-between items-center gap-4">
         <span class="flex flex-col py-1"><span>{{ t('pages.setup.appearance.accent') }}</span><span class="text-xs opacity-50">{{ t('pages.setup.appearance.accentHint') }}</span></span>
         <span class="flex items-center gap-2">
           <button v-for="color in ACCENT_PRESETS" :key="color" type="button" class="swatch" :class="{active: sameColor(color, appearance.accent)}" :style="{background: color}" :aria-label="color" :aria-pressed="sameColor(color, appearance.accent)" @click="appearance.accent = color"></button>
-          <label class="swatch custom" :class="{active: !ACCENT_PRESETS.some(color => sameColor(color, appearance.accent))}" :style="{background: appearance.accent}" v-tooltip="t('pages.setup.appearance.customAccent')"><i class="bi bi-eyedropper"></i><input type="color" class="sr-only" :value="appearance.accent" @input="appearance.accent = ($event.target as HTMLInputElement).value"></label>
+          <label class="swatch custom" :class="{active: !ACCENT_PRESETS.some(color => sameColor(color, appearance.accent))}" :style="{background: appearance.accent}" v-tooltip="t('pages.setup.appearance.customAccent')"><i class="icon-pipette"></i><input type="color" class="sr-only" :value="appearance.accent" @input="appearance.accent = ($event.target as HTMLInputElement).value"></label>
         </span>
       </div>
       <div class="zyn-ov-darker-200 zyn-br-md p-1 px-2 flex justify-between items-center gap-4">
@@ -63,7 +63,7 @@ const sameColor = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
         <input type="checkbox" class="zyn-switch" :checked="appearance.renderEffects" :aria-label="t('pages.settings.appearance.personal.renderEffects.title')" @change="appearance.renderEffects = ($event.target as HTMLInputElement).checked">
       </div>
     </div>
-    <p class="text-sm opacity-50"><i class="bi bi-info-circle mr-1"></i>{{ t('pages.setup.appearance.more') }}</p>
+    <p class="text-sm opacity-50"><i class="icon-info mr-1"></i>{{ t('pages.setup.appearance.more') }}</p>
   </div>
 </template>
 

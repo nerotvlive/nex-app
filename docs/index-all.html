@@ -258,7 +258,8 @@ an installation that starts or fails.</div>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/ipc/commands/AppCommands.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">AppCommands</a> - Class in <a href="com/zyneonstudios/apex/nexapp/ipc/commands/package-summary.html">com.zyneonstudios.apex.nexapp.ipc.commands</a></dt>
 <dd>
-<div class="block">The command <code>app.status</code>: version, update state, system and development mode of the app.</div>
+<div class="block">The commands <code>app.status</code> (version, update state, system and development mode of the app) and
+<code>app.focused</code> (a window got the focus, the updater checks again if its last check is old enough).</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/updater/UpdatePackage.html#APPIMAGE" class="member-name-link">APPIMAGE</a> - Enum constant in enum class com.zyneonstudios.apex.nexapp.updater.<a href="com/zyneonstudios/apex/nexapp/updater/UpdatePackage.html" title="enum class in com.zyneonstudios.apex.nexapp.updater">UpdatePackage</a></dt>
 <dd>
@@ -564,6 +565,10 @@ are looked for in the downloads folder of the user, checked by SHA-1 and copied 
 <dd>
 <div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/integrations/packs/PackLink.Update.html#param-checked"><code>checked</code></a> record component.</div>
 </dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/updater/Updater.html#checkOnFocus()" class="member-name-link">checkOnFocus()</a> - Method in class com.zyneonstudios.apex.nexapp.updater.<a href="com/zyneonstudios/apex/nexapp/updater/Updater.html" title="class in com.zyneonstudios.apex.nexapp.updater">Updater</a></dt>
+<dd>
+<div class="block">Checks again because a window of the app got the focus, so an update shows up soon after the user comes back.</div>
+</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.html#checkpoint()" class="member-name-link">checkpoint()</a> - Method in class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Job.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Job</a></dt>
 <dd>
 <div class="block">Waits until the group may continue (it owns the slot and is not paused).</div>
@@ -598,6 +603,12 @@ installed Minecraft version and loader, and the upgrade to a newer Minecraft ver
 <dt><a href="com/zyneonstudios/apex/nexapp/minecraft/MavenArtifact.html#classifier()" class="member-name-link">classifier()</a> - Method in record class com.zyneonstudios.apex.nexapp.minecraft.<a href="com/zyneonstudios/apex/nexapp/minecraft/MavenArtifact.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">MavenArtifact</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/minecraft/MavenArtifact.html#param-classifier"><code>classifier</code></a> record component.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/instance/LocalInstances.html#cleanText(java.lang.String,int)" class="member-name-link">cleanText(String, int)</a> - Static method in class com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.<a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/instance/LocalInstances.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstances</a></dt>
+<dd>
+<div class="block">Cleans a text that is shown in the interface, like the name of an instance from a modpack of the internet:
+control characters and the characters that turn the writing direction (they can disguise a name) are removed,
+blanks at the ends are cut and the text is shortened without splitting a character.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.Builder.html#clearButtons()" class="member-name-link">clearButtons()</a> - Method in class com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.Builder.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordActivity.Builder</a></dt>
 <dd>&nbsp;</dd>
@@ -759,6 +770,11 @@ commands from the pages of the native windows through a webview binding and answ
 <dd>
 <div class="block">Logging of NEX App, see <a href="com/zyneonstudios/apex/nexapp/logging/Logger.html" title="class in com.zyneonstudios.apex.nexapp.logging"><code>Logger</code></a>.</div>
 </dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/metrics/package-summary.html">com.zyneonstudios.apex.nexapp.metrics</a> - package com.zyneonstudios.apex.nexapp.metrics</dt>
+<dd>
+<div class="block">Measurements for optimizing the app in the development mode: startup phases, IPC command times, page switches and
+memory, written to a file per session.</div>
+</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/minecraft/package-summary.html">com.zyneonstudios.apex.nexapp.minecraft</a> - package com.zyneonstudios.apex.nexapp.minecraft</dt>
 <dd>
 <div class="block">Installs and launches Minecraft: every vanilla version from Mojang's manifest and the mod loaders Fabric, Quilt,
@@ -794,6 +810,10 @@ Forge and NeoForge.</div>
 <dt><a href="com/zyneonstudios/apex/nexapp/ipc/IpcRequest.html#command()" class="member-name-link">command()</a> - Method in record class com.zyneonstudios.apex.nexapp.ipc.<a href="com/zyneonstudios/apex/nexapp/ipc/IpcRequest.html" title="class in com.zyneonstudios.apex.nexapp.ipc">IpcRequest</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/ipc/IpcRequest.html#param-command"><code>command</code></a> record component.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/metrics/Metrics.html#command(java.lang.String,long)" class="member-name-link">command(String, long)</a> - Method in class com.zyneonstudios.apex.nexapp.metrics.<a href="com/zyneonstudios/apex/nexapp/metrics/Metrics.html" title="class in com.zyneonstudios.apex.nexapp.metrics">Metrics</a></dt>
+<dd>
+<div class="block">Counts one call of an IPC command, only while the measurements are on.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordIpcClient.html#command(java.lang.String,tools.jackson.databind.node.ObjectNode)" class="member-name-link">command(String, ObjectNode)</a> - Method in class com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordIpcClient.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordIpcClient</a></dt>
 <dd>
@@ -1285,6 +1305,8 @@ and one on the desktop.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.Builder.html#details(java.lang.String)" class="member-name-link">details(String)</a> - Method in class com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.Builder.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordActivity.Builder</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/instance/StyleImageCache.html#detect(byte%5B%5D)" class="member-name-link">detect(byte[])</a> - Static method in class com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.<a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/instance/StyleImageCache.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">StyleImageCache</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/updater/UpdatePackage.html#detect(com.zyneonstudios.apex.nexapp.updater.Updater.Installation,com.zyneonstudios.apex.nexapp.utils.OperatingSystem,java.nio.file.Path,java.lang.String,java.lang.String,java.nio.file.Path,boolean)" class="member-name-link">detect(Updater.Installation, OperatingSystem, Path, String, String, Path, boolean)</a> - Static method in enum class com.zyneonstudios.apex.nexapp.updater.<a href="com/zyneonstudios/apex/nexapp/updater/UpdatePackage.html" title="enum class in com.zyneonstudios.apex.nexapp.updater">UpdatePackage</a></dt>
 <dd>
 <div class="block">Finds out which package the running NEX App comes from.</div>
@@ -1594,10 +1616,17 @@ last.</div>
 <dd>
 <div class="block">Metadata without anything.</div>
 </dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/metrics/Metrics.html#enable(java.nio.file.Path)" class="member-name-link">enable(Path)</a> - Method in class com.zyneonstudios.apex.nexapp.metrics.<a href="com/zyneonstudios/apex/nexapp/metrics/Metrics.html" title="class in com.zyneonstudios.apex.nexapp.metrics">Metrics</a></dt>
+<dd>
+<div class="block">Turns the measurements on: the session file is created, the marks reached so far are written and a background
+thread writes a snapshot every <a href="com/zyneonstudios/apex/nexapp/metrics/Metrics.html#SNAPSHOT_INTERVAL"><code>Metrics.SNAPSHOT_INTERVAL</code></a> milliseconds.</div>
+</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/content/ContentManager.ContentFile.html#enabled()" class="member-name-link">enabled()</a> - Method in record class com.zyneonstudios.apex.nexapp.integrations.content.<a href="com/zyneonstudios/apex/nexapp/integrations/content/ContentManager.ContentFile.html" title="class in com.zyneonstudios.apex.nexapp.integrations.content">ContentManager.ContentFile</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/integrations/content/ContentManager.ContentFile.html#param-enabled"><code>enabled</code></a> record component.</div>
 </dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/metrics/Metrics.html#enabled()" class="member-name-link">enabled()</a> - Method in class com.zyneonstudios.apex.nexapp.metrics.<a href="com/zyneonstudios/apex/nexapp/metrics/Metrics.html" title="class in com.zyneonstudios.apex.nexapp.metrics">Metrics</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.html#end()" class="member-name-link">end()</a> - Method in record class com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordActivity</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.html#param-end"><code>end</code></a> record component.</div>
@@ -2320,6 +2349,10 @@ app runs or a downloaded update is ready, so they can reload the app status.</di
 <dd>
 <div class="block">Returns the standard category for the given type.</div>
 </dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/metrics/Metrics.html#frontend(tools.jackson.databind.JsonNode)" class="member-name-link">frontend(JsonNode)</a> - Method in class com.zyneonstudios.apex.nexapp.metrics.<a href="com/zyneonstudios/apex/nexapp/metrics/Metrics.html" title="class in com.zyneonstudios.apex.nexapp.metrics">Metrics</a></dt>
+<dd>
+<div class="block">Remembers a sample of the frontend, only while the measurements are on.</div>
+</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/server/FrontendAssets.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.server">FrontendAssets</a> - Class in <a href="com/zyneonstudios/apex/nexapp/server/package-summary.html">com.zyneonstudios.apex.nexapp.server</a></dt>
 <dd>
 <div class="block">The bundled frontend (<code>static/</code> on the classpath) as responses for the app scheme of the webview.</div>
@@ -2429,6 +2462,8 @@ missing.</div>
 <div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.InstanceInfo.html#param-gameVersions"><code>gameVersions</code></a> record component.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/ipc/IpcRouter.html#get()" class="member-name-link">get()</a> - Static method in class com.zyneonstudios.apex.nexapp.ipc.<a href="com/zyneonstudios/apex/nexapp/ipc/IpcRouter.html" title="class in com.zyneonstudios.apex.nexapp.ipc">IpcRouter</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/metrics/Metrics.html#get()" class="member-name-link">get()</a> - Static method in class com.zyneonstudios.apex.nexapp.metrics.<a href="com/zyneonstudios/apex/nexapp/metrics/Metrics.html" title="class in com.zyneonstudios.apex.nexapp.metrics">Metrics</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/logging/Logger.html#get(java.lang.Class)" class="member-name-link">get(Class)</a> - Static method in class com.zyneonstudios.apex.nexapp.logging.<a href="com/zyneonstudios/apex/nexapp/logging/Logger.html" title="class in com.zyneonstudios.apex.nexapp.logging">Logger</a></dt>
 <dd>&nbsp;</dd>
@@ -4091,6 +4126,14 @@ layout for launchers) into readable lines like <code>[12:00:00] [Render thread/I
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/utils/Json.html#mapper()" class="member-name-link">mapper()</a> - Static method in class com.zyneonstudios.apex.nexapp.utils.<a href="com/zyneonstudios/apex/nexapp/utils/Json.html" title="class in com.zyneonstudios.apex.nexapp.utils">Json</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/metrics/Metrics.html#mark(java.lang.String)" class="member-name-link">mark(String)</a> - Method in class com.zyneonstudios.apex.nexapp.metrics.<a href="com/zyneonstudios/apex/nexapp/metrics/Metrics.html" title="class in com.zyneonstudios.apex.nexapp.metrics">Metrics</a></dt>
+<dd>
+<div class="block">Remembers that a startup phase was reached now.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/metrics/Metrics.html#mark(java.lang.String,long)" class="member-name-link">mark(String, long)</a> - Method in class com.zyneonstudios.apex.nexapp.metrics.<a href="com/zyneonstudios/apex/nexapp/metrics/Metrics.html" title="class in com.zyneonstudios.apex.nexapp.metrics">Metrics</a></dt>
+<dd>
+<div class="block">Remembers when a startup phase was reached.</div>
+</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.AboutInfo.html#markdown()" class="member-name-link">markdown()</a> - Method in record class com.zyneonstudios.apex.nexapp.ipc.commands.<a href="com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.AboutInfo.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">InstanceCommands.AboutInfo</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/ipc/commands/InstanceCommands.AboutInfo.html#param-markdown"><code>markdown</code></a> record component.</div>
@@ -4228,6 +4271,12 @@ when the pack accepts any minor version of the given major version.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/updater/UpdatePackage.html#method()" class="member-name-link">method()</a> - Method in enum class com.zyneonstudios.apex.nexapp.updater.<a href="com/zyneonstudios/apex/nexapp/updater/UpdatePackage.html" title="enum class in com.zyneonstudios.apex.nexapp.updater">UpdatePackage</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/metrics/Metrics.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.metrics">Metrics</a> - Class in <a href="com/zyneonstudios/apex/nexapp/metrics/package-summary.html">com.zyneonstudios.apex.nexapp.metrics</a></dt>
+<dd>
+<div class="block">Collects measurements while the app runs in the development mode: when the startup phases were reached, how long
+IPC commands take, how long page switches take, the memory of the Java process and what the frontend reports (its
+memory, DOM size and long tasks).</div>
+</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/auth/MicrosoftAuthenticator.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.auth">MicrosoftAuthenticator</a> - Class in <a href="com/zyneonstudios/apex/nexapp/auth/package-summary.html">com.zyneonstudios.apex.nexapp.auth</a></dt>
 <dd>
 <div class="block">Signs Minecraft Java accounts in through Microsoft.</div>
@@ -4949,6 +4998,10 @@ line.</div>
 <dt><a href="com/zyneonstudios/apex/nexapp/app/instance/LaunchRequest.html#packs()" class="member-name-link">packs()</a> - Method in record class com.zyneonstudios.apex.nexapp.app.instance.<a href="com/zyneonstudios/apex/nexapp/app/instance/LaunchRequest.html" title="class in com.zyneonstudios.apex.nexapp.app.instance">LaunchRequest</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/app/instance/LaunchRequest.html#param-packs"><code>packs</code></a> record component.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/metrics/Metrics.html#page(java.lang.String,double,boolean)" class="member-name-link">page(String, double, boolean)</a> - Method in class com.zyneonstudios.apex.nexapp.metrics.<a href="com/zyneonstudios/apex/nexapp/metrics/Metrics.html" title="class in com.zyneonstudios.apex.nexapp.metrics">Metrics</a></dt>
+<dd>
+<div class="block">Remembers a page switch of the frontend, only while the measurements are on.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/events/PageLoadEvent.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.events">PageLoadEvent</a> - Class in <a href="com/zyneonstudios/apex/nexapp/events/package-summary.html">com.zyneonstudios.apex.nexapp.events</a></dt>
 <dd>
@@ -6144,11 +6197,17 @@ version.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.html#snapshot()" class="member-name-link">snapshot()</a> - Method in class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/metrics/Metrics.html#snapshot()" class="member-name-link">snapshot()</a> - Method in class com.zyneonstudios.apex.nexapp.metrics.<a href="com/zyneonstudios/apex/nexapp/metrics/Metrics.html" title="class in com.zyneonstudios.apex.nexapp.metrics">Metrics</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/notifications/NotificationService.html#snapshot()" class="member-name-link">snapshot()</a> - Method in class com.zyneonstudios.apex.nexapp.notifications.<a href="com/zyneonstudios/apex/nexapp/notifications/NotificationService.html" title="class in com.zyneonstudios.apex.nexapp.notifications">NotificationService</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Snapshot.html#%3Cinit%3E(java.util.List,java.util.List,java.util.List,java.util.List,com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Sample,long,long,com.zyneonstudios.apex.nexapp.downloads.DownloadManager.Preferences)" class="member-name-link">Snapshot(List, List, List, List, DownloadManager.Sample, long, long, DownloadManager.Preferences)</a> - Constructor for record class com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Snapshot.html" title="class in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Snapshot</a></dt>
 <dd>
 <div class="block">Creates an instance of a <code>Snapshot</code> record class.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/metrics/Metrics.html#SNAPSHOT_INTERVAL" class="member-name-link">SNAPSHOT_INTERVAL</a> - Static variable in class com.zyneonstudios.apex.nexapp.metrics.<a href="com/zyneonstudios/apex/nexapp/metrics/Metrics.html" title="class in com.zyneonstudios.apex.nexapp.metrics">Metrics</a></dt>
+<dd>
+<div class="block">How often a snapshot is written to the file, in milliseconds.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/curseforge/CurseforgeApi.Search.html#sortField()" class="member-name-link">sortField()</a> - Method in record class com.zyneonstudios.apex.nexapp.integrations.curseforge.<a href="com/zyneonstudios/apex/nexapp/integrations/curseforge/CurseforgeApi.Search.html" title="class in com.zyneonstudios.apex.nexapp.integrations.curseforge">CurseforgeApi.Search</a></dt>
 <dd>

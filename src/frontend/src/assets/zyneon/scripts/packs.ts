@@ -294,19 +294,19 @@ export interface LauncherStyle {
     color: string;
     /** The color of the icon on the background. */
     text: string;
-    /** The Bootstrap icon class. */
+    /** The Lucide icon class. */
     icon: string;
 }
 
 /** The colors and icons of the launchers, like the colors of the search sources. */
 const LAUNCHER_STYLES: Record<string, LauncherStyle> = {
-    curseforge: {color: "#f16436", text: "#ffffff", icon: "bi-fire"},
-    modrinth: {color: "#1bd96a", text: "#0b2b17", icon: "bi-box-seam"},
-    prism: {color: "#9d7ad8", text: "#ffffff", icon: "bi-gem"},
-    multimc: {color: "#6a9c3a", text: "#ffffff", icon: "bi-grid-3x3"},
-    technic: {color: "#e2382e", text: "#ffffff", icon: "bi-gear-wide-connected"},
-    minecraft: {color: "#3c8527", text: "#ffffff", icon: "bi-box"},
-    custom: {color: "var(--zyn-accent)", text: "#ffffff", icon: "bi-folder"}
+    curseforge: {color: "#f16436", text: "#ffffff", icon: "icon-flame"},
+    modrinth: {color: "#1bd96a", text: "#0b2b17", icon: "icon-package"},
+    prism: {color: "#9d7ad8", text: "#ffffff", icon: "icon-gem"},
+    multimc: {color: "#6a9c3a", text: "#ffffff", icon: "icon-grid-3x3"},
+    technic: {color: "#e2382e", text: "#ffffff", icon: "icon-cog"},
+    minecraft: {color: "#3c8527", text: "#ffffff", icon: "icon-box"},
+    custom: {color: "var(--zyn-accent)", text: "#ffffff", icon: "icon-folder"}
 };
 
 /**

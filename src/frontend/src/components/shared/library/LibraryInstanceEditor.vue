@@ -334,7 +334,7 @@ const lastPlayed = computed(() => {
 <template>
   <div v-if="selected" :key="revision" class="p-4 flex flex-col gap-4 w-full">
     <p v-if="locked" class="px-3 py-2 text-sm zyn-br-md locked-notice" role="status">
-      <i class="bi bi-lock"></i> {{ t('pages.library.instance.edit.locked') }}
+      <i class="icon-lock"></i> {{ t('pages.library.instance.edit.locked') }}
     </p>
     <p v-if="error" class="px-3 py-2 text-sm zyn-foreground-alt zyn-bg-danger zyn-br-md" role="alert">
       {{ t(error) }}<span v-if="errorDetail"> ({{ errorDetail }})</span>
@@ -343,7 +343,7 @@ const lastPlayed = computed(() => {
     <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
       <div class="flex flex-col gap-2 p-4 settings">
         <div class="flex gap-4 items-center">
-          <i class="bi bi-info-circle flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+          <i class="icon-info flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
           <span class="font-bold grow">{{ t('pages.library.instance.details') }}</span>
         </div>
         <div class="flex flex-col px-2 text-sm">
@@ -362,7 +362,7 @@ const lastPlayed = computed(() => {
           <div class="flex justify-between py-2 gap-4">
             <span class="opacity-50">{{ t('pages.library.instance.edit.directory') }}</span>
             <button class="directory-path" @click="openInstanceFolder(selected.id)">
-              <i class="bi bi-folder2-open"></i>
+              <i class="icon-folder-open"></i>
               <span>{{ selected.directory }}</span>
             </button>
           </div>
@@ -373,7 +373,7 @@ const lastPlayed = computed(() => {
     <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
       <div class="flex flex-col gap-2 p-4">
         <div class="flex gap-4 items-center">
-          <i class="bi bi-card-text flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+          <i class="icon-notepad-text flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
           <span class="font-bold grow">{{ t('pages.library.instance.edit.general.title') }}</span>
         </div>
         <div class="flex flex-col px-2 text-sm">
@@ -419,7 +419,7 @@ const lastPlayed = computed(() => {
           <div class="flex flex-col py-2 gap-2">
             <p>
               <span class="text-base">{{ t('pages.library.instance.edit.description.title') }}</span><br>
-              <span v-if="aboutFile" class="opacity-75"><i class="bi bi-file-earmark-text"></i> {{ t('pages.library.instance.edit.description.file') }}</span>
+              <span v-if="aboutFile" class="opacity-75"><i class="icon-file-text"></i> {{ t('pages.library.instance.edit.description.file') }}</span>
               <span v-else class="opacity-50">{{ t('pages.library.instance.edit.description.description') }}</span>
             </p>
             <textarea class="zyn-input zyn-textarea w-full compact shadowless" rows="8" :maxlength="aboutFile ? 1048576 : 100000" :value="shown('description', descriptionText)" :disabled="locked" @input="keepDraft('description', $event)" @change="saveDescription"></textarea>
@@ -431,7 +431,7 @@ const lastPlayed = computed(() => {
     <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
       <div class="flex flex-col gap-2 p-4">
         <div class="flex gap-4 items-center">
-          <i class="bi bi-box-seam flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+          <i class="icon-package flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
           <span class="font-bold grow">{{ t('pages.library.instance.edit.game.title') }}</span>
         </div>
         <p class="px-2 pt-2">{{ t('pages.library.instance.edit.game.description') }}</p>
@@ -483,7 +483,7 @@ const lastPlayed = computed(() => {
     <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
       <div class="flex flex-col gap-2 p-4">
         <div class="flex gap-4 items-center">
-          <i class="bi bi-people flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+          <i class="icon-users flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
           <span class="font-bold grow">{{ t('pages.library.instance.edit.publishing.title') }}</span>
         </div>
         <p class="px-2 pt-2">{{ t('pages.library.instance.edit.publishing.description') }}</p>

@@ -89,7 +89,7 @@ public final class InstanceChanges {
             String field = entry.getKey();
             JsonNode value = entry.getValue();
             switch (field) {
-                case "name" -> changed.put("title", requiredText(field, value, LocalInstances.MAX_LENGTH));
+                case "name" -> changed.put("title", requiredName(value));
                 case "owner", "summary" -> setText(changed, field, value, MAX_TEXT_LENGTH);
                 case "description" -> setText(changed, field, value, MAX_DESCRIPTION_LENGTH);
                 case "contributors", "additionalTags" -> changed.set(field, textList(field, value));
@@ -147,6 +147,19 @@ public final class InstanceChanges {
         game.set("modLoaders", version.get("modLoaders"));
         game.set("modLoaderVersions", version.get("modLoaderVersions"));
         return game;
+    }
+
+    /**
+     * @param value the new name
+     * @return the name without control characters and direction marks, see {@link LocalInstances#cleanText}
+     * @throws IllegalArgumentException if it is missing, too long or nothing is left after cleaning
+     */
+    private static String requiredName(JsonNode value) {
+        String text = LocalInstances.cleanText(requiredText("name", value, LocalInstances.MAX_LENGTH), LocalInstances.MAX_LENGTH);
+        if (text.isEmpty()) {
+            throw new IllegalArgumentException("name is required");
+        }
+        return text;
     }
 
     /**

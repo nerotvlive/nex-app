@@ -155,20 +155,20 @@ const otherDownloads = computed<DownloadOption[]>(() => {
       <div class="flex flex-col items-center gap-3">
         <template v-if="error || (!loading && !hasValidRelease)">
           <a href="https://github.com/nerotvlive/nex-app/releases/latest" target="_blank" class="zyn-btn accent">
-            <i class="bi bi-download mr-0.5"></i>
+            <i class="icon-download mr-0.5"></i>
             {{ t("pages.download.button") }}
           </a>
         </template>
 
         <template v-else-if="hasValidRelease">
           <a v-if="primaryDownload" :href="primaryDownload.url" target="_blank" class="zyn-btn accent">
-            <i class="bi bi-download mr-0.5"></i>
+            <i class="icon-download mr-0.5"></i>
             {{ t("pages.download.button") }} ({{ primaryDownload.label }})
           </a>
 
           <div v-if="!primaryDownload && allDownloads.length > 0" class="flex flex-wrap justify-center gap-2">
             <a v-for="item in allDownloads" :key="item.key" :href="item.url" target="_blank" class="zyn-btn">
-              <i class="bi bi-download mr-0.5"></i>
+              <i class="icon-download mr-0.5"></i>
               {{ item.label }}
             </a>
           </div>
@@ -179,7 +179,7 @@ const otherDownloads = computed<DownloadOption[]>(() => {
             </summary>
             <div class="mt-2 flex flex-wrap justify-center gap-2">
               <a v-for="item in otherDownloads" :key="item.key" :href="item.url" target="_blank" class="zyn-btn">
-                <i class="bi bi-download mr-0.5"></i>
+                <i class="icon-download mr-0.5"></i>
                 {{ item.label }}
               </a>
             </div>

@@ -32,7 +32,7 @@ watch(() => props.outfit?.source, async () => {
   <div class="skin-thumbnail">
     <img v-if="url" :src="url" alt="" draggable="false">
     <i v-else-if="failed" class="icon-image-off"></i>
-    <i v-else-if="!outfit" class="bi bi-person"></i>
+    <i v-else-if="!outfit" class="icon-user"></i>
   </div>
 </template>
 

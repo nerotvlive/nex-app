@@ -42,10 +42,10 @@ const label = computed(() => {
 
 /** The icon of the button. */
 const icon = computed(() => {
-  if (state.value === "RUNNING") return "bi-stop-fill";
-  if (state.value === "UPDATING") return "bi-arrow-repeat";
-  if (state.value === "PREPARING" || working.value) return "bi-hourglass-split";
-  return "bi-play-fill";
+  if (state.value === "RUNNING") return "icon-square";
+  if (state.value === "UPDATING") return "icon-refresh-cw";
+  if (state.value === "PREPARING" || working.value) return "icon-hourglass";
+  return "icon-play";
 });
 
 /**
@@ -98,7 +98,7 @@ async function click() {
 </script>
 
 <template>
-  <button type="button" class="play-button" :class="{running: state === 'RUNNING', busy: state === 'PREPARING' || state === 'UPDATING' || working}" :disabled="state === 'PREPARING' || state === 'UPDATING' || working" @click.stop="click"><i class="bi" :class="icon"/>{{ label }}</button>
+  <button type="button" class="play-button" :class="{running: state === 'RUNNING', busy: state === 'PREPARING' || state === 'UPDATING' || working}" :disabled="state === 'PREPARING' || state === 'UPDATING' || working" @click.stop="click"><i :class="icon"/>{{ label }}</button>
 </template>
 
 <style scoped>

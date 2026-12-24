@@ -267,6 +267,8 @@ public final class LocalInstances {
     public synchronized LocalInstance create(String name, String version, String minecraftVersion, ModLoader loader,
                                              String loaderVersion, String owner) throws IOException {
         sync();
+        name = instanceName(name);
+        owner = owner == null ? null : cleanText(owner, InstanceChanges.MAX_TEXT_LENGTH);
         Path folder = root.get().toAbsolutePath().normalize();
         String id = uniqueId(name, folder);
         Path directory = folder.resolve(id);
@@ -313,6 +315,7 @@ public final class LocalInstances {
         if (Files.exists(directory.resolve(INSTANCE_FILE))) {
             throw new IllegalArgumentException("The folder is already an instance");
         }
+        name = instanceName(name);
         String id = uniqueId(name, root.get().toAbsolutePath().normalize());
         ObjectNode file = StoredInstance.create(id, name, "1.0", minecraftVersion, loader, loaderVersion, null,
                 System.currentTimeMillis());
@@ -792,6 +795,35 @@ public final class LocalInstances {
         }
         sync();
         return true;
+    }
+
+    /**
+     * Cleans a text that is shown in the interface, like the name of an instance from a modpack of the internet:
+     * control characters and the characters that turn the writing direction (they can disguise a name) are removed,
+     * blanks at the ends are cut and the text is shortened without splitting a character.
+     *
+     * @param text      the text, may be {@code null}
+     * @param maxLength the most characters, counted as code points
+     * @return the clean text, empty for {@code null}
+     */
+    public static String cleanText(String text, int maxLength) {
+        if (text == null) return "";
+        StringBuilder clean = new StringBuilder(Math.min(text.length(), maxLength * 2));
+        text.codePoints()
+                .filter(point -> !Character.isISOControl(point) && !(point >= 0x202A && point <= 0x202E) && !(point >= 0x2066 && point <= 0x2069))
+                .forEach(clean::appendCodePoint);
+        String stripped = clean.toString().strip();
+        if (stripped.codePointCount(0, stripped.length()) <= maxLength) return stripped;
+        return stripped.substring(0, stripped.offsetByCodePoints(0, maxLength)).strip();
+    }
+
+    /**
+     * @param name a name for an instance
+     * @return the cleaned name, see {@link #cleanText}, "Instance" if nothing is left
+     */
+    private static String instanceName(String name) {
+        String clean = cleanText(name, MAX_LENGTH);
+        return clean.isEmpty() ? "Instance" : clean;
     }
 
     /**

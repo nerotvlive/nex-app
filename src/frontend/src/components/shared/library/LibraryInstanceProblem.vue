@@ -47,16 +47,16 @@ const expanded = ref(false);
 const icon = computed(() => {
   switch (kind.value) {
     case "crash":
-      return "bi-heartbreak";
+      return "icon-heart-crack";
     case "prepare":
     case "install":
-      return "bi-cloud-slash";
+      return "icon-cloud-off";
     case "folder":
-      return "bi-folder-x";
+      return "icon-folder-x";
     case "update":
-      return "bi-arrow-up-circle";
+      return "icon-circle-arrow-up";
     default:
-      return "bi-exclamation-octagon";
+      return "icon-octagon-alert";
   }
 });
 
@@ -76,16 +76,16 @@ const canRetry = computed(() => !props.busy && kind.value !== "folder" && kind.v
   <Card border-override="1px solid var(--zyn-border)" background-override="var(--zyn-background-bright)" class="problem" role="alert">
     <div class="flex flex-col gap-2 p-4">
       <div class="flex gap-4 items-center">
-        <i class="bi flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-danger-trans shrink-0" :class="icon"></i>
+        <i class="flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-danger-trans shrink-0" :class="icon"></i>
         <span class="flex flex-col grow min-w-0"><span class="font-bold">{{ t("pages.library.instance.problems." + kind + ".title") }}</span><span class="text-sm opacity-50">{{ description }}</span></span>
-        <button type="button" class="zyn-btn compact transparent shrink-0" v-tooltip="t('pages.library.instance.problems.dismiss')" :aria-label="t('pages.library.instance.problems.dismiss')" @click="emit('dismiss')"><i class="bi bi-x-lg"></i></button>
+        <button type="button" class="zyn-btn compact transparent shrink-0" v-tooltip="t('pages.library.instance.problems.dismiss')" :aria-label="t('pages.library.instance.problems.dismiss')" @click="emit('dismiss')"><i class="icon-x"></i></button>
       </div>
       <pre v-if="detail && expanded" class="problem-detail zyn-ov-darker-200 zyn-br-md">{{ detail }}</pre>
       <div class="flex flex-wrap gap-2 justify-end">
-        <button v-if="detail" type="button" class="zyn-btn compact transparent" @click="expanded = !expanded"><i class="bi" :class="expanded ? 'bi-chevron-up' : 'bi-info-circle'"></i>{{ expanded ? t("pages.library.instance.problems.hideDetails") : t("pages.library.instance.problems.details") }}</button>
-        <button v-if="!local && problem?.crashReport" type="button" class="zyn-btn compact darker" @click="emit('showFile', problem.crashReport)"><i class="bi bi-bug"></i>{{ t("pages.library.instance.problems.crashReport") }}</button>
-        <button v-if="!local && problem?.session" type="button" class="zyn-btn compact darker" @click="emit('showLog', problem.session)"><i class="bi bi-terminal"></i>{{ t("pages.library.instance.problems.showLog") }}</button>
-        <button v-if="canRetry" type="button" class="zyn-btn compact accent" @click="emit('retry')"><i class="bi bi-arrow-clockwise"></i>{{ t("pages.library.instance.problems.retry") }}</button>
+        <button v-if="detail" type="button" class="zyn-btn compact transparent" @click="expanded = !expanded"><i :class="expanded ? 'icon-chevron-up' : 'icon-info'"></i>{{ expanded ? t("pages.library.instance.problems.hideDetails") : t("pages.library.instance.problems.details") }}</button>
+        <button v-if="!local && problem?.crashReport" type="button" class="zyn-btn compact darker" @click="emit('showFile', problem.crashReport)"><i class="icon-bug"></i>{{ t("pages.library.instance.problems.crashReport") }}</button>
+        <button v-if="!local && problem?.session" type="button" class="zyn-btn compact darker" @click="emit('showLog', problem.session)"><i class="icon-terminal"></i>{{ t("pages.library.instance.problems.showLog") }}</button>
+        <button v-if="canRetry" type="button" class="zyn-btn compact accent" @click="emit('retry')"><i class="icon-rotate-cw"></i>{{ t("pages.library.instance.problems.retry") }}</button>
       </div>
     </div>
   </Card>

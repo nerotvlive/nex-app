@@ -27,24 +27,24 @@ const buildDate = new Date(Number(getApiStatus().version.build)).toLocaleString(
     <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
       <div class="flex flex-col gap-2 p-4">
         <div class="flex gap-4 items-center">
-          <i class="bi bi-box-arrow-up-right flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+          <i class="icon-square-arrow-out-up-right flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
           <span class="font-bold">{{ t("pages.settings.about.links.title") }}</span>
         </div>
         <div class="p-2 flex flex-col lg:flex-row gap-2">
           <button class="zyn-btn compact" @click="openExternal('https://apex.zyneonstudios.com')">
-            <i class="bi bi-globe"></i>
+            <i class="icon-globe"></i>
             {{ t("buttons.website") }}
           </button>
           <button class="zyn-btn compact" @click="openExternal('https://github.com/nerotvlive/nex-app')">
-            <i class="bi bi-github"></i>
+            <i class="zyn-icon-github"></i>
             {{ t("buttons.github") }}
           </button>
           <button class="zyn-btn compact" @click="openExternal('https://discord.com/invite/Q2AEWfesZW')">
-            <i class="bi bi-discord"></i>
+            <i class="zyn-icon-discord"></i>
             {{ t("buttons.discord") }}
           </button>
           <button class="zyn-btn compact" @click="reportIssue('','')" v-if="isApp">
-            <i class="bi bi-bug"></i>
+            <i class="icon-bug"></i>
             {{ t("buttons.issue") }}
           </button>
         </div>
@@ -53,7 +53,7 @@ const buildDate = new Date(Number(getApiStatus().version.build)).toLocaleString(
     <Card border-override="none" background-override="var(--zyn-ov-brighter-100)" v-if="isApp">
       <div class="flex flex-col gap-2 p-4">
         <div class="flex gap-4 items-center">
-          <i class="bi bi-info-circle flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+          <i class="icon-info flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
           <span class="font-bold">{{ t("pages.settings.about.version.title") }}</span>
         </div>
         <div class="p-2">
@@ -79,7 +79,7 @@ const buildDate = new Date(Number(getApiStatus().version.build)).toLocaleString(
     <Card border-override="none" background-override="var(--zyn-ov-brighter-100)" v-if="isApp">
       <div class="flex flex-col gap-2 p-4">
         <div class="flex gap-4 items-center">
-          <i class="bi bi-database flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+          <i class="icon-database flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
           <span class="font-bold">{{ t("pages.settings.about.additional.title") }}</span>
         </div>
         <div class="p-2">
@@ -105,7 +105,7 @@ const buildDate = new Date(Number(getApiStatus().version.build)).toLocaleString(
     <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
       <div class="flex flex-col gap-2 p-4">
         <div class="flex gap-4 items-center">
-          <i class="bi bi-file-earmark-text flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+          <i class="icon-file-text flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
           <span class="font-bold">{{ t("pages.settings.about.license.title") }}</span>
         </div>
         <p class="p-2 pb-0">

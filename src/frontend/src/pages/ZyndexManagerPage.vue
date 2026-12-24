@@ -348,7 +348,7 @@ onMounted(() => void loadRepositories());
   <div class="zyndex-manager flex h-full w-full overflow-hidden settings">
     <aside class="zyndex-aside flex flex-col gap-2 p-3 overflow-y-auto">
       <div class="flex items-center gap-2 px-1">
-        <i class="bi bi-database-gear text-xl"></i>
+        <i class="icon-database-cog text-xl"></i>
         <strong class="grow">{{ t('pages.zyndexManager.title') }}</strong>
       </div>
       <div class="flex gap-1">
@@ -356,15 +356,15 @@ onMounted(() => void loadRepositories());
           <option v-if="repositories && repositories.length === 0" value="">{{ t('pages.zyndexManager.noRepository') }}</option>
           <option v-for="entry in repositories ?? []" :key="entry.id" :value="entry.id">{{ entry.owner }}/{{ entry.repo }}{{ entry.folder ? ' · ' + entry.folder : '' }}</option>
         </select>
-        <button type="button" class="zyn-btn compact darker shrink-0" v-tooltip="t('pages.zyndexManager.addRepository')" @click="openRepositoryDialog()"><i class="bi bi-plus-lg"></i></button>
+        <button type="button" class="zyn-btn compact darker shrink-0" v-tooltip="t('pages.zyndexManager.addRepository')" @click="openRepositoryDialog()"><i class="icon-plus"></i></button>
       </div>
       <template v-if="draft">
-        <button type="button" class="zyndex-entry zyn-br-md" :class="{active: selectedProject === ''}" @click="selectedProject = ''"><i class="bi bi-sliders"></i><span class="truncate">{{ t('pages.zyndexManager.index') }}</span><span v-if="draft.pending.index" class="zyndex-dot"></span></button>
-        <div class="flex items-center justify-between px-1 pt-2"><span class="text-xs opacity-60 uppercase">{{ t('pages.zyndexManager.projects') }}</span><button type="button" class="zyn-btn compact transparent" v-tooltip="t('pages.zyndexManager.newProject')" @click="openVersionDialog(true)"><i class="bi bi-plus-lg"></i></button></div>
+        <button type="button" class="zyndex-entry zyn-br-md" :class="{active: selectedProject === ''}" @click="selectedProject = ''"><i class="icon-sliders-horizontal"></i><span class="truncate">{{ t('pages.zyndexManager.index') }}</span><span v-if="draft.pending.index" class="zyndex-dot"></span></button>
+        <div class="flex items-center justify-between px-1 pt-2"><span class="text-xs opacity-60 uppercase">{{ t('pages.zyndexManager.projects') }}</span><button type="button" class="zyn-btn compact transparent" v-tooltip="t('pages.zyndexManager.newProject')" @click="openVersionDialog(true)"><i class="icon-plus"></i></button></div>
         <p v-if="draft.projects.length === 0" class="text-xs opacity-50 px-1">{{ t('pages.zyndexManager.noProjects') }}</p>
         <button v-for="entry in draft.projects" :key="entry.id" type="button" class="zyndex-entry zyn-br-md" :class="{active: selectedProject === entry.id}" @click="selectedProject = entry.id">
-          <img v-if="entry.style?.iconUrl" :src="entry.style.iconUrl" alt="" class="zyndex-icon zyn-br-sm" draggable="false"><i v-else class="bi bi-box-seam zyndex-icon"></i>
-          <span class="truncate">{{ entry.title }}</span><i v-if="entry.hidden" class="bi bi-eye-slash opacity-50" v-tooltip="t('pages.zyndexManager.hidden')"></i><span v-if="draft.pending.changed.includes(entry.id)" class="zyndex-dot"></span>
+          <img v-if="entry.style?.iconUrl" :src="entry.style.iconUrl" alt="" class="zyndex-icon zyn-br-sm" draggable="false"><i v-else class="icon-package zyndex-icon"></i>
+          <span class="truncate">{{ entry.title }}</span><i v-if="entry.hidden" class="icon-eye-off opacity-50" v-tooltip="t('pages.zyndexManager.hidden')"></i><span v-if="draft.pending.changed.includes(entry.id)" class="zyndex-dot"></span>
         </button>
       </template>
     </aside>
@@ -373,16 +373,16 @@ onMounted(() => void loadRepositories());
       <div class="grow min-h-0 overflow-y-auto p-4 grid gap-4 content-start auto-rows-max">
         <Card v-if="repositories && repositories.length === 0" border-override="none" background-override="var(--zyn-ov-brighter-100)">
           <div class="flex flex-col gap-3 p-4">
-            <div class="flex gap-4 items-center"><i class="bi bi-database-gear flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i><span class="font-bold">{{ t('pages.zyndexManager.welcome.title') }}</span></div>
+            <div class="flex gap-4 items-center"><i class="icon-database-cog flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i><span class="font-bold">{{ t('pages.zyndexManager.welcome.title') }}</span></div>
             <p class="px-2">{{ t('pages.zyndexManager.welcome.description') }}</p>
-            <div class="px-2"><button type="button" class="zyn-btn compact accent" @click="openRepositoryDialog()"><i class="bi bi-plus-lg"></i>{{ t('pages.zyndexManager.addRepository') }}</button></div>
+            <div class="px-2"><button type="button" class="zyn-btn compact accent" @click="openRepositoryDialog()"><i class="icon-plus"></i>{{ t('pages.zyndexManager.addRepository') }}</button></div>
           </div>
         </Card>
 
         <Card v-if="repository && !repository.hasToken" border-override="none" background-override="var(--zyn-ov-brighter-100)">
           <div class="flex flex-col gap-3 p-4">
             <p>{{ t('pages.zyndexManager.noToken') }}</p>
-            <div><button type="button" class="zyn-btn compact accent" @click="tokenForm = ''; dialogError = ''; dialog = 'token'"><i class="bi bi-key"></i>{{ t('pages.zyndexManager.setToken') }}</button></div>
+            <div><button type="button" class="zyn-btn compact accent" @click="tokenForm = ''; dialogError = ''; dialog = 'token'"><i class="icon-key"></i>{{ t('pages.zyndexManager.setToken') }}</button></div>
           </div>
         </Card>
 
@@ -392,25 +392,25 @@ onMounted(() => void loadRepositories());
           <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
             <div class="flex flex-col gap-2 p-4">
               <div class="flex gap-4 items-center">
-                <i class="bi bi-sliders flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+                <i class="icon-sliders-horizontal flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
                 <span class="font-bold grow">{{ t('pages.zyndexManager.index') }}</span>
-                <button type="button" class="zyn-btn compact transparent" v-tooltip="t('pages.zyndexManager.openIndex')" @click="openExternal(draft.indexUrl)"><i class="bi bi-box-arrow-up-right"></i></button>
+                <button type="button" class="zyn-btn compact transparent" v-tooltip="t('pages.zyndexManager.openIndex')" @click="openExternal(draft.indexUrl)"><i class="icon-square-arrow-out-up-right"></i></button>
               </div>
               <div class="flex flex-col px-2 text-sm">
                 <div class="flex flex-col lg:justify-between lg:flex-row border-b py-2 gap-2"><p><span class="text-base">{{ t('pages.zyndexManager.fields.indexId') }}</span><br><span class="opacity-50">{{ t('pages.zyndexManager.fields.indexIdHint') }}</span></p><div class="flex items-center justify-center"><input v-model="indexForm.id" class="zyn-input zyndex-field" maxlength="64"></div></div>
                 <div class="flex flex-col lg:justify-between lg:flex-row border-b py-2 gap-2"><p><span class="text-base">{{ t('pages.zyndexManager.fields.title') }}</span></p><div class="flex items-center justify-center"><input v-model="indexForm.title" class="zyn-input zyndex-field" maxlength="100"></div></div>
                 <div class="flex flex-col lg:justify-between lg:flex-row py-2 gap-2"><p><span class="text-base">{{ t('pages.zyndexManager.fields.owner') }}</span></p><div class="flex items-center justify-center"><input v-model="indexForm.owner" class="zyn-input zyndex-field" maxlength="100"></div></div>
               </div>
-              <div class="flex justify-end px-2"><button type="button" class="zyn-btn compact darker" :disabled="busy || !indexEdited" @click="saveIndex()"><i class="bi bi-check-lg"></i>{{ t('pages.zyndexManager.apply') }}</button></div>
+              <div class="flex justify-end px-2"><button type="button" class="zyn-btn compact darker" :disabled="busy || !indexEdited" @click="saveIndex()"><i class="icon-check"></i>{{ t('pages.zyndexManager.apply') }}</button></div>
             </div>
           </Card>
           <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
             <div class="flex flex-col gap-2 p-4">
-              <div class="flex gap-4 items-center"><i class="bi bi-github flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i><span class="font-bold grow">{{ t('pages.zyndexManager.repository') }}</span></div>
+              <div class="flex gap-4 items-center"><i class="zyn-icon-github flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i><span class="font-bold grow">{{ t('pages.zyndexManager.repository') }}</span></div>
               <div class="flex flex-col px-2 text-sm">
-                <div class="flex flex-col lg:justify-between lg:flex-row border-b py-2 gap-2"><p><span class="text-base">{{ repository.owner }}/{{ repository.repo }}</span><br><span class="opacity-50">{{ t('pages.zyndexManager.where', {branch: repository.branch, folder: repository.folder || '/'}) }}</span></p><div class="flex items-center justify-center"><button type="button" class="zyn-btn compact transparent" @click="openExternal('https://github.com/' + repository.owner + '/' + repository.repo)"><i class="bi bi-box-arrow-up-right"></i></button></div></div>
+                <div class="flex flex-col lg:justify-between lg:flex-row border-b py-2 gap-2"><p><span class="text-base">{{ repository.owner }}/{{ repository.repo }}</span><br><span class="opacity-50">{{ t('pages.zyndexManager.where', {branch: repository.branch, folder: repository.folder || '/'}) }}</span></p><div class="flex items-center justify-center"><button type="button" class="zyn-btn compact transparent" @click="openExternal('https://github.com/' + repository.owner + '/' + repository.repo)"><i class="icon-square-arrow-out-up-right"></i></button></div></div>
                 <div class="flex flex-col lg:justify-between lg:flex-row border-b py-2 gap-2"><p><span class="text-base">{{ t('pages.zyndexManager.token') }}</span><br><span class="opacity-50">{{ t('pages.zyndexManager.tokenHint') }}</span></p><div class="flex items-center justify-center gap-2"><span class="zyndex-dots">••••••••••••</span><button type="button" class="zyn-btn compact darker" @click="tokenForm = ''; dialogError = ''; dialog = 'token'">{{ t('pages.zyndexManager.change') }}</button></div></div>
-                <div class="flex flex-col lg:justify-between lg:flex-row py-2 gap-2"><p><span class="text-base">{{ t('pages.zyndexManager.removeRepository') }}</span><br><span class="opacity-50">{{ t('pages.zyndexManager.removeRepositoryHint') }}</span></p><div class="flex items-center justify-center"><button type="button" class="zyn-btn compact darker" @click="dialog = 'removeRepository'"><i class="bi bi-trash3"></i>{{ t('pages.zyndexManager.remove') }}</button></div></div>
+                <div class="flex flex-col lg:justify-between lg:flex-row py-2 gap-2"><p><span class="text-base">{{ t('pages.zyndexManager.removeRepository') }}</span><br><span class="opacity-50">{{ t('pages.zyndexManager.removeRepositoryHint') }}</span></p><div class="flex items-center justify-center"><button type="button" class="zyn-btn compact darker" @click="dialog = 'removeRepository'"><i class="icon-trash-2"></i>{{ t('pages.zyndexManager.remove') }}</button></div></div>
               </div>
             </div>
           </Card>
@@ -420,9 +420,9 @@ onMounted(() => void loadRepositories());
           <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
             <div class="flex flex-col gap-2 p-4">
               <div class="flex gap-4 items-center">
-                <img v-if="project.style?.iconUrl" :src="project.style.iconUrl" alt="" class="w-10 h-10 zyn-br-md object-cover" draggable="false"><i v-else class="bi bi-box-seam flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+                <img v-if="project.style?.iconUrl" :src="project.style.iconUrl" alt="" class="w-10 h-10 zyn-br-md object-cover" draggable="false"><i v-else class="icon-package flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
                 <span class="font-bold grow truncate">{{ project.title }}</span>
-                <button type="button" class="zyn-btn compact transparent" v-tooltip="t('pages.zyndexManager.removeProject')" @click="dialog = 'removeProject'"><i class="bi bi-trash3"></i></button>
+                <button type="button" class="zyn-btn compact transparent" v-tooltip="t('pages.zyndexManager.removeProject')" @click="dialog = 'removeProject'"><i class="icon-trash-2"></i></button>
               </div>
               <div class="flex flex-col px-2 text-sm">
                 <div class="flex flex-col lg:justify-between lg:flex-row border-b py-2 gap-2"><p><span class="text-base">{{ t('pages.zyndexManager.fields.title') }}</span></p><div class="flex items-center justify-center"><input v-model="projectForm.title" class="zyn-input zyndex-field" maxlength="100"></div></div>
@@ -439,15 +439,15 @@ onMounted(() => void loadRepositories());
                 </div>
                 <div class="flex flex-col py-2 gap-2"><p><span class="text-base">{{ t('pages.zyndexManager.fields.legacyIds') }}</span><br><span class="opacity-50">{{ t('pages.zyndexManager.fields.legacyIdsHint') }}</span></p><textarea v-model="projectForm.legacyIds" class="zyn-input zyn-textarea zyndex-legacy"></textarea></div>
               </div>
-              <div class="flex justify-end gap-2 px-2"><button type="button" class="zyn-btn compact transparent" :disabled="busy || !projectEdited" @click="resetProjectForm()">{{ t('pages.zyndexManager.reset') }}</button><button type="button" class="zyn-btn compact darker" :disabled="busy || !projectEdited" @click="saveProject()"><i class="bi bi-check-lg"></i>{{ t('pages.zyndexManager.apply') }}</button></div>
+              <div class="flex justify-end gap-2 px-2"><button type="button" class="zyn-btn compact transparent" :disabled="busy || !projectEdited" @click="resetProjectForm()">{{ t('pages.zyndexManager.reset') }}</button><button type="button" class="zyn-btn compact darker" :disabled="busy || !projectEdited" @click="saveProject()"><i class="icon-check"></i>{{ t('pages.zyndexManager.apply') }}</button></div>
             </div>
           </Card>
           <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
             <div class="flex flex-col gap-2 p-4">
               <div class="flex gap-4 items-center">
-                <i class="bi bi-layers flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+                <i class="icon-layers flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
                 <span class="font-bold grow">{{ t('pages.zyndexManager.versions') }}</span>
-                <button type="button" class="zyn-btn compact darker" @click="openVersionDialog(false)"><i class="bi bi-plus-lg"></i>{{ t('pages.zyndexManager.addVersion') }}</button>
+                <button type="button" class="zyn-btn compact darker" @click="openVersionDialog(false)"><i class="icon-plus"></i>{{ t('pages.zyndexManager.addVersion') }}</button>
               </div>
               <p v-if="versionsOf(project).length === 0" class="px-2 opacity-50 text-sm">{{ t('pages.zyndexManager.noVersions') }}</p>
               <div v-for="entry in versionsOf(project)" :key="entry.version.id" class="zyn-ov-darker-200 zyn-br-md p-1 px-2 flex justify-between items-center gap-3">
@@ -455,7 +455,7 @@ onMounted(() => void loadRepositories());
                   <span class="flex items-center gap-2"><strong>{{ entry.version.version }}</strong><span class="zyndex-channel" :class="entry.channel">{{ t('pages.library.instance.content.types.' + entry.channel) }}</span><span v-if="pendingUpload(project, entry.version)" class="zyndex-channel pending">{{ t('pages.zyndexManager.notUploaded') }}</span></span>
                   <span class="text-xs opacity-60 truncate">Minecraft {{ (entry.version.gameVersions ?? []).join(', ') }} · {{ (entry.version.modLoaders ?? []).join(', ') }}<template v-if="entry.version.published"> · {{ d(new Date(entry.version.published), {dateStyle: 'medium'}) }}</template><template v-if="entry.version.fileSize"> · {{ megabytes(entry.version.fileSize) }}</template></span>
                 </span>
-                <button type="button" class="zyn-btn compact transparent shrink-0" v-tooltip="t('pages.zyndexManager.removeVersion')" @click="removingVersion = {project: project.id, version: entry.version.id}; dialog = 'removeVersion'"><i class="bi bi-trash3"></i></button>
+                <button type="button" class="zyn-btn compact transparent shrink-0" v-tooltip="t('pages.zyndexManager.removeVersion')" @click="removingVersion = {project: project.id, version: entry.version.id}; dialog = 'removeVersion'"><i class="icon-trash-2"></i></button>
               </div>
             </div>
           </Card>
@@ -467,14 +467,14 @@ onMounted(() => void loadRepositories());
         <div class="flex items-center gap-2">
           <span class="text-sm opacity-70 shrink-0">{{ draft.dirty ? t('pages.zyndexManager.pending', {changes: pendingCount(draft), uploads: draft.pending.uploads.length}) : t('pages.zyndexManager.upToDate') }}</span>
           <input v-model="commitMessage" class="zyn-input grow min-w-0" maxlength="500" :placeholder="t('pages.zyndexManager.commitMessage')" :disabled="!draft.dirty || busy">
-          <button type="button" class="zyn-btn compact transparent shrink-0" :disabled="busy" v-tooltip="t('pages.zyndexManager.discardHint')" @click="loadDraft(true)"><i class="bi bi-arrow-counterclockwise"></i>{{ draft.dirty ? t('pages.zyndexManager.discard') : t('pages.zyndexManager.reload') }}</button>
-          <button type="button" class="zyn-btn compact accent shrink-0" :disabled="busy || !draft.dirty" @click="publish()"><i class="bi" :class="busy ? 'bi-arrow-repeat zyndex-spin' : 'bi-cloud-arrow-up'"></i>{{ t('pages.zyndexManager.publish') }}</button>
+          <button type="button" class="zyn-btn compact transparent shrink-0" :disabled="busy" v-tooltip="t('pages.zyndexManager.discardHint')" @click="loadDraft(true)"><i class="icon-rotate-ccw"></i>{{ draft.dirty ? t('pages.zyndexManager.discard') : t('pages.zyndexManager.reload') }}</button>
+          <button type="button" class="zyn-btn compact accent shrink-0" :disabled="busy || !draft.dirty" @click="publish()"><i :class="busy ? 'icon-refresh-cw zyndex-spin' : 'icon-cloud-upload'"></i>{{ t('pages.zyndexManager.publish') }}</button>
         </div>
       </div>
       <p v-else-if="message" class="p-3 text-sm" :class="message.error ? 'zyn-text-danger-alt' : 'opacity-70'" role="status">{{ message.text }}</p>
     </main>
 
-    <ModalDialog v-if="dialog === 'repository'" icon="bi bi-github" :title="t('pages.zyndexManager.addRepository')" width="min(34rem, 92vw)" :draggable="false" :closable="!busy" fixed @close="dialog = null">
+    <ModalDialog v-if="dialog === 'repository'" icon="zyn-icon-github" :title="t('pages.zyndexManager.addRepository')" width="min(34rem, 92vw)" :draggable="false" :closable="!busy" fixed @close="dialog = null">
       <div class="flex flex-col gap-3 py-2">
         <div class="flex gap-2"><label class="flex flex-col gap-1 grow"><span class="text-sm opacity-70">{{ t('pages.zyndexManager.fields.repoOwner') }}</span><input v-model="repositoryForm.owner" class="zyn-input" maxlength="100" placeholder="zyneonapex"></label><label class="flex flex-col gap-1 grow"><span class="text-sm opacity-70">{{ t('pages.zyndexManager.fields.repoName') }}</span><input v-model="repositoryForm.repo" class="zyn-input" maxlength="100" placeholder="nex-repository"></label></div>
         <div class="flex gap-2"><label class="flex flex-col gap-1 grow"><span class="text-sm opacity-70">{{ t('pages.zyndexManager.fields.branch') }}</span><input v-model="repositoryForm.branch" class="zyn-input" maxlength="200" :placeholder="t('pages.zyndexManager.fields.branchPlaceholder')"></label><label class="flex flex-col gap-1 grow"><span class="text-sm opacity-70">{{ t('pages.zyndexManager.fields.folder') }}</span><input v-model="repositoryForm.folder" class="zyn-input" maxlength="200"></label></div>
@@ -486,12 +486,12 @@ onMounted(() => void loadRepositories());
       <template #footer>
         <div class="flex justify-end gap-2 w-full">
           <button type="button" class="zyn-btn compact darker" :disabled="busy" @click="dialog = null">{{ t('pages.zyndexManager.cancel') }}</button>
-          <button type="button" class="zyn-btn compact accent" :disabled="busy || !repositoryForm.owner.trim() || !repositoryForm.repo.trim() || !repositoryForm.token.trim()" @click="addRepository()"><i class="bi" :class="busy ? 'bi-arrow-repeat zyndex-spin' : 'bi-plus-lg'"></i>{{ t('pages.zyndexManager.add') }}</button>
+          <button type="button" class="zyn-btn compact accent" :disabled="busy || !repositoryForm.owner.trim() || !repositoryForm.repo.trim() || !repositoryForm.token.trim()" @click="addRepository()"><i :class="busy ? 'icon-refresh-cw zyndex-spin' : 'icon-plus'"></i>{{ t('pages.zyndexManager.add') }}</button>
         </div>
       </template>
     </ModalDialog>
 
-    <ModalDialog v-if="dialog === 'token'" icon="bi bi-key" :title="t('pages.zyndexManager.setToken')" width="min(30rem, 92vw)" :draggable="false" :closable="!busy" fixed @close="dialog = null">
+    <ModalDialog v-if="dialog === 'token'" icon="icon-key" :title="t('pages.zyndexManager.setToken')" width="min(30rem, 92vw)" :draggable="false" :closable="!busy" fixed @close="dialog = null">
       <div class="flex flex-col gap-3 py-2">
         <label class="flex flex-col gap-1"><span class="text-sm opacity-70">{{ t('pages.zyndexManager.token') }}</span><input v-model="tokenForm" class="zyn-input" type="password" autocomplete="off" maxlength="512" spellcheck="false"></label>
         <p class="text-xs opacity-60">{{ t('pages.zyndexManager.tokenHelp') }}</p>
@@ -500,18 +500,18 @@ onMounted(() => void loadRepositories());
       <template #footer>
         <div class="flex justify-end gap-2 w-full">
           <button type="button" class="zyn-btn compact darker" :disabled="busy" @click="dialog = null">{{ t('pages.zyndexManager.cancel') }}</button>
-          <button type="button" class="zyn-btn compact accent" :disabled="busy || !tokenForm.trim()" @click="saveToken()"><i class="bi" :class="busy ? 'bi-arrow-repeat zyndex-spin' : 'bi-check-lg'"></i>{{ t('pages.zyndexManager.save') }}</button>
+          <button type="button" class="zyn-btn compact accent" :disabled="busy || !tokenForm.trim()" @click="saveToken()"><i :class="busy ? 'icon-refresh-cw zyndex-spin' : 'icon-check'"></i>{{ t('pages.zyndexManager.save') }}</button>
         </div>
       </template>
     </ModalDialog>
 
-    <ModalDialog v-if="dialog === 'version'" icon="bi bi-box-seam" :title="t(versionForm.newProject ? 'pages.zyndexManager.newProject' : 'pages.zyndexManager.addVersion')" width="min(34rem, 92vw)" :draggable="false" :closable="!busy" fixed @close="dialog = null">
+    <ModalDialog v-if="dialog === 'version'" icon="icon-package" :title="t(versionForm.newProject ? 'pages.zyndexManager.newProject' : 'pages.zyndexManager.addVersion')" width="min(34rem, 92vw)" :draggable="false" :closable="!busy" fixed @close="dialog = null">
       <div class="flex flex-col gap-3 py-2">
         <template v-if="versionForm.newProject">
           <label class="flex flex-col gap-1"><span class="text-sm opacity-70">{{ t('pages.zyndexManager.fields.projectId') }}</span><input v-model="versionForm.project" class="zyn-input" maxlength="64" placeholder="essentialplus-vr"><span class="text-xs opacity-50">{{ t('pages.zyndexManager.fields.projectIdHint') }}</span></label>
           <label class="flex flex-col gap-1"><span class="text-sm opacity-70">{{ t('pages.zyndexManager.fields.title') }}</span><input v-model="versionForm.title" class="zyn-input" maxlength="100" :placeholder="t('pages.zyndexManager.fields.titlePlaceholder')"></label>
         </template>
-        <div class="zyn-segmented self-start"><button type="button" :class="{active: versionForm.from === 'instance'}" :disabled="exportable.length === 0" @click="versionForm.from = 'instance'"><i class="bi bi-collection mr-1"></i>{{ t('pages.zyndexManager.fromInstance') }}</button><button type="button" :class="{active: versionForm.from === 'file'}" @click="versionForm.from = 'file'"><i class="bi bi-file-earmark-zip mr-1"></i>{{ t('pages.zyndexManager.fromFile') }}</button></div>
+        <div class="zyn-segmented self-start"><button type="button" :class="{active: versionForm.from === 'instance'}" :disabled="exportable.length === 0" @click="versionForm.from = 'instance'"><i class="icon-library mr-1"></i>{{ t('pages.zyndexManager.fromInstance') }}</button><button type="button" :class="{active: versionForm.from === 'file'}" @click="versionForm.from = 'file'"><i class="icon-file-archive mr-1"></i>{{ t('pages.zyndexManager.fromFile') }}</button></div>
         <label v-if="versionForm.from === 'instance'" class="flex flex-col gap-1"><span class="text-sm opacity-70">{{ t('pages.zyndexManager.instance') }}</span><select v-model="versionForm.instance" class="zyn-select"><option v-for="entry in exportable" :key="entry.id" :value="entry.id">{{ entry.name }} · {{ entry.version }} · Minecraft {{ entry.minecraftVersion }}</option></select><span class="text-xs opacity-50">{{ t('pages.zyndexManager.instanceHint') }}</span></label>
         <p v-else class="text-xs opacity-60">{{ t('pages.zyndexManager.fileHint') }}</p>
         <label class="flex flex-col gap-1"><span class="text-sm opacity-70">{{ t('pages.zyndexManager.channel') }}</span><select v-model="versionForm.channel" class="zyn-select"><option v-for="channel in CHANNELS" :key="channel.id" :value="channel.id">{{ t('pages.library.instance.content.types.' + channel.id) }}</option></select></label>
@@ -521,17 +521,17 @@ onMounted(() => void loadRepositories());
       <template #footer>
         <div class="flex justify-end gap-2 w-full">
           <button type="button" class="zyn-btn compact darker" :disabled="busy" @click="dialog = null">{{ t('pages.zyndexManager.cancel') }}</button>
-          <button type="button" class="zyn-btn compact accent" :disabled="busy || !versionForm.project.trim() || (versionForm.from === 'instance' && !versionForm.instance)" @click="addVersion()"><i class="bi" :class="busy ? 'bi-arrow-repeat zyndex-spin' : 'bi-plus-lg'"></i>{{ t(versionForm.from === 'file' ? 'pages.zyndexManager.chooseFile' : 'pages.zyndexManager.add') }}</button>
+          <button type="button" class="zyn-btn compact accent" :disabled="busy || !versionForm.project.trim() || (versionForm.from === 'instance' && !versionForm.instance)" @click="addVersion()"><i :class="busy ? 'icon-refresh-cw zyndex-spin' : 'icon-plus'"></i>{{ t(versionForm.from === 'file' ? 'pages.zyndexManager.chooseFile' : 'pages.zyndexManager.add') }}</button>
         </div>
       </template>
     </ModalDialog>
 
-    <ModalDialog v-if="dialog === 'removeRepository' || dialog === 'removeProject' || dialog === 'removeVersion'" icon="bi bi-trash3" :title="t('pages.zyndexManager.confirm.' + dialog + '.title')" width="min(28rem, 92vw)" :draggable="false" close-on-backdrop fixed @close="dialog = null">
+    <ModalDialog v-if="dialog === 'removeRepository' || dialog === 'removeProject' || dialog === 'removeVersion'" icon="icon-trash-2" :title="t('pages.zyndexManager.confirm.' + dialog + '.title')" width="min(28rem, 92vw)" :draggable="false" close-on-backdrop fixed @close="dialog = null">
       <p class="py-2">{{ t('pages.zyndexManager.confirm.' + dialog + '.message', {name: dialog === 'removeProject' ? project?.title ?? '' : dialog === 'removeVersion' ? removingVersion?.version ?? '' : (repository ? repository.owner + '/' + repository.repo : '')}) }}</p>
       <template #footer>
         <div class="flex justify-end gap-2 w-full">
           <button type="button" class="zyn-btn compact darker" @click="dialog = null">{{ t('pages.zyndexManager.cancel') }}</button>
-          <button type="button" class="zyn-btn compact accent" @click="dialog === 'removeProject' ? removeProject() : dialog === 'removeVersion' ? removeVersion() : removeRepository()"><i class="bi bi-trash3"></i>{{ t('pages.zyndexManager.remove') }}</button>
+          <button type="button" class="zyn-btn compact accent" @click="dialog === 'removeProject' ? removeProject() : dialog === 'removeVersion' ? removeVersion() : removeRepository()"><i class="icon-trash-2"></i>{{ t('pages.zyndexManager.remove') }}</button>
         </div>
       </template>
     </ModalDialog>

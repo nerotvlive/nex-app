@@ -368,10 +368,10 @@ watch([modloader, minecraftVersion], loadLoaderVersions, {immediate: true});
                   :aria-label="t('pages.library.instance.creator.iconChoose')"
                   @click="pickImage('icon')">
             <img v-if="images.icon" :src="images.icon.preview" class="w-full h-full object-cover" alt="">
-            <i v-else class="bi bi-image opacity-50"></i>
+            <i v-else class="icon-image opacity-50"></i>
           </button>
           <button v-if="images.icon" class="zyn-btn compact transparent text-xs" @click="removeImage('icon')">
-            <i class="bi bi-x-lg"></i>
+            <i class="icon-x"></i>
             <span>{{ t('pages.library.instance.design.remove') }}</span>
           </button>
         </div>
@@ -418,7 +418,7 @@ watch([modloader, minecraftVersion], loadLoaderVersions, {immediate: true});
                     v-tooltip="t('pages.library.instance.creator.retry')"
                     :aria-label="t('pages.library.instance.creator.retry')"
                     @click="loadVersions">
-              <i class="bi bi-arrow-clockwise"></i>
+              <i class="icon-rotate-cw"></i>
             </button>
           </div>
           <div v-if="modloader !== 'VANILLA'" class="flex items-center gap-2">
@@ -436,7 +436,7 @@ watch([modloader, minecraftVersion], loadLoaderVersions, {immediate: true});
                     v-tooltip="t('pages.library.instance.creator.retry')"
                     :aria-label="t('pages.library.instance.creator.retry')"
                     @click="loadLoaderVersions">
-              <i class="bi bi-arrow-clockwise"></i>
+              <i class="icon-rotate-cw"></i>
             </button>
           </div>
         </div>
@@ -444,7 +444,7 @@ watch([modloader, minecraftVersion], loadLoaderVersions, {immediate: true});
     </Card>
 
     <button class="advanced-toggle zyn-btn compact transparent" :aria-expanded="advanced" @click="advanced = !advanced">
-      <i class="bi" :class="advanced ? 'bi-chevron-down' : 'bi-chevron-right'"></i>
+      <i :class="advanced ? 'icon-chevron-down' : 'icon-chevron-right'"></i>
       <span>{{ t('pages.library.instance.creator.advanced') }}</span>
     </button>
 
@@ -452,7 +452,7 @@ watch([modloader, minecraftVersion], loadLoaderVersions, {immediate: true});
       <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
         <div class="flex flex-col gap-2 p-4">
           <div class="flex gap-4 items-center">
-            <i class="bi bi-card-text flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+            <i class="icon-notepad-text flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
             <span class="font-bold grow">{{ t('pages.library.instance.edit.general.title') }}</span>
           </div>
           <div class="flex flex-col px-2 text-sm">
@@ -508,7 +508,7 @@ watch([modloader, minecraftVersion], loadLoaderVersions, {immediate: true});
       <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
         <div class="flex flex-col gap-2 p-4">
           <div class="flex gap-4 items-center">
-            <i class="bi bi-palette flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+            <i class="icon-palette flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
             <span class="font-bold grow">{{ t('pages.library.instance.design.title') }}</span>
           </div>
           <div class="flex flex-col px-2 text-sm">
@@ -516,7 +516,7 @@ watch([modloader, minecraftVersion], loadLoaderVersions, {immediate: true});
               <div class="flex items-center gap-3 min-w-0">
                 <div class="preview zyn-br-md shrink-0 flex justify-center items-center" :class="'preview-' + kind">
                   <img v-if="images[kind]" :src="images[kind]!.preview" alt="">
-                  <i v-else class="bi bi-image opacity-50"></i>
+                  <i v-else class="icon-image opacity-50"></i>
                 </div>
                 <p class="min-w-0">
                   <span class="text-base">{{ t('pages.library.instance.design.kinds.' + kind + '.title') }}</span><br>
@@ -528,10 +528,10 @@ watch([modloader, minecraftVersion], loadLoaderVersions, {immediate: true});
                         v-tooltip="t('pages.library.instance.design.remove')"
                         :aria-label="t('pages.library.instance.design.remove')"
                         @click="removeImage(kind)">
-                  <i class="bi bi-x-lg"></i>
+                  <i class="icon-x"></i>
                 </button>
                 <button class="zyn-btn compact" @click="pickImage(kind)">
-                  <i class="bi bi-folder2-open"></i>
+                  <i class="icon-folder-open"></i>
                   <span>{{ t('pages.library.instance.design.choose') }}</span>
                 </button>
               </div>
@@ -543,7 +543,7 @@ watch([modloader, minecraftVersion], loadLoaderVersions, {immediate: true});
       <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
         <div class="flex flex-col gap-2 p-4">
           <div class="flex gap-4 items-center">
-            <i class="bi bi-controller flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+            <i class="icon-gamepad-2 flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
             <span class="font-bold grow">{{ t('pages.library.instance.settingsTabs.game') }}</span>
           </div>
           <p class="px-2 pt-2">{{ t('pages.library.instance.creator.gameHint') }}</p>
@@ -628,7 +628,7 @@ watch([modloader, minecraftVersion], loadLoaderVersions, {immediate: true});
       <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
         <div class="flex flex-col gap-2 p-4">
           <div class="flex gap-4 items-center">
-            <i class="bi bi-toggles flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+            <i class="icon-toggle-right flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
             <span class="font-bold grow">{{ t('pages.library.instance.creator.options') }}</span>
           </div>
           <div class="flex flex-col px-2 text-sm">
@@ -670,16 +670,16 @@ watch([modloader, minecraftVersion], loadLoaderVersions, {immediate: true});
     <div class="flex justify-between gap-2">
       <div class="flex gap-2">
         <button class="zyn-btn compact" @click="discover">
-          <i class="bi bi-search"/>
+          <i class="icon-search"/>
           <span>{{ t("pages.discover.title") }}</span>
         </button>
         <button class="zyn-btn transparent compact" @click="emit('import')">
-          <i class="bi bi-arrow-down-square"/>
+          <i class="icon-square-arrow-down"/>
           <span>{{ t("pages.library.instance.creator.import") }}</span>
         </button>
       </div>
       <button class="zyn-btn accent compact" :disabled="!created && !canCreate" @click="create">
-        <i class="bi" :class="created ? 'bi-arrow-right' : 'bi-plus-lg'"/>
+        <i :class="created ? 'icon-arrow-right' : 'icon-plus'"/>
         <span>{{ created ? t("pages.library.instance.creator.open") : t("pages.library.instance.creator.create") }}</span>
       </button>
     </div>

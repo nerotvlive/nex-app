@@ -294,15 +294,15 @@ const playBorder = computed(() => {
 
 const playIcon = computed(() => {
   if (state.value === "RUNNING") {
-    return "bi-controller";
+    return "icon-gamepad-2";
   }
   if (busy.value) {
-    return "bi-hourglass-split";
+    return "icon-hourglass";
   }
   if (pendingUpdate.value) {
-    return "bi-arrow-up-circle";
+    return "icon-circle-arrow-up";
   }
-  return "bi-rocket-takeoff";
+  return "icon-rocket";
 });
 
 /** The last start time changes when a game starts, so the details are loaded again; a failure is asked for. */
@@ -422,7 +422,7 @@ function stopEntries(): ContextMenuEntry[] {
     id: "stop-" + game,
     labelKey: "pages.library.instance.launchMenu.stop",
     labelParams: {game},
-    icon: "bi bi-stop-circle",
+    icon: "icon-circle-stop",
     danger: true,
     action: () => stop(game)
   }));
@@ -433,14 +433,14 @@ const launchMenu = (): ContextMenuEntry[] => [
   {
     id: "again",
     labelKey: "pages.library.instance.launchMenu.again",
-    icon: "bi bi-plus-square",
+    icon: "icon-square-plus",
     visible: running.value,
     action: () => launch({again: true})
   },
   {
     id: "restart",
     labelKey: "pages.library.instance.launchMenu.restart",
-    icon: "bi bi-arrow-clockwise",
+    icon: "icon-rotate-cw",
     visible: running.value,
     action: restart
   },
@@ -450,7 +450,7 @@ const launchMenu = (): ContextMenuEntry[] => [
   {
     id: "defaults",
     labelKey: "pages.library.instance.launchMenu.defaults",
-    icon: "bi bi-sliders",
+    icon: "icon-sliders-horizontal",
     action: () => launch({defaults: true, again: running.value})
   }
 ];
@@ -501,7 +501,7 @@ async function openFolder() {
           <div class="flex flex-col gap-2 justify-start items-start grow">
             <div class="flex gap-2 justify-start items-center">
               <div class="icon w-12 h-12 shrink-0 zyn-br flex justify-center items-center text-3xl overflow-hidden">
-                <i v-if="!viewIcon" class="bi bi-box opacity-50"></i>
+                <i v-if="!viewIcon" class="icon-box opacity-50"></i>
                 <img v-else :src="viewIcon" class="w-full h-full object-cover" alt="Instance icon">
               </div>
               <span class="flex flex-col">
@@ -524,30 +524,30 @@ async function openFolder() {
         </div>
         <div class="flex flex-col grow">
           <div class="flex gap-2 justify-end items-start grow">
-            <button class="zyn-btn compact transparent" v-tooltip="t('pages.library.menu.instance.more')" :aria-label="t('pages.library.menu.instance.more')" @click="openInstanceMenu"><i class="bi bi-three-dots"/></button>
+            <button class="zyn-btn compact transparent" v-tooltip="t('pages.library.menu.instance.more')" :aria-label="t('pages.library.menu.instance.more')" @click="openInstanceMenu"><i class="icon-ellipsis"/></button>
             <button class="zyn-btn transparent compact" v-tooltip="t('pages.library.instance.folder')" :aria-label="t('pages.library.instance.folder')" @click="openFolder">
-              <i class="bi bi-folder2-open"/>
+              <i class="icon-folder-open"/>
             </button>
             <div class="zyn-segmented">
               <button :class="{active: view === 'contents'}" @click="view = 'contents'" v-tooltip="t('pages.library.instance.overview')">
-                <i class="bi bi-grid"/>
+                <i class="icon-layout-grid"/>
               </button>
               <button :class="{active: view === 'logs'}" @click="view = 'logs'" v-tooltip="t('pages.library.instance.logs')">
-                <i class="bi bi-terminal"/>
+                <i class="icon-terminal"/>
               </button>
               <button :class="{active: view === 'settings'}" @click="view = 'settings'" v-tooltip="t('pages.library.instance.settings')">
-                <i class="bi bi-gear"/>
+                <i class="icon-settings"/>
               </button>
             </div>
           </div>
           <div class="flex gap-2 justify-end items-end">
             <div class="zyn-playbutton whitespace-nowrap zyn-br-md" v-context-menu="playButtonMenu">
               <button class="zyn-playbutton-left" :disabled="playDisabled" @click="play" :class="playColor">
-                <i class="bi" :class="playIcon"></i>
+                <i :class="playIcon"></i>
                 <span>{{ playLabel }}</span>
               </button>
               <button class="zyn-playbutton-right" :class="playColor" :disabled="playDisabled" :aria-label="t('pages.library.instance.launchMenu.more')" v-tooltip="t('pages.library.instance.launchMenu.more')" @click="openLaunchMenu">
-                <i class="bi bi-chevron-down"></i>
+                <i class="icon-chevron-down"></i>
               </button>
             </div>
           </div>
@@ -557,14 +557,14 @@ async function openFolder() {
 
 
     <div v-if="upgrade && !packBusy" class="upgrade-banner flex items-center gap-3 px-4 py-2" role="status">
-      <i class="bi bi-stars"></i>
+      <i class="icon-sparkles"></i>
       <span class="flex flex-col grow min-w-0"><strong class="text-sm truncate">{{ t('pages.library.instance.upgradeBanner.title', {minecraft: upgrade.minecraftVersion}) }}</strong><span class="text-xs opacity-70 truncate">{{ t('pages.library.instance.upgradeBanner.text', {name: packLink?.title ?? selected.name, version: upgrade.versionNumber, minecraft: upgrade.minecraftVersion}) }}</span></span>
-      <button type="button" class="zyn-btn compact accent shrink-0" :disabled="busy" @click="askUpgrade = {launch: null}"><i class="bi bi-arrow-up-right-circle"></i>{{ t('pages.library.instance.pack.upgradeNow') }}</button>
-      <button type="button" class="zyn-btn compact transparent shrink-0" v-tooltip="t('pages.library.instance.upgradeBanner.dismiss')" :aria-label="t('pages.library.instance.upgradeBanner.dismiss')" @click="declineOffered"><i class="bi bi-x-lg"></i></button>
+      <button type="button" class="zyn-btn compact accent shrink-0" :disabled="busy" @click="askUpgrade = {launch: null}"><i class="icon-circle-arrow-out-up-right"></i>{{ t('pages.library.instance.pack.upgradeNow') }}</button>
+      <button type="button" class="zyn-btn compact transparent shrink-0" v-tooltip="t('pages.library.instance.upgradeBanner.dismiss')" :aria-label="t('pages.library.instance.upgradeBanner.dismiss')" @click="declineOffered"><i class="icon-x"></i></button>
     </div>
 
     <div v-if="packBusy" class="pack-updating-overlay zyn-blur flex flex-col items-center justify-center gap-3 text-center p-6" role="status" aria-live="polite">
-      <i class="bi bi-arrow-repeat pack-updating-spin text-3xl"></i>
+      <i class="icon-refresh-cw pack-updating-spin text-3xl"></i>
       <strong>{{ t('pages.library.instance.packUpdating.title') }}</strong>
       <span class="text-sm opacity-70">{{ t('pages.library.instance.packUpdating.text') }}</span>
     </div>
@@ -580,21 +580,21 @@ async function openFolder() {
 
     <!--//SETTINGS-->
     <LibraryInstanceSettings v-if="view === 'settings'" :instance="selected.id" @deleted="emit('deleted')" @renamed="onRenamed"/>
-    <ModalDialog v-if="askUpgrade && upgrade" icon="bi bi-arrow-up-right-circle" :title="t('pages.library.instance.pack.upgradeTitle')" width="min(30rem, 92vw)" :draggable="false" close-on-backdrop fixed @close="askUpgrade = null">
+    <ModalDialog v-if="askUpgrade && upgrade" icon="icon-circle-arrow-out-up-right" :title="t('pages.library.instance.pack.upgradeTitle')" width="min(30rem, 92vw)" :draggable="false" close-on-backdrop fixed @close="askUpgrade = null">
       <p class="py-2">{{ t('pages.library.instance.pack.upgradeMessage', {name: packLink?.title ?? selected.name, version: upgrade.versionNumber, minecraft: upgrade.minecraftVersion, current: selected.minecraftVersion}) }}</p>
       <template #footer>
         <div class="flex justify-end gap-2 w-full">
           <button type="button" class="zyn-btn compact darker" @click="askUpgrade.launch ? answerUpgrade(false) : (askUpgrade = null)">{{ askUpgrade.launch ? t('pages.library.instance.upgradeBanner.stayAndPlay', {minecraft: selected.minecraftVersion}) : t('pages.library.instance.pack.upgradeCancel') }}</button>
-          <button type="button" class="zyn-btn compact accent" @click="answerUpgrade(true)"><i class="bi bi-arrow-up-right-circle"></i>{{ askUpgrade.launch ? t('pages.library.instance.upgradeBanner.switchAndPlay') : t('pages.library.instance.pack.upgradeNow') }}</button>
+          <button type="button" class="zyn-btn compact accent" @click="answerUpgrade(true)"><i class="icon-circle-arrow-out-up-right"></i>{{ askUpgrade.launch ? t('pages.library.instance.upgradeBanner.switchAndPlay') : t('pages.library.instance.pack.upgradeNow') }}</button>
         </div>
       </template>
     </ModalDialog>
-    <ModalDialog v-if="askUpdate && packLink?.update" icon="bi bi-arrow-up-circle" :title="t('pages.library.instance.askUpdate.title')" width="min(28rem, 92vw)" :draggable="false" close-on-backdrop fixed @close="askUpdate = null">
+    <ModalDialog v-if="askUpdate && packLink?.update" icon="icon-circle-arrow-up" :title="t('pages.library.instance.askUpdate.title')" width="min(28rem, 92vw)" :draggable="false" close-on-backdrop fixed @close="askUpdate = null">
       <p class="py-2">{{ t('pages.library.instance.askUpdate.message', {name: packLink.title, version: packLink.update.versionNumber}) }}</p>
       <template #footer>
         <div class="flex justify-end gap-2 w-full">
           <button type="button" class="zyn-btn compact darker" @click="answerUpdate(false)">{{ t('pages.library.instance.askUpdate.skip') }}</button>
-          <button type="button" class="zyn-btn compact accent" @click="answerUpdate(true)"><i class="bi bi-arrow-up-circle"></i>{{ t('pages.library.instance.askUpdate.update') }}</button>
+          <button type="button" class="zyn-btn compact accent" @click="answerUpdate(true)"><i class="icon-circle-arrow-up"></i>{{ t('pages.library.instance.askUpdate.update') }}</button>
         </div>
       </template>
     </ModalDialog>
@@ -606,11 +606,11 @@ async function openFolder() {
     <br>
     <div class="flex gap-2">
       <button class="zyn-btn accent" @click="emit('newInstance')">
-        <i class="bi bi-plus-lg mr-1"/>
+        <i class="icon-plus mr-1"/>
         <span>{{ t("pages.library.menu.add") }}</span>
       </button>
       <button class="zyn-btn" @click="emit('seeInstances')">
-        <i class="bi bi-list-ul mr-1"/>
+        <i class="icon-list mr-1"/>
         <span>{{ t("pages.library.instance.noInstance.list") }}</span>
       </button>
     </div>
@@ -643,7 +643,7 @@ async function openFolder() {
   border-bottom: 1px solid color-mix(in srgb, var(--zyn-accent) 40%, transparent);
 }
 
-.upgrade-banner > .bi-stars {
+.upgrade-banner > .icon-sparkles {
   color: var(--zyn-accent-alt);
   font-size: 1.1rem;
 }

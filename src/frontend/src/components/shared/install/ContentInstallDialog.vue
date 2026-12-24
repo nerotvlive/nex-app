@@ -65,7 +65,7 @@ const install = async (instance: LocalInstance): Promise<void> => {
 </script>
 
 <template>
-  <ModalDialog icon="bi bi-download" :title="t('install.contentTitle', {name: title})" width="min(32rem, 92vw)" max-height="80vh" :draggable="false" close-on-backdrop fixed @close="emit('close')">
+  <ModalDialog icon="icon-download" :title="t('install.contentTitle', {name: title})" width="min(32rem, 92vw)" max-height="80vh" :draggable="false" close-on-backdrop fixed @close="emit('close')">
     <div class="flex flex-col gap-2 py-2">
       <p class="text-sm opacity-70">{{ t('install.chooseInstance') }}</p>
       <input v-model="filter" type="search" class="zyn-input" :placeholder="t('pages.library.instance.content.filter')">
@@ -73,9 +73,9 @@ const install = async (instance: LocalInstance): Promise<void> => {
       <p v-if="shown.length === 0" class="text-sm opacity-50 p-2">{{ t('install.noInstances') }}</p>
       <div v-for="instance in shown" :key="instance.id" class="zyn-ov-darker-200 zyn-br-md p-1 px-2 flex justify-between items-center gap-2">
         <span class="flex flex-col min-w-0"><strong class="truncate">{{ instance.name }}</strong><span class="text-xs opacity-50">{{ instance.minecraftVersion }} · {{ loaderNames[instance.loader] }}</span></span>
-        <span v-if="done.has(instance.id)" class="text-xs flex items-center gap-1 px-2"><i class="bi bi-check-lg"></i>{{ t('install.installed') }}</span>
-        <span v-else-if="kind === 'mods' && instance.editable === false" class="text-xs opacity-60 flex items-center gap-1 px-2" v-tooltip="t('install.lockedHint')"><i class="bi bi-lock"></i>{{ t('install.lockedShort') }}</span>
-        <button v-else type="button" class="zyn-btn compact darker" :disabled="running !== null" @click="install(instance)"><i class="bi" :class="running === instance.id ? 'bi-arrow-repeat content-install-spin' : 'bi-download'"></i>{{ t('install.install') }}</button>
+        <span v-if="done.has(instance.id)" class="text-xs flex items-center gap-1 px-2"><i class="icon-check"></i>{{ t('install.installed') }}</span>
+        <span v-else-if="kind === 'mods' && instance.editable === false" class="text-xs opacity-60 flex items-center gap-1 px-2" v-tooltip="t('install.lockedHint')"><i class="icon-lock"></i>{{ t('install.lockedShort') }}</span>
+        <button v-else type="button" class="zyn-btn compact darker" :disabled="running !== null" @click="install(instance)"><i :class="running === instance.id ? 'icon-refresh-cw content-install-spin' : 'icon-download'"></i>{{ t('install.install') }}</button>
       </div>
     </div>
   </ModalDialog>
