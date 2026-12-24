@@ -33,10 +33,8 @@ export interface Appearance {
     classicMenuColor: string;
     /** Optimises overlays, inputs and buttons for a light background, see `:root.zyn-light` in theme.css. */
     light: boolean;
-    /** `false` turns off all transparency and blur, a personal preference that themes don't change. */
-    transparency: boolean;
-    /** `false` turns off all shadows, a personal preference that themes don't change. */
-    shadows: boolean;
+    /** `false` turns off shadows, glow and blur and makes surfaces solid, a personal preference that themes don't change. */
+    renderEffects: boolean;
     /** 'true' makes the UI background transparent to let the native window background show through. */
     nativeWindowBackdrop: boolean;
     /** Which animations play, a personal preference that themes don't change. */
@@ -61,18 +59,17 @@ export const DEFAULT_APPEARANCE: Readonly<Appearance> = Object.freeze({
     classicMenu: false,
     classicMenuColor: "auto",
     light: false,
-    transparency: true,
-    shadows: true,
+    renderEffects: true,
     nativeWindowBackdrop: false,
     animations: "all"
 });
 
 
 /**
- * The parts of the appearance a theme sets. The scale, the transparency, the shadows and the animations are left out, they are
+ * The parts of the appearance a theme sets. The scale, the render effects and the animations are left out, they are
  * personal preferences and not part of a look.
  */
-export type ThemeValues = Omit<Appearance, "scale" | "transparency" | "shadows" | "animations">;
+export type ThemeValues = Omit<Appearance, "scale" | "renderEffects" | "animations">;
 
 /** A named set of appearance values to switch between. */
 export interface Theme {
@@ -91,7 +88,7 @@ export const THEME_FIELDS: readonly (keyof ThemeValues)[] = Object.freeze(
     ["accent", "background", "foreground", "glow", "glowStrength", "rounding", "classicMenu", "light", "nativeWindowBackdrop", "classicMenuColor"]);
 
 function theme(id: string, values: Partial<ThemeValues>): Theme {
-    const {scale: _scale, transparency: _transparency, shadows: _shadows, animations: _animations, ...defaults} = DEFAULT_APPEARANCE;
+    const {scale: _scale, renderEffects: _renderEffects, animations: _animations, ...defaults} = DEFAULT_APPEARANCE;
     return {id, name: id, builtIn: true, values: {...defaults, ...values}};
 }
 
@@ -152,8 +149,7 @@ const STORAGE_KEYS: Record<keyof Appearance, string> = {
     classicMenu: THEME_KEY + "classicMenu",
     classicMenuColor: THEME_KEY + "classicMenuColor",
     light: THEME_KEY + "light",
-    transparency: "nexapp.neo.settings.view.transparency",
-    shadows: "nexapp.neo.settings.view.shadows",
+    renderEffects: "nexapp.neo.settings.view.renderEffects",
     nativeWindowBackdrop: THEME_KEY + "nativeWindowBackdrop",
     animations: "nexapp.neo.settings.view.animations"
 };
@@ -206,8 +202,7 @@ function loadAppearance(): Appearance {
         classicMenu: localStorage.getItem(STORAGE_KEYS.classicMenu) === "true",
         classicMenuColor: readColor(STORAGE_KEYS.classicMenuColor, DEFAULT_APPEARANCE.classicMenuColor),
         light: localStorage.getItem(STORAGE_KEYS.light) === "true",
-        transparency: localStorage.getItem(STORAGE_KEYS.transparency) !== "false",
-        shadows: localStorage.getItem(STORAGE_KEYS.shadows) !== "false",
+        renderEffects: localStorage.getItem(STORAGE_KEYS.renderEffects) !== "false",
         nativeWindowBackdrop: localStorage.getItem(STORAGE_KEYS.nativeWindowBackdrop) === "true",
         animations: ANIMATION_LEVELS.find(level => level === localStorage.getItem(STORAGE_KEYS.animations)) ?? DEFAULT_APPEARANCE.animations
     };
@@ -690,8 +685,7 @@ export class settings {
         const platform = detectPlatform();
         PLATFORM_CLASSES.forEach(name => document.body?.classList.toggle(name, name === platform));
         document.documentElement.classList.toggle("zyn-light", appearance.light);
-        document.documentElement.classList.toggle("zyn-no-transparency", !appearance.transparency);
-        document.documentElement.classList.toggle("zyn-no-shadows", !appearance.shadows);
+        document.documentElement.classList.toggle("zyn-no-render-effects", !appearance.renderEffects);
         document.documentElement.classList.toggle("zyn-window-backdrop", nativeBackdrop)
         document.documentElement.classList.toggle("zyn-animations-none", appearance.animations === "none");
         document.documentElement.classList.toggle("zyn-animations-reduced", appearance.animations === "reduced");

@@ -1262,13 +1262,9 @@
         "personal": {
           "title": "Persönlich",
           "description": "Deine eigenen Vorlieben, Themes ändern sie nicht.",
-          "shadows": {
-            "title": "Schatten & Leuchten",
-            "description": "Schatten und Leuchteffekte der Oberfläche. Kann Leistung kosten."
-          },
-          "transparency": {
-            "title": "Transparenz",
-            "description": "Wenn das aus ist, sind Flächen undurchsichtig und die Unschärfe hinter Menüs und Dialogen fällt weg. Kann Leistung kosten."
+          "renderEffects": {
+            "title": "Rendereffekte",
+            "description": "Schatten, Leuchten und Unschärfe. Wenn das aus ist, sind Flächen fest und alles wird schlichter gezeichnet. Das hilft schwachen Rechnern und manchen Grafiktreibern."
           },
           "animations": {
             "title": "Animationen",
@@ -1393,13 +1389,10 @@
         "performance": {
           "title": "Leistung & Kompatibilität"
         },
-        "transparency": {
-          "title": "Transparenz",
-          "description": "Unschärfe und durchsichtige Flächen im Editor. Wenn das aus ist, landen die Ansichten auf einem festen Hintergrund, das hilft bei manchen Grafiktreibern."
-        },
-        "backgroundGlow": {
-          "title": "Hintergrund-Glow",
-          "description": "Lässt den Glow des Themes durch den Editor scheinen."
+        "renderEffects": {
+          "title": "Rendereffekte",
+          "description": "Schatten, Unschärfe und das Leuchten des Themes im Editor. Wenn das aus ist, landen die Ansichten auf einem festen Hintergrund, das hilft bei manchen Grafiktreibern. Folgt der App, bis du es hier änderst.",
+          "reset": "App-Einstellung verwenden"
         },
         "enable3d": {
           "title": "3D-Ansicht",
@@ -2094,11 +2087,10 @@
         "accentHint": "Buttons, Schalter und Hervorhebungen",
         "customAccent": "Eigene Farbe",
         "animationsHint": "Weniger Animationen wirken ruhiger und sparen Leistung",
-        "transparencyHint": "Unschärfe hinter Menüs und Dialogen",
+        "renderEffectsHint": "Schatten, Leuchten und Unschärfe",
         "more": "Weitere Farben, eigene Themes und mehr findest du in den Einstellungen unter Aussehen.",
         "scaleHint": "Macht Text und Elemente größer oder kleiner",
-        "roundingHint": "Wie rund Karten, Buttons und Fenster sind",
-        "shadowsHint": "Tiefe und Leuchten um Elemente, kostet etwas Leistung"
+        "roundingHint": "Wie rund Karten, Buttons und Fenster sind"
       },
       "account": {
         "title": "Melde dich zum Spielen an",

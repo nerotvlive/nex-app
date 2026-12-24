@@ -256,7 +256,7 @@ timings from here.
   -moz-osx-font-smoothing: grayscale;
 
   /*
-  popup surfaces (dialogs, menus, toasts), the same look as the cards
+  popup surfaces (dialogs, menus, toasts); blur only through .zyn-blur
   */
   --zyn-surface: var(--zyn-ov-brighter-200);
   --zyn-surface-solid: color-mix(in srgb, color-mix(in srgb, var(--zyn-background-color) 88%, white) 96%, transparent);
@@ -264,8 +264,8 @@ timings from here.
   --zyn-surface-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
   --zyn-backdrop: #0008;
   --zyn-classic-menu-shadow: #00000060;
-  --zyn-backdrop-blur: 3px;
-  --zyn-glass-blur: 16px;
+  --zyn-blur-strength: 3px;
+  --zyn-blur: var(--zyn-blur-strength);
 
   /*
   inputs & interaction

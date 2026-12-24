@@ -231,7 +231,7 @@ function appearanceEntries(): ContextMenuItem {
     const active = ZyneonSettings.activeTheme;
     const scale = nearest(Math.round(appearance.scale * 100), SCALES);
     const rounding = nearest(Math.round(appearance.rounding * 100), ROUNDINGS);
-    const toggle = (id: "transparency" | "shadows" | "classicMenu" | "nativeWindowBackdrop", labelKey: string, icon: string): ContextMenuItem => ({
+    const toggle = (id: "renderEffects" | "classicMenu" | "nativeWindowBackdrop", labelKey: string, icon: string): ContextMenuItem => ({
         id: "appearance-" + id,
         labelKey,
         icon,
@@ -300,8 +300,7 @@ function appearanceEntries(): ContextMenuItem {
             }))
         },
         {separator: true},
-        toggle("transparency", "pages.settings.appearance.personal.transparency.title", "bi bi-transparency"),
-        toggle("shadows", "pages.settings.appearance.personal.shadows.title", "bi bi-shadows"),
+        toggle("renderEffects", "pages.settings.appearance.personal.renderEffects.title", "bi bi-stars"),
         toggle("classicMenu", "pages.settings.appearance.display.classicMenu.title", "bi bi-layout-sidebar-inset"),
         toggle("nativeWindowBackdrop", "pages.settings.appearance.display.backdrop.title", "bi bi-window-stack")
     ];

@@ -1146,13 +1146,9 @@
         "personal": {
           "title": "Personal",
           "description": "Your own preferences; themes do not change them.",
-          "shadows": {
-            "title": "Shadows & Glow",
-            "description": "Enables or disables shadows and glow effects on UI elements. May impact performance."
-          },
-          "transparency": {
-            "title": "Transparency",
-            "description": "Off makes surfaces opaque and disables background blur behind menus and dialogs. May impact performance."
+          "renderEffects": {
+            "title": "Render effects",
+            "description": "Shadows, glow and blur. Off makes surfaces solid and draws everything plainer, which helps slower computers and some graphics drivers."
           },
           "animations": {
             "title": "Animations",
@@ -1277,13 +1273,10 @@
         "performance": {
           "title": "Performance & compatibility"
         },
-        "transparency": {
-          "title": "Transparency",
-          "description": "Blur and transparent surfaces in the editor. Without it, the views are drawn on an opaque background, which helps with some graphics drivers."
-        },
-        "backgroundGlow": {
-          "title": "Background glow",
-          "description": "Lets the glow of the theme shine through the editor."
+        "renderEffects": {
+          "title": "Render effects",
+          "description": "Shadows, blur and the glow of the theme in the editor. Off draws the views on a solid background, which helps with some graphics drivers. Follows the app until you change it here.",
+          "reset": "Use the app setting"
         },
         "enable3d": {
           "title": "3D view",
@@ -2094,11 +2087,10 @@
         "accentHint": "Buttons, switches and highlights",
         "customAccent": "Own color",
         "animationsHint": "Fewer animations feel calmer and save performance",
-        "transparencyHint": "Blur behind menus and dialogs",
+        "renderEffectsHint": "Shadows, glow and blur",
         "more": "Colors, themes of your own and more are in the settings under Appearance.",
         "scaleHint": "Makes text and elements bigger or smaller",
-        "roundingHint": "How round cards, buttons and windows are",
-        "shadowsHint": "Depth and glow around elements, costs a bit of performance"
+        "roundingHint": "How round cards, buttons and windows are"
       },
       "account": {
         "title": "Sign in to play",
@@ -2316,7 +2308,7 @@
         "footer": "This may take a few seconds."
       },
       "devMode": {
-        "title": "Dev mod active",
+        "title": "Dev mode active",
         "text": "You are using the dev mode of the application. This is not meant for production use - be careful.",
         "footer": "Restart without debug flag to disable."
       },

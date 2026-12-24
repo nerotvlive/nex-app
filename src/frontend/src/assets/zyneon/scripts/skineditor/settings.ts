@@ -30,10 +30,11 @@ export interface SkinEditorSettings {
     historySteps: number;
     /** Whether unsaved work is kept as a draft and restored after a restart. */
     autosaveDrafts: boolean;
-    /** `false` turns off blur and transparency in the editor and draws the views on an opaque background. */
-    transparency: boolean;
-    /** Whether the glow of the theme shines through the editor. */
-    backgroundGlow: boolean;
+    /**
+     * The render effects in the editor: `false` turns off shadows, blur and the glow of the theme and draws the views on
+     * an opaque background, `null` follows the render effects of the app.
+     */
+    renderEffects: boolean | null;
     /** Whether the 3D view is used, without it the editor only shows the flat texture. */
     enable3d: boolean;
     /** Which graphics card the 3D view asks for. */
@@ -72,8 +73,7 @@ export const DEFAULT_SKIN_EDITOR_SETTINGS: SkinEditorSettings = {
     defaultStorage: 'nex',
     historySteps: 500,
     autosaveDrafts: true,
-    transparency: true,
-    backgroundGlow: true,
+    renderEffects: null,
     enable3d: true,
     gpuPreference: 'default',
     antialias: true,
@@ -85,7 +85,7 @@ export const DEFAULT_SKIN_EDITOR_SETTINGS: SkinEditorSettings = {
 /** The preferences shown together in one card of the settings, each card can be reset on its own. */
 export const SKIN_EDITOR_SETTING_GROUPS = {
     tools: ['returnFromPicker', 'middleClickFills', 'historySteps'],
-    view: ['grid2d', 'grid3dBase', 'grid3dOverlay', 'shading', 'transparency', 'backgroundGlow'],
+    view: ['grid2d', 'grid3dBase', 'grid3dOverlay', 'shading', 'renderEffects'],
     project: ['autosaveDrafts', 'defaultFormat', 'defaultModel', 'defaultScale', 'defaultStorage'],
     performance: ['enable3d', 'gpuPreference', 'antialias', 'renderScale', 'layerThumbnails']
 } satisfies Record<string, (keyof SkinEditorSettings)[]>;
@@ -101,7 +101,7 @@ function load(): SkinEditorSettings {
             const stored = JSON.parse(raw) as Record<string, unknown>;
             const target = settings as unknown as Record<string, unknown>;
             for (const key of Object.keys(DEFAULT_SKIN_EDITOR_SETTINGS)) {
-                if (key in stored && (typeof stored[key] === typeof target[key] || key === 'lastNew')) {
+                if (key in stored && (typeof stored[key] === typeof target[key] || key === 'lastNew' || (key === 'renderEffects' && (stored[key] === null || typeof stored[key] === 'boolean')))) {
                     target[key] = stored[key];
                 }
             }

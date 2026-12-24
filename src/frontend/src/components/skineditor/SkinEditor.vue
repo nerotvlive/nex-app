@@ -45,7 +45,9 @@ useOwnTabShortcuts(() => editor.tabs.length > 0);
 
 /** Changes when the 3D view has to be created again, its graphics context can't change while it runs. */
 const restarts = ref(0);
-const opaque = computed(() => !skinEditorSettings.transparency || !ZyneonSettings.appearance.transparency);
+/** Whether the editor shows render effects: its own choice, or the one of the app while it has none. */
+const renderEffects = computed(() => skinEditorSettings.renderEffects ?? ZyneonSettings.appearance.renderEffects);
+const opaque = computed(() => !renderEffects.value);
 const viewport3dKey = computed(() => [skinEditorSettings.gpuPreference, skinEditorSettings.antialias, skinEditorSettings.renderScale, opaque.value, restarts.value].join('|'));
 const restart3d = () => {
   restarts.value++;
@@ -319,7 +321,7 @@ onActivated(() => {
 </script>
 
 <template>
-  <div class="skin-editor flex flex-col w-full h-full overflow-hidden" :class="{'panels-hidden': editor.panelsHidden, 'se-no-transparency': !skinEditorSettings.transparency, 'se-opaque': opaque, 'se-no-glow': !skinEditorSettings.backgroundGlow}" @dragover="onDragOver" @dragleave="onDragLeave" @drop="onDrop">
+  <div class="skin-editor flex flex-col w-full h-full overflow-hidden" :class="{'panels-hidden': editor.panelsHidden, 'zyn-no-render-effects': !renderEffects, 'zyn-render-effects': renderEffects && !ZyneonSettings.appearance.renderEffects, 'se-opaque': opaque}" @dragover="onDragOver" @dragleave="onDragLeave" @drop="onDrop">
     <SkinEditorTopbar data-tauri-drag-region :editor="editor" :back="back" @back="emit('back')" @new="onNew" @open="onOpen" @help="showHelp = true"/>
 
     <div v-if="draftInfo" class="skin-editor-banner flex items-center gap-3 px-3 py-1.5 text-sm">

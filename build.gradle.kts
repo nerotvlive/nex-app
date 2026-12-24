@@ -310,7 +310,7 @@ val runApp = tasks.register<JavaExec>("runApp") {
     description = "Starts the application in development mode with the already running vite dev server as frontend"
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass.set(appMainClass)
-    args("-v", "-d")
+    args("-v", "-d", "-p", ".run/")
     jvmArgs("--enable-native-access=ALL-UNNAMED")
     if (isMacOS) {
         jvmArgs("-XstartOnFirstThread")
@@ -360,7 +360,7 @@ val devWatch = tasks.register("devWatch") {
                 command.add("-XstartOnFirstThread")
             }
             val classpath = (listOfNotNull(classes) + runtimeFiles).joinToString(File.pathSeparator) { it.path }
-            command.addAll(listOf("-cp", classpath, appMainClass, "-v", "-d"))
+            command.addAll(listOf("-cp", classpath, appMainClass, "-v", "-d", "-p", ".run/"))
             val process = ProcessBuilder(command).directory(projectDir).redirectErrorStream(true).start()
             pump(process, "app")
             return process

@@ -3,12 +3,28 @@ Personal display preferences of the user that themes can't change, set in the ap
 of the layers and use !important, so they also win over scoped page styles.
 */
 
-/* No shadows: box and text shadows are removed everywhere, for slower computers */
-:root.zyn-no-shadows {
-    *, *::before, *::after {
-        box-shadow: none !important;
-        text-shadow: none !important;
-    }
+/*
+Render effects off: no shadows, glow or blur, solid surfaces and a darker backdrop behind dialogs, for slower computers
+and some graphics drivers. The class works on any element and everything inside it, the app sets it on the root. An
+element inside that has .zyn-render-effects keeps its effects, like the skin editor when it is set apart from the app.
+*/
+:root.zyn-no-render-effects, .zyn-no-render-effects {
+    --zyn-blur: 0px;
+    --zyn-surface: var(--zyn-surface-solid);
+    --zyn-backdrop: #000000cc;
+}
+
+.zyn-no-render-effects:not(.zyn-render-effects, .zyn-render-effects *),
+.zyn-no-render-effects *:not(.zyn-render-effects, .zyn-render-effects *),
+.zyn-no-render-effects *:not(.zyn-render-effects, .zyn-render-effects *)::before,
+.zyn-no-render-effects *:not(.zyn-render-effects, .zyn-render-effects *)::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    backdrop-filter: none !important;
+}
+
+.zyn-render-effects {
+    --zyn-blur: var(--zyn-blur-strength);
 }
 
 
@@ -17,22 +33,14 @@ of the layers and use !important, so they also win over scoped page styles.
     --zyn-background-body: transparent !important;
 }
 
+/* The search copies the background of the page, which is transparent here, so the page below an open search is hidden */
+:root.zyn-window-backdrop [data-search-open] > :not(.search, .search-bar, .zyn-modal-backdrop, [role="status"]) {
+    visibility: hidden;
+}
+
 :root.zyn-window-backdrop .zyneon-desktop-content, body.classic-menu.windows .zyneon-desktop-content {
     border-top-left-radius: var(--zyn-br-lg);
     border-top: 1px solid var(--zyn-ov-brighter-200);
-}
-
-/* No transparency: no blur, solid surfaces and a solid backdrop behind dialogs */
-:root.zyn-no-transparency {
-    --zyn-backdrop-blur: 0px;
-    --zyn-glass-blur: 0px;
-    --zyn-surface: var(--zyn-surface-solid);
-    --zyn-backdrop: #000000cc;
-
-    *, *::before, *::after {
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
-    }
 }
 
 

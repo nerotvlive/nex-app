@@ -123,7 +123,7 @@ onMounted(async () => {
 
 <template>
   <Teleport to="body" :disabled="!fixed">
-    <div ref="backdrop" v-bind="$attrs" class="zyn-modal-backdrop settings" :class="{floating, fixed}" @pointerdown.self="closeOnBackdrop && emit('close')">
+    <div ref="backdrop" v-bind="$attrs" class="zyn-modal-backdrop zyn-blur settings" :class="{floating, fixed}" @pointerdown.self="closeOnBackdrop && emit('close')">
       <Card ref="card" v-draggable="draggable" background-override="var(--zyn-background)" class="zyn-modal" :class="{wide}" :style="cardStyle" role="dialog" aria-modal="true" border-override="none">
         <div class="zyn-modal-body p-2 px-4 zyn-background-brighter">
           <div v-if="title || $slots.header || closable">

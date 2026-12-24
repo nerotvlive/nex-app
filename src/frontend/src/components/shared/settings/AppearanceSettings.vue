@@ -413,20 +413,11 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
           </div>
           <div class="flex flex-col lg:justify-between lg:flex-row border-b py-2">
             <p>
-              <span class="text-base">{{ t("pages.settings.appearance.personal.transparency.title") }}</span><br>
-              <span class="opacity-50">{{ t("pages.settings.appearance.personal.transparency.description") }}</span>
+              <span class="text-base">{{ t("pages.settings.appearance.personal.renderEffects.title") }}</span><br>
+              <span class="opacity-50">{{ t("pages.settings.appearance.personal.renderEffects.description") }}</span>
             </p>
             <div class="flex items-center justify-center">
-              <input type="checkbox" class="zyn-switch" v-model="appearance.transparency">
-            </div>
-          </div>
-          <div class="flex flex-col lg:justify-between lg:flex-row border-b py-2">
-            <p>
-              <span class="text-base">{{ t("pages.settings.appearance.personal.shadows.title") }}</span><br>
-              <span class="opacity-50">{{ t("pages.settings.appearance.personal.shadows.description") }}</span>
-            </p>
-            <div class="flex items-center justify-center">
-              <input type="checkbox" class="zyn-switch" v-model="appearance.shadows">
+              <input type="checkbox" class="zyn-switch" v-model="appearance.renderEffects">
             </div>
           </div>
           <div class="flex flex-col lg:justify-between lg:flex-row gap-2 py-2" :class="{'border-b': canChangeFrame}">

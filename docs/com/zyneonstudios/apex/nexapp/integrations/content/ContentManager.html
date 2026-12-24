@@ -80,7 +80,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#versions(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.integrations.content.ContentKind,java.lang.String,java.lang.String,java.lang.String,boolean)" tabindex="0">versions(LocalInstance, ContentKind, String, String, String, boolean)</a></li>
 <li><a href="#setVersion(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.integrations.content.ContentKind,java.lang.String,java.lang.String,java.lang.String,java.lang.String)" tabindex="0">setVersion(LocalInstance, ContentKind, String, String, String, String)</a></li>
 <li><a href="#installedProjects(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.integrations.content.ContentKind)" tabindex="0">installedProjects(LocalInstance, ContentKind)</a></li>
-<li><a href="#install(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.integrations.content.ContentKind,java.lang.String,java.lang.String,java.lang.String)" tabindex="0">install(LocalInstance, ContentKind, String, String, String)</a></li>
+<li><a href="#install(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.integrations.content.ContentKind,java.lang.String,java.lang.String,java.lang.String,boolean)" tabindex="0">install(LocalInstance, ContentKind, String, String, String, boolean)</a></li>
 <li><a href="#checkUpdates(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.integrations.content.ContentKind,boolean)" tabindex="0">checkUpdates(LocalInstance, ContentKind, boolean)</a></li>
 <li><a href="#folder(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.integrations.content.ContentKind)" tabindex="0">folder(LocalInstance, ContentKind)</a></li>
 <li><a href="#child(java.nio.file.Path,java.lang.String)" tabindex="0">child(Path, String)</a></li>
@@ -244,14 +244,15 @@ lists the versions of a recognised project and changes a file to another version
 <div class="block">Looks the files of a kind up on Modrinth and CurseForge.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="ContentManager.Installed.html" title="class in com.zyneonstudios.apex.nexapp.integrations.content">ContentManager.Installed</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#install(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.integrations.content.ContentKind,java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">install</a><wbr>(<a href="../zyndex/instance/LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a>&nbsp;instance,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#install(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.integrations.content.ContentKind,java.lang.String,java.lang.String,java.lang.String,boolean)" class="member-name-link">install</a><wbr>(<a href="../zyndex/instance/LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a>&nbsp;instance,
  <a href="ContentKind.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.content">ContentKind</a>&nbsp;kind,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;source,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;projectId,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;versionId)</code></div>
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;versionId,
+ boolean&nbsp;replace)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Installs a project into the folder of a kind with its required dependencies; projects that are installed already
-are skipped.</div>
+are skipped, unless <code>replace</code> asks to install the project itself again.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#installedProjects(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.integrations.content.ContentKind)" class="member-name-link">installedProjects</a><wbr>(<a href="../zyndex/instance/LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a>&nbsp;instance,
@@ -618,18 +619,19 @@ are skipped.</div>
 </section>
 </li>
 <li>
-<section class="detail" id="install(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.integrations.content.ContentKind,java.lang.String,java.lang.String,java.lang.String)">
+<section class="detail" id="install(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.integrations.content.ContentKind,java.lang.String,java.lang.String,java.lang.String,boolean)">
 <h3>install</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="ContentManager.Installed.html" title="class in com.zyneonstudios.apex.nexapp.integrations.content">ContentManager.Installed</a></span>&nbsp;<span class="element-name">install</span><wbr><span class="parameters">(<a href="../zyndex/instance/LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a>&nbsp;instance,
  <a href="ContentKind.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.content">ContentKind</a>&nbsp;kind,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;source,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;projectId,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;versionId)</span>
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;versionId,
+ boolean&nbsp;replace)</span>
                                  throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a>,
 <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/InterruptedException.html" title="class or interface in java.lang" class="external-link">InterruptedException</a></span></div>
 <div class="block">Installs a project into the folder of a kind with its required dependencies; projects that are installed already
-are skipped.</div>
+are skipped, unless <code>replace</code> asks to install the project itself again.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>instance</code> - the instance</dd>
@@ -637,6 +639,8 @@ are skipped.</div>
 <dd><code>source</code> - the platform</dd>
 <dd><code>projectId</code> - the project</dd>
 <dd><code>versionId</code> - the version, <code>null</code> for the newest that fits the instance</dd>
+<dd><code>replace</code> - <code>true</code> to replace the file of the project if it is installed already (install again),
+                 dependencies that are installed stay as they are</dd>
 <dt>Returns:</dt>
 <dd>what was added</dd>
 <dt>Throws:</dt>

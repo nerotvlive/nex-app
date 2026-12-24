@@ -43,7 +43,6 @@ bin/
 .DS_Store
 
 *.local
-.run/
 
 # Editor directories and files
 *.suo
@@ -62,3 +61,8 @@ cert.pfx
 *.pem
 .env*
 local.properties
+
+# Gradle driven runs (dev, devWatch)
+.run/*
+.run/
+.run

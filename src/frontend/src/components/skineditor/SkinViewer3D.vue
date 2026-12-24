@@ -22,7 +22,9 @@ const props = withDefaults(defineProps<{
   back?: BackAccessory
   /** Shows the buttons for pose, back accessory and arm model. */
   controls?: boolean
-}>(), {pose: 'idle', cape: null, controls: true});
+  /** Where the buttons for pose and back accessory go instead of above the model, for example into a header. */
+  controlsTo?: HTMLElement | null
+}>(), {pose: 'idle', cape: null, controls: true, controlsTo: null});
 const emit = defineEmits<{ (event: 'error', error: unknown): void }>();
 const {t} = useI18n();
 
@@ -640,14 +642,16 @@ watch(model, value => {
 
 <template>
   <div class="skin-viewer" :class="state">
-    <div v-if="controls && state === 'ready'" class="skin-viewer-top">
-      <div v-if="hasCape" class="zyn-segmented small">
-        <button v-for="entry in backs" :key="entry.id" :class="{'active': back === entry.id}" v-tooltip="t('pages.skins.viewer.back.' + entry.id)" @click="back = entry.id"><i :class="entry.icon"></i></button>
+    <Teleport :to="controlsTo ?? 'body'" :disabled="!controlsTo">
+      <div v-if="controls && state === 'ready'" class="skin-viewer-top" :class="{'elsewhere': controlsTo}">
+        <div v-if="hasCape" class="zyn-segmented small">
+          <button v-for="entry in backs" :key="entry.id" :class="{'active': back === entry.id}" v-tooltip="t('pages.skins.viewer.back.' + entry.id)" @click="back = entry.id"><i :class="entry.icon"></i></button>
+        </div>
+        <div class="zyn-segmented small skin-viewer-poses">
+          <button v-for="entry in poses" :key="entry.id" :class="{'active': pose === entry.id}" v-tooltip="t('pages.skins.viewer.pose.' + entry.id)" @click="pose = entry.id"><i :class="entry.icon"></i></button>
+        </div>
       </div>
-      <div class="zyn-segmented small skin-viewer-poses">
-        <button v-for="entry in poses" :key="entry.id" :class="{'active': pose === entry.id}" v-tooltip="t('pages.skins.viewer.pose.' + entry.id)" @click="pose = entry.id"><i :class="entry.icon"></i></button>
-      </div>
-    </div>
+    </Teleport>
     <div class="skin-viewer-stage" :class="{'grabbing': grabCursor}">
       <Teleport to="body">
         <svg v-if="grabCursor" class="skin-viewer-cursor" :style="{left: grabCursor.x + 'px', top: grabCursor.y + 'px', transform: 'rotate(' + grabCursor.angle + 'deg)'}" viewBox="0 0 20 24" aria-hidden="true">
@@ -729,6 +733,10 @@ watch(model, value => {
   gap: 0.35rem;
   margin: 0.5rem 0.5rem 0.25rem;
   cursor: default;
+}
+
+.skin-viewer-top.elsewhere {
+  margin: 0;
 }
 
 .skin-viewer-poses {

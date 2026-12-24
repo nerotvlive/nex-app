@@ -563,7 +563,7 @@ async function openFolder() {
       <button type="button" class="zyn-btn compact transparent shrink-0" v-tooltip="t('pages.library.instance.upgradeBanner.dismiss')" :aria-label="t('pages.library.instance.upgradeBanner.dismiss')" @click="declineOffered"><i class="bi bi-x-lg"></i></button>
     </div>
 
-    <div v-if="packBusy" class="pack-updating-overlay flex flex-col items-center justify-center gap-3 text-center p-6" role="status" aria-live="polite">
+    <div v-if="packBusy" class="pack-updating-overlay zyn-blur flex flex-col items-center justify-center gap-3 text-center p-6" role="status" aria-live="polite">
       <i class="bi bi-arrow-repeat pack-updating-spin text-3xl"></i>
       <strong>{{ t('pages.library.instance.packUpdating.title') }}</strong>
       <span class="text-sm opacity-70">{{ t('pages.library.instance.packUpdating.text') }}</span>
@@ -623,7 +623,7 @@ async function openFolder() {
   inset: 0;
   z-index: 20;
   background: color-mix(in srgb, var(--zyn-background) 55%, transparent);
-  backdrop-filter: grayscale(1) blur(1px);
+  --zyn-blur-tint: grayscale(1);
   cursor: progress;
 }
 

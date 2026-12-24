@@ -99,10 +99,3 @@ body.classic-menu {
     opacity: 1;
   }
 }
-
-/*
-WebKitGTK renders backdrop blur expensively, a smaller radius keeps scrolling and the skin editor smooth on Linux.
-*/
-html[data-os="linux"] {
-  --zyn-glass-blur: 8px;
-}

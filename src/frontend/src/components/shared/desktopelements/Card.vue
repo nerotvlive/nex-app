@@ -17,7 +17,7 @@ const props = withDefaults(
 </script>
 
 <template>
-  <div class="card shadow-lg zyn-glass" :style="{background: backgroundOverride, border: borderOverride}">
+  <div class="card shadow-lg" :style="{background: backgroundOverride, border: borderOverride}">
     <div class="h-full flex-1 grow">
       <slot></slot>
     </div>

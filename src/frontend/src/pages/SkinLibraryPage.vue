@@ -398,6 +398,9 @@ onActivated(() => {
 
 const showAccountCard = ref(false);
 
+/** The place in the header of the side menu that takes the pose and back buttons of the skin preview. */
+const viewerControls = ref<HTMLElement | null>(null);
+
 const isNative = isApp;
 
 const openEditor = (type:boolean) => {
@@ -442,11 +445,12 @@ if(paramsView) {
           <strong class="zyn-foreground-alt" style="padding: 0.475rem 1rem;">
             {{ t("pages.skins.title") }}
           </strong>
+          <div ref="viewerControls" class="skins-viewer-controls"></div>
         </div>
       </template>
       <template #center>
         <div>
-          <SkinViewer3D class="h-85" :source="skinSource" :cape="viewerCape"/>
+          <SkinViewer3D class="skins-viewer" :source="skinSource" :cape="viewerCape" :controls-to="viewerControls"/>
           <div v-if="selectedCharacter && selectedOutfit" class="skins-current">
             <strong class="zyn-foreground-alt truncate">{{ selectedCharacter.name }}</strong>
             <span class="truncate">{{ selectedOutfit.name }}</span>
@@ -577,6 +581,19 @@ if(paramsView) {
 </template>
 
 <style scoped>
+/* The pose and back buttons sit in the header, so the preview keeps the size of its model and leaves the rest to the capes. */
+.skins-viewer {
+  height: 18.25rem;
+}
+
+.skins-viewer-controls {
+  display: flex;
+  flex: 1;
+  justify-content: flex-end;
+  min-width: 0;
+  padding-right: 0.5rem;
+}
+
 .skins-current {
   display: flex;
   flex-direction: column;

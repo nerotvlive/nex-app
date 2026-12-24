@@ -319,7 +319,32 @@ watch(show, (now: boolean) => {
   }
 }, {immediate: true});
 
-onBeforeUnmount(() => window.clearTimeout(closeTimer));
+/** The search area, its parent holds the page the search lies above. */
+const searchArea = ref<HTMLElement | null>(null);
+/** The element that got the mark of an open search, see `preferences.css`. */
+let markedParent: HTMLElement | null = null;
+
+/**
+ * Marks the element the search lies in while the search is open, so the page below can be hidden where the search
+ * has no background of its own, like with the native window backdrop.
+ *
+ * @param open `true` while the search is open
+ */
+const markParent = (open: boolean): void => {
+  const parent: HTMLElement | null = open ? searchArea.value?.parentElement ?? null : null;
+  if (markedParent && markedParent !== parent) {
+    markedParent.removeAttribute("data-search-open");
+  }
+  parent?.setAttribute("data-search-open", "");
+  markedParent = parent;
+};
+
+watch([show, searchArea], ([open]) => markParent(open), {flush: "post"});
+
+onBeforeUnmount(() => {
+  window.clearTimeout(closeTimer);
+  markParent(false);
+});
 
 const emit = defineEmits<{
   /** The user closed the search. */
@@ -367,7 +392,7 @@ watch(() => props.fix, () => {
     <input type="text" class="zyn-input" :class="closable ? 'mr-8' : ''" v-model="query" @keydown.enter="searchNow()" @click="showSearch(true)" @input="showSearch(true)" :placeholder="t('pages.search.placeholder')">
     <button class="zyn-btn compact transparent absolute right-0 hover-danger" v-if="show && closable" @click="showSearch(false)"><i class="bi bi-x-lg"/></button>
   </div>
-  <div v-if="show || closing" class="search absolute left-0 top-0 w-full h-full z-1" :class="[animate ? 'animate' : '', {closing: closing && !show}]">
+  <div v-if="show || closing" ref="searchArea" class="search absolute left-0 top-0 w-full h-full z-1" :class="[animate ? 'animate' : '', {closing: closing && !show}]">
     <div class="search-layer"></div>
     <div class="flex h-full w-full overflow-hidden">
       <DesktopSideMenu class="h-full settings-menu small zyn-ov-brighter active" style="border-right: 1px solid var(--zyn-ov-brighter-200);">
@@ -376,6 +401,7 @@ watch(() => props.fix, () => {
             <strong class="zyn-foreground-alt" style="padding: 0.475rem 1rem;">
               {{ t("pages.search.title") }}
             </strong>
+            <button v-if="selectedCount > 0" type="button" class="search-clear-filters" v-tooltip="t('pages.search.menu.clearFilters', {count: selectedCount})" :aria-label="t('pages.search.menu.clearFilters', {count: selectedCount})" @click="clearSelection()"><i class="bi bi-funnel"></i><span>{{ selectedCount }}</span><i class="bi bi-x-lg"></i></button>
           </div>
         </template>
         <template #center>
@@ -401,9 +427,6 @@ watch(() => props.fix, () => {
                   </div>
                 </div>
               </Card>
-              <button v-if="selectedCount > 0" type="button" class="zyn-btn compact darker" style="flex-shrink: 0;" @click="clearSelection()">
-                {{ t("pages.search.menu.clearFilters", {count: selectedCount}) }}
-              </button>
               <SearchFilterCard class="zyn-br-md" v-for="group in visibleGroups" :key="group.id" :title="groupTitle(group)" :options="group.options" :selected="selection[group.id] ?? []" :open="isOpen(group.id)" :force-open="filterText.trim() !== ''" :sources="dotSources" :max-height="group.id.startsWith('versions') ? 14 : 0" @update:open="openState[group.id] = $event" @toggle="toggleOption(group.id, $event)"/>
               <div v-if="loadingFilters" class="search-note">{{ t("pages.search.states.loadingFilters") }}</div>
             </div>
@@ -455,6 +478,37 @@ watch(() => props.fix, () => {
 .search {
   background: var(--zyn-background);
   overflow: hidden;
+}
+
+.search-clear-filters {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 1.875rem;
+  margin: 0 0.5rem 0 auto;
+  padding: 0 0.55rem;
+  border: none;
+  border-radius: 0.5rem;
+  background: var(--zyn-ov-darker-200);
+  color: inherit;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  .bi-x-lg {
+    font-size: 0.65rem;
+    opacity: 0.6;
+  }
+}
+
+.search-clear-filters:hover {
+  background: var(--zyn-ov-brighter-200);
+
+  .bi-x-lg {
+    opacity: 1;
+  }
 }
 
 /* The right side stays free for the search field, which lies above the bar (20rem input, its margin and the close button). */

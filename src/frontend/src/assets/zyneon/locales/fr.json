@@ -1262,13 +1262,9 @@
         "personal": {
           "title": "Personnel",
           "description": "Vos propres préférences ; les thèmes ne les modifient pas.",
-          "shadows": {
-            "title": "Ombres et lueurs",
-            "description": "Active ou désactive les ombres et effets de lueur des éléments de l'interface. Peut affecter les performances."
-          },
-          "transparency": {
-            "title": "Transparence",
-            "description": "Désactivé rend les surfaces opaques et désactive le flou d'arrière-plan derrière les menus et boîtes de dialogue. Peut affecter les performances."
+          "renderEffects": {
+            "title": "Effets de rendu",
+            "description": "Ombres, lueurs et flou. Désactivés, les surfaces deviennent opaques et tout est dessiné plus simplement, ce qui aide les ordinateurs lents et certains pilotes graphiques."
           },
           "animations": {
             "title": "Animations",
@@ -1393,13 +1389,10 @@
         "performance": {
           "title": "Performances et compatibilité"
         },
-        "transparency": {
-          "title": "Transparence",
-          "description": "Flou et surfaces transparentes dans l'éditeur. Sans, les vues sont dessinées sur un fond opaque, ce qui aide avec certains pilotes graphiques."
-        },
-        "backgroundGlow": {
-          "title": "Lueur d'arrière-plan",
-          "description": "Laisse la lueur du thème traverser l'éditeur."
+        "renderEffects": {
+          "title": "Effets de rendu",
+          "description": "Ombres, flou et lueur du thème dans l'éditeur. Désactivés, les vues sont dessinées sur un fond opaque, ce qui aide avec certains pilotes graphiques. Suit l'application tant que vous ne le modifiez pas ici.",
+          "reset": "Utiliser le réglage de l'application"
         },
         "enable3d": {
           "title": "Vue 3D",
@@ -2094,11 +2087,10 @@
         "accentHint": "Boutons, interrupteurs et mises en évidence",
         "customAccent": "Couleur personnalisée",
         "animationsHint": "Moins d'animations, c'est plus calme et plus léger",
-        "transparencyHint": "Flou derrière les menus et les dialogues",
+        "renderEffectsHint": "Ombres, lueurs et flou",
         "more": "D'autres couleurs, vos propres thèmes et plus encore se trouvent dans les paramètres, sous Apparence.",
         "scaleHint": "Agrandit ou réduit le texte et les éléments",
-        "roundingHint": "L'arrondi des cartes, des boutons et des fenêtres",
-        "shadowsHint": "Profondeur et lueur autour des éléments, coûte un peu de performances"
+        "roundingHint": "L'arrondi des cartes, des boutons et des fenêtres"
       },
       "account": {
         "title": "Connectez-vous pour jouer",

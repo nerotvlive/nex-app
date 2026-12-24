@@ -14,10 +14,6 @@ body {
     gap: 0.25rem;
   }
 
-  .zyn-btn.glass {
-    backdrop-filter: blur(12px);
-  }
-
   .zyn-btn.transparent {
     box-shadow: 0 0 0 transparent;
     background: transparent;
@@ -454,9 +450,9 @@ body {
     --zyn-surface: var(--zyn-surface-solid);
   }
 
-  /*glass surfaces, the blur strength is a theme token*/
-  .zyn-glass {
-    backdrop-filter: blur(var(--zyn-glass-blur));
+  /*the one blur of the app, for things that lie above a page; --zyn-blur-tint can add a filter like grayscale(1)*/
+  .zyn-blur {
+    backdrop-filter: var(--zyn-blur-tint,) blur(var(--zyn-blur));
   }
 
   /*dialogs, see ModalDialog.vue*/
@@ -468,7 +464,6 @@ body {
     align-items: center;
     justify-content: center;
     background: var(--zyn-backdrop);
-    backdrop-filter: blur(var(--zyn-backdrop-blur));
 
     &.fixed {
       position: fixed;
@@ -562,7 +557,6 @@ body {
     min-width: 13rem;
     padding: 0.25rem;
     border-radius: var(--zyn-br-md);
-    backdrop-filter: blur(var(--zyn-glass-blur));
     background: var(--zyn-surface);
     box-shadow: var(--zyn-surface-shadow);
     display: flex;
@@ -630,7 +624,6 @@ body {
     max-width: min(36rem, 90%);
     padding: 0.4rem 0.9rem;
     border-radius: var(--zyn-br-md);
-    backdrop-filter: blur(var(--zyn-glass-blur));
     background: var(--zyn-surface);
     border: 1px solid var(--zyn-surface-border);
     box-shadow: var(--zyn-surface-shadow);

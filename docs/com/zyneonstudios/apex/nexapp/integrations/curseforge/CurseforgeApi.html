@@ -482,8 +482,9 @@ ask for a project that is loading wait for that load instead of starting another
 <dd><code>index</code> - the index of the first file</dd>
 <dt>Returns:</dt>
 <dd><code>files</code> (each with id, displayName, fileName, releaseType 1 release / 2 beta / 3 alpha, fileDate,
-downloadCount, fileLength and gameVersions, which mixes Minecraft versions and loader names), <code>index</code> and
-<code>totalCount</code></dd>
+downloadCount, fileLength, gameVersions, which mixes Minecraft versions and loader names, and dependencies with
+modId and relationType 1 embedded / 2 optional / 3 required / 4 tool / 5 incompatible / 6 include),
+<code>index</code> and <code>totalCount</code></dd>
 <dt>Throws:</dt>
 <dd><code><a href="CurseforgeApi.CurseforgeException.html" title="class in com.zyneonstudios.apex.nexapp.integrations.curseforge">CurseforgeApi.CurseforgeException</a></code> - if the files can't be loaded</dd>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/InterruptedException.html" title="class or interface in java.lang" class="external-link">InterruptedException</a></code> - if the thread is interrupted while it waits</dd>

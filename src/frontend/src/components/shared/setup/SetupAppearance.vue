@@ -59,12 +59,8 @@ const sameColor = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
         </span>
       </div>
       <div class="zyn-ov-darker-200 zyn-br-md p-1 px-2 flex justify-between items-center gap-4">
-        <span class="flex flex-col py-1"><span>{{ t('pages.settings.appearance.personal.transparency.title') }}</span><span class="text-xs opacity-50">{{ t('pages.setup.appearance.transparencyHint') }}</span></span>
-        <input type="checkbox" class="zyn-switch" :checked="appearance.transparency" :aria-label="t('pages.settings.appearance.personal.transparency.title')" @change="appearance.transparency = ($event.target as HTMLInputElement).checked">
-      </div>
-      <div class="zyn-ov-darker-200 zyn-br-md p-1 px-2 flex justify-between items-center gap-4">
-        <span class="flex flex-col py-1"><span>{{ t('pages.settings.appearance.personal.shadows.title') }}</span><span class="text-xs opacity-50">{{ t('pages.setup.appearance.shadowsHint') }}</span></span>
-        <input type="checkbox" class="zyn-switch" :checked="appearance.shadows" :aria-label="t('pages.settings.appearance.personal.shadows.title')" @change="appearance.shadows = ($event.target as HTMLInputElement).checked">
+        <span class="flex flex-col py-1"><span>{{ t('pages.settings.appearance.personal.renderEffects.title') }}</span><span class="text-xs opacity-50">{{ t('pages.setup.appearance.renderEffectsHint') }}</span></span>
+        <input type="checkbox" class="zyn-switch" :checked="appearance.renderEffects" :aria-label="t('pages.settings.appearance.personal.renderEffects.title')" @change="appearance.renderEffects = ($event.target as HTMLInputElement).checked">
       </div>
     </div>
     <p class="text-sm opacity-50"><i class="bi bi-info-circle mr-1"></i>{{ t('pages.setup.appearance.more') }}</p>

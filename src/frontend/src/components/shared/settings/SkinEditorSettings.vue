@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed, onMounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
-import {isApp} from "../../../assets/zyneon/scripts";
+import {isApp, ZyneonSettings} from "../../../assets/zyneon/scripts";
 import {ipcInvoke} from "../../../assets/zyneon/scripts/api";
 import {
   describeWebgl,
@@ -15,6 +15,7 @@ import {
   skinWidth
 } from "../../../assets/zyneon/scripts/skineditor";
 import Card from "../desktopelements/Card.vue";
+import SettingResetButton from "./SettingResetButton.vue";
 
 const {t} = useI18n();
 
@@ -24,9 +25,10 @@ interface Choice {
   label: string;
 }
 
-/** One preference in a card: a switch, a select or a number field. */
+/** One preference in a card: a switch, a switch that follows the app until it is changed, a select or a number field. */
 type Row =
     | { key: keyof SkinEditorSettings, kind: 'switch' }
+    | { key: 'renderEffects', kind: 'app' }
     | { key: keyof SkinEditorSettings, kind: 'select', choices: Choice[] }
     | { key: keyof SkinEditorSettings, kind: 'number', min: number, max: number };
 
@@ -53,8 +55,7 @@ const sections = computed<Section[]>(() => [
       {key: 'grid3dBase', kind: 'switch'},
       {key: 'grid3dOverlay', kind: 'switch'},
       {key: 'shading', kind: 'switch'},
-      {key: 'transparency', kind: 'switch'},
-      {key: 'backgroundGlow', kind: 'switch'}
+      {key: 'renderEffects', kind: 'app'}
     ]
   },
   {
@@ -107,6 +108,18 @@ const setNumber = (key: keyof SkinEditorSettings, raw: string, min: number, max:
     return;
   }
   setValue(key, Math.max(min, Math.min(max, Math.round(number))));
+};
+
+/** @returns whether the editor shows render effects, its own choice or the one of the app */
+const editorRenderEffects = computed<boolean>(() => skinEditorSettings.renderEffects ?? ZyneonSettings.appearance.renderEffects);
+
+/**
+ * Sets the render effects of the editor. The same value as the app counts as following the app again.
+ *
+ * @param on `true` to show the render effects in the editor
+ */
+const setRenderEffects = (on: boolean) => {
+  skinEditorSettings.renderEffects = on === ZyneonSettings.appearance.renderEffects ? null : on;
 };
 
 const selectValue = (row: Row, raw: string): string | number => {
@@ -253,7 +266,8 @@ onMounted(async () => {
               <span class="opacity-50">{{ t('pages.settings.skineditor.' + row.key + '.description') }}</span>
             </p>
             <div class="flex items-center justify-center shrink-0">
-              <input v-if="row.kind === 'switch'" type="checkbox" class="zyn-switch" :checked="values[row.key] === true" @change="setValue(row.key, ($event.target as HTMLInputElement).checked)">
+              <span v-if="row.kind === 'app'" class="flex items-center gap-1"><SettingResetButton :visible="skinEditorSettings.renderEffects !== null" label="pages.settings.skineditor.renderEffects.reset" @reset="skinEditorSettings.renderEffects = null"/><input type="checkbox" class="zyn-switch" :checked="editorRenderEffects" @change="setRenderEffects(($event.target as HTMLInputElement).checked)"></span>
+              <input v-else-if="row.kind === 'switch'" type="checkbox" class="zyn-switch" :checked="values[row.key] === true" @change="setValue(row.key, ($event.target as HTMLInputElement).checked)">
               <select v-else-if="row.kind === 'select'" class="zyn-select" :value="String(values[row.key])" @change="setValue(row.key, selectValue(row, ($event.target as HTMLSelectElement).value))">
                 <option v-for="choice in row.choices" :key="String(choice.value)" :value="String(choice.value)">{{ choice.label }}</option>
               </select>

@@ -241,7 +241,7 @@ const useFlatView = () => {
 
 const useCompatibility = () => {
   problem.value = null;
-  skinEditorSettings.transparency = false;
+  skinEditorSettings.renderEffects = false;
   skinEditorSettings.antialias = false;
   skinEditorSettings.renderScale = 1;
 };
