@@ -86,8 +86,19 @@ public class SkinEditorBridge {
     private static volatile Supplier<String> accessTokenProvider = () -> null;
     /** Gives the access token and asks to sign in again if needed, {@code null} if not set. */
     private static volatile Supplier<String> interactiveAccessTokenProvider = null;
-    /** The HTTP client of the profile requests. */
-    private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).followRedirects(HttpClient.Redirect.NORMAL).build();
+    /**
+     * Holds the HTTP client of the profile requests. It is created on the first request and not when the class loads:
+     * the class loads at every start (files the app was opened with), and building an HTTP client takes a while.
+     */
+    private static final class HttpHolder {
+
+        /** The HTTP client of the profile requests. */
+        private static final HttpClient CLIENT = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).followRedirects(HttpClient.Redirect.NORMAL).build();
+
+        /** Only the static field. */
+        private HttpHolder() {
+        }
+    }
 
     /** The window of the editor. */
     private final WebviewWindow window;
@@ -948,7 +959,7 @@ public class SkinEditorBridge {
         try {
             List<Map<String, Object>> capes = new ArrayList<>();
             if (accessToken != null && !accessToken.isBlank()) {
-                HttpResponse<String> response = HTTP.send(HttpRequest.newBuilder(URI.create(PROFILE_SERVICE)).timeout(Duration.ofSeconds(15)).header("Authorization", "Bearer " + accessToken).header("User-Agent", "NEX App").GET().build(), HttpResponse.BodyHandlers.ofString());
+                HttpResponse<String> response = HttpHolder.CLIENT.send(HttpRequest.newBuilder(URI.create(PROFILE_SERVICE)).timeout(Duration.ofSeconds(15)).header("Authorization", "Bearer " + accessToken).header("User-Agent", "NEX App").GET().build(), HttpResponse.BodyHandlers.ofString());
                 if (response.statusCode() != 200) return error("HTTP " + response.statusCode());
                 Map<?, ?> profile = Json.mapper().readValue(response.body(), Map.class);
                 if (profile.get("capes") instanceof List<?> owned) {
@@ -1043,7 +1054,7 @@ public class SkinEditorBridge {
     private static Map<?, ?> profileRequest(String accessToken, String path, String method, HttpRequest.BodyPublisher body, String contentType) throws IOException, InterruptedException {
         HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(PROFILE_SERVICE + path)).timeout(Duration.ofSeconds(30)).header("Authorization", "Bearer " + accessToken).header("User-Agent", "NEX App").method(method, body);
         if (contentType != null) request.header("Content-Type", contentType);
-        HttpResponse<String> response = HTTP.send(request.build(), HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response = HttpHolder.CLIENT.send(request.build(), HttpResponse.BodyHandlers.ofString());
         Map<?, ?> json = response.body() == null || response.body().isBlank() ? Map.of() : Json.mapper().readValue(response.body(), Map.class);
         if (response.statusCode() / 100 != 2) {
             Object message = json.get("errorMessage") != null ? json.get("errorMessage") : json.get("error");
@@ -1112,7 +1123,7 @@ public class SkinEditorBridge {
      */
     private static byte[] downloadUncached(String url) throws IOException, InterruptedException {
         URI uri = URI.create(url.startsWith("http://textures.minecraft.net") ? "https" + url.substring(4) : url);
-        HttpResponse<byte[]> response = HTTP.send(HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(15)).header("User-Agent", "NEX App").GET().build(), HttpResponse.BodyHandlers.ofByteArray());
+        HttpResponse<byte[]> response = HttpHolder.CLIENT.send(HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(15)).header("User-Agent", "NEX App").GET().build(), HttpResponse.BodyHandlers.ofByteArray());
         if (response.statusCode() != 200) throw new IOException("HTTP " + response.statusCode() + " for " + uri);
         if (response.body().length > MAX_FILE_SIZE) throw new IOException("The file is too large");
         return response.body();

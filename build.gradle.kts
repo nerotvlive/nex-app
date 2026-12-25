@@ -327,6 +327,10 @@ tasks.register<JavaExec>("runBuilt") {
     if (isMacOS) {
         jvmArgs("-XstartOnFirstThread")
     }
+    // When Gradle started the process, so the measurements can check the process start the system reports
+    doFirst {
+        systemProperty("nex.metrics.launchedAt", System.currentTimeMillis().toString())
+    }
 }
 
 tasks.register("dev") {
@@ -555,7 +559,19 @@ fun Exec.jpackageAppImage(destination: Provider<Directory>, vararg extra: String
     inputs.dir(jpackageInput)
     inputs.property("jlinkOptions", jlinkOptions)
     outputs.dir(destination)
-    doFirst { destination.get().asFile.resolve(if (isMacOS) "$appName.app" else appName).deleteRecursively() }
+    // The old image goes first. Windows can keep a launcher that just ran locked for a while, then the image is moved
+    // aside (a locked file can still be renamed) and deleted at a later build.
+    doFirst {
+        val folder = destination.get().asFile
+        val imageName = if (isMacOS) "$appName.app" else appName
+        folder.listFiles { file -> file.name.startsWith("$imageName.old-") }?.forEach { it.deleteRecursively() }
+        val image = folder.resolve(imageName)
+        if (!image.deleteRecursively() && image.exists()) {
+            val aside = folder.resolve("$imageName.old-${System.currentTimeMillis()}")
+            if (!image.renameTo(aside)) throw GradleException("Couldn't delete or move ${image.absolutePath}, is the app still running from there?")
+            logger.lifecycle("Moved the locked old image aside: ${aside.name}")
+        }
+    }
     args(
         listOf(
             "--type", "app-image",
@@ -697,6 +713,107 @@ tasks.register<Exec>("buildWindowsBinary") {
     description = "Builds the native Windows application using jpackage"
     onlyIf { isWindows }
     jpackageAppImage(windowsDir, "--icon", file("src/main/resources/icon.ico").absolutePath)
+}
+
+// Measures the startup of the real Windows launcher: builds an app image of its own (build/measure, so an open
+// terminal or Explorer in build/windows doesn't block it) and starts it three times in development mode with its data
+// in .run/. The app quits two seconds after the first page (--measureStartup), the numbers end up in .run/metrics/.
+val measureDir = layout.buildDirectory.dir("measure")
+val buildMeasureBinary = tasks.register<Exec>("buildMeasureBinary") {
+    description = "Builds a Windows app image in build/measure for measureStartup"
+    onlyIf { isWindows }
+    jpackageAppImage(measureDir, "--icon", file("src/main/resources/icon.ico").absolutePath)
+}
+
+// Starts a launcher three times in development mode with its data in dataDirectory and logs how long each start
+// took until the app quit (--measureStartup quits two seconds after the first page).
+fun measureLauncher(launcher: File, dataDirectory: File) {
+    repeat(3) { run ->
+        val started = System.currentTimeMillis()
+        val process = ProcessBuilder(launcher.absolutePath, "-d", "-p", dataDirectory.absolutePath, "--measureStartup")
+            .inheritIO()
+            .start()
+        if (!process.waitFor(2, TimeUnit.MINUTES)) {
+            process.destroyForcibly()
+            throw GradleException("The app didn't quit within two minutes")
+        }
+        logger.lifecycle("Start ${run + 1}: quit after ${System.currentTimeMillis() - started} ms (exit code ${process.exitValue()})")
+        Thread.sleep(1_000)
+    }
+}
+
+// AOT cache (Java 25, JEP 483/514/515): a training run records which classes the app loads and links and which
+// methods are hot, a second step stores them in a cache file next to the jars, and the launcher uses it at every
+// start. image is the app image folder of jpackage (Windows layout: <image>/app/<name>.cfg, <image>/runtime). The
+// training runs the real launcher (the options reach its Java through JAVA_TOOL_OPTIONS, so the path of the
+// configuration must not contain spaces) in development mode with a fresh data folder, it quits after the first page. The cache step uses the classpath and the options of the cfg, so
+// they match the launcher. If the cache doesn't fit at a start (other Java, other jars), Java ignores it.
+fun trainAotCache(image: File, trainingData: File) {
+    val appDirectory = image.resolve("app")
+    val cfg = appDirectory.resolve("$appName.cfg")
+    val configuration = trainingData.resolveSibling("${trainingData.name}.aotconf")
+    val cache = appDirectory.resolve("nex-app.aot")
+    configuration.delete()
+    cache.delete()
+    trainingData.deleteRecursively()
+    val training = ProcessBuilder(image.resolve("$appName.exe").absolutePath, "-d", "-p", trainingData.absolutePath, "--measureStartup")
+        .inheritIO()
+    training.environment()["JAVA_TOOL_OPTIONS"] = "-XX:AOTMode=record -XX:AOTConfiguration=${configuration.absolutePath}"
+    val process = training.start()
+    if (!process.waitFor(3, TimeUnit.MINUTES)) {
+        process.destroyForcibly()
+        throw GradleException("The AOT training run didn't quit within three minutes")
+    }
+    if (!configuration.isFile) throw GradleException("The AOT training run wrote no configuration (exit code ${process.exitValue()})")
+    val lines = cfg.readLines()
+    val classpath = lines.filter { it.startsWith("app.classpath=") }
+        .map { it.removePrefix("app.classpath=").replace("\$APPDIR", appDirectory.absolutePath) }
+    val javaOptions = lines.filter { it.startsWith("java-options=") }
+        .map { it.removePrefix("java-options=").replace("\$APPDIR", appDirectory.absolutePath) }
+    val create = ProcessBuilder(
+        listOf(image.resolve("runtime/bin/java.exe").absolutePath) + javaOptions + listOf(
+            "-XX:AOTMode=create",
+            "-XX:AOTConfiguration=${configuration.absolutePath}",
+            "-XX:AOTCache=${cache.absolutePath}",
+            "-cp", classpath.joinToString(File.pathSeparator)
+        )
+    ).inheritIO().start()
+    if (create.waitFor() != 0 || !cache.isFile) throw GradleException("Creating the AOT cache failed (exit code ${create.exitValue()})")
+    configuration.delete()
+    trainingData.deleteRecursively()
+    val separator = if (cfg.readText().endsWith("\n")) "" else "\r\n"
+    cfg.appendText("${separator}java-options=-XX:AOTCache=\$APPDIR\\nex-app.aot\r\n")
+    logger.lifecycle("AOT cache: ${cache.length() / 1024 / 1024} MB")
+}
+
+tasks.register("measureStartup") {
+    group = "application"
+    description = "Builds a Windows app image and starts it three times to measure the startup (data in .run/)"
+    onlyIf { isWindows }
+    dependsOn(buildMeasureBinary)
+    val launcher = measureDir.map { it.file("$appName/$appName.exe").asFile }
+    val dataDirectory = layout.projectDirectory.dir(".run").asFile
+    doLast {
+        measureLauncher(launcher.get(), dataDirectory)
+    }
+}
+
+// Trains an AOT cache for the app image and measures it in place. Only for measurements: the cache checks the exact
+// modification time (to 100 ns on Windows) and size of every jar, so a copy or an installer that doesn't keep the
+// times exactly makes Java reject it, and then Java also runs without its default CDS archive (slower than without
+// any cache). See STATUS.md before using it in release builds.
+tasks.register("measureStartupAot") {
+    group = "application"
+    description = "Like measureStartup, but trains an AOT cache for the app image first (measured in place)"
+    onlyIf { isWindows }
+    dependsOn(buildMeasureBinary)
+    val image = measureDir.map { it.dir(appName).asFile }
+    val dataDirectory = layout.projectDirectory.dir(".run").asFile
+    val trainingData = layout.buildDirectory.dir("aot-training").map { it.asFile }
+    doLast {
+        trainAotCache(image.get(), trainingData.get())
+        measureLauncher(image.get().resolve("$appName.exe"), dataDirectory)
+    }
 }
 
 // The arm64 launcher of jpackage points to an empty certificate table, which Jsign can't replace. Clearing the

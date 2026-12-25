@@ -55,6 +55,10 @@ public class Main {
     private static String url = null;
     /** {@code true} in development mode. */
     private static boolean dev = false;
+    /** {@code true} if the app quits shortly after the first page, to measure the startup ({@code --measureStartup}). */
+    private static boolean measureStartup = false;
+    /** How long the app keeps running after the first page with {@code --measureStartup}, in milliseconds. */
+    private static final long MEASURE_STARTUP_GRACE = 2_000;
     /** {@code true} if the windows load the UI through the app scheme. */
     private static boolean appScheme = false;
     /** {@code true} if the windows use the frame of the system instead of the own one. */
@@ -94,6 +98,7 @@ public class Main {
         }
         Logger.writeToFile(getAppDirectory().resolve("logs"));
         if (dev) Metrics.get().enable(getAppDirectory().resolve("metrics"));
+        if (dev && measureStartup) Metrics.get().onMark("firstPage", Main::stopAfterMeasurement);
         LaunchRequest launchRequest = LaunchRequest.parse(launchArgs, Path.of("").toAbsolutePath());
         if(launchRequest.skinEditor()) {
             mode = "se";
@@ -233,6 +238,7 @@ public class Main {
                 "  -nF, --nativeFrame Use the native window frame",
                 "  -d, --dev          Development mode: debug logging and browser shortcuts",
                 "  -v, --vite         Load the frontend from the Vite dev server (http://localhost:5278)",
+                "  --measureStartup   With -d: quit two seconds after the first page is drawn (startup measurements)",
                 "",
                 "Skin files (.png, .nexskin) open in the skin editor, or in the running instance of the same directory."
         };
@@ -260,8 +266,25 @@ public class Main {
                     }
                 }
                 case "-nF", "--nativeFrame" -> nativeFrame = true;
+                case "--measureStartup" -> measureStartup = true;
             }
         }
+    }
+
+    /**
+     * Quits the app {@link #MEASURE_STARTUP_GRACE} milliseconds after the first page, so the startup can be measured
+     * many times in a row without anyone closing the window.
+     */
+    private static void stopAfterMeasurement() {
+        Thread.ofPlatform().daemon().name("nex-measure-startup").start(() -> {
+            try {
+                Thread.sleep(MEASURE_STARTUP_GRACE);
+            } catch (InterruptedException e) {
+                return;
+            }
+            LOGGER.info("Startup measured, quitting");
+            stop(0);
+        });
     }
 
     /**

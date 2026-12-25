@@ -1,5 +1,6 @@
 package com.zyneonstudios.apex.nexapp.server;
 
+import com.zyneonstudios.apex.nexapp.metrics.Metrics;
 import io.avaje.webview.WebviewAsset;
 import io.avaje.webview.WebviewAssetRequest;
 
@@ -72,6 +73,7 @@ public final class FrontendAssets {
      * @throws IOException if a file couldn't be read
      */
     public static WebviewAsset handle(WebviewAssetRequest request) throws IOException {
+        Metrics.get().mark("firstAssetRequest");
         if (!"GET".equals(request.method()) && !"HEAD".equals(request.method())) {
             return response(405, "text/plain", new byte[0], false);
         }

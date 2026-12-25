@@ -317,9 +317,8 @@ public class WebviewWindow {
 
     /** Creates the webview and runs its window loop until it closes. */
     private void runWindow() {
-        Metrics.get().mark(secondary ? "secondaryWindowStart" : "windowStart");
+        markPhase("windowStart");
         try {
-            boolean earlyStart = !Main.isReady();
             Webview.Builder builder = Webview.builder()
                     .dataDirectory(WebviewData.directory())
                     .title("NEX App")
@@ -342,7 +341,9 @@ public class WebviewWindow {
             }
             if (Main.usesAppScheme()) builder.assets(FrontendAssets.SCHEME, FrontendAssets::handle);
             this.webview = builder.build();
-            Metrics.get().mark(secondary ? "secondaryWindowCreated" : "windowCreated");
+            markPhase("windowCreated");
+            this.webview.onPageLoaded(this::markPageLoaded);
+            boolean earlyStart = !Main.isReady();
             if (earlyStart) webview.setHTML(LOADING_PAGE);
 
             initWindowControls();
@@ -837,7 +838,30 @@ public class WebviewWindow {
      * Loads the first page of the window, the frontend.
      */
     private void loadFirstPage() {
+        markPhase("firstNavigate");
         reload();
+    }
+
+    /**
+     * Marks when a page finished loading: the first time is when the library shows the window ({@code windowShown}),
+     * the first page of the app is {@code appLoaded}.
+     *
+     * @param url the address of the loaded page
+     */
+    private void markPageLoaded(String url) {
+        markPhase("windowShown");
+        if (url != null && url.startsWith(Main.getBaseUrl())) markPhase("appLoaded");
+    }
+
+    /**
+     * Marks a startup phase of this window for the measurements, with {@code secondary} in front of the name for a
+     * secondary window ({@code windowStart} becomes {@code secondaryWindowStart}).
+     *
+     * @param name the phase of the main window
+     */
+    private void markPhase(String name) {
+        String phase = secondary ? "secondary" + Character.toUpperCase(name.charAt(0)) + name.substring(1) : name;
+        Metrics.get().mark(phase);
     }
 
     /** Loads the current page again. */

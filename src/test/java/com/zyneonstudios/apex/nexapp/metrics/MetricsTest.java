@@ -8,6 +8,7 @@ import tools.jackson.databind.node.ObjectNode;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -30,6 +31,21 @@ class MetricsTest {
     void startsWithJava() {
         long jvmStart = Metrics.get().snapshot().path("startup").path("jvmStart").asLong(-1);
         assertTrue(jvmStart >= 0);
+    }
+
+    /**
+     * An action waiting for a mark runs once the mark is reached, and at once if it already was.
+     */
+    @Test
+    void runsActionsAfterMarks() {
+        Metrics metrics = Metrics.get();
+        List<String> ran = new ArrayList<>();
+        metrics.onMark("testActionPhase", () -> ran.add("waiting"));
+        assertTrue(ran.isEmpty());
+        metrics.mark("testActionPhase");
+        metrics.mark("testActionPhase");
+        metrics.onMark("testActionPhase", () -> ran.add("late"));
+        assertEquals(List.of("waiting", "late"), ran);
     }
 
     /**

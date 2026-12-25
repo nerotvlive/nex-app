@@ -2,6 +2,7 @@ package com.zyneonstudios.apex.nexapp.metrics;
 
 import com.zyneonstudios.apex.nexapp.logging.Logger;
 import com.zyneonstudios.apex.nexapp.utils.Json;
+import com.zyneonstudios.apex.nexapp.utils.OperatingSystem;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
@@ -40,6 +41,12 @@ public final class Metrics {
     /** The logger. */
     private static final Logger LOGGER = Logger.get("Metrics");
 
+    /**
+     * The system property with the epoch milliseconds at which a starter (the Gradle task {@code runBuilt}) started
+     * this process, to check the process start the system reports.
+     */
+    private static final String LAUNCHED_AT_PROPERTY = "nex.metrics.launchedAt";
+
     /** How often a snapshot is written to the file, in milliseconds. */
     public static final long SNAPSHOT_INTERVAL = 30_000;
 
@@ -61,7 +68,7 @@ public final class Metrics {
     /**
      * When the process started, epoch milliseconds. The launchers of the installers load Java into their own process,
      * so this is the moment the user started the app, before the launcher and Java ran. Falls back to the start of
-     * Java where the system doesn't tell.
+     * Java where the system doesn't tell it precisely.
      */
     private final long processStart = processStart(jvmStart);
 
@@ -70,6 +77,9 @@ public final class Metrics {
 
     /** The times of the IPC commands by name. */
     private final Map<String, CommandStats> commands = new ConcurrentHashMap<>();
+
+    /** Actions waiting for a mark, by the name of the mark. */
+    private final Map<String, List<Runnable>> markActions = new LinkedHashMap<>();
 
     /** The last page switches, the newest last. */
     private final Deque<ObjectNode> pages = new ArrayDeque<>();
@@ -166,6 +176,8 @@ public final class Metrics {
         ObjectNode session = event("session");
         session.put("processStart", processStart);
         session.put("jvmStart", jvmStart);
+        Long launchedAt = Long.getLong(LAUNCHED_AT_PROPERTY);
+        if (launchedAt != null) session.put("launchedAt", launchedAt);
         session.put("javaVersion", System.getProperty("java.version"));
         session.put("os", System.getProperty("os.name") + " " + System.getProperty("os.version"));
         write(session);
@@ -190,9 +202,11 @@ public final class Metrics {
     /**
      * @param fallback the start of Java, epoch milliseconds
      * @return when this process started, epoch milliseconds, the fallback if the system doesn't tell or names a time
-     * after it
+     * after it, and on Linux: there Java counts the start from the boot time in whole seconds, which is up to a second
+     * off
      */
     private static long processStart(long fallback) {
+        if (OperatingSystem.isLinux()) return fallback;
         try {
             long start = ProcessHandle.current().info().startInstant().map(Instant::toEpochMilli).orElse(fallback);
             return Math.min(start, fallback);
@@ -219,11 +233,47 @@ public final class Metrics {
     public void mark(String name, long at) {
         if (name == null || name.isBlank() || name.length() > 64) return;
         if (at < processStart || at > System.currentTimeMillis() + 60_000) return;
+        List<Runnable> actions;
         synchronized (this) {
             if (marks.containsKey(name)) return;
             marks.put(name, at);
+            actions = markActions.remove(name);
         }
         if (enabled()) write(markEvent(name, at));
+        if (actions == null) return;
+        for (Runnable action : actions) {
+            run(action);
+        }
+    }
+
+    /**
+     * Runs an action once a startup phase is reached, at once if it already was. The action runs on the thread that
+     * reaches the mark and must be short.
+     *
+     * @param name   the phase, for example {@code firstPage}
+     * @param action what to do
+     */
+    public void onMark(String name, Runnable action) {
+        synchronized (this) {
+            if (!marks.containsKey(name)) {
+                markActions.computeIfAbsent(name, _ -> new ArrayList<>()).add(action);
+                return;
+            }
+        }
+        run(action);
+    }
+
+    /**
+     * Runs an action that waited for a mark, an error is only logged.
+     *
+     * @param action the action
+     */
+    private static void run(Runnable action) {
+        try {
+            action.run();
+        } catch (RuntimeException e) {
+            LOGGER.warn("An action after a mark failed: " + e.getMessage());
+        }
     }
 
     /**
