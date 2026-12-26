@@ -461,7 +461,7 @@ const linkLabel = (link: ResourceLink): string => te(`pages.resource.links.${lin
         </Card>
         <div v-else class="resource-columns flex gap-4">
           <Card class="resource-body">
-            <LibraryTabs v-model="tab" :tabs="tabs"/>
+            <LibraryTabs v-model="tab" :tabs="tabs" disableTopBorder/>
             <div v-if="tab === 'description'" class="p-4">
               <MarkdownView v-if="details.body.trim() !== ''" :source="details.body"/>
               <p v-else class="opacity-70">{{ t("pages.resource.noDescription") }}</p>

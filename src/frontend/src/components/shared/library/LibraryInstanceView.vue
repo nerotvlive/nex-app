@@ -499,7 +499,7 @@ async function openFolder() {
 
 <template>
   <div v-if="selected" class="flex flex-col w-full h-full overflow-hidden relative" style="isolation: isolate;">
-    <div class="library-header p-4 border-b relative">
+    <div class="library-header p-4 relative">
       <div class="library-header-overlay"></div>
       <div class="library-header-content flex h-full">
         <button v-if="getApiStatus().dev" class="absolute zyn-btn compact ml-60 z-100" onclick="this.parentElement.parentElement.classList.toggle('compact')">
@@ -649,6 +649,7 @@ async function openFolder() {
 .upgrade-banner {
   background: color-mix(in srgb, var(--zyn-accent) 18%, transparent);
   border-bottom: 1px solid color-mix(in srgb, var(--zyn-accent) 40%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--zyn-accent) 40%, transparent);
 }
 
 .upgrade-banner > .icon-sparkles {

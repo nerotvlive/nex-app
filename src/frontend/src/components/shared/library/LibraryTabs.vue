@@ -13,11 +13,13 @@ export interface LibraryTab {
   live?: boolean;
 }
 
-defineProps<{
+const props = defineProps<{
   /** The tabs, in the order they are shown. */
   tabs: readonly LibraryTab[];
   /** Shows the names also on narrow windows. */
   labels?: boolean;
+  /** Disables the top border */
+  disableTopBorder?: boolean
 }>();
 
 const emit = defineEmits<{
@@ -30,7 +32,7 @@ const active = defineModel<string>({required: true});
 </script>
 
 <template>
-  <div class="shrink-0 border-b" style="border-bottom-color: var(--zyn-border)">
+  <div class="shrink-0 border-b" :class="{ 'border-t': !props.disableTopBorder }" style="border-bottom-color: var(--zyn-border)">
     <div class="zyn-library-tabs text-sm" role="tablist">
       <button v-for="tab in tabs" :key="tab.id" role="tab" :class="{active: active === tab.id}" :aria-selected="active === tab.id" :aria-label="tab.label" @click="active = tab.id">
         <i :class="tab.icon"/>

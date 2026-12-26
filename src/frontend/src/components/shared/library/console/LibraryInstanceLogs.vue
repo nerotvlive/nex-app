@@ -351,6 +351,7 @@ watch(() => props.instance, () => {
   flex-shrink: 0;
   padding: 0.275rem;
   background: var(--zyn-background-bright);
+  border-top: 1px solid var(--zyn-border);
   border-bottom: 1px solid var(--zyn-border);
 }
 
