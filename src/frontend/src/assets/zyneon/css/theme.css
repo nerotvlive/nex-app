@@ -209,7 +209,7 @@ timings from here.
   border
   */
 
-  --zyn-border: #3e3e3e;
+  --zyn-border: #ffffff20;
 
   /*
   foreground
@@ -327,7 +327,7 @@ popups become white and text on coloured buttons stays white. Set by the light s
   --zyn-ov-brighter-950: #00000095;
   --zyn-ov-brighter-990: #00000099;
 
-  --zyn-border: #d4d4d8;
+  --zyn-border: #00000020;
   --zyn-bg-menu: #fff6;
 
   --zyn-fg-accent: #ffffff;
