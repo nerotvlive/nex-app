@@ -294,7 +294,7 @@ const playBorder = computed(() => {
 
 const playIcon = computed(() => {
   if (state.value === "RUNNING") {
-    return "icon-gamepad-2";
+    return "icon-square";
   }
   if (busy.value) {
     return "icon-hourglass";
@@ -541,7 +541,7 @@ async function openFolder() {
             </div>
           </div>
           <div class="flex gap-2 justify-end items-end">
-            <div class="zyn-playbutton whitespace-nowrap zyn-br-md" v-context-menu="playButtonMenu">
+            <div class="zyn-playbutton whitespace-nowrap zyn-br-md" :class="playColor" v-context-menu="playButtonMenu">
               <button class="zyn-playbutton-left" :disabled="playDisabled" @click="play" :class="playColor">
                 <i :class="playIcon"></i>
                 <span>{{ playLabel }}</span>
@@ -700,6 +700,12 @@ async function openFolder() {
       cursor: pointer;
     }
 
+    &:disabled {
+      background: unset;
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
     &.zyn-playbutton-left {
       border-right: none;
       border-radius: var(--zyn-br-md) 0 0 var(--zyn-br-md);
@@ -716,9 +722,19 @@ async function openFolder() {
     }
   }
 
-  &:hover {
-    transition: all 1s ease;
+  &.zyn-bg-accent:hover {
+    transition: all 0.5s ease;
     box-shadow: 0 0 0.5rem var(--zyn-accent);
+  }
+
+  &.zyn-bg-warning {
+    transition: all 0.25s ease;
+    box-shadow: 0 0 0.5rem var(--zyn-warning);
+  }
+
+  &.zyn-bg-danger {
+    transition: all 0.25s ease;
+    box-shadow: 0 0 0.5rem var(--zyn-danger);
   }
 }
 
