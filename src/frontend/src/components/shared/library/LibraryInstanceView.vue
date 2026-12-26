@@ -3,7 +3,12 @@ import {computed, provide, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {instanceMenu} from "../../../assets/zyneon/scripts/instanceMenu";
 import {instanceSection, moveContentsTab, resetSection, showLog} from "../../../assets/zyneon/scripts/libraryState";
-import {ContextMenu, type ContextMenuEntry, IpcError, vContextMenu} from "../../../assets/zyneon/scripts";
+import {
+  ContextMenu,
+  type ContextMenuEntry, getApiStatus,
+  IpcError,
+  vContextMenu
+} from "../../../assets/zyneon/scripts";
 import {
   INSTANCE_LAUNCHER,
   launchInstance,
@@ -494,11 +499,14 @@ async function openFolder() {
 
 <template>
   <div v-if="selected" class="flex flex-col w-full h-full overflow-hidden relative" style="isolation: isolate;">
-    <div class="library-header min-h-48 p-4 max-h-48 border-b relative">
+    <div class="library-header p-4 border-b relative">
       <div class="library-header-overlay"></div>
       <div class="library-header-content flex h-full">
+        <button v-if="getApiStatus().dev" class="absolute zyn-btn compact ml-60 z-100" onclick="this.parentElement.parentElement.classList.toggle('compact')">
+          <i class="icon-refresh-cw"/>
+        </button>
         <div class="w-full max-w-[50%] flex flex-col">
-          <div class="flex flex-col gap-2 justify-start items-start grow">
+          <div class="flex flex-col gap-2 justify-start items-start top-left grow">
             <div class="flex gap-2 justify-start items-center">
               <div class="icon w-12 h-12 shrink-0 zyn-br flex justify-center items-center text-3xl overflow-hidden">
                 <i v-if="!viewIcon" class="icon-box opacity-50"></i>
@@ -506,11 +514,11 @@ async function openFolder() {
               </div>
               <span class="flex flex-col">
                 <strong class="truncate whitespace-nowrap">{{ selected.name }}</strong>
-                <span class="text-sm opacity-85 truncate font-mono whitespace-nowrap">ID: {{ selected.id }}</span>
+                <span class="text-sm opacity-85 truncate font-mono whitespace-nowrap id">ID: {{ selected.id }}</span>
               </span>
             </div>
           </div>
-          <div class="flex gap-2 justify-start items-end opacity-85 whitespace-nowrap">
+          <div class="flex gap-2 justify-start items-end opacity-85 whitespace-nowrap bottom-left">
             <Badge background="var(--zyn-background)" class="whitespace-nowrap">
               Minecraft {{ selected.minecraftVersion }}
             </Badge>
@@ -522,8 +530,8 @@ async function openFolder() {
             </Badge>
           </div>
         </div>
-        <div class="flex flex-col grow">
-          <div class="flex gap-2 justify-end items-start grow">
+        <div class="flex flex-col grow right">
+          <div class="flex gap-2 justify-end items-start grow top-right">
             <button class="zyn-btn compact transparent" v-tooltip="t('pages.library.menu.instance.more')" :aria-label="t('pages.library.menu.instance.more')" @click="openInstanceMenu"><i class="icon-ellipsis"/></button>
             <button class="zyn-btn transparent compact" v-tooltip="t('pages.library.instance.folder')" :aria-label="t('pages.library.instance.folder')" @click="openFolder">
               <i class="icon-folder-open"/>
@@ -540,7 +548,7 @@ async function openFolder() {
               </button>
             </div>
           </div>
-          <div class="flex gap-2 justify-end items-end">
+          <div class="flex gap-2 justify-end items-end bottom-right">
             <div class="zyn-playbutton whitespace-nowrap zyn-br-md" :class="playColor" v-context-menu="playButtonMenu">
               <button class="zyn-playbutton-left" :disabled="playDisabled" @click="play" :class="playColor">
                 <i :class="playIcon"></i>
@@ -653,6 +661,9 @@ async function openFolder() {
   background-size: cover;
   border-bottom-color: var(--zyn-border);
   isolation: isolate;
+  min-height: 10rem;
+  height: 10rem;
+  max-height: 10rem;
 
   .library-header-overlay {
     position: absolute;
@@ -670,6 +681,43 @@ async function openFolder() {
     bottom: 0; top: 0; left: 0; right: 0;
     padding: 1rem;
     z-index: 100;
+  }
+
+  &.compact {
+    min-height: 4rem;
+    height: 4rem;
+    max-height: 4rem;
+
+    .top-left {
+      transform: translateX(-0.5rem) translateY(-0.5rem);
+      .id {
+        opacity: 0;
+      }
+    }
+
+    .bottom-left {
+      transform: translateX(3rem) translateY(-1.9rem);
+    }
+
+    .right {
+      flex-direction: row;
+      gap: 0.5rem;
+      align-items: center;
+      justify-content: end;
+
+      .top-right {
+        background: var(--zyn-background-brightest);
+        padding: 0.2rem 0.3rem;
+        border-radius: var(--zyn-br-md);
+        max-width: fit-content;
+      }
+
+      .bottom-right {
+        .zyn-playbutton {
+          box-shadow: none;
+        }
+      }
+    }
   }
 }
 
