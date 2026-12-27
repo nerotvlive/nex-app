@@ -21,7 +21,7 @@
   import TooltipHost from "../components/shared/desktopelements/TooltipHost.vue";
   import DebugOverlay from "../components/shared/desktopelements/DebugOverlay.vue";
   import TitlebarTabs from "../components/shared/TitlebarTabs.vue";
-  import {activeTab, activeTabId, appTabs, openTab, pageKey, pagePath, TAB_PAGE} from "../assets/zyneon/scripts/tabs.ts";
+  import {activeTab, activeTabId, appTabs, historyStep, openTab, pageKey, pagePath, setHistoryNavigator, TAB_PAGE, tabHistory} from "../assets/zyneon/scripts/tabs.ts";
   import {KEPT_PARAMS} from "../assets/zyneon/scripts/query";
   import {importPendingPack, pendingPackFiles} from "../assets/zyneon/scripts/packs";
   import {showLibraryNotice} from "../assets/zyneon/scripts/instanceMenu";
@@ -31,13 +31,12 @@
   const router = useRouter();
 
   useDiscordReporting(true);
-  const canGoBack = ref(false);
-  const canGoForward = ref(false);
+  /** Whether the history of the browser has a page before and after the shown one, used without tabs. */
+  const browserHistory = ref({back: false, forward: false});
 
   const updateHistoryButtons = () => {
     const state = window.history.state;
-    canGoBack.value = state?.back != null;
-    canGoForward.value = state?.forward != null;
+    browserHistory.value = {back: state?.back != null, forward: state?.forward != null};
   };
 
   watch(() => route.fullPath, updateHistoryButtons, {immediate: true, flush: "post"});
@@ -83,6 +82,64 @@
 
   /** The app works with tabs, they are shown in its own title bar. */
   const withTabs = computed(() => isApp && withTitlebar.value && !isSetup.value);
+
+  /** `true` if the back button has somewhere to go: in the history of the shown tab, without tabs in the browser history. */
+  const canGoBack = computed(() => withTabs.value ? tabHistory.value.back : browserHistory.value.back);
+  /** `true` if the forward button has somewhere to go. */
+  const canGoForward = computed(() => withTabs.value ? tabHistory.value.forward : browserHistory.value.forward);
+
+  /**
+   * Goes back or forward in the history of the shown tab, without tabs in the history of the browser. Used by the
+   * buttons of the title bar, Alt+Left/Right (Cmd+[ and Cmd+] on macOS), the side buttons of the mouse and the gamepad.
+   *
+   * @param direction where to go
+   */
+  function goInTabHistory(direction: "back" | "forward") {
+    if (!withTabs.value) {
+      if (direction === "back") router.back();
+      else router.forward();
+      return;
+    }
+    const page = historyStep(direction);
+    if (page) void router.push(page);
+  }
+
+  setHistoryNavigator(goInTabHistory);
+
+  /** `true` on macOS, where going back and forward is Cmd+[ and Cmd+]. */
+  const onMac = /mac/i.test(navigator.userAgent);
+
+  /**
+   * Takes the shortcuts for back and forward before the browser of the window does: Alt+Left/Right, Cmd+[ and Cmd+] on
+   * macOS (there Option+arrows move the caret by words).
+   *
+   * @param event the key press
+   */
+  function onHistoryKey(event: KeyboardEvent) {
+    let direction: "back" | "forward" | null = null;
+    if (onMac) {
+      if (event.metaKey && !event.altKey && !event.ctrlKey && !event.shiftKey && (event.key === "[" || event.key === "]")) direction = event.key === "[" ? "back" : "forward";
+    } else if (event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+      direction = event.key === "ArrowLeft" ? "back" : "forward";
+    }
+    if (!direction) return;
+    event.preventDefault();
+    event.stopPropagation();
+    goInTabHistory(direction);
+  }
+
+  /**
+   * Takes the side buttons of the mouse (button 3 back, 4 forward): the press is held back so the browser of the window
+   * doesn't go through its own history, the release goes back or forward in the tab.
+   *
+   * @param event the press or release
+   */
+  function onHistoryButton(event: MouseEvent) {
+    if (event.button !== 3 && event.button !== 4) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.type === "mouseup") goInTabHistory(event.button === 3 ? "back" : "forward");
+  }
 
   /** The logo in the title bar, the small icon while tabs need the space. */
   const titleLogo = computed(() => {
@@ -267,6 +324,9 @@
     void importOpenedPacks();
     document.addEventListener("auxclick", openLinkInTab, true);
     document.addEventListener("click", openLinkInTab, true);
+    window.addEventListener("keydown", onHistoryKey, true);
+    window.addEventListener("mousedown", onHistoryButton, true);
+    window.addEventListener("mouseup", onHistoryButton, true);
 
     if (localStorage.getItem("nexapp.neo.settings.view.notifications") === "true") {
       showNotifications();
@@ -292,8 +352,8 @@
         <div class="w-full h-full gap-2 flex justify-start items-center min-w-0">
           <img alt="" class="z-n1 h-4 ml-3 shrink-0" :src="titleLogo">
           <div v-if="!isSetup" class="flex gap-1 shrink-0">
-            <button type="button" class="icon-chevron-left px-1 transition" :class="canGoBack ? 'opacity-50 hover:opacity-100 cursor-pointer' : 'opacity-25 cursor-default'" :disabled="!canGoBack" v-tooltip="t('titlebar.back')" :aria-label="t('titlebar.back')" @click="router.back()"></button>
-            <button type="button" class="icon-chevron-right px-1 transition" :class="canGoForward ? 'opacity-50 hover:opacity-100 cursor-pointer' : 'opacity-25 cursor-default'" :disabled="!canGoForward" v-tooltip="t('titlebar.forward')" :aria-label="t('titlebar.forward')" @click="router.forward()"></button>
+            <button type="button" class="icon-chevron-left px-1 transition" :class="canGoBack ? 'opacity-50 hover:opacity-100 cursor-pointer' : 'opacity-25 cursor-default'" :disabled="!canGoBack" v-tooltip="t('titlebar.back')" :aria-label="t('titlebar.back')" @click="goInTabHistory('back')"></button>
+            <button type="button" class="icon-chevron-right px-1 transition" :class="canGoForward ? 'opacity-50 hover:opacity-100 cursor-pointer' : 'opacity-25 cursor-default'" :disabled="!canGoForward" v-tooltip="t('titlebar.forward')" :aria-label="t('titlebar.forward')" @click="goInTabHistory('forward')"></button>
           </div>
           <TitlebarTabs v-if="withTabs"/>
         </div>

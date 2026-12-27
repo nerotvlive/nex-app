@@ -100,7 +100,8 @@ function highlight(index: number, entry: ResolvedEntry): void {
 }
 
 /**
- * Chooses an entry, an entry with a submenu only opens it.
+ * Chooses an entry. An entry with a submenu opens it, unless it has an action of its own: then the click runs the
+ * action and hovering opens the submenu.
  *
  * @param index the index of the entry on this level
  * @param item  the entry
@@ -109,7 +110,7 @@ function choose(index: number, item: ResolvedItem): void {
   if (item.disabled) {
     return;
   }
-  if (item.children) {
+  if (item.children && !item.action) {
     state.path = [...state.path.slice(0, props.depth), index];
     return;
   }

@@ -83,14 +83,14 @@ function enter(): void {
   }
 }
 
-/** Chooses the highlighted entry. */
+/** Chooses the highlighted entry; an entry with a submenu opens it, unless it has an action of its own (the right arrow still opens the submenu). */
 function activate(): void {
   const depth: number = Math.max(0, state.path.length - 1);
   const item = levelEntries(depth)[state.path[depth]] as ResolvedItem | undefined;
   if (!item || item.disabled) {
     return;
   }
-  if (item.children) {
+  if (item.children && !item.action) {
     enter();
   } else {
     ContextMenu.choose(item);

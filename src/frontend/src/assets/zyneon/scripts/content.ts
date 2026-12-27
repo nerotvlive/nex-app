@@ -288,11 +288,16 @@ export const listScreenshots = (id: string): Promise<ContentScreenshot[]> => ipc
  */
 export const screenshotData = (id: string, file: string): Promise<string | null> => ipcInvoke<string | null>('content.screenshot', {id, file}).catch((): null => null);
 
+/** A folder of the game directory that can be opened: the content, the worlds, the screenshots, the logs and the crash reports. */
+export type InstanceFolder = ContentFileKind | 'worlds' | 'screenshots' | 'logs' | 'crash-reports';
+
 /**
+ * Opens a folder of the game directory in the file manager, it is created if it doesn't exist yet.
+ *
  * @param id   the instance
- * @param kind the kind, also `worlds`
+ * @param kind the folder
  */
-export const openContentFolder = (id: string, kind: ContentFileKind | 'worlds' | 'screenshots'): Promise<void> => ipcInvoke<void>('content.openFolder', {id, kind});
+export const openContentFolder = (id: string, kind: InstanceFolder): Promise<void> => ipcInvoke<void>('content.openFolder', {id, kind});
 
 /**
  * @param id the instance

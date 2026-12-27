@@ -1,4 +1,4 @@
-import {inject, type InjectionKey, onActivated, onBeforeUnmount, onDeactivated, onMounted, reactive, ref, watchEffect} from "vue";
+import {computed, inject, type InjectionKey, onActivated, onBeforeUnmount, onDeactivated, onMounted, reactive, ref, watchEffect} from "vue";
 
 /** Where the tabs could be switched off while they were an experiment, removed on start. */
 const OLD_ENABLED_KEY = "nexapp.neo.settings.experiments.tabs";
@@ -47,6 +47,10 @@ export interface AppTab {
     pinned?: boolean;
     /** The group the tab belongs to, see {@link TabGroup}. */
     group?: number | null;
+    /** The pages before the shown one, the last is the one "back" shows. Kept for reloads, not for the next start. */
+    back?: string[];
+    /** The pages "forward" shows again after going back, the last is the next one. */
+    forward?: string[];
 }
 
 /** Tabs that belong together, shown next to each other behind a coloured label. */
@@ -97,6 +101,18 @@ function sessionTabs(): Storage | null {
     }
 }
 
+/** How many pages a tab remembers in each direction of its history. */
+const HISTORY_LIMIT = 50;
+
+/**
+ * @param value a stored history of a tab
+ * @returns its pages, without anything that isn't one
+ */
+function pages(value: unknown): string[] {
+    if (!Array.isArray(value)) return [];
+    return value.filter((page): page is string => typeof page === "string" && page.startsWith("/")).slice(-HISTORY_LIMIT);
+}
+
 /**
  * Restores the tabs: all of them after the page was reloaded, the pinned ones and the groups with their tabs after a
  * new start of the app.
@@ -123,7 +139,9 @@ function restore() {
             id: index + 1,
             path: tab.path,
             pinned: tab.pinned === true,
-            group: tab.pinned ? null : groups.find(group => group.old === tab.group)?.id ?? null
+            group: tab.pinned ? null : groups.find(group => group.old === tab.group)?.id ?? null,
+            back: session ? pages(tab.back) : [],
+            forward: session ? pages(tab.forward) : []
         }));
         tabGroups.value = groups.map(({old: _old, ...group}) => group);
         appTabs.value = tabs;
@@ -144,7 +162,7 @@ function restore() {
 function store() {
     const stored: StoredTabs = {tabs: appTabs.value, groups: tabGroups.value, active: activeTabId.value};
     sessionTabs()?.setItem(SESSION_TABS_KEY, JSON.stringify(stored));
-    const lasting = appTabs.value.filter(tab => tab.pinned || (tab.group !== null && tab.group !== undefined));
+    const lasting = appTabs.value.filter(tab => tab.pinned || (tab.group !== null && tab.group !== undefined)).map(({back: _back, forward: _forward, ...tab}) => tab);
     const kept: StoredTabs = {tabs: lasting, groups: tabGroups.value, active: lasting.some(tab => tab.id === activeTabId.value) ? activeTabId.value : 0};
     localStorage.setItem(TABS_KEY, JSON.stringify(kept));
 }
@@ -325,17 +343,29 @@ export function closeOtherTabs(id: number) {
 }
 
 /**
+ * The parameters that hold the state of a page (the shown instance, the open tab), per path, see `usePageQuery` in
+ * `pageQuery.ts`. They are written by the page itself, so they don't make it another page.
+ */
+export const PAGE_STATE_PARAMS: Readonly<Record<string, readonly string[]>> = {
+    "/library": ["view", "instance", "section", "tab"],
+    "/settings": ["view"],
+    "/resource": ["tab"]
+};
+
+/**
  * @param path a page with its query
- * @returns the page in a form that doesn't depend on the order of the query parameters
+ * @returns the page in a form that doesn't depend on the order of the query parameters or on the state of the page
  */
 function comparablePath(path: string): string {
     const url = new URL(path, "http://nex.invalid");
-    const query = [...url.searchParams.entries()].sort(([a, valueA], [b, valueB]) => a === b ? valueA.localeCompare(valueB) : a.localeCompare(b));
+    const state = PAGE_STATE_PARAMS[url.pathname] ?? [];
+    const query = [...url.searchParams.entries()].filter(([key]) => !state.includes(key)).sort(([a, valueA], [b, valueB]) => a === b ? valueA.localeCompare(valueB) : a.localeCompare(b));
     return url.pathname + "?" + new URLSearchParams(query).toString() + url.hash;
 }
 
 /**
- * Shows the tab that already shows exactly this page (same page and query, in any order), else opens a new one.
+ * Shows the tab that already shows exactly this page (same page and query, in any order, apart from the state of the
+ * page, see {@link PAGE_STATE_PARAMS}), else opens a new one.
  *
  * @param path the page with its query
  * @param group the group of a new tab, see {@link openTab}
@@ -521,20 +551,99 @@ export function closeGroup(id: number): AppTab | null {
     return closeTabs(appTabs.value.filter(tab => tab.group === id).map(tab => tab.id));
 }
 
+/** A step through the history of a tab that waits for the router to show its page, see {@link historyStep}. */
+let pendingStep: { tab: number; direction: "back" | "forward"; to: string } | null = null;
+
+/**
+ * @param list a history of a tab
+ * @param page a page to add at its end
+ */
+function remember(list: string[], page: string) {
+    list.push(page);
+    if (list.length > HISTORY_LIMIT) list.splice(0, list.length - HISTORY_LIMIT);
+}
+
 /**
  * Remembers the page the shown tab is on, called whenever the page changes. Creates the first tab if there is none.
+ * A new page puts the old one into the history of the tab (and forgets the pages to go forward to), unless it only
+ * replaced the old one (`router.replace`, for example a cleaned up address). A page that replaces the old one with the
+ * page it came from (a link to `/library` that the page completes to its last state) drops that page from the history
+ * again, so going back doesn't show the same page twice. A step of {@link historyStep} moves the page from one side
+ * of the history to the other instead.
+ *
+ * @param path     the page with its query
+ * @param replaced `true` if the page replaced the old one instead of following it
  */
-export function followPage(path: string) {
+export function followPage(path: string, replaced = false) {
     const tab = activeTab();
+    const step = pendingStep;
+    pendingStep = null;
     if (!tab) {
-        appTabs.value = [...appTabs.value, {id: nextId, path, pinned: false, group: null}];
+        appTabs.value = [...appTabs.value, {id: nextId, path, pinned: false, group: null, back: [], forward: []}];
         activeTabId.value = nextId++;
     } else if (tab.path === path) {
         return;
     } else {
+        const back = tab.back ??= [];
+        const forward = tab.forward ??= [];
+        if (step && step.tab === tab.id && step.to === path) {
+            (step.direction === "back" ? back : forward).pop();
+            remember(step.direction === "back" ? forward : back, tab.path);
+        } else if (!replaced) {
+            remember(back, tab.path);
+            forward.length = 0;
+        } else if (back[back.length - 1] === path) {
+            back.pop();
+        }
         tab.path = path;
     }
     store();
+}
+
+/** Whether the shown tab can go back and forward. */
+export const tabHistory = computed(() => {
+    const tab = activeTab();
+    return {back: (tab?.back?.length ?? 0) > 0, forward: (tab?.forward?.length ?? 0) > 0};
+});
+
+/**
+ * Starts a step back or forward in the history of the shown tab: the caller lets the router show the returned page,
+ * {@link followPage} then moves the pages of the history.
+ *
+ * @param direction where to go
+ * @returns the page to show, `null` if there is none in that direction
+ */
+export function historyStep(direction: "back" | "forward"): string | null {
+    const tab = activeTab();
+    const list = direction === "back" ? tab?.back : tab?.forward;
+    const to = list?.[list.length - 1];
+    if (!tab || !to) return null;
+    pendingStep = {tab: tab.id, direction, to};
+    return to;
+}
+
+/** Goes back or forward in the shown tab, set by the main window; `null` in windows without tabs. */
+let historyNavigator: ((direction: "back" | "forward") => void) | null = null;
+
+/**
+ * Sets what goes back and forward in the shown tab, done by the main window.
+ *
+ * @param navigator the navigation, `null` to remove it
+ */
+export function setHistoryNavigator(navigator: ((direction: "back" | "forward") => void) | null) {
+    historyNavigator = navigator;
+}
+
+/**
+ * Goes back or forward like the buttons of the title bar, for other inputs such as the gamepad.
+ *
+ * @param direction where to go
+ * @returns `false` if this window has no such navigation, then the caller can use the history of the browser
+ */
+export function goInHistory(direction: "back" | "forward"): boolean {
+    if (!historyNavigator) return false;
+    historyNavigator(direction);
+    return true;
 }
 
 /**

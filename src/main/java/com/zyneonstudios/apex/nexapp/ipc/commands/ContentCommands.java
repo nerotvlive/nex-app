@@ -41,7 +41,7 @@ import java.util.Map;
  * The commands for the content of instances: {@code content.list}, {@code content.identify}, {@code content.updates},
  * {@code content.icon}, {@code content.toggle}, {@code content.delete}, {@code content.choose},
  * {@code content.versions}, {@code content.setVersion}, {@code content.setSource}, {@code content.counterpart},
- * {@code content.openFolder}, the worlds
+ * {@code content.openFolder} (also for {@code logs} and {@code crash-reports}), the worlds
  * ({@code content.worlds}, {@code content.worldIcon}), the screenshots ({@code content.screenshots},
  * {@code content.screenshot}, {@code content.screenshotAsImage}), {@code content.savePicture} and
  * {@code content.pictureData} for any picture of the interface (a screenshot or a web address) and the server list ({@code content.servers},
@@ -62,6 +62,12 @@ final class ContentCommands {
 
     /** The kind name of screenshots, which aren't a {@link ContentKind}. */
     private static final String SCREENSHOTS = "screenshots";
+
+    /** The kind name of the log files of the game, only for {@code content.openFolder}. */
+    private static final String LOGS = "logs";
+
+    /** The kind name of the crash reports of the game, only for {@code content.openFolder}. */
+    private static final String CRASH_REPORTS = "crash-reports";
 
     /** The largest icon that is sent to the page. */
     private static final long MAX_ICON = 512 * 1024;
@@ -503,7 +509,8 @@ final class ContentCommands {
     }
 
     /**
-     * @param request the payload contains {@code id} and {@code kind} (also {@code worlds})
+     * @param request the payload contains {@code id} and {@code kind} (also {@code worlds}, {@code screenshots},
+     *                {@code logs} and {@code crash-reports})
      * @return {@code null}
      */
     private static Object openFolder(IpcRequest request) {
@@ -514,6 +521,8 @@ final class ContentCommands {
             folder = WorldList.folder(instance);
         } else if (SCREENSHOTS.equals(kindName)) {
             folder = ScreenshotList.folder(instance);
+        } else if (LOGS.equals(kindName) || CRASH_REPORTS.equals(kindName)) {
+            folder = instance.directory().resolve(kindName);
         } else {
             folder = ContentManager.folder(instance, kind(request));
         }

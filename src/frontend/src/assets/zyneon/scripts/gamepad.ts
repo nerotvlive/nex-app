@@ -1,4 +1,5 @@
 import {ZyneonSettings} from "./settings.ts";
+import {goInHistory} from "./tabs.ts";
 
 /** A direction of the D-pad or the left stick. */
 export type GamepadDirection = "up" | "down" | "left" | "right";
@@ -401,7 +402,7 @@ function back() {
         ZyneonSettings.setMenuExpanded(false);
         return;
     }
-    if (window.history.state?.back) window.history.back();
+    if (!goInHistory("back") && window.history.state?.back) window.history.back();
 }
 
 function switchTab(step: number, level: "page" | "main") {

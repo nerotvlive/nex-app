@@ -2,8 +2,8 @@
 import '../assets/zyneon/css/settings.css';
 import {getApiStatus, isApp, reportIssue, useAuthenticationStatus, useTabTitle, ZyneonSettings} from "../assets/zyneon/scripts";
 import {computed, onMounted, ref} from "vue";
-import {useRoute as usePageRoute, useRouter as usePageRouter} from "vue-router";
-import {takeQuery} from "../assets/zyneon/scripts/query";
+import {useRouter as usePageRouter} from "vue-router";
+import {usePageQuery} from "../assets/zyneon/scripts/pageQuery";
 import {useI18n} from "vue-i18n";
 import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
 import ToolsSettings from "../components/shared/settings/ToolsSettings.vue";
@@ -59,16 +59,16 @@ const loggedIn = computed(() => authStatus.value.authenticated);
 const username = computed(() => authStatus.value.active?.username ?? "");
 const uuid = computed(() => authStatus.value.active?.uuid ?? "");
 
-const pageRoute = usePageRoute();
 const pageRouter = usePageRouter();
-const urlParams = new URLSearchParams(window.location.search);
-const paramsView = urlParams.get("view");
 
-/** The view of the link was read above, it is removed from the address so it doesn't stick to the tab. */
-onMounted(() => takeQuery(pageRouter, pageRoute, ["view"]));
-if(paramsView) {
-  view.value = paramsView;
-}
+/** The open section lives in the address (`view`), so back and forward in the tab step through the sections. */
+usePageQuery({
+  path: "/settings",
+  read: () => ({view: view.value}),
+  apply: (state) => {
+    if (state.view && SECTIONS[state.view]) setView(state.view);
+  }
+});
 
 onMounted(()=>{
   ZyneonSettings.setMenuExpanded(localStorage.getItem("nexapp.neo.settings.view.menu") === "true");

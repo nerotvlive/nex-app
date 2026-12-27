@@ -388,21 +388,23 @@ export async function hdOutfitSize(outfit: SkinOutfit): Promise<{ width: number,
  * Applies an outfit to an account (uploads it to Minecraft) and changes the cape.
  *
  * @param shrink whether an HD outfit is scaled down to the size Minecraft accepts, without it an HD outfit is refused
+ * @param model  the arm model to apply it with, the one of the outfit if omitted
  * @returns the new current skin of the account and the cape that is shown now
  */
-export async function wearOutfit(outfit: SkinOutfit, player: { name: string, uuid: string }, cape: CapeChange, shrink: boolean = false): Promise<{ skin: PlayerSkinState, capeId: string | null }> {
+export async function wearOutfit(outfit: SkinOutfit, player: { name: string, uuid: string }, cape: CapeChange, shrink: boolean = false, model?: SkinModel): Promise<{ skin: PlayerSkinState, capeId: string | null }> {
     const key = uuidKey(player.uuid);
     if (!key) throw new Error('Invalid UUID');
     let preview = await loadSkinPreview(await outfitSource(outfit));
+    const arms: SkinModel = model ?? preview.model;
     if (preview.layout.scale > 1) {
         if (!shrink) throw new Error('HD skins have to be scaled down before they can be applied');
-        const target = getLayout(preview.format, preview.model, 1);
+        const target = getLayout(preview.format, arms, 1);
         preview = {...preview, layout: target, composite: resamplePixels(preview.composite, ['base', 'overlay'], preview.layout, target)};
     }
     const png = encodePng(preview.composite, preview.layout.width, preview.layout.height);
-    const applied = await uploadPlayerSkin(png, preview.model, cape);
+    const applied = await uploadPlayerSkin(png, arms, cape);
     forgetPlayerTexture({uuid: player.uuid, username: player.name});
-    const bytes = await toNexSkin(png, player.name, preview.model);
+    const bytes = await toNexSkin(png, player.name, arms);
     return {skin: {name: player.name, uuid: key, texture: applied.skinUrl ? textureId(applied.skinUrl) : 'skin', bytes}, capeId: applied.capeId};
 }
 

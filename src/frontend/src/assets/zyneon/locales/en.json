@@ -320,7 +320,23 @@
           "exportConfirm": "Export",
           "exportExpand": "Show content",
           "exportCollapse": "Hide content",
-          "exportPartial": "partly"
+          "exportPartial": "partly",
+          "settings": "Open settings",
+          "stop": "Stop",
+          "delete": "Delete",
+          "deleteText": "Delete “{name}” with all worlds, settings and files? This can’t be undone.",
+          "deleteRunning": "The instance is running. Close the game first.",
+          "folderFailed": "The folder of {name} couldn’t be opened.",
+          "folders": {
+            "main": "Instance folder",
+            "mods": "Mods",
+            "worlds": "Worlds",
+            "resourcepacks": "Resource packs",
+            "shaders": "Shaders",
+            "screenshots": "Screenshots",
+            "logs": "Logs",
+            "crashReports": "Crash reports"
+          }
         }
       },
       "instance": {
@@ -375,7 +391,6 @@
         "lastPlayed": "Last played",
         "never": "Never",
         "delete": "Delete instance",
-        "confirmDelete": "Click again to delete everything",
         "deleteError": "The instance could not be deleted.",
         "running": "Stop",
         "preparing": "Preparing…",

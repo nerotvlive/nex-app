@@ -36,6 +36,36 @@ describe('tabs', () => {
         tabs.forgetTabs();
     });
 
+    it('keeps a history per tab and goes back and forward in it', () => {
+        tabs.followPage('/dashboard');
+        tabs.followPage('/library');
+        tabs.followPage('/library?view=overview', true);
+        expect(tabs.tabHistory.value).toEqual({back: true, forward: false});
+        expect(tabs.historyStep('back')).toBe('/dashboard');
+        tabs.followPage('/dashboard');
+        expect(tabs.tabHistory.value).toEqual({back: false, forward: true});
+        expect(tabs.historyStep('forward')).toBe('/library?view=overview');
+        tabs.followPage('/library?view=overview');
+        expect(tabs.tabHistory.value).toEqual({back: true, forward: false});
+        tabs.followPage('/skins');
+        tabs.historyStep('back');
+        tabs.followPage('/library?view=overview');
+        tabs.followPage('/settings');
+        expect(tabs.tabHistory.value).toEqual({back: true, forward: false});
+        const other = tabs.openTab('/discover');
+        tabs.followPage('/discover');
+        expect(other.back ?? []).toEqual([]);
+        expect(tabs.historyStep('back')).toBeNull();
+    });
+
+    it('drops a page from the history when the next page replaces it with that page again', () => {
+        tabs.followPage('/settings?view=java');
+        tabs.followPage('/library?view=overview');
+        tabs.followPage('/library');
+        tabs.followPage('/library?view=overview', true);
+        expect(tabs.historyStep('back')).toBe('/settings?view=java');
+    });
+
     it('creates the first tab from the shown page and follows it', () => {
         tabs.followPage('/library');
         tabs.followPage('/settings');
@@ -53,6 +83,8 @@ describe('tabs', () => {
         expect(paths()).toHaveLength(3);
         tabs.showOrOpenTab('/resource?source=modrinth&modrinth=AAA&kind=mod&instance=x');
         expect(paths()).toHaveLength(4);
+        const versions = tabs.openTab('/resource?source=modrinth&modrinth=BBB&tab=versions');
+        expect(tabs.showOrOpenTab('/resource?modrinth=BBB&source=modrinth').id).toBe(versions.id);
     });
 
     it('opens new tabs after the shown one and shows them', () => {

@@ -447,7 +447,7 @@ let restoring = (activeTab()?.path ?? route.fullPath) !== route.fullPath;
 
 watch(() => route.fullPath, path => {
   if (restoring || route.path === '/' || route.path === '/intro' || route.path === '/setup') return;
-  followPage(path);
+  followPage(path, window.history.state?.replaced === true);
 }, {immediate: true});
 
 watch(() => [activeTabId.value, appTabs.value.length], () => void nextTick(revealActive), {flush: 'post'});

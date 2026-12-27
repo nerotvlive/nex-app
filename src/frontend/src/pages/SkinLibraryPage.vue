@@ -3,10 +3,10 @@ import {getLogger} from "../assets/zyneon/scripts/logger.ts";
 import SkinEditor from "../components/skineditor/SkinEditor.vue";
 import SkinViewer3D from "../components/skineditor/SkinViewer3D.vue";
 import SkinThumbnail from "../components/skineditor/SkinThumbnail.vue";
-import type {SkinCharacter, SkinOutfit, SkinSource} from "../assets/zyneon/scripts/skineditor";
+import type {SkinCharacter, SkinModel, SkinOutfit, SkinSource} from "../assets/zyneon/scripts/skineditor";
 import {setWebSkinEditorOpener} from "../assets/zyneon/scripts/skineditor/bridge.ts";
 import {useTabTitle} from "../assets/zyneon/scripts/tabs.ts";
-import {applyPlayerSkin, hdOutfitSize, canOpenLibraryFolders, canUploadSkin, capeThumbnail, canUseLibraryFiles, fetchPlayerCapes, type PlayerCape, type PlayerSkinState, createCharacter, createOutfitFrom, deleteEntry, editOutfits, importOutfit, isLinkedOutfit, loadLibrary, loadPlayerSkin, openLibraryFolder, openSkinFile, openSkinFolder, outfitNameOf, outfitSource, outfitTarget, rememberCharacterNames, renameEntry, renameOutfit, savePlayerSkin, uuidKey, wearOutfit} from "../assets/zyneon/scripts/skineditor";
+import {applyPlayerSkin, hdOutfitSize, canOpenLibraryFolders, canUploadSkin, capeThumbnail, canUseLibraryFiles, fetchPlayerCapes, type PlayerCape, type PlayerSkinState, createCharacter, createOutfitFrom, deleteEntry, editOutfits, importOutfit, isLinkedOutfit, loadLibrary, loadPlayerSkin, openLibraryFolder, openSkinFile, openSkinFolder, outfitNameOf, outfitSource, outfitTarget, outfitThumbnail, rememberCharacterNames, renameEntry, renameOutfit, savePlayerSkin, uuidKey, wearOutfit} from "../assets/zyneon/scripts/skineditor";
 import {computed, nextTick, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch} from "vue";
 import {useRoute as usePageRoute, useRouter as usePageRouter} from "vue-router";
 import {takeQuery} from "../assets/zyneon/scripts/query";
@@ -84,7 +84,13 @@ const isPlayer = (character: SkinCharacter | null) => !!character && !!playerKey
 const isAccount = (character: SkinCharacter | null) => !!character?.uuid && !isPlayer(character) && !!accountNames.value[character.uuid];
 const libraryNames = (): Record<string, string> => Object.fromEntries(Object.values(accountSkins.value).map(skin => [skin.uuid, skin.name]));
 const fallbackNames = (): Record<string, string> => playerKey.value && account.value ? {...accountNames.value, [playerKey.value]: account.value.name} : accountNames.value;
-const canApply = computed(() => !!account.value && !!selectedOutfit.value && !applying.value && canUploadSkin() && !(outfitTarget(selectedOutfit.value) === currentOutfitId.value && (!capes.value.length || selectedCapeId.value === activeCapeId.value)));
+/** The arm model chosen with the buttons of the preview for the selected outfit, `null` while it shows its own. */
+const modelChoice = ref<SkinModel | null>(null);
+/** The arm model of the selected outfit itself, `null` while it is loading. */
+const outfitModel = ref<SkinModel | null>(null);
+/** `true` if the outfit is shown with another arm model than its own, applying it then uses that model. */
+const modelChanged = computed(() => !!modelChoice.value && !!outfitModel.value && modelChoice.value !== outfitModel.value);
+const canApply = computed(() => !!account.value && !!selectedOutfit.value && !applying.value && canUploadSkin() && (modelChanged.value || !(outfitTarget(selectedOutfit.value) === currentOutfitId.value && (!capes.value.length || selectedCapeId.value === activeCapeId.value))));
 const viewerCape = computed(() => capes.value.find(cape => cape.id === selectedCapeId.value)?.bytes ?? null);
 const capeName = (cape: PlayerCape) => cape.alias ?? t("pages.skins.capes.current");
 const characterName = (character: SkinCharacter) => character.loose ? t("pages.skins.library.loose") : character.name;
@@ -131,6 +137,16 @@ const reload = async (characterId: string | null = selectedCharacterId.value, ou
   selectCharacter(character, outfit);
 };
 
+/**
+ * Selects the outfit that stands for the current skin of the account, after an outfit was applied with another arm
+ * model: that skin isn't the selected file any more, it is a skin of its own (or another outfit with that model).
+ */
+const showCurrentOutfit = () => {
+  const character = characters.value.find(entry => entry.outfits.some(outfit => outfit.id === currentOutfitId.value));
+  const outfit = character?.outfits.find(entry => entry.id === currentOutfitId.value);
+  if (character && outfit) selectCharacter(character, outfit);
+};
+
 const selectCharacter = (character: SkinCharacter | null, outfit: SkinOutfit | null = null) => {
   selectedCharacterId.value = character?.id ?? null;
   void selectOutfit(outfit ?? character?.outfits[0] ?? null);
@@ -138,6 +154,8 @@ const selectCharacter = (character: SkinCharacter | null, outfit: SkinOutfit | n
 
 const selectOutfit = async (outfit: SkinOutfit | null) => {
   selectedOutfitId.value = outfit?.id ?? null;
+  modelChoice.value = null;
+  outfitModel.value = null;
   if (!outfit) {
     skinSource.value = null;
     return;
@@ -145,6 +163,8 @@ const selectOutfit = async (outfit: SkinOutfit | null) => {
   try {
     const source = await outfitSource(outfit);
     if (selectedOutfitId.value === outfit.id) skinSource.value = source;
+    const {model} = await outfitThumbnail(outfit);
+    if (selectedOutfitId.value === outfit.id) outfitModel.value = model;
   } catch (cause) {
     report(cause);
   }
@@ -274,7 +294,8 @@ const applyOutfit = async (shrink: boolean) => {
   applying.value = true;
   try {
     const cape = !capes.value.length ? {mode: 'keep' as const} : selectedCapeId.value ? {mode: 'set' as const, id: selectedCapeId.value} : {mode: 'hide' as const};
-    const result = await wearOutfit(outfit, player, cape, shrink);
+    const model = modelChanged.value ? modelChoice.value ?? undefined : undefined;
+    const result = await wearOutfit(outfit, player, cape, shrink, model);
     if (account.value !== player) return;
     accountSkins.value = {...accountSkins.value, [result.skin.uuid]: result.skin};
     if (capes.value.length) {
@@ -282,6 +303,7 @@ const applyOutfit = async (shrink: boolean) => {
       for (const entry of capes.value) entry.active = entry.id === result.capeId;
     }
     await reload(selectedCharacterId.value);
+    if (model) showCurrentOutfit();
   } finally {
     applying.value = false;
   }
@@ -450,7 +472,7 @@ if(paramsView) {
       </template>
       <template #center>
         <div>
-          <SkinViewer3D class="skins-viewer" :source="skinSource" :cape="viewerCape" :controls-to="viewerControls"/>
+          <SkinViewer3D class="skins-viewer" :source="skinSource" :model="modelChoice ?? undefined" :cape="viewerCape" :controls-to="viewerControls" @update:model="value => modelChoice = value"/>
           <div v-if="selectedCharacter && selectedOutfit" class="skins-current">
             <strong class="zyn-foreground-alt truncate">{{ selectedCharacter.name }}</strong>
             <span class="truncate">{{ selectedOutfit.name }}</span>

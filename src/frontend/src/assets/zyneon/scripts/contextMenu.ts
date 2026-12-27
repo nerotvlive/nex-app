@@ -42,7 +42,7 @@ export interface ContextMenuItem {
     visible?: ContextMenuValue<boolean>;
     /** Keeps the menu open after the entry was chosen. */
     keepOpen?: boolean;
-    /** Runs when the entry is chosen. */
+    /** Runs when the entry is chosen, also on an entry with a submenu: a click runs it, hovering opens the submenu. */
     action?: (context: ContextMenuContext) => void;
     /** The entries of a submenu. */
     children?: ContextMenuEntry[];
@@ -320,12 +320,13 @@ export class contextMenu {
     }
 
     /**
-     * Runs an entry and closes the menu, unless the entry keeps it open.
+     * Runs an entry and closes the menu, unless the entry keeps it open. An entry with a submenu only runs if it has an
+     * action of its own.
      *
      * @param item the chosen entry
      */
     public choose(item: ResolvedItem): void {
-        if (item.disabled || item.children) {
+        if (item.disabled || !item.action && item.children) {
             return;
         }
         const context = this.state.context;

@@ -15,8 +15,6 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  /** The instance was deleted. */
-  deleted: [];
   /** The instance got a new id. */
   renamed: [id: string];
 }>();
@@ -77,7 +75,7 @@ function onRenamed(id: string) {
       <LibraryInstanceEditor :instance="selected.id" @renamed="onRenamed"/>
       <div class="px-4 pb-4 flex flex-col gap-4">
         <LibraryInstancePack :instance="selected.id"/>
-        <LibraryInstanceDanger :instance="selected.id" @deleted="emit('deleted')"/>
+        <LibraryInstanceDanger :instance="selected.id"/>
       </div>
     </div>
 

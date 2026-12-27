@@ -87,4 +87,16 @@ describe("ContextMenu.choose", () => {
         expect(ContextMenu.state.open).toBe(false);
         expect(action).toHaveBeenCalledTimes(2);
     });
+
+    it("runs an entry with a submenu only if it has an action of its own", () => {
+        const action = vi.fn();
+        const child = {label: "Child", action: vi.fn()};
+        ContextMenu.openAt(10, 10, [{id: "plain", label: "Plain", children: [child]}, {id: "both", label: "Both", action, children: [child]}], contextFor(element()));
+        const [plain, both] = ContextMenu.state.entries.filter(isSelectable);
+        ContextMenu.choose(plain);
+        expect(ContextMenu.state.open).toBe(true);
+        ContextMenu.choose(both);
+        expect(ContextMenu.state.open).toBe(false);
+        expect(action).toHaveBeenCalledTimes(1);
+    });
 });

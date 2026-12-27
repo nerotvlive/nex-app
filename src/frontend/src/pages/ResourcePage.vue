@@ -12,6 +12,7 @@ import InstallButton from "../components/shared/install/InstallButton.vue";
 import {openExternal} from "../assets/zyneon/scripts/shared";
 import {contentKindOf, copyPicture, installedProjects, type ContentFileKind} from "../assets/zyneon/scripts/content";
 import {activeTabId, showOrOpenTab, TAB_PAGE, useTabTitle} from "../assets/zyneon/scripts/tabs";
+import {usePageQuery} from "../assets/zyneon/scripts/pageQuery";
 import {cachedResource, cachedVersions, loadDependencyProjects, loadResource, loadVersions, resourcePath, type DependencyProject, type ResourceDependency, type ResourceDependencyType, prefetchResource, resourcePreview, SEARCH_SOURCES, type ResourceDetails, type ResourceLink, type ResourcePicture, shortAuthors, type ResourcePreview, type ResourceVersion, type ResourceVersionPage, type SearchSource, type SourceId, PROJECT_KINDS, type ProjectKind, isZyndexSource} from "../assets/zyneon/scripts/search";
 
 import {useDiscordState} from "../assets/zyneon/scripts/discord";
@@ -195,12 +196,22 @@ const tabs = computed<LibraryTab[]>(() => [
 /** @returns `true` if the source tells the dependencies of a version; modpacks bring their content with them */
 const hasDependencies = computed<boolean>(() => (source.value?.id === "modrinth" || source.value?.id === "curseforge") && kind.value !== "modpack");
 
-watch(hasDependencies, (shown: boolean) => {
-  if (!shown && tab.value === "dependencies") tab.value = "description";
+/** The open tab lives in the address (`tab`), so back and forward in the tab of the app step through the tabs. */
+const pageQuery = usePageQuery({
+  path: "/resource",
+  read: () => ({tab: tab.value}),
+  apply: (state) => {
+    if (state.tab) tab.value = state.tab;
+  }
 });
 
-watch(() => details.value?.gallery.length ?? 0, (count: number) => {
-  if (count === 0 && tab.value === "gallery") tab.value = "description";
+watch(hasDependencies, (shown: boolean) => {
+  if (!shown && tab.value === "dependencies") pageQuery.quietly(() => tab.value = "description");
+});
+
+/** Leaves the gallery once the project is loaded and has no pictures, not while it is still loading. */
+watch(() => details.value ? details.value.gallery.length : -1, (count: number) => {
+  if (count === 0 && tab.value === "gallery") pageQuery.quietly(() => tab.value = "description");
 });
 
 /** How many versions are shown at first and added per click. */

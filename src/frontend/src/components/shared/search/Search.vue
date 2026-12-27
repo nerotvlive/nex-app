@@ -447,7 +447,7 @@ watch(() => props.fix, () => {
             <button type="button" :class="pagingMode === 'scroll' ? 'active' : ''" v-tooltip="t('pages.search.paging.scroll')" :aria-label="t('pages.search.paging.scroll')" @click="setPagingMode('scroll')"><i class="icon-infinity"/></button>
             <button type="button" :class="pagingMode === 'pages' ? 'active' : ''" v-tooltip="t('pages.search.paging.pages')" :aria-label="t('pages.search.paging.pages')" @click="setPagingMode('pages')"><i class="icon-list-ordered"/></button>
           </div>
-          <span v-if="target" class="search-target zyn-br-md flex items-center gap-2 px-2"><i class="icon-library"/><span class="truncate">{{ t("install.target", {name: targetInstance?.name ?? target}) }}</span><button type="button" class="zyn-btn compact transparent" v-tooltip="t('install.clearTarget')" @click="clearTarget"><i class="icon-x"/></button></span>
+          <span v-if="target" class="search-target zyn-br-md flex items-center gap-2 px-2"><i class="icon-library"/><span class="truncate">{{ targetInstance?.name ?? target }}</span><button type="button" class="zyn-btn compact transparent" v-tooltip="t('install.clearTarget')" @click="clearTarget"><i class="icon-x"/></button></span>
         </div>
         <div ref="scroller" class="search-results-scroll flex-1 min-h-0 overflow-hidden overflow-y-auto" data-gamepad-zone="search-results" data-gamepad-tabs="page" @scroll.passive="loadIfNear">
         <div v-for="source in failedSources" :key="source.id" class="search-error">

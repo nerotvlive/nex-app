@@ -13,11 +13,11 @@ import LibraryInstanceView from "../components/shared/library/LibraryInstanceVie
 import LibraryInstanceCreator from "../components/shared/library/LibraryInstanceCreator.vue";
 import LibraryInstanceIcon from "../components/shared/library/LibraryInstanceIcon.vue";
 import {INSTANCE_SEARCH, useInstances, useInstanceSync, type LocalInstance} from "../assets/zyneon/scripts/instances";
-import {useRoute, useRouter} from "vue-router";
-import {takeQuery} from "../assets/zyneon/scripts/query";
-import {instanceSection, keepSectionFor, parseContentsTab, parseSection, setContentsTab} from "../assets/zyneon/scripts/libraryState";
-import {exportRequest, instanceMenu, libraryNotice} from "../assets/zyneon/scripts/instanceMenu";
+import {usePageQuery} from "../assets/zyneon/scripts/pageQuery";
+import {contentsTabOf, instanceSection, keepSectionFor, parseContentsTab, parseSection, setContentsTab} from "../assets/zyneon/scripts/libraryState";
+import {deleteRequest, exportRequest, instanceMenu, libraryNotice} from "../assets/zyneon/scripts/instanceMenu";
 import PackExportDialog from "../components/shared/library/PackExportDialog.vue";
+import InstanceDeleteDialog from "../components/shared/library/InstanceDeleteDialog.vue";
 import Search from "../components/shared/search/Search.vue";
 import {parseSearchParams} from "../assets/zyneon/scripts/search";
 import {vContextMenu, type ContextMenuEntry} from "../assets/zyneon/scripts";
@@ -47,19 +47,42 @@ const setInstance = (id: string) => localStorage.setItem(instanceKEY, (instance.
 const {instances, loaded} = useInstances();
 useInstanceSync();
 
+/**
+ * The view, the instance, the part of the instance view (`section`) and the tab of its contents (`tab`) live in the
+ * address, so back and forward in the tab step through them and links can name them.
+ */
+const pageQuery = usePageQuery({
+  path: "/library",
+  read: () => {
+    if (view.value !== "instance" || !instance.value) return {view: view.value};
+    const section = instanceSection.value;
+    return {view: "instance", instance: instance.value, section, tab: section === "contents" ? contentsTabOf(instance.value) : undefined};
+  },
+  apply: (state) => {
+    const section = parseSection(state.section);
+    if (state.instance && state.instance !== instance.value) {
+      if (section) keepSectionFor(state.instance);
+      setInstance(state.instance);
+    }
+    if (state.view) setView(state.view);
+    if (section) instanceSection.value = section;
+    const tab = parseContentsTab(state.tab);
+    if (tab) {
+      setContentsTab(instance.value, tab);
+      instanceSection.value = "contents";
+    }
+  }
+});
+
 const nexApp3 = useNexApp3Import();
 const nexApp3Pending = nexApp3.pending;
 
 /** Falls back to the overview page when the remembered instance doesn't exist anymore. */
 watch([loaded, instances], () => {
   if (loaded.value && view.value === "instance" && !instances.value.some(entry => entry.id === instance.value)) {
-    setView("overview");
+    pageQuery.quietly(() => setView("overview"));
   }
 }, {immediate: true});
-
-const route = useRoute();
-
-const router = useRouter();
 
 /** The search over the whole library, opened by the content lists of an instance. */
 const librarySearch = ref<InstanceType<typeof Search> | null>(null);
@@ -69,32 +92,6 @@ provide(INSTANCE_SEARCH, (kind: string, tags: string[]) => {
   librarySearch.value?.open(parseSearchParams(new URLSearchParams({category: kind, tags: tags.join(",")}).toString()), target);
 });
 
-/**
- * Follows links that name a view, an instance, a part of the instance view (`section`) or a tab of its contents
- * (`tab`), also while the page is kept open in a tab, then removes them from the address.
- */
-watch(() => [route.path, route.query], () => {
-  if (route.path !== "/library") {
-    return;
-  }
-  const taken = takeQuery(router, route, ["view", "instance", "section", "tab"]);
-  if (taken.instance) {
-    setInstance(taken.instance);
-  }
-  if (taken.view) {
-    setView(taken.view);
-  }
-  const section = parseSection(taken.section);
-  if (section) {
-    keepSectionFor(instance.value);
-    instanceSection.value = section;
-  }
-  const tab = parseContentsTab(taken.tab);
-  if (tab) {
-    setContentsTab(instance.value, tab);
-    instanceSection.value = "contents";
-  }
-}, {immediate: true});
 const search = ref("");
 /**
  * The instances in the list. Hidden instances only show up when they are searched for or open, so they can still be
@@ -117,7 +114,25 @@ function openInstance(id: string) {
  * @param entry an instance of the list
  * @returns its entries of the right-click menu
  */
-const entryMenu = (entry: LocalInstance): ContextMenuEntry[] => [{id: "instance", label: entry.name, icon: "icon-box", children: instanceMenu(entry, {open: () => openInstance(entry.id)})}];
+const entryMenu = (entry: LocalInstance): ContextMenuEntry[] => instanceMenu(entry, {open: () => openInstance(entry.id), loginRequired: () => showAccountCard.value = true});
+
+/**
+ * Leaves the view of an instance that was deleted.
+ *
+ * @param id the id of the deleted instance
+ */
+function onDeleted(id: string) {
+  if (instance.value === id) pageQuery.quietly(() => setInstance(""));
+}
+
+/**
+ * Follows a renamed instance without a new entry in the history of the tab.
+ *
+ * @param id the new id
+ */
+function onRenamed(id: string) {
+  pageQuery.quietly(() => setInstance(id));
+}
 
 function onCreated(created: LocalInstance) {
   instanceCreator.value = false;
@@ -199,10 +214,11 @@ onMounted(()=>{
       </ModalDialog>
       <LibraryImport v-if="view === 'import' || view === 'import'" @open="openInstance" @newInstance="showInstanceCreator()"/>
       <LibraryOverview v-if="view === 'overview'" @open="openInstance" @newInstance="showInstanceCreator()" @loginRequired="showAccountCard = true"/>
-      <LibraryInstanceView v-if="view === 'instance'" :instance="instance" @newInstance="showInstanceCreator()" @seeInstances="setView('overview')" @deleted="setInstance('')" @renamed="setInstance" @loginRequired="showAccountCard = true"/>
+      <LibraryInstanceView v-if="view === 'instance'" :instance="instance" @newInstance="showInstanceCreator()" @seeInstances="setView('overview')" @renamed="onRenamed" @loginRequired="showAccountCard = true"/>
     </div>
     <Search ref="librarySearch" transition hide-bar/>
     <PackExportDialog v-if="exportRequest" :key="exportRequest.instance.id + exportRequest.format"/>
+    <InstanceDeleteDialog v-if="deleteRequest" :key="deleteRequest.id" @deleted="onDeleted"/>
     <div v-if="libraryNotice" class="library-notice zyn-br-md text-sm" :class="{'zyn-text-danger-alt': libraryNotice.error}" role="status">{{ t(libraryNotice.key, libraryNotice.params ?? {}) }}</div>
   </div>
   <ModalDialog v-if="nexApp3Pending.length && !showAccountCard" icon="icon-import" :title="t('pages.library.nexApp3.title')" width="min(30rem, 92vw)" :draggable="false" fixed :closable="false">

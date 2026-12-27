@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import {computed, ref} from "vue";
 import {useI18n} from "vue-i18n";
-import {IpcError} from "../../../assets/zyneon/scripts/api";
-import {launchInstance, refreshInstances, stopInstance, useInstanceStates, type LocalInstance} from "../../../assets/zyneon/scripts/instances";
-import {offeredUpgrade, packInfo, updatePack} from "../../../assets/zyneon/scripts/packs";
+import {runOutsideView, startInstance} from "../../../assets/zyneon/scripts/instanceLaunch";
+import {stopInstance, useInstanceStates, type LocalInstance} from "../../../assets/zyneon/scripts/instances";
 
 const props = defineProps<{
   /** The instance the button starts. */
@@ -48,52 +47,18 @@ const icon = computed(() => {
   return "icon-play";
 });
 
-/**
- * Starts the instance; a modpack update is installed first, or left to the instance view if it has to ask, also about
- * a newer Minecraft version of the pack.
- */
-async function start() {
-  const instance = props.instance;
-  if (instance.autoUpdate !== false) {
-    const link = await packInfo(instance.id).catch(() => null);
-    if (offeredUpgrade(instance.id, link) || (link?.update && link.updateMode === "ask")) {
-      emit("open");
-      return;
-    }
-    if (link?.update && link.updateMode !== "background") {
-      updating.value = true;
-      try {
-        await updatePack(instance.id);
-        await refreshInstances();
-      } catch {
-        updating.value = false;
-      }
-      updating.value = false;
-    }
-  }
-  await launchInstance(instance.id);
-}
-
 /** Starts or stops the instance. */
 async function click() {
   if (working.value || state.value === "PREPARING" || state.value === "UPDATING") return;
   working.value = true;
-  try {
-    if (state.value === "RUNNING") {
-      await stopInstance(props.instance.id);
-    } else {
-      await start();
-    }
-  } catch (reason) {
-    if (reason instanceof IpcError && reason.status === 401) {
-      emit("loginRequired");
-    } else if (!(reason instanceof IpcError && reason.status === 409)) {
-      emit("open");
-    }
-  } finally {
-    working.value = false;
-    await refresh();
-  }
+  const handlers = {
+    open: () => emit("open"),
+    loginRequired: () => emit("loginRequired"),
+    updating: (value: boolean) => updating.value = value
+  };
+  await runOutsideView(() => state.value === "RUNNING" ? stopInstance(props.instance.id) : startInstance(props.instance, {}, handlers), handlers);
+  working.value = false;
+  await refresh();
 }
 </script>
 

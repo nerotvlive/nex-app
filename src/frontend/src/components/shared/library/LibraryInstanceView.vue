@@ -2,6 +2,7 @@
 import {computed, provide, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {instanceMenu} from "../../../assets/zyneon/scripts/instanceMenu";
+import {launchMenuEntries} from "../../../assets/zyneon/scripts/instanceLaunch";
 import {instanceSection, moveContentsTab, resetSection, showLog} from "../../../assets/zyneon/scripts/libraryState";
 import {
   ContextMenu,
@@ -46,7 +47,6 @@ const props = withDefaults(
 const emit = defineEmits<{
   newInstance: [];
   seeInstances: [];
-  deleted: [];
   renamed: [id: string];
   loginRequired: [];
 }>();
@@ -418,47 +418,8 @@ function play() {
   }
 }
 
-/** One entry per running game to stop just that game, only when more than one runs. */
-function stopEntries(): ContextMenuEntry[] {
-  if (runningGames.value.length < 2) {
-    return [];
-  }
-  return runningGames.value.map(game => ({
-    id: "stop-" + game,
-    labelKey: "pages.library.instance.launchMenu.stop",
-    labelParams: {game},
-    icon: "icon-circle-stop",
-    danger: true,
-    action: () => stop(game)
-  }));
-}
-
 /** The entries of the menu of the play button. */
-const launchMenu = (): ContextMenuEntry[] => [
-  {
-    id: "again",
-    labelKey: "pages.library.instance.launchMenu.again",
-    icon: "icon-square-plus",
-    visible: running.value,
-    action: () => launch({again: true})
-  },
-  {
-    id: "restart",
-    labelKey: "pages.library.instance.launchMenu.restart",
-    icon: "icon-rotate-cw",
-    visible: running.value,
-    action: restart
-  },
-  {separator: true},
-  ...stopEntries(),
-  {separator: true},
-  {
-    id: "defaults",
-    labelKey: "pages.library.instance.launchMenu.defaults",
-    icon: "icon-sliders-horizontal",
-    action: () => launch({defaults: true, again: running.value})
-  }
-];
+const launchMenu = (): ContextMenuEntry[] => launchMenuEntries(running.value, runningGames.value, {launch, restart, stop});
 
 /** The entries of the play button in the right-click menu, none while the button is disabled. */
 const playButtonMenu = (): ContextMenuEntry[] => playDisabled.value ? [] : launchMenu();
@@ -587,7 +548,7 @@ async function openFolder() {
     <LibraryInstanceLogs v-if="view === 'logs'" :instance="selected.id"/>
 
     <!--//SETTINGS-->
-    <LibraryInstanceSettings v-if="view === 'settings'" :instance="selected.id" @deleted="emit('deleted')" @renamed="onRenamed"/>
+    <LibraryInstanceSettings v-if="view === 'settings'" :instance="selected.id" @renamed="onRenamed"/>
     <ModalDialog v-if="askUpgrade && upgrade" icon="icon-circle-arrow-out-up-right" :title="t('pages.library.instance.pack.upgradeTitle')" width="min(30rem, 92vw)" :draggable="false" close-on-backdrop fixed @close="askUpgrade = null">
       <p class="py-2">{{ t('pages.library.instance.pack.upgradeMessage', {name: packLink?.title ?? selected.name, version: upgrade.versionNumber, minecraft: upgrade.minecraftVersion, current: selected.minecraftVersion}) }}</p>
       <template #footer>

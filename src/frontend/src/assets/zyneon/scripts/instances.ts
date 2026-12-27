@@ -748,6 +748,22 @@ async function pollStates(): Promise<void> {
 }
 
 /**
+ * What an instance does as last asked, for places that aren't components, like a right-click menu. The values are
+ * only fresh while a component uses {@link useInstanceStates}.
+ *
+ * @param id the id of the instance
+ * @returns its state (`undefined` while it doesn't do anything) and the numbers of its running games
+ */
+export function instanceRunState(id: string): { state: InstanceState | undefined; games: number[] } {
+    return {state: states.value[id], games: games.value[id] ?? []};
+}
+
+/** Asks the backend what the instances do right now, for example after a game was started from a menu. */
+export function refreshInstanceStates(): Promise<void> {
+    return refreshStates();
+}
+
+/**
  * Follows what the instances are doing. Polls every second while a game is being installed or running and
  * slowly otherwise, as long as a component that uses it is shown; all components share one poll.
  */

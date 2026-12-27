@@ -437,7 +437,23 @@
           "exportConfirm": "Exporter",
           "exportExpand": "Afficher le contenu",
           "exportCollapse": "Masquer le contenu",
-          "exportPartial": "en partie"
+          "exportPartial": "en partie",
+          "settings": "Ouvrir les paramètres",
+          "stop": "Arrêter",
+          "delete": "Supprimer",
+          "deleteText": "Supprimer « {name} » avec tous les mondes, paramètres et fichiers ? Cette action est irréversible.",
+          "deleteRunning": "L’instance est en cours d’exécution. Fermez d’abord le jeu.",
+          "folderFailed": "Le dossier de {name} n’a pas pu être ouvert.",
+          "folders": {
+            "main": "Dossier de l’instance",
+            "mods": "Mods",
+            "worlds": "Mondes",
+            "resourcepacks": "Packs de ressources",
+            "shaders": "Shaders",
+            "screenshots": "Captures d’écran",
+            "logs": "Journaux",
+            "crashReports": "Rapports de plantage"
+          }
         }
       },
       "instance": {
@@ -494,7 +510,6 @@
         "lastPlayed": "Dernière partie",
         "never": "Jamais",
         "delete": "Supprimer l'instance",
-        "confirmDelete": "Cliquez à nouveau pour tout supprimer",
         "deleteError": "Impossible de supprimer l'instance.",
         "launchMenu": {
           "again": "Exécuter à nouveau",

@@ -82,7 +82,7 @@ const describe = (entry: LocalInstance): string => `${LOADERS[entry.loader] ?? e
  * @param entry an instance
  * @returns its entries of the right-click menu
  */
-const menu = (entry: LocalInstance): ContextMenuEntry[] => [{id: "instance", label: entry.name, icon: "icon-box", children: instanceMenu(entry, {open: () => emit("open", entry.id)})}];
+const menu = (entry: LocalInstance): ContextMenuEntry[] => instanceMenu(entry, {open: () => emit("open", entry.id), loginRequired: () => emit("loginRequired")});
 
 /**
  * Opens the menu of an instance below its button.
@@ -92,7 +92,7 @@ const menu = (entry: LocalInstance): ContextMenuEntry[] => [{id: "instance", lab
  */
 function openMenu(entry: LocalInstance, event: MouseEvent) {
   const anchor = (event.currentTarget as HTMLElement).getBoundingClientRect();
-  ContextMenu.openAt(anchor.left, anchor.bottom + 4, instanceMenu(entry, {open: () => emit("open", entry.id)}));
+  ContextMenu.openAt(anchor.left, anchor.bottom + 4, menu(entry));
 }
 </script>
 

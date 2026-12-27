@@ -25,7 +25,11 @@ const props = withDefaults(defineProps<{
   /** Where the buttons for pose and back accessory go instead of above the model, for example into a header. */
   controlsTo?: HTMLElement | null
 }>(), {pose: 'idle', cape: null, controls: true, controlsTo: null});
-const emit = defineEmits<{ (event: 'error', error: unknown): void }>();
+const emit = defineEmits<{
+  (event: 'error', error: unknown): void
+  /** The user chose an arm model with the buttons, the page can keep it in `model`. */
+  (event: 'update:model', model: SkinModel): void
+}>();
 const {t} = useI18n();
 
 const container = ref<HTMLDivElement | null>(null);
@@ -625,6 +629,16 @@ onBeforeUnmount(() => {
 });
 
 watch(() => [props.source, props.model], () => void load());
+
+/**
+ * Shows the player with another arm model and tells the page, which can apply the outfit with it.
+ *
+ * @param value the arm model
+ */
+const chooseModel = (value: SkinModel) => {
+  model.value = value;
+  emit('update:model', value);
+};
 watch(() => [props.source, props.model, props.cape, props.pose, props.back, pose.value, back.value, model.value], () => void activity());
 watch(() => props.pose, value => pose.value = value);
 watch(() => props.back, value => {
@@ -663,7 +677,7 @@ watch(model, value => {
       <i v-else-if="state === 'error' || state === 'unsupported'" class="icon-image-off skin-viewer-status"></i>
     </div>
     <div v-if="controls && state === 'ready'" class="zyn-segmented small skin-viewer-models">
-      <button v-for="entry in models" :key="entry" :class="{'active': model === entry}" @click="model = entry">{{ t('pages.skins.viewer.model.' + entry) }}</button>
+      <button v-for="entry in models" :key="entry" :class="{'active': model === entry}" @click="chooseModel(entry)">{{ t('pages.skins.viewer.model.' + entry) }}</button>
     </div>
   </div>
 </template>

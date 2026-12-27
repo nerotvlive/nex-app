@@ -437,7 +437,23 @@
           "exportConfirm": "Exportieren",
           "exportExpand": "Inhalt anzeigen",
           "exportCollapse": "Inhalt ausblenden",
-          "exportPartial": "teilweise"
+          "exportPartial": "teilweise",
+          "settings": "Einstellungen öffnen",
+          "stop": "Stoppen",
+          "delete": "Löschen",
+          "deleteText": "„{name}“ mit allen Welten, Einstellungen und Dateien löschen? Das kann nicht rückgängig gemacht werden.",
+          "deleteRunning": "Die Instanz läuft gerade. Schließe zuerst das Spiel.",
+          "folderFailed": "Der Ordner von {name} konnte nicht geöffnet werden.",
+          "folders": {
+            "main": "Instanzordner",
+            "mods": "Mods",
+            "worlds": "Welten",
+            "resourcepacks": "Ressourcenpakete",
+            "shaders": "Shader",
+            "screenshots": "Screenshots",
+            "logs": "Logs",
+            "crashReports": "Absturzberichte"
+          }
         }
       },
       "instance": {
@@ -492,7 +508,6 @@
         "lastPlayed": "Zuletzt gespielt",
         "never": "Nie",
         "delete": "Instanz löschen",
-        "confirmDelete": "Erneut klicken, um alles zu löschen",
         "deleteError": "Die Instanz konnte nicht gelöscht werden.",
         "running": "Beenden",
         "preparing": "Vorbereiten…",
