@@ -27,6 +27,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
+import java.util.zip.Deflater;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -64,6 +65,13 @@ public final class PackExporter {
      * this name, which an import moves back into the hidden folder.
      */
     private static final String STYLE_FOLDER = LocalInstances.LEGACY_STYLE_FOLDER;
+
+    /**
+     * The file types that are compressed already (region files, archives, pictures, sounds). They go into the pack
+     * without compressing them again: that costs most of the time of an export and saves almost nothing.
+     */
+    private static final Set<String> COMPRESSED = Set.of("mca", "mcr", "mcc", "zip", "jar", "gz", "xz", "7z", "png",
+            "jpg", "jpeg", "webp", "ogg", "mp3");
 
     /** What is never exported: the files of the app, of the launcher and of the game that are made again. */
     private static final Set<String> NEVER = Set.of("nexInstance.json", "nexSettings.json", "nexLinked", ".nex", "logs",
@@ -314,6 +322,7 @@ public final class PackExporter {
             zip.closeEntry();
             for (String path : paths) {
                 if (referenced.containsKey(path)) continue;
+                zip.setLevel(compressed(path) ? Deflater.NO_COMPRESSION : Deflater.DEFAULT_COMPRESSION);
                 zip.putNextEntry(new ZipEntry("overrides/" + path));
                 copy(source(directory, path), zip);
                 zip.closeEntry();
@@ -591,6 +600,15 @@ public final class PackExporter {
         JsonNode style = resource.get("style");
         if (style instanceof ObjectNode) metadata.set("style", style);
         return metadata;
+    }
+
+    /**
+     * @param path a path in the pack, with {@code /}
+     * @return {@code true} if the file is compressed already, see {@link #COMPRESSED}
+     */
+    static boolean compressed(String path) {
+        int dot = path.lastIndexOf('.');
+        return dot > path.lastIndexOf('/') && COMPRESSED.contains(path.substring(dot + 1).toLowerCase(Locale.ROOT));
     }
 
     /**

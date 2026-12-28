@@ -22,8 +22,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Random;
+import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -224,5 +227,35 @@ class PackExporterTest {
         assertTrue(entries.stream().anyMatch(entry -> entry.name().equals("options.txt") && entry.selected()));
         assertTrue(entries.stream().anyMatch(entry -> entry.name().equals("saves") && !entry.selected()));
         assertTrue(entries.stream().noneMatch(entry -> entry.name().endsWith(".log") || entry.name().startsWith("nex")));
+    }
+
+    /**
+     * Files that are compressed already (region files, archives) go into the pack without being compressed again,
+     * everything else is compressed.
+     *
+     * @throws Exception if the export fails
+     */
+    @Test
+    void storesCompressedFilesAsTheyAre() throws Exception {
+        ContentPlatforms.modrinth(new ModrinthApi("http://127.0.0.1:1", "test"));
+        LocalInstances instances = new LocalInstances(folder.resolve("instanceFolders.json"), () -> folder.resolve("games"));
+        LocalInstance instance = instances.create("World", "", "1.21.4", ModLoader.VANILLA, null);
+        Path region = Files.createDirectories(instance.directory().resolve("saves/World/region"));
+        byte[] random = new byte[1 << 20];
+        new Random(7).nextBytes(random);
+        Files.write(region.resolve("r.0.0.MCA"), random);
+        Files.writeString(Files.createDirectories(instance.directory().resolve("config")).resolve("big.toml"), "value = 1\n".repeat(5000));
+        Path target = folder.resolve("World.nexpack");
+        new PackExporter(new ContentCache(folder.resolve("cache"))).export(instance, null, PackExporter.Format.NEXPACK, target, List.of("saves", "config"));
+        try (ZipFile zip = new ZipFile(target.toFile())) {
+            ZipEntry stored = zip.getEntry("overrides/saves/World/region/r.0.0.MCA");
+            ZipEntry packed = zip.getEntry("overrides/config/big.toml");
+            assertTrue(stored.getCompressedSize() < stored.getSize() + 1024);
+            assertTrue(packed.getCompressedSize() < packed.getSize() / 10);
+            assertEquals(Arrays.hashCode(random), Arrays.hashCode(zip.getInputStream(stored).readAllBytes()));
+        }
+        assertTrue(PackExporter.compressed("saves/a.b/region/r.0.0.mca"));
+        assertFalse(PackExporter.compressed("saves/a.mca/level"));
+        assertFalse(PackExporter.compressed("config/mod.toml"));
     }
 }

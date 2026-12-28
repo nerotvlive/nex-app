@@ -33,6 +33,7 @@ public final class IpcCommands {
         ShortcutCommands.register(router);
         DiscordCommands.register(router);
         MetricsCommands.register(router);
+        MeasureCommands.register(router);
         JavaRuntimeCommands javaRuntimes = new JavaRuntimeCommands();
         javaRuntimes.register(router);
         DownloadCommands downloads = new DownloadCommands(javaRuntimes);

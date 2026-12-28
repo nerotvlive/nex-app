@@ -27,25 +27,20 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Collects measurements while the app runs in the development mode: when the startup phases were reached, how long
+ * Collects measurements while the app measures itself ({@code --measure}, only through the Gradle task
+ * {@code measure}, never in a normal start, not in development mode either): when the startup phases were reached, how long
  * IPC commands take, how long page switches take, the memory of the Java process and what the frontend reports (its
  * memory, DOM size and long tasks).
  * <p>
  * Startup marks are always kept in memory, they cost nothing. Everything else only counts after {@link #enable(Path)},
  * which also writes one JSON object per line into {@code <app>/metrics/<start of the session>.jsonl}: the session, the
- * marks, page switches, frontend samples and every {@link #SNAPSHOT_INTERVAL} milliseconds a snapshot with the memory
- * and the command times. None of the methods throw.
+ * marks, page switches, frontend samples, the results of the measured steps ({@link #result}) and every
+ * {@link #SNAPSHOT_INTERVAL} milliseconds a snapshot with the memory and the command times. None of the methods throw.
  */
 public final class Metrics {
 
     /** The logger. */
     private static final Logger LOGGER = Logger.get("Metrics");
-
-    /**
-     * The system property with the epoch milliseconds at which a starter (the Gradle task {@code runBuilt}) started
-     * this process, to check the process start the system reports.
-     */
-    private static final String LAUNCHED_AT_PROPERTY = "nex.metrics.launchedAt";
 
     /** How often a snapshot is written to the file, in milliseconds. */
     public static final long SNAPSHOT_INTERVAL = 30_000;
@@ -176,8 +171,6 @@ public final class Metrics {
         ObjectNode session = event("session");
         session.put("processStart", processStart);
         session.put("jvmStart", jvmStart);
-        Long launchedAt = Long.getLong(LAUNCHED_AT_PROPERTY);
-        if (launchedAt != null) session.put("launchedAt", launchedAt);
         session.put("javaVersion", System.getProperty("java.version"));
         session.put("os", System.getProperty("os.name") + " " + System.getProperty("os.version"));
         write(session);
@@ -320,6 +313,25 @@ public final class Metrics {
         }
         frontend = sample;
         write(sample);
+    }
+
+    /**
+     * Writes the result of a measured step, only while the measurements are on.
+     *
+     * @param phase  the part of the measurement, for example {@code pages}
+     * @param name   what was measured in it, for example the page
+     * @param values the numbers, for example {@code ms} or {@code heapPeakMb}
+     */
+    public void result(String phase, String name, Map<String, ? extends Number> values) {
+        if (!enabled() || phase == null || name == null || values == null) return;
+        ObjectNode result = event("measure");
+        result.put("phase", phase.length() > 64 ? phase.substring(0, 64) : phase);
+        result.put("name", name.length() > 200 ? name.substring(0, 200) : name);
+        for (Map.Entry<String, ? extends Number> value : values.entrySet()) {
+            if (value.getKey() == null || value.getKey().length() > 32 || value.getValue() == null) continue;
+            result.put(value.getKey(), round(value.getValue().doubleValue()));
+        }
+        write(result);
     }
 
     /**

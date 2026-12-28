@@ -95,7 +95,7 @@ final class PackCommands {
     /**
      * @return a pack installer for the instances of the app
      */
-    private static PackInstaller installer() {
+    static PackInstaller installer() {
         return new PackInstaller(Main.getNEXApp().getInstances(), Main.getAppDirectory().resolve("cache").resolve("packs"),
                 Main.getNEXApp().getInstanceSettings(), ContentCommands.manager(), PackCommands::reportOwnMods);
     }

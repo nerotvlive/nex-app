@@ -47,7 +47,7 @@
       "pages": "Page switches (* = first time)",
       "commands": "IPC commands (total time)",
       "loading": "Loading…",
-      "off": "Measurements are only written in the development mode."
+      "off": "Measurements are only written while the app measures itself (Gradle task measure)."
     }
   },
   "contextMenu": {
@@ -2455,5 +2455,21 @@
   "gamepad": {
     "experimental": "Experimental",
     "experimentalHint": "A gamepad is in use. Controlling the main window with a gamepad is experimental, some places may not be reachable yet."
+  },
+  "measurement": {
+    "badge": "Measurement",
+    "title": "Measurement running",
+    "step": "Step {step} of {steps}: {phase}",
+    "hint": "Please don't use the app. It closes by itself when the measurement is done.",
+    "locked": "Not available during the measurement",
+    "phases": {
+      "settle": "Waiting for the start",
+      "prepare": "Creating the test data",
+      "pages": "Opening the pages",
+      "pagesKept": "Opening the pages again",
+      "tabs": "Opening and switching tabs",
+      "pack": "Export and import",
+      "finish": "Finishing"
+    }
   }
 }

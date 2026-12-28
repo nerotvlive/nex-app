@@ -14,8 +14,13 @@
         border: none !important;
     }
 
-    button:hover {
+    button:not(:disabled):hover {
         background: var(--zyn-background-brighter);
+    }
+
+    button:disabled {
+        opacity: 0.35;
+        cursor: default;
     }
 
     button.red:hover {

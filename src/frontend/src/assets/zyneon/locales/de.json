@@ -47,7 +47,7 @@
       "pages": "Seitenwechsel (* = zum ersten Mal)",
       "commands": "IPC-Befehle (Gesamtzeit)",
       "loading": "Wird geladen…",
-      "off": "Messwerte werden nur im Dev-Modus geschrieben."
+      "off": "Messwerte werden nur geschrieben, während die App sich selbst misst (Gradle Task measure)."
     }
   },
   "contextMenu": {
@@ -2455,5 +2455,21 @@
   "gamepad": {
     "experimental": "Experimentell",
     "experimentalHint": "Ein Controller wird benutzt. Die Steuerung des Hauptfensters mit Controller ist experimentell, manche Stellen sind vielleicht noch nicht erreichbar."
+  },
+  "measurement": {
+    "badge": "Messung",
+    "title": "Messung läuft",
+    "step": "Schritt {step} von {steps}: {phase}",
+    "hint": "Bitte bediene die App nicht. Sie schließt sich von selbst, sobald die Messung fertig ist.",
+    "locked": "Während der Messung nicht verfügbar",
+    "phases": {
+      "settle": "Start abwarten",
+      "prepare": "Testdaten anlegen",
+      "pages": "Seiten öffnen",
+      "pagesKept": "Seiten erneut öffnen",
+      "tabs": "Tabs öffnen und wechseln",
+      "pack": "Export und Import",
+      "finish": "Abschließen"
+    }
   }
 }

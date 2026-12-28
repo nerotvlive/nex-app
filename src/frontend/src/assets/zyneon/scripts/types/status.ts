@@ -13,6 +13,8 @@ export interface ApplicationStatus {
   service: string
   status: string
   dev: boolean;
+  /** The step of the measurement (`prepare` or `run`, Gradle task `measure`), empty or missing in every other start. */
+  measure?: string;
   system: {
     os: {
       name: string;

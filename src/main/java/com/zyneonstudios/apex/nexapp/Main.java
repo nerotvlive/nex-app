@@ -16,6 +16,7 @@ import io.avaje.webview.Webview;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -55,10 +56,13 @@ public class Main {
     private static String url = null;
     /** {@code true} in development mode. */
     private static boolean dev = false;
-    /** {@code true} if the app quits shortly after the first page, to measure the startup ({@code --measureStartup}). */
-    private static boolean measureStartup = false;
-    /** How long the app keeps running after the first page with {@code --measureStartup}, in milliseconds. */
-    private static final long MEASURE_STARTUP_GRACE = 2_000;
+    /**
+     * The step of the measurement ({@code --measure prepare} or {@code --measure run}, started by the Gradle task
+     * {@code measure}), {@code null} without it: then nothing is measured, not in development mode either.
+     */
+    private static String measure = null;
+    /** The steps {@code --measure} takes. */
+    private static final Set<String> MEASURE_STEPS = Set.of("prepare", "run");
     /** {@code true} if the windows load the UI through the app scheme. */
     private static boolean appScheme = false;
     /** {@code true} if the windows use the frame of the system instead of the own one. */
@@ -97,8 +101,7 @@ public class Main {
             return;
         }
         Logger.writeToFile(getAppDirectory().resolve("logs"));
-        if (dev) Metrics.get().enable(getAppDirectory().resolve("metrics"));
-        if (dev && measureStartup) Metrics.get().onMark("firstPage", Main::stopAfterMeasurement);
+        if (measure != null) Metrics.get().enable(getAppDirectory().resolve("metrics"));
         LaunchRequest launchRequest = LaunchRequest.parse(launchArgs, Path.of("").toAbsolutePath());
         if(launchRequest.skinEditor()) {
             mode = "se";
@@ -238,7 +241,6 @@ public class Main {
                 "  -nF, --nativeFrame Use the native window frame",
                 "  -d, --dev          Development mode: debug logging and browser shortcuts",
                 "  -v, --vite         Load the frontend from the Vite dev server (http://localhost:5278)",
-                "  --measureStartup   With -d: quit two seconds after the first page is drawn (startup measurements)",
                 "",
                 "Skin files (.png, .nexskin) open in the skin editor, or in the running instance of the same directory."
         };
@@ -249,7 +251,7 @@ public class Main {
 
     /**
      * Reads {@code -v/--vite}, {@code -d/--dev}, {@code -se/--skinEditor}, {@code -p/--path}, {@code -nF/--nativeFrame}
-     * and {@code --measureStartup}.
+     * and {@code --measure <step>}.
      */
     private static void resolveArgs() {
         for(int i=0;i<args.length;i++) {
@@ -267,25 +269,15 @@ public class Main {
                     }
                 }
                 case "-nF", "--nativeFrame" -> nativeFrame = true;
-                case "--measureStartup" -> measureStartup = true;
+                case "--measure" -> {
+                    if (args.length > i + 1 && MEASURE_STEPS.contains(args[i + 1])) {
+                        measure = args[i + 1];
+                        args[i] = "";
+                        args[i + 1] = "";
+                    }
+                }
             }
         }
-    }
-
-    /**
-     * Quits the app {@link #MEASURE_STARTUP_GRACE} milliseconds after the first page, so the startup can be measured
-     * many times in a row without anyone closing the window.
-     */
-    private static void stopAfterMeasurement() {
-        Thread.ofPlatform().daemon().name("nex-measure-startup").start(() -> {
-            try {
-                Thread.sleep(MEASURE_STARTUP_GRACE);
-            } catch (InterruptedException e) {
-                return;
-            }
-            LOGGER.info("Startup measured, quitting");
-            stop(0);
-        });
     }
 
     /**
@@ -355,6 +347,13 @@ public class Main {
      */
     public static boolean isDev() {
         return dev;
+    }
+
+    /**
+     * @return the step of the measurement, {@code prepare} or {@code run}, {@code null} if the app doesn't measure
+     */
+    public static String getMeasureStep() {
+        return measure;
     }
 
     /**

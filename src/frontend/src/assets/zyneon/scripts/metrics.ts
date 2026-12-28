@@ -1,23 +1,23 @@
-import {nextTick} from "vue";
+import {nextTick, reactive} from "vue";
 import type {Router} from "vue-router";
 import {hasBackend, ipcInvoke} from "./api";
 import {getApplicationStatus} from "./types/status";
 
 /**
- * Measurements of the frontend for the development mode: when the startup phases of the main window were reached,
- * how long page switches take until the page is drawn, and every {@link SAMPLE_INTERVAL} milliseconds the size of the
- * DOM, the JavaScript memory (where the engine tells it) and the long tasks since the last sample. The backend keeps
- * them with its own measurements and writes them into `<app>/metrics/`, the debug overlay shows them. Outside the
- * development mode nothing is sent.
+ * Measurements of the frontend while the app measures itself (`--measure`, only through the Gradle task `measure`):
+ * when the startup phases of the main window were reached, how long page switches take until the page is drawn, and
+ * every {@link SAMPLE_INTERVAL} milliseconds the size of the DOM, the JavaScript memory (where the engine tells it) and
+ * the long tasks since the last sample. The backend keeps them with its own measurements and writes them into
+ * `<app>/metrics/`. In every other start nothing is sent, in development mode neither.
  */
 
 /** How often the frontend sends a sample, in milliseconds. */
 export const SAMPLE_INTERVAL = 30_000;
 
-/** A measurement that waits until it is known whether the development mode is on. */
+/** A measurement that waits until it is known whether the app measures itself. */
 type Pending = () => void;
 
-/** `null` until the status says whether the development mode is on. */
+/** `null` until the status says whether the app measures itself. */
 let active: boolean | null = null;
 /** The measurements before that. */
 const pending: Pending[] = [];
@@ -30,8 +30,48 @@ let longTaskMs = 0;
 /** `true` once {@link startMetrics} ran. */
 let started = false;
 
+/** A page switch: the page, how long it took until it was drawn and whether the page was created. */
+export interface PageTiming {
+    /** The page. */
+    path: string;
+    /** How long it took until the page was drawn, in milliseconds. */
+    ms: number;
+    /** `true` if the page was shown the first time in its tab. */
+    first: boolean;
+}
+
 /**
- * Sends a measurement now, keeps it until the status is known, or drops it outside the development mode.
+ * Where the measurement stands, for the notice in the main window: the phase (a key of `measurement.phases`, empty
+ * while the app doesn't measure itself), its number from 1 and how many phases the step has.
+ */
+export const measurementProgress = reactive({phase: "", step: 0, steps: 0});
+
+/** Who waits for the next drawn page, see {@link nextPage}. */
+const pageWaiters: ((timing: PageTiming) => void)[] = [];
+
+/**
+ * Waits for the next page switch that is drawn, whether the app measures itself or not.
+ *
+ * @param timeout how long to wait at most, in milliseconds
+ * @returns the page switch, `null` if none was drawn in time
+ */
+export function nextPage(timeout: number): Promise<PageTiming | null> {
+    return new Promise(resolve => {
+        const waiter = (timing: PageTiming) => {
+            window.clearTimeout(timer);
+            resolve(timing);
+        };
+        const timer = window.setTimeout(() => {
+            const index = pageWaiters.indexOf(waiter);
+            if (index >= 0) pageWaiters.splice(index, 1);
+            resolve(null);
+        }, timeout);
+        pageWaiters.push(waiter);
+    });
+}
+
+/**
+ * Sends a measurement now, keeps it until the status is known, or drops it if the app doesn't measure itself.
  *
  * @param send the measurement
  */
@@ -121,6 +161,7 @@ export function startMetrics(router: Router, scriptsLoaded: number): void {
             const end = now();
             if (firstPage) mark("firstPage", end);
             record(() => void ipcInvoke("metrics.page", {path, ms: end - start, first}).catch(() => undefined));
+            pageWaiters.splice(0).forEach(waiter => waiter({path, ms: Math.round((end - start) * 10) / 10, first}));
         });
     });
     try {
@@ -134,7 +175,7 @@ export function startMetrics(router: Router, scriptsLoaded: number): void {
         longTasks = 0;
     }
     void getApplicationStatus().then(status => {
-        active = status.dev === true;
+        active = !!status.measure;
         const waiting = pending.splice(0);
         if (!active) return;
         waiting.forEach(send => send());

@@ -9,7 +9,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The commands {@code app.status} (version, update state, system and development mode of the app) and
+ * The commands {@code app.status} (version, update state, system, development mode and measurement step of the app) and
  * {@code app.focused} (a window got the focus, the updater checks again if its last check is old enough).
  */
 public final class AppCommands {
@@ -56,6 +56,7 @@ public final class AppCommands {
                 "service", "NEX App API by Zyneon Apex, a Zyneon Studios Division",
                 "status", "online",
                 "dev", Main.isDev(),
+                "measure", Main.getMeasureStep() == null ? "" : Main.getMeasureStep(),
                 "system", Map.of("os", os, "memory", Map.of("totalMb", totalMemoryMegabytes())),
                 "version", version,
                 "scheme", "2026.12"

@@ -10,6 +10,7 @@ import {
 } from './assets/zyneon/scripts'
 import {loadAddedSources} from './assets/zyneon/scripts/search/sources';
 import {markStartup, startMetrics} from './assets/zyneon/scripts/metrics';
+import {getApplicationStatus} from './assets/zyneon/scripts/types/status';
 import {blockBrowserHistory} from './assets/zyneon/scripts/navigationGuard';
 import PrimaryFrame from './frames/PrimaryFrame.vue';
 import SecondaryFrame from './frames/SecondaryFrame.vue';
@@ -36,7 +37,11 @@ if(!isApp) {
 installDebug(app.config.globalProperties.$router ?? null);
 onLog((entry) => debugLog('log', `${entry.source}: ${entry.message}`, entry.level === 'ERROR' ? 'error' : entry.level === 'WARN' ? 'warn' : 'info'));
 if (isApp && !isSecondary && app.config.globalProperties.$router) {
-    startMetrics(app.config.globalProperties.$router, scriptsLoaded);
+    const router = app.config.globalProperties.$router;
+    startMetrics(router, scriptsLoaded);
+    void getApplicationStatus().then(status => {
+        if (status.measure) void import('./assets/zyneon/scripts/measure').then(measure => measure.runMeasurement(router, status.measure!));
+    });
 }
 app.mount('#app');
 markStartup('appMounted');

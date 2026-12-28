@@ -23,6 +23,7 @@ class LaunchRequestTest {
         assertTrue(LaunchRequest.parse(new String[]{"--skineditor"}, directory).skinEditor());
         assertTrue(LaunchRequest.parse(new String[]{"-se", "-p", "/tmp/nex"}, directory).skinEditor());
         assertFalse(LaunchRequest.parse(new String[]{"-p", "--skinEditor"}, directory).skinEditor());
+        assertTrue(LaunchRequest.parse(new String[]{"--measure", "run"}, directory).isEmpty());
         assertFalse(LaunchRequest.parse(new String[0], directory).skinEditor());
     }
 

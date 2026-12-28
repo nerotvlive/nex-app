@@ -1,7 +1,5 @@
 package com.zyneonstudios.apex.nexapp.integrations.curseforge;
 
-import java.io.BufferedInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -25,26 +23,55 @@ public final class CurseforgeFingerprint {
     private CurseforgeFingerprint() {
     }
 
+    /** The size of the buffer the file is read with. */
+    private static final int BUFFER = 1 << 16;
+
     /**
+     * Reads the file twice in small pieces, first for the length without whitespace (MurmurHash2 starts with it), then
+     * for the hash. The file is never held in memory as a whole, so large mods or resource packs fit into a small heap.
+     *
      * @param file a file
      * @return its fingerprint as an unsigned 32-bit value
      * @throws IOException if the file can't be read
      */
     public static long of(Path file) throws IOException {
-        ByteArrayOutputStream kept = new ByteArrayOutputStream((int) Math.min(Files.size(file), Integer.MAX_VALUE - 8));
-        try (InputStream input = new BufferedInputStream(Files.newInputStream(file), 1 << 16)) {
-            byte[] buffer = new byte[1 << 16];
+        byte[] buffer = new byte[BUFFER];
+        long kept = 0;
+        try (InputStream input = Files.newInputStream(file)) {
             int read;
             while ((read = input.read(buffer)) > 0) {
                 for (int i = 0; i < read; i++) {
-                    byte value = buffer[i];
-                    if (!isWhitespace(value)) {
-                        kept.write(value);
+                    if (!isWhitespace(buffer[i])) {
+                        kept++;
                     }
                 }
             }
         }
-        return murmur2(kept.toByteArray());
+        int hash = 1 ^ (int) kept;
+        int k = 0;
+        int filled = 0;
+        try (InputStream input = Files.newInputStream(file)) {
+            int read;
+            while ((read = input.read(buffer)) > 0) {
+                for (int i = 0; i < read; i++) {
+                    byte value = buffer[i];
+                    if (isWhitespace(value)) {
+                        continue;
+                    }
+                    k |= (value & 0xff) << (8 * filled);
+                    if (++filled == 4) {
+                        hash = mix(hash, k);
+                        k = 0;
+                        filled = 0;
+                    }
+                }
+            }
+        }
+        if (filled > 0) {
+            hash ^= k;
+            hash *= M;
+        }
+        return finish(hash);
     }
 
     /**
@@ -60,11 +87,7 @@ public final class CurseforgeFingerprint {
                     | (data[index + 1] & 0xff) << 8
                     | (data[index + 2] & 0xff) << 16
                     | (data[index + 3] & 0xff) << 24;
-            k *= M;
-            k ^= k >>> R;
-            k *= M;
-            hash *= M;
-            hash ^= k;
+            hash = mix(hash, k);
             index += 4;
             length -= 4;
         }
@@ -78,6 +101,27 @@ public final class CurseforgeFingerprint {
             hash ^= data[index] & 0xff;
             hash *= M;
         }
+        return finish(hash);
+    }
+
+    /**
+     * @param hash the hash so far
+     * @param k    the next four bytes, little endian
+     * @return the hash with the four bytes mixed in
+     */
+    private static int mix(int hash, int k) {
+        k *= M;
+        k ^= k >>> R;
+        k *= M;
+        hash *= M;
+        return hash ^ k;
+    }
+
+    /**
+     * @param hash the hash after all bytes
+     * @return the final hash as an unsigned 32-bit value
+     */
+    private static long finish(int hash) {
         hash ^= hash >>> 13;
         hash *= M;
         hash ^= hash >>> 15;

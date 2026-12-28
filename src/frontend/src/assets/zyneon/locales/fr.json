@@ -47,7 +47,7 @@
       "pages": "Changements de page (* = première fois)",
       "commands": "Commandes IPC (temps total)",
       "loading": "Chargement…",
-      "off": "Les mesures ne sont enregistrées qu’en mode développement."
+      "off": "Les mesures ne sont enregistrées que pendant que l’application se mesure elle-même (tâche Gradle measure)."
     }
   },
   "contextMenu": {
@@ -2455,5 +2455,21 @@
   "gamepad": {
     "experimental": "Expérimental",
     "experimentalHint": "Une manette est utilisée. Le contrôle de la fenêtre principale avec une manette est expérimental, certains endroits ne sont peut-être pas encore accessibles."
+  },
+  "measurement": {
+    "badge": "Mesure",
+    "title": "Mesure en cours",
+    "step": "Étape {step} sur {steps} : {phase}",
+    "hint": "Veuillez ne pas utiliser l’application. Elle se ferme d’elle-même une fois la mesure terminée.",
+    "locked": "Indisponible pendant la mesure",
+    "phases": {
+      "settle": "Attente du démarrage",
+      "prepare": "Création des données de test",
+      "pages": "Ouverture des pages",
+      "pagesKept": "Réouverture des pages",
+      "tabs": "Ouverture et changement d’onglets",
+      "pack": "Export et import",
+      "finish": "Finalisation"
+    }
   }
 }

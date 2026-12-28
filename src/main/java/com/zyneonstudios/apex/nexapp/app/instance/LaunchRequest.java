@@ -56,7 +56,7 @@ public record LaunchRequest(boolean skinEditor, List<Path> files, List<Path> pac
             if (arg == null || arg.isBlank()) continue;
             switch (arg.toLowerCase(Locale.ROOT)) {
                 case "-se", "--skineditor" -> skinEditor = true;
-                case "-p", "--path" -> i++;
+                case "-p", "--path", "--measure" -> i++;
                 default -> {
                     if (arg.startsWith("-")) continue;
                     Path file = resolveFile(arg, workingDirectory);

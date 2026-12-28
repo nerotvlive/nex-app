@@ -71,6 +71,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#command(java.lang.String,long)" tabindex="0">command(String, long)</a></li>
 <li><a href="#page(java.lang.String,double,boolean)" tabindex="0">page(String, double, boolean)</a></li>
 <li><a href="#frontend(tools.jackson.databind.JsonNode)" tabindex="0">frontend(JsonNode)</a></li>
+<li><a href="#result(java.lang.String,java.lang.String,java.util.Map)" tabindex="0">result(String, String, Map)</a></li>
 <li><a href="#snapshot()" tabindex="0">snapshot()</a></li>
 </ol>
 </li>
@@ -89,14 +90,15 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">Metrics</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Collects measurements while the app runs in the development mode: when the startup phases were reached, how long
+<div class="block">Collects measurements while the app measures itself (<code>--measure</code>, only through the Gradle task
+<code>measure</code>, never in a normal start, not in development mode either): when the startup phases were reached, how long
 IPC commands take, how long page switches take, the memory of the Java process and what the frontend reports (its
 memory, DOM size and long tasks).
 <p>
 Startup marks are always kept in memory, they cost nothing. Everything else only counts after <a href="#enable(java.nio.file.Path)"><code>enable(Path)</code></a>,
 which also writes one JSON object per line into <code>&lt;app&gt;/metrics/&lt;start of the session&gt;.jsonl</code>: the session, the
-marks, page switches, frontend samples and every <a href="#SNAPSHOT_INTERVAL"><code>SNAPSHOT_INTERVAL</code></a> milliseconds a snapshot with the memory
-and the command times. None of the methods throw.</div>
+marks, page switches, frontend samples, the results of the measured steps (<a href="#result(java.lang.String,java.lang.String,java.util.Map)"><code>result(String, String, Map)</code></a>) and every
+<a href="#SNAPSHOT_INTERVAL"><code>SNAPSHOT_INTERVAL</code></a> milliseconds a snapshot with the memory and the command times. None of the methods throw.</div>
 </div>
 </section>
 <section class="summary">
@@ -176,9 +178,16 @@ thread writes a snapshot every <a href="#SNAPSHOT_INTERVAL"><code>SNAPSHOT_INTER
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Remembers a page switch of the frontend, only while the measurements are on.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>tools.jackson.databind.node.ObjectNode</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#snapshot()" class="member-name-link">snapshot</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#result(java.lang.String,java.lang.String,java.util.Map)" class="member-name-link">result</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;phase,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>, ? extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Number.html" title="class or interface in java.lang" class="external-link">Number</a>&gt;&nbsp;values)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Writes the result of a measured step, only while the measurements are on.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>tools.jackson.databind.node.ObjectNode</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#snapshot()" class="member-name-link">snapshot</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -344,6 +353,23 @@ reaches the mark and must be short.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>values</code> - the numbers of the sample, for example <code>jsHeapMb</code> and <code>domNodes</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="result(java.lang.String,java.lang.String,java.util.Map)">
+<h3>result</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">result</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;phase,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>, ? extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Number.html" title="class or interface in java.lang" class="external-link">Number</a>&gt;&nbsp;values)</span></div>
+<div class="block">Writes the result of a measured step, only while the measurements are on.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>phase</code> - the part of the measurement, for example <code>pages</code></dd>
+<dd><code>name</code> - what was measured in it, for example the page</dd>
+<dd><code>values</code> - the numbers, for example <code>ms</code> or <code>heapPeakMb</code></dd>
 </dl>
 </div>
 </section>

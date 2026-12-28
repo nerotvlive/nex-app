@@ -8,6 +8,7 @@ import java.net.InetSocketAddress
 import java.net.Socket
 import java.nio.file.Files
 import java.nio.file.Path
+import java.time.LocalDateTime
 import java.nio.file.StandardWatchEventKinds
 import java.nio.file.WatchKey
 import java.security.MessageDigest
@@ -71,9 +72,16 @@ val releaseArch = if (hostArch == "arm64") "arm64" else "x64"
 val releaseBase = "NEX-App-$appVersion-$releaseOs-$releaseArch"
 
 val frontendDir = file("src/frontend")
-// The data folder of the development runs (dev, devWatch, runBuilt, the measurements), inside the build folder so
+// The data folder of the development runs (dev, devWatch, runBuilt), inside the build folder so
 // `clean` deletes it as well
 val devDataDir = layout.buildDirectory.dir("run").map { it.asFile }
+// The memory options of the installers, also used by every development run, so a memory error shows up while
+// developing and not first at the testers. The game runs in its own process, the launcher itself needs little heap:
+// the limit is a ceiling for peaks (exports, imports, large answers), not a reservation, and the periodic GC returns
+// unused heap to the system while the app idles in the background. Compact object headers (a product feature since
+// Java 25, the default from Java 27) make every object 4 bytes smaller. No `-Xss`: the default thread stack is only
+// committed when used, and a small one risks a StackOverflowError on deeply nested JSON or regex on long text.
+val appMemoryOptions = listOf("-Xms64m", "-Xmx512m", "-XX:+UseG1GC", "-XX:G1PeriodicGCInterval=5000", "-XX:+UseCompactObjectHeaders")
 val packageJson = frontendDir.resolve("package.json")
 
 // =====================================================================================================================
@@ -316,6 +324,7 @@ val runApp = tasks.register<JavaExec>("runApp") {
     mainClass.set(appMainClass)
     args("-v", "-d", "-p", devDataDir.get().path)
     jvmArgs("--enable-native-access=ALL-UNNAMED")
+    jvmArgs(appMemoryOptions)
     if (isMacOS) {
         jvmArgs("-XstartOnFirstThread")
     }
@@ -323,17 +332,14 @@ val runApp = tasks.register<JavaExec>("runApp") {
 
 tasks.register<JavaExec>("runBuilt") {
     group = "application"
-    description = "Starts the application with the built frontend and the memory options of the installers, in development mode with its data in build/run/ (for measurements)"
+    description = "Starts the application with the built frontend and the memory options of the installers, in development mode with its data in build/run/"
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass.set(appMainClass)
     args("-d", "-p", devDataDir.get().path)
-    jvmArgs("--enable-native-access=ALL-UNNAMED", "-Xms64m", "-Xmx256m", "-Xss256k", "-XX:+UseG1GC", "-XX:G1PeriodicGCInterval=5000")
+    jvmArgs("--enable-native-access=ALL-UNNAMED")
+    jvmArgs(appMemoryOptions)
     if (isMacOS) {
         jvmArgs("-XstartOnFirstThread")
-    }
-    // When Gradle started the process, so the measurements can check the process start the system reports
-    doFirst {
-        systemProperty("nex.metrics.launchedAt", System.currentTimeMillis().toString())
     }
 }
 
@@ -376,6 +382,7 @@ val devWatch = tasks.register("devWatch") {
 
         fun startApp(classes: File?): Process {
             val command = mutableListOf(launcher.executablePath.asFile.path, "--enable-native-access=ALL-UNNAMED")
+            command.addAll(appMemoryOptions)
             if (isMacOS) {
                 command.add("-XstartOnFirstThread")
             }
@@ -532,16 +539,8 @@ val jpackageInput = layout.buildDirectory.dir("jpackage-input")
 val windowsDir = layout.buildDirectory.dir("windows")
 val macosDir = layout.buildDirectory.dir("macos")
 val linuxDir = layout.buildDirectory.dir("linux")
-// Desktop limits: the game runs in its own process, the launcher itself needs little heap. The periodic GC returns
-// unused heap to the system while the app idles in the background.
-val commonJavaOptions = listOf(
-    "--java-options", "--enable-native-access=ALL-UNNAMED",
-    "--java-options", "-Xms64m",
-    "--java-options", "-Xmx256m",
-    "--java-options", "-Xss256k",
-    "--java-options", "-XX:+UseG1GC",
-    "--java-options", "-XX:G1PeriodicGCInterval=5000"
-)
+// The same memory options as every development run, see appMemoryOptions
+val commonJavaOptions = (listOf("--enable-native-access=ALL-UNNAMED") + appMemoryOptions).flatMap { listOf("--java-options", it) }
 // Jackson loads java.xml at runtime, and app.status uses jdk.management to report physical memory.
 val jlinkOptions = listOf(
     "--add-modules", "java.base,java.net.http,java.sql,java.xml,jdk.httpserver,jdk.management",
@@ -719,102 +718,106 @@ tasks.register<Exec>("buildWindowsBinary") {
     jpackageAppImage(windowsDir, "--icon", file("src/main/resources/icon.ico").absolutePath)
 }
 
-// Measures the startup of the real Windows launcher: builds an app image of its own (build/measure, so an open
-// terminal or Explorer in build/windows doesn't block it) and starts it three times in development mode with its data
-// in build/run/. The app quits two seconds after the first page (--measureStartup), the numbers end up in build/run/metrics/.
+// The measurement (Gradle task measure): the real Windows launcher of an app image of its own (build/measure, so an
+// open terminal or Explorer in build/windows doesn't block it) in a fresh data folder (build/measurement/data). The
+// app only measures itself with --measure, a normal start (development mode too) never does.
 val measureDir = layout.buildDirectory.dir("measure")
+val measurementDir = layout.buildDirectory.dir("measurement")
 val buildMeasureBinary = tasks.register<Exec>("buildMeasureBinary") {
-    description = "Builds a Windows app image in build/measure for measureStartup"
+    description = "Builds a Windows app image in build/measure for the task measure"
     onlyIf { isWindows }
     jpackageAppImage(measureDir, "--icon", file("src/main/resources/icon.ico").absolutePath)
 }
 
-// Starts a launcher three times in development mode with its data in dataDirectory and logs how long each start
-// took until the app quit (--measureStartup quits two seconds after the first page).
-fun measureLauncher(launcher: File, dataDirectory: File) {
-    repeat(3) { run ->
-        val started = System.currentTimeMillis()
-        val process = ProcessBuilder(launcher.absolutePath, "-d", "-p", dataDirectory.absolutePath, "--measureStartup")
-            .inheritIO()
-            .start()
-        if (!process.waitFor(2, TimeUnit.MINUTES)) {
-            process.destroyForcibly()
-            throw GradleException("The app didn't quit within two minutes")
-        }
-        logger.lifecycle("Start ${run + 1}: quit after ${System.currentTimeMillis() - started} ms (exit code ${process.exitValue()})")
-        Thread.sleep(1_000)
-    }
-}
-
-// AOT cache (Java 25, JEP 483/514/515): a training run records which classes the app loads and links and which
-// methods are hot, a second step stores them in a cache file next to the jars, and the launcher uses it at every
-// start. image is the app image folder of jpackage (Windows layout: <image>/app/<name>.cfg, <image>/runtime). The
-// training runs the real launcher (the options reach its Java through JAVA_TOOL_OPTIONS, so the path of the
-// configuration must not contain spaces) in development mode with a fresh data folder, it quits after the first page. The cache step uses the classpath and the options of the cfg, so
-// they match the launcher. If the cache doesn't fit at a start (other Java, other jars), Java ignores it.
-fun trainAotCache(image: File, trainingData: File) {
-    val appDirectory = image.resolve("app")
-    val cfg = appDirectory.resolve("$appName.cfg")
-    val configuration = trainingData.resolveSibling("${trainingData.name}.aotconf")
-    val cache = appDirectory.resolve("nex-app.aot")
-    configuration.delete()
-    cache.delete()
-    trainingData.deleteRecursively()
-    val training = ProcessBuilder(image.resolve("$appName.exe").absolutePath, "-d", "-p", trainingData.absolutePath, "--measureStartup")
+// Starts the launcher with --measure <step> and waits until the app quit by itself (the frontend drives the step, see
+// measure.ts, the backend stops after 20 minutes at the latest).
+fun measureStep(launcher: File, dataDirectory: File, step: String) {
+    val started = System.currentTimeMillis()
+    val process = ProcessBuilder(launcher.absolutePath, "-p", dataDirectory.absolutePath, "--measure", step)
         .inheritIO()
-    training.environment()["JAVA_TOOL_OPTIONS"] = "-XX:AOTMode=record -XX:AOTConfiguration=${configuration.absolutePath}"
-    val process = training.start()
-    if (!process.waitFor(3, TimeUnit.MINUTES)) {
+        .start()
+    if (!process.waitFor(25, TimeUnit.MINUTES)) {
+        process.descendants().forEach { it.destroyForcibly() }
         process.destroyForcibly()
-        throw GradleException("The AOT training run didn't quit within three minutes")
+        throw GradleException("The measurement step $step didn't end within 25 minutes")
     }
-    if (!configuration.isFile) throw GradleException("The AOT training run wrote no configuration (exit code ${process.exitValue()})")
-    val lines = cfg.readLines()
-    val classpath = lines.filter { it.startsWith("app.classpath=") }
-        .map { it.removePrefix("app.classpath=").replace("\$APPDIR", appDirectory.absolutePath) }
-    val javaOptions = lines.filter { it.startsWith("java-options=") }
-        .map { it.removePrefix("java-options=").replace("\$APPDIR", appDirectory.absolutePath) }
-    val create = ProcessBuilder(
-        listOf(image.resolve("runtime/bin/java.exe").absolutePath) + javaOptions + listOf(
-            "-XX:AOTMode=create",
-            "-XX:AOTConfiguration=${configuration.absolutePath}",
-            "-XX:AOTCache=${cache.absolutePath}",
-            "-cp", classpath.joinToString(File.pathSeparator)
-        )
-    ).inheritIO().start()
-    if (create.waitFor() != 0 || !cache.isFile) throw GradleException("Creating the AOT cache failed (exit code ${create.exitValue()})")
-    configuration.delete()
-    trainingData.deleteRecursively()
-    val separator = if (cfg.readText().endsWith("\n")) "" else "\r\n"
-    cfg.appendText("${separator}java-options=-XX:AOTCache=\$APPDIR\\nex-app.aot\r\n")
-    logger.lifecycle("AOT cache: ${cache.length() / 1024 / 1024} MB")
+    val seconds = (System.currentTimeMillis() - started) / 100 / 10.0
+    logger.lifecycle("Measurement step $step: $seconds s (exit code ${process.exitValue()})")
+    if (process.exitValue() != 0) logger.warn("The measurement step $step ended with exit code ${process.exitValue()}")
+    Thread.sleep(2_000)
 }
 
-tasks.register("measureStartup") {
+// Reads the session files the steps wrote (one per start, the first is the preparing first start) and returns the
+// report: per value the first start, the value of every run in order (the median of a run for values it measured
+// more than once, like the tabs), then median, minimum and maximum over all values of all measured runs.
+fun measureReport(metrics: File, runs: Int): String {
+    val files = metrics.listFiles { file -> file.name.endsWith(".jsonl") }?.sortedBy { it.name } ?: emptyList()
+    if (files.isEmpty()) throw GradleException("The measurement wrote no files into ${metrics.absolutePath}")
+    val slurper = groovy.json.JsonSlurper()
+    val session = slurper.parseText(files.first().readLines().first()) as Map<*, *>
+    fun values(file: File): Map<String, List<Double>> {
+        val found = linkedMapOf<String, MutableList<Double>>()
+        file.readLines().filter { it.isNotBlank() }.forEach { line ->
+            val event = slurper.parseText(line) as Map<*, *>
+            when (event["type"]) {
+                "mark" -> found.getOrPut("startup|${event["name"]}|ms") { mutableListOf() }.add((event["ms"] as Number).toDouble())
+                "measure" -> event.forEach { (key, value) ->
+                    if (key !in setOf("type", "at", "phase", "name") && value is Number) {
+                        found.getOrPut("${event["phase"]}|${event["name"]}|$key") { mutableListOf() }.add(value.toDouble())
+                    }
+                }
+            }
+        }
+        return found
+    }
+    val first = values(files.first())
+    val measured = files.drop(1).map { values(it) }
+    val failed = measured.count { run -> run.keys.any { it.startsWith("failed|") } || run.keys.none { it.startsWith("pack|") } }
+    val keys = (first.keys + measured.flatMap { it.keys }).distinct().filter { !it.startsWith("failed|") }
+    fun format(value: Double?): String = when {
+        value == null -> "–"
+        value >= 100 || value == Math.floor(value) -> Math.round(value).toString()
+        else -> (Math.round(value * 10) / 10.0).toString()
+    }
+    val lines = mutableListOf(
+        "# Measurement ${LocalDateTime.now().withNano(0)}",
+        "",
+        "${measured.size} measured runs (asked for $runs), $failed of them incomplete. First start: the preparing start in a fresh data folder (setup page). Java ${session["javaVersion"]} on ${session["os"]}, app image of build/measure.",
+        "",
+        "| Phase | What | Value | First start | Per run | Median | Min | Max | n |",
+        "|---|---|---|---|---|---|---|---|---|"
+    )
+    fun median(values: List<Double>): Double? {
+        val sorted = values.sorted()
+        return if (sorted.isEmpty()) null else if (sorted.size % 2 == 1) sorted[sorted.size / 2] else (sorted[sorted.size / 2 - 1] + sorted[sorted.size / 2]) / 2
+    }
+    for (key in keys) {
+        val (phase, name, value) = key.split("|", limit = 3)
+        val pooled = measured.flatMap { it[key] ?: emptyList() }.sorted()
+        val perRun = measured.joinToString(" / ") { format(median(it[key] ?: emptyList())) }
+        lines.add("| $phase | $name | $value | ${format(first[key]?.firstOrNull())} | $perRun | ${format(median(pooled))} | ${format(pooled.firstOrNull())} | ${format(pooled.lastOrNull())} | ${pooled.size} |")
+    }
+    return lines.joinToString("\n") + "\n"
+}
+
+tasks.register("measure") {
     group = "application"
-    description = "Builds a Windows app image and starts it three times to measure the startup (data in build/run/)"
+    description = "Measures the app image in a fresh data folder: a first start that prepares it, then -Pruns (default 5) runs of startup, pages, tabs, export and import, report in build/measurement/report.md"
     onlyIf { isWindows }
     dependsOn(buildMeasureBinary)
     val launcher = measureDir.map { it.file("$appName/$appName.exe").asFile }
+    val dataDirectory = measurementDir.map { it.dir("data").asFile }
+    val report = measurementDir.map { it.file("report.md").asFile }
+    val runs = providers.gradleProperty("runs").map { it.toInt() }.orElse(5)
     doLast {
-        measureLauncher(launcher.get(), devDataDir.get())
-    }
-}
-
-// Trains an AOT cache for the app image and measures it in place. Only for measurements: the cache checks the exact
-// modification time (to 100 ns on Windows) and size of every jar, so a copy or an installer that doesn't keep the
-// times exactly makes Java reject it, and then Java also runs without its default CDS archive (slower than without
-// any cache). See STATUS.md before using it in release builds.
-tasks.register("measureStartupAot") {
-    group = "application"
-    description = "Like measureStartup, but trains an AOT cache for the app image first (measured in place)"
-    onlyIf { isWindows }
-    dependsOn(buildMeasureBinary)
-    val image = measureDir.map { it.dir(appName).asFile }
-    val trainingData = layout.buildDirectory.dir("aot-training").map { it.asFile }
-    doLast {
-        trainAotCache(image.get(), trainingData.get())
-        measureLauncher(image.get().resolve("$appName.exe"), devDataDir.get())
+        val data = dataDirectory.get()
+        if (!data.deleteRecursively() && data.exists()) throw GradleException("Couldn't delete ${data.absolutePath}, is a measured app still running?")
+        measureStep(launcher.get(), data, "prepare")
+        repeat(runs.get()) { measureStep(launcher.get(), data, "run") }
+        val text = measureReport(data.resolve("metrics"), runs.get())
+        report.get().writeText(text)
+        logger.lifecycle(text)
+        logger.lifecycle("Report: ${report.get().absolutePath}")
     }
 }
 

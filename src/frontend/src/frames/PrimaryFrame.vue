@@ -3,6 +3,7 @@
   import DesktopRootView from "../components/shared/DesktopRootView.vue";
   import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
   import Badge from "../components/shared/desktopelements/Badge.vue";
+  import MeasurementOverlay from "../components/shared/desktopelements/MeasurementOverlay.vue";
   import {type Component, computed, defineComponent, h, KeepAlive, nextTick, onMounted, provide, ref, watch} from 'vue'
   import {isApp, openExternal, showUpdateDialog, ZyneonSettings} from "../assets/zyneon/scripts";
   import {useDiscordReporting} from "../assets/zyneon/scripts/discord";
@@ -346,7 +347,7 @@
   <div class="zyneon-desktop zyn-background-body" id="main" v-if="!isMobile">
     <DesktopTitlebar class="zyneon-desktop-titlebar" id="titlebar" :class="{'hidden': !withTitlebar, 'with-tabs': withTabs}">
       <template #start>
-        <div class="w-full h-full gap-2 flex justify-start items-center min-w-0">
+        <div class="w-full h-full gap-2 flex justify-start items-center min-w-0" :inert="!!getApiStatus().measure">
           <img alt="" class="z-n1 h-4 ml-3 shrink-0" :src="titleLogo">
           <div v-if="!isSetup" class="flex gap-1 shrink-0">
             <button type="button" class="titlebar-history icon-chevron-left" :class="canGoBack ? 'opacity-50 hover:opacity-100 cursor-pointer' : 'opacity-25 cursor-default'" :disabled="!canGoBack" v-tooltip="t('titlebar.back')" :aria-label="t('titlebar.back')" @click="goInTabHistory('back')"></button>
@@ -359,7 +360,7 @@
         <div class="hidden"/>
       </template>
       <template #end>
-        <div class="w-full h-full flex justify-end items-center gap-2 pr-3">
+        <div class="w-full h-full flex justify-end items-center gap-2 pr-3" :inert="!!getApiStatus().measure">
           <button v-if="getApiStatus().version.update" @click="showUpdateDialog(true);" class="zyn-btn compact scale-75"><span class="px-2 flex gap-3"><i class="icon-download zyn-text-accent-alt"/>{{t("pages.settings.menu.update")}}</span></button>
           <router-link v-if="runningDownload" to="/downloads" class="titlebar-downloads zyn-btn compact transparent text-sm"
                        :aria-label="downloadsLabel" v-tooltip="downloadsLabel">
@@ -370,7 +371,10 @@
           <Badge v-if="gamepadActive" background="var(--zyn-accent)" v-tooltip="t('gamepad.experimentalHint')">
             <span class="flex items-center gap-1.5"><i class="icon-gamepad-2" aria-hidden="true"></i><strong>{{ t('gamepad.experimental') }}</strong></span>
           </Badge>
-          <Badge v-if="(getApiStatus().version.type !== 'stable' && getApiStatus().version.type !== 'no-backend') || getApiStatus().dev" :background="getApiStatus().dev ? 'var(--color-blue-500)' : 'var(--zyn-warning)'">
+          <Badge v-if="getApiStatus().measure" background="var(--zyn-accent)">
+            <span class="flex items-center gap-1.5"><i class="icon-gauge" aria-hidden="true"></i><strong>{{ t('measurement.badge') }}</strong></span>
+          </Badge>
+          <Badge v-else-if="(getApiStatus().version.type !== 'stable' && getApiStatus().version.type !== 'no-backend') || getApiStatus().dev" :background="getApiStatus().dev ? 'var(--color-blue-500)' : 'var(--zyn-warning)'">
             <strong>{{getApiStatus().dev ? 'dev' : getApiStatus().version.type}}</strong>
           </Badge>
         </div>
@@ -380,6 +384,7 @@
     <ContextMenuHost/>
     <TooltipHost/>
     <DebugOverlay/>
+    <MeasurementOverlay/>
     <DesktopRootView class="zyneon-desktop-view">
       <template #left>
        <SetupSteps v-if="isSetup" :class="{'rounded-border': withTitlebar}"/>

@@ -258,7 +258,7 @@ an installation that starts or fails.</div>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/ipc/commands/AppCommands.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">AppCommands</a> - Class in <a href="com/zyneonstudios/apex/nexapp/ipc/commands/package-summary.html">com.zyneonstudios.apex.nexapp.ipc.commands</a></dt>
 <dd>
-<div class="block">The commands <code>app.status</code> (version, update state, system and development mode of the app) and
+<div class="block">The commands <code>app.status</code> (version, update state, system, development mode and measurement step of the app) and
 <code>app.focused</code> (a window got the focus, the updater checks again if its last check is old enough).</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/updater/UpdatePackage.html#APPIMAGE" class="member-name-link">APPIMAGE</a> - Enum constant in enum class com.zyneonstudios.apex.nexapp.updater.<a href="com/zyneonstudios/apex/nexapp/updater/UpdatePackage.html" title="enum class in com.zyneonstudios.apex.nexapp.updater">UpdatePackage</a></dt>
@@ -1190,6 +1190,10 @@ and 32 (tab, line feed, carriage return and space).</div>
 <dd>
 <div class="block">Details for developers, only handled in development mode.</div>
 </dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Sizes.html#DEFAULT" class="member-name-link">DEFAULT</a> - Static variable in record class com.zyneonstudios.apex.nexapp.integrations.packs.<a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Sizes.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackMeasurement.Sizes</a></dt>
+<dd>
+<div class="block">The sizes the measurement uses: a world of 1 GB, a resource pack of 256 MB and 600 small files.</div>
+</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/updater/Updater.html#DEFAULT_CHANNEL" class="member-name-link">DEFAULT_CHANNEL</a> - Static variable in class com.zyneonstudios.apex.nexapp.updater.<a href="com/zyneonstudios/apex/nexapp/updater/Updater.html" title="class in com.zyneonstudios.apex.nexapp.updater">Updater</a></dt>
 <dd>
 <div class="block">The channel used when the configured one doesn't exist.</div>
@@ -1887,6 +1891,18 @@ thread writes a snapshot every <a href="com/zyneonstudios/apex/nexapp/metrics/Me
 <dd>
 <div class="block">Indicates whether some other object is "equal to" this one.</div>
 </dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Result.html#equals(java.lang.Object)" class="member-name-link">equals(Object)</a> - Method in record class com.zyneonstudios.apex.nexapp.integrations.packs.<a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Result.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackMeasurement.Result</a></dt>
+<dd>
+<div class="block">Indicates whether some other object is "equal to" this one.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Sizes.html#equals(java.lang.Object)" class="member-name-link">equals(Object)</a> - Method in record class com.zyneonstudios.apex.nexapp.integrations.packs.<a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Sizes.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackMeasurement.Sizes</a></dt>
+<dd>
+<div class="block">Indicates whether some other object is "equal to" this one.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Step.html#equals(java.lang.Object)" class="member-name-link">equals(Object)</a> - Method in record class com.zyneonstudios.apex.nexapp.integrations.packs.<a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Step.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackMeasurement.Step</a></dt>
+<dd>
+<div class="block">Indicates whether some other object is "equal to" this one.</div>
+</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/instance/GameLogs.Chunk.html#equals(java.lang.Object)" class="member-name-link">equals(Object)</a> - Method in record class com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.<a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/instance/GameLogs.Chunk.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">GameLogs.Chunk</a></dt>
 <dd>
 <div class="block">Indicates whether some other object is "equal to" this one.</div>
@@ -2052,6 +2068,10 @@ thread writes a snapshot every <a href="com/zyneonstudios/apex/nexapp/metrics/Me
 <dt><a href="com/zyneonstudios/apex/nexapp/auth/MinecraftAccount.html#expiresAt()" class="member-name-link">expiresAt()</a> - Method in record class com.zyneonstudios.apex.nexapp.auth.<a href="com/zyneonstudios/apex/nexapp/auth/MinecraftAccount.html" title="class in com.zyneonstudios.apex.nexapp.auth">MinecraftAccount</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/auth/MinecraftAccount.html#param-expiresAt"><code>expiresAt</code></a> record component.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Result.html#export()" class="member-name-link">export()</a> - Method in record class com.zyneonstudios.apex.nexapp.integrations.packs.<a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Result.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackMeasurement.Result</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Result.html#param-export"><code>export</code></a> record component.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackExporter.html#export(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,java.lang.String,com.zyneonstudios.apex.nexapp.integrations.packs.PackExporter.Format,java.nio.file.Path)" class="member-name-link">export(LocalInstance, String, PackExporter.Format, Path)</a> - Method in class com.zyneonstudios.apex.nexapp.integrations.packs.<a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackExporter.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackExporter</a></dt>
 <dd>
@@ -2245,6 +2265,10 @@ thread writes a snapshot every <a href="com/zyneonstudios/apex/nexapp/metrics/Me
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/instance/GameLogs.Chunk.html#first()" class="member-name-link">first()</a> - Method in record class com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.<a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/instance/GameLogs.Chunk.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">GameLogs.Chunk</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/integrations/zyndex/instance/GameLogs.Chunk.html#param-first"><code>first</code></a> record component.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.html#fixture(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstances,java.nio.file.Path,com.zyneonstudios.apex.nexapp.integrations.packs.PackMeasurement.Sizes)" class="member-name-link">fixture(LocalInstances, Path, PackMeasurement.Sizes)</a> - Static method in class com.zyneonstudios.apex.nexapp.integrations.packs.<a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackMeasurement</a></dt>
+<dd>
+<div class="block">Finds the test instance, or creates it with its files.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/updater/UpdatePackage.html#FLATPAK" class="member-name-link">FLATPAK</a> - Enum constant in enum class com.zyneonstudios.apex.nexapp.updater.<a href="com/zyneonstudios/apex/nexapp/updater/UpdatePackage.html" title="enum class in com.zyneonstudios.apex.nexapp.updater">UpdatePackage</a></dt>
 <dd>
@@ -2567,6 +2591,8 @@ missing.</div>
 <dt><a href="com/zyneonstudios/apex/nexapp/auth/AccountManager.html#getLoginMessage()" class="member-name-link">getLoginMessage()</a> - Method in class com.zyneonstudios.apex.nexapp.auth.<a href="com/zyneonstudios/apex/nexapp/auth/AccountManager.html" title="class in com.zyneonstudios.apex.nexapp.auth">AccountManager</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/auth/AccountManager.html#getLoginState()" class="member-name-link">getLoginState()</a> - Method in class com.zyneonstudios.apex.nexapp.auth.<a href="com/zyneonstudios/apex/nexapp/auth/AccountManager.html" title="class in com.zyneonstudios.apex.nexapp.auth">AccountManager</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/Main.html#getMeasureStep()" class="member-name-link">getMeasureStep()</a> - Static method in class com.zyneonstudios.apex.nexapp.<a href="com/zyneonstudios/apex/nexapp/Main.html" title="class in com.zyneonstudios.apex.nexapp">Main</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/updater/Updater.html#getMetaData()" class="member-name-link">getMetaData()</a> - Method in class com.zyneonstudios.apex.nexapp.updater.<a href="com/zyneonstudios/apex/nexapp/updater/Updater.html" title="class in com.zyneonstudios.apex.nexapp.updater">Updater</a></dt>
 <dd>&nbsp;</dd>
@@ -2898,6 +2924,18 @@ modpack file opened from the file manager.</div>
 <dd>
 <div class="block">Returns a hash code value for this object.</div>
 </dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Result.html#hashCode()" class="member-name-link">hashCode()</a> - Method in record class com.zyneonstudios.apex.nexapp.integrations.packs.<a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Result.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackMeasurement.Result</a></dt>
+<dd>
+<div class="block">Returns a hash code value for this object.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Sizes.html#hashCode()" class="member-name-link">hashCode()</a> - Method in record class com.zyneonstudios.apex.nexapp.integrations.packs.<a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Sizes.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackMeasurement.Sizes</a></dt>
+<dd>
+<div class="block">Returns a hash code value for this object.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Step.html#hashCode()" class="member-name-link">hashCode()</a> - Method in record class com.zyneonstudios.apex.nexapp.integrations.packs.<a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Step.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackMeasurement.Step</a></dt>
+<dd>
+<div class="block">Returns a hash code value for this object.</div>
+</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/instance/GameLogs.Chunk.html#hashCode()" class="member-name-link">hashCode()</a> - Method in record class com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.<a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/instance/GameLogs.Chunk.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">GameLogs.Chunk</a></dt>
 <dd>
 <div class="block">Returns a hash code value for this object.</div>
@@ -3034,6 +3072,10 @@ modpack file opened from the file manager.</div>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/nex/manager/GitHubClient.html#head(java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">head(String, String, String)</a> - Method in class com.zyneonstudios.apex.nexapp.integrations.nex.manager.<a href="com/zyneonstudios/apex/nexapp/integrations/nex/manager/GitHubClient.html" title="class in com.zyneonstudios.apex.nexapp.integrations.nex.manager">GitHubClient</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Step.html#heapPeakMb()" class="member-name-link">heapPeakMb()</a> - Method in record class com.zyneonstudios.apex.nexapp.integrations.packs.<a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Step.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackMeasurement.Step</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Step.html#param-heapPeakMb"><code>heapPeakMb</code></a> record component.</div>
+</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/minecraft/LaunchOptions.html#height()" class="member-name-link">height()</a> - Method in record class com.zyneonstudios.apex.nexapp.minecraft.<a href="com/zyneonstudios/apex/nexapp/minecraft/LaunchOptions.html" title="class in com.zyneonstudios.apex.nexapp.minecraft">LaunchOptions</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/minecraft/LaunchOptions.html#param-height"><code>height</code></a> record component.</div>
@@ -3382,6 +3424,10 @@ are skipped, unless <code>replace</code> asks to install the project itself agai
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/instance/LocalInstances.html#INSTANCE_FILE" class="member-name-link">INSTANCE_FILE</a> - Static variable in class com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.<a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/instance/LocalInstances.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstances</a></dt>
 <dd>
 <div class="block">The name of the file that describes an instance.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.html#INSTANCE_NAME" class="member-name-link">INSTANCE_NAME</a> - Static variable in class com.zyneonstudios.apex.nexapp.integrations.packs.<a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackMeasurement</a></dt>
+<dd>
+<div class="block">The name of the test instance in the library.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/instance/InstanceChanges.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">InstanceChanges</a> - Class in <a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/instance/package-summary.html">com.zyneonstudios.apex.nexapp.integrations.zyndex.instance</a></dt>
 <dd>
@@ -3920,6 +3966,10 @@ the folder is remembered.</div>
 <dd>
 <div class="block">Loads the stored accounts.</div>
 </dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Result.html#load()" class="member-name-link">load()</a> - Method in record class com.zyneonstudios.apex.nexapp.integrations.packs.<a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Result.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackMeasurement.Result</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Result.html#param-load"><code>load</code></a> record component.</div>
+</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/notifications/NotificationService.html#load()" class="member-name-link">load()</a> - Method in class com.zyneonstudios.apex.nexapp.notifications.<a href="com/zyneonstudios/apex/nexapp/notifications/NotificationService.html" title="class in com.zyneonstudios.apex.nexapp.notifications">NotificationService</a></dt>
 <dd>
 <div class="block">Loads the stored notifications.</div>
@@ -4279,7 +4329,8 @@ when the pack accepts any minor version of the given major version.</div>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/metrics/Metrics.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.metrics">Metrics</a> - Class in <a href="com/zyneonstudios/apex/nexapp/metrics/package-summary.html">com.zyneonstudios.apex.nexapp.metrics</a></dt>
 <dd>
-<div class="block">Collects measurements while the app runs in the development mode: when the startup phases were reached, how long
+<div class="block">Collects measurements while the app measures itself (<code>--measure</code>, only through the Gradle task
+<code>measure</code>, never in a normal start, not in development mode either): when the startup phases were reached, how long
 IPC commands take, how long page switches take, the memory of the Java process and what the frontend reports (its
 memory, DOM size and long tasks).</div>
 </dd>
@@ -4521,6 +4572,10 @@ versions of a project.</div>
 <dd>
 <div class="block">A Modrinth <code>.mrpack</code>.</div>
 </dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Step.html#ms()" class="member-name-link">ms()</a> - Method in record class com.zyneonstudios.apex.nexapp.integrations.packs.<a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Step.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackMeasurement.Step</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Step.html#param-ms"><code>ms</code></a> record component.</div>
+</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/content/ContentCache.Hashes.html#murmur()" class="member-name-link">murmur()</a> - Method in record class com.zyneonstudios.apex.nexapp.integrations.content.<a href="com/zyneonstudios/apex/nexapp/integrations/content/ContentCache.Hashes.html" title="class in com.zyneonstudios.apex.nexapp.integrations.content">ContentCache.Hashes</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/integrations/content/ContentCache.Hashes.html#param-murmur"><code>murmur</code></a> record component.</div>
@@ -4749,7 +4804,10 @@ the metadata server).</div>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackExporter.Format.html#of(java.lang.String)" class="member-name-link">of(String)</a> - Static method in enum class com.zyneonstudios.apex.nexapp.integrations.packs.<a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackExporter.Format.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.packs">PackExporter.Format</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/curseforge/CurseforgeFingerprint.html#of(java.nio.file.Path)" class="member-name-link">of(Path)</a> - Static method in class com.zyneonstudios.apex.nexapp.integrations.curseforge.<a href="com/zyneonstudios/apex/nexapp/integrations/curseforge/CurseforgeFingerprint.html" title="class in com.zyneonstudios.apex.nexapp.integrations.curseforge">CurseforgeFingerprint</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">Reads the file twice in small pieces, first for the length without whitespace (MurmurHash2 starts with it), then
+for the hash.</div>
+</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/app/instance/LaunchRequest.html#ofFiles(java.util.List)" class="member-name-link">ofFiles(List)</a> - Static method in record class com.zyneonstudios.apex.nexapp.app.instance.<a href="com/zyneonstudios/apex/nexapp/app/instance/LaunchRequest.html" title="class in com.zyneonstudios.apex.nexapp.app.instance">LaunchRequest</a></dt>
 <dd>
 <div class="block">Reads files the operating system opened the app with, for example on macOS, where they don't come on the command
@@ -5004,6 +5062,32 @@ line.</div>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackLink.Update.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackLink.Update</a> - Record Class in <a href="com/zyneonstudios/apex/nexapp/integrations/packs/package-summary.html">com.zyneonstudios.apex.nexapp.integrations.packs</a></dt>
 <dd>
 <div class="block">A newer version of the pack.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Result.html#packMb()" class="member-name-link">packMb()</a> - Method in record class com.zyneonstudios.apex.nexapp.integrations.packs.<a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Result.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackMeasurement.Result</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Result.html#param-packMb"><code>packMb</code></a> record component.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Sizes.html#packMb()" class="member-name-link">packMb()</a> - Method in record class com.zyneonstudios.apex.nexapp.integrations.packs.<a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Sizes.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackMeasurement.Sizes</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Sizes.html#param-packMb"><code>packMb</code></a> record component.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackMeasurement</a> - Class in <a href="com/zyneonstudios/apex/nexapp/integrations/packs/package-summary.html">com.zyneonstudios.apex.nexapp.integrations.packs</a></dt>
+<dd>
+<div class="block">The pack part of the measurement (<code>--measure</code>): a test instance with a large world, a large resource pack and
+many small files, exported as <code>.nexpack</code> and imported again, with the time and the highest heap use of both
+steps.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Result.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackMeasurement.Result</a> - Record Class in <a href="com/zyneonstudios/apex/nexapp/integrations/packs/package-summary.html">com.zyneonstudios.apex.nexapp.integrations.packs</a></dt>
+<dd>
+<div class="block">Both measured steps.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Sizes.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackMeasurement.Sizes</a> - Record Class in <a href="com/zyneonstudios/apex/nexapp/integrations/packs/package-summary.html">com.zyneonstudios.apex.nexapp.integrations.packs</a></dt>
+<dd>
+<div class="block">How large the test instance is.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Step.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackMeasurement.Step</a> - Record Class in <a href="com/zyneonstudios/apex/nexapp/integrations/packs/package-summary.html">com.zyneonstudios.apex.nexapp.integrations.packs</a></dt>
+<dd>
+<div class="block">One measured step.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/app/instance/LaunchRequest.html#packs()" class="member-name-link">packs()</a> - Method in record class com.zyneonstudios.apex.nexapp.app.instance.<a href="com/zyneonstudios/apex/nexapp/app/instance/LaunchRequest.html" title="class in com.zyneonstudios.apex.nexapp.app.instance">LaunchRequest</a></dt>
 <dd>
@@ -5668,11 +5752,19 @@ version.</div>
 <dd>
 <div class="block">Continues a download of an update the queue saved before the app quit.</div>
 </dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/metrics/Metrics.html#result(java.lang.String,java.lang.String,java.util.Map)" class="member-name-link">result(String, String, Map)</a> - Method in class com.zyneonstudios.apex.nexapp.metrics.<a href="com/zyneonstudios/apex/nexapp/metrics/Metrics.html" title="class in com.zyneonstudios.apex.nexapp.metrics">Metrics</a></dt>
+<dd>
+<div class="block">Writes the result of a measured step, only while the measurements are on.</div>
+</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/window/NativeFileDialog.Result.html#%3Cinit%3E(boolean,java.nio.file.Path)" class="member-name-link">Result(boolean, Path)</a> - Constructor for record class com.zyneonstudios.apex.nexapp.window.<a href="com/zyneonstudios/apex/nexapp/window/NativeFileDialog.Result.html" title="class in com.zyneonstudios.apex.nexapp.window">NativeFileDialog.Result</a></dt>
 <dd>
 <div class="block">Creates an instance of a <code>Result</code> record class.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/content/ContentIdentifier.Result.html#%3Cinit%3E(int,int,boolean)" class="member-name-link">Result(int, int, boolean)</a> - Constructor for record class com.zyneonstudios.apex.nexapp.integrations.content.<a href="com/zyneonstudios/apex/nexapp/integrations/content/ContentIdentifier.Result.html" title="class in com.zyneonstudios.apex.nexapp.integrations.content">ContentIdentifier.Result</a></dt>
+<dd>
+<div class="block">Creates an instance of a <code>Result</code> record class.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Result.html#%3Cinit%3E(com.zyneonstudios.apex.nexapp.integrations.packs.PackMeasurement.Step,com.zyneonstudios.apex.nexapp.integrations.packs.PackMeasurement.Step,double)" class="member-name-link">Result(PackMeasurement.Step, PackMeasurement.Step, double)</a> - Constructor for record class com.zyneonstudios.apex.nexapp.integrations.packs.<a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Result.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackMeasurement.Result</a></dt>
 <dd>
 <div class="block">Creates an instance of a <code>Result</code> record class.</div>
 </dd>
@@ -5729,6 +5821,11 @@ version.</div>
 <dt><a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Work.html#run()" class="member-name-link">run()</a> - Method in interface com.zyneonstudios.apex.nexapp.downloads.<a href="com/zyneonstudios/apex/nexapp/downloads/DownloadManager.Work.html" title="interface in com.zyneonstudios.apex.nexapp.downloads">DownloadManager.Work</a></dt>
 <dd>
 <div class="block">Runs the work.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.html#run(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstances,com.zyneonstudios.apex.nexapp.integrations.packs.PackExporter,com.zyneonstudios.apex.nexapp.integrations.packs.PackInstaller,java.nio.file.Path)" class="member-name-link">run(LocalInstance, LocalInstances, PackExporter, PackInstaller, Path)</a> - Static method in class com.zyneonstudios.apex.nexapp.integrations.packs.<a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackMeasurement</a></dt>
+<dd>
+<div class="block">Exports the test instance as <code>.nexpack</code> and imports the pack again, then removes the imported instance and
+the pack.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/instance/GameLogs.Chunk.html#running()" class="member-name-link">running()</a> - Method in record class com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.<a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/instance/GameLogs.Chunk.html" title="class in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">GameLogs.Chunk</a></dt>
 <dd>
@@ -6131,6 +6228,10 @@ version.</div>
 <dd>
 <div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/minecraft/Downloader.Download.html#param-size"><code>size</code></a> record component.</div>
 </dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Sizes.html#%3Cinit%3E(int,int,int)" class="member-name-link">Sizes(int, int, int)</a> - Constructor for record class com.zyneonstudios.apex.nexapp.integrations.packs.<a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Sizes.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackMeasurement.Sizes</a></dt>
+<dd>
+<div class="block">Creates an instance of a <code>Sizes</code> record class.</div>
+</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/ipc/commands/SkinCommands.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">SkinCommands</a> - Class in <a href="com/zyneonstudios/apex/nexapp/ipc/commands/package-summary.html">com.zyneonstudios.apex.nexapp.ipc.commands</a></dt>
 <dd>
 <div class="block">The command <code>skins.texture</code>: the skin texture of a player, loaded by the app from Mojang.</div>
@@ -6198,6 +6299,10 @@ version.</div>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/EditableZyndex.html#slug(java.util.UUID,boolean)" class="member-name-link">slug(UUID, boolean)</a> - Method in interface com.zyneonstudios.apex.nexapp.integrations.zyndex.<a href="com/zyneonstudios/apex/nexapp/integrations/zyndex/EditableZyndex.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex">EditableZyndex</a></dt>
 <dd>
 <div class="block">Replaces the slug.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Sizes.html#smallFiles()" class="member-name-link">smallFiles()</a> - Method in record class com.zyneonstudios.apex.nexapp.integrations.packs.<a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Sizes.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackMeasurement.Sizes</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Sizes.html#param-smallFiles"><code>smallFiles</code></a> record component.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.html#smallImage()" class="member-name-link">smallImage()</a> - Method in record class com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordActivity.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordActivity</a></dt>
 <dd>
@@ -6346,6 +6451,10 @@ checks again every <a href="com/zyneonstudios/apex/nexapp/updater/Updater.html#C
 <dd>&nbsp;</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/ipc/IpcException.html#status()" class="member-name-link">status()</a> - Method in exception class com.zyneonstudios.apex.nexapp.ipc.<a href="com/zyneonstudios/apex/nexapp/ipc/IpcException.html" title="class in com.zyneonstudios.apex.nexapp.ipc">IpcException</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Step.html#%3Cinit%3E(long,double)" class="member-name-link">Step(long, double)</a> - Constructor for record class com.zyneonstudios.apex.nexapp.integrations.packs.<a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Step.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackMeasurement.Step</a></dt>
+<dd>
+<div class="block">Creates an instance of a <code>Step</code> record class.</div>
+</dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordRichPresence.html#stop()" class="member-name-link">stop()</a> - Method in class com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordRichPresence.html" title="class in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordRichPresence</a></dt>
 <dd>
 <div class="block">Disconnects from Discord, which removes the presence.</div>
@@ -6767,6 +6876,18 @@ operating system.</div>
 <div class="block">Returns a string representation of this record class.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackLink.Update.html#toString()" class="member-name-link">toString()</a> - Method in record class com.zyneonstudios.apex.nexapp.integrations.packs.<a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackLink.Update.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackLink.Update</a></dt>
+<dd>
+<div class="block">Returns a string representation of this record class.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Result.html#toString()" class="member-name-link">toString()</a> - Method in record class com.zyneonstudios.apex.nexapp.integrations.packs.<a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Result.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackMeasurement.Result</a></dt>
+<dd>
+<div class="block">Returns a string representation of this record class.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Sizes.html#toString()" class="member-name-link">toString()</a> - Method in record class com.zyneonstudios.apex.nexapp.integrations.packs.<a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Sizes.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackMeasurement.Sizes</a></dt>
+<dd>
+<div class="block">Returns a string representation of this record class.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Step.html#toString()" class="member-name-link">toString()</a> - Method in record class com.zyneonstudios.apex.nexapp.integrations.packs.<a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Step.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackMeasurement.Step</a></dt>
 <dd>
 <div class="block">Returns a string representation of this record class.</div>
 </dd>
@@ -7697,6 +7818,10 @@ interrupt it and makes the group available through <a href="com/zyneonstudios/ap
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/content/WorldList.World.html" class="type-name-link" title="class in com.zyneonstudios.apex.nexapp.integrations.content">WorldList.World</a> - Record Class in <a href="com/zyneonstudios/apex/nexapp/integrations/content/package-summary.html">com.zyneonstudios.apex.nexapp.integrations.content</a></dt>
 <dd>
 <div class="block">A world as the library shows it.</div>
+</dd>
+<dt><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Sizes.html#worldMb()" class="member-name-link">worldMb()</a> - Method in record class com.zyneonstudios.apex.nexapp.integrations.packs.<a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Sizes.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackMeasurement.Sizes</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Sizes.html#param-worldMb"><code>worldMb</code></a> record component.</div>
 </dd>
 <dt><a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordTransport.html#write(com.zyneonstudios.apex.nexapp.integrations.discord.DiscordFrame)" class="member-name-link">write(DiscordFrame)</a> - Method in interface com.zyneonstudios.apex.nexapp.integrations.discord.<a href="com/zyneonstudios/apex/nexapp/integrations/discord/DiscordTransport.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.discord">DiscordTransport</a></dt>
 <dd>&nbsp;</dd>

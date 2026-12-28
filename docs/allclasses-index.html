@@ -69,7 +69,7 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/ipc/commands/AppCommands.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">AppCommands</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">The commands <code>app.status</code> (version, update state, system and development mode of the app) and
+<div class="block">The commands <code>app.status</code> (version, update state, system, development mode and measurement step of the app) and
 <code>app.focused</code> (a window got the focus, the updater checks again if its last check is old enough).</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/ipc/commands/AuthCommands.html" title="class in com.zyneonstudios.apex.nexapp.ipc.commands">AuthCommands</a></div>
@@ -607,7 +607,8 @@ layout for launchers) into readable lines like <code>[12:00:00] [Render thread/I
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/metrics/Metrics.html" title="class in com.zyneonstudios.apex.nexapp.metrics">Metrics</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Collects measurements while the app runs in the development mode: when the startup phases were reached, how long
+<div class="block">Collects measurements while the app measures itself (<code>--measure</code>, only through the Gradle task
+<code>measure</code>, never in a normal start, not in development mode either): when the startup phases were reached, how long
 IPC commands take, how long page switches take, the memory of the Java process and what the frontend reports (its
 memory, DOM size and long tasks).</div>
 </div>
@@ -732,6 +733,24 @@ the metadata server).</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackLink.Update.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackLink.Update</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
 <div class="block">A newer version of the pack.</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackMeasurement</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The pack part of the measurement (<code>--measure</code>): a test instance with a large world, a large resource pack and
+many small files, exported as <code>.nexpack</code> and imported again, with the time and the highest heap use of both
+steps.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Result.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackMeasurement.Result</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
+<div class="block">Both measured steps.</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Sizes.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackMeasurement.Sizes</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
+<div class="block">How large the test instance is.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="com/zyneonstudios/apex/nexapp/integrations/packs/PackMeasurement.Step.html" title="class in com.zyneonstudios.apex.nexapp.integrations.packs">PackMeasurement.Step</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
+<div class="block">One measured step.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/zyneonstudios/apex/nexapp/events/PageLoadEvent.html" title="class in com.zyneonstudios.apex.nexapp.events">PageLoadEvent</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">

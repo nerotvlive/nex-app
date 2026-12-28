@@ -160,6 +160,9 @@ onBeforeUnmount(cancelPrefetch);
   padding: 0.75rem;
   background: var(--zyn-ov-brighter-100);
   transition: var(--zyn-transition);
+  /* Cards outside the visible area are neither laid out nor drawn, a page with many results comes back quickly. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 4.5rem;
 }
 
 .result:hover {
@@ -232,6 +235,7 @@ onBeforeUnmount(cancelPrefetch);
 .results.grid .result {
   flex-direction: column;
   align-items: stretch;
+  contain-intrinsic-size: auto 8rem;
 }
 
 .results.grid .result-actions {

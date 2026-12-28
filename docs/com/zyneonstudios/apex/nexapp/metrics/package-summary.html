@@ -91,7 +91,8 @@ memory, written to a file per session.</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="Metrics.html" title="class in com.zyneonstudios.apex.nexapp.metrics">Metrics</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">Collects measurements while the app runs in the development mode: when the startup phases were reached, how long
+<div class="block">Collects measurements while the app measures itself (<code>--measure</code>, only through the Gradle task
+<code>measure</code>, never in a normal start, not in development mode either): when the startup phases were reached, how long
 IPC commands take, how long page switches take, the memory of the Java process and what the frontend reports (its
 memory, DOM size and long tasks).</div>
 </div>
