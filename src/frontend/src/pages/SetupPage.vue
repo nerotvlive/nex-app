@@ -187,21 +187,19 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
 .setup-forward-leave-active,
 .setup-backward-enter-active,
 .setup-backward-leave-active {
-  transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+  transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .setup-forward-enter-from,
 .setup-backward-leave-to {
   opacity: 0;
   transform: translateX(3rem);
-  filter: blur(4px);
 }
 
 .setup-forward-leave-to,
 .setup-backward-enter-from {
   opacity: 0;
   transform: translateX(-3rem);
-  filter: blur(4px);
 }
 
 .setup-footer-enter-active,
