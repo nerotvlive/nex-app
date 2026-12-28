@@ -2451,5 +2451,9 @@
       "disabled": "Ausgeschaltet, keine Version für Minecraft {version}: {list}",
       "unknown": "Nicht erkannt und nicht verändert, schau sie dir bitte selbst an: {list}"
     }
+  },
+  "gamepad": {
+    "experimental": "Experimentell",
+    "experimentalHint": "Ein Controller wird benutzt. Die Steuerung des Hauptfensters mit Controller ist experimentell, manche Stellen sind vielleicht noch nicht erreichbar."
   }
 }

@@ -2451,5 +2451,9 @@
       "disabled": "Désactivés, aucune version pour Minecraft {version} : {list}",
       "unknown": "Non reconnus, laissés tels quels (vérifiez-les vous-même) : {list}"
     }
+  },
+  "gamepad": {
+    "experimental": "Expérimental",
+    "experimentalHint": "Une manette est utilisée. Le contrôle de la fenêtre principale avec une manette est expérimental, certains endroits ne sont peut-être pas encore accessibles."
   }
 }

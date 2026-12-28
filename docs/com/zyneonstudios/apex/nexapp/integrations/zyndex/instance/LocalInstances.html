@@ -982,7 +982,9 @@ changed in milliseconds</dd>
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;source)</span>
                       throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
 <div class="block">Copies a picture into the <a href="#STYLE_FOLDER">"style"</a> folder of an instance. It replaces the picture of that kind,
-and on screen also the address of the same picture in the metadata.</div>
+and on screen also the address of the same picture in the metadata. The copy gets the current time (later than
+the picture it replaces), not the one of its source, so the time always names this picture (the page caches it
+by that time).</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>id</code> - the id of the instance</dd>

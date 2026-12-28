@@ -1,3 +1,4 @@
+import {ref} from "vue";
 import {ZyneonSettings} from "./settings.ts";
 import {goInHistory} from "./tabs.ts";
 
@@ -34,6 +35,19 @@ let current: HTMLElement | null = null;
 let within: HTMLElement | null = null;
 let started = false;
 let frame = 0;
+
+/** How far the focus ring stands off the focused element, in pixels. */
+const RING_GAP = 3;
+/** How far the ring and its glow may reach out of the area that shows the element, in pixels. */
+const RING_REACH = RING_GAP + 5;
+/** The focus ring, created on first use, see `css/gamepad.css`. */
+let ring: HTMLDivElement | null = null;
+
+/**
+ * `true` while a gamepad is used: from its first input until the mouse or the keyboard is used again. The main window
+ * shows a badge meanwhile, because the navigation with gamepads is experimental there.
+ */
+export const gamepadActive = ref(false);
 
 const pressed = new Map<string, boolean>();
 const held = {direction: null as GamepadDirection | null, since: 0, last: 0, repeats: 0};
@@ -100,7 +114,69 @@ function poll() {
         setGamepadMode(true);
         scrollTarget()?.scrollBy({top: scroll * SCROLL_SPEED});
     }
+    placeRing();
     frame = requestAnimationFrame(poll);
+}
+
+/**
+ * @param value  a computed corner radius, for example `8px`, `50%` or `8px 4px`
+ * @param size   the shorter side of the element, for percentages
+ * @returns the radius in pixels
+ */
+function radius(value: string, size: number): number {
+    const first = value.split(" ")[0] ?? "0";
+    const number = parseFloat(first) || 0;
+    return first.endsWith("%") ? number * size / 100 : number;
+}
+
+/**
+ * Places the focus ring over the focused element, every frame while a gamepad is connected, so it follows scrolling
+ * and animations. Its corners are the ones of the element, widened by the gap. It may reach a little out of the areas
+ * that cut off their overflow (so it isn't cut off at their edge), but not further, so an element that is scrolled
+ * half out of its list doesn't draw its ring over the rest of the page.
+ */
+function placeRing() {
+    const shown = document.documentElement.classList.contains("zyn-gamepad") && !!current?.isConnected;
+    if (!shown || !current) {
+        ring?.classList.remove("shown");
+        return;
+    }
+    if (!ring) {
+        ring = document.createElement("div");
+        ring.className = "zyn-gamepad-ring";
+        ring.setAttribute("aria-hidden", "true");
+        document.body.appendChild(ring);
+    }
+    const rect = current.getBoundingClientRect();
+    if (rect.width < 2 || rect.height < 2) {
+        ring.classList.remove("shown");
+        return;
+    }
+    const left = rect.left - RING_GAP;
+    const top = rect.top - RING_GAP;
+    const width = rect.width + 2 * RING_GAP;
+    const height = rect.height + 2 * RING_GAP;
+    let clip = {left: -Infinity, top: -Infinity, right: Infinity, bottom: Infinity};
+    for (let parent = current.parentElement; parent && parent !== document.body; parent = parent.parentElement) {
+        const style = getComputedStyle(parent);
+        if (style.overflowX === "visible" && style.overflowY === "visible") continue;
+        const area = parent.getBoundingClientRect();
+        clip = {
+            left: Math.max(clip.left, area.left - RING_REACH), top: Math.max(clip.top, area.top - RING_REACH),
+            right: Math.min(clip.right, area.right + RING_REACH), bottom: Math.min(clip.bottom, area.bottom + RING_REACH)
+        };
+    }
+    const style = getComputedStyle(current);
+    const shorter = Math.min(rect.width, rect.height);
+    const corner = (value: string) => `${Math.max(radius(value, shorter) + RING_GAP, RING_GAP)}px`;
+    const glow = RING_REACH - RING_GAP;
+    const inset = (edge: number) => `${Math.max(-glow, edge)}px`;
+    Object.assign(ring.style, {
+        left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`,
+        borderRadius: [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomRightRadius, style.borderBottomLeftRadius].map(corner).join(" "),
+        clipPath: `inset(${inset(clip.top - top)} ${inset(left + width - clip.right)} ${inset(top + height - clip.bottom)} ${inset(clip.left - left)})`
+    });
+    ring.classList.add("shown");
 }
 
 function isNintendo(pad: Gamepad): boolean {
@@ -130,7 +206,10 @@ function handleDirection(direction: GamepadDirection | null) {
         held.since = now;
         held.last = now;
         held.repeats = 0;
-        if (direction) move(direction);
+        if (direction) {
+            setGamepadMode(true);
+            move(direction);
+        }
         return;
     }
     if (!direction || now - held.since < REPEAT_DELAY) return;
@@ -144,6 +223,7 @@ function handleDirection(direction: GamepadDirection | null) {
 
 function setGamepadMode(active: boolean) {
     document.documentElement.classList.toggle("zyn-gamepad", active);
+    if (gamepadActive.value !== active) gamepadActive.value = active;
     if (!active) {
         current?.classList.remove("zyn-gamepad-focus");
         within?.classList.remove("zyn-gamepad-within");
@@ -151,6 +231,7 @@ function setGamepadMode(active: boolean) {
         current.classList.add("zyn-gamepad-focus");
         within?.classList.add("zyn-gamepad-within");
     }
+    placeRing();
 }
 
 function isVisible(element: HTMLElement): boolean {
@@ -235,6 +316,7 @@ function focus(element: HTMLElement, owner: HTMLElement | null = null) {
     element.classList.add("zyn-gamepad-focus");
     current = element;
     lastRect = element.getBoundingClientRect();
+    placeRing();
     const zone = zoneOf(element);
     if (zone) lastInZone.set(zone, element);
 }

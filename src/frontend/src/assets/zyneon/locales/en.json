@@ -2451,5 +2451,9 @@
       "disabled": "Switched off, no version for Minecraft {version}: {list}",
       "unknown": "Not recognised, left as they are (check them yourself): {list}"
     }
+  },
+  "gamepad": {
+    "experimental": "Experimental",
+    "experimentalHint": "A gamepad is in use. Controlling the main window with a gamepad is experimental, some places may not be reachable yet."
   }
 }

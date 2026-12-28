@@ -23,6 +23,7 @@
   import TitlebarTabs from "../components/shared/TitlebarTabs.vue";
   import {activeTab, activeTabId, appTabs, historyStep, openTab, pageKey, pagePath, setHistoryNavigator, TAB_PAGE, tabHistory} from "../assets/zyneon/scripts/tabs.ts";
   import {isBrowserHistoryKey} from "../assets/zyneon/scripts/navigationGuard.ts";
+  import {gamepadActive} from "../assets/zyneon/scripts/gamepad.ts";
   import {KEPT_PARAMS} from "../assets/zyneon/scripts/query";
   import {importPendingPack, pendingPackFiles} from "../assets/zyneon/scripts/packs";
   import {showLibraryNotice} from "../assets/zyneon/scripts/instanceMenu";
@@ -348,8 +349,8 @@
         <div class="w-full h-full gap-2 flex justify-start items-center min-w-0">
           <img alt="" class="z-n1 h-4 ml-3 shrink-0" :src="titleLogo">
           <div v-if="!isSetup" class="flex gap-1 shrink-0">
-            <button type="button" class="icon-chevron-left px-1 transition" :class="canGoBack ? 'opacity-50 hover:opacity-100 cursor-pointer' : 'opacity-25 cursor-default'" :disabled="!canGoBack" v-tooltip="t('titlebar.back')" :aria-label="t('titlebar.back')" @click="goInTabHistory('back')"></button>
-            <button type="button" class="icon-chevron-right px-1 transition" :class="canGoForward ? 'opacity-50 hover:opacity-100 cursor-pointer' : 'opacity-25 cursor-default'" :disabled="!canGoForward" v-tooltip="t('titlebar.forward')" :aria-label="t('titlebar.forward')" @click="goInTabHistory('forward')"></button>
+            <button type="button" class="titlebar-history icon-chevron-left" :class="canGoBack ? 'opacity-50 hover:opacity-100 cursor-pointer' : 'opacity-25 cursor-default'" :disabled="!canGoBack" v-tooltip="t('titlebar.back')" :aria-label="t('titlebar.back')" @click="goInTabHistory('back')"></button>
+            <button type="button" class="titlebar-history icon-chevron-right" :class="canGoForward ? 'opacity-50 hover:opacity-100 cursor-pointer' : 'opacity-25 cursor-default'" :disabled="!canGoForward" v-tooltip="t('titlebar.forward')" :aria-label="t('titlebar.forward')" @click="goInTabHistory('forward')"></button>
           </div>
           <TitlebarTabs v-if="withTabs"/>
         </div>
@@ -366,6 +367,9 @@
             <progress class="zyn-progress" :value="runningProgress" :aria-label="t('pages.downloads.progress')"/>
             <span class="tabular-nums">{{ n(downloadCount) }}</span>
           </router-link>
+          <Badge v-if="gamepadActive" background="var(--zyn-accent)" v-tooltip="t('gamepad.experimentalHint')">
+            <span class="flex items-center gap-1.5"><i class="icon-gamepad-2" aria-hidden="true"></i><strong>{{ t('gamepad.experimental') }}</strong></span>
+          </Badge>
           <Badge v-if="(getApiStatus().version.type !== 'stable' && getApiStatus().version.type !== 'no-backend') || getApiStatus().dev" :background="getApiStatus().dev ? 'var(--color-blue-500)' : 'var(--zyn-warning)'">
             <strong>{{getApiStatus().dev ? 'dev' : getApiStatus().version.type}}</strong>
           </Badge>
@@ -467,6 +471,20 @@
 </template>
 
 <style scoped>
+  .titlebar-history {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: var(--zyn-br-sm);
+    transition: var(--zyn-transition);
+  }
+
+  .titlebar-history:not(:disabled):hover {
+    background: var(--zyn-hover);
+  }
+
   body {
     .download {
       color: var(--zyn-accent-alt);

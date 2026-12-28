@@ -366,6 +366,7 @@ public class WebviewWindow {
         } catch (Throwable e) {
             created.completeExceptionally(e);
             LOGGER.error("Failed to launch the window " + id + ": " + e);
+            MissingWebview.explainIfMissing(e);
         } finally {
             if (!restart) {
                 windows.remove(this.id, this);

@@ -323,10 +323,20 @@ watch(show, (now: boolean) => {
 const searchArea = ref<HTMLElement | null>(null);
 /** The element that got the mark of an open search, see `preferences.css`. */
 let markedParent: HTMLElement | null = null;
+/** The elements of the page below that the open search made inert. */
+let covered: HTMLElement[] = [];
+/**
+ * What stays usable next to the open search: the search bar, dialogs (a dialog of the page opens above the search) and
+ * notices. The same list `preferences.css` keeps visible with the native window backdrop.
+ */
+const KEEP_USABLE = ".search, .search-bar, .zyn-modal-backdrop, [role=status], [role=dialog]";
+/** Watches the page below while the search is open, so elements it adds are covered as well. */
+let pageWatch: MutationObserver | null = null;
 
 /**
  * Marks the element the search lies in while the search is open, so the page below can be hidden where the search
- * has no background of its own, like with the native window backdrop.
+ * has no background of its own, like with the native window backdrop. The rest of that element (the page below) is
+ * inert meanwhile: Tab, the gamepad and screen readers can't reach what the search covers.
  *
  * @param open `true` while the search is open
  */
@@ -337,6 +347,27 @@ const markParent = (open: boolean): void => {
   }
   parent?.setAttribute("data-search-open", "");
   markedParent = parent;
+  pageWatch?.disconnect();
+  pageWatch = null;
+  for (const element of covered) element.inert = false;
+  covered = [];
+  if (!parent) return;
+  cover(parent);
+  pageWatch = new MutationObserver(() => cover(parent));
+  pageWatch.observe(parent, {childList: true});
+};
+
+/**
+ * Makes the elements of the page below inert, everything in the element of the search but the search itself.
+ *
+ * @param parent the element the search lies in
+ */
+const cover = (parent: HTMLElement): void => {
+  for (const child of Array.from(parent.children)) {
+    if (!(child instanceof HTMLElement) || child === searchArea.value || child.matches(KEEP_USABLE) || child.inert) continue;
+    child.inert = true;
+    covered.push(child);
+  }
 };
 
 watch([show, searchArea], ([open]) => markParent(open), {flush: "post"});

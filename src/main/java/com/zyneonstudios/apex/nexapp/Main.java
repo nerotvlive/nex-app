@@ -248,7 +248,8 @@ public class Main {
     }
 
     /**
-     * Reads {@code -v/--vite}, {@code -d/--dev}, {@code -se/--skinEditor}, {@code -p/--path} and {@code -nF/--nativeFrame}.
+     * Reads {@code -v/--vite}, {@code -d/--dev}, {@code -se/--skinEditor}, {@code -p/--path}, {@code -nF/--nativeFrame}
+     * and {@code --measureStartup}.
      */
     private static void resolveArgs() {
         for(int i=0;i<args.length;i++) {

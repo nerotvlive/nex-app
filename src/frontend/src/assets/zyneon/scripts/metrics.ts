@@ -105,6 +105,7 @@ export function startMetrics(router: Router, scriptsLoaded: number): void {
     mark("pageLoadStart", performance.timeOrigin);
     mark("scriptsLoaded", scriptsLoaded);
     let switchStart = now();
+    let firstPending = true;
     router.beforeEach(() => {
         switchStart = now();
     });
@@ -113,10 +114,12 @@ export function startMetrics(router: Router, scriptsLoaded: number): void {
         const start = switchStart;
         const path = to.path;
         const first = !seen.has(path);
+        const firstPage = firstPending;
+        firstPending = false;
         seen.add(path);
         void nextTick().then(drawn).then(() => {
             const end = now();
-            if (seen.size === 1 && first) mark("firstPage", end);
+            if (firstPage) mark("firstPage", end);
             record(() => void ipcInvoke("metrics.page", {path, ms: end - start, first}).catch(() => undefined));
         });
     });

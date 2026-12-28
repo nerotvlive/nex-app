@@ -698,7 +698,7 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: center;
   border: none;
-  border-radius: var(--zyn-br-xs);
+  border-radius: var(--zyn-br-sm);
   background: transparent;
   color: inherit;
   cursor: pointer;

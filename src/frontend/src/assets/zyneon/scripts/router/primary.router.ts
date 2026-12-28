@@ -22,6 +22,31 @@ const DownloadsPage = () => import("../../../../pages/DownloadsPage.vue");
 const SearchPage = () => import("../../../../pages/SearchPage.vue");
 const ResourcePage = () => import("../../../../pages/ResourcePage.vue");
 
+/** The pages that are loaded in the background after the start, the most used first, the skin pages (Three.js) last. */
+const PREFETCHED = [InstanceLibraryPage, SearchPage, ResourcePage, SettingsPage, DashboardPage, DiscoverPage, DownloadsPage, ToolsSettings, SkinLibraryPage, SkinEditor];
+
+/** How long after the first page the background loading starts, in milliseconds, so it never slows the start down. */
+const PREFETCH_DELAY = 1500;
+
+/**
+ * Loads the pages one after the other whenever the window is idle, so the first click on a page doesn't wait for its
+ * files (the router only switches once the page is loaded, until then the click seemed to do nothing). The start
+ * still loads only what it shows. A page that fails to load is left for the router to try again.
+ */
+function prefetchPages(): void {
+    const idle = (work: () => void): void => {
+        if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(() => work(), {timeout: 2000});
+        else window.setTimeout(work, 200);
+    };
+    let index = 0;
+    const next = (): void => {
+        const load = PREFETCHED[index++];
+        if (!load) return;
+        void load().catch(() => undefined).finally(() => idle(next));
+    };
+    window.setTimeout(() => idle(next), PREFETCH_DELAY);
+}
+
 const routes: Array<RouteRecordRaw> = [
     {
         path: '/',
@@ -193,5 +218,6 @@ export function createPrimaryRouter() {
         WindowControls.pageLoadEvent();
     })
 
+    void router.isReady().then(prefetchPages);
     return router;
 }
