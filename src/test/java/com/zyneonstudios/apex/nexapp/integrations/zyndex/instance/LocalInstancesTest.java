@@ -388,4 +388,26 @@ class LocalInstancesTest {
         assertEquals(created.directory().resolve(".nex").resolve("style").resolve("background.png"), moved);
         assertFalse(Files.exists(legacy));
     }
+
+    /**
+     * A new picture always gets a newer time than the one it replaces, even if its source is older: the page loads
+     * the picture by that time, an old time would show the old picture.
+     *
+     * @throws IOException if the files can't be written
+     */
+    @Test
+    void newPictureGetsANewTime() throws IOException {
+        LocalInstances instances = open();
+        LocalInstance instance = instances.create("Pictures", "1.0", "1.21.4", ModLoader.VANILLA, null);
+        Path first = Files.write(folder.resolve("first.png"), new byte[]{1});
+        Path second = Files.write(folder.resolve("second.png"), new byte[]{2});
+        Files.setLastModifiedTime(first, FileTime.fromMillis(2_000_000_000_000L));
+        Files.setLastModifiedTime(second, FileTime.fromMillis(1_000_000_000_000L));
+        assertTrue(instances.setStyleImage(instance.id(), "background", first));
+        long before = instances.localStyle(instance.id()).get("background");
+        assertTrue(instances.setStyleImage(instance.id(), "background", second));
+        long after = instances.localStyle(instance.id()).get("background");
+        assertTrue(after > before);
+        assertEquals(2, Files.readAllBytes(instances.styleImage(instance.id(), "background"))[0]);
+    }
 }

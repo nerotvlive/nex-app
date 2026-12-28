@@ -5,9 +5,10 @@ import ImageViewer from "../../desktopelements/ImageViewer.vue";
 import GalleryGrid from "../../gallery/GalleryGrid.vue";
 import GalleryTile from "../../gallery/GalleryTile.vue";
 import ContentConfirmDialog from "./ContentConfirmDialog.vue";
-import {copyPicture, deleteContent, listScreenshots, openContentFolder, screenshotData, useScreenshotAsImage, type ContentScreenshot} from "../../../../assets/zyneon/scripts/content";
+import {copyPicture, deleteContent, listScreenshots, openContentFolder, screenshotSource, screenshotUrl, useScreenshotAsImage, type ContentScreenshot} from "../../../../assets/zyneon/scripts/content";
 import {refreshInstances, useInstances, type LocalInstance} from "../../../../assets/zyneon/scripts/instances";
 import {thumbnailUrl} from "../../../../assets/zyneon/scripts/thumbnails";
+import {releaseUrl} from "../../../../assets/zyneon/scripts/localFiles";
 
 const props = defineProps<{
   /** The id of the instance. */
@@ -20,7 +21,7 @@ const {t, d} = useI18n();
 const screenshots = ref<ContentScreenshot[] | null>(null);
 /** Small previews by file name, as object URLs; `null` while loading or if the picture is missing. */
 const thumbs = ref<Record<string, string | null>>({});
-/** Full pictures for the viewer by file name, only the last few are kept. */
+/** Full pictures for the viewer by file name (files of the app scheme or object URLs), only the last few are kept. */
 const full = ref<Record<string, string | null>>({});
 /** The file names of the full pictures, the oldest first. */
 let fullOrder: string[] = [];
@@ -53,7 +54,7 @@ const editable = computed<boolean>(() => instances.value.find((entry: LocalInsta
  */
 const copy = async (shot: ContentScreenshot): Promise<void> => {
   error.value = null;
-  const data: string | null = full.value[shot.file] ?? await screenshotData(props.instance, shot.file);
+  const data: string | null = full.value[shot.file] ?? await screenshotSource(props.instance, shot);
   const copied: boolean = data !== null && await copyPicture(data);
   if (copied) {
     notice.value = t("pages.library.instance.content.copied");
@@ -118,7 +119,7 @@ const loadThumb = (shot: ContentScreenshot): void => {
   thumbs.value = {...thumbs.value, [shot.file]: null};
   const instance = props.instance;
   const key = `${instance}/${shot.file}/${shot.modified}/${shot.size}`;
-  void thumbnailUrl(key, () => screenshotData(instance, shot.file)).then((url: string | null) => {
+  void thumbnailUrl(key, () => screenshotSource(instance, shot)).then((url: string | null) => {
     if (instance !== props.instance) {
       if (url) URL.revokeObjectURL(url);
       return;
@@ -130,27 +131,32 @@ const loadThumb = (shot: ContentScreenshot): void => {
 /**
  * Loads a full picture for the viewer; the oldest one is dropped when more than a few are loaded.
  *
- * @param file the file name
+ * @param shot the screenshot
  */
-const loadFull = (file: string): void => {
+const loadFull = (shot: ContentScreenshot): void => {
+  const file: string = shot.file;
   if (file in full.value) return;
   fullOrder = [...fullOrder.filter((name: string) => name !== file), file];
   const next: Record<string, string | null> = {...full.value, [file]: null};
   while (fullOrder.length > MAX_FULL) {
-    delete next[fullOrder.shift()!];
+    const dropped: string = fullOrder.shift()!;
+    releaseUrl(next[dropped]);
+    delete next[dropped];
   }
   full.value = next;
   const instance = props.instance;
-  void screenshotData(instance, file).then((data: string | null) => {
-    if (instance === props.instance && file in full.value) full.value = {...full.value, [file]: data};
+  void screenshotUrl(instance, shot).then((url: string | null) => {
+    if (instance === props.instance && file in full.value && full.value[file] === null) {
+      full.value = {...full.value, [file]: url};
+    } else {
+      releaseUrl(url);
+    }
   });
 };
 
-/** Gives back the memory of the previews. */
+/** Gives back the memory of the previews and of the full pictures. */
 const releaseThumbs = (): void => {
-  for (const url of Object.values(thumbs.value)) {
-    if (url) URL.revokeObjectURL(url);
-  }
+  for (const url of [...Object.values(thumbs.value), ...Object.values(full.value)]) releaseUrl(url);
   thumbs.value = {};
   full.value = {};
   fullOrder = [];
@@ -246,14 +252,14 @@ watch(() => props.instance, () => {
       <span>{{ t('pages.library.instance.content.empty.gallery') }}</span>
     </div>
     <GalleryGrid v-else>
-      <GalleryTile v-for="(shot, position) in shownShots" :key="shot.file" :ref="(tile) => watchTile(tile as ComponentPublicInstance | null, shot.file)" :src="thumbs[shot.file] ?? null" :alt="shot.file" :caption="takenAt(shot)" @open="viewing = position; viewerMessage = null; loadFull(shot.file)">
+      <GalleryTile v-for="(shot, position) in shownShots" :key="shot.file" :ref="(tile) => watchTile(tile as ComponentPublicInstance | null, shot.file)" :src="thumbs[shot.file] ?? null" :alt="shot.file" :caption="takenAt(shot)" @open="viewing = position; viewerMessage = null; loadFull(shot)">
         <button type="button" class="zyn-btn compact transparent" v-tooltip="t('pages.library.instance.content.copyPicture')" @click="copy(shot)"><i class="icon-clipboard"></i></button>
         <button type="button" class="zyn-btn compact transparent" :disabled="!editable" v-tooltip="editable ? t('pages.library.instance.content.useAsBackground') : t('pages.library.instance.content.useAsBackgroundLocked')" @click="useAsBackground(shot)"><i class="icon-wallpaper"></i></button>
         <button type="button" class="zyn-btn compact transparent hover-danger" v-tooltip="t('pages.library.instance.content.delete')" @click="deleting = shot"><i class="icon-trash-2"></i></button>
       </GalleryTile>
       <div v-if="screenshots.length > limit" ref="sentinel" class="gallery-more"><i class="icon-refresh-cw opacity-50"></i></div>
     </GalleryGrid>
-    <ImageViewer v-if="viewing !== null" :items="viewerItems" :index="viewing" deletable :background="editable" :message="viewerMessage" @delete="deleteFromViewer" @background="(index: number) => screenshots && useAsBackground(screenshots[index]!)" @update:index="(index: number) => { viewing = index; viewerMessage = null; }" @request="(index: number) => screenshots && loadFull(screenshots[index]!.file)" @close="viewing = null"/>
+    <ImageViewer v-if="viewing !== null" :items="viewerItems" :index="viewing" deletable :background="editable" :message="viewerMessage" @delete="deleteFromViewer" @background="(index: number) => screenshots && useAsBackground(screenshots[index]!)" @update:index="(index: number) => { viewing = index; viewerMessage = null; }" @request="(index: number) => screenshots && loadFull(screenshots[index]!)" @close="viewing = null"/>
     <ContentConfirmDialog v-if="deleting" :title="t('pages.library.instance.content.deleteScreenshotTitle')" :message="t('pages.library.instance.content.deleteConfirm', {name: deleting.file})" :confirm="t('pages.library.instance.content.delete')" @close="deleting = null" @confirm="remove"/>
   </div>
 </template>

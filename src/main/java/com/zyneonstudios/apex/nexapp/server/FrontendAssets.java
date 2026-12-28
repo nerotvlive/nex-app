@@ -18,7 +18,7 @@ import java.util.Map;
 /**
  * The bundled frontend ({@code static/} on the classpath) as responses for the app scheme of the webview. Every response carries the {@link ContentSecurityPolicy}. Unknown paths without a file
  * extension get the {@code index.html}, so the router of the single page application can handle them; missing files
- * are answered with {@code 404}.
+ * are answered with {@code 404}. Paths below {@link LocalFiles#PREFIX} are pictures of the instances, see {@link LocalFiles}.
  */
 public final class FrontendAssets {
 
@@ -77,7 +77,11 @@ public final class FrontendAssets {
         if (!"GET".equals(request.method()) && !"HEAD".equals(request.method())) {
             return response(405, "text/plain", new byte[0], false);
         }
-        return load(decode(request.path()));
+        String path = decode(request.path());
+        if (LocalFiles.handles(path)) {
+            return LocalFiles.load(path, request.uri());
+        }
+        return load(path);
     }
 
     /**
@@ -134,10 +138,11 @@ public final class FrontendAssets {
      * @param status      the HTTP status
      * @param contentType the content type
      * @param body        the content
-     * @param immutable   {@code true} for the bundled assets with content hash, which may be cached for a year
+     * @param immutable   {@code true} for files that never change under their address (the bundled assets with content
+ *                    hash, local files with their version), which may be cached for a year
      * @return the response
      */
-    private static WebviewAsset response(int status, String contentType, byte[] body, boolean immutable) {
+    static WebviewAsset response(int status, String contentType, byte[] body, boolean immutable) {
         String cacheControl = "no-store, must-revalidate";
         if (immutable) {
             cacheControl = "public, max-age=31536000, immutable";

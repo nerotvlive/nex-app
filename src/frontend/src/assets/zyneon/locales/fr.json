@@ -1857,7 +1857,8 @@
         "discardConfirm": "Abandonner",
         "closeTab": "« {name} » contient des modifications non enregistrées. Fermer quand même ?",
         "closeConfirm": "Fermer",
-        "apply": "Appliquer"
+        "apply": "Appliquer",
+        "leave": "Des modifications non enregistrées existent dans {names}. Voulez-vous quand même fermer l’éditeur de skin ?"
       },
       "draft": {
         "found": "Brouillons non enregistrés trouvés ({count}): {names} du {time}.",

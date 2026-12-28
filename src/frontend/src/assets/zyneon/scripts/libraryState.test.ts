@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {contentsTabOf, instanceSection, keepSectionFor, moveContentsTab, resetSection, setContentsTab} from './libraryState';
+import {contentsTabOf, instanceSection, keepSectionFor, moveContentsTab, parseSettingsTab, resetSection, setContentsTab, settingsTab} from './libraryState';
 
 describe('library state', () => {
     it('remembers the contents tab per instance, about by default', () => {
@@ -27,5 +27,16 @@ describe('library state', () => {
         expect(instanceSection.value).toBe('logs');
         resetSection('y');
         expect(instanceSection.value).toBe('contents');
+    });
+
+    it('goes back to the first tab of the settings with the section, a kept part keeps it', () => {
+        settingsTab.value = 'game';
+        keepSectionFor('z');
+        resetSection('z');
+        expect(settingsTab.value).toBe('game');
+        resetSection('w');
+        expect(settingsTab.value).toBe('instance');
+        expect(parseSettingsTab('design')).toBe('design');
+        expect(parseSettingsTab('nope')).toBeNull();
     });
 });

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, onBeforeUnmount, onMounted} from "vue";
+import {computed, onBeforeUnmount, onMounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import SetupWelcome from "../components/shared/setup/SetupWelcome.vue";
 import SetupTheme from "../components/shared/setup/SetupTheme.vue";
@@ -47,12 +47,34 @@ function onKey(event: KeyboardEvent) {
 }
 
 resetSetup();
-onMounted(() => window.addEventListener("keydown", onKey));
+/** How long the animations wait at most for the page to settle. */
+const SETTLE_LIMIT = 1200;
+
+/**
+ * `true` until the page has settled: the animations of the welcome wait (paused at their first frame) until the fonts
+ * and pictures are ready and two frames were drawn. On a first start the engine does a lot once (styles, fonts,
+ * pictures, GPU), and an animation that runs during that work stutters.
+ */
+const settling = ref(true);
+
+/** Waits until the page has settled or the limit is reached, then lets the animations run. */
+async function settle() {
+  const pictures = [...document.querySelectorAll<HTMLImageElement>(".setup img")].map(image => image.decode().catch(() => undefined));
+  const ready = Promise.all([document.fonts.ready, ...pictures]);
+  await Promise.race([ready, new Promise(resolve => setTimeout(resolve, SETTLE_LIMIT))]);
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  settling.value = false;
+}
+
+onMounted(() => {
+  window.addEventListener("keydown", onKey);
+  void settle();
+});
 onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
 </script>
 
 <template>
-  <div class="setup h-full w-full relative overflow-hidden flex flex-col" :class="{'setup-welcome': setupState.step === 'welcome'}">
+  <div class="setup h-full w-full relative overflow-hidden flex flex-col" :class="{'setup-welcome': setupState.step === 'welcome', 'setup-settling': settling}">
     <div class="setup-backdrop" aria-hidden="true"><span class="setup-blob one"></span><span class="setup-blob two"></span><span class="setup-blob three"></span></div>
     <div class="setup-scroll relative z-1 grow min-h-0 overflow-y-auto">
       <Transition :name="setupState.direction > 0 ? 'setup-forward' : 'setup-backward'" mode="out-in">
@@ -74,6 +96,11 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   color: var(--zyn-foreground);
 }
 
+.setup-settling,
+.setup-settling :deep(*) {
+  animation-play-state: paused !important;
+}
+
 .setup-backdrop {
   position: absolute;
   inset: 0;
@@ -86,9 +113,8 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   width: 55vmax;
   height: 55vmax;
   border-radius: 50%;
-  filter: blur(80px);
   opacity: 0.22;
-  background: radial-gradient(circle, var(--zyn-accent) 0%, transparent 70%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--zyn-accent) 80%, transparent) 0%, color-mix(in srgb, var(--zyn-accent) 50%, transparent) 25%, color-mix(in srgb, var(--zyn-accent) 20%, transparent) 50%, color-mix(in srgb, var(--zyn-accent) 5%, transparent) 66%, transparent 80%);
   animation: setup-drift 22s ease-in-out infinite alternate;
 }
 
@@ -110,7 +136,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   left: 40%;
   width: 30vmax;
   height: 30vmax;
-  opacity: 0.1;
+  opacity: 0.08;
   animation-duration: 34s;
 }
 

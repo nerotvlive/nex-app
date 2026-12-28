@@ -35,6 +35,18 @@ forgetOldKeys();
  */
 export const instanceSection = ref<InstanceSection>("contents");
 
+/** The tabs of the settings of an instance, in the order they are shown. */
+export const SETTINGS_TABS = ["instance", "design", "game"] as const;
+
+/** A tab of the settings of an instance. */
+export type SettingsTab = typeof SETTINGS_TABS[number];
+
+/**
+ * The tab of the settings of the instance that is shown. Like {@link instanceSection} it goes back to the first one
+ * when another instance is chosen, unless the part was kept for it.
+ */
+export const settingsTab = ref<SettingsTab>("instance");
+
 /** The instance whose next choice keeps the part, see {@link keepSectionFor}. */
 let keptFor: string | null = null;
 
@@ -49,7 +61,8 @@ export const keepSectionFor = (instance: string): void => {
 };
 
 /**
- * Shows the contents again after another instance was chosen, unless the part was kept for it.
+ * Shows the contents (and the first tab of the settings) again after another instance was chosen, unless the part was
+ * kept for it.
  *
  * @param instance the instance that was chosen
  */
@@ -58,6 +71,7 @@ export const resetSection = (instance: string): void => {
     keptFor = null;
     if (!kept) {
         instanceSection.value = "contents";
+        settingsTab.value = "instance";
     }
 };
 
@@ -142,6 +156,13 @@ export const parseSection = (value: string | undefined): InstanceSection | null 
  */
 export const parseContentsTab = (value: string | undefined): ContentsTab | null =>
     (CONTENTS_TABS as readonly string[]).includes(value ?? "") ? value as ContentsTab : null;
+
+/**
+ * @param value a text from a link
+ * @returns the tab of the settings it names, `null` if it names none
+ */
+export const parseSettingsTab = (value: string | undefined): SettingsTab | null =>
+    (SETTINGS_TABS as readonly string[]).includes(value ?? "") ? value as SettingsTab : null;
 
 /** What the logs part should show when it opens next: a game session or a file of the game directory. */
 export interface LogFocus {

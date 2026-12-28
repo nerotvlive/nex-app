@@ -14,7 +14,7 @@ import LibraryInstanceCreator from "../components/shared/library/LibraryInstance
 import LibraryInstanceIcon from "../components/shared/library/LibraryInstanceIcon.vue";
 import {INSTANCE_SEARCH, useInstances, useInstanceSync, type LocalInstance} from "../assets/zyneon/scripts/instances";
 import {usePageQuery} from "../assets/zyneon/scripts/pageQuery";
-import {contentsTabOf, instanceSection, keepSectionFor, parseContentsTab, parseSection, setContentsTab} from "../assets/zyneon/scripts/libraryState";
+import {contentsTabOf, instanceSection, keepSectionFor, parseContentsTab, parseSection, parseSettingsTab, setContentsTab, settingsTab} from "../assets/zyneon/scripts/libraryState";
 import {deleteRequest, exportRequest, instanceMenu, libraryNotice} from "../assets/zyneon/scripts/instanceMenu";
 import PackExportDialog from "../components/shared/library/PackExportDialog.vue";
 import InstanceDeleteDialog from "../components/shared/library/InstanceDeleteDialog.vue";
@@ -48,20 +48,26 @@ const {instances, loaded} = useInstances();
 useInstanceSync();
 
 /**
- * The view, the instance, the part of the instance view (`section`) and the tab of its contents (`tab`) live in the
- * address, so back and forward in the tab step through them and links can name them.
+ * The view, the instance, the part of the instance view (`section`), the tab of its contents (`tab`) and the tab of
+ * its settings (`settings`) live in the address, so back and forward in the tab step through them and links can name
+ * them.
  */
 const pageQuery = usePageQuery({
   path: "/library",
   read: () => {
     if (view.value !== "instance" || !instance.value) return {view: view.value};
     const section = instanceSection.value;
-    return {view: "instance", instance: instance.value, section, tab: section === "contents" ? contentsTabOf(instance.value) : undefined};
+    return {
+      view: "instance", instance: instance.value, section,
+      tab: section === "contents" ? contentsTabOf(instance.value) : undefined,
+      settings: section === "settings" ? settingsTab.value : undefined
+    };
   },
   apply: (state) => {
     const section = parseSection(state.section);
+    const settings = parseSettingsTab(state.settings);
     if (state.instance && state.instance !== instance.value) {
-      if (section) keepSectionFor(state.instance);
+      if (section || settings) keepSectionFor(state.instance);
       setInstance(state.instance);
     }
     if (state.view) setView(state.view);
@@ -70,6 +76,10 @@ const pageQuery = usePageQuery({
     if (tab) {
       setContentsTab(instance.value, tab);
       instanceSection.value = "contents";
+    }
+    if (settings) {
+      settingsTab.value = settings;
+      instanceSection.value = "settings";
     }
   }
 });

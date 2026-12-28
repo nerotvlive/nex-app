@@ -8,8 +8,7 @@ import {setWebSkinEditorOpener} from "../assets/zyneon/scripts/skineditor/bridge
 import {useTabTitle} from "../assets/zyneon/scripts/tabs.ts";
 import {applyPlayerSkin, hdOutfitSize, canOpenLibraryFolders, canUploadSkin, capeThumbnail, canUseLibraryFiles, fetchPlayerCapes, type PlayerCape, type PlayerSkinState, createCharacter, createOutfitFrom, deleteEntry, editOutfits, importOutfit, isLinkedOutfit, loadLibrary, loadPlayerSkin, openLibraryFolder, openSkinFile, openSkinFolder, outfitNameOf, outfitSource, outfitTarget, outfitThumbnail, rememberCharacterNames, renameEntry, renameOutfit, savePlayerSkin, uuidKey, wearOutfit} from "../assets/zyneon/scripts/skineditor";
 import {computed, nextTick, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch} from "vue";
-import {useRoute as usePageRoute, useRouter as usePageRouter} from "vue-router";
-import {takeQuery} from "../assets/zyneon/scripts/query";
+import {usePageQuery} from "../assets/zyneon/scripts/pageQuery";
 import DesktopSideMenu from "../components/shared/DesktopSideMenu.vue";
 import ModalDialog from "../components/shared/desktopelements/ModalDialog.vue";
 import {useI18n} from "vue-i18n";
@@ -397,10 +396,52 @@ onMounted(async () => {
 const authStatus = useAuthenticationStatus();
 watch(() => JSON.stringify([authStatus.value.authenticated, authStatus.value.active?.uuid, authStatus.value.active?.username, authStatus.value.byuuid]), () => void refreshAccount());
 
-const closeEditor = () => {
-  view.value = "library";
-  void run(() => reload());
+/** The embedded editor, it is asked before it closes. */
+const editorView = ref<InstanceType<typeof SkinEditor> | null>(null);
+
+/** `true` while the editor asks whether it may close. */
+const leaving = ref(false);
+
+/** `true` while it asks because of a step back in the history, the address already shows the library then. */
+const leavingByHistory = ref(false);
+
+/**
+ * Closes the editor and shows the library again. With unsaved changes the editor asks first.
+ *
+ * @returns `true` if the editor was closed
+ */
+const leaveEditor = async (): Promise<boolean> => {
+  if (view.value !== "editor") return true;
+  if (leaving.value) return false;
+  leaving.value = true;
+  try {
+    if (!(await (editorView.value?.confirmLeave() ?? true))) return false;
+    view.value = "library";
+    void run(() => reload());
+    return true;
+  } finally {
+    leaving.value = false;
+  }
 };
+
+const closeEditor = () => void leaveEditor();
+
+/**
+ * The view (`library` or `editor`) lives in the address, so back and forward in the tab open and close the editor.
+ * A step back that the editor refuses (unsaved changes, the user stays) goes forward to the editor again.
+ */
+usePageQuery({
+  path: "/skins",
+  read: () => ({view: leavingByHistory.value ? "library" : view.value}),
+  apply: (state) => {
+    if (state.view === "editor") {
+      view.value = "editor";
+    } else if (state.view === "library" && view.value === "editor" && !leaving.value) {
+      leavingByHistory.value = true;
+      void leaveEditor().finally(() => leavingByHistory.value = false);
+    }
+  }
+});
 
 onBeforeUnmount(() => {
   if (!isApp) setWebSkinEditorOpener(null);
@@ -441,16 +482,6 @@ const openEditor = (type:boolean) => {
   }
 }
 
-const pageRoute = usePageRoute();
-const pageRouter = usePageRouter();
-const urlParams = new URLSearchParams(window.location.search);
-const paramsView = urlParams.get("view");
-
-/** The view of the link was read above, it is removed from the address so it doesn't stick to the tab. */
-onMounted(() => takeQuery(pageRouter, pageRoute, ["view"]));
-if(paramsView) {
-  view.value = paramsView;
-}
 </script>
 
 <template>
@@ -599,7 +630,7 @@ if(paramsView) {
       <button class="zyn-btn compact accent" @click="applyHd"><span>{{ t("pages.skins.library.hdApply") }}</span></button>
     </template>
   </ModalDialog>
-  <SkinEditor v-if="view === 'editor'" back @back="closeEditor"/>
+  <SkinEditor v-if="view === 'editor'" ref="editorView" back @back="closeEditor"/>
 </template>
 
 <style scoped>

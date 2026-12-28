@@ -1,5 +1,6 @@
 import {onMounted, onUnmounted, ref, watch, type InjectionKey, type Ref, onActivated, onDeactivated} from "vue";
 import {hasBackend, ipcInvoke} from "./api";
+import {localFileUrl} from "./localFiles";
 
 /** The mod loaders an instance can use, as the backend names them. */
 export type ModLoader = "VANILLA" | "FABRIC" | "QUILT" | "FORGE" | "NEOFORGE";
@@ -228,9 +229,12 @@ const imageCache = new Map<string, Promise<string | null>>();
  * @param id      the id of the instance
  * @param kind    the kind of picture
  * @param changed when the picture was changed, a new time loads it again
- * @returns the picture as a `data:` address, null if there is none
+ * @returns the address of the picture: in the native windows the file through the app scheme (with the time as its
+ * version), otherwise an object URL of what IPC sends; null if there is none
  */
 function localImage(id: string, kind: InstanceImageKind, changed: number): Promise<string | null> {
+    const file = localFileUrl("style", id, kind, changed);
+    if (file) return Promise.resolve(file);
     const key = id + "|" + kind + "|" + changed;
     let image = imageCache.get(key);
     if (!image) {

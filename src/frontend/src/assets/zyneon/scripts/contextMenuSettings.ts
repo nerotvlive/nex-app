@@ -1,5 +1,5 @@
 import type {ContextMenuEntry, ContextMenuItem} from "./contextMenu";
-import {i18n} from "./lang";
+import {showLanguage, supportedLanguage} from "./lang";
 import {ANIMATION_LEVELS, ROUNDING_RANGE, SCALE_RANGE, ZyneonSettings} from "./settings";
 import {isApp} from "./shared";
 import {NEW_TAB_PAGE_KEY, openTab, START_LAST_PAGE, START_NEW_TAB, START_PAGE_KEY} from "./tabs";
@@ -147,14 +147,12 @@ function openEntry(page: string): ContextMenuEntry[] {
  * @param language the language
  */
 function setLanguage(language: typeof LANGUAGES[number]): void {
-    const locale = i18n.global.locale as unknown as { value: string };
     if (language === "auto") {
         localStorage.removeItem("user-lang");
-        const system = navigator.language.split("-")[0];
-        locale.value = ["en", "de", "fr"].includes(system) ? system : "en";
+        void showLanguage(supportedLanguage(navigator.language.split("-")[0]));
     } else {
         localStorage.setItem("user-lang", language);
-        locale.value = language;
+        void showLanguage(language);
     }
     ZyneonSettings.reloadMain();
 }

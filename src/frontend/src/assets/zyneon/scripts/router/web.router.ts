@@ -1,11 +1,13 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
-import DashboardPage from "../../../../pages/DashboardPage.vue";
-import SettingsPage from "../../../../pages/SettingsPage.vue";
 import Error404 from "../../../../pages/errors/Error404.vue";
 import {ZyneonSettings} from "../settings.ts";
-import InstallSettings from "../../../../components/shared/settings/InstallSettings.vue";
-import SkinEditor from "../../../../components/skineditor/SkinEditor.vue";
+
+// The pages are loaded when they are opened first, so the start only loads what it shows (Three.js only comes with the skin pages).
+const DashboardPage = () => import("../../../../pages/DashboardPage.vue");
+const SettingsPage = () => import("../../../../pages/SettingsPage.vue");
+const InstallSettings = () => import("../../../../components/shared/settings/InstallSettings.vue");
+const SkinEditor = () => import("../../../../components/skineditor/SkinEditor.vue");
 
 const routes: Array<RouteRecordRaw> = [
     {

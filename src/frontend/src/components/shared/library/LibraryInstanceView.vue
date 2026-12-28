@@ -650,6 +650,12 @@ async function openFolder() {
     height: 4rem;
     max-height: 4rem;
 
+    .library-header-overlay {
+      backdrop-filter: blur(4px);
+      opacity: 1;
+      background: var(--zyn-background-transparent);
+    }
+
     .top-left {
       transform: translateX(-0.5rem) translateY(-0.5rem);
       .id {
@@ -672,12 +678,10 @@ async function openFolder() {
         padding: 0.2rem 0.3rem;
         border-radius: var(--zyn-br-md);
         max-width: fit-content;
-      }
-
-      .bottom-right {
-        .zyn-playbutton {
-          box-shadow: none;
-        }
+        box-shadow: 0 0 0.4rem #00000050;
+        display: flex;
+        justify-content: center;
+        align-items: center;
       }
     }
   }

@@ -32,7 +32,7 @@ const active = defineModel<string>({required: true});
 </script>
 
 <template>
-  <div class="shrink-0 border-b" :class="{ 'border-t': !props.disableTopBorder }" style="border-bottom-color: var(--zyn-border)">
+  <div class="shrink-0 border-b" :class="{ 'border-t': !props.disableTopBorder }" style="border-color: var(--zyn-border)">
     <div class="zyn-library-tabs text-sm" role="tablist">
       <button v-for="tab in tabs" :key="tab.id" role="tab" :class="{active: active === tab.id}" :aria-selected="active === tab.id" :aria-label="tab.label" @click="active = tab.id">
         <i :class="tab.icon"/>

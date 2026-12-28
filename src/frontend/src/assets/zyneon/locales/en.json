@@ -1857,7 +1857,8 @@
         "discardConfirm": "Discard",
         "closeTab": "\"{name}\" has unsaved changes. Close it anyway?",
         "closeConfirm": "Close",
-        "apply": "Apply"
+        "apply": "Apply",
+        "leave": "There are unsaved changes in {names}. Close the skin editor anyway?"
       },
       "draft": {
         "found": "Unsaved drafts found ({count}): {names} from {time}.",

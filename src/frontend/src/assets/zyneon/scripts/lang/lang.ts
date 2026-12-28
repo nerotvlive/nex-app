@@ -1,5 +1,6 @@
 import { useI18n } from 'vue-i18n'
 import {ZyneonSettings} from "../settings.ts";
+import {showLanguage, supportedLanguage} from "./i18n.ts";
 
 /**
  * Gives the current language and `setLang` to change it: a language code saves it, `auto` follows the browser and
@@ -11,11 +12,10 @@ export const useLang = () => {
     const setLang = (lang: 'de' | 'en' | 'fr' | 'auto' | 'reset') => {
         if(lang === 'auto') {
             localStorage.removeItem('user-lang')
-            const browserLang = navigator.language.split('-')[0]
-            locale.value = ['en', 'de', "fr"].includes(browserLang) ? browserLang : 'en'
+            void showLanguage(supportedLanguage(navigator.language.split('-')[0]))
         } else if (lang === 'de' || lang === 'en' || lang === 'fr') {
             localStorage.setItem('user-lang', lang)
-            locale.value = lang
+            void showLanguage(lang)
         } else if(lang === 'reset') {
             localStorage.removeItem('user-lang')
             window.location.reload()

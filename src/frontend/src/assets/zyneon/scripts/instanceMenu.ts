@@ -3,7 +3,7 @@ import type {ContextMenuEntry} from './contextMenu';
 import {openContentFolder, type InstanceFolder} from './content';
 import {launchMenuEntries, runOutsideView, startInstance, type LaunchHandlers} from './instanceLaunch';
 import {instanceRunState, openInstanceFolder, refreshInstanceStates, restartInstance, stopInstance, type LocalInstance} from './instances';
-import {instanceSection, keepSectionFor} from './libraryState';
+import {instanceSection, keepSectionFor, settingsTab} from './libraryState';
 import {exportPack, repairInstance, type PackExportFormat} from './packs';
 
 /** A message about an action of the instance menu, shown by the library page. */
@@ -175,6 +175,7 @@ export const instanceMenu = (instance: LocalInstance, actions: InstanceMenuActio
             action: () => {
                 if (open) keepSectionFor(instance.id);
                 instanceSection.value = 'settings';
+                settingsTab.value = 'instance';
                 open?.();
             }
         },

@@ -1,5 +1,6 @@
 import {ref} from 'vue';
 import {hasBackend, ipcInvoke} from './api';
+import {localFileUrl} from './localFiles';
 import type {ProjectKind} from './search';
 
 /** A kind of file content in the folder of an instance. */
@@ -287,6 +288,38 @@ export const listScreenshots = (id: string): Promise<ContentScreenshot[]> => ipc
  * @returns the screenshot as a `data:` URL, `null` if it is missing or too large
  */
 export const screenshotData = (id: string, file: string): Promise<string | null> => ipcInvoke<string | null>('content.screenshot', {id, file}).catch((): null => null);
+
+/**
+ * The address to load a screenshot from: in the native windows the file through the app scheme, which the browser
+ * loads, decodes and caches like any picture; on the dev server a `data:` address over IPC.
+ *
+ * @param id   the instance
+ * @param shot the screenshot
+ * @returns the address, `null` if the screenshot is missing or too large
+ */
+export const screenshotSource = async (id: string, shot: ContentScreenshot): Promise<string | null> =>
+    localFileUrl('screenshots', id, shot.file, shot.modified) ?? screenshotData(id, shot.file);
+
+/**
+ * A screenshot for the picture viewer: the file through the app scheme, on the dev server an object URL, so the bytes
+ * are kept once by the browser instead of as `data:` text in the memory of the scripts. Give it back with
+ * `releaseUrl` (`localFiles.ts`).
+ *
+ * @param id   the instance
+ * @param shot the screenshot
+ * @returns the address, `null` if the screenshot is missing or too large
+ */
+export const screenshotUrl = async (id: string, shot: ContentScreenshot): Promise<string | null> => {
+    const file: string | null = localFileUrl('screenshots', id, shot.file, shot.modified);
+    if (file) return file;
+    const data: string | null = await screenshotData(id, shot.file);
+    if (!data) return null;
+    try {
+        return URL.createObjectURL(await (await fetch(data)).blob());
+    } catch {
+        return null;
+    }
+};
 
 /** A folder of the game directory that can be opened: the content, the worlds, the screenshots, the logs and the crash reports. */
 export type InstanceFolder = ContentFileKind | 'worlds' | 'screenshots' | 'logs' | 'crash-reports';

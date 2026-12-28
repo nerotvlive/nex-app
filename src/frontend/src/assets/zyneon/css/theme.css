@@ -29,6 +29,8 @@ timings from here.
 
   --zyn-background: var(--zyn-background-color);
 
+  --zyn-background-transparent: color-mix(in oklab, var(--zyn-background-color) 50%, transparent);
+
   --zyn-background-color: #202020;
 
   --zyn-background-dark: var(--zyn-ov-darker-100);

@@ -22,6 +22,7 @@
   import DebugOverlay from "../components/shared/desktopelements/DebugOverlay.vue";
   import TitlebarTabs from "../components/shared/TitlebarTabs.vue";
   import {activeTab, activeTabId, appTabs, historyStep, openTab, pageKey, pagePath, setHistoryNavigator, TAB_PAGE, tabHistory} from "../assets/zyneon/scripts/tabs.ts";
+  import {isBrowserHistoryKey} from "../assets/zyneon/scripts/navigationGuard.ts";
   import {KEPT_PARAMS} from "../assets/zyneon/scripts/query";
   import {importPendingPack, pendingPackFiles} from "../assets/zyneon/scripts/packs";
   import {showLibraryNotice} from "../assets/zyneon/scripts/instanceMenu";
@@ -111,18 +112,13 @@
 
   /**
    * Takes the shortcuts for back and forward before the browser of the window does: Alt+Left/Right, Cmd+[ and Cmd+] on
-   * macOS (there Option+arrows move the caret by words).
+   * macOS (there Option+arrows move the caret by words) and the back and forward keys of some keyboards.
    *
    * @param event the key press
    */
   function onHistoryKey(event: KeyboardEvent) {
-    let direction: "back" | "forward" | null = null;
-    if (onMac) {
-      if (event.metaKey && !event.altKey && !event.ctrlKey && !event.shiftKey && (event.key === "[" || event.key === "]")) direction = event.key === "[" ? "back" : "forward";
-    } else if (event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
-      direction = event.key === "ArrowLeft" ? "back" : "forward";
-    }
-    if (!direction) return;
+    if (event.shiftKey || !isBrowserHistoryKey(event, onMac)) return;
+    const direction: "back" | "forward" = event.key === "ArrowLeft" || event.key === "[" || event.key === "BrowserBack" ? "back" : "forward";
     event.preventDefault();
     event.stopPropagation();
     goInTabHistory(direction);

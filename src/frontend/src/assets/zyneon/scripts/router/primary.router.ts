@@ -3,22 +3,24 @@ import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteLocationNormalized, RouteRecordRaw } from 'vue-router'
 import {DEFAULT_NEW_TAB_PAGE, newTabPage, rememberPage, startPage} from '../tabs';
 import {isSetupFinished} from '../setup';
-import DashboardPage from "../../../../pages/DashboardPage.vue";
-import DiscoverPage from "../../../../pages/DiscoverPage.vue";
-import SkinLibraryPage from "../../../../pages/SkinLibraryPage.vue";
-import InstanceLibraryPage from "../../../../pages/InstanceLibraryPage.vue";
-import SettingsPage from "../../../../pages/SettingsPage.vue";
-import ToolsSettings from "../../../../components/shared/settings/ToolsSettings.vue";
 import Error404 from "../../../../pages/errors/Error404.vue";
 import ErrorPage from "../../../../pages/errors/ErrorPage.vue";
 import {WindowControls} from "../windowControls.ts";
-import ErrorGame from "../../../../pages/errors/ErrorGame.vue";
-import SetupPage from "../../../../pages/SetupPage.vue";
 import {ZyneonSettings} from "../settings.ts";
-import SkinEditor from "../../../../components/skineditor/SkinEditor.vue";
-import DownloadsPage from "../../../../pages/DownloadsPage.vue";
-import SearchPage from "../../../../pages/SearchPage.vue";
-import ResourcePage from "../../../../pages/ResourcePage.vue";
+
+// The pages are loaded when they are opened first, so the start only loads what it shows (Three.js only comes with the skin pages).
+const DashboardPage = () => import("../../../../pages/DashboardPage.vue");
+const DiscoverPage = () => import("../../../../pages/DiscoverPage.vue");
+const SkinLibraryPage = () => import("../../../../pages/SkinLibraryPage.vue");
+const InstanceLibraryPage = () => import("../../../../pages/InstanceLibraryPage.vue");
+const SettingsPage = () => import("../../../../pages/SettingsPage.vue");
+const ToolsSettings = () => import("../../../../components/shared/settings/ToolsSettings.vue");
+const ErrorGame = () => import("../../../../pages/errors/ErrorGame.vue");
+const SetupPage = () => import("../../../../pages/SetupPage.vue");
+const SkinEditor = () => import("../../../../components/skineditor/SkinEditor.vue");
+const DownloadsPage = () => import("../../../../pages/DownloadsPage.vue");
+const SearchPage = () => import("../../../../pages/SearchPage.vue");
+const ResourcePage = () => import("../../../../pages/ResourcePage.vue");
 
 const routes: Array<RouteRecordRaw> = [
     {

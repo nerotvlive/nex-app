@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, ref, watch} from "vue";
+import {computed} from "vue";
 import {useI18n} from "vue-i18n";
 import InstanceSettings from "../settings/InstanceSettings.vue";
 import LibraryTabs from "./LibraryTabs.vue";
@@ -8,6 +8,7 @@ import LibraryInstanceDesign from "./LibraryInstanceDesign.vue";
 import LibraryInstancePack from "./LibraryInstancePack.vue";
 import LibraryInstanceDanger from "./LibraryInstanceDanger.vue";
 import {useInstances} from "../../../assets/zyneon/scripts/instances";
+import {SETTINGS_TABS, settingsTab} from "../../../assets/zyneon/scripts/libraryState";
 
 const props = defineProps<{
   /** The id of the instance whose settings are shown. */
@@ -25,31 +26,17 @@ const {instances} = useInstances();
 /** The instance, `undefined` while the list doesn't contain it. */
 const selected = computed(() => instances.value.find(entry => entry.id === props.instance));
 
-/** The tabs of the settings, in the order they are shown. */
-const TABS = [
-  {id: "instance", icon: "icon-box"},
-  {id: "design", icon: "icon-palette"},
-  {id: "game", icon: "icon-gamepad-2"}
-] as const;
+/** The icons of the tabs of the settings. */
+const ICONS: Record<typeof SETTINGS_TABS[number], string> = {instance: "icon-box", design: "icon-palette", game: "icon-gamepad-2"};
 
-/** The id of a tab of the settings. */
-type SettingsTab = typeof TABS[number]["id"];
-
-/** The tab that is shown. */
-const tab = ref<SettingsTab>("instance");
+/**
+ * The tab that is shown. It lives in `libraryState`, so it is part of the address of the library (back and forward)
+ * and goes back to the first tab when another instance is chosen (`resetSection`, a renamed instance keeps it).
+ */
+const tab = settingsTab;
 
 /** The tabs with their translated names, for the tab bar. */
-const tabItems = computed(() => TABS.map(entry => ({...entry, label: t('pages.library.instance.settingsTabs.' + entry.id)})));
-
-/** The id the instance was just renamed to, the tab stays open then. */
-let renamedTo: string | null = null;
-
-watch(() => props.instance, now => {
-  if (now !== renamedTo) {
-    tab.value = "instance";
-  }
-  renamedTo = null;
-});
+const tabItems = computed(() => SETTINGS_TABS.map(id => ({id, icon: ICONS[id], label: t('pages.library.instance.settingsTabs.' + id)})));
 
 /**
  * Passes a new id on, so the library follows the renamed instance.
@@ -57,7 +44,6 @@ watch(() => props.instance, now => {
  * @param id the new id
  */
 function onRenamed(id: string) {
-  renamedTo = id;
   emit("renamed", id);
 }
 

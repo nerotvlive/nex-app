@@ -104,6 +104,20 @@ const closeTab = async (id: string) => {
   editor.closeTab(id);
 };
 
+/**
+ * Asks before the embedded editor is closed (its back button, back in the history of the tab) while a skin has
+ * unsaved changes, closing drops them.
+ *
+ * @returns `true` if the editor may close
+ */
+const confirmLeave = async (): Promise<boolean> => {
+  const names = editor.tabList.filter(tab => tab.dirty).map(tab => tab.name);
+  if (names.length === 0) return true;
+  return askConfirm(t('pages.skineditor.dialog.leave', {names: names.join(', ')}), t('pages.skineditor.dialog.closeConfirm'));
+};
+
+defineExpose({confirmLeave});
+
 const restoreDraft = async () => {
   draftInfo.value = null;
   if (await editor.restoreDraft()) editor.notify('pages.skineditor.messages.draftRestored', 'success');

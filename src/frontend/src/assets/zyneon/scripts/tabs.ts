@@ -347,9 +347,10 @@ export function closeOtherTabs(id: number) {
  * `pageQuery.ts`. They are written by the page itself, so they don't make it another page.
  */
 export const PAGE_STATE_PARAMS: Readonly<Record<string, readonly string[]>> = {
-    "/library": ["view", "instance", "section", "tab"],
+    "/library": ["view", "instance", "section", "tab", "settings"],
     "/settings": ["view"],
-    "/resource": ["tab"]
+    "/resource": ["tab"],
+    "/skins": ["view"]
 };
 
 /**

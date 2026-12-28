@@ -1857,7 +1857,8 @@
         "discardConfirm": "Verwerfen",
         "closeTab": "„{name}“ hat ungespeicherte Änderungen. Trotzdem schließen?",
         "closeConfirm": "Schließen",
-        "apply": "Anwenden"
+        "apply": "Anwenden",
+        "leave": "In {names} gibt es ungespeicherte Änderungen. Willst du den Skin Editor trotzdem schließen?"
       },
       "draft": {
         "found": "Ungespeicherte Entwürfe gefunden ({count}): {names} vom {time}.",

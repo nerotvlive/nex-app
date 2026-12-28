@@ -20,6 +20,7 @@ import java.nio.file.InvalidPathException;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.FileTime;
 import java.security.SecureRandom;
 import java.text.Normalizer;
 import java.util.ArrayList;
@@ -485,7 +486,9 @@ public final class LocalInstances {
 
     /**
      * Copies a picture into the {@value #STYLE_FOLDER} folder of an instance. It replaces the picture of that kind,
-     * and on screen also the address of the same picture in the metadata.
+     * and on screen also the address of the same picture in the metadata. The copy gets the current time (later than
+     * the picture it replaces), not the one of its source, so the time always names this picture (the page caches it
+     * by that time).
      *
      * @param id     the id of the instance
      * @param kind   the kind of picture, see {@link #STYLE_KINDS}
@@ -514,6 +517,12 @@ public final class LocalInstances {
         Path target = folder.resolve(kind + "." + extension);
         Path temp = folder.resolve(kind + "." + extension + ".tmp");
         Files.copy(source, temp, StandardCopyOption.REPLACE_EXISTING);
+        long changed = System.currentTimeMillis();
+        Path previous = styleImage(instance.directory(), kind);
+        if (previous != null) {
+            changed = Math.max(changed, Files.getLastModifiedTime(previous).toMillis() + 1);
+        }
+        Files.setLastModifiedTime(temp, FileTime.fromMillis(changed));
         Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
         for (String other : IMAGE_TYPES.keySet()) {
             if (!other.equals(extension)) {

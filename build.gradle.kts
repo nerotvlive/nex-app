@@ -101,6 +101,7 @@ val buildFrontend = tasks.register<PnpmTask>("buildFrontend") {
     onlyIf { packageJson.exists() }
     inputs.dir(frontendDir.resolve("src")).optional()
     inputs.file(packageJson).optional()
+    inputs.file(frontendDir.resolve("vite.config.ts")).optional()
     outputs.dir(frontendDir.resolve("dist"))
 }
 
