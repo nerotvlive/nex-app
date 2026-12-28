@@ -71,6 +71,9 @@ val releaseArch = if (hostArch == "arm64") "arm64" else "x64"
 val releaseBase = "NEX-App-$appVersion-$releaseOs-$releaseArch"
 
 val frontendDir = file("src/frontend")
+// The data folder of the development runs (dev, devWatch, runBuilt, the measurements), inside the build folder so
+// `clean` deletes it as well
+val devDataDir = layout.buildDirectory.dir("run").map { it.asFile }
 val packageJson = frontendDir.resolve("package.json")
 
 // =====================================================================================================================
@@ -311,7 +314,7 @@ val runApp = tasks.register<JavaExec>("runApp") {
     description = "Starts the application in development mode with the already running vite dev server as frontend"
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass.set(appMainClass)
-    args("-v", "-d", "-p", ".run/")
+    args("-v", "-d", "-p", devDataDir.get().path)
     jvmArgs("--enable-native-access=ALL-UNNAMED")
     if (isMacOS) {
         jvmArgs("-XstartOnFirstThread")
@@ -320,10 +323,10 @@ val runApp = tasks.register<JavaExec>("runApp") {
 
 tasks.register<JavaExec>("runBuilt") {
     group = "application"
-    description = "Starts the application with the built frontend and the memory options of the installers, in development mode with its data in .run/ (for measurements)"
+    description = "Starts the application with the built frontend and the memory options of the installers, in development mode with its data in build/run/ (for measurements)"
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass.set(appMainClass)
-    args("-d", "-p", ".run/")
+    args("-d", "-p", devDataDir.get().path)
     jvmArgs("--enable-native-access=ALL-UNNAMED", "-Xms64m", "-Xmx256m", "-Xss256k", "-XX:+UseG1GC", "-XX:G1PeriodicGCInterval=5000")
     if (isMacOS) {
         jvmArgs("-XstartOnFirstThread")
@@ -377,7 +380,7 @@ val devWatch = tasks.register("devWatch") {
                 command.add("-XstartOnFirstThread")
             }
             val classpath = (listOfNotNull(classes) + runtimeFiles).joinToString(File.pathSeparator) { it.path }
-            command.addAll(listOf("-cp", classpath, appMainClass, "-v", "-d", "-p", ".run/"))
+            command.addAll(listOf("-cp", classpath, appMainClass, "-v", "-d", "-p", devDataDir.get().path))
             val process = ProcessBuilder(command).directory(projectDir).redirectErrorStream(true).start()
             pump(process, "app")
             return process
@@ -718,7 +721,7 @@ tasks.register<Exec>("buildWindowsBinary") {
 
 // Measures the startup of the real Windows launcher: builds an app image of its own (build/measure, so an open
 // terminal or Explorer in build/windows doesn't block it) and starts it three times in development mode with its data
-// in .run/. The app quits two seconds after the first page (--measureStartup), the numbers end up in .run/metrics/.
+// in build/run/. The app quits two seconds after the first page (--measureStartup), the numbers end up in build/run/metrics/.
 val measureDir = layout.buildDirectory.dir("measure")
 val buildMeasureBinary = tasks.register<Exec>("buildMeasureBinary") {
     description = "Builds a Windows app image in build/measure for measureStartup"
@@ -789,13 +792,12 @@ fun trainAotCache(image: File, trainingData: File) {
 
 tasks.register("measureStartup") {
     group = "application"
-    description = "Builds a Windows app image and starts it three times to measure the startup (data in .run/)"
+    description = "Builds a Windows app image and starts it three times to measure the startup (data in build/run/)"
     onlyIf { isWindows }
     dependsOn(buildMeasureBinary)
     val launcher = measureDir.map { it.file("$appName/$appName.exe").asFile }
-    val dataDirectory = layout.projectDirectory.dir(".run").asFile
     doLast {
-        measureLauncher(launcher.get(), dataDirectory)
+        measureLauncher(launcher.get(), devDataDir.get())
     }
 }
 
@@ -809,11 +811,10 @@ tasks.register("measureStartupAot") {
     onlyIf { isWindows }
     dependsOn(buildMeasureBinary)
     val image = measureDir.map { it.dir(appName).asFile }
-    val dataDirectory = layout.projectDirectory.dir(".run").asFile
     val trainingData = layout.buildDirectory.dir("aot-training").map { it.asFile }
     doLast {
         trainAotCache(image.get(), trainingData.get())
-        measureLauncher(image.get().resolve("$appName.exe"), dataDirectory)
+        measureLauncher(image.get().resolve("$appName.exe"), devDataDir.get())
     }
 }
 

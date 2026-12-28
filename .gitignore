@@ -61,8 +61,3 @@ cert.pfx
 *.pem
 .env*
 local.properties
-
-# Gradle driven runs (dev, devWatch)
-.run/*
-.run/
-.run
