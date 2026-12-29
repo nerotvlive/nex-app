@@ -653,6 +653,121 @@ public final class ContentManager {
     }
 
     /**
+     * Installs a world of CurseForge (the only platform with worlds) into the {@code saves} folder: the file is
+     * downloaded, checked against its SHA-1 and unpacked like an added zip file, see {@link WorldList#add}. A world that
+     * is there already is never replaced, it gets a free folder name like {@code Name (2)}.
+     *
+     * @param instance  the instance
+     * @param projectId the project on CurseForge
+     * @param versionId the file, {@code null} for the one that fits the instance best, see {@link #fittingWorld}
+     * @return the folder name of the new world
+     * @throws IOException if the download fails or the file holds no world
+     * @throws IllegalStateException if no file fits or CurseForge doesn't allow the download
+     * @throws InterruptedException if the thread is interrupted while it waits
+     */
+    public Installed installWorld(LocalInstance instance, String projectId, String versionId) throws IOException, InterruptedException {
+        String version = versionId;
+        if (version == null) {
+            JsonNode files = ContentPlatforms.curseforge().modFiles(Long.parseLong(projectId), null, null, 0).path("files");
+            version = fittingWorld(files, instance.minecraftVersion());
+            if (version == null) throw new IllegalStateException("No version fits this instance");
+        }
+        Target target = target(new ContentCache.Identity(ContentPlatforms.CURSEFORGE, projectId, null, null, null, null, List.of(), null, null, null, 0), version);
+        String fileName = target.fileName();
+        if (fileName.isBlank() || fileName.contains("/") || fileName.contains("\\") || (OperatingSystem.isWindows() && fileName.contains(":")) || fileName.startsWith(".")) {
+            throw new IOException("The platform sent an invalid file name");
+        }
+        Path staging = Files.createDirectories(LocalInstances.dataFolder(instance.directory()).resolve("downloads"));
+        Path downloaded = staging.resolve(fileName);
+        DownloadManager.Job job = DownloadManager.INSTANCE.enqueue(DOWNLOAD_KIND, fileName);
+        try {
+            job.execute(() -> ResumableDownload.download(target.url(), downloaded, null, target.size(), job));
+            if (target.sha1() != null && !target.sha1().equalsIgnoreCase(ContentCache.sha1(downloaded))) {
+                throw new IOException("The downloaded file doesn't match its checksum");
+            }
+            Added added;
+            synchronized (lock(instance)) {
+                added = WorldList.add(instance, List.of(downloaded));
+            }
+            if (added.added().isEmpty()) throw new IOException("The file holds no world");
+            return new Installed(added.added(), List.of());
+        } finally {
+            Files.deleteIfExists(downloaded);
+        }
+    }
+
+    /**
+     * Picks the file of a world for an instance: the newest file made for exactly its Minecraft version, else the
+     * newest file for the newest older version. Minecraft upgrades an older world when it opens it, a world of a newer
+     * version can break, so newer files are never picked.
+     *
+     * @param files     the files of the project as CurseForge sends them
+     * @param minecraft the Minecraft version of the instance
+     * @return the id of the file, {@code null} if none fits or none may be downloaded
+     */
+    static String fittingWorld(JsonNode files, String minecraft) {
+        int[] wanted = release(minecraft);
+        JsonNode exact = null;
+        JsonNode older = null;
+        int[] olderVersion = null;
+        for (JsonNode file : files) {
+            if (file.path("downloadUrl").asString("").isBlank()) continue;
+            String date = file.path("fileDate").asString("");
+            int[] newest = null;
+            boolean matches = false;
+            for (String gameVersion : strings(file.path("gameVersions"))) {
+                if (gameVersion.equals(minecraft)) matches = true;
+                int[] parsed = release(gameVersion);
+                if (parsed != null && wanted != null && compare(parsed, wanted) <= 0 && (newest == null || compare(parsed, newest) > 0)) newest = parsed;
+            }
+            if (matches) {
+                if (exact == null || date.compareTo(exact.path("fileDate").asString("")) > 0) exact = file;
+            } else if (newest != null) {
+                int order = olderVersion == null ? 1 : compare(newest, olderVersion);
+                if (order > 0 || (order == 0 && date.compareTo(older.path("fileDate").asString("")) > 0)) {
+                    older = file;
+                    olderVersion = newest;
+                }
+            }
+        }
+        JsonNode best = exact != null ? exact : older;
+        return best == null ? null : String.valueOf(best.path("id").asLong());
+    }
+
+    /**
+     * @param version a Minecraft version like {@code 1.21.4}
+     * @return its numbers, {@code null} for anything that isn't a release (snapshots, loaders like {@code Forge})
+     */
+    private static int[] release(String version) {
+        if (version == null || !version.matches("\\d+(\\.\\d+){1,3}")) return null;
+        String[] parts = version.split("\\.");
+        int[] numbers = new int[parts.length];
+        for (int index = 0; index < parts.length; index++) {
+            try {
+                numbers[index] = Integer.parseInt(parts[index]);
+            } catch (NumberFormatException e) {
+                return null;
+            }
+        }
+        return numbers;
+    }
+
+    /**
+     * @param first  the numbers of a release
+     * @param second the numbers of another release
+     * @return below zero if the first is older, zero if both are the same, above zero if the first is newer; a missing
+     * number counts as zero, so {@code 1.21} is {@code 1.21.0}
+     */
+    private static int compare(int[] first, int[] second) {
+        for (int index = 0; index < Math.max(first.length, second.length); index++) {
+            int a = index < first.length ? first[index] : 0;
+            int b = index < second.length ? second[index] : 0;
+            if (a != b) return Integer.compare(a, b);
+        }
+        return 0;
+    }
+
+    /**
      * @param instance the instance
      * @param kind     the kind
      * @param source   the platform

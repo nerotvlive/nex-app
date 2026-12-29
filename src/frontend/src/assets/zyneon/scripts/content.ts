@@ -6,6 +6,9 @@ import type {ProjectKind} from './search';
 /** A kind of file content in the folder of an instance. */
 export type ContentFileKind = 'mods' | 'resourcepacks' | 'shaders';
 
+/** What can be installed from a platform into an instance: the file kinds and worlds (only from CurseForge). */
+export type InstallKind = ContentFileKind | 'worlds';
+
 /** The platforms content is recognised on. */
 export type ContentSource = 'modrinth' | 'curseforge';
 
@@ -441,10 +444,11 @@ export interface ContentInstalled {
  * @param kind      the kind
  * @param source    the platform
  * @param projectId the project
- * @param versionId the version, `null` for the newest that fits the instance
- * @returns what was added
+ * @param versionId the version, `null` for the newest that fits the instance; a world takes the file for the version of
+ *                  the instance or else the newest one for an older version
+ * @returns what was added, for a world the folder of the new world (a world is never replaced, it gets a new folder)
  */
-export const installContent = async (id: string, kind: ContentFileKind, source: ContentSource, projectId: string, versionId: string | null = null, replace: boolean = false): Promise<ContentInstalled> => {
+export const installContent = async (id: string, kind: InstallKind, source: ContentSource, projectId: string, versionId: string | null = null, replace: boolean = false): Promise<ContentInstalled> => {
     const key: string = `${id}:${source}:${projectId}`;
     markInstall(key, true);
     try {
@@ -504,7 +508,13 @@ export const installedProjects = async (id: string, kind: ContentFileKind): Prom
 
 /**
  * @param kind a kind of project in the search
- * @returns the folder kind it is installed as, `null` for modpacks and worlds
+ * @returns what it is installed as, `worlds` for worlds, `null` for modpacks (they become instances of their own)
+ */
+export const installKindOf = (kind: ProjectKind): InstallKind | null => kind === 'world' ? 'worlds' : contentKindOf(kind);
+
+/**
+ * @param kind the kind of a project in the search
+ * @returns the folder kind of the project, `null` for modpacks and worlds
  */
 export const contentKindOf = (kind: ProjectKind): ContentFileKind | null => {
     switch (kind) {

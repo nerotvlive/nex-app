@@ -1,7 +1,8 @@
 import type {Router} from "vue-router";
 import {ipcInvoke} from "./api";
+import {getApiStatus} from "./shared";
 import {measurementProgress, nextPage, type PageTiming} from "./metrics";
-import {finishSetup} from "./setup";
+import {finishSetup, isSetupFinished} from "./setup";
 import {activateTab, appTabs, closeOtherTabs, openTab} from "./tabs";
 
 /**
@@ -12,6 +13,10 @@ import {activateTab, appTabs, closeOtherTabs, openTab} from "./tabs";
  * `prepare` runs once in a fresh data folder: it finishes the setup and creates the test instance. `run` is measured
  * several times: the pages, the same pages again, many tabs, then export and import of the test instance, and the
  * memory after every phase.
+ *
+ * On macOS the local storage belongs to the normal app too ({@link sharesBrowserData}): every step saves it first and
+ * puts it back before it quits, so the tabs, the last page and the setup of the person who measures stay as they were.
+ * A real first start can't be measured there, the setup counts as finished as soon as the person finished it once.
  */
 
 /** The pages that are opened in every run, in this order. */
@@ -52,6 +57,37 @@ function progress(step: string, phase: string): void {
     measurementProgress.phase = phase;
     measurementProgress.step = phases.indexOf(phase) + 1;
     measurementProgress.steps = phases.length;
+}
+
+/**
+ * @returns `true` where the browser data is not in the data folder of the app: macOS keeps it in the WebKit container
+ * of the app (see `WebviewData`), so a measurement there shares the local storage with the normal app of the person
+ * who measures
+ */
+export function sharesBrowserData(): boolean {
+    return getApiStatus().system.os.name.toLowerCase().includes("mac");
+}
+
+/**
+ * @returns a copy of the whole local storage
+ */
+export function saveStorage(): Record<string, string> {
+    const copy: Record<string, string> = {};
+    for (let index = 0; index < localStorage.length; index++) {
+        const key = localStorage.key(index);
+        if (key !== null) copy[key] = localStorage.getItem(key) ?? "";
+    }
+    return copy;
+}
+
+/**
+ * Puts the local storage back the way {@link saveStorage} copied it.
+ *
+ * @param copy the copy
+ */
+export function restoreStorage(copy: Record<string, string>): void {
+    localStorage.clear();
+    for (const [key, value] of Object.entries(copy)) localStorage.setItem(key, value);
 }
 
 /**
@@ -167,6 +203,7 @@ async function reset(router: Router): Promise<void> {
  * @param step   `prepare` or `run`
  */
 export async function runMeasurement(router: Router, step: string): Promise<void> {
+    const saved = sharesBrowserData() ? saveStorage() : null;
     try {
         progress(step, "settle");
         await router.isReady();
@@ -179,6 +216,10 @@ export async function runMeasurement(router: Router, step: string): Promise<void
             await ipcInvoke("measure.prepare");
             await delay(FLUSH);
         } else {
+            if (!isSetupFinished()) {
+                finishSetup();
+                await reset(router);
+            }
             progress(step, "pages");
             await pages(router, "pages");
             progress(step, "pagesKept");
@@ -194,6 +235,7 @@ export async function runMeasurement(router: Router, step: string): Promise<void
         console.error("The measurement failed", error);
         await result("failed", step, {at: Date.now()}).catch(() => undefined);
     } finally {
+        if (saved) restoreStorage(saved);
         progress(step, "finish");
         await ipcInvoke("measure.finish").catch(() => undefined);
     }

@@ -81,6 +81,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#setVersion(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.integrations.content.ContentKind,java.lang.String,java.lang.String,java.lang.String,java.lang.String)" tabindex="0">setVersion(LocalInstance, ContentKind, String, String, String, String)</a></li>
 <li><a href="#installedProjects(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.integrations.content.ContentKind)" tabindex="0">installedProjects(LocalInstance, ContentKind)</a></li>
 <li><a href="#install(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.integrations.content.ContentKind,java.lang.String,java.lang.String,java.lang.String,boolean)" tabindex="0">install(LocalInstance, ContentKind, String, String, String, boolean)</a></li>
+<li><a href="#installWorld(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,java.lang.String,java.lang.String)" tabindex="0">installWorld(LocalInstance, String, String)</a></li>
 <li><a href="#checkUpdates(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.integrations.content.ContentKind,boolean)" tabindex="0">checkUpdates(LocalInstance, ContentKind, boolean)</a></li>
 <li><a href="#folder(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.integrations.content.ContentKind)" tabindex="0">folder(LocalInstance, ContentKind)</a></li>
 <li><a href="#child(java.nio.file.Path,java.lang.String)" tabindex="0">child(Path, String)</a></li>
@@ -258,46 +259,54 @@ are skipped, unless <code>replace</code> asks to install the project itself agai
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#installedProjects(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.integrations.content.ContentKind)" class="member-name-link">installedProjects</a><wbr>(<a href="../zyndex/instance/LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a>&nbsp;instance,
  <a href="ContentKind.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.content">ContentKind</a>&nbsp;kind)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="ContentManager.ContentFile.html" title="class in com.zyneonstudios.apex.nexapp.integrations.content">ContentManager.ContentFile</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#list(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.integrations.content.ContentKind)" class="member-name-link">list</a><wbr>(<a href="../zyndex/instance/LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a>&nbsp;instance,
- <a href="ContentKind.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.content">ContentKind</a>&nbsp;kind)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="ContentManager.Installed.html" title="class in com.zyneonstudios.apex.nexapp.integrations.content">ContentManager.Installed</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#installWorld(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,java.lang.String,java.lang.String)" class="member-name-link">installWorld</a><wbr>(<a href="../zyndex/instance/LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a>&nbsp;instance,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;projectId,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;versionId)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Installs a world of CurseForge (the only platform with worlds) into the <code>saves</code> folder: the file is
+downloaded, checked against its SHA-1 and unpacked like an added zip file, see <a href="WorldList.html#add(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,java.util.List)"><code>WorldList.add(LocalInstance, List)</code></a>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="ContentManager.ContentFile.html" title="class in com.zyneonstudios.apex.nexapp.integrations.content">ContentManager.ContentFile</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#list(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.integrations.content.ContentKind)" class="member-name-link">list</a><wbr>(<a href="../zyndex/instance/LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a>&nbsp;instance,
+ <a href="ContentKind.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.content">ContentKind</a>&nbsp;kind)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Lists the content of a kind.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setEnabled(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.integrations.content.ContentKind,java.lang.String,boolean)" class="member-name-link">setEnabled</a><wbr>(<a href="../zyndex/instance/LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a>&nbsp;instance,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setEnabled(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.integrations.content.ContentKind,java.lang.String,boolean)" class="member-name-link">setEnabled</a><wbr>(<a href="../zyndex/instance/LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a>&nbsp;instance,
  <a href="ContentKind.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.content">ContentKind</a>&nbsp;kind,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;fileName,
  boolean&nbsp;enabled)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Switches a file on or off by adding or removing <code>.disabled</code>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setSource(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.integrations.content.ContentKind,java.lang.String,java.lang.String)" class="member-name-link">setSource</a><wbr>(<a href="../zyndex/instance/LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a>&nbsp;instance,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setSource(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.integrations.content.ContentKind,java.lang.String,java.lang.String)" class="member-name-link">setSource</a><wbr>(<a href="../zyndex/instance/LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a>&nbsp;instance,
  <a href="ContentKind.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.content">ContentKind</a>&nbsp;kind,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;fileName,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;source)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Follows a file on another platform that knows exactly this file.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setVersion(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.integrations.content.ContentKind,java.lang.String,java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">setVersion</a><wbr>(<a href="../zyndex/instance/LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a>&nbsp;instance,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setVersion(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.integrations.content.ContentKind,java.lang.String,java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">setVersion</a><wbr>(<a href="../zyndex/instance/LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a>&nbsp;instance,
  <a href="ContentKind.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.content">ContentKind</a>&nbsp;kind,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;fileName,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;source,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;projectId,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;versionId)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Replaces a file with another version of its project.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="ContentManager.ContentVersion.html" title="class in com.zyneonstudios.apex.nexapp.integrations.content">ContentManager.ContentVersion</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#versions(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.integrations.content.ContentKind,java.lang.String,java.lang.String,java.lang.String,boolean)" class="member-name-link">versions</a><wbr>(<a href="../zyndex/instance/LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a>&nbsp;instance,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="ContentManager.ContentVersion.html" title="class in com.zyneonstudios.apex.nexapp.integrations.content">ContentManager.ContentVersion</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#versions(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,com.zyneonstudios.apex.nexapp.integrations.content.ContentKind,java.lang.String,java.lang.String,java.lang.String,boolean)" class="member-name-link">versions</a><wbr>(<a href="../zyndex/instance/LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a>&nbsp;instance,
  <a href="ContentKind.html" title="enum class in com.zyneonstudios.apex.nexapp.integrations.content">ContentKind</a>&nbsp;kind,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;fileName,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;source,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;projectId,
  boolean&nbsp;all)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Lists the versions of the project a file belongs to.</div>
 </div>
 </div>
@@ -646,6 +655,33 @@ are skipped, unless <code>replace</code> asks to install the project itself agai
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if a download fails</dd>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if no version fits or the platform doesn't allow the download</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/InterruptedException.html" title="class or interface in java.lang" class="external-link">InterruptedException</a></code> - if the thread is interrupted while it waits</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="installWorld(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,java.lang.String,java.lang.String)">
+<h3>installWorld</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="ContentManager.Installed.html" title="class in com.zyneonstudios.apex.nexapp.integrations.content">ContentManager.Installed</a></span>&nbsp;<span class="element-name">installWorld</span><wbr><span class="parameters">(<a href="../zyndex/instance/LocalInstance.html" title="interface in com.zyneonstudios.apex.nexapp.integrations.zyndex.instance">LocalInstance</a>&nbsp;instance,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;projectId,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;versionId)</span>
+                                      throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a>,
+<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/InterruptedException.html" title="class or interface in java.lang" class="external-link">InterruptedException</a></span></div>
+<div class="block">Installs a world of CurseForge (the only platform with worlds) into the <code>saves</code> folder: the file is
+downloaded, checked against its SHA-1 and unpacked like an added zip file, see <a href="WorldList.html#add(com.zyneonstudios.apex.nexapp.integrations.zyndex.instance.LocalInstance,java.util.List)"><code>WorldList.add(LocalInstance, List)</code></a>. A world that
+is there already is never replaced, it gets a free folder name like <code>Name (2)</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>instance</code> - the instance</dd>
+<dd><code>projectId</code> - the project on CurseForge</dd>
+<dd><code>versionId</code> - the file, <code>null</code> for the one that fits the instance best, see <code>fittingWorld(JsonNode, String)</code></dd>
+<dt>Returns:</dt>
+<dd>the folder name of the new world</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if the download fails or the file holds no world</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if no file fits or CurseForge doesn't allow the download</dd>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/InterruptedException.html" title="class or interface in java.lang" class="external-link">InterruptedException</a></code> - if the thread is interrupted while it waits</dd>
 </dl>
 </div>

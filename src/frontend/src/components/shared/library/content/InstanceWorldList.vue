@@ -1,6 +1,9 @@
 <script setup lang="ts">
-import {computed, onBeforeUnmount, onMounted, ref, watch} from "vue";
+import {computed, inject, onBeforeUnmount, onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
+import {useRouter} from "vue-router";
+import {INSTANCE_SEARCH} from "../../../../assets/zyneon/scripts/instances";
+import {openTab} from "../../../../assets/zyneon/scripts/tabs";
 import {chooseContent, deleteContent, formatSize, listWorlds, openContentFolder, worldIcon, type ContentAdded, type ContentWorld, contentChange} from "../../../../assets/zyneon/scripts/content";
 import ContentConfirmDialog from "./ContentConfirmDialog.vue";
 import JoinButton from "./JoinButton.vue";
@@ -11,6 +14,22 @@ const props = defineProps<{
 }>();
 
 const {t, d} = useI18n();
+const router = useRouter();
+/** Opens the search inside the instance view, missing outside of it. */
+const openSearch = inject(INSTANCE_SEARCH, undefined);
+
+/**
+ * Opens the search for worlds for this instance. No version is preset: a world for an older version fits too,
+ * Minecraft upgrades it when it opens it.
+ */
+const browse = (): void => {
+  if (openSearch) {
+    openSearch("world", []);
+    return;
+  }
+  const query = new URLSearchParams({category: "world", instance: props.instance});
+  void router.push(openTab(`/search?${query.toString()}`).path);
+};
 
 /** The worlds, `null` until they are loaded. */
 const worlds = ref<ContentWorld[] | null>(null);
@@ -131,6 +150,7 @@ watch(() => props.instance, () => {
     <div class="flex flex-wrap items-center gap-2">
       <input v-model="filter" type="search" class="zyn-input world-filter" :placeholder="t('pages.library.instance.content.filter')">
       <span class="text-xs opacity-50 grow">{{ t('pages.library.instance.content.worldCount', {count: worlds?.length ?? 0}) }}</span>
+      <button type="button" class="zyn-btn compact accent" v-tooltip="t('pages.library.instance.content.browseWorlds')" @click="browse"><i class="icon-search"></i>{{ t('pages.library.instance.content.browse') }}</button>
       <button type="button" class="zyn-btn compact darker" :disabled="adding" @click="addWorlds"><i class="icon-file-archive"></i>{{ t('pages.library.instance.content.addWorld') }}</button>
       <button type="button" class="zyn-btn compact darker" v-tooltip="t('pages.library.instance.content.openFolder')" @click="openContentFolder(instance, 'worlds')"><i class="icon-folder-open"></i></button>
     </div>

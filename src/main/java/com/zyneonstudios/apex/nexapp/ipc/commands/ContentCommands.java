@@ -415,24 +415,31 @@ final class ContentCommands {
     /**
      * Installs a project with its required dependencies; the call returns when the downloads are done.
      *
-     * @param request the payload contains {@code id}, {@code kind}, {@code source}, {@code projectId}, optional
+     * @param request the payload contains {@code id}, {@code kind} ({@code worlds} too, then only from CurseForge and
+     *                {@code files} holds the folder of the new world), {@code source}, {@code projectId}, optional
      *                {@code versionId} (else the newest that fits) and optional {@code replace} ({@code true} to install
-     *                a project that is installed already again)
+     *                a project that is installed already again, worlds always come as a new folder)
      * @return what was added
      * @throws IpcException with status {@code 409} if no version fits or the platform doesn't allow the download,
-     *                      {@code 502} if a download failed
+     *                      {@code 502} if a download failed or the file holds no world
      */
     private static ContentManager.Installed install(IpcRequest request) {
         LocalInstance instance = instance(request);
-        ContentKind kind = kind(request);
-        requireChangeable(instance, kind);
+        boolean world = WORLDS.equals(request.string("kind"));
+        ContentKind kind = world ? null : kind(request);
+        if (!world) requireChangeable(instance, kind);
         String source = request.string("source");
         if (!"modrinth".equals(source) && !"curseforge".equals(source)) throw IpcException.badRequest("Unknown platform");
+        if (world && !"curseforge".equals(source)) throw IpcException.badRequest("Worlds only come from CurseForge");
         String projectId = projectId(request);
         if (projectId == null) throw IpcException.badRequest("Invalid project");
         String versionId = request.string("versionId");
         if (versionId != null && !versionId.matches("[A-Za-z0-9]{1,32}")) throw IpcException.badRequest("Invalid version");
+        if (world && (!projectId.matches("\\d{1,18}") || (versionId != null && !versionId.matches("\\d{1,18}")))) {
+            throw IpcException.badRequest("Invalid project");
+        }
         try {
+            if (world) return manager().installWorld(instance, projectId, versionId);
             return manager().install(instance, kind, source, projectId, versionId, request.bool("replace", false));
         } catch (IllegalStateException e) {
             throw IpcException.conflict(e.getMessage());

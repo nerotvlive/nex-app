@@ -4,11 +4,11 @@ import {useI18n} from "vue-i18n";
 import ModalDialog from "../desktopelements/ModalDialog.vue";
 import {IpcError} from "../../../assets/zyneon/scripts/api";
 import {loaderNames, refreshInstances, useInstances, type LocalInstance} from "../../../assets/zyneon/scripts/instances";
-import {installContent, type ContentFileKind, type ContentSource} from "../../../assets/zyneon/scripts/content";
+import {installContent, type ContentSource, type InstallKind} from "../../../assets/zyneon/scripts/content";
 
 const props = defineProps<{
-  /** The kind of the project. */
-  kind: ContentFileKind;
+  /** What the project is installed as. */
+  kind: InstallKind;
   /** The platform of the project. */
   source: ContentSource;
   /** The project. */

@@ -628,7 +628,8 @@
           "lockedTitle": "Diese Instanz ist gesperrt",
           "lockedText": "Mach sie veränderbar, um Mods hinzuzufügen, zu entfernen, zu aktualisieren oder auszuschalten.",
           "unlock": "Veränderbar machen",
-          "locked": "Die Instanz ist gesperrt. Mach sie zuerst veränderbar."
+          "locked": "Die Instanz ist gesperrt. Mach sie zuerst veränderbar.",
+          "browseWorlds": "Welten auf CurseForge für diese Instanz suchen"
         },
         "settingsTabs": {
           "instance": "Instanz",

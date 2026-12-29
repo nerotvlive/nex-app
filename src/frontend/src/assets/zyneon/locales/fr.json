@@ -628,7 +628,8 @@
           "lockedTitle": "Cette instance est verrouillée",
           "lockedText": "Rendez-la modifiable pour ajouter, supprimer, mettre à jour ou désactiver des mods.",
           "unlock": "Rendre modifiable",
-          "locked": "L’instance est verrouillée. Rendez-la d’abord modifiable."
+          "locked": "L’instance est verrouillée. Rendez-la d’abord modifiable.",
+          "browseWorlds": "Rechercher des mondes sur CurseForge pour cette instance"
         },
         "settingsTabs": {
           "instance": "Instance",

@@ -4,7 +4,7 @@ import {useI18n} from "vue-i18n";
 import PackInstallDialog from "./PackInstallDialog.vue";
 import ContentInstallDialog from "./ContentInstallDialog.vue";
 import {IpcError} from "../../../assets/zyneon/scripts/api";
-import {contentKindOf, installContent, runningInstalls, type ContentFileKind, type ContentSource} from "../../../assets/zyneon/scripts/content";
+import {installContent, installKindOf, runningInstalls, type ContentSource, type InstallKind} from "../../../assets/zyneon/scripts/content";
 import type {ProjectKind, SourceId} from "../../../assets/zyneon/scripts/search";
 import {useInstances} from "../../../assets/zyneon/scripts/instances";
 
@@ -46,11 +46,14 @@ const running = ref(false);
 /** The error of the last install, empty without one. */
 const error = ref("");
 
-/** @returns the folder kind of the project, `null` for modpacks and worlds */
-const contentKind = computed<ContentFileKind | null>(() => contentKindOf(props.kind));
+/** @returns what the project is installed as, `null` for modpacks */
+const contentKind = computed<InstallKind | null>(() => installKindOf(props.kind));
 
-/** @returns the platform for single files, `null` for Zyndex indexes, which only have modpacks */
-const contentSource = computed<ContentSource | null>(() => props.source === "modrinth" || props.source === "curseforge" ? props.source : null);
+/**
+ * @returns the platform for single files and worlds, `null` for Zyndex indexes, which only have modpacks; worlds only
+ * come from CurseForge
+ */
+const contentSource = computed<ContentSource | null>(() => props.source === "curseforge" || (props.source === "modrinth" && props.kind !== "world") ? props.source : null);
 
 /** @returns `true` if mods go into a target instance that isn't changeable */
 const targetLocked = computed<boolean>(() => props.kind === "mod" && !!props.instance && instances.value.find((entry) => entry.id === props.instance)?.editable === false);
@@ -80,9 +83,6 @@ const tooltip = computed<string | null>(() => {
   if (targetLocked.value) {
     return t("install.lockedHere");
   }
-  if (props.kind === "world") {
-    return t("pages.search.results.installSoon");
-  }
   if (busy.value) {
     return props.iconOnly ? t("install.running") : null;
   }
@@ -99,7 +99,7 @@ const install = async (): Promise<void> => {
     dialog.value = "pack";
     return;
   }
-  const kind: ContentFileKind | null = contentKind.value;
+  const kind: InstallKind | null = contentKind.value;
   const source: ContentSource | null = contentSource.value;
   if (!kind || !source) {
     return;

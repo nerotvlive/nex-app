@@ -651,7 +651,6 @@ async function openFolder() {
     max-height: 4rem;
 
     .library-header-overlay {
-      backdrop-filter: blur(4px);
       opacity: 1;
       background: var(--zyn-background-transparent);
     }

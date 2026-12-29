@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {filterContent, formatSize, type ContentFile} from './content';
+import {contentKindOf, filterContent, formatSize, installKindOf, type ContentFile} from './content';
 
 /**
  * @param name the name
@@ -24,5 +24,13 @@ describe('content', () => {
         expect(filterContent(files, 'JELLY').map((f) => f.name)).toEqual(['Sodium']);
         expect(filterContent(files, '1.8').map((f) => f.name)).toEqual(['Iris']);
         expect(filterContent(files, 'iris.jar').map((f) => f.name)).toEqual(['Iris']);
+    });
+
+    it('installs worlds as worlds and modpacks not as content', () => {
+        expect(installKindOf('world')).toBe('worlds');
+        expect(contentKindOf('world')).toBeNull();
+        expect(installKindOf('mod')).toBe('mods');
+        expect(installKindOf('shader')).toBe('shaders');
+        expect(installKindOf('modpack')).toBeNull();
     });
 });

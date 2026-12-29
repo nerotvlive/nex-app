@@ -38,6 +38,9 @@ public final class ContentPlatforms {
     /** The shared Modrinth client, created on first use. */
     private static volatile ModrinthApi modrinth;
 
+    /** The CurseForge client that replaces the one of the app, {@code null} for the one of the app. */
+    private static volatile CurseforgeApi curseforge;
+
     /**
      * Only static methods.
      */
@@ -136,7 +139,17 @@ public final class ContentPlatforms {
      * @return the CurseForge client of the app
      */
     public static CurseforgeApi curseforge() {
-        return CurseforgeCommands.api();
+        CurseforgeApi api = curseforge;
+        return api != null ? api : CurseforgeCommands.api();
+    }
+
+    /**
+     * Replaces the CurseForge client, for tests.
+     *
+     * @param api the client, {@code null} for the one of the app again
+     */
+    public static void curseforge(CurseforgeApi api) {
+        curseforge = api;
     }
 
     /**

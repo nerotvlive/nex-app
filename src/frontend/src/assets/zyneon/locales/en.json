@@ -511,7 +511,8 @@
           "lockedTitle": "This instance is locked",
           "lockedText": "Make it editable to add, remove, update or switch off mods.",
           "unlock": "Make editable",
-          "locked": "The instance is locked. Make it editable first."
+          "locked": "The instance is locked. Make it editable first.",
+          "browseWorlds": "Find worlds on CurseForge for this instance"
         },
         "settingsTabs": {
           "instance": "Instance",
