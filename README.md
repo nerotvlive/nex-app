@@ -20,7 +20,7 @@ by **Zyneon Apex**, a **Zyneon Studios** division
 
 The NEX App is an open source, free, modern, cross-platform Minecraft: Java Edition modding utility, manager, installer and launcher.
 It integrates CurseForge, Modrinth and Zyndex, our own self-hostable content distribution system, and comes with a
-skin library and a layer based skin editor that also handles HD skins up to 1024×1024.
+skin library and a layer based skin editor that also handles HD skins up to 1024×1024. Currently in beta!
 
 You can also try the [web version](https://nex-app.zyneonstudios.com) in your browser as a preview.
 <br><br>
