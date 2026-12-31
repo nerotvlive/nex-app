@@ -1,5 +1,6 @@
 import {reactive, ref, watch} from "vue";
 import {WindowControls} from "./windowControls.ts";
+import {setStillPictures} from "./stillPictures.ts";
 
 declare global {
     interface Window {
@@ -39,6 +40,8 @@ export interface Appearance {
     nativeWindowBackdrop: boolean;
     /** Which animations play, a personal preference that themes don't change. */
     animations: AnimationLevel;
+    /** Keeps animated pictures (GIFs and the like) on their first frame until the mouse is over them, a personal preference. */
+    reduceMotion: boolean;
 }
 
 /** How many animations play: `none`, `reduced` (only the side menu slides) or `all`. */
@@ -61,7 +64,8 @@ export const DEFAULT_APPEARANCE: Readonly<Appearance> = Object.freeze({
     light: false,
     renderEffects: true,
     nativeWindowBackdrop: false,
-    animations: "all"
+    animations: "all",
+    reduceMotion: false
 });
 
 
@@ -69,7 +73,7 @@ export const DEFAULT_APPEARANCE: Readonly<Appearance> = Object.freeze({
  * The parts of the appearance a theme sets. The scale, the render effects and the animations are left out, they are
  * personal preferences and not part of a look.
  */
-export type ThemeValues = Omit<Appearance, "scale" | "renderEffects" | "animations">;
+export type ThemeValues = Omit<Appearance, "scale" | "renderEffects" | "animations" | "reduceMotion">;
 
 /** A named set of appearance values to switch between. */
 export interface Theme {
@@ -88,7 +92,7 @@ export const THEME_FIELDS: readonly (keyof ThemeValues)[] = Object.freeze(
     ["accent", "background", "foreground", "glow", "glowStrength", "rounding", "classicMenu", "light", "nativeWindowBackdrop", "classicMenuColor"]);
 
 function theme(id: string, values: Partial<ThemeValues>): Theme {
-    const {scale: _scale, renderEffects: _renderEffects, animations: _animations, ...defaults} = DEFAULT_APPEARANCE;
+    const {scale: _scale, renderEffects: _renderEffects, animations: _animations, reduceMotion: _reduceMotion, ...defaults} = DEFAULT_APPEARANCE;
     return {id, name: id, builtIn: true, values: {...defaults, ...values}};
 }
 
@@ -151,7 +155,8 @@ const STORAGE_KEYS: Record<keyof Appearance, string> = {
     light: THEME_KEY + "light",
     renderEffects: "nexapp.neo.settings.view.renderEffects",
     nativeWindowBackdrop: THEME_KEY + "nativeWindowBackdrop",
-    animations: "nexapp.neo.settings.view.animations"
+    animations: "nexapp.neo.settings.view.animations",
+    reduceMotion: "nexapp.neo.settings.view.reduceMotion"
 };
 /** The `format` field of exported theme files. */
 export const THEME_FILE_FORMAT = "nexapp-themes";
@@ -204,7 +209,8 @@ function loadAppearance(): Appearance {
         light: localStorage.getItem(STORAGE_KEYS.light) === "true",
         renderEffects: localStorage.getItem(STORAGE_KEYS.renderEffects) !== "false",
         nativeWindowBackdrop: localStorage.getItem(STORAGE_KEYS.nativeWindowBackdrop) === "true",
-        animations: ANIMATION_LEVELS.find(level => level === localStorage.getItem(STORAGE_KEYS.animations)) ?? DEFAULT_APPEARANCE.animations
+        animations: ANIMATION_LEVELS.find(level => level === localStorage.getItem(STORAGE_KEYS.animations)) ?? DEFAULT_APPEARANCE.animations,
+        reduceMotion: localStorage.getItem(STORAGE_KEYS.reduceMotion) === "true"
     };
 }
 
@@ -689,6 +695,7 @@ export class settings {
         document.documentElement.classList.toggle("zyn-window-backdrop", nativeBackdrop)
         document.documentElement.classList.toggle("zyn-animations-none", appearance.animations === "none");
         document.documentElement.classList.toggle("zyn-animations-reduced", appearance.animations === "reduced");
+        setStillPictures(appearance.reduceMotion);
         this.applyNativeTitlebar();
     }
 

@@ -39,7 +39,7 @@ function toggle(field: InstanceField, event: Event) {
           <div class="flex items-center justify-center gap-2">
             <SettingResetButton :visible="settings.overridden('minimizeOnStart')" @reset="settings.reset('minimizeOnStart')"/>
             <input type="checkbox" class="zyn-switch"
-                   :checked="settings.value('minimizeOnStart') ?? false"
+                   :checked="settings.value('minimizeOnStart') ?? true"
                    :disabled="!settings.data.value"
                    @change="toggle('minimizeOnStart', $event)">
           </div>
@@ -52,7 +52,7 @@ function toggle(field: InstanceField, event: Event) {
           <div class="flex items-center justify-center gap-2">
             <SettingResetButton :visible="settings.overridden('restoreOnExit')" @reset="settings.reset('restoreOnExit')"/>
             <input type="checkbox" class="zyn-switch"
-                   :checked="settings.value('restoreOnExit') ?? false"
+                   :checked="settings.value('restoreOnExit') ?? true"
                    :disabled="!settings.data.value"
                    @change="toggle('restoreOnExit', $event)">
           </div>

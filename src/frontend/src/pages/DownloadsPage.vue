@@ -4,8 +4,8 @@ import {useI18n} from "vue-i18n";
 import Card from "../components/shared/desktopelements/Card.vue";
 import DownloadCard from "../components/shared/desktopelements/DownloadCard.vue";
 import DownloadSettingsCard from "../components/shared/desktopelements/DownloadSettingsCard.vue";
-import {controlDownload, unitFactor, useDownloads, type DownloadEntry, type RateSample} from "../assets/zyneon/scripts/downloads";
-import {useApplicationStatus} from "../assets/zyneon/scripts/types/status";
+import {controlDownload, downloadDisplay, unitFactor, useDownloads, type DownloadEntry, type RateSample} from "../assets/zyneon/scripts/downloads";
+import {useApplicationStatus} from "../assets/zyneon/scripts";
 
 /** A pointer that pressed on a queued card and may start dragging it. */
 interface PendingDrag {
@@ -31,6 +31,8 @@ const active = computed(() => state.value?.jobs[0]);
 const waiting = computed(() => state.value?.jobs.slice(1) ?? []);
 const completed = computed(() => state.value?.completed ?? []);
 const unit = computed(() => state.value?.preferences.unit ?? "MB");
+/** The bandwidth limit for the header, 0 while none is set or the settings hide it. */
+const shownLimit = computed(() => downloadDisplay.limitWarning ? state.value?.preferences.limitBytesPerSecond ?? 0 : 0);
 
 // Chart
 
@@ -244,71 +246,64 @@ function drop(target?: string) {
 </script>
 
 <template>
-  <main ref="list" class="downloads w-full h-full overflow-y-auto p-4"
-        @pointermove="moveDrag"
-        @pointerup="finishDrag"
-        @pointercancel="cancelDrag"
-        @lostpointercapture="cancelDrag">
-    <p v-if="unavailable || failed" role="alert">{{ t('pages.downloads.error') }}</p>
-    <section class="active-slot zyn-br-md relative" :class="{target: over === 'header'}" data-download-target="header">
-      <button class="zyn-btn compact transparent absolute right-4 top-4 z-10"
-              :aria-label="t('pages.settings.downloads.title')"
-              v-tooltip="t('pages.settings.downloads.title')"
-              @click="showSettings = !showSettings">
-        <i :class="showSettings ? 'icon-x' : 'icon-settings'"/>
-      </button>
-      <DownloadSettingsCard v-if="showSettings"/>
-      <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
-        <div class="metrics">
-          <div><small><i class="icon-arrow-down network"/> {{ t('pages.downloads.metrics.network') }}</small><strong>{{ rate(state?.current?.network) }}</strong></div>
-          <div><small><i class="icon-chart-line"/> {{ t('pages.downloads.metrics.peak') }}</small><strong>{{ rate(state?.peak) }}</strong></div>
-          <div><small><i class="icon-hard-drive disk"/> {{ t('pages.downloads.metrics.disk') }}</small><strong>{{ rate(state?.current?.disk) }}</strong></div>
-          <div><small><i class="icon-chart-line"/> {{ t('pages.downloads.metrics.diskPeak') }}</small><strong>{{ rate(state?.diskPeak) }}</strong></div>
-        </div>
-        <svg v-if="hasChart" class="chart" viewBox="0 0 100 40" preserveAspectRatio="none" role="img" :aria-label="t('pages.downloads.metrics.chart')">
-          <g :key="chartRevision" class="chart-lines" :style="{'--chart-step': chartStep}">
-            <polygon :points="'0,40 ' + networkPoints + ' ' + chartEnd + ',40'" fill="var(--zyn-accent-trans)"/>
-            <polyline :points="networkPoints" class="network"/>
-            <polyline :points="diskPoints" class="disk" stroke-dasharray="4 3"/>
-          </g>
-        </svg>
-      </Card>
-      <DownloadCard v-if="active" :job="active" active :update-queued="updateQueued" @pause="toggle(active)" @cancel="control(active.id, 'CANCEL')"/>
-      <p v-else-if="state" class="empty"><i class="icon-circle-check"/> {{ t('pages.downloads.empty') }}</p>
-    </section>
-    <section v-if="waiting.length" class="queue">
-      <h2 class="font-bold">{{ t('pages.downloads.queue') }} · {{ n(waiting.length) }}</h2>
-      <div v-for="(job, index) in waiting" :key="job.id" class="queue-card zyn-br-md"
-           :data-download-target="job.id"
-           :class="{target: over === job.id && dragging !== job.id, dragging: dragging === job.id}"
-           @pointerdown="startDrag($event, job.id)">
-        <DownloadCard :job="job"
-                      :update-queued="updateQueued"
-                      :can-move-up="index > 0"
-                      :can-move-down="index + 1 < waiting.length"
-                      @pause="toggle(job)"
-                      @cancel="control(job.id, 'CANCEL')"
-                      @promote="control(job.id, 'PROMOTE')"
-                      @up="control(job.id, 'MOVE', waiting[index - 1]?.id)"
-                      @down="control(job.id, 'MOVE', waiting[index + 2]?.id)"/>
+  <main ref="list" class="downloads w-full h-full overflow-y-auto p-4" @pointermove="moveDrag" @pointerup="finishDrag" @pointercancel="cancelDrag" @lostpointercapture="cancelDrag">
+    <button class="zyn-btn compact transparent absolute right-8 top-8 z-10" :aria-label="t('pages.settings.downloads.title')" v-tooltip="t('pages.settings.downloads.title')" @click="showSettings = !showSettings">
+      <i :class="showSettings ? 'icon-x' : 'icon-settings'"/>
+    </button>
+    <div class="flex flex-col-reverse xl:flex-row xl:gap-4">
+      <div class="w-full">
+        <p v-if="unavailable || failed" role="alert">{{ t('pages.downloads.error') }}</p>
+        <section class="active-slot zyn-br-md relative" :class="{target: over === 'header'}" data-download-target="header">
+          <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
+            <div v-if="shownLimit > 0" class="zyn-text-warning-alt p-4 pb-0 flex gap-1">
+              <small><i class="icon-gauge"/> {{ t('pages.downloads.metrics.limit') }}</small>
+              <small class="font-bold">{{ rate(shownLimit) }}</small>
+            </div>
+
+            <div class="metrics">
+              <div><small><i class="icon-arrow-down network"/> {{ t('pages.downloads.metrics.network') }}</small><strong>{{ rate(state?.current?.network) }}</strong></div>
+              <div><small><i class="icon-chart-line"/> {{ t('pages.downloads.metrics.peak') }}</small><strong>{{ rate(state?.peak) }}</strong></div>
+              <div><small><i class="icon-hard-drive disk"/> {{ t('pages.downloads.metrics.disk') }}</small><strong>{{ rate(state?.current?.disk) }}</strong></div>
+              <div><small><i class="icon-chart-line"/> {{ t('pages.downloads.metrics.diskPeak') }}</small><strong>{{ rate(state?.diskPeak) }}</strong></div>
+            </div>
+            <svg v-if="hasChart" class="chart" viewBox="0 0 100 40" preserveAspectRatio="none" role="img" :aria-label="t('pages.downloads.metrics.chart')">
+              <g :key="chartRevision" class="chart-lines" :style="{'--chart-step': chartStep}">
+                <polygon :points="'0,40 ' + networkPoints + ' ' + chartEnd + ',40'" fill="var(--zyn-accent-trans)"/>
+                <polyline :points="networkPoints" class="network"/>
+                <polyline :points="diskPoints" class="disk" stroke-dasharray="4 3"/>
+              </g>
+            </svg>
+          </Card>
+          <DownloadCard v-if="active" :job="active" active :update-queued="updateQueued" @pause="toggle(active)" @cancel="control(active.id, 'CANCEL')"/>
+          <p v-else-if="state" class="empty"><i class="icon-circle-check"/> {{ t('pages.downloads.empty') }}</p>
+        </section>
+        <section v-if="waiting.length" class="queue">
+          <h2 class="font-bold">{{ t('pages.downloads.queue') }} · {{ n(waiting.length) }}</h2>
+          <div v-for="(job, index) in waiting" :key="job.id" class="queue-card zyn-br-md" :data-download-target="job.id" :class="{target: over === job.id && dragging !== job.id, dragging: dragging === job.id}" @pointerdown="startDrag($event, job.id)">
+            <DownloadCard :job="job" :update-queued="updateQueued" :can-move-up="index > 0" :can-move-down="index + 1 < waiting.length" @pause="toggle(job)" @cancel="control(job.id, 'CANCEL')" @promote="control(job.id, 'PROMOTE')" @up="control(job.id, 'MOVE', waiting[index - 1]?.id)" @down="control(job.id, 'MOVE', waiting[index + 2]?.id)"/>
+          </div>
+          <div class="end-zone" :class="{target: over === 'end'}" data-download-target="end">
+            <span v-if="dragging">{{ t('pages.downloads.actions.end') }}</span>
+          </div>
+        </section>
+        <section v-if="state?.failed?.length" class="queue">
+          <h2 class="font-bold">{{ t('pages.downloads.failed') }} · {{ n(state.failed.length) }}</h2>
+          <DownloadCard v-for="job in state.failed" :key="job.id" :job="job" failed @retry="control(job.id, 'RETRY')" @cancel="control(job.id, 'CANCEL')"/>
+        </section>
+        <section v-if="completed.length" class="queue">
+          <h2 class="font-bold">{{ t('pages.downloads.completed') }} · {{ n(completed.length) }}</h2>
+          <DownloadCard v-for="job in completed" :key="job.id" :job="job" finished @dismiss="control(job.id, 'DISMISS')"/>
+        </section>
+        <Teleport to="body">
+          <div v-if="draggedJob" class="drag-preview" :style="previewStyle" inert aria-hidden="true">
+            <DownloadCard :job="draggedJob" :can-move-up="draggedIndex > 0" :can-move-down="draggedIndex + 1 < waiting.length"/>
+          </div>
+        </Teleport>
       </div>
-      <div class="end-zone" :class="{target: over === 'end'}" data-download-target="end">
-        <span v-if="dragging">{{ t('pages.downloads.actions.end') }}</span>
+      <div class="mb-4 w-full xl:max-w-1/3" v-if="showSettings">
+        <DownloadSettingsCard v-if="showSettings"/>
       </div>
-    </section>
-    <section v-if="state?.failed?.length" class="queue">
-      <h2 class="font-bold">{{ t('pages.downloads.failed') }} · {{ n(state.failed.length) }}</h2>
-      <DownloadCard v-for="job in state.failed" :key="job.id" :job="job" failed @retry="control(job.id, 'RETRY')" @cancel="control(job.id, 'CANCEL')"/>
-    </section>
-    <section v-if="completed.length" class="queue">
-      <h2 class="font-bold">{{ t('pages.downloads.completed') }} · {{ n(completed.length) }}</h2>
-      <DownloadCard v-for="job in completed" :key="job.id" :job="job" finished @dismiss="control(job.id, 'DISMISS')"/>
-    </section>
-    <Teleport to="body">
-      <div v-if="draggedJob" class="drag-preview" :style="previewStyle" inert aria-hidden="true">
-        <DownloadCard :job="draggedJob" :can-move-up="draggedIndex > 0" :can-move-down="draggedIndex + 1 < waiting.length"/>
-      </div>
-    </Teleport>
+    </div>
   </main>
 </template>
 

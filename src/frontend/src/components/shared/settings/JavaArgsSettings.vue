@@ -175,7 +175,7 @@ function saveText(field: InstanceField, event: Event) {
             </div>
             <label class="value memory-value">
               <input type="number" :min="unit === 'gb' ? 0.5 : 512" :max="unit === 'gb' ? maxMemory / 1024 : maxMemory"
-                     :step="unit === 'gb' ? 0.5 : 512" placeholder="4096"
+                     :step="unit === 'gb' ? 0.5 : 512" :placeholder="unit === 'gb' ? '4' : '4096'"
                      class="memory-input" :value="shownMemory" :disabled="!settings.data.value"
                      @change="saveMemory"/>
               <button type="button" class="memory-unit" @click.prevent="toggleUnit">

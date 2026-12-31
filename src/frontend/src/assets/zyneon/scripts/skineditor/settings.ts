@@ -47,7 +47,14 @@ export interface SkinEditorSettings {
     layerThumbnails: boolean;
     /** The options of the last skin created with the new skin dialog, `null` before the first one. */
     lastNew: LastNewSkin | null;
+    /** The pose the 3D player of the skin library starts with. */
+    libraryPose: LibraryPose;
+    /** Whether the 3D player of the skin library makes a random gesture now and then while it idles. */
+    libraryGestures: boolean;
 }
+
+/** The poses the 3D player of the skin library can start with: standing still, idling or walking. */
+export type LibraryPose = 'stand' | 'idle' | 'walk';
 
 /** Which graphics card the 3D view asks the browser for. */
 export type GpuPreference = 'default' | 'high-performance' | 'low-power';
@@ -79,11 +86,14 @@ export const DEFAULT_SKIN_EDITOR_SETTINGS: SkinEditorSettings = {
     antialias: true,
     renderScale: 0,
     layerThumbnails: true,
-    lastNew: null
+    lastNew: null,
+    libraryPose: 'idle',
+    libraryGestures: true
 };
 
 /** The preferences shown together in one card of the settings, each card can be reset on its own. */
 export const SKIN_EDITOR_SETTING_GROUPS = {
+    library: ['libraryPose', 'libraryGestures'],
     tools: ['returnFromPicker', 'middleClickFills', 'historySteps'],
     view: ['grid2d', 'grid3dBase', 'grid3dOverlay', 'shading', 'renderEffects'],
     project: ['autosaveDrafts', 'defaultFormat', 'defaultModel', 'defaultScale', 'defaultStorage'],

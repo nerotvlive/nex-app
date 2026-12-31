@@ -420,7 +420,7 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
               <input type="checkbox" class="zyn-switch" v-model="appearance.renderEffects">
             </div>
           </div>
-          <div class="flex flex-col lg:justify-between lg:flex-row gap-2 py-2" :class="{'border-b': canChangeFrame}">
+          <div class="flex flex-col lg:justify-between lg:flex-row gap-2 py-2 border-b">
             <p>
               <span class="text-base">{{ t("pages.settings.appearance.personal.animations.title") }}</span><br>
               <span class="opacity-50">{{ t("pages.settings.appearance.personal.animations.description") }}</span>
@@ -429,6 +429,15 @@ const commitTyped = (event: Event, min: number, max: number, apply: (value: numb
               <div class="zyn-segmented">
                 <button v-for="level in ANIMATION_LEVELS" :key="level" type="button" :class="{'active': appearance.animations === level}" @click="appearance.animations = level">{{ t('pages.settings.appearance.personal.animations.' + level) }}</button>
               </div>
+            </div>
+          </div>
+          <div class="flex flex-col lg:justify-between lg:flex-row py-2" :class="{'border-b': canChangeFrame}">
+            <p>
+              <span class="text-base">{{ t("pages.settings.appearance.personal.reduceMotion.title") }}</span><br>
+              <span class="opacity-50">{{ t("pages.settings.appearance.personal.reduceMotion.description") }}</span>
+            </p>
+            <div class="flex items-center justify-center">
+              <input type="checkbox" class="zyn-switch" v-model="appearance.reduceMotion" :aria-label="t('pages.settings.appearance.personal.reduceMotion.title')">
             </div>
           </div>
           <div v-if="canChangeFrame" class="flex flex-col lg:justify-between lg:flex-row py-2">

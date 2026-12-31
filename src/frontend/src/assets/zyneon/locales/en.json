@@ -215,7 +215,8 @@
         "peak": "Network peak",
         "disk": "Disk writes",
         "diskPeak": "Peak disk writes",
-        "chart": "Network and disk activity over the last 60 seconds of downloading"
+        "chart": "Network and disk activity over the last 60 seconds of downloading",
+        "limit": "Limited to"
       },
       "failed": "Failed downloads",
       "queue": "Queue",
@@ -255,7 +256,12 @@
         "cancel": "Cancel download",
         "end": "Move to end of queue"
       },
-      "error": "Could not update downloads. Please try again."
+      "error": "Could not update downloads. Please try again.",
+      "time": {
+        "elapsed": "Running for {time}",
+        "took": "Took {time}",
+        "remaining": "About {time} left"
+      }
     },
     "error": {
       "title": "Error",
@@ -886,6 +892,10 @@
         "toggle": "Development mode",
         "restarting": "Windows restart…"
       },
+      "setup": {
+        "title": "Rerun setup",
+        "description": "Opens the initial setup of the NEX App and lets you go through it again."
+      },
       "secondary": {
         "title": "Launch Secondary Frame",
         "description": "Launches a secondary frame to debug and test features. You can select the page you want to pop out from the dropdown menu.",
@@ -927,9 +937,8 @@
         "tools": "Tools & Experiments",
         "additional": "Additional settings",
         "about": "About NEX App",
-        "setup": "Rerun setup",
         "update": "Update available",
-        "skineditor": "Skin editor"
+        "skineditor": "Skin management"
       },
       "instance": {
         "path": {
@@ -1039,9 +1048,21 @@
         },
         "limit": {
           "title": "Download limit ({unit})",
-          "description": "Enter 0 for unlimited bandwidth. The limit applies across all files."
+          "description": "Empty means unlimited. The limit applies to all downloads together."
         },
-        "error": "Could not update download settings."
+        "error": "Could not update download settings.",
+        "showElapsed": {
+          "title": "Show elapsed time",
+          "description": "How long the running download has been going and how long finished ones took."
+        },
+        "showRemaining": {
+          "title": "Show remaining time",
+          "description": "About how long the running download still takes, from its speed so far."
+        },
+        "limitWarning": {
+          "title": "Show download limit",
+          "description": "Shows the limit at the top of the download page while one is set."
+        }
       },
       "general": {
         "basics": {
@@ -1182,6 +1203,10 @@
             "none": "None",
             "reduced": "Reduced",
             "all": "All"
+          },
+          "reduceMotion": {
+            "title": "Reduce motion",
+            "description": "Animated pictures like GIFs stay on their first frame and only play while the mouse is over them."
           }
         },
         "display": {
@@ -1355,6 +1380,20 @@
           "recreate": "Renew",
           "remove": "Remove",
           "failed": "The shortcut couldn't be changed, the log has the details."
+        },
+        "library": {
+          "title": "Skin library 3D player"
+        },
+        "libraryPose": {
+          "title": "Starting pose",
+          "description": "How the player stands when the skin library opens. You can still switch it on the player.",
+          "stand": "Still",
+          "idle": "Idle",
+          "walk": "Walking"
+        },
+        "libraryGestures": {
+          "title": "Enable gestures",
+          "description": "In the idle pose the player makes a random gesture now and then."
         }
       },
       "search": {
@@ -1409,6 +1448,10 @@
             "failed": "The index couldn't be saved."
           }
         }
+      },
+      "find": {
+        "placeholder": "Search…",
+        "empty": "No setting matches \"{query}\"."
       }
     },
     "resource": {

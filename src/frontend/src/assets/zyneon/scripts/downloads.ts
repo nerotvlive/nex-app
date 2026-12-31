@@ -1,4 +1,4 @@
-import {onMounted, onUnmounted, ref, shallowRef, watch, type Ref} from "vue";
+import {onMounted, onUnmounted, reactive, ref, shallowRef, watch, type Ref} from "vue";
 import {hasBackend, ipcInvoke} from "./api";
 
 /** Decimal units supported by the transfer monitor and bandwidth limit. */
@@ -17,6 +17,87 @@ export interface DownloadEntry {
     size: number;
     done: number;
     total: number;
+    /** How long the group has been working in this session (first in the queue, not paused), in milliseconds. */
+    elapsedMillis?: number;
+}
+
+/** Which times and hints the download page shows. */
+export interface DownloadDisplay {
+    /** Shows how long a download has been running and how long a finished one took. */
+    showElapsed: boolean;
+    /** Shows about how long the running download still takes. */
+    showRemaining: boolean;
+    /** Shows the bandwidth limit in the header of the download page while one is set. */
+    limitWarning: boolean;
+}
+
+/** The choices of a fresh installation. */
+const DEFAULT_DISPLAY: Readonly<DownloadDisplay> = Object.freeze({showElapsed: false, showRemaining: true, limitWarning: true});
+
+/** Where the choices of the download page are kept. */
+const DISPLAY_KEY = "nexapp.neo.downloads.display";
+
+/**
+ * @returns the stored choices of the download page, the defaults for missing or broken values
+ */
+function loadDisplay(): DownloadDisplay {
+    const display: DownloadDisplay = {...DEFAULT_DISPLAY};
+    try {
+        const stored = JSON.parse(localStorage.getItem(DISPLAY_KEY) ?? "{}") as Record<string, unknown>;
+        for (const key of Object.keys(DEFAULT_DISPLAY) as (keyof DownloadDisplay)[]) {
+            if (typeof stored[key] === "boolean") display[key] = stored[key];
+        }
+    } catch {
+        return display;
+    }
+    return display;
+}
+
+/** The choices of the download page, saved on every change. */
+export const downloadDisplay = reactive<DownloadDisplay>(loadDisplay());
+
+watch(downloadDisplay, value => {
+    try {
+        localStorage.setItem(DISPLAY_KEY, JSON.stringify(value));
+    } catch {
+        // the choices just aren't kept
+    }
+}, {deep: true});
+
+/** Seconds of work before an estimate is shown, the first seconds are too uneven. */
+const ESTIMATE_AFTER = 3;
+
+/**
+ * Estimates how long a download still takes: from the bytes still missing and the average speed so far, or for
+ * Minecraft, which counts work units, from its progress.
+ *
+ * @param job the download group
+ * @returns the remaining seconds, `undefined` while no sensible estimate exists (paused, just started, unknown size)
+ */
+export function remainingSeconds(job: DownloadEntry): number | undefined {
+    const elapsed = (job.elapsedMillis ?? 0) / 1000;
+    if (job.paused || elapsed < ESTIMATE_AFTER) return undefined;
+    if (job.kind !== "minecraft" && job.size > 0) {
+        const missing = job.size - job.downloaded;
+        if (missing <= 0) return 0;
+        const speed = job.downloaded / elapsed;
+        return speed > 0 ? missing / speed : undefined;
+    }
+    const progress = downloadProgress(job);
+    if (progress === undefined || progress < 0.02) return undefined;
+    return elapsed * (1 - progress) / progress;
+}
+
+/**
+ * @param seconds a duration
+ * @returns it as `m:ss` or `h:mm:ss`
+ */
+export function formatDuration(seconds: number): string {
+    const total = Math.max(0, Math.round(seconds));
+    const hours = Math.floor(total / 3600);
+    const minutes = Math.floor(total % 3600 / 60);
+    const rest = String(total % 60).padStart(2, "0");
+    return hours > 0 ? `${hours}:${String(minutes).padStart(2, "0")}:${rest}` : `${minutes}:${rest}`;
 }
 
 /**

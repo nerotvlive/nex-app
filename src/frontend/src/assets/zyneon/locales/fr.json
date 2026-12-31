@@ -332,7 +332,8 @@
         "peak": "Débit réseau maximal",
         "disk": "Écriture sur disque",
         "diskPeak": "Débit d’écriture maximal",
-        "chart": "Activité réseau et disque pendant les 60 dernières secondes de téléchargement"
+        "chart": "Activité réseau et disque pendant les 60 dernières secondes de téléchargement",
+        "limit": "Limité à"
       },
       "failed": "Téléchargements en échec",
       "queue": "File d’attente",
@@ -372,7 +373,12 @@
         "cancel": "Annuler le téléchargement",
         "end": "Déplacer en fin de file"
       },
-      "error": "Impossible d’actualiser les téléchargements. Veuillez réessayer."
+      "error": "Impossible d’actualiser les téléchargements. Veuillez réessayer.",
+      "time": {
+        "elapsed": "En cours depuis {time}",
+        "took": "Durée {time}",
+        "remaining": "Encore environ {time}"
+      }
     },
     "error": {
       "title": "Erreur",
@@ -1003,6 +1009,10 @@
         "toggle": "Mode développeur",
         "restarting": "Redémarrage des fenêtres…"
       },
+      "setup": {
+        "title": "Relancer la configuration",
+        "description": "Ouvre la configuration initiale de l'application NEX et te permet de la parcourir à nouveau."
+      },
       "secondary": {
         "title": "Lancer une fenêtre secondaire",
         "description": "Lance une fenêtre secondaire pour déboguer et tester des fonctionnalités. Vous pouvez sélectionner la page que vous souhaitez détacher dans le menu déroulant.",
@@ -1044,9 +1054,8 @@
         "tools": "Outils & Expériences",
         "additional": "Options supplémentaires",
         "about": "À propos de NEX App",
-        "setup": "Relancer la configuration",
         "update": "Update disponible",
-        "skineditor": "Éditeur de skins"
+        "skineditor": "Gestion des skins"
       },
       "instance": {
         "path": {
@@ -1156,9 +1165,21 @@
         },
         "limit": {
           "title": "Limite de téléchargement ({unit})",
-          "description": "Saisissez 0 pour un débit illimité. La limite est partagée entre tous les fichiers."
+          "description": "Vide signifie illimité. La limite s’applique à tous les téléchargements ensemble."
         },
-        "error": "Impossible d’actualiser les paramètres de téléchargement."
+        "error": "Impossible d’actualiser les paramètres de téléchargement.",
+        "showElapsed": {
+          "title": "Afficher le temps écoulé",
+          "description": "Depuis combien de temps le téléchargement en cours dure et combien de temps les téléchargements terminés ont pris."
+        },
+        "showRemaining": {
+          "title": "Afficher le temps restant",
+          "description": "Environ combien de temps le téléchargement en cours va encore durer, estimé à partir de sa vitesse jusqu’ici."
+        },
+        "limitWarning": {
+          "title": "Afficher la limite de téléchargement",
+          "description": "Affiche la limite en haut de la page des téléchargements tant qu’une limite est définie."
+        }
       },
       "general": {
         "basics": {
@@ -1299,6 +1320,10 @@
             "none": "Aucune",
             "reduced": "Réduites",
             "all": "Toutes"
+          },
+          "reduceMotion": {
+            "title": "Réduire les mouvements",
+            "description": "Les images animées comme les GIF restent sur leur première image et ne s’animent que lorsque la souris les survole."
           }
         },
         "display": {
@@ -1472,6 +1497,20 @@
           "recreate": "Renouveler",
           "remove": "Supprimer",
           "failed": "Le raccourci n'a pas pu être modifié, vous trouverez les détails dans le journal."
+        },
+        "library": {
+          "title": "Lecteur 3D de la bibliothèque de skins"
+        },
+        "libraryPose": {
+          "title": "Pose de départ",
+          "description": "La position du joueur à l’ouverture de la bibliothèque de skins. Vous pouvez toujours la changer sur le joueur.",
+          "stand": "Immobile",
+          "idle": "Au repos",
+          "walk": "Marche"
+        },
+        "libraryGestures": {
+          "title": "Activer les gestes",
+          "description": "Dans la pose au repos, le joueur fait de temps en temps un geste au hasard."
         }
       },
       "search": {
@@ -1526,6 +1565,10 @@
             "failed": "La source n’a pas pu être enregistrée."
           }
         }
+      },
+      "find": {
+        "placeholder": "Rechercher…",
+        "empty": "Aucun paramètre ne correspond à « {query} »."
       }
     },
     "skineditor": {

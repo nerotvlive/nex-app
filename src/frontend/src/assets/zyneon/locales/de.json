@@ -332,7 +332,8 @@
         "peak": "Netzwerkspitze",
         "disk": "Laufwerk",
         "diskPeak": "Max. Schreibrate",
-        "chart": "Netzwerk- und Schreibgeschwindigkeit während der letzten 60 Sekunden Downloadaktivität"
+        "chart": "Netzwerk- und Schreibgeschwindigkeit während der letzten 60 Sekunden Downloadaktivität",
+        "limit": "Begrenzt auf"
       },
       "failed": "Fehlgeschlagene Downloads",
       "queue": "Warteschlange",
@@ -372,7 +373,12 @@
         "cancel": "Download abbrechen",
         "end": "Ans Ende der Warteschlange schieben"
       },
-      "error": "Die Downloads konnten nicht aktualisiert werden. Versuch es bitte noch mal."
+      "error": "Die Downloads konnten nicht aktualisiert werden. Versuch es bitte noch mal.",
+      "time": {
+        "elapsed": "Läuft seit {time}",
+        "took": "Dauer {time}",
+        "remaining": "Noch etwa {time}"
+      }
     },
     "error": {
       "title": "Fehler",
@@ -1003,6 +1009,10 @@
         "toggle": "Entwicklermodus",
         "restarting": "Fenster starten neu…"
       },
+      "setup": {
+        "title": "Einrichtung wiederholen",
+        "description": "Öffnet die Ersteinrichtung der NEX App und lässt dich sie erneut durchlaufen."
+      },
       "secondary": {
         "title": "Seite in eigenem Fenster öffnen",
         "description": "Öffnet eine Seite zum Testen in einem eigenen Fenster. Wähl die Seite einfach im Menü aus.",
@@ -1044,9 +1054,8 @@
         "tools": "Tools & Experimente",
         "additional": "Zusätzliche Optionen",
         "about": "Über die NEX App",
-        "setup": "Einrichtung wiederholen",
         "update": "Update verfügbar",
-        "skineditor": "Skin Editor"
+        "skineditor": "Skinverwaltung"
       },
       "instance": {
         "path": {
@@ -1156,9 +1165,21 @@
         },
         "limit": {
           "title": "Downloadlimit ({unit})",
-          "description": "0 heißt unbegrenzt. Das Limit gilt für alle Downloads zusammen."
+          "description": "Leer heißt unbegrenzt. Das Limit gilt für alle Downloads zusammen."
         },
-        "error": "Die Download-Einstellungen konnten nicht aktualisiert werden."
+        "error": "Die Download-Einstellungen konnten nicht aktualisiert werden.",
+        "showElapsed": {
+          "title": "Verstrichene Zeit anzeigen",
+          "description": "Wie lange der laufende Download schon dauert und wie lange fertige gedauert haben."
+        },
+        "showRemaining": {
+          "title": "Verbleibende Zeit anzeigen",
+          "description": "Wie lange der laufende Download noch ungefähr dauert, geschätzt aus der bisherigen Geschwindigkeit."
+        },
+        "limitWarning": {
+          "title": "Downloadlimit anzeigen",
+          "description": "Zeigt oben auf der Downloadseite, worauf Downloads gerade begrenzt sind, solange ein Limit gesetzt ist."
+        }
       },
       "general": {
         "basics": {
@@ -1299,6 +1320,10 @@
             "none": "Keine",
             "reduced": "Reduziert",
             "all": "Alle"
+          },
+          "reduceMotion": {
+            "title": "Bewegung reduzieren",
+            "description": "Animierte Bilder wie GIFs bleiben beim ersten Bild stehen und laufen nur, solange die Maus darüber ist."
           }
         },
         "display": {
@@ -1472,6 +1497,20 @@
           "recreate": "Erneuern",
           "remove": "Entfernen",
           "failed": "Die Verknüpfung konnte nicht geändert werden, Details stehen im Log."
+        },
+        "library": {
+          "title": "3D Player der Skin Bibliothek"
+        },
+        "libraryPose": {
+          "title": "Startpose",
+          "description": "So steht der Player, wenn die Skin Bibliothek aufgeht. Am Player selbst kannst du sie weiter umschalten.",
+          "stand": "Still",
+          "idle": "Idle",
+          "walk": "Laufen"
+        },
+        "libraryGestures": {
+          "title": "Gesten aktivieren",
+          "description": "Der Player macht in der Idle Pose ab und zu eine zufällige Geste."
         }
       },
       "search": {
@@ -1526,6 +1565,10 @@
             "failed": "Die Quelle konnte nicht gespeichert werden."
           }
         }
+      },
+      "find": {
+        "placeholder": "Durchsuchen…",
+        "empty": "Keine Einstellung passt zu „{query}“."
       }
     },
     "skineditor": {

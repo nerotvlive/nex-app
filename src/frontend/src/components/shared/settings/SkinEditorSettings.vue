@@ -43,6 +43,16 @@ const sizeLabel = (scale: number): string => skinWidth(scale) + '×' + skinHeigh
 
 const sections = computed<Section[]>(() => [
   {
+    id: 'library', icon: 'icon-person', rows: [
+      {key: 'libraryPose', kind: 'select', choices: [
+        {value: 'stand', label: t('pages.settings.skineditor.libraryPose.stand')},
+        {value: 'idle', label: t('pages.settings.skineditor.libraryPose.idle')},
+        {value: 'walk', label: t('pages.settings.skineditor.libraryPose.walk')}
+      ]},
+      {key: 'libraryGestures', kind: 'switch'}
+    ]
+  },
+  {
     id: 'tools', icon: 'icon-pencil', rows: [
       {key: 'returnFromPicker', kind: 'switch'},
       {key: 'middleClickFills', kind: 'switch'},

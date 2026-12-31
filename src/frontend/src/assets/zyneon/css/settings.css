@@ -171,3 +171,33 @@
         margin: 0;
     }
 }
+
+.settings [data-settings-miss] {
+    display: none !important;
+}
+
+.settings .settings-searching [data-search-label]::before {
+    content: attr(data-search-label);
+    display: block;
+    padding: 1rem 1rem 0;
+    font-weight: 700;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    opacity: 0.6;
+}
+
+.settings .settings-search-dim {
+    opacity: 0.4;
+}
+
+body .side-menu .settings-search.zyn-btn.compact {
+    margin: 0 0.5rem 0.5rem;
+    padding: 0 0.75rem 0.14rem;
+    justify-content: flex-start;
+    cursor: text;
+    text-overflow: ellipsis;
+}
+
+body .side-menu .settings-search::placeholder {
+    text-overflow: ellipsis;
+}

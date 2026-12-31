@@ -24,7 +24,7 @@ const props = withDefaults(defineProps<{
   controls?: boolean
   /** Where the buttons for pose and back accessory go instead of above the model, for example into a header. */
   controlsTo?: HTMLElement | null
-}>(), {pose: 'idle', cape: null, controls: true, controlsTo: null});
+}>(), {pose: undefined, cape: null, controls: true, controlsTo: null});
 const emit = defineEmits<{
   (event: 'error', error: unknown): void
   /** The user chose an arm model with the buttons, the page can keep it in `model`. */
@@ -34,7 +34,7 @@ const {t} = useI18n();
 
 const container = ref<HTMLDivElement | null>(null);
 const state = ref<'empty' | 'loading' | 'ready' | 'error' | 'unsupported'>('empty');
-const pose = ref<Pose>(props.pose);
+const pose = ref<Pose>(props.pose ?? skinEditorSettings.libraryPose);
 const model = ref<SkinModel>(props.model ?? 'classic');
 const poses: { id: Pose, icon: string }[] = [
   {id: 'stand', icon: 'icon-person'},
@@ -161,7 +161,7 @@ onMounted(() => {
   }
   renderer.setShading(true);
   renderer.setTurntable(true);
-  renderer.setIdleGestures(true);
+  renderer.setIdleGestures(skinEditorSettings.libraryGestures);
   renderer.setAwayListener(rememberAway);
   renderer.setPose(pose.value);
   applyBack();
@@ -640,7 +640,11 @@ const chooseModel = (value: SkinModel) => {
   emit('update:model', value);
 };
 watch(() => [props.source, props.model, props.cape, props.pose, props.back, pose.value, back.value, model.value], () => void activity());
-watch(() => props.pose, value => pose.value = value);
+watch(() => props.pose, value => pose.value = value ?? skinEditorSettings.libraryPose);
+watch(() => skinEditorSettings.libraryPose, value => {
+  if (!props.pose) pose.value = value;
+});
+watch(() => skinEditorSettings.libraryGestures, value => renderer?.setIdleGestures(value));
 watch(() => props.back, value => {
   if (value) back.value = value;
 });

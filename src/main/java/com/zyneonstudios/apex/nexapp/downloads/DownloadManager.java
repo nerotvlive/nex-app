@@ -170,9 +170,11 @@ public final class DownloadManager {
      * @param size           the known size of all files, -1 while no size is known
      * @param done           the finished work units of the current step
      * @param total          all work units of the current step, 0 if unknown
+     * @param elapsedMillis  how long the group has been working (first in the queue, not paused and not failed), in
+     *                       milliseconds of this session
      */
     public record Entry(UUID id, String kind, String version, boolean paused, Integer httpStatus, long retryInSeconds,
-                        long received, long downloaded, long size, long done, long total) {
+                        long received, long downloaded, long size, long done, long total, long elapsedMillis) {
     }
 
     /**
@@ -520,6 +522,12 @@ public final class DownloadManager {
      * Saves the journal and wakes all producers after the queue changed.
      */
     private void queueChanged() {
+        for (Job job : queue) {
+            job.updateClock();
+        }
+        for (Job job : failures) {
+            job.updateClock();
+        }
         save();
         updateRunning();
         notifyAll();
@@ -644,6 +652,12 @@ public final class DownloadManager {
         /** All work units of the current step. */
         private long total;
 
+        /** The working time of the group before {@link #activeSince}, in nanoseconds. */
+        private long activeNanos;
+
+        /** Since when the group works, from {@link System#nanoTime()}, 0 while it doesn't. */
+        private long activeSince;
+
         /**
          * Creates a group.
          *
@@ -705,7 +719,24 @@ public final class DownloadManager {
                 seconds = Math.max(0, Math.ceilDiv(deadline - System.nanoTime(), 1_000_000_000L));
             }
             long shownBytes = Math.max(restoredBytes, downloaded);
-            return new Entry(id, kind, version, paused, httpStatus, seconds, received, shownBytes, size, done, total);
+            long working = activeNanos + (activeSince != 0 ? System.nanoTime() - activeSince : 0);
+            return new Entry(id, kind, version, paused, httpStatus, seconds, received, shownBytes, size, done, total,
+                    TimeUnit.NANOSECONDS.toMillis(working));
+        }
+
+        /**
+         * Adds the time since the last call to the working time if the group worked meanwhile, and starts or stops the
+         * clock for its current state. Must hold the monitor.
+         */
+        private void updateClock() {
+            long now = System.nanoTime();
+            if (activeSince != 0) {
+                activeNanos += now - activeSince;
+                activeSince = 0;
+            }
+            if (!cancelled && !failed && !paused && !queue.isEmpty() && queue.getFirst() == this) {
+                activeSince = now;
+            }
         }
 
         /**
@@ -763,6 +794,7 @@ public final class DownloadManager {
                     awaitTurn();
                     size = downloaded;
                     restoredBytes = 0;
+                    updateClock();
                     completed.putFirst(id, entry());
                     queue.remove(this);
                     queueChanged();

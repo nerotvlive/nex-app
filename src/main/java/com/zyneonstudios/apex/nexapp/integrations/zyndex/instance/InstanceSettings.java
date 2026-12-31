@@ -159,8 +159,8 @@ public final class InstanceSettings {
         values.put("memory", 4096);
         values.put("jvmArguments", "");
         values.put("environmentArguments", "");
-        values.put("minimizeOnStart", false);
-        values.put("restoreOnExit", false);
+        values.put("minimizeOnStart", true);
+        values.put("restoreOnExit", true);
         values.put("backupBeforeUpdate", true);
         values.put("restoreRemovedPackFiles", false);
         return values;

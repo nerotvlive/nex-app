@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
-import {saveDownloadSettings, unitFactor, useDownloads, type SpeedUnit} from "../../../assets/zyneon/scripts/downloads";
+import {downloadDisplay, saveDownloadSettings, unitFactor, useDownloads, type DownloadDisplay, type SpeedUnit} from "../../../assets/zyneon/scripts/downloads";
 import Card from "../desktopelements/Card.vue";
 
 const {t} = useI18n();
@@ -11,11 +11,20 @@ const speed = ref<number | string>(0);
 const saving = ref(false);
 const failed = ref(false);
 
+/**
+ * @param limit    the limit in bytes per second, `0` for none
+ * @param nextUnit the unit it is shown in
+ * @returns the value of the limit field, empty for no limit
+ */
+function shownLimit(limit: number, nextUnit: SpeedUnit): number | string {
+  return limit === 0 ? "" : limit / unitFactor(nextUnit);
+}
+
 function syncPreferences() {
   const preferences = state.value?.preferences;
   if (!preferences) return;
   unit.value = preferences.unit;
-  speed.value = preferences.limitBytesPerSecond / unitFactor(preferences.unit);
+  speed.value = shownLimit(preferences.limitBytesPerSecond, preferences.unit);
 }
 
 watch([() => state.value?.preferences.unit, () => state.value?.preferences.limitBytesPerSecond],
@@ -25,7 +34,7 @@ async function applySettings(nextUnit: SpeedUnit, limit: number) {
   const current = state.value?.preferences;
   if (!current || saving.value) return;
   unit.value = nextUnit;
-  speed.value = limit / unitFactor(nextUnit);
+  speed.value = shownLimit(limit, nextUnit);
   failed.value = false;
   if (current.unit === nextUnit && current.limitBytesPerSecond === limit) return;
   saving.value = true;
@@ -46,13 +55,16 @@ function switchUnit(event: Event) {
   void applySettings(nextUnit, preferences.limitBytesPerSecond);
 }
 
+/** The switches for what the download page shows, in their order. */
+const DISPLAY_SWITCHES: (keyof DownloadDisplay)[] = ["showElapsed", "showRemaining", "limitWarning"];
+
 function changeLimit(event: Event) {
   const input = event.target as HTMLInputElement;
   if (!input.reportValidity()) {
     syncPreferences();
     return;
   }
-  const value = input.valueAsNumber;
+  const value = input.value === "" ? 0 : input.valueAsNumber;
   let bytes = 0;
   if (value !== 0) {
     bytes = Math.max(1, Math.round(value * unitFactor(unit.value)));
@@ -83,15 +95,24 @@ function changeLimit(event: Event) {
             </select>
           </div>
         </div>
-        <div class="flex justify-between py-2">
+        <div class="flex justify-between border-b py-2">
           <p>
             <span id="download-limit-label" class="text-base">{{ t('pages.settings.downloads.limit.title', {unit: unit + '/s'}) }}</span><br>
             <span id="download-limit-help" class="opacity-50">{{ t('pages.settings.downloads.limit.description') }}</span>
           </p>
           <div class="flex items-center justify-center">
-            <input class="zyn-input compact shadowless w-18" type="number" min="0" step="any" required
+            <input class="zyn-input compact shadowless w-18" type="number" min="0" step="any" placeholder="∞"
                    :max="1e12 / unitFactor(unit)" :disabled="saving || !state" v-model="speed" @change="changeLimit"
                    aria-labelledby="download-limit-label" aria-describedby="download-limit-help"/>
+          </div>
+        </div>
+        <div v-for="(key, index) in DISPLAY_SWITCHES" :key="key" class="flex justify-between py-2" :class="{'border-b': index < DISPLAY_SWITCHES.length - 1}">
+          <p>
+            <span class="text-base">{{ t('pages.settings.downloads.' + key + '.title') }}</span><br>
+            <span class="opacity-50">{{ t('pages.settings.downloads.' + key + '.description') }}</span>
+          </p>
+          <div class="flex items-center justify-center">
+            <input type="checkbox" class="zyn-switch" v-model="downloadDisplay[key]" :aria-label="t('pages.settings.downloads.' + key + '.title')">
           </div>
         </div>
       </div>

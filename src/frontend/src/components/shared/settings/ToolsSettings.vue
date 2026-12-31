@@ -45,19 +45,6 @@ onMounted(()=>{
     <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
       <div class="flex flex-col gap-2 p-4">
         <div class="flex gap-4 items-center">
-          <i class="icon-database-cog flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
-          <span class="font-bold grow">{{ t('pages.tools.zyndexManager.title') }}</span>
-          <span class="tools-badge">{{ t('pages.tools.zyndexManager.badge') }}</span>
-        </div>
-        <p class="p-2">{{ t('pages.tools.zyndexManager.description') }}</p>
-        <div class="p-2">
-          <button type="button" class="zyn-btn compact" :disabled="!isApp" @click="WindowControls.openSecondaryFrame('/zyndex')"><i class="icon-square-arrow-out-up-right"></i>{{ t('pages.tools.zyndexManager.open') }}</button>
-        </div>
-      </div>
-    </Card>
-    <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
-      <div class="flex flex-col gap-2 p-4">
-        <div class="flex gap-4 items-center">
           <i class="icon-app-window flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
           <span class="font-bold">{{ t('pages.tools.secondary.title') }}</span>
         </div>
@@ -71,12 +58,42 @@ onMounted(()=>{
             <option value="/settings">{{ t('menu.settings') }}</option>
             <option value="/skins">{{ t('menu.skins') }}</option>
             <option value="/skineditor">Skin Editor</option>
-            <option value="/zyndex">Zyndex Manager</option>
+            <option v-if="devMode" value="/zyndex">Zyndex Manager</option>
           </select>
           <a @click="launchSecondary" class="zyn-btn compact">
             <i class="icon-play"/>
             {{ t('pages.tools.secondary.launch') }}
           </a>
+        </div>
+      </div>
+    </Card>
+    <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
+      <div class="flex flex-col gap-2 p-4">
+        <div class="flex gap-4 items-center">
+          <i class="icon-list-restart flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+          <span class="font-bold grow">{{ t('pages.tools.setup.title') }}</span>
+        </div>
+        <p class="p-2">{{ t('pages.tools.setup.description') }}</p>
+        <div class="p-2">
+          <router-link to="/setup">
+            <button :disabled="!isApp" class="zyn-btn compact">
+              <i class="icon-list-restart"></i>
+              <span class="grow">{{ t("pages.tools.setup.title") }}</span>
+            </button>
+          </router-link>
+        </div>
+      </div>
+    </Card>
+    <Card v-if="devMode" border-override="none" background-override="var(--zyn-ov-brighter-100)">
+      <div class="flex flex-col gap-2 p-4">
+        <div class="flex gap-4 items-center">
+          <i class="icon-database-cog flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-accent-trans"></i>
+          <span class="font-bold grow">{{ t('pages.tools.zyndexManager.title') }}</span>
+          <span class="tools-badge">{{ t('pages.tools.zyndexManager.badge') }}</span>
+        </div>
+        <p class="p-2">{{ t('pages.tools.zyndexManager.description') }}</p>
+        <div class="p-2">
+          <button type="button" class="zyn-btn compact" :disabled="!isApp" @click="WindowControls.openSecondaryFrame('/zyndex')"><i class="icon-square-arrow-out-up-right"></i>{{ t('pages.tools.zyndexManager.open') }}</button>
         </div>
       </div>
     </Card>

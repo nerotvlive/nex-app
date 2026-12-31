@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed} from "vue";
 import {useI18n} from "vue-i18n";
-import {downloadProgress, useSmoothProgress, type DownloadEntry} from "../../../assets/zyneon/scripts/downloads";
+import {downloadDisplay, downloadProgress, formatDuration, remainingSeconds, useSmoothProgress, type DownloadEntry} from "../../../assets/zyneon/scripts/downloads";
 import Card from "./Card.vue";
 
 const props = defineProps<{
@@ -62,6 +62,20 @@ const statusLabel = computed(() => {
 /** Tells whether the update installs when its download is done or only waits in the background for the user. */
 const updateHint = computed(() => t(props.updateQueued ? "overlay.updater.hint" : "overlay.updater.background"));
 
+/** The elapsed and the remaining time as the settings of the download page ask for, empty if none is shown. */
+const timeLabel = computed(() => {
+  const parts: string[] = [];
+  const elapsed = (props.job.elapsedMillis ?? 0) / 1000;
+  if (downloadDisplay.showElapsed && (props.active || props.finished) && elapsed >= 1) {
+    parts.push(t(props.finished ? "pages.downloads.time.took" : "pages.downloads.time.elapsed", {time: formatDuration(elapsed)}));
+  }
+  if (downloadDisplay.showRemaining && props.active && !props.finished) {
+    const remaining = remainingSeconds(props.job);
+    if (remaining !== undefined) parts.push(t("pages.downloads.time.remaining", {time: formatDuration(remaining)}));
+  }
+  return parts.join(" · ");
+});
+
 const progress = useSmoothProgress(() => downloadProgress(props.job));
 const showProgress = computed(() => !props.finished && progress.value !== undefined);
 const pauseLabel = computed(() => t(props.job.paused ? "pages.downloads.actions.resume" : "pages.downloads.actions.pause"));
@@ -106,6 +120,7 @@ const sizeLabel = computed(() => {
       <div class="details flex flex-col gap-1 grow">
         <span class="font-bold">{{ t('pages.downloads.kinds.' + job.kind, {version: job.version}) }}</span>
         <span class="text-sm" :class="failed ? 'zyn-text-danger-alt' : 'opacity-50'">{{ statusLabel }} · {{ sizeLabel }}</span>
+        <span v-if="timeLabel" class="text-sm opacity-50 tabular-nums">{{ timeLabel }}</span>
         <span v-if="job.kind === 'update' && !finished && !failed" class="text-sm opacity-50">{{ updateHint }}</span>
         <div v-if="showProgress" class="flex items-center gap-2">
           <progress class="zyn-progress grow" :value="progress" :aria-label="t('pages.downloads.progress')"></progress>
