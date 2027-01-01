@@ -73,12 +73,14 @@ const canRetry = computed(() => !props.busy && kind.value !== "folder" && kind.v
 </script>
 
 <template>
-  <Card border-override="1px solid var(--zyn-border)" background-override="var(--zyn-background-bright)" class="problem" role="alert">
-    <div class="flex flex-col gap-2 p-4">
+  <Card border-override="1px solid var(--zyn-border)" background-override="var(--zyn-background)" class="problem" role="alert">
+    <div class="flex flex-col gap-2 p-4 relative">
       <div class="flex gap-4 items-center">
         <i class="flex justify-center items-center zyn-br-md text-xl w-10 h-10 zyn-bg-danger-trans shrink-0" :class="icon"></i>
         <span class="flex flex-col grow min-w-0"><span class="font-bold">{{ t("pages.library.instance.problems." + kind + ".title") }}</span><span class="text-sm opacity-50">{{ description }}</span></span>
-        <button type="button" class="zyn-btn compact transparent shrink-0" v-tooltip="t('pages.library.instance.problems.dismiss')" :aria-label="t('pages.library.instance.problems.dismiss')" @click="emit('dismiss')"><i class="icon-x"></i></button>
+        <div class="">
+          <button type="button" class="zyn-btn absolute compact transparent shrink-0 top-2 right-2" v-tooltip="t('pages.library.instance.problems.dismiss')" :aria-label="t('pages.library.instance.problems.dismiss')" @click="emit('dismiss')"><i class="icon-x"></i></button>
+        </div>
       </div>
       <pre v-if="detail && expanded" class="problem-detail zyn-ov-darker-200 zyn-br-md">{{ detail }}</pre>
       <div class="flex flex-wrap gap-2 justify-end">
