@@ -3,10 +3,19 @@ import {computed, onActivated, onBeforeUnmount, onMounted, ref, watch, inject} f
 import {useI18n} from "vue-i18n";
 import {useRouter} from "vue-router";
 import {INSTANCE_SEARCH, updateInstance, useInstances} from "../../../../assets/zyneon/scripts/instances";
-import {IpcError} from "../../../../assets/zyneon/scripts/api";
-import {openExternal} from "../../../../assets/zyneon/scripts/shared";
-import {openTab} from "../../../../assets/zyneon/scripts/tabs";
-import {SEARCH_SOURCES, type SearchSource} from "../../../../assets/zyneon/scripts/search";
+import {
+  IpcError, type ProjectKind,
+  rememberPreview,
+  resourcePath,
+  showOrOpenTab,
+  type SourceRef
+} from "../../../../assets/zyneon/scripts";
+import {openExternal} from "../../../../assets/zyneon/scripts";
+import {openTab} from "../../../../assets/zyneon/scripts";
+import {
+  SEARCH_SOURCES,
+  type SearchSource,
+} from "../../../../assets/zyneon/scripts";
 import {checkContentUpdates, chooseContent, contentCounterpart, contentIcon, deleteContent, filterContent, formatSize, identifyContent, listContent, openContentFolder, setContentSource, setContentVersion, toggleContent, type ContentAdded, type ContentCounterpart, type ContentFile, type ContentFileKind, type ContentFileList, type ContentSource, contentChange} from "../../../../assets/zyneon/scripts/content";
 import ContentVersionDialog from "./ContentVersionDialog.vue";
 import ContentConfirmDialog from "./ContentConfirmDialog.vue";
@@ -406,6 +415,37 @@ watch(contentChange, (change) => {
   if (change.instance === props.instance) void load(false);
 });
 
+/**
+ * Opens the recognised project in an own tab of the app.
+ *
+ * @param file a file
+ */
+const showResource = (file: ContentFile): void => {
+  const match = file.match;
+  if (!match) {
+    return;
+  }
+
+  const ref: SourceRef = {
+    id: match.source,
+    projectId: match.projectId,
+    url: match.url ?? "",
+  };
+
+  rememberPreview(ref.id, ref.projectId, {
+    title: match.title,
+    summary: file.description ?? "",
+    iconUrl: iconOf(file),
+    downloads: 0,
+    authors: match.authors.length > 0 ? match.authors : file.authors,
+    updated: match.published ?? "",
+    url: ref.url,
+  });
+
+  void router.push(showOrOpenTab(resourcePath([ref], {kind: SEARCH_CATEGORIES[props.kind] as ProjectKind, instance: props.instance})).path);
+};
+
+
 onActivated(() => {
   if (shownBefore) {
     void load(false);
@@ -451,7 +491,7 @@ watch(() => [props.instance, props.kind], () => {
       <span>{{ t('pages.library.instance.content.empty.' + kind) }}</span>
     </div>
     <div v-else class="content-list flex flex-col gap-1">
-      <div v-for="file in shown" :key="file.file" class="content-row zyn-br-md" :class="{disabled: !file.enabled, busy: busy.has(file.file)}">
+      <div v-for="file in shown" :key="file.file" class="content-row zyn-br-md" :class="{disabled: !file.enabled, busy: busy.has(file.file)}" @dblclick="showResource(file)" @click.middle="showResource(file)">
         <div class="content-icon zyn-br-md">
           <img v-if="iconOf(file)" :src="iconOf(file)!" alt="" loading="lazy" draggable="false">
           <i v-else :class="file.folder ? 'icon-folder' : KIND_ICONS[kind]"></i>
