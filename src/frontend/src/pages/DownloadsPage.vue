@@ -247,14 +247,14 @@ function drop(target?: string) {
 
 <template>
   <main ref="list" class="downloads w-full h-full overflow-y-auto p-4" @pointermove="moveDrag" @pointerup="finishDrag" @pointercancel="cancelDrag" @lostpointercapture="cancelDrag">
-    <button class="zyn-btn compact transparent absolute right-8 top-8 z-10" :aria-label="t('pages.settings.downloads.title')" v-tooltip="t('pages.settings.downloads.title')" @click="showSettings = !showSettings">
-      <i :class="showSettings ? 'icon-x' : 'icon-settings'"/>
-    </button>
     <div class="flex flex-col-reverse xl:flex-row xl:gap-4">
       <div class="w-full">
         <p v-if="unavailable || failed" role="alert">{{ t('pages.downloads.error') }}</p>
         <section class="active-slot zyn-br-md relative" :class="{target: over === 'header'}" data-download-target="header">
           <Card border-override="none" background-override="var(--zyn-ov-brighter-100)">
+            <button v-if="!showSettings" class="zyn-btn compact transparent absolute right-3 top-3 z-10" :aria-label="t('pages.settings.downloads.title')" v-tooltip="t('pages.settings.downloads.title')" @click="showSettings = !showSettings">
+              <i class="icon-settings"/>
+            </button>
             <div v-if="shownLimit > 0" class="zyn-text-warning-alt p-4 pb-0 flex gap-1">
               <small><i class="icon-gauge"/> {{ t('pages.downloads.metrics.limit') }}</small>
               <small class="font-bold">{{ rate(shownLimit) }}</small>
@@ -300,7 +300,10 @@ function drop(target?: string) {
           </div>
         </Teleport>
       </div>
-      <div class="mb-4 w-full xl:max-w-1/3" v-if="showSettings">
+      <div class="mb-4 w-full xl:max-w-1/3 relative" v-if="showSettings">
+        <button v-if="showSettings" class="zyn-btn compact transparent absolute right-3 top-3 z-10" :aria-label="t('pages.settings.downloads.title')" v-tooltip="t('pages.settings.downloads.title')" @click="showSettings = !showSettings">
+          <i class="icon-x"/>
+        </button>
         <DownloadSettingsCard v-if="showSettings"/>
       </div>
     </div>
